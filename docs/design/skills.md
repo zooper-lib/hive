@@ -206,7 +206,7 @@ Independent review is one skill. Its procedure is the same whatever is reviewed;
 
 - Independent review is optional. It does not replace the mandatory final review each producing skill performs.
 - There is no mandatory review gate and no second review command. Producing skills and guidance may recommend `hive-review` by name.
-- Which personas review what is decided with the personas.
+- Which personas review what is settled in D34 ([personas.md](personas.md)).
 
 **Why:** a reviewer who followed the discussion tends to agree with it (D7). Per-subject review skills would repeat the same procedure; BMAD ended up with two review commands for code. ADEV's specification review writes a review file and a status field, which D3 and D8 exclude. Metaswarm's automatic gates make review mandatory at every stage, which the description rejects.
 
@@ -489,5 +489,4 @@ Not decided here; to be settled when the skills concerned are written:
 
 - D9: where the session log sits for an activity that has no idea or change folder (`hive-fix`, `hive-improve`, `hive-migrate`).
 - D3: where `hive-implement` records departures and findings for a trivial change that has no `tasks.md`.
-- Which personas take part in which skill. Decided with the personas.
 - Templates, the shared documents each skill needs, and whether a skill needs scripts, helpers or examples (D5, D8).

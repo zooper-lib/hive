@@ -529,16 +529,17 @@ A change's `idea.md` and its delta specifications are parts of one logical produ
 
 ## Scope of the design sessions
 
-The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). Decided in separate sessions, not here:
+The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34). Decided in separate sessions, not here:
 
-- Which personas Hive has, their names, and which personas take part in which skill.
+- The writing of the persona documents (D6).
 - The writing of each skill, including its templates, the shared documents it needs, and whether it needs scripts, helpers or examples.
 
 ## Open
 
-The core topics (D1 to D16) are settled here, and the skill roster (D17 to D28) in [skills.md](skills.md). Still open:
+The core topics (D1 to D16) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34) in [personas.md](personas.md). Still open:
 
 - D12: where cross-component evaluation cases sit inside `evals/`.
+- Points left open for the persona documents are listed under "Open" in [personas.md](personas.md).
 - Points left open for the writing of the skills are listed under "Open" in [skills.md](skills.md).
 
 Deferred: how Hive's skills and documents reach a project (installation), including how framework improvement proposals travel from projects back to Hive (D11) and how internal and distributable resources are separated (D28).
