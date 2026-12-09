@@ -74,7 +74,7 @@ The system SHALL <normative statement>.
 
 - Anything a delta does not mention stays untouched. Whole-requirement replacement, as in OpenSpec, is not used.
 - A delta for a new capability starts with `## Purpose` followed by `## ADDED Requirements`.
-- Renames use `RENAMED` at the same two levels with the old and new name. *(Detail derived from the agreed principle, not discussed separately.)*
+- Renames use `RENAMED` at the same two levels with the old and new name. The syntax is settled in D13.
 
 **Why:** without a deterministic merge engine, whole-requirement replacement lets a second change silently erase scenarios added by a first, and hides whether a missing scenario is intended. Scenario-level operations make the merge mechanical and show a reviewer exactly what changes. The living structure is unchanged so existing OpenSpec living specs carry over.
 
@@ -430,6 +430,102 @@ A practical, incrementally growing regression suite for Hive's actual behavior, 
 - Project guides, conventions, documentation and other project knowledge stay outside Hive's evaluation suite. Their improvements are verified through the project's own testing and evaluation mechanisms (D11).
 - Hive may provide the methodology for proposing and verifying those improvements without owning the project's evaluation infrastructure.
 
+### D13. Renames in delta specifications (2026-12-09)
+
+Settles the rename syntax that D2 left open.
+
+**Addressing rule.** Every delta operation that targets an existing requirement or scenario references its name as it stands in the living specification before the delta is consolidated. This holds for `RENAMED`, `MODIFIED` and `REMOVED`, at requirement and at scenario level alike. `ADDED` naturally uses the new name.
+
+**Syntax.** A rename has the same shape as a removal: the heading names the existing item, one bold line gives the new name.
+
+```markdown
+## RENAMED Requirements
+
+### Requirement: <existing name>
+**To**: <new name>
+
+## MODIFIED Requirements
+
+### Requirement: <existing name>
+
+#### RENAMED Scenario: <existing name>
+**To**: <new name>
+```
+
+- Renaming and modifying the same requirement or scenario within one delta is supported. Both operations reference the original name.
+- The author does not need to know or account for an order in which operations are carried out.
+- During validation and consolidation, missing source names, conflicting operations, ambiguous references and duplicate resulting names are identified, never silently resolved.
+- No additional identifiers, pairing conventions or operation-ordering instructions are introduced.
+
+**Why:** this deliberately differs from OpenSpec's `FROM:` / `TO:` pairs. OpenSpec's pairs are loose lines that can pair up wrongly, its `MODIFIED` must use the new name of a renamed requirement, and it has no scenario-level rename. One addressing rule for every operation removes that ambiguity and covers both levels.
+
+### D14. Purpose and title in delta specifications (2026-12-09)
+
+**Principle.** Every intended modification to an existing living specification is expressed through a delta operation. Content that no operation targets stays unchanged.
+
+**Purpose**
+
+- `## Purpose` defines the initial Purpose of a new capability.
+- `## MODIFIED Purpose` replaces the complete Purpose of an existing capability.
+- Without a `## MODIFIED Purpose` operation, the existing Purpose stays unchanged.
+- A plain `## Purpose` in a delta that targets an existing capability is invalid and is not silently ignored.
+- Two concurrent changes may each explicitly modify the same Purpose. This is handled by the established conflict detection (D4); one modification never silently overwrites the other.
+
+**Title**
+
+- A delta that introduces a new capability states its title explicitly with `# <Capability>`, followed by `## Purpose`.
+- The title is never inferred from the file name or the directory structure.
+- The title of an existing capability stays unchanged during consolidation.
+- Renaming a capability and relocating its file are left undefined until a concrete requirement arises. No operation is introduced speculatively.
+
+**Why:** editing the living specification directly, as OpenSpec instructs for the Purpose, changes it before the change is built and verified and leaves the edit behind when the change is dropped. A plain `## Purpose` meaning "the Purpose after this change" could revert another change's update by accident. An explicit operation keeps living specifications modified only through the specification lifecycle.
+
+### D15. Removing a capability (2026-12-09)
+
+Removing an entire capability is an explicit delta operation. Removing the last requirement never implicitly deletes a living specification.
+
+```markdown
+## REMOVED Capability
+**Reason**: <why>
+
+## REMOVED Requirements
+
+### Requirement: <existing name>
+**Reason**: <why>
+```
+
+A capability removal delta contains:
+
+- exactly one `## REMOVED Capability` section with its reason;
+- a `## REMOVED Requirements` section that accounts for every existing requirement, each with its removal reason.
+
+Rules:
+
+- Every requirement in the current living specification is explicitly accounted for.
+- Missing, unknown or duplicate requirement references prevent consolidation.
+- Unexpected or unaccounted-for content is never silently discarded.
+- No other delta operations are permitted in a capability removal delta.
+- Removing the last requirement without an explicit `REMOVED Capability` operation is invalid.
+- The living specification file is deleted only after all applicable validation and conflict checks succeed.
+- The operation is atomic: if validation fails, the living specification stays unchanged.
+- Complete requirement coverage does not replace the established stale-change checks (D4). Another change may have modified existing requirements, scenarios or the Purpose without adding a requirement.
+
+**Why:** a rule that deletes an empty specification makes the deletion a side effect no operation expresses. A removal that lists nothing would delete requirements its author never saw. Listing every requirement makes the removal reviewable and lets the format itself catch unintended loss. The extra verbosity is acceptable because retiring a capability is infrequent and significant.
+
+### D16. Open behavioral questions live in `idea.md` (2026-12-09)
+
+A change's `idea.md` and its delta specifications are parts of one logical product definition, not independent activities with separate completion indicators. This is not an exception to D8: it clarifies that the responsible artifact for unresolved behavioral questions is `idea.md`, while the delta specifications are the proposed behavioral changes themselves.
+
+- All unresolved behavioral questions belong in the change's `idea.md`, including those discovered while writing or reviewing delta specifications.
+- Neither living nor delta specifications contain an `Open Questions` section.
+- Delta specifications contain only the specification content and operations the specification format permits.
+- A question that affects a particular capability, requirement or scenario identifies that content clearly enough.
+- Questions that span several capabilities stay in the same `Open Questions` section in `idea.md`.
+- Once a question is resolved, the resulting behavioral decision is incorporated into the affected delta specifications where applicable.
+- The final completeness and consistency review considers `idea.md` together with all its delta specifications. `None` is written under `Open Questions` only after this combined review, when no behavioral question remains.
+- If a later activity discovers another unresolved behavioral question, it is added to `idea.md`. This reopens the product definition and blocks dependent activities as D8 describes.
+- No additional status fields, per-file completion indicators or consolidation rules for stripping open questions are needed.
+
 ## Scope of the design sessions
 
 The owner limited these sessions to the core of the framework. Decided in separate sessions, not here:
@@ -444,3 +540,5 @@ The core topics confirmed by the owner are settled (D1 to D12). Still open:
 - D12: where cross-component evaluation cases sit inside `evals/`.
 
 Deferred: how Hive's skills and documents reach a project (installation), including how framework improvement proposals travel from projects back to Hive (D11).
+
+Deferred until a concrete requirement arises: renaming a capability and relocating its file (D14).
