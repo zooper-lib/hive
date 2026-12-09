@@ -204,4 +204,3 @@ Not decided here:
 
 - The persona documents themselves (D6): each persona's perspective, communication style and principles.
 - D34: how several independent reviewers are run and how their findings are consolidated. Defined when `hive-review` is written.
-- D31, D33: where the rules on persona presentation and participation are written once for all skills (D5). Decided when the persona documents and the skills are written.

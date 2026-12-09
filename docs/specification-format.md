@@ -7,7 +7,7 @@ How Hive's behavioral specifications are written. There are two kinds:
 
 Both describe business behavior: what the system does and which business constraints apply. They do not describe classes, storage, frameworks or algorithms, unless such a constraint is itself a requirement. They carry no discussion history, no implementation rationale and no references to engineering guides.
 
-Neither kind has an `Open Questions` section. An unresolved question about behavior is recorded in the `idea.md` of the change, where it names the capability, requirement or scenario it concerns. Once it is resolved, the decision is written into the delta.
+Neither kind has an `Open Questions` section. An unresolved question about behavior belongs in the `idea.md` of the change; see [artifacts.md](artifacts.md).
 
 ## Living specifications
 
@@ -103,7 +103,7 @@ A delta states only what changes. Every intended change to the living specificat
 **Reason**: <why>
 ```
 
-- **Existing names.** Every operation on an existing requirement or scenario names it exactly as it stands in the living specification before this delta is consolidated. This holds for `MODIFIED`, `RENAMED` and `REMOVED` at both levels, also when the same item is renamed in this delta. The order in which operations are written or carried out therefore does not matter. A delta may also name a requirement or scenario that so far exists only in the delta of a change this change depends on.
+- **Existing names.** Every operation on an existing requirement or scenario names it exactly as it stands in the living specification before this delta is consolidated. This holds for `MODIFIED`, `RENAMED` and `REMOVED` at both levels, also when the same item is renamed in this delta. The order in which operations are written or carried out therefore does not matter. When the change depends on another change, the living specification meant here is the one that results once that prerequisite is consolidated: the delta may name a requirement or scenario the prerequisite adds, and uses the new name of one the prerequisite renames.
 - **Added requirement.** Written in full, like in a living specification, with its scenarios under plain `#### Scenario:` headings. Its name is not yet used in the capability.
 - **Modified requirement.** Holds only what changes:
   - the new statement in full, only when the statement changes;
@@ -186,3 +186,12 @@ A capability removal deletes the living specification file, and only after every
 - a requirement of the living specification is not listed, or a listed one is unknown or listed twice;
 - the delta holds other operations;
 - the file holds content the delta does not account for.
+
+### A delta that depends on another change
+
+A change can declare that it depends on other changes; [artifacts.md](artifacts.md) defines how. Until those prerequisites are consolidated, its delta is validated against the projected state: the living specification with the deltas of the declared prerequisites carried out, each prerequisite's own prerequisites first.
+
+- Only declared prerequisites contribute to the projected state. Other pending changes are never treated as established behavior.
+- The projected state exists only for validation. It is not written down anywhere and changes no living specification.
+- When the dependencies form a cycle, or the deltas of the prerequisites conflict with each other, there is no projected state. This is reported.
+- At consolidation the prerequisites must already be consolidated. The delta is then validated again, against the living specification as it stands.

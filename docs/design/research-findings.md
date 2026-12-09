@@ -156,6 +156,57 @@ How the standard and the inspected frameworks test agent behavior. Read at sourc
 - Two frameworks moved test material out of the installed skill folder for a concrete reason; the standard's default location has that problem.
 - Runners are runtime-specific and costly to build. The one framework that designed a full harness has not finished it.
 
+## Sharing instructions between skills
+
+How the inspected frameworks handle instructions that more than one skill needs. Read at source level on 2026-12-09, same revisions as above.
+
+**Where shared instructions live**
+
+- Superpowers: a shared instruction is a skill of its own that other skills name (`test-driven-development` 330 lines, `systematic-debugging` 283, `verification-before-completion` 120). Pointers are worded as mandatory (`**REQUIRED SUB-SKILL:** load superpowers:test-driven-development now`).
+- Pocock: the same, as model-invoked skills (`grilling` 30 lines, called from five skills; `tdd` 38; `codebase-design` 114). `.agents/invocation.md` forbids `../other-skill/FILE.md` cross-references.
+- BMAD: a skill names another skill; a validator rule (PATH-05) forbids referencing a file inside another skill's folder. What is left is duplicated: `tools/ticket-tree-rules.md` says "No skill loads it: each one states the rules it acts on in its own files. When a rule changes here, change it in every skill that states it." Session logs are not shared; each skill keeps its own (commit 77c050f3 removed the shared log script).
+- Metaswarm: 23 guide and rubric files (37 to 783 lines) are copied byte-identically into each skill folder that uses them, with a CI drift check.
+- ADEV: no shared folder. About 200 reference files, nearly all owned by one skill; one skill body is injected into every session by a hook. A shared `skills/_common/anti-patterns.md` was proposed and ranked "Deprioritize — minimal savings".
+- OpenSpec: three shared fragments (5, 7 and 34 lines) are TypeScript constants interpolated into every generated skill, so each installed skill carries a verbatim copy.
+- AI-DLC: one common folder of 17 protocol files (11 to 1,159 lines). The largest is loaded always; the others load when the engine lists them.
+
+**Pointers are skipped**
+
+- Metaswarm measured it (see Personas above). After embedding the criteria and requiring a receipt line, the rubric was still opened in only 5 of 9 runs (`evals/reviewer-rubric/README.md`).
+- Superpowers, `docs/plans/2025-11-28-skills-improvements-from-user-feedback.md`, "Problem 8: Skills Not Being Read": a skill existed and "Neither human nor subagents read it before writing tests".
+- Pocock, `CHANGELOG.md`: "A skill that names another skill in prose ("run the `/grilling` skill") does not reliably cause it to load", described as the cause of its most-reported problem.
+- AI-DLC, commit 28e9787a: modules the agent was sent to "were still read once, so the agent never saw the Construction module's Unit receipt rule … and handed back the same Unit for hours".
+- Superpowers moved cross-references from a list at the end of a skill "to its point of use" (commit af67e03).
+
+**Always-loaded text grows and is cut back**
+
+- AI-DLC, commit fbb1460c: rare-path rules were moved out of the always-loaded protocol, about 30% less fixed context (16,131 to 10,505 words).
+- Superpowers: after a compaction Claude Code re-attaches each skill cut off at 20,000 characters; one session lost a loop limit that way and ran 18 fix rounds. A test now fails any `SKILL.md` of 20,000 bytes or more.
+- Superpowers merged six standalone skills into three (`RELEASE-NOTES.md`, "Skill consolidation").
+- BMAD's authoring rule (`bmad-toolsmith/canon.md`): "Carve by relevance, not size … leave in place what is too small to repay the indirection."
+
+**What this shows**
+
+- No inspected framework has a neutral shared document that several skills read from a common place. Each either makes the shared text a skill, copies it, or generates it into every skill. The reason given is installation: a skill must work when installed alone. For Hive that question belongs to installation (D5).
+- The shared units that are named and used range from about 30 to 330 lines and are cut by topic.
+- Every additional pointer is another chance of a skipped read. Mandatory wording at the point of use is the common countermeasure; none of the frameworks can prove a read without a hook.
+
+## Origin of adopted material
+
+Where Hive's runtime documents take concepts or procedures from other projects (D47). Revisions and licenses are those listed at the top of this file. No upstream text is copied; the documents are written in Hive's own words and name no upstream project.
+
+| Hive document | Source | What was adopted or adapted |
+| --- | --- | --- |
+| `docs/specification-format.md` | OpenSpec 7413e41 (MIT) | The living specification structure, and delta sections with `ADDED`, `MODIFIED`, `REMOVED` and `RENAMED`. Changed: scenario-level operations, the addressing rule, explicit Purpose and capability operations (D2, D13 to D15) |
+| `docs/debugging.md` | Superpowers 22f0b46 (MIT), `skills/systematic-debugging/SKILL.md` | Investigation before any correction; reading errors completely; checking recent changes; observing component boundaries; tracing a wrong value to its origin; comparing with a working example; one hypothesis and one change at a time; stopping when corrections keep failing. The fixed limit of three attempts was not taken over |
+| `docs/debugging.md` | Pocock b2fb441 (MIT), `diagnosing-bugs/SKILL.md` | A reproduction that fails on this failure as the first step; shrinking it; raising the rate of intermittent failures; several ranked hypotheses stated as predictions and shown to the user; marked instrumentation removed at the end |
+| `docs/verification.md` | Superpowers 22f0b46 (MIT), `skills/verification-before-completion/SKILL.md` | Evidence before a claim; the steps of deciding what proves a claim, running the check completely and reading the result; a table of claims with what does and does not back them; a delegate's report is not evidence. Its requirement of fresh evidence in every message was not taken over (D40) |
+| `docs/questioning.md` | Pocock b2fb441 (MIT), `productivity/grilling/SKILL.md` | Facts are looked up, not asked; decisions stay with the user; a question is not asked before the decisions it depends on are settled. Its rule of asking all currently answerable questions in one round was not taken over (D41) |
+| `docs/personas.md` | BMAD 5b9138e (MIT), party mode; Metaswarm 1ca18ad (MIT), reviewer rubric evaluation | One agent voices several personas in a discussion; a reviewing agent receives the full persona text, not a pointer (D7) |
+| `docs/session-log.md` | BMAD 5b9138e (MIT), `bmad-walkthrough/templates/log-template.md` | A log that is appended, is not a transcript and is written for another session. Deleting it once its content is transferred is Hive's own (D9) |
+
+`docs/artifacts.md` and `docs/knowledge-discovery.md` follow Hive's own decisions (D3, D4, D8, D10, D16) and take no procedure from another project.
+
 ## Runtime and standards
 
 Versions checked: Claude Code 2.1.337, Codex 0.174.0, Gemini CLI 0.72.1, Copilot CLI 1.0.122, OpenCode 1.19.6, `skills` CLI 1.10.1. Most vendor facts came from undated documentation pages through a summarizing fetch; spot-check exact strings before hard-coding them.

@@ -166,7 +166,7 @@ Implementation is one skill. Testing, debugging and task-level verification are 
 | --- | --- |
 | Starts | Building a change, new or continued |
 | Reads | `tasks.md`, or for a trivial change `idea.md` and the deltas directly; the specifications, `design.md` and project guides the tasks refer to; the code; whether the changes it depends on are built (D4); whether the living specifications moved since the delta was written (D4) |
-| Produces | Code and tests; boxes ticked in `tasks.md`, each task verified the way it states; departures and findings noted in `tasks.md` for the closing review |
+| Produces | Code and tests; boxes ticked in `tasks.md`, each task verified the way it states; departures and findings noted in `tasks.md` for the closing review, or in `idea.md` when the change has no `tasks.md` (D44, D45) |
 | Finished when | Every box is ticked, including the verification tasks, each backed by evidence actually obtained, not by the agent's assertion |
 
 - Open questions in `idea.md`, `design.md` or `tasks.md` block it (D8).
@@ -212,12 +212,12 @@ Independent review is one skill. Its procedure is the same whatever is reviewed;
 
 ### D23. Skills `hive-improve` and `hive-close`: knowledge consolidation and closing a change (2026-12-09)
 
-Knowledge consolidation and change closure are two skills with independently meaningful outcomes. `hive-close` guards the order between them, because closing deletes the `tasks.md` that records the findings.
+Knowledge consolidation and change closure are two skills with independently meaningful outcomes. `hive-close` guards the order between them, because closing deletes the artifacts that record the findings.
 
 | | `hive-improve` | `hive-close` |
 | --- | --- | --- |
 | Starts | Knowledge consolidation (D11): learning from a change before it is closed, or from a single finding at any time, with or without an active change | Closing a change, with two distinct outcomes: consolidating a built and verified change into the living specifications, or discarding a change that will not be built |
-| Reads | The findings: what the user reports, departures and findings in `tasks.md`, review comments, failed checks, optional project memory; the project instructions and knowledge each finding concerns | The whole change; the living specifications its deltas target and their Git history (D4); the `Depends on` sections of other changes; the consolidation rules in the specification format document |
+| Reads | The findings: what the user reports, the `Findings` sections of the change's artifacts (D45), review comments, failed checks, optional project memory; the project instructions and knowledge each finding concerns | The whole change; the living specifications its deltas target and their Git history (D4); the `Depends on` sections of other changes; the consolidation rules in the specification format document |
 | Produces | Per finding a root cause and, where justified, a concrete proposal; after approval, the applied change, verified where practical. "No improvement justified" is a valid result | Consolidating: living specifications with every delta operation carried out, dependent changes updated, the change folder deleted. Discarding: the folder deleted and dependent changes updated, nothing merged |
 | Finished when | Every finding has ended in an applied improvement, a rejected proposal, or no change | The living specifications reflect the change and the folder is gone; or the change is discarded and its consequences are recorded; or nothing was changed because a check failed |
 
@@ -231,7 +231,7 @@ Knowledge consolidation and change closure are two skills with independently mea
 
 **`hive-close`: preserving improvement opportunities**
 
-- Before deleting a change folder, it identifies the relevant recorded findings, departures and unresolved improvement opportunities.
+- Before deleting a change folder, it identifies the relevant recorded findings, departures and unresolved improvement opportunities, in the `Findings` sections of all the change's artifacts (D45).
 - If there are any, the user explicitly decides whether to investigate them through `hive-improve` first or to proceed without. Running `hive-improve` stays optional; silently discarding relevant findings does not happen.
 - If there are no meaningful findings, no improvement activity is recommended.
 - This holds for discarded changes too: unsuccessful or abandoned work may also hold lessons.
@@ -487,6 +487,4 @@ A later addition to this roster must satisfy D17 and address a demonstrated need
 
 Not decided here; to be settled when the skills concerned are written:
 
-- D9: where the session log sits for an activity that has no idea or change folder (`hive-fix`, `hive-improve`, `hive-migrate`).
-- D3: where `hive-implement` records departures and findings for a trivial change that has no `tasks.md`.
-- Templates, the shared documents each skill needs, and whether a skill needs scripts, helpers or examples (D5, D8).
+- Which shared documents each skill reads, and whether a skill needs scripts, helpers or examples (D5, D42). The shared documents themselves and the artifact sections are settled in D35 to D47 ([decisions.md](decisions.md)).

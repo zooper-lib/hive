@@ -137,6 +137,7 @@ Dependency is the only relationship that is written down. The others are derived
 - Cycles are found by following the `## Depends on` sections.
 - A dependent change may be specified and designed before its prerequisite is built, and its delta may build on behavior that exists only in the prerequisite's delta. Implementation and consolidation wait for the prerequisite.
 - When a change is consolidated or dropped, the same activity updates the changes that depend on it.
+- Before the prerequisite is consolidated, such a delta is validated against the projected state of D46.
 - Known limit of the stale check: it needs committed work and covers only capabilities the change modifies, not ones it merely relies on.
 
 **Why:** this is change and dependency management, not backlog management. Overlap, conflict and staleness can be read from the files and Git, so recording them would create a second source that goes out of date.
@@ -258,7 +259,7 @@ The artifact evolves throughout the discussion. It is not generated only at the 
 - Hive recommends and the human decides. A missing `design.md` can mean "not yet" or "not needed"; Hive offers both.
 - There are no workflow definitions. Each skill states what it needs and what it produces.
 
-The artifact names and directory structure of D3 are unchanged. The templates, their required sections and their content conventions are designed together with the corresponding skills.
+The artifact names and directory structure of D3 are unchanged. The templates, their required sections and their content conventions are designed together with the corresponding skills. D36 narrows this: the sections and the conventions several skills depend on are defined in `docs/artifacts.md`. D43 states what the final review has to establish.
 
 ### D9. Temporary session log (2026-12-08)
 
@@ -332,7 +333,7 @@ How lessons from development become improvements. Hive adds no knowledge managem
 
 **Input**
 
-- What happened during the work: the user's corrections, review comments, failed checks, departures noted in `tasks.md`, and the knowledge problems from D10. Existing project memory systems may add input; they stay optional and independently managed.
+- What happened during the work: the user's corrections, review comments, failed checks, the departures and findings noted in the `Findings` sections of the change's artifacts (D45), and the knowledge problems from D10. Existing project memory systems may add input; they stay optional and independently managed.
 - Looked at when a change closes, and startable at any time for a single finding.
 
 **Cause before cure**
@@ -527,16 +528,417 @@ A change's `idea.md` and its delta specifications are parts of one logical produ
 - If a later activity discovers another unresolved behavioral question, it is added to `idea.md`. This reopens the product definition and blocks dependent activities as D8 describes.
 - No additional status fields, per-file completion indicators or consolidation rules for stripping open questions are needed.
 
+## Shared documents
+
+Which shared documents Hive has under D5. D17 to D28 are in [skills.md](skills.md), D29 to D34 in [personas.md](personas.md); the numbering continues here.
+
+### D35. How shared documents are organized, and `docs/artifacts.md` (2026-12-09)
+
+**Organizing principles.** Every shared document is evaluated against these:
+
+- Group instructions by conceptual cohesion and common usage patterns.
+- Keep rules together when they must frequently be understood and applied together.
+- Separate instructions that have distinct responsibilities or significantly different usage patterns.
+- Avoid both excessive fragmentation and monolithic instruction documents.
+- Each rule has a single authoritative definition and is not duplicated across documents or skills.
+
+No additional mechanism is introduced.
+
+**`docs/artifacts.md`** holds the instructions that govern Hive's development artifacts, as one document:
+
+- artifact structure, location, purpose and responsibilities (D3);
+- open questions, blocking conditions, completion and reopening (D8, D16);
+- relationships, dependencies, overlaps and conflicts between changes (D4);
+- artifact development, continuous refinement and the final review (D8).
+
+Rules:
+
+- All twelve project-facing skills (D28) explicitly reference and read it. Each skill applies the rules relevant to its responsibilities.
+- It stays focused on artifact management. It does not absorb instructions on personas, debugging, knowledge discovery, session persistence or the specification format.
+- Its length is not a fixed constraint. Completeness, clarity and cohesion matter more than a number of lines.
+
+**Why:** a skill that meets an unresolved behavioral question needs all four topics at the same moment, and nearly the same skills need them. Split into four documents, that is four pointers, and pointers are skipped: Metaswarm measured 1 of 73 reviewers opening the file they were pointed to, and an AI-DLC agent "never saw" a rule in a module it was sent to. One document for all shared knowledge fails the other way: AI-DLC's always-loaded protocol grew to 16,131 words and was cut back by moving rarely needed parts out.
+
+### D36. Artifact sections and shared content conventions (2026-12-09)
+
+The structure of an artifact is a contract between all skills that create, read or modify it. Its required sections and their meanings are defined once, in `docs/artifacts.md`. This narrows what D8 left to the writing of the skills.
+
+**Sections**
+
+| Artifact | Sections |
+| --- | --- |
+| `idea.md` | `What and why`, `Scope`, `Exclusions`, `Depends on` (when applicable), `Open Questions` |
+| `design.md` | `Decisions`, `Open Questions` |
+| `tasks.md` | `Tasks`, `Findings`, `Open Questions` |
+
+D45 adds an optional `Findings` section to `idea.md` and `design.md`.
+
+- An idea in `ideas/` initially requires only `What and why` and `Open Questions`. The remaining applicable sections are established during product definition.
+- The mandatory headings have consistent, explicitly defined names, so that every skill can reliably identify them.
+
+**Shared content conventions.** Any convention that several skills depend on is also defined in `docs/artifacts.md`:
+
+- how dependencies are represented and interpreted;
+- how open questions are recorded, resolved and reopened;
+- how task completion and verification evidence are represented;
+- how implementation departures and findings are recorded;
+- which sections are mandatory, optional or conditional.
+
+The individual skills stay responsible for how they develop high-quality content within those sections. Example: `hive-design` determines how to investigate and establish technical decisions; `artifacts.md` defines how those decisions and their rationale are represented.
+
+**Extensibility**
+
+- The defined sections are the minimum required structure, not an exhaustive schema. Additional sections are permitted whenever they provide meaningful value to the artifact.
+- An additional section never replaces a mandatory section, duplicates authoritative information, or introduces an alternative convention that other skills cannot reliably interpret.
+- There are no separate template files, schema definitions or template-processing infrastructure.
+- The `Open Questions` and completion rules (D8, D16) are unchanged.
+
+**Why:** four skills write `idea.md` and all twelve read it, so no single skill can own its structure. If each skill described the files it writes, `idea.md` would have four descriptions that drift apart; BMAD's rules page for one shared structure says "When a rule changes here, change it in every skill that states it."
+
+### D37. One session log per activity, and `docs/session-log.md` (2026-12-09)
+
+Settles the filename, structure and creation conditions that D9 left open. `docs/session-log.md` is the authoritative shared document for these conventions and for the rules of D9.
+
+A session log belongs to an individual development activity, not to the idea or change as a whole. Several activities within the same change may be unfinished at the same time, and their temporary working context stays independent.
+
+| | Convention |
+| --- | --- |
+| File name | `<skill-name>.log.md`, for example `hive-design.log.md` |
+| Location | Alongside the artifacts of the corresponding idea or change |
+| Creation | Only when there is meaningful temporary information to preserve; never as an empty file |
+| Structure | Dated, chronological, append-only entries |
+| Continuation | The final entry of an interrupted session identifies where to resume |
+| Cleanup | Deleted when its activity completes, after all relevant lasting information has been incorporated into the responsible artifacts |
+
+- Each producing skill manages only its own session log. Completing one activity never deletes or otherwise modifies the log of another activity.
+- Independent reviewers never receive session logs (D22).
+
+**State derivation**
+
+- The existence of a session log indicates that an activity has been started and may require continuation.
+- The absence of a session log does not establish that an activity is complete, since logs are created only when needed.
+- `hive-next` continues to derive completion and blocking conditions from the authoritative artifacts (D8). Session logs never become an additional status mechanism.
+
+**Information ownership.** Unchanged from D9: decisions, behavioral requirements, technical decisions and unresolved questions are incorporated into their responsible artifacts as they emerge. The log is never the only source of information required to understand or validate the resulting work product.
+
+**Why:** with one log per folder, a product owner who answers a question raised by an unfinished technical design would append to the design's log and delete it on completing product definition, and the design would resume without its rejected alternatives and resume point. Tagging entries per activity and removing only one activity's entries would contradict append-only (D9). BMAD removed its shared log script; each of its skills now keeps its own file, named for what it holds.
+
+### D38. Session logs of activities without an idea or change folder (2026-12-09)
+
+Settles the point that [skills.md](skills.md) left open for `hive-fix`, `hive-improve` and `hive-migrate`. The convention is defined in `docs/session-log.md`.
+
+An activity without an associated idea or change folder stores its session log directly in `changes/`, named `<name>.<skill-name>.log.md`:
+
+- `changes/archive-hang.hive-fix.log.md`
+- `changes/event-naming.hive-improve.log.md`
+- `changes/openspec.hive-migrate.log.md`
+
+When an activity is associated with an existing change, its log belongs inside that change folder (D37).
+
+**Independent activities**
+
+- The name identifies the particular activity clearly enough to distinguish several unfinished activities of the same skill.
+- When resuming, the skill identifies and reuses the corresponding existing log. It never creates another one and never overwrites an unrelated log.
+- `hive-next` distinguishes standalone activity logs from regular change folders. Such a log indicates an activity with retained temporary context, not a regular change that requires product definition, technical design or consolidation.
+- All session log conventions of D9 and D37 apply, including creation only when needed, chronological append-only entries and deletion upon completion.
+
+**Transition from `hive-fix` to a regular change (D24)**
+
+- All relevant investigation results are preserved in the appropriate artifacts of the new change: reproduction steps, observed behavior, evidence, established findings and unresolved questions. The investigation is never repeated merely because the development activity changes.
+- The `hive-fix` log is deleted only after the relevant information has been transferred and the handover is complete.
+- Temporary context that is no longer relevant is not transferred.
+
+No separate sessions directory, artificial change folder, session registry or additional status field is introduced.
+
+**Why:** `hive-fix` creates no change folder (D24), so an interrupted bug hunt would have nowhere to keep which causes were already ruled out, and the next session would start over. `changes/` is already the place for temporary work in progress that disappears when done (D3). A folder holding only a log would contradict D24 and look to `hive-next` like a change without an `idea.md`.
+
+### D39. Shared persona instructions: `docs/personas.md` (2026-12-09)
+
+Settles the point that [personas.md](personas.md) left open. The shared rules on persona participation, collaboration, presentation and independent assessment have a single authoritative definition.
+
+**`docs/personas.md`** defines how personas are used throughout Hive:
+
+- perspectives as starting angles, not predetermined positions (D6);
+- the collaboration modes of D7;
+- lead responsibilities and facilitation (D32);
+- context-dependent participant selection (D33);
+- meaningful contributions without mandatory discussion rounds (D33);
+- consistent attribution and presentation (D31);
+- user control over persona participation and decisions;
+- the fundamental independence requirements for independent reviews (D7).
+
+These rules apply equally to default participants and to personas brought into an activity dynamically or at the user's request.
+
+**Individual persona definitions, `docs/personas/`.** Each persona document holds only the individual definition of D6. Shared behavioral and collaboration rules are not duplicated in it.
+
+**Skill-specific assignments.** Each skill defines its own lead persona where applicable, its default participants, and their activity-specific contributions and responsibilities. These assignments are not duplicated in `docs/personas.md` or in the persona definitions. The tables in D32 to D34 are internal design records, not additional runtime sources of authority.
+
+**Independent reviews.** The procedure for executing independent reviews, selecting reviewers and consolidating their findings belongs to `hive-review` (D34). `docs/personas.md` defines only the general independence and collaboration principles of D7.
+
+**Context loading**
+
+- A skill that uses personas explicitly references and reads `docs/personas.md`, together with the complete definitions of the personas actually involved.
+- Not all five persona definitions are loaded when only one or two take part.
+- A skill that uses no personas does not load the shared persona instructions.
+
+No persona registry, configuration mechanism or collaboration infrastructure is introduced.
+
+**Why:** if each skill stated how its participants behave, the same persona would act differently from one activity to the next. BMAD has this: its idea-hardening skill says "do not let one voice dominate", while its discussion skill, using the same personas, says "someone dominates, someone goes quiet".
+
+### D40. `docs/debugging.md` and `docs/verification.md` (2026-12-09)
+
+Debugging and verification are two shared documents. They have distinct responsibilities and usage patterns (D35). This settles what D21 left open.
+
+**Responsibility boundaries**
+
+| Where | Defines |
+| --- | --- |
+| `docs/debugging.md` | How failures are investigated |
+| `docs/verification.md` | How claims are substantiated |
+| `docs/artifacts.md` | How verification evidence and completion are recorded in Hive artifacts (D36, D44) |
+| Project knowledge | Project-specific testing practices (D10) |
+| The individual skill | When and how these procedures apply within its activity |
+
+Shared rules are not duplicated across these documents or the skills.
+
+**Debugging**
+
+- `debugging.md` is the shared procedure for investigating unexpected behavior and failures: systematic reproduction, evidence collection, hypothesis formation, root cause investigation, and distinguishing the underlying cause from its symptoms.
+- It is loaded when debugging is required, not unconditionally during every implementation activity.
+
+**Verification**
+
+- `verification.md` defines what constitutes sufficient evidence for a claim.
+- It is not restricted to implementation, defect resolution and implementation planning. Independent review, change closure, bootstrapping, migration and knowledge consolidation may also require verification and apply it where relevant.
+- Fundamental rules:
+  - Claims are supported by actual evidence.
+  - Verification demonstrates the specific property or behavior being claimed.
+  - Running an unrelated or insufficient check does not establish successful verification.
+  - Failed, incomplete, skipped or unavailable checks are never presented as successful.
+  - Remaining uncertainty and verification limitations are communicated explicitly.
+
+**Existing verification evidence**
+
+- Evidence does not have to be obtained again in every session. Previously recorded evidence stays valid when the relevant implementation, specifications, dependencies, environment and verification conditions have not materially changed.
+- Starting a fresh session alone does not invalidate existing evidence.
+- When relevant changes invalidate previous evidence, or its validity cannot be established, the affected verification is repeated.
+- The agent distinguishes evidence obtained during the current activity from previously recorded evidence.
+
+**Regression testing**
+
+- Where practical, a regression test demonstrates the defect before the correction and its resolution afterwards (D24).
+- A failing-before and passing-after test is not a universal requirement for every verification activity. The verification method is appropriate to the behavior, property, defect or change being verified.
+
+**Project-specific testing**
+
+- There is no Hive-wide testing document at this stage. Test frameworks, test organization, mocking conventions, integration testing strategies and other project-specific engineering practices belong to the project's authoritative knowledge and are discovered through D10.
+- Whether and under which circumstances implementation follows a test-first approach is decided by the implementation skill and the applicable project conventions.
+
+**Why:** the rule that a claim needs evidence is the same in several activities, but debugging is needed always by `hive-fix`, only on an unexpected failure by `hive-implement`, and never by `hive-plan`. One combined document would make `hive-implement` load the debugging procedure on every run. With no verification document, each skill would carry its own version of the evidence rule; ADEV's implementation and test-writing skills each carry their own test-first text with no shared file. Superpowers keeps the two apart, and both its debugging and its plan-execution skill point to one separate verification unit.
+
+### D41. `docs/questioning.md` (2026-12-09)
+
+The way Hive investigates uncertainties, challenges assumptions and works through decisions with the user is consistent across all relevant skills. It is a shared document, separate from artifact management:
+
+- `docs/artifacts.md` defines where questions belong, how they are recorded and how their resolution affects the artifacts.
+- `docs/questioning.md` defines how questions are investigated, presented, discussed and resolved.
+
+The procedure makes Hive critical, collaborative and efficient without turning every development activity into an unnecessarily exhaustive interview.
+
+**Investigation before questioning**
+
+- Before asking the user, the relevant authoritative project knowledge is investigated.
+- A question already answered by existing specifications, guides, documentation or previously established decisions is not asked.
+- When authoritative sources contradict each other, the contradiction is presented. One interpretation is never silently selected.
+- Questions focus on uncertainties that genuinely require clarification or a decision.
+
+**Adaptive question grouping.** One question at a time is a reasonable default for complex or consequential decisions, not an unconditional rule. The skill adapts to the nature of the questions:
+
+- Complex decisions are generally discussed individually.
+- Dependent questions are addressed in an appropriate dependency order. A question whose answer depends on an unresolved decision is not asked prematurely.
+- Small, independent questions may be grouped when that improves efficiency.
+- The user's preferred pace and depth of discussion are respected.
+
+The objective is meaningful discussion and reliable resolution, not a maximum or minimum number of questions per message.
+
+**Recommendations**
+
+- A recommendation accompanies a question whenever the agent has sufficient knowledge and evidence to give a meaningful one. For significant decisions it explains its reasoning, the relevant alternatives and the trade-offs.
+- A recommendation is not mandatory for every question. Some questions concern unknown business facts, stakeholder preferences or information the agent cannot reliably infer; inventing a recommendation there would introduce bias or speculation.
+- The agent distinguishes established facts, assumptions, recommendations and decisions that belong to the user.
+
+**Proportional depth**
+
+- Critical questioning is proportional to the complexity, consequences, risks and reversibility of the decisions involved.
+- The agent actively investigates missing requirements, contradictions, edge cases, invalid assumptions and meaningful failure conditions. It does not generate speculative questions merely to make the discussion appear comprehensive.
+- Avoided: hypothetical edge cases with no meaningful relevance to the current scope; reopening established decisions without new evidence; asking the user to decide ordinary details that are already delegated or governed by project conventions; expanding the scope of an activity through unnecessary questioning; continuing a discussion indefinitely in pursuit of theoretical completeness.
+- The activity concludes when its established completion criteria are satisfied, not when every imaginable uncertainty has been eliminated.
+
+**Explicit delegation and user authority**
+
+- Silence, omitted answers and ambiguous responses are never interpreted as agreement. Unresolved questions stay open according to the artifact rules (D8).
+- The user can explicitly delegate decisions to the agent, including a group or category of decisions, for example ordinary technical decisions or the adoption of the agent's recommendations within an agreed scope. Such delegation is valid authorization, not implicit agreement.
+- The agent respects the boundaries of the delegation and documents the resulting decisions in the responsible artifacts.
+
+**Continuous artifact refinement**
+
+- Questions and their answers are reflected in the responsible artifacts throughout the discussion. Resolved decisions are incorporated immediately and do not accumulate in conversational context until the end of the activity.
+- A question is removed from `Open Questions` only once it has actually been resolved through authoritative evidence, an explicit user decision or valid delegation.
+- The final review and completion rules (D8, D16) are unchanged.
+
+**Research and other techniques**
+
+- Research is not exclusive to `hive-explore`. Technical design, product definition, debugging and other activities may also require it.
+- No shared research document is introduced now. If several skills require the same research procedure, the principles of D35 apply.
+
+**Why:** a skill that prints nine questions at once gets three answers, and treating the silence on the other six as agreement puts unconfirmed assumptions into the specification. If each skill described its own way of asking, at least five descriptions would exist and the user would meet a different style in each activity. Pocock has one questioning skill of 30 lines called from five other skills. Its rule of asking every currently answerable question in one round is not taken over.
+
+### D42. The initial set of shared documents (2026-12-09)
+
+These eight documents are the initial shared-document structure. Their responsibilities are cohesive and distinct; no further shared document is justified at this stage.
+
+| Document | Holds | Decided in | Read by |
+| --- | --- | --- | --- |
+| `docs/specification-format.md` | Living and delta format, validation, consolidation | D2, D13 to D16, D46 | Skills that write, check or consolidate specifications |
+| `docs/artifacts.md` | Structure, sections, open questions, relationships, artifact development | D35, D36, D43 to D45 | All twelve |
+| `docs/session-log.md` | The temporary log of an activity | D9, D37, D38 | Skills that keep a log; `hive-next` to find unfinished activities |
+| `docs/knowledge-discovery.md` | Finding and using project knowledge | D10 | Skills that rely on project knowledge |
+| `docs/personas.md` | How personas are used | D39 | Skills that use personas |
+| `docs/questioning.md` | How questions are worked through with the user | D41 | Skills that work questions through with the user |
+| `docs/debugging.md` | How failures are investigated | D40 | `hive-fix`; `hive-implement` when something fails |
+| `docs/verification.md` | How claims are substantiated | D40 | Any skill that makes a claim that needs evidence |
+
+Which of these a given skill reads is stated in that skill when it is written.
+
+**Deliberately not shared documents**
+
+- Testing practices: project knowledge (D40).
+- Research and brainstorming: no shared document now (D41).
+- Templates: the sections are in `artifacts.md` (D36).
+- The table of what comes next: `hive-next` (D25). The blocking rules it rests on are in `artifacts.md`.
+- Running reviewers and consolidating their findings: `hive-review` (D39).
+- Root causes of knowledge findings: `hive-improve` (D11).
+- Handing implementation tasks to subagents: `hive-implement` (D21).
+
+**Future shared instructions.** When further reusable instructions are discovered during skill development:
+
+1. Determine whether the instructions are genuinely shared or specific to one activity.
+2. Determine whether they belong within the responsibility of an existing shared document.
+3. Introduce a new shared document only when its distinct responsibility and usage pattern justify the separation under D35.
+
+Discovering a shared rule does not automatically justify another document.
+
+**Document references**
+
+- Each skill explicitly references the shared documents it requires (D5).
+- Chains of references are avoided: a skill does not load one document that instructs it to load another, which points to further mandatory instructions.
+- Cross-references between documents are acceptable where they establish responsibility boundaries or connect related concepts. They never become a mechanism for implicitly discovering essential instructions.
+- Each shared document keeps the single authoritative definition of its rules.
+
+**Completeness.** This is the initial structure, not an immutable list. Writing and evaluating the skills may reveal missing instructions, unclear responsibility boundaries or opportunities to reorganize. Such improvements are justified by actual needs and follow the established principles; they are not introduced speculatively.
+
+**Distribution boundary**
+
+- The eight shared documents, together with the applicable persona definitions, are project-facing runtime resources.
+- Internal design decisions, research findings, framework development instructions, evaluation resources and other Hive-maintenance material stay separate and are never distributed to consuming projects (D12, D28).
+
+### D43. Confirmed artifact conventions and the final review (2026-12-09)
+
+Confirms and clarifies conventions that `docs/artifacts.md`, `docs/questioning.md` and `docs/session-log.md` introduced when they were written.
+
+**Task verification evidence**
+
+- A task in `tasks.md` has a `Verify:` line; a ticked task has an `Evidence:` line.
+- Evidence is not limited to executed commands. Manual verification, inspection, behavioral reproduction and other appropriate methods are supported.
+- The evidence identifies what was verified, how it was verified, the observed result and when the verification occurred.
+
+**Technical decisions and rejected alternatives**
+
+- `design.md` has one `###` heading per technical decision.
+- A rejected alternative stays in `design.md` only when it contributes lasting value to understanding the decision and its rationale.
+- Temporary rejected approaches and discussion history belong in the session log (D9). The technical design is not a record of the entire decision-making process.
+
+**Other confirmed conventions**
+
+- A `Depends on` entry has the form `- <change-name>: <reason>` (D4).
+- `Exclusions` states explicitly when there are none.
+- Questions are presented in plain, independently understandable language, with examples where helpful (D41).
+- The session log layout: a heading per date with appended bullets, and a `Resume at:` line (D37).
+
+**Final review (D8)**
+
+- Required sections being present, every decision documented, no unrecorded assumption and no contradiction are necessary but not sufficient. An artifact can satisfy all four and still be substantively incomplete.
+- The final review additionally establishes that the artifact fulfills its intended responsibility and adequately covers the agreed scope. For example:
+  - product definition covers the relevant business behavior, requirements, scenarios, constraints and edge cases;
+  - technical design addresses the significant technical decisions required to realize the agreed behavior;
+  - implementation planning covers the necessary implementation and verification work.
+- `docs/artifacts.md` defines this general completeness requirement. The individual skills define the activity-specific review criteria.
+- The review is proportional to the scope and risks of the activity and does not demand theoretical completeness.
+- An artifact is never considered complete merely because its mandatory sections are present and internally consistent.
+
+### D44. Verification evidence without `tasks.md` (2026-12-09)
+
+No additional persistent artifact is introduced solely for storing verification evidence.
+
+| Activity | Where the evidence goes |
+| --- | --- |
+| Standalone bug fix (`hive-fix`) | The completion report, supported by appropriate regression tests or other evidence where applicable |
+| Bootstrap change (`hive-bootstrap`), and any other change without a `tasks.md` | The existing `idea.md`, under `## Verification` |
+| Migration (`hive-migrate`) | The migration results describe the verification performed. Evidence belonging to migrated pending changes is preserved in their appropriate artifacts |
+
+- If an activity is interrupted, relevant temporary verification context may be preserved in its session log.
+- There is no permanent verification history and no evidence registry.
+
+**The `Verification` section of `idea.md`.** It is the standard location for persistent verification evidence of any change that has no `tasks.md`, not only of bootstrap changes.
+
+- A change with a `tasks.md` records implementation verification evidence in its tasks.
+- A change without a `tasks.md` records the required verification evidence under `## Verification` in `idea.md`.
+- The section is conditional. It is not created when there is no relevant verification evidence to record.
+- A `tasks.md` is never created solely to store verification evidence or findings.
+- If a change later grows in complexity and requires a `tasks.md`, the relevant implementation evidence and findings are transferred where appropriate, without duplicating information or losing valid evidence.
+
+### D45. Findings in `idea.md` and `design.md` (2026-12-09)
+
+Extends D36.
+
+- `idea.md` and `design.md` may hold an optional `## Findings` section for findings relevant to knowledge consolidation.
+- A finding is recorded in the artifact associated with the activity in which it was discovered. A `tasks.md` is never created prematurely merely to preserve a knowledge finding.
+- `hive-improve` and `hive-close` consider the relevant findings throughout the change's artifacts, not exclusively in `tasks.md` (D11, D23).
+- Findings are not duplicated between artifacts.
+- Unresolved behavioral, technical or planning decisions remain open questions in their respective artifacts (D8). They are not knowledge consolidation findings.
+- When `hive-implement` works on a change without a `tasks.md`, the relevant implementation departures and knowledge findings are recorded in the `Findings` section of `idea.md`. This settles the point that [skills.md](skills.md) left open for trivial changes.
+
+### D46. Validating a delta against its prerequisites (2026-12-09)
+
+Closes a gap in the specification format between D4 and D13.
+
+- A dependent change can reference a requirement or scenario that an explicitly declared prerequisite change introduces or renames, even while that prerequisite is not yet consolidated.
+- Validation during product definition therefore considers the projected specification state that results from the applicable prerequisite deltas.
+- Only explicitly established dependencies contribute to the projected state. Unrelated pending changes are never treated as established behavior.
+- The existing dependency ordering, conflict detection and cycle detection rules apply (D4).
+- The projected state is a validation context. It is not an additional persistent specification and never modifies the living specifications.
+- During actual consolidation the prerequisites must already have been consolidated, and validation is performed again against the current living specifications (D23).
+- `docs/specification-format.md` and the dependency instructions in `docs/artifacts.md` reflect this distinction consistently.
+
+### D47. Origin of adapted material (2026-12-09)
+
+Settles the mechanism that description 16.4 left open.
+
+- The origin of adapted material is recorded in Hive's internal development documentation: the upstream source, the revision where available, the license, and the concepts or procedures adopted or adapted.
+- This applies even when Hive expresses the adopted concepts in its own words.
+- There is no dedicated tracking mechanism. The record is kept in [research-findings.md](research-findings.md).
+- Runtime instructions stay independent of upstream frameworks, except where licensing or attribution requirements demand otherwise (D1).
+
 ## Scope of the design sessions
 
-The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34). Decided in separate sessions, not here:
+The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34). The shared documents were decided in their own session and are recorded above (D35 to D47). Decided in separate sessions, not here:
 
 - The writing of the persona documents (D6).
-- The writing of each skill, including its templates, the shared documents it needs, and whether it needs scripts, helpers or examples.
+- The writing of each skill, including which shared documents it reads and whether it needs scripts, helpers or examples.
 
 ## Open
 
-The core topics (D1 to D16) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34) in [personas.md](personas.md). Still open:
+The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34) in [personas.md](personas.md). Still open:
 
 - D12: where cross-component evaluation cases sit inside `evals/`.
 - Points left open for the persona documents are listed under "Open" in [personas.md](personas.md).
