@@ -1,8 +1,8 @@
 # Persona decisions
 
-Agreed decisions on which personas Hive has: their seats, their names, and which activities each leads, takes part in or reviews. The persona documents themselves are written separately, from this document.
+Agreed decisions on which personas Hive has: their seats, their names, and which activities each leads, takes part in or reviews. The persona documents themselves, written from this document, are in [docs/personas/](../personas/).
 
-The numbering continues from [skills.md](skills.md), which holds the skill decisions D17 to D28. References to D1 to D16 below point to [decisions.md](decisions.md), which also defines what a persona is (D6) and how personas are used (D7). The conceptual foundation is [Hive-Framework-Description.md](../../Hive-Framework-Description.md); supporting evidence is in [research-findings.md](research-findings.md). Only decisions confirmed by the project owner are listed as established.
+The numbering continues from [skills.md](skills.md), which holds the skill decisions D17 to D28. D51, on the content of the persona definitions, was added when they were written. References to D1 to D16 below point to [decisions.md](decisions.md), which also defines what a persona is (D6) and how personas are used (D7). The conceptual foundation is [Hive-Framework-Description.md](../../Hive-Framework-Description.md); supporting evidence is in [research-findings.md](research-findings.md). Only decisions confirmed by the project owner are listed as established.
 
 ## Established
 
@@ -198,9 +198,33 @@ Independent reviews stay optional (D22). The user remains free to select, add or
 
 **Why:** the seat that led a work product has already applied its angle throughout the activity and in its final review, so by default the review adds what that activity weighed least. Reviewing everything with everyone does not pay: Metaswarm requires that "all six must approve", counts "6 reviewers x 3 iterations = 18 cold starts" and needs a rule to merge duplicate findings; ADEV recorded panel reviews whose blockers did not converge.
 
+### D51. Content of the persona definitions (2026-12-09)
+
+The five persona definitions in [docs/personas/](../personas/) are written and complete. The persona structure (D29 to D31) is not reopened and no further persona is added at this stage.
+
+**What a definition is**
+
+- A definition expresses a professional perspective and principles in the five parts of D6. It is not a further procedural instruction document.
+- Shared collaboration procedures, the user's authority, skill assignments, questioning procedures and verification rules stay in their authoritative locations (D39 to D42) and are not restated in a definition.
+- No principle is worded so absolutely that it overrides the established rules on proportionality, delegation, activity boundaries or project knowledge.
+- Personas are distinct through their perspectives, their concerns and their communication preferences. There are no fictional biographies, theatrical behavior, artificial disagreements, catchphrases or exaggerated personality traits. The aim is better professional collaboration and decisions, not characters for entertainment.
+- A definition refers to its persona by name and assigns no pronouns.
+- Each cross-cutting concern of D29 appears in the definition whose perspective it fits; none is assigned to a single persona.
+
+**Points settled for individual personas**
+
+| Persona | Point |
+| --- | --- |
+| Cora | Cora's picture of the users is an informed assumption, not evidence. Cora questions whether a feature has real user value, but never presents an expected user reaction as a fact. Users, purchasers, stakeholders and other affected people are kept apart; their interests do not always align |
+| Priya | A change is checked against the established business rules and the intended behavior. Living specifications are authoritative for intended behavior; the existing implementation is evidence and may contain defects or deviations. Asking for a requirement's reason does not demand a documented justification for each one, and established rules are not reopened without a meaningful reason |
+| Anders | Architectural expertise also contributes during exploration and product definition, when feasibility, cost, constraints or risks materially affect product decisions. Contributing that expertise is distinct from establishing technical design decisions. Alternatives and trade-offs are weighed for significant decisions only; design effort follows importance, consequences and reversibility |
+| Diego | Represents professional implementation quality, not only feasibility and simplicity: readability and naming, correctness and consistency, fitting abstractions and clear responsibilities, no unintended side effects, testability, maintainability. Existing code is reused when suitable and named when defective, outdated or unsuitable. Ordinary local decisions are made within the agreed scope; a missing or contradictory convention is raised only when it materially affects correctness, consistency, architecture or wider project practices. Steps are small and verifiable, but intermediate states may be incomplete or failing |
+| Tilda | Only a relevant case whose expected behavior is genuinely unresolved becomes an open question, not one covered by a general rule, outside the agreed scope or without bearing on the change. Scenarios, failure conditions, regressions and evidence are examined in proportion to relevance and risk. Contributing before implementation stays emphasized |
+
+**Why:** the first drafts held principles that were true in spirit and too absolute as rules: "a case without an expected result is an open question" would turn every imaginable case into a blocking question against the questioning rules (D41); "a decision without its alternatives cannot be reviewed" would force comparisons on conventions; "say so instead of inventing one" would stop Diego at every undecided detail despite delegation. Anders was confined to work after product definition although the lead of an earlier activity may bring Anders in (D33, description 8.2). Diego is a default implementation reviewer (D34) and needs the quality criteria that review looks for.
+
 ## Open
 
 Not decided here:
 
-- The persona documents themselves (D6): each persona's perspective, communication style and principles.
-- D34: how several independent reviewers are run and how their findings are consolidated. Defined when `hive-review` is written.
+- Nothing. How several independent reviewers are run and how their findings are consolidated (D34) is settled with the skill `hive-review`; see the clarifications under D22 in [skills.md](skills.md).

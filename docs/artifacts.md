@@ -41,7 +41,8 @@ The state of an idea or change is never stored. It is read from what exists:
 - the directory the folder sits in;
 - the contents of its files;
 - the `Open Questions` sections;
-- the task checkboxes;
+- the task checkboxes, with their `Evidence:` and `Reopened:` lines;
+- the `Verification` section of `idea.md`;
 - the `Depends on` sections.
 
 Rules:
@@ -92,11 +93,12 @@ The sections below are the minimum structure of each file. Every skill finds the
 | `Scope` | What this change covers | Once product definition is complete |
 | `Exclusions` | What is deliberately not part of it; says so when nothing is excluded | Once product definition is complete |
 | `Depends on` | Other changes this one needs (see [Relationships between changes](#relationships-between-changes)) | Only when there is a dependency |
-| `Findings` | Findings from exploration and product definition, and from implementation when the change has no `tasks.md` (see [Findings](#findings)) | Optional |
+| `Findings` | Findings from exploration and product definition, and from a later activity that has no artifact of its own in this change (see [Findings](#findings)) | Optional |
 | `Verification` | Verification evidence of a change that has no `tasks.md` (see [Verification evidence](#verification-evidence)) | Only when the change has no `tasks.md` and there is evidence to record |
 | `Open Questions` | Unresolved questions about scope and behavior (see [Open questions](#open-questions)) | Always |
 
 - An idea in `ideas/` needs only `What and why` and `Open Questions`. The other sections are established during product definition.
+- `None` under `Open Questions` in `idea.md` is written by product definition. Exploration never writes it: an idea with no question known so far has the heading and nothing under it.
 - A change that restores or preserves behavior already defined in a living specification names that specification instead of adding a delta.
 
 ### `design.md`
@@ -156,17 +158,26 @@ The sections below are the minimum structure of each file. Every skill finds the
   ```
 
 - **A task that cannot be completed as written** stays unticked. What is in the way becomes a finding or an open question.
-- **Evidence that no longer holds.** When the evidence of a ticked task is invalidated, by a later change or by a review finding, the box is unticked until the verification has been repeated.
+- **A ticked task that no longer holds.** When the work of a ticked task has to be redone, or its evidence is invalidated, by a later decision, a later change or a review finding, the box is unticked. The `Evidence:` line is replaced by a `Reopened:` line that says when and by what the task was invalidated. Once the task is done and verified again, the `Reopened:` line gives way to the new `Evidence:` line.
+
+  ```markdown
+  - [ ] 2. Refuse deletion of an active club
+    - Verify: integration test "deleting an active club is refused"
+    - Reopened: 2026-12-11, deletion is now also refused while a club has unpaid invoices (requirement `Club deletion`)
+  ```
 
 ### Findings
 
 A finding is something the closing review of the change should look at: a departure from the specifications, the design or the tasks, a correction by the user, a problem with the project's knowledge, a lesson from the work.
 
 - A finding is one bullet: what was done or found, why, and what it affects.
-- It is recorded in the artifact of the activity in which it was made: `idea.md` for exploration and product definition, `design.md` for technical design, `tasks.md` for planning and implementation. When a change is implemented without a `tasks.md`, the findings from implementation go into `idea.md`. No `tasks.md` is created merely to hold a finding.
+- It is recorded in the artifact of the activity in which it was made: `idea.md` for exploration and product definition, `design.md` for technical design, `tasks.md` for planning and implementation. When the activity has no artifact of its own in the change, because the change needs no `design.md` or is built without a `tasks.md`, its findings go into `idea.md`. No file is created merely to hold a finding.
 - It is recorded once. A finding is never repeated in another artifact.
 - An unresolved decision about behavior, design or planning is an open question, not a finding. A departure that changes agreed behavior or a technical decision is raised as an open question in the responsible artifact when it is discovered.
 - Whoever needs the findings of a change, to close it or to learn from it, reads the `Findings` sections of all its artifacts.
+- A finding stays for as long as something still needs what it says. It is removed when its information has been written into the artifact that is authoritative for it, for example an open question, a reopened task or the project's own knowledge, or when it has been fully dealt with and no later activity needs it.
+- That knowledge consolidation has looked at a finding does not by itself remove it. A recorded departure from the specifications, the design or the tasks stays until the change is closed, whatever was decided about improving the project's knowledge. So does anything that is still needed to identify outstanding work, to recognize evidence that does not hold, or to resolve a contradiction, until it is recorded where it belongs.
+- A finding of which only part is still needed is rewritten to say that part. It gets no status and no marker, and no list of handled findings is kept.
 
 ### Verification evidence
 
@@ -179,9 +190,31 @@ Evidence says what was verified, how, what was observed, and when. The method ca
 | An activity that works on no change, for example a standalone defect correction or a migration | The report given to the user when the activity completes. Evidence that belongs to a pending change goes into that change's artifacts |
 
 - Verification that an interrupted activity has already carried out may be kept in its session log until it reaches its place.
-- The `Verification` section is created only when there is evidence to record.
+- The `Verification` section is created only when there is something to record in it.
+- An entry under `Verification` that no longer holds is not left standing as evidence. It is replaced by a `Reopened:` line, as for a task, that says when and by what it was invalidated and so what has to be corrected or verified again. The line gives way to the new evidence once that is done. Obsolete evidence is not kept.
+- A `Reopened:` line is also how outstanding work is recorded on a change that has no `tasks.md`, for example a trivial correction that a review found necessary. It is added under `Verification`, and the section is created for it if the change has none yet. It states the outstanding work and claims no earlier evidence. No `tasks.md` and no open question is created for it.
+
+  ```markdown
+  ## Verification
+
+  - Reopened: 2026-12-11, review: the refusal message still names the old limit of 10 members; correct it and check the message again
+  ```
 - No `tasks.md` or other file is created only to hold evidence, and no history or registry of verifications is kept.
 - When a change later grows and gets a `tasks.md`, the evidence and findings from implementation that are still relevant move there from `idea.md`. Nothing is recorded twice, and evidence that is still valid is not lost.
+
+### When a change is built and verified
+
+Whether a change is built and verified is read from its artifacts, like everything else about its progress. It is stored nowhere. A change is built and verified when all of this holds:
+
+- its product definition is complete: `Open Questions` in `idea.md` says `None`;
+- its `design.md` and `tasks.md`, where it has them, are complete: their `Open Questions` say `None`;
+- where it has no `design.md` or no `tasks.md`, it needs none: no significant technical decision is left unmade, and its implementation needs no plan;
+- its implementation is done and the evidence for it still holds:
+  - with a `tasks.md`, every task is ticked;
+  - without one, the evidence is under `Verification` in `idea.md`, and no `Reopened:` line stands there;
+- a change that needs no implementation, for example one that only writes down existing behavior, meets the last point through the evidence under `Verification` alone.
+
+Whether recorded evidence still holds is judged as [verification.md](verification.md) describes. A change is not built merely because every box is ticked, and consolidation is not what makes it built: a prerequisite can be built long before it is consolidated.
 
 ### Further sections
 
@@ -232,12 +265,38 @@ A question is recorded in the artifact that is responsible for it, under `## Ope
 
 - Exploration and product definition are not blocked by questions in `idea.md`; they are the activities that resolve them. An idea may leave exploration with questions still open.
 - A blocked activity does not work around the question. It waits, or the question is resolved first.
+- The block holds for as long as the question is open: when the activity is started, when it is continued in a later session, and from the moment a question is raised while it is under way. That an activity was already started lifts nothing.
+- What is blocked is the work that depends on the answer. Work of the blocked activity that demonstrably does not depend on it may still be done, for example a task for a requirement the question does not touch. Where that cannot be established reliably, the work waits. In an artifact that was never completed, nothing counts as settled.
+- A blocked activity is not complete while the question is open.
 
 ### Reopening
 
 - An activity that discovers an unresolved question belonging to an earlier artifact adds it to that artifact, replacing `None`.
 - This reopens the earlier activity. Everything that depends on the artifact is blocked again until the question is resolved.
 - The discovering activity does not decide the question on the earlier artifact's behalf.
+
+### When an artifact changes after work was built on it
+
+A decision can change an artifact that later work already rests on: behavior changes after the design was settled, a technical decision changes after tasks were ticked. The activity that makes the change follows its consequences through the change before it completes.
+
+1. Identify what rests on the changed content: decisions in `design.md`, tasks in `tasks.md`, work already implemented, recorded verification evidence, and the changes that depend on this one.
+2. Deal with each according to what the change requires of it:
+
+| What the change requires | What is done |
+| --- | --- |
+| Something has to be decided, or decided again, in an artifact another activity is responsible for; or that artifact no longer covers what it has to cover, for example a plan without a task for new behavior | An open question in that artifact says what is missing, replacing `None`. It blocks what depends on the artifact, as any open question does |
+| Completed work has to be redone, or its verification repeated | The task is unticked, as described under [`tasks.md`](#tasksmd). An entry under `Verification` in `idea.md` is reopened, as described under [Verification evidence](#verification-evidence) |
+| Nothing | Nothing. Decisions, tasks and evidence the change does not affect stay exactly as they are |
+
+- No open question is recorded where nothing has to be decided and the consequence is only rework or renewed verification.
+- The activity does not do the work of the activities it affects. It does not redesign, replan or reimplement on their behalf.
+- The user is told what is affected and what stays valid.
+
+The same holds across changes. Work done outside a pending change can alter what that change assumes, has implemented or has verified: a standalone defect correction, the consolidation or discarding of another change. The activity that does this work looks at the pending changes it touches and applies the table above to each of them.
+
+- A pending change can be affected without a delta for the same capability: it may assume the altered behavior, rest a technical decision on it, or hold work or evidence that was obtained against it. A delta that still validates does not show that what it assumes still holds.
+- The look is proportional. It starts from what actually changed and follows it to the pending changes that have a recognizable relation to it. Unrelated changes are not examined.
+- Only what is demonstrably affected is reopened; a possible effect that cannot be confirmed is reported to the user and reopens nothing.
 
 ## Relationships between changes
 
@@ -261,17 +320,19 @@ Several changes can be pending at the same time. Only dependency is written down
 - Each entry names the other change by its folder name and gives one line of reason.
 - A dependent change may be specified and designed before its prerequisite is built. Its delta may build on what the prerequisite's delta adds, changes or renames. Until the prerequisite is consolidated, such a delta is validated against the living specification as it will stand with the declared prerequisites carried out; [specification-format.md](specification-format.md) defines this.
 - Only a declared dependency has this effect. Other pending changes are never treated as established behavior.
-- Implementation of the dependent change waits until the prerequisite is built. Its consolidation waits until the prerequisite is consolidated.
+- Implementation of the dependent change waits until the prerequisite is [built and verified](#when-a-change-is-built-and-verified). Its consolidation waits until the prerequisite is consolidated.
 - A cycle is found by following the `Depends on` sections from change to change. It has to be resolved, because no change in it could be built first.
 - When a change is consolidated or discarded, the same activity updates the changes that depend on it:
   - Consolidated: the dependency is fulfilled and its entry is removed.
-  - Discarded: the entry is never removed as if the dependency had been fulfilled. The gaps this leaves in behavior, design or planning are recorded in the responsible artifacts of the dependent change.
+  - Discarded: the entry is never removed as if the dependency had been fulfilled. The gaps this leaves in behavior, design or planning are first recorded in the responsible artifacts of the dependent change; only then is the entry removed.
 
 ### Overlap, conflict and staleness
 
 - An overlap is not a conflict. Whether two overlapping changes conflict is decided by reading their delta operations and the requirements they touch.
 - A conflict is never resolved by letting one change silently overwrite the other.
 - The stale check compares when the living specification last changed with when the delta was last edited. It needs committed work, and it covers only the capabilities a change has a delta for, not ones it merely relies on.
+- While a declared prerequisite is not yet consolidated, its delta is part of what the dependent delta builds on. The stale check then also asks whether that prerequisite's delta was edited after the dependent one.
+- A delta that may be stale is validated again: against the living specification, or against the projected state while declared prerequisites are not yet consolidated; [specification-format.md](specification-format.md) defines both. At consolidation the stricter rule there applies.
 
 ## Developing an artifact
 

@@ -61,6 +61,7 @@ A reviewer who followed the discussion tends to agree with it. An independent re
 
 - The reviewing agent is given the persona's full definition in its instructions, not a pointer to the file. It is given the work under review and what that work must agree with.
 - It is given nothing from the conversation that produced the work: no reasoning, no assumptions, no rejected alternatives.
+- The context has to be fresh in fact. A second agent that inherits the conversation, such as a copy of the current session, is not independent, however it was started.
 - Where the coding agent cannot start a second agent, the review runs in the same conversation, and the user is told so plainly.
 
 How a review is run, who reviews what, and how findings are brought together is defined by `hive-review`.

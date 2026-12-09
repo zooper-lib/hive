@@ -530,7 +530,7 @@ A change's `idea.md` and its delta specifications are parts of one logical produ
 
 ## Shared documents
 
-Which shared documents Hive has under D5. D17 to D28 are in [skills.md](skills.md), D29 to D34 in [personas.md](personas.md); the numbering continues here.
+Which shared documents Hive has under D5. D17 to D28 are in [skills.md](skills.md), D29 to D34 and D51 in [personas.md](personas.md); the numbering continues here.
 
 ### D35. How shared documents are organized, and `docs/artifacts.md` (2026-12-09)
 
@@ -610,7 +610,7 @@ A session log belongs to an individual development activity, not to the idea or 
 | Continuation | The final entry of an interrupted session identifies where to resume |
 | Cleanup | Deleted when its activity completes, after all relevant lasting information has been incorporated into the responsible artifacts |
 
-- Each producing skill manages only its own session log. Completing one activity never deletes or otherwise modifies the log of another activity.
+- Each producing skill manages only its own session log. Completing one activity never deletes or otherwise modifies the log of another activity. D50 adds one exception, the handover from unfinished exploration.
 - Independent reviewers never receive session logs (D22).
 
 **State derivation**
@@ -800,8 +800,8 @@ These eight documents are the initial shared-document structure. Their responsib
 | Document | Holds | Decided in | Read by |
 | --- | --- | --- | --- |
 | `docs/specification-format.md` | Living and delta format, validation, consolidation | D2, D13 to D16, D46 | Skills that write, check or consolidate specifications |
-| `docs/artifacts.md` | Structure, sections, open questions, relationships, artifact development | D35, D36, D43 to D45 | All twelve |
-| `docs/session-log.md` | The temporary log of an activity | D9, D37, D38 | Skills that keep a log; `hive-next` to find unfinished activities |
+| `docs/artifacts.md` | Structure, sections, open questions, relationships, artifact development | D35, D36, D43 to D45, D49, D52, D53 | All twelve |
+| `docs/session-log.md` | The temporary log of an activity | D9, D37, D38, D50 | Skills that keep a log; `hive-next` to find unfinished activities |
 | `docs/knowledge-discovery.md` | Finding and using project knowledge | D10 | Skills that rely on project knowledge |
 | `docs/personas.md` | How personas are used | D39 | Skills that use personas |
 | `docs/questioning.md` | How questions are worked through with the user | D41 | Skills that work questions through with the user |
@@ -904,7 +904,9 @@ Extends D36.
 - `idea.md` and `design.md` may hold an optional `## Findings` section for findings relevant to knowledge consolidation.
 - A finding is recorded in the artifact associated with the activity in which it was discovered. A `tasks.md` is never created prematurely merely to preserve a knowledge finding.
 - `hive-improve` and `hive-close` consider the relevant findings throughout the change's artifacts, not exclusively in `tasks.md` (D11, D23).
+- The same holds for any activity that has no artifact of its own in the change: a technical design or a planning that concludes the change needs no `design.md` or `tasks.md` records its findings in `idea.md`. (Added 2026-12-09 with D48.)
 - Findings are not duplicated between artifacts.
+- A finding stays for as long as something still needs what it says. It is removed when its information has been written into the authoritative artifact for it or is fully dealt with and no longer needed, not merely because `hive-improve` has investigated it. Implementation departures, and what is needed to identify outstanding work, to recognize invalid evidence or to resolve a contradiction, are preserved. No findings registry and no finding status is introduced. (Added 2026-12-09 with the third batch of skills.)
 - Unresolved behavioral, technical or planning decisions remain open questions in their respective artifacts (D8). They are not knowledge consolidation findings.
 - When `hive-implement` works on a change without a `tasks.md`, the relevant implementation departures and knowledge findings are recorded in the `Findings` section of `idea.md`. This settles the point that [skills.md](skills.md) left open for trivial changes.
 
@@ -929,19 +931,69 @@ Settles the mechanism that description 16.4 left open.
 - There is no dedicated tracking mechanism. The record is kept in [research-findings.md](research-findings.md).
 - Runtime instructions stay independent of upstream frameworks, except where licensing or attribution requirements demand otherwise (D1).
 
+### D49. A changed artifact and the work built on it (2026-12-09)
+
+Closes a gap D8 left. Reopening covers a question that belongs to an earlier artifact. It does not cover a decision that changes an artifact which later work already rests on: behavior that changes after the design was settled, a technical decision that changes after tasks were ticked. The rule is defined in `docs/artifacts.md`, because the situation can occur in several activities, not only in product definition.
+
+- The activity that makes the change identifies what it affects: later artifacts, implemented work, tasks, verification evidence, and the changes that depend on this one.
+- Where a new decision is required, an open question is recorded in the responsible artifact. The same holds where that artifact no longer covers what it has to cover, for example a plan without a task for new behavior: the question says what is missing.
+- Where completed tasks or verification evidence are invalidated, the existing invalidation rule applies: the task is unticked. Its `Evidence:` line is replaced by a `Reopened:` line that says when and by what it was invalidated, so that a later session can tell why a task whose code exists is unticked.
+- Evidence under `## Verification` in `idea.md` that becomes invalid is no longer presented as valid evidence. It is replaced by a `Reopened:` line that keeps the reason for the invalidation, because that is useful for the implementation or verification that follows. No history of obsolete evidence is kept.
+- No artificial open question is created where nothing has to be decided and the consequence is only rework or renewed verification.
+- Decisions, tasks and evidence that are not affected stay intact.
+- The activity does not redesign, replan or reimplement on behalf of the activities it affects.
+- The rule holds across changes as well. A standalone defect correction, or the consolidation or discarding of another change, can alter what a pending change assumes, has implemented or has verified. The activity that does this work applies the same rule to the pending changes it touches. Only what is demonstrably affected is reopened; merely informing the user is not enough when evidence is demonstrably invalidated.
+- A pending change can be affected without a delta for the same capability, and a delta that still validates does not show that its assumptions hold. The assessment starts from what actually changed and stays proportional: unrelated changes are not examined and nothing is reopened speculatively.
+
+**Why:** without the rule, `None` in `design.md` and ticked boxes in `tasks.md` would go on asserting a completeness that no longer holds, and guidance would recommend closing the change (D8, D25). Recording an open question for every consequence would in turn block activities on decisions nobody has to make.
+
+### D50. Handover from unfinished exploration to product definition (2026-12-09)
+
+A narrowly defined exception to the log ownership rule of D37, defined in `docs/session-log.md`.
+
+- An idea whose folder still holds `hive-explore.log.md` has an unfinished exploration. When it is taken up, the user decides how the exploration ends.
+- If the user finishes exploring first, the normal exploration lifecycle applies (D18, D9).
+- `None` under `Open Questions` in `idea.md` marks a completed product definition (D16). Exploration never writes it; an idea with no question known so far has the heading and nothing under it.
+- If the user explicitly proceeds with product definition, `hive-specify` concludes the exploration through a controlled handover: relevant findings, decisions, context and unresolved questions are preserved in the responsible artifacts, and only then is the exploration log removed. The user does not have to start `hive-explore` merely to clean up.
+- When only part of the idea is taken up, the exploration context that still concerns the remaining idea is preserved. The log stays with the idea in `ideas/` and gets an appended entry that says what was taken up and where to resume. Nothing is silently discarded, and no inconsistent resume point is left.
+- This is the only case in which a skill writes to or deletes the log of another activity.
+
+**Why:** moving the idea folder moves the log with it. `hive-specify` may not manage that log, and `hive-explore` works on ideas in `ideas/`, so the log would stay orphaned in a change folder, where guidance would read it as an unfinished activity (D37).
+
+### D52. Blocking while an activity is under way (2026-12-09)
+
+Makes the blocking rule of D8 precise for work that has already begun. Defined in `docs/artifacts.md`, because it applies to technical design, implementation planning and implementation alike.
+
+- A block holds for as long as the question is open: when the activity is started, when it is continued in a later session, and from the moment a question is raised during it. That an activity was already started lifts nothing.
+- What is blocked is the work that depends on the answer. Work that demonstrably does not depend on it may still be done; where that cannot be established reliably, the work waits. In an artifact that was never completed, nothing counts as settled.
+- A blocked activity is never complete while the question is open.
+
+**Why:** the skills checked for open questions when starting and separately allowed unaffected tasks to go on after an artifact was reopened. Without one rule for both, a later session could carry on with blocked work merely because the implementation had been started, or refuse work that the earlier session was allowed to do.
+
+### D53. When a change is built and verified (2026-12-09)
+
+Defined in `docs/artifacts.md`. Implementation of a dependent change, consolidation and guidance all rest on it (D4, D23, D25). It is derived from the artifacts; no completion status is introduced (D8).
+
+- A change is built and verified when its product definition and, where they exist, its technical design and plan are complete, no blocking question is open, and its implementation is done with verification evidence that still holds.
+- A change without a `tasks.md` shows this through the evidence under `Verification` in `idea.md` (D44), with no `Reopened:` line standing there.
+- A change that needs no implementation work can satisfy the conditions too.
+- A change is not built merely because every box is ticked, and consolidation is not what makes it built.
+- A `Reopened:` line under `Verification` also records outstanding work on a change without a `tasks.md`, for example a trivial correction found by a review, also when no verification entry existed before. It invents no earlier evidence, creates no artificial open question and requires no task list.
+
+**Staleness and projected state (D46).** While a declared prerequisite is built but not yet consolidated, its delta still contributes to the projected state of the dependent change. The stale check and the renewed validation of a dependent delta use that projected state, not the living specifications alone. At consolidation the stricter rules of D23 and D46 continue to apply.
+
 ## Scope of the design sessions
 
-The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34). The shared documents were decided in their own session and are recorded above (D35 to D47). Decided in separate sessions, not here:
+The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34; D51 was added when the persona documents were written). The shared documents were decided in their own session and are recorded above (D35 to D47); D49, D50, D52 and D53 were added while the skills were written. Decided in separate sessions, not here:
 
-- The writing of the persona documents (D6).
-- The writing of each skill, including which shared documents it reads and whether it needs scripts, helpers or examples.
+- The writing of each skill, including which shared documents it reads and whether it needs scripts, helpers or examples. The conventions for this are D48 in [skills.md](skills.md).
 
 ## Open
 
-The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34) in [personas.md](personas.md). Still open:
+The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md). Still open:
 
 - D12: where cross-component evaluation cases sit inside `evals/`.
-- Points left open for the persona documents are listed under "Open" in [personas.md](personas.md).
+- Points left open by the persona decisions are listed under "Open" in [personas.md](personas.md).
 - Points left open for the writing of the skills are listed under "Open" in [skills.md](skills.md).
 
 Deferred: how Hive's skills and documents reach a project (installation), including how framework improvement proposals travel from projects back to Hive (D11) and how internal and distributable resources are separated (D28).

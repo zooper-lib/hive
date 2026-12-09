@@ -2,7 +2,7 @@
 
 **Document purpose:** Consolidated product vision, conceptual requirements, established decisions, scope, and open design questions.
 
-**Status:** Conceptual foundation agreed; concrete architecture and implementation decisions remain open.
+**Status:** Conceptual foundation agreed. The design decisions are recorded in [docs/design/](docs/design/decisions.md) (D1 to D53) and the shared documents, the persona documents and the twelve skills are written. Evaluating the skills remains; see section 20.
 
 ---
 
@@ -742,29 +742,35 @@ The preceding sections define the agreed conceptual foundation. The following di
 - Continuous improvement covers both project artifacts and reusable framework components, with root-cause analysis and appropriate verification.
 - Backlog management, mandatory project memory, and distribution infrastructure are not part of the initial foundation.
 
-The following questions remain open. They require investigation of existing implementations, trade-off analysis, and concrete design decisions. They are not already settled architecture choices.
+The design questions this section originally left open have since been settled in the design sessions. The decisions are recorded in [decisions.md](docs/design/decisions.md), [skills.md](docs/design/skills.md) and [personas.md](docs/design/personas.md); the table below shows where each question was answered. Those records are authoritative where they are more specific than this description.
 
-| Design area | Open questions |
-| --- | --- |
-| Specification engine | Which existing engine best satisfies the requirements? Which capabilities are native, configurable, extensible, or missing? How can engine replacement or migration be supported without needless abstraction? |
-| Specification formats | Which established formats and conventions are suitable? How can semantic compatibility and portability be maintained? |
-| Change dependencies | How does the selected engine recognize ordering, conflicts, overlap, and stale assumptions? Which checks require skills or supplementary mechanisms? |
-| Artifact model | Which intermediate artifacts are genuinely necessary? How are product decisions, technical designs, tasks, review findings, and accepted specifications related without duplicating information? |
-| Directory structure | How should Hive organize its own framework components and managed artifacts while respecting established standards and engine constraints? |
-| Persona definitions | What representation supports reusable identities, responsibilities, meaningful behavior, and collaboration? Which initial personas are actually needed? |
-| Persona execution | How should single-persona activities, simulated discussions, independent review, delegated subagents, and runtime-specific capabilities be handled? |
-| Skill design | What conventions, granularity, composition mechanisms, shared references, and output expectations best support consistent portable skills? |
-| Commands and guidance | Which coherent Hive commands and entry points are appropriate? How should central next-step guidance recognize the active change and its state? |
-| Workflow representation | Are explicit declarative workflows useful, or are independently invocable skills with prerequisites, outputs, and guidance sufficient? How should compact tasks be coordinated? |
-| Temporary session persistence | What format and lifecycle reliably preserve unfinished discussions and allow safe removal after consolidation? |
-| Context discovery | How should relevant project instructions, guides, documentation, living specifications, and pending changes be located and selectively loaded? |
-| Knowledge consolidation | How should findings be classified, existing knowledge located, conflicts resolved, and reviewed changes applied without imposing a project documentation architecture? |
-| Evaluation | Which lightweight evaluation and regression mechanisms are useful for the foundation, and how should project-level instructions be tested where practical? |
-| Brownfield and migration | How should specification bootstrap and migration be implemented without silently treating existing code or incompatible source specifications as unquestionably correct? |
-| Reuse and maintenance | Which existing components should be adopted, adapted, or used as references? How should licensing, provenance, and selective upstream improvements be handled? |
-| Runtime integration | Which mechanisms are portable and which genuinely require coding-agent-specific support? How are unsupported capabilities handled transparently? |
+| Design area | Original question | Settled in |
+| --- | --- | --- |
+| Specification engine | Which existing engine best satisfies the requirements? Which capabilities are native, configurable, extensible, or missing? How can engine replacement or migration be supported without needless abstraction? | D1 |
+| Specification formats | Which established formats and conventions are suitable? How can semantic compatibility and portability be maintained? | D2, D13 to D15 |
+| Change dependencies | How does the selected engine recognize ordering, conflicts, overlap, and stale assumptions? Which checks require skills or supplementary mechanisms? | D4, D46 |
+| Artifact model | Which intermediate artifacts are genuinely necessary? How are product decisions, technical designs, tasks, review findings, and accepted specifications related without duplicating information? | D3, D8, D16, D36, D43 to D45, D49, D52, D53 |
+| Directory structure | How should Hive organize its own framework components and managed artifacts while respecting established standards and engine constraints? | D3, D5; separating internal from distributable resources is deferred (D28) |
+| Persona definitions | What representation supports reusable identities, responsibilities, meaningful behavior, and collaboration? Which initial personas are actually needed? | D6, D29 to D31, D51; the persona documents are in `docs/personas/` |
+| Persona execution | How should single-persona activities, simulated discussions, independent review, delegated subagents, and runtime-specific capabilities be handled? | D7, D32 to D34, D39 |
+| Skill design | What conventions, granularity, composition mechanisms, shared references, and output expectations best support consistent portable skills? | D5, D17 to D27, D48; each skill's shared-document references are recorded with its decision, and none has helpers (D42) |
+| Commands and guidance | Which coherent Hive commands and entry points are appropriate? How should central next-step guidance recognize the active change and its state? | D25, D28 |
+| Workflow representation | Are explicit declarative workflows useful, or are independently invocable skills with prerequisites, outputs, and guidance sufficient? How should compact tasks be coordinated? | D8, D17, D25: no workflow definitions |
+| Temporary session persistence | What format and lifecycle reliably preserve unfinished discussions and allow safe removal after consolidation? | D9, D37, D38, D50 |
+| Context discovery | How should relevant project instructions, guides, documentation, living specifications, and pending changes be located and selectively loaded? | D10 |
+| Knowledge consolidation | How should findings be classified, existing knowledge located, conflicts resolved, and reviewed changes applied without imposing a project documentation architecture? | D11, D23 |
+| Evaluation | Which lightweight evaluation and regression mechanisms are useful for the foundation, and how should project-level instructions be tested where practical? | D12; where cross-component cases sit in `evals/` is open |
+| Brownfield and migration | How should specification bootstrap and migration be implemented without silently treating existing code or incompatible source specifications as unquestionably correct? | D26, D27 |
+| Reuse and maintenance | Which existing components should be adopted, adapted, or used as references? How should licensing, provenance, and selective upstream improvements be handled? | D47, [research-findings.md](docs/design/research-findings.md) |
+| Runtime integration | Which mechanisms are portable and which genuinely require coding-agent-specific support? How are unsupported capabilities handled transparently? | Partly: D5 (Agent Skills standard), D7 (no second agent available). No dedicated decision yet |
 
-Distribution, packaging, installation, public release, and update mechanisms remain deferred. They may be informed by the design but are not reasons to constrain the foundation prematurely.
+Still open:
+
+- Evaluating the twelve skills (D12). They are written; only `hive-specify` has evaluation cases so far, and the further cases are listed in [skills.md](docs/design/skills.md).
+- Where cross-component evaluation cases sit inside `evals/` (D12).
+- Runtime integration beyond D5 and D7: which mechanisms need coding-agent-specific support and how unsupported capabilities are reported.
+
+Distribution, packaging, installation, public release, and update mechanisms remain deferred. They may be informed by the design but are not reasons to constrain the foundation prematurely. This includes how framework improvement proposals travel from projects back to Hive (D11). Renaming a capability and relocating its file is deferred until a concrete requirement arises (D14).
 
 ---
 

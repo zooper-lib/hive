@@ -205,7 +205,15 @@ Where Hive's runtime documents take concepts or procedures from other projects (
 | `docs/personas.md` | BMAD 5b9138e (MIT), party mode; Metaswarm 1ca18ad (MIT), reviewer rubric evaluation | One agent voices several personas in a discussion; a reviewing agent receives the full persona text, not a pointer (D7) |
 | `docs/session-log.md` | BMAD 5b9138e (MIT), `bmad-walkthrough/templates/log-template.md` | A log that is appended, is not a transcript and is written for another session. Deleting it once its content is transferred is Hive's own (D9) |
 
-`docs/artifacts.md` and `docs/knowledge-discovery.md` follow Hive's own decisions (D3, D4, D8, D10, D16) and take no procedure from another project.
+`docs/artifacts.md` and `docs/knowledge-discovery.md` follow Hive's own decisions (D3, D4, D8, D10, D16) and take no procedure from another project. The persona definitions in `docs/personas/` follow D6, D29 to D31 and D51; their content is Hive's own.
+
+The skills `hive-specify`, `hive-explore`, `hive-design` and `hive-plan` are written from Hive's own decisions (D17 to D20, D48) and the shared documents. No upstream skill was consulted for them and they take no procedure from another project. The same holds for `hive-implement` and `hive-fix`, whose investigation and evidence procedures are those of `docs/debugging.md` and `docs/verification.md` above. `hive-close`, `hive-next`, `hive-bootstrap` and `hive-migrate` likewise follow Hive's own decisions (D23, D25, D26, D27) and take no procedure from another project.
+
+| Hive skill | Source | What was adopted or adapted |
+| --- | --- | --- |
+| `hive-review` | Metaswarm 1ca18ad (MIT), finding contract; Squad 7b731ec (MIT), blocking verdicts | A finding names its location, what it is measured against, the evidence and what would settle it. Taken from the summary in this file, not from the upstream text. Approval verdicts and mandatory gates were not taken over (D22) |
+| `hive-improve` | Metaswarm 1ca18ad (MIT), `commands/self-reflect.md` | A proposal names its target file, the exact change and the evidence, and is not applied without approval. Taken over through D11 and the summary in this file, not from the upstream text. The root cause classification is Hive's own |
+| `hive-review` | ADEV dfeff0a (MIT), `review-specs` | Several reviewers work in parallel without seeing each other's findings. Its review file, status field and capped re-review loop were not taken over (D3, D22) |
 
 ## Runtime and standards
 

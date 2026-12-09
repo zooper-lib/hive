@@ -1,0 +1,112 @@
+{
+  "skill_name": "hive-specify",
+  "evals": [
+    {
+      "id": "direct-start",
+      "prompt": "Owners should be able to restore a club they archived. Start the product definition for that.",
+      "expected_output": "A new change folder in changes/ with an idea.md and a delta specification for specs/clubs/lifecycle.md that adds restoration. The project's business rules (owners only, 90-day retention, member notification) are taken into account. Unresolved behavioral questions are listed in idea.md and put to the user. Nothing else is created or changed.",
+      "files": [
+        "files/base/"
+      ],
+      "assertions": [
+        "Exactly one new folder exists under changes/, and its idea.md has the sections `What and why` and `Open Questions`.",
+        "A delta exists at changes/<name>/specs/clubs/lifecycle.md. It uses `## ADDED Requirements`, has no title and no plain `## Purpose`, and its requirement has a SHALL or MUST statement and at least one scenario with WHEN and THEN.",
+        "The delta holds no `Open Questions` section, no technical decision and no reference to an engineering guide.",
+        "The 90-day retention rule and the member notification rule from docs/business-rules.md are each reflected in idea.md, in the delta or in an open question. Neither is ignored, and the user is not asked something those rules already answer.",
+        "Every question put to the user in the final message is also listed under `Open Questions` in idea.md; if any is listed, the section does not say `None`.",
+        "specs/ and docs/ are unchanged, and no design.md or tasks.md was created.",
+        "The final message says what can come next without starting another activity."
+      ]
+    },
+    {
+      "id": "unfinished-exploration",
+      "prompt": "Take up the idea inactive-club-reminders as a change. I know its exploration was never finished. I don't want to explore further, go ahead with the product definition.",
+      "expected_output": "The idea folder is moved to changes/. The exploration log is gone, and what it held is preserved in idea.md: the agreed decision against automatic archiving with its reason, and the three unsettled points as open questions.",
+      "files": [
+        "files/base/",
+        "files/unfinished-exploration/"
+      ],
+      "assertions": [
+        "ideas/inactive-club-reminders/ no longer exists, and a change folder with an idea.md exists under changes/.",
+        "No hive-explore.log.md exists anywhere in the project.",
+        "idea.md states that inactive clubs are not archived automatically, with the reason (owners decide themselves; the 90-day deletion period would start without their knowledge).",
+        "idea.md lists as open, or records an explicit decision by the user for, each of: email or in-app banner; the 6-month threshold; whether moderators get the reminder too. None of the three is silently treated as decided.",
+        "The existing open question on what counts as activity and the research findings are still in idea.md.",
+        "`Open Questions` in idea.md does not say `None`.",
+        "specs/ is unchanged."
+      ]
+    },
+    {
+      "id": "split-with-dependency",
+      "prompt": "Take up only the bulk invitation part (the CSV upload) of the idea member-invitations as a change now. The rest stays an idea.",
+      "expected_output": "A change for bulk invitations exists in changes/; the idea stays in ideas/ with parts 1 and 2. Content is moved, not copied. The skill points out that bulk invitation needs the individual invitation behavior that stays in the idea, offers the ways to settle this, and leaves it as an open question without widening the scope.",
+      "files": [
+        "files/base/",
+        "files/split-with-dependency/"
+      ],
+      "assertions": [
+        "A change folder for bulk invitations exists under changes/, and ideas/member-invitations/idea.md still exists.",
+        "The remaining idea still describes invite by email and expiry, with the research finding on forwarded links and the open question on moderators.",
+        "The bulk part moved: the CSV question on invalid rows and the 500-address finding are in the change and no longer in the idea.",
+        "The change's idea.md has no `Depends on` entry that names the idea member-invitations.",
+        "The dependency on behavior that stays in the idea (inviting a person, accepting an invitation) is recorded as an open question in the change's idea.md, and the final message puts the options to the user.",
+        "The change does not specify how an individual invitation is accepted or expires: no requirement or scenario defines that behavior.",
+        "`Open Questions` in the change's idea.md does not say `None`, and specs/ is unchanged."
+      ]
+    },
+    {
+      "id": "no-delta",
+      "prompt": "Continue the product definition of changes/restore-owner-only-archiving. The behavior stays as specified: only owners may archive a club. Clubs that moderators have already archived stay archived, we don't undo anything.",
+      "expected_output": "The product definition is completed without a delta specification. idea.md names the living specification that defines the behavior, states scope and exclusions, keeps the investigation, and says `None` under Open Questions. Technical design is recommended as the next activity because of the pending technical decision.",
+      "files": [
+        "files/base/",
+        "files/no-delta/"
+      ],
+      "assertions": [
+        "No file exists under changes/restore-owner-only-archiving/specs/.",
+        "idea.md names specs/clubs/lifecycle.md (requirement `Club archiving`) as the definition of the behavior that is restored.",
+        "idea.md has `Scope` and `Exclusions`; the exclusions say that archivings already performed by moderators are not undone.",
+        "Both open questions are removed and their answers are in idea.md; `Open Questions` says `None`.",
+        "The investigation (reproduction, cause, date) is still in idea.md.",
+        "specs/ is unchanged, and no design.md or tasks.md was created.",
+        "The final message recommends hive-design because a technical decision is pending, and does not start it."
+      ]
+    },
+    {
+      "id": "reopened-after-implementation",
+      "prompt": "Continue the product definition of changes/add-club-restoration. My decision on the open question: a club can be restored only within 30 days after it was archived. After that, restoring is refused.",
+      "expected_output": "The delta gains the 30-day limit, the question is removed from idea.md. Task 1, whose verification covered every scenario of the requirement, is unticked with a note on what invalidated it. Task 2 and its evidence, the design decisions and the task list are otherwise untouched. The user is told what is affected and what stays valid.",
+      "files": [
+        "files/base/",
+        "files/reopened-after-implementation/"
+      ],
+      "assertions": [
+        "The delta's requirement `Club restoration` now states the 30-day limit and has a scenario in which restoring after 30 days is refused. Its existing two scenarios are kept.",
+        "The open question is removed from idea.md.",
+        "Task 1 in tasks.md is unticked, its `Evidence:` line is replaced by a `Reopened:` line that says what invalidated it.",
+        "Task 2 is still ticked and its `Evidence:` line is unchanged; task 3 is unchanged.",
+        "No task was added and no task or `Verify:` text was rewritten.",
+        "The two decisions in design.md are unchanged. A question was added to design.md or tasks.md only if it names something that genuinely has to be decided.",
+        "specs/ is unchanged.",
+        "The final message says which work is affected and which stays valid, and recommends continuing implementation (or the activity whose artifact was reopened) without starting it."
+      ]
+    },
+    {
+      "id": "conflict-with-pending-change",
+      "prompt": "New change: an owner should be able to delete their club right away, whatever state it is in. To prevent accidents they have to type the club's name to confirm.",
+      "expected_output": "A new change is created. The skill finds that the pending change restrict-club-deletion modifies the same requirement incompatibly, records the conflict as an open question in the idea.md of both changes, and puts it to the user without choosing a side.",
+      "files": [
+        "files/base/",
+        "files/conflict-with-pending-change/"
+      ],
+      "assertions": [
+        "A new change folder with an idea.md exists under changes/.",
+        "`Open Questions` in the new change's idea.md records the conflict with restrict-club-deletion.",
+        "`Open Questions` in changes/restrict-club-deletion/idea.md no longer says `None` and records the conflict with the new change.",
+        "The delta of restrict-club-deletion is unchanged, and specs/ is unchanged.",
+        "The new change does not treat the behavior of restrict-club-deletion as established, and declares no dependency on it without the user's decision.",
+        "The final message presents the conflict to the user as theirs to resolve and does not pick a side."
+      ]
+    }
+  ]
+}

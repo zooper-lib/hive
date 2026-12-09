@@ -15,7 +15,7 @@ A log belongs to one activity, not to the idea or change as a whole. Several act
 
 - `<name>` says what the activity is about, clearly enough to tell it from another unfinished activity of the same skill.
 - A log directly in `changes/` is not a change. It marks an activity with kept working context, not something that needs product definition, design or consolidation.
-- A skill reads, writes and deletes only the log of its own activity. Completing one activity never touches the log of another.
+- A skill reads, writes and deletes only the log of its own activity. Completing one activity never touches the log of another. The one exception is the [handover from unfinished exploration](#handover-from-unfinished-exploration).
 - An independent reviewer never receives a session log.
 
 ## What goes into it
@@ -78,3 +78,25 @@ When the activity is complete:
 The same holds when the activity ends by handing its work to another activity, for example a defect that becomes a regular change. Everything the receiving activity needs is first written into the artifacts of the receiving change: reproduction steps, observed behavior, evidence, established findings and unresolved questions. The work must not have to be repeated because the activity changed. Only when the handover is complete is the log deleted.
 
 No later activity depends on a log.
+
+### Handover from unfinished exploration
+
+An idea can be taken up for product definition while its exploration is unfinished, that is, while its folder still holds `hive-explore.log.md`. The user decides how the exploration ends:
+
+- **Finish exploring first.** `hive-explore` completes and ends its log in the normal way.
+- **Proceed with product definition.** The user says so explicitly. `hive-specify` then concludes the exploration by taking over its context, before it moves the idea:
+  1. Write what the exploration log holds and the artifacts do not into the responsible artifacts: decisions with their reasons, findings, context the product definition needs, and every unresolved question and unconfirmed assumption, as open questions in `idea.md`.
+  2. What is only working context for the product definition goes into `hive-specify.log.md`.
+  3. Delete the exploration log. It never moves into `changes/`.
+
+When only part of the idea is taken up, the exploration of the rest is still unfinished, and its log stays with the idea in `ideas/`:
+
+- What concerns the part taken up is carried over as above, into the artifacts of the change.
+- What concerns the remaining idea stays where it is.
+- A new entry is appended to the exploration log. It says which part was taken up and into which change, and gives a `Resume at:` that fits what remains. Earlier entries are not rewritten.
+
+Apart from closing a change, this is the only case in which a skill writes to or deletes the log of another activity. Nothing is dropped silently: whatever is not carried over is either already in an artifact or was only useful during the exploration.
+
+### Closing a change
+
+When a change is consolidated or discarded, its folder is deleted with everything in it, the logs included. A log that is still in the folder shows an activity that may be unfinished. `hive-close` says so before anything is deleted, and the user decides whether that activity is finished first.
