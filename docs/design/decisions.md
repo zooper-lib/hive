@@ -374,8 +374,9 @@ How lessons from development become improvements. Hive adds no knowledge managem
 **Project and Hive stay apart**
 
 - Project-specific improvements belong in the project's authoritative artifacts. Framework-level improvements belong in Hive's own components and are never disguised as project-specific workarounds.
-- Inside the Hive repository, approved framework improvements may be applied immediately.
-- How framework improvement proposals travel from other projects back to Hive is deferred until installation is designed.
+- Hive itself is maintained exclusively within its own repository. Inside the Hive repository, approved framework improvements may be applied immediately.
+- In a consuming project, knowledge consolidation never modifies Hive: not its installed skills, personas, templates or shared instructions. When root cause analysis shows that a problem originates in Hive, the cause is identified and reported to the user. (Added 2026-12-09 with D23.)
+- How findings travel from consuming projects back to Hive is deferred until installation is designed. No feedback system, issue tracker integration or separate findings store is introduced for this.
 
 **Business behavior**
 
@@ -528,17 +529,18 @@ A change's `idea.md` and its delta specifications are parts of one logical produ
 
 ## Scope of the design sessions
 
-The owner limited these sessions to the core of the framework. Decided in separate sessions, not here:
+The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). Decided in separate sessions, not here:
 
-- Which personas Hive has, and their names.
-- Which skills Hive has, and the writing of each skill, including whether a skill needs scripts, helpers or examples.
+- Which personas Hive has, their names, and which personas take part in which skill.
+- The writing of each skill, including its templates, the shared documents it needs, and whether it needs scripts, helpers or examples.
 
 ## Open
 
-The core topics confirmed by the owner are settled (D1 to D12). Still open:
+The core topics (D1 to D16) are settled here, and the skill roster (D17 to D28) in [skills.md](skills.md). Still open:
 
 - D12: where cross-component evaluation cases sit inside `evals/`.
+- Points left open for the writing of the skills are listed under "Open" in [skills.md](skills.md).
 
-Deferred: how Hive's skills and documents reach a project (installation), including how framework improvement proposals travel from projects back to Hive (D11).
+Deferred: how Hive's skills and documents reach a project (installation), including how framework improvement proposals travel from projects back to Hive (D11) and how internal and distributable resources are separated (D28).
 
 Deferred until a concrete requirement arises: renaming a capability and relocating its file (D14).
