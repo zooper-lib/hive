@@ -131,10 +131,13 @@ Where it is recorded, as [artifacts.md](../../docs/artifacts.md) describes:
 | It calls for | Then |
 | --- | --- |
 | An evident correction to an artifact | Make it in that artifact |
-| A decision about behavior, design or planning | An open question in the responsible artifact, replacing `None`. This reopens that activity |
+| A decision about behavior, design or planning that the change depends on | An open question in the responsible artifact, replacing `None`. This reopens that activity |
 | Work on the code | A task in `tasks.md`, with its `Verify:` line; a ticked task whose work is affected is reopened |
 | An improvement to the project's knowledge | An entry under `Findings` in the artifact concerned, for Hive's `improve` skill |
 
+- **Only an established reason is recorded.** Whoever carries out the work takes a rule that stands in a task, its `Verify:` line or any other entry for agreed behavior. The reason written there is therefore the one the finding actually rests on: a requirement, a decision, a guide or convention, a technical fact. A rule about how the software behaves that is not established, as "Answers" in [questioning.md](../../docs/questioning.md) defines, is kept out of it, also when it would make the work look better justified. That the user accepts the work does not establish the rule. What becomes of the rule itself:
+  - The change depends on it: it is a decision about behavior, and an open question in `idea.md`.
+  - The change does not depend on it: mention it to the user as a suggestion or as something for a later change. It is not recorded and blocks nothing. Work that has no other reason is not recorded either.
 - **Work on the code of a change that has no `tasks.md`.** A correction that is a trivial step is recorded as a `Reopened:` line under `Verification` in `idea.md`, as [artifacts.md](../../docs/artifacts.md) describes. This works whether or not the change already has evidence there; no earlier evidence is invented, and no open question or task list is created for it. Work that is more than a trivial step needs a plan: a `tasks.md` is created that holds these tasks, `None` is not written in it, and Hive's `plan` skill completes it.
 - When a correction changes an artifact that later work rests on, follow "When an artifact changes after work was built on it" in [artifacts.md](../../docs/artifacts.md).
 - This skill does not carry out the code work, redesign or replan. It records what has to be done, and the responsible activity does it when the user continues the work.

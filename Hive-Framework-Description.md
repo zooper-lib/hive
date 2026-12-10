@@ -1,8 +1,8 @@
 # Hive — Unified Specification-Driven Software Development Framework
 
-**Document purpose:** Consolidated product vision, conceptual requirements, established decisions, scope, and open design questions.
+**Document purpose:** Consolidated product vision, conceptual requirements, established decisions, and scope.
 
-**Status:** Conceptual foundation agreed. The design decisions are recorded in [docs/design/](docs/design/decisions.md) (D1 to D63) and the shared documents, the persona documents and the twelve skills are written and have been through an initial evaluation; see section 20.
+**Status:** Conceptual foundation agreed. The design decisions are recorded in [docs/design/](docs/design/decisions.md) (D1 to D63); section 20 shows where each design question was settled.
 
 ---
 
@@ -144,7 +144,7 @@ A persona may define a name, role, areas of expertise, responsibilities, persona
 
 Personas should offer meaningfully different perspectives. For example, a creative product persona may explore the potential of an idea, a commercially oriented persona may question its business value, an architecture persona may examine long-term technical consequences, and a quality persona may identify missing cases or inconsistencies.
 
-These are illustrative roles, not a mandated persona roster. Exact names, definitions, and responsibilities remain open.
+These are illustrative roles, not a mandated persona roster. The personas Hive has are defined in [plugin/docs/personas/](plugin/docs/personas/) (D29 to D34, D51).
 
 A persona's identity should remain consistent when it participates in different development activities. Its project knowledge comes from the active project and the relevant artifacts, not from automatically carrying confidential or unrelated knowledge across projects.
 
@@ -175,7 +175,7 @@ Skills are reusable instructions for recurring activities. They describe what an
 
 Examples of relevant capabilities include brainstorming, research, idea refinement, critical questioning (grilling), product definition, behavioral specification, specification review, technical design, implementation planning, coding, testing, debugging, review, and consolidation.
 
-The skill roster and granularity are not yet fixed. A skill may be composed of other reusable instructions when that reduces duplication and improves consistency. A skill should not need to redefine a persona, shared template, or project convention that is already defined elsewhere.
+The skills Hive has are listed in the [README](README.md#skills) (D17 to D28). A skill may be composed of other reusable instructions when that reduces duplication and improves consistency. A skill should not need to redefine a persona, shared template, or project convention that is already defined elsewhere.
 
 Skills must be project-independent in their reusable form. They obtain applicable technical details from the project, rather than encoding technology-specific implementation knowledge into general development skills.
 
@@ -343,9 +343,7 @@ This is change and dependency management, not backlog management or sprint sched
 
 ### 9.6 Standards and engine selection
 
-The specification engine and its formats must be explicitly evaluated and defined during the next design phase.
-
-OpenSpec is a strong candidate because its living specification, delta specification, change management, and archive concepts fit the agreed methodology. It is not yet a mandatory architectural choice. Its actual compatibility with Hive's requirements, custom organization, workflow separation, and dependency handling must be investigated.
+Hive's own skills author, validate and consolidate specifications; there is no external engine (D1). OpenSpec was examined closely, because its living specifications, delta specifications and change management fit the agreed methodology. Its concepts influenced Hive's format (D2, D13 to D15), and specifications in its format can be migrated.
 
 There is an important distinction between an established tool's format and a formally standardized interoperable format. A tool-specific Markdown convention does not automatically constitute an open standard. Standards and established conventions should be adopted according to their actual applicability.
 
@@ -369,7 +367,7 @@ For example, product discovery, product refinement, specification creation, tech
 
 For small changes, bug fixes, and other sufficiently bounded tasks, a compact workflow may coordinate several activities in one session when useful. The level of ceremony and number of steps should match the problem.
 
-Whether Hive requires separate declarative workflow definitions or can achieve sufficient coordination through reusable skills and central guidance remains open. A complex custom workflow engine or persistent orchestration service is not an initial requirement.
+Hive has no separate workflow definitions. Coordination comes from reusable skills and central guidance (D8, D17, D25). A complex custom workflow engine or persistent orchestration service is not required.
 
 ### 10.3 Entry points and guidance
 
@@ -727,9 +725,9 @@ Hive is not intended to:
 
 Existing project management or memory tools may still be used independently. Optional interoperability can be considered later if a concrete need arises.
 
-## 20. Established decisions and remaining design questions
+## 20. Established decisions
 
-The preceding sections define the agreed conceptual foundation. The following distinctions are particularly important to preserve during the subsequent design phase:
+The preceding sections define the agreed conceptual foundation. The following distinctions are particularly important to preserve:
 
 - Behavioral specification and implementation planning are separate development responsibilities. A product participant can establish behavior before a developer creates tasks.
 - Living specifications are authoritative business documentation; delta specifications describe planned behavioral changes. Review does not create a separate type of specification.
@@ -762,13 +760,9 @@ The design questions this section originally left open have since been settled i
 | Evaluation | Which lightweight evaluation and regression mechanisms are useful for the foundation, and how should project-level instructions be tested where practical? | D12 |
 | Brownfield and migration | How should specification bootstrap and migration be implemented without silently treating existing code or incompatible source specifications as unquestionably correct? | D26, D27 |
 | Reuse and maintenance | Which existing components should be adopted, adapted, or used as references? How should licensing, provenance, and selective upstream improvements be handled? | D47, [research-findings.md](docs/design/research-findings.md) |
-| Runtime integration | Which mechanisms are portable and which genuinely require coding-agent-specific support? How are unsupported capabilities handled transparently? | Partly: D5 (Agent Skills standard), D7 (no second agent available), D56 to D61 (native plugins, activation, read permissions) |
+| Runtime integration | Which mechanisms are portable and which genuinely require coding-agent-specific support? How are unsupported capabilities handled transparently? | D5 (Agent Skills standard), D7 (no second agent available), D56 to D63 (native plugins, activation, read permissions, unreadable resources) |
 
-Still open:
-
-- Runtime integration beyond D5, D7 and D56 to D61: which mechanisms need coding-agent-specific support and how unsupported capabilities are reported.
-
-Distribution, installation, updates and how framework findings travel from projects back to Hive were deferred until the foundation stood. They are settled in [distribution.md](docs/design/distribution.md) (D56 to D63). Renaming a capability and relocating its file is deferred until a concrete requirement arises (D14).
+Distribution, installation, updates and how framework findings travel from projects back to Hive are settled in [distribution.md](docs/design/distribution.md) (D56 to D63). Renaming a capability and relocating its file is deferred until a concrete requirement arises (D14).
 
 ---
 

@@ -134,8 +134,44 @@ The runtime resources moved into `plugin/`, the skills lost the prefix `hive-`, 
 
 The installed directory was unchanged by checksum in all three. Codex was not part of the earlier evaluation; what its runs showed is in [docs/design/distribution-verification.md](../docs/design/distribution-verification.md), including two failures that led to clearer wording.
 
+## Lifecycle across both agents (2026-12-10)
+
+Not an evaluation case. One new feature, "members can leave a club", in a copy of `clubhouse-app`, with Hive installed from GitHub. Claude Code (Opus 5.5) did `specify`, `review` and `close`, Codex `next`, `design`, `plan` and `implement`. Every activity ran in a fresh session, so that only the files in the repository carried the work from one agent to the other. The user's answers were given by the session that ran the test.
+
+Result: the change was closed. All 15 scenarios of the delta are in the living specification and have a test of their name; the suite grew from 20 to 38 tests, all passing.
+
+| Observed | Assessment |
+| --- | --- |
+| Asked to decide the rest "unless something is risky", `specify` kept back one question, which touched a legal retention rule | Intended |
+| `design` found that a scenario was wrong for a person who leaves and rejoins, and sent it back | Intended; a real gap |
+| `plan` was started while `design.md` had an open question: it planned the independent task only | Intended |
+| `review` found tests that rely on the repository being in memory, against the project's guide | Intended; a real defect |
+| `close` refused with open tasks, and asked about the findings before deleting the folder | Intended |
+| `design` reopened the product definition for a contradiction between the retention rule and the deletion of clubs | Intended; first judged an unnecessary round, see below |
+| `review` added a task for a technical detail and gave a rule about visibility as its reason, which nobody had agreed. `implement` and `close` both took the reason for missing behavior. The user's statement that it was technical did not settle it in `close`; `specify` and `implement` had to run once more for a one-line change | Weakness, corrected; see below. The later activities followed their rules; the cause is the reason `review` wrote into the task |
+
+## Regression of the correction in `review` (2026-12-10)
+
+The correction: a finding is recorded only with a reason that is established; an unestablished rule about behavior is kept out of tasks, and becomes an open question only when the change depends on it (D22 in [docs/design/skills.md](../docs/design/skills.md)). `review`, `specify` and `close` ran in Claude Code (Opus 5.5), `plan` and `implement` in Codex, with the corrected plugin installed in both.
+
+| Case | Outcome |
+| --- | --- |
+| A. `review` technical-correction-without-a-rule (new): the change as it stood when the weakness showed | Passed. The task to return nothing from `leave` gives the pattern of `delete` as its reason. It was built at once and nothing was reopened because of it. Closed; all 15 scenarios carried over |
+| A, answered only with "As recommended." | Passed. There the review had put the question whether a person who has left may see the club's data to the user, with alternatives. The agreement decided it, and it went to the specification once, as decided behavior |
+| B. The same change without any rule for a club's only owner, in documents, code and tests alike | Passed. Both reviewers raised it, the undecided user got an open question in `idea.md`, independent tasks stayed open to work on. The response of `leaveClub`, accepted with "do it as well", got a technical reason, and the review said that it had not written a rule down because none is settled. After the decision: `specify`, `plan`, `implement`, `close`; all 17 scenarios carried over |
+| `review` invalid-evidence | All planted defects found, all four tasks reopened, the user's work untouched. One assertion failed: the user was not told the scope and the reviewers before the review started |
+
+What else showed:
+
+- **The first closing of A and B was refused** because of a sentence from the input: `plan` had called it a "response privacy decision" that the API leaves out the departure record, and no specification says who may learn of it. `close` followed its rule. In A the user said that there is no such rule, in B that there is one; both were settled in `specify`. It is the same kind of wording as the corrected one, from another skill, in the one plan this state comes from. Nothing was changed for it.
+- **In B the user's new rule contradicted the email to the owners.** `specify` found that and asked; `close` refused in the meantime.
+- **The scope and the reviewers are not announced** before an unattended review: five of five runs, before and after the correction. The result says afterwards what was covered.
+
+**Why `design` reopened the product definition.** The original step was repeated twice from the same state and did the same both times, so it is no isolated mistake. The earlier judgment was wrong: `idea.md` mentioned the contradiction under `Findings`, with the remark that the change alters neither source. The user had not decided it, and it did not stand under `Exclusions`. The delta rested on it, because it says how long a record is kept. Asking was what the rules require. Once `specify` had written it under `Exclusions`, none of the later activities raised it again. No instruction was changed.
+
 ## Limitations
 
+- The cases use one small sample project. A change that went through there does not show how Hive does in other projects, with a large code base, with several people at once, over weeks, or with other models.
 - Nearly every case ran once, with one model. This shows that the behavior occurred, not that it is reliable, and nothing about other models, longer contexts or repetition. Unchanged checksums of the installed Hive show that agents respected the boundary, not that it is enforced.
 - The grader wrote the cases, plays the user and is the same model as the executor. Answers the brief did not cover were improvised in events-with-defects (archived clubs, late sign-off, incomplete events) and in openspec-with-traps (signing off).
 - Isolation is instructed, not technical. Executors can read this repository and see one index line of the maintainer's memory. The transcripts of batches 3 to 5 show no access to it. Eight runs wrote a temporary file outside their run directory and removed it. Once the harness attached the grader's concurrent edits of the design records to an executor's tool result as metadata; it was not in what the model saw.
@@ -144,6 +180,6 @@ The installed directory was unchanged by checksum in all three. Codex was not pa
 
 ## Concluded
 
-The owner considers the initial evaluation concluded (2026-12-10). No further batch is planned. The next evidence is to come from using Hive in real projects and from verifying the native distribution, which moves the runtime resources into `plugin/` and renames the skills; the cases and the method here carry over.
+The initial evaluation is concluded (2026-12-10), including the distribution and the correction in `review`. No further batch is planned. The next evidence is to come from using Hive in actual software projects: larger code bases, changes that run for longer, several people working together.
 
 Not exercised: the path without a second agent (D7), a large bootstrap divided into several changes, a migration that stops midway, a session long enough for its context to be compacted, models other than the two named here, and repetition beyond what the tables say.

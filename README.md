@@ -209,7 +209,7 @@ Commit the changed `.claude/settings.json` and restart Claude Code if it was run
 
 To join a project that already uses Hive, run the same two commands in your clone, with the version from the project's `.claude/settings.json`. They change nothing in the repository.
 
-`claude plugin list` shows `hive@hive` with its version.
+`claude plugin list --json` shows the installed version of `hive@hive` for each project.
 
 Hive's skills read their shared rules from the plugin's folder, which lies outside your project, so Claude Code asks for permission to read them. You can confirm the prompt or [allow it permanently](docs/installation.md#allow-claude-code-to-read-hives-files).
 

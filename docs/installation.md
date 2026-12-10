@@ -12,8 +12,6 @@ A project configures only the coding agents its team uses. Claude Code and Codex
 
 Replace `v0.1.0` below with the version you want. The releases are listed in [CHANGELOG.md](../CHANGELOG.md).
 
-> **Before the first release:** the tag `v0.1.0` does not exist yet, so the commands below do not work yet. They were tested with a local copy of the repository, not with GitHub.
-
 Contents: [Claude Code](#claude-code) · [Codex](#codex) · [First steps](#first-steps-with-hive) · [Private repositories](#private-repositories) · [Versions](#choosing-updating-and-rolling-back-a-version) · [Removing Hive](#disabling-and-removing-hive) · [Known limitations](#known-limitations)
 
 ## Claude Code
@@ -157,7 +155,7 @@ If you install Hive from a private repository, for example your organization's o
 GIT_TERMINAL_PROMPT=0 git ls-remote https://github.com/your-org/hive.git
 ```
 
-If it fails, set up a Git credential helper first, for example with `gh auth login`. Every developer needs read access to the repository.
+If it fails, set up a Git credential helper first, for example with `gh auth login`. Every developer needs read access to the repository. This was tested with an HTTPS address and a stored credential; SSH addresses were not tested.
 
 ## Choosing, updating and rolling back a version
 

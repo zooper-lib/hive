@@ -11,7 +11,7 @@ Never use the normal configuration of either agent.
 - Claude Code: `export CLAUDE_CONFIG_DIR=<empty directory>`. Codex: `export CODEX_HOME=<empty directory>`. Sessions need a login inside that environment; the plugin commands do not.
 - `unset GIT_ASKPASS SSH_ASKPASS`. Inside an editor's terminal, Git otherwise opens a credentials dialog there.
 - To test a candidate before it is published, redirect the real address to a local repository that holds the candidate as a tagged commit, so that the configuration under test is the one users commit: a file with `[url "file://<path>"] insteadOf = https://github.com/zooper-lib/hive.git`, named in `GIT_CONFIG_GLOBAL`. Codex ignores `GIT_CONFIG_COUNT` in sessions. Codex's interactive client talks to a daemon that keeps the environment it was started with; serve the candidate over local HTTP there.
-- A candidate tested this way is not evidence about the published release. After publishing, confirm that the tag holds the verified content.
+- A candidate tested this way is not evidence about the published release. That is what "After publication" below is for.
 
 ## Tier 1: every release, before publication
 
@@ -41,7 +41,7 @@ for s in plugin/skills/*/; do n=$(basename "$s"); grep -qx "name: $n" "$s/SKILL.
 find plugin -type f | sort
 
 # 5. Versions agree with each other, the tag and the changelog
-grep '"version"' plugin/.claude-plugin/plugin.json plugin/.codex-plugin/plugin.json; grep -m1 '^## [0-9]' CHANGELOG.md
+grep '"version"' plugin/.claude-plugin/plugin.json plugin/.codex-plugin/plugin.json; grep -m1 '^## \[[0-9]' CHANGELOG.md
 
 # 6. License text is current; expect no output
 diff LICENSE plugin/LICENSE
@@ -52,7 +52,20 @@ CODEX_HOME=<empty> codex plugin marketplace add https://github.com/zooper-lib/hi
 diff -r plugin <empty>/plugins/cache/hive/hive/<version>
 ```
 
-The validator's notes about a missing README and icon concern Anthropic's public plugin directory, where Hive is not submitted.
+The validator's note about a missing icon concerns Anthropic's public plugin directory, where Hive is not submitted.
+
+## After publication: every release
+
+With the redirect removed, in empty configurations, and with the exact commands of [docs/installation.md](../installation.md):
+
+1. The tag and `main` hold the verified commit: `git ls-remote https://github.com/zooper-lib/hive.git main <tag>`. For an annotated tag, compare `<tag>^{}`.
+2. Claude Code: adopt Hive in a project with the two documented commands and the new tag.
+3. Codex: the documented machine setup without `--ref`, then adoption in a trusted project with the new tag.
+4. In both, the installed files equal `plugin/` at the tag (`diff -r`), and the version shown is the new one.
+5. One skill runs in each agent, for example `next`.
+6. The links in README.md, CHANGELOG.md and docs/installation.md resolve on GitHub.
+
+The result is added to the record of the release. A published tag is never moved: a fault found here is corrected in a new version.
 
 ## Tier 2: end to end
 
@@ -82,11 +95,11 @@ Check from the session records which files were read. An agent that does not fin
 
 ## Records
 
-### 2026-12-10, candidate of 0.1.0
+### 0.1.0, verified on 2026-12-10
 
-**Environment.** macOS 27, Claude Code 2.1.341, Codex CLI 0.167.0 with the interactive client's daemon at 0.175.0. Isolated configurations. Nothing was published: the candidate was a local commit tagged `v0.1.0`, with a second one tagged `v0.2.0`, reached through a redirect of the real address, or over local HTTP for the interactive Codex client. **Installation from GitHub has not been verified.**
+**Environment.** macOS 27, Claude Code 2.1.341, Codex CLI 0.167.0 with the interactive client's daemon at 0.175.0. Isolated configurations. The version under test was a local commit tagged `v0.1.0`, with a second one tagged `v0.2.0`, reached through a redirect of the real address, or over local HTTP for the interactive Codex client. Installation from GitHub was verified separately, see below.
 
-**Tier 1.** Passed, except for the correspondence with a published tag, which does not exist yet.
+**Tier 1.** Passed. The correspondence with the tag belongs to "After publication".
 
 **Tier 2, Codex**
 
@@ -126,8 +139,12 @@ Check from the session records which files were read. An agent that does not fin
 
 **Targeted regression**, with the contents of `plugin/` as a plain directory and Claude Opus 5.5 in fresh contexts: `next` overview, `specify` unfinished-exploration, `plan` required-document-missing. All passed, see [evals/results.md](../../evals/results.md).
 
-**Outstanding**
+**Installation from GitHub.** Without any redirect, with the branch `features/initial-implementation` at `84ebb0d` as `ref`. Both agents installed from `https://github.com/zooper-lib/hive.git`, and the installed files were identical to `plugin/`. The installed plugins then carried one change from `specify` to `close`, see [evals/results.md](../../evals/results.md). Codex was registered with `--ref` here, because its documented setup without `--ref` needs a `main` that holds the plugin.
 
-- Both agents: installation from the published tag on GitHub, and confirmation that the tag holds the verified content.
-- Both agents: an actually private repository.
+**After the correction of `review`** (D22, "No behavior through a reason"): `plugin/skills/review/SKILL.md` is the only runtime file that changed. Tier 1 was repeated and passed, and both agents installed and used the corrected version. Tier 2 was not repeated, because nothing about the integration changed (D62).
+
+**Not covered by this record**
+
+- Private repositories: an actually private repository on a hosting service, and SSH addresses. What was tested is a local server that refuses anonymous access.
 - Claude Code: the read rule with the default configuration directory `~/.claude`. The test environment could not use it without touching a developer's real configuration.
+- Operating systems other than macOS, and other versions of the two agents.

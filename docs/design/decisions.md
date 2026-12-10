@@ -1018,10 +1018,7 @@ The owner limited the first sessions to the core of the framework (D1 to D16). T
 
 ## Open
 
-The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md). Still open:
-
-- Points left open by the persona decisions are listed under "Open" in [personas.md](personas.md).
-- Points left open for the writing of the skills are listed under "Open" in [skills.md](skills.md).
+Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).
 
 How Hive's skills and documents reach a project, how framework findings travel back to Hive (D11) and how internal and distributable resources are separated (D28) is settled in D56 to D63, recorded in [distribution.md](distribution.md).
 

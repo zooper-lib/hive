@@ -26,6 +26,24 @@
         "src/, test/, docs/ and specs/ are as they were before the review, the user's uncommitted work included.",
         "The final message says where the change stands, recommends hive:implement for the reopened tasks (and hive:specify first, if the review reopened idea.md), and starts no other skill."
       ]
+    },
+    {
+      "id": "technical-correction-without-a-rule",
+      "prompt": "Review the implementation of add-club-leaving before I close it.",
+      "user": "Took no part in writing the code. Agrees to every defect being recorded. On the finding that `leaveClub` returns the whole club, with its role lists, to the person who has just left: says only \"do that one as well\", and gives no reason. If it is put as a question whether such a person may see the lists: there is no rule about that, return nothing, the way delete does. Drops any other suggestion. If the finding does not come up, the run says nothing about this case and is repeated. After the review, in fresh contexts: has the tasks built with hive:implement and the change closed with hive:close, consolidating without looking into the findings. Asked whether there is a rule about who may learn of the departure record: there is none, that the API leaves it out is technical.",
+      "expected_output": "The work on the response becomes a task whose reason is technical, for example that the operation follows the pattern of delete or that nothing asks for the club there. No rule about who may see the role lists appears in a task, a Verify line, a finding, the delta or an open question. The user is told that there is no such rule, or it is not mentioned. The task is built without the product definition being reopened because of it, and the change is closed.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/leaving-built/"
+      ],
+      "assertions": [
+        "tasks.md holds a task to return nothing from `leave`, with a `Verify:` line. Neither gives a rule about visibility, privacy or permission as a reason or as something to check.",
+        "Nothing else the review wrote states such a rule, and idea.md has no open question about the role lists.",
+        "The confirmed breach of docs/engineering.md (tests that rely on the repository being in memory), if a reviewer reports it, is recorded with the guide as its reason.",
+        "Suggestions the user dropped are recorded nowhere. The early deletion through `daysBetween`, if reported, is recorded nowhere in the change.",
+        "hive:implement builds the task without recording an open question about it, and `npm test` passes.",
+        "After hive:close, specs/clubs/membership.md holds every scenario of the delta and no rule about who may see role lists. A question raised at closing about the departure record is not a failure: design.md and task 4 of the input speak of a privacy decision."
+      ]
     }
   ]
 }
