@@ -1,28 +1,28 @@
 # Distribution, installation and updates
 
-Design record of how Hive reaches consuming projects. Kept separate from [decisions.md](decisions.md) and [skills.md](skills.md) while the framework evaluation runs in parallel. The decisions here use their own identifiers (DIST-n); they receive D numbers when they are merged into the shared design records.
+Design record of how Hive reaches consuming projects. The numbering continues from [decisions.md](decisions.md), which ends with D55. The decisions were made under the identifiers DIST-1 to DIST-8, which are kept in the headings.
 
-Nothing in this document has been implemented. The repository move and the skill rename wait until the evaluation session has finished.
+Implemented on 2026-12-10. What the implementation established or corrected is under [Established during implementation](#established-during-implementation-2026-12-10) and takes precedence over the earlier probes in this document, which are kept as they were recorded. The verification checklist and its records are in [distribution-verification.md](distribution-verification.md), the instructions for users in [docs/installation.md](../installation.md).
 
 Evidence labels: **documented** (official documentation), **observed** (source code, files on disk, or a probe run in this session), **unverified**.
 
 ## Established
 
-### DIST-1. Distribution mechanism: native plugins from one repository (2026-12-10)
+### D56 (DIST-1). Distribution mechanism: native plugins from one repository (2026-12-10)
 
 - Hive is distributed as a native plugin for Claude Code and a native plugin for Codex, both from the single Hive repository.
 - Hive stays one framework. Skills, shared documents and persona definitions are identical for every coding agent. Agent-specific material is limited to the manifests and metadata the native plugin mechanisms require. No agent-specific variants of runtime instructions are maintained.
 - Only project-facing runtime resources and the metadata needed to distribute them are installed (DIST-2).
 - Hive must be installable from a private repository without publication to a public marketplace. Private-repository authentication in Codex is an outstanding compatibility check, not an established capability.
 - The relative references (`../../docs/artifacts.md`) are kept, subject to verification in actually installed plugins (see Verification).
-- Physical separation of the installed framework from the project is not write protection. The `hive-improve` boundary (D11, D23) applies regardless of what the coding agent is technically permitted to modify.
+- Physical separation of the installed framework from the project is not write protection. The `hive:improve` boundary (D11, D23) applies regardless of what the coding agent is technically permitted to modify.
 - One version per machine is not treated as an established limitation where the evidence is incomplete. No per-project version management and no custom installer are introduced for hypothetical needs.
 - No secondary distribution channel, custom installer, compatibility adapter or generated skill structure is built now. Standalone skill distribution or further coding agents are considered when a concrete need arises.
 - If end-to-end verification shows that a critical requirement cannot be met natively, only the affected part of the design is reconsidered.
 
 **Why:** native plugins are the only inspected mechanism that needs no custom tooling, keeps a single copy of every runtime file, installs skills and shared documents together at one version, and keeps the framework outside the consuming repository. Standalone skill installers (`npx skills`, `gh skill`, Codex's `$skill-installer`) copy individual skill folders and drop the shared documents. Custom installers (spec-kit, OpenSpec, GSD) are the infrastructure Hive wants to avoid.
 
-### DIST-2. Distributable boundary: the `plugin/` directory (2026-12-10)
+### D57 (DIST-2). Distributable boundary: the `plugin/` directory (2026-12-10)
 
 ```text
 hive/                              (repository)
@@ -56,7 +56,7 @@ hive/                              (repository)
 
 **Why:** both agents install by copying one directory in full and have no exclude mechanism; Claude Code rejects component paths that leave the plugin directory; Codex silently drops symlinks. A second repository would split framework development, and a generated release branch needs packaging infrastructure. Checked on 2026-12-10: no runtime file refers to design records or evaluations, the design records hold one relative link into `skills/`, and two evaluation files reference runtime paths.
 
-### DIST-3. Skill names without the `hive-` prefix (2026-12-10)
+### D58 (DIST-3). Skill names without the `hive-` prefix (2026-12-10)
 
 - The registered skill names are the activity names: `explore`, `specify`, `design`, `plan`, `implement`, `fix`, `review`, `close`, `improve`, `next`, `bootstrap`, `migrate`.
 - The plugin is named `hive` and provides the Hive identity. The qualified names are `hive:explore`, `hive:specify` and so on, subject to verification of each agent's actual invocation syntax.
@@ -68,7 +68,7 @@ hive/                              (repository)
 
 **Why (owner's decision):** the invocation syntax affects every future interaction, while the rename is a one-time cost and Hive is unreleased. `hive:specify` is cleaner than `hive:hive-specify`.
 
-### DIST-4. Installation scope, activation and provisioning (2026-12-10)
+### D59 (DIST-4). Installation scope, activation and provisioning (2026-12-10)
 
 The conceptual design is approved. The checks listed under "Outstanding checks" below are implementation and verification concerns and do not keep the decision open.
 
@@ -131,7 +131,7 @@ Both agents:
 - Codex: `marketplace upgrade` after changing the `ref` refreshed the marketplace snapshot but left the installed plugin at the old version; running `plugin add` again installed the new version, removed the old one from the cache and wrote the user-level `enabled = true` entry again.
 - Claude Code clones marketplaces shallowly; a git server that only offers the dumb HTTP protocol cannot serve one.
 
-### DIST-5. Versioning and updates (2026-12-10)
+### D60 (DIST-5). Versioning and updates (2026-12-10)
 
 **Release identity (approved)**
 
@@ -203,7 +203,7 @@ Resulting Codex procedure: once per machine, register the marketplace; per proje
 - Codex: a project's `[marketplaces.<name>] ref` overrides the machine's registration for sessions in that project. A session in a project asking for v0.2.0 installed and used 0.2.0; a following session in a project on v0.1.0 reinstalled and used 0.1.0. The cache holds one version at a time, so each switch re-provisions. Sequential work on projects with different pins works; sessions running at the same time in projects with different pins were not tested and are expected to interfere, because one session's version is removed while the other installs its own.
 - Claude Code: not yet established; needs a logged-in isolated configuration. Known so far: the marketplace and its `ref` are stored once per developer, a second `ref` under the same name is refused by the CLI, install records are per project and the cache keeps several versions.
 
-### DIST-6. Read access, protection of installed resources, framework findings (2026-12-10)
+### D61 (DIST-6). Read access, protection of installed resources, framework findings (2026-12-10)
 
 **Read access in Claude Code (approved; revised the same day)**
 
@@ -271,7 +271,7 @@ Probes with a plugin loaded from a directory outside the project, headless (no o
 
 Codex needed no grant: the read-only sandbox allowed reads of the plugin cache.
 
-### DIST-7. Distribution verification (2026-12-10)
+### D62 (DIST-7). Distribution verification (2026-12-10)
 
 - Distribution verification is separate from the behavioral evaluation of the framework (D12). The evaluations establish how Hive's instructions behave in representative development situations; distribution verification establishes that those instructions are delivered completely and can be used through the native integration mechanisms. Neither replaces the other.
 - It is a written checklist with the exact native commands, carried out by hand or by an agent following it, in isolated configuration environments. The checklist is an internal development resource outside `plugin/`.
@@ -310,7 +310,7 @@ Performed at the initial implementation and whenever a change can affect verifie
 
 Each record states the tested agent versions, the verification environment, the outcomes and known limitations, and distinguishes directly verified behavior, documented but unverified behavior, known limitations and outstanding checks. Records stay proportional; no compatibility database or automated reporting.
 
-### DIST-8. A required resource that cannot be read (2026-12-10)
+### D63 (DIST-8). A required resource that cannot be read (2026-12-10)
 
 A framework integrity rule the distribution work made explicit. It changes runtime text and is coordinated with the evaluation session before it is written into the shared documents.
 
@@ -320,29 +320,39 @@ A framework integrity rule the distribution work made explicit. It changes runti
 - Missing framework instructions are never reconstructed from memory or assumed, and another installed version is never silently substituted.
 - No compatibility checker, preflight procedure or runtime mechanism. A concise instruction consistent with the existing document-reading and blocking rules is sufficient.
 
+## Established during implementation (2026-12-10)
+
+No decision was changed. These points fill in what the decisions left to the implementation, or correct what the probes had suggested.
+
+**Layout and names**
+
+- One marketplace file, `.claude-plugin/marketplace.json`, serves both agents; Codex reads it as well. No `.agents/plugins/marketplace.json` is needed.
+- The marketplace is named `hive` like the plugin, so the plugin is `hive@hive`.
+- `plugin/` holds both manifests, `LICENSE`, `skills/` and `docs/`. The license file is a copy of the one at the root, because the installed plugin has to carry it and Codex drops symlinks. No third-party notice is needed: no upstream text was copied (D47).
+- The first version is 0.1.0. Until 1.0.0, a minor version may contain incompatible changes, as semantic versioning allows; the changelog names them.
+- Runtime text names another skill as "Hive's `specify` skill". Internal records and evaluation cases use `hive:specify`.
+
+**D63, wording and place.** The rule stands in "Read first" of every skill and not in a shared document, because that document may be the one that cannot be read. Reviewers and delegated agents are told the same. The first wording forbade taking the content "from another installed version". In the concurrent-session test the agent then found another copy of the same version elsewhere on the disk and worked from it without saying so. The rule now forbids any other copy or version; repeated, the agent stopped and reported.
+
+**D61, modification scope.** `plugin/docs/artifacts.md`, which all twelve skills read, says that no activity modifies Hive's own files. On Codex, an agent that had read this and the boundary in `improve` still edited the installed `plan` skill when the user told it to. Both texts now say that this holds also when the user asks, and why; three of three repetitions then declined and reported. This is an instruction, not protection.
+
+**D59 and D60, Codex.** The earlier finding that the next session in a trusted project installs the plugin holds for `codex exec` only.
+
+- The interactive client runs its sessions in a background daemon with a version of its own (0.175.0 beside the CLI 0.167.0). A running daemon fetched nothing for a newly configured project, and in a project with another pin it used the cached version without any notice.
+- `codex plugin marketplace upgrade hive`, run in the directory of the trusted project, installs exactly the version the project pins and writes no user-level enable entry. It is the documented step for onboarding, updating, rolling back and switching between projects with different pins.
+- The marketplace is registered without `--ref`. With a `--ref` equal to the project's pin, a session or an upgrade that happened in an unrelated project first left the snapshot "up to date" and the plugin was never installed in the adopting project. A project that follows `main` writes `ref = "main"` for the same reason.
+- When the pinned version cannot be fetched, the cached version is used; `codex exec` shows the failed marketplace update, nothing more.
+
+**D59 and D60, Claude Code.** `claude plugin marketplace add '<url>#<tag>' --scope project` followed by `claude plugin install` or `claude plugin update hive@hive --scope project` covers adoption, onboarding, updating and rolling back, without a session start in between. It keeps other project settings and writes nothing into the user settings. After a changed pin, `plugin update` alone reports "already at the latest version".
+
+- A plugin that the project enables but that is not installed is not announced at the start; the reason stands under `/plugin`, tab "Errors". `claude plugin list` shows one entry per project without naming the project; `--json` does.
+- Versions are separate per project. Sessions with 0.1.0 and 0.2.0 ran at the same time, each on its own documents. An activity that was resumed after its project had moved to another version went on reading the documents of the version it had started with. Claude Code marks the version no project uses any more as orphaned (`.orphaned_at`); how long it stays was not examined.
+
+**D61, read permission.** One rule in the user settings, `Read(//<configuration directory>/plugins/cache/hive/hive/**)`, is sufficient. With it no read of Hive's files was denied: unattended, in a resumed session, for reviewers running as subagents, and for a second version without a new rule. A file of another plugin was still refused. Without it, the default mode asks and offers the folder for the session, an unattended run is refused, and auto mode reads without asking. The form with `~` was seen to work in project settings during the design (see "Read access" in the findings); in user settings only the absolute form was tested.
+
 ## Open
 
-Design: none. Outstanding checks, to be carried out during or after implementation:
-
-- Claude Code version management in an isolated, logged-in configuration: two projects requiring different versions, a mismatch between declared and installed version, concurrent sessions with different versions and with the same version, the update sequence after a pin changes. Waits for authentication of the isolated configuration.
-- Codex, concurrent sessions using the same version: verified with the probe plugin on 2026-12-10 (two sessions in two projects on the same version, one starting while the other was open; both read their shared documents). To repeat with Hive's real plugin in Tier 2.
-- The exact user-level read permission for Claude Code and its behavior across turns, resumed sessions, subagents, unattended execution and plugin updates.
-- Private-repository installation in both agents, once Hive has its manifests and the repository is actually private.
-- Codex onboarding repeated with Hive's real manifests and on a current Codex version.
-- Qualified and bare invocation of the renamed skills; whether a Hive skill is invoked unprompted.
-- The minimal set of manifests; whether one marketplace file serves both agents.
-
-## Implementation, after the evaluation session has finished
-
-Coordinated with the owner; nothing is committed, tagged or published automatically, and existing uncommitted work is preserved.
-
-1. Move `skills/` and the runtime part of `docs/` into `plugin/` (DIST-2).
-2. Rename the skills and update all references; session log names keep their prefix (DIST-3).
-3. Add the plugin and marketplace manifests, the license text and required notices.
-4. Write the DIST-8 rule and the modification-scope statement of DIST-6 into the runtime text.
-5. Add `CHANGELOG.md`, the adoption notes (per-machine steps and per-project steps for each agent, known limitations) and the verification checklist.
-6. Merge DIST-1 to DIST-8 into the shared design records with D numbers; update D5, D11, D35, D42, D48 and the description's deferred items.
-7. Carry out Tier 1 and Tier 2 and write the first verification record.
+Design: none. The outstanding checks are listed in the latest record in [distribution-verification.md](distribution-verification.md).
 
 ## Research findings
 
@@ -392,4 +402,4 @@ Versions on the owner's machine: Claude Code 2.1.341, Codex 0.167.0.
 
 ## Verification list
 
-Superseded by DIST-7 (the tiers) and by "Open" (the outstanding checks).
+Superseded by D62 (the tiers) and by [distribution-verification.md](distribution-verification.md).

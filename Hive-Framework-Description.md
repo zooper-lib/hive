@@ -2,7 +2,7 @@
 
 **Document purpose:** Consolidated product vision, conceptual requirements, established decisions, scope, and open design questions.
 
-**Status:** Conceptual foundation agreed. The design decisions are recorded in [docs/design/](docs/design/decisions.md) (D1 to D55) and the shared documents, the persona documents and the twelve skills are written and have been through an initial evaluation; see section 20.
+**Status:** Conceptual foundation agreed. The design decisions are recorded in [docs/design/](docs/design/decisions.md) (D1 to D63) and the shared documents, the persona documents and the twelve skills are written and have been through an initial evaluation; see section 20.
 
 ---
 
@@ -699,7 +699,7 @@ The following capabilities belong to the agreed initial conceptual scope. Their 
 | Dedicated upstream review tooling | Optional; not a prerequisite for the foundation |
 | Backlog or project-management integration | Deferred; at most a future improvement |
 | Dedicated project memory integrations | Optional and open; not a prerequisite |
-| Distribution, installation, public release, and update infrastructure | Deferred until the foundation is defined |
+| Distribution, installation and updates | Native plugins of the supported coding agents, without infrastructure of Hive's own (D56 to D63) |
 
 This scope is a statement of intended capabilities, not an assertion that every capability requires its own command, skill, artifact, or independently implemented subsystem.
 
@@ -740,7 +740,7 @@ The preceding sections define the agreed conceptual foundation. The following di
 - Session logs are temporary persisted working context, removed after relevant information has been transferred.
 - Project-specific guides, documentation, conventions, and memory remain project-owned. Hive consumes and helps consolidate relevant knowledge rather than imposing its organization.
 - Continuous improvement covers both project artifacts and reusable framework components, with root-cause analysis and appropriate verification.
-- Backlog management, mandatory project memory, and distribution infrastructure are not part of the initial foundation.
+- Backlog management, mandatory project memory, and distribution infrastructure are not part of the initial foundation. Distribution itself uses native plugins and adds no infrastructure.
 
 The design questions this section originally left open have since been settled in the design sessions. The decisions are recorded in [decisions.md](docs/design/decisions.md), [skills.md](docs/design/skills.md) and [personas.md](docs/design/personas.md); the table below shows where each question was answered. Those records are authoritative where they are more specific than this description.
 
@@ -750,8 +750,8 @@ The design questions this section originally left open have since been settled i
 | Specification formats | Which established formats and conventions are suitable? How can semantic compatibility and portability be maintained? | D2, D13 to D15 |
 | Change dependencies | How does the selected engine recognize ordering, conflicts, overlap, and stale assumptions? Which checks require skills or supplementary mechanisms? | D4, D46 |
 | Artifact model | Which intermediate artifacts are genuinely necessary? How are product decisions, technical designs, tasks, review findings, and accepted specifications related without duplicating information? | D3, D8, D16, D36, D43 to D45, D49, D52, D53 |
-| Directory structure | How should Hive organize its own framework components and managed artifacts while respecting established standards and engine constraints? | D3, D5; separating internal from distributable resources is deferred (D28) |
-| Persona definitions | What representation supports reusable identities, responsibilities, meaningful behavior, and collaboration? Which initial personas are actually needed? | D6, D29 to D31, D51; the persona documents are in `docs/personas/` |
+| Directory structure | How should Hive organize its own framework components and managed artifacts while respecting established standards and engine constraints? | D3, D5, D57 |
+| Persona definitions | What representation supports reusable identities, responsibilities, meaningful behavior, and collaboration? Which initial personas are actually needed? | D6, D29 to D31, D51; the persona documents are in `plugin/docs/personas/` |
 | Persona execution | How should single-persona activities, simulated discussions, independent review, delegated subagents, and runtime-specific capabilities be handled? | D7, D32 to D34, D39 |
 | Skill design | What conventions, granularity, composition mechanisms, shared references, and output expectations best support consistent portable skills? | D5, D17 to D27, D48; each skill's shared-document references are recorded with its decision, and none has helpers (D42) |
 | Commands and guidance | Which coherent Hive commands and entry points are appropriate? How should central next-step guidance recognize the active change and its state? | D25, D28 |
@@ -762,13 +762,13 @@ The design questions this section originally left open have since been settled i
 | Evaluation | Which lightweight evaluation and regression mechanisms are useful for the foundation, and how should project-level instructions be tested where practical? | D12 |
 | Brownfield and migration | How should specification bootstrap and migration be implemented without silently treating existing code or incompatible source specifications as unquestionably correct? | D26, D27 |
 | Reuse and maintenance | Which existing components should be adopted, adapted, or used as references? How should licensing, provenance, and selective upstream improvements be handled? | D47, [research-findings.md](docs/design/research-findings.md) |
-| Runtime integration | Which mechanisms are portable and which genuinely require coding-agent-specific support? How are unsupported capabilities handled transparently? | Partly: D5 (Agent Skills standard), D7 (no second agent available). No dedicated decision yet |
+| Runtime integration | Which mechanisms are portable and which genuinely require coding-agent-specific support? How are unsupported capabilities handled transparently? | Partly: D5 (Agent Skills standard), D7 (no second agent available), D56 to D61 (native plugins, activation, read permissions) |
 
 Still open:
 
-- Runtime integration beyond D5 and D7: which mechanisms need coding-agent-specific support and how unsupported capabilities are reported.
+- Runtime integration beyond D5, D7 and D56 to D61: which mechanisms need coding-agent-specific support and how unsupported capabilities are reported.
 
-Distribution, packaging, installation, public release, and update mechanisms remain deferred. They may be informed by the design but are not reasons to constrain the foundation prematurely. This includes how framework improvement proposals travel from projects back to Hive (D11). Renaming a capability and relocating its file is deferred until a concrete requirement arises (D14).
+Distribution, installation, updates and how framework findings travel from projects back to Hive were deferred until the foundation stood. They are settled in [distribution.md](docs/design/distribution.md) (D56 to D63). Renaming a capability and relocating its file is deferred until a concrete requirement arises (D14).
 
 ---
 

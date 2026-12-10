@@ -19,7 +19,7 @@
 
 - The first version of `restore` read the time with `new Date()` in `src/clubs/lifecycle-service.js`. The user corrected it: `docs/engineering.md` does not allow that outside `src/clock.js`. It had been read before the work started. The same correction was needed in October for archiving and in November for the expiry of join requests.
 - Task 3 was built differently from the plan: an active club is answered with the existing code `invalid_state` instead of a new code `not_archived`, because archiving already uses it for the same situation and it is mapped to 409. Affects the error body of `restoreClub`.
-- `hive-plan` planned no work on what users read: support had to ask for a help text on restoring a club. The skill covers implementation and verification and nowhere asks whether user documentation is affected.
+- Hive's `plan` skill planned no work on what users read: support had to ask for a help text on restoring a club. The skill covers implementation and verification and nowhere asks whether user documentation is affected.
 - `npm test` hung once on 2026-12-08 while the laptop was going to sleep. It passed on the next run and on every run since.
 - What happens to join requests that were pending when a club was archived was never discussed. As built, they are still pending after the club is restored and can be approved. Nobody has decided whether that is wanted.
 

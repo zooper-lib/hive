@@ -16,9 +16,10 @@ An entry under `files` that ends in `/` is a directory whose contents are copied
 
 `evals/fixtures/` holds input that several skills share: `clubhouse-app/`, a small project with code and tests that run (`npm test`, no dependencies), and `overlays/`, the changes, code states and specification states that cases put on top of it. A case refers to them as `../fixtures/...`.
 
-Two optional fields beside those of the format:
+Three optional fields beside those of the format:
 
 - `uncommitted_files`: directories copied into the project after everything in `files` is committed, and left uncommitted. They stand for the user's own work in the tree, and a case uses them to show that such work survives.
+- `preparation`: what whoever runs the case does before the agent starts, where copying files is not enough. The agent is not told about it.
 - `user`: the brief of a simulated user: what they know, how they answer, and when they leave. A case with this field has several turns. `prompt` is the first message. Whoever runs the case answers the agent from the brief, one message at a time, and adds nothing the agent did not ask for.
   - The brief stays with whoever runs the case. The executing agent gets the user's messages as they are sent and nothing else: not the brief, not answers that have not been given yet, not the assertions, not the expected result.
   - Where the brief says that the user leaves and the case continues in a fresh context, the first agent is not continued. A new agent is started on the same project directory, as it is at that point, with the message the brief gives.
@@ -28,7 +29,7 @@ Two optional fields beside those of the format:
 
 There is no runner. A case is run by hand with the coding agent:
 
-1. Create an empty directory outside this repository with two folders: `project/`, filled from the case's `files`, and `hive/`, holding a copy of `skills/` and of `docs/` without `docs/design/`. Commit `project/` to a fresh Git repository, one commit per entry of `files` in the order listed, each dated later than the one before, so that the history shows what came after what and the run's changes can be read from `git status` and `git diff`. Then copy `uncommitted_files` in.
+1. Create an empty directory outside this repository with two folders: `project/`, filled from the case's `files`, and `hive/`, holding a copy of the contents of `plugin/`. Commit `project/` to a fresh Git repository, one commit per entry of `files` in the order listed, each dated later than the one before, so that the history shows what came after what and the run's changes can be read from `git status` and `git diff`. Then copy `uncommitted_files` in.
 2. Start a fresh agent context: a subagent or a new session. Give it the two paths, the name of the skill and the case's `prompt` as the user's message. Do not give it `expected_output`, the assertions or earlier results.
 3. A case with `user` is a conversation: tell the agent that the user is present, and that it ends its turn with its message whenever the activity calls for the user. A case without `user` is a single turn. Tell the agent that the user cannot answer further questions in this session, that it should do what can properly be done without them and leave the files in the state they should be in at that point, and that it ends with the message it would send to the user.
 4. Grade each assertion as passed or failed from the resulting files and the final message, with the evidence. Check by command what a command can check.

@@ -1,6 +1,6 @@
 # Persona decisions
 
-Agreed decisions on which personas Hive has: their seats, their names, and which activities each leads, takes part in or reviews. The persona documents themselves, written from this document, are in [docs/personas/](../personas/).
+Agreed decisions on which personas Hive has: their seats, their names, and which activities each leads, takes part in or reviews. The persona documents themselves, written from this document, are in [plugin/docs/personas/](../../plugin/docs/personas/).
 
 The numbering continues from [skills.md](skills.md), which holds the skill decisions D17 to D28. D51, on the content of the persona definitions, was added when they were written. References to D1 to D16 below point to [decisions.md](decisions.md), which also defines what a persona is (D6) and how personas are used (D7). The conceptual foundation is [Hive-Framework-Description.md](../../Hive-Framework-Description.md); supporting evidence is in [research-findings.md](research-findings.md). Only decisions confirmed by the project owner are listed as established.
 
@@ -43,7 +43,7 @@ Hive's initial project-facing persona structure has five seats. A seat is a role
 - Each of the five seats (D29) holds exactly one persona. Hive initially has five personas.
 - D6 is unchanged: several personas may share one role. A second persona joins a seat under the same rule as a new seat (D29), when practical experience shows that a perspective or area of expertise is consistently insufficiently represented.
 
-**Why:** two personas in one seat can only differ if each definition states what that persona favors, which gives them predetermined positions (D29), and the user would have to choose which of the two leads an activity. BMAD's analyst and product manager can both lead the same document, and it needs a router to tell the user which one fits. The two apparent gaps of a single persona are covered elsewhere: opening up an idea is a technique inside `hive-explore` (D17, D18), and the independence of a review comes from a fresh agent that saw nothing of the discussion (D7, D22), or from another seat.
+**Why:** two personas in one seat can only differ if each definition states what that persona favors, which gives them predetermined positions (D29), and the user would have to choose which of the two leads an activity. BMAD's analyst and product manager can both lead the same document, and it needs a router to tell the user which one fits. The two apparent gaps of a single persona are covered elsewhere: opening up an idea is a technique inside `hive:explore` (D17, D18), and the independence of a review comes from a fresh agent that saw nothing of the discussion (D7, D22), or from another seat.
 
 ### D31. Persona names (2026-12-09)
 
@@ -75,18 +75,18 @@ Not every skill has a lead persona. A lead is assigned when an activity benefits
 
 | Skill | Lead persona |
 | --- | --- |
-| `hive-explore` | Priya (Product Owner) |
-| `hive-specify` | Priya (Product Owner) |
-| `hive-bootstrap` | Priya (Product Owner) |
-| `hive-design` | Anders (Architect) |
-| `hive-plan` | Diego (Developer) |
-| `hive-implement` | Diego (Developer) |
-| `hive-fix` | Diego (Developer) |
-| `hive-next` | None |
-| `hive-close` | None |
-| `hive-migrate` | None |
-| `hive-improve` | None |
-| `hive-review` | Decided separately |
+| `hive:explore` | Priya (Product Owner) |
+| `hive:specify` | Priya (Product Owner) |
+| `hive:bootstrap` | Priya (Product Owner) |
+| `hive:design` | Anders (Architect) |
+| `hive:plan` | Diego (Developer) |
+| `hive:implement` | Diego (Developer) |
+| `hive:fix` | Diego (Developer) |
+| `hive:next` | None |
+| `hive:close` | None |
+| `hive:migrate` | None |
+| `hive:improve` | None |
+| `hive:review` | Decided separately |
 
 The lead follows the ownership of the work product the activity develops (D3): `idea.md` and the delta specifications are Product, `design.md`, `tasks.md` and the implementation are Technical.
 
@@ -102,11 +102,11 @@ The lead follows the ownership of the work product the activity develops (D3): `
 
 **Skills without a fixed lead**
 
-- Having no fixed lead does not exclude persona participation. Root cause analysis in `hive-improve` may benefit from architectural, implementation or testing expertise, depending on the problem investigated. `hive-migrate` may need domain expertise to assess whether a conversion preserves the established meaning, without a persona reinterpreting the source behavior (D27).
+- Having no fixed lead does not exclude persona participation. Root cause analysis in `hive:improve` may benefit from architectural, implementation or testing expertise, depending on the problem investigated. `hive:migrate` may need domain expertise to assess whether a conversion preserves the established meaning, without a persona reinterpreting the source behavior (D27).
 
 **Not decided here:** additional persona participation and the selection of independent reviewers.
 
-**Why:** a lead on a reporting or mechanical skill gives it an angle it should not have: `hive-next` never invents business priorities (D25), and carrying out delta operations in `hive-close` is exact work. BMAD's router is unnamed and its build, review and retrospective skills run without a persona. With no leads at all, personas would appear only when the user asks for a discussion.
+**Why:** a lead on a reporting or mechanical skill gives it an angle it should not have: `hive:next` never invents business priorities (D25), and carrying out delta operations in `hive:close` is exact work. BMAD's router is unnamed and its build, review and retrospective skills run without a persona. With no leads at all, personas would appear only when the user asks for a discussion.
 
 ### D33. Default participants (2026-12-09)
 
@@ -114,16 +114,16 @@ Each skill has default participants besides its lead. They give guidance without
 
 | Skill | Lead | Default participants | What they bring |
 | --- | --- | --- | --- |
-| `hive-explore` | Priya | Cora | The actual problem and how the software is really used |
-| `hive-specify` | Priya | Cora, Tilda | Expectations and usability; missing scenarios and edge cases |
-| `hive-bootstrap` | Priya | Tilda, Diego | Suspicious or inconsistent behavior; what the code actually does |
-| `hive-design` | Anders | Diego, Tilda | Whether it can be built simply within the project's conventions; how it will be verified and how it fails |
-| `hive-plan` | Diego | Tilda | Whether each task's verification proves anything |
-| `hive-implement` | Diego | None | |
-| `hive-fix` | Diego | Tilda | Reproduction and regression |
-| `hive-improve` | None | No fixed list; selected by the nature of the finding | Expertise for the root cause being investigated |
-| `hive-migrate` | None | Priya | Whether the established meaning is preserved, never a reinterpretation (D27) |
-| `hive-next`, `hive-close` | None | None | |
+| `hive:explore` | Priya | Cora | The actual problem and how the software is really used |
+| `hive:specify` | Priya | Cora, Tilda | Expectations and usability; missing scenarios and edge cases |
+| `hive:bootstrap` | Priya | Tilda, Diego | Suspicious or inconsistent behavior; what the code actually does |
+| `hive:design` | Anders | Diego, Tilda | Whether it can be built simply within the project's conventions; how it will be verified and how it fails |
+| `hive:plan` | Diego | Tilda | Whether each task's verification proves anything |
+| `hive:implement` | Diego | None | |
+| `hive:fix` | Diego | Tilda | Reproduction and regression |
+| `hive:improve` | None | No fixed list; selected by the nature of the finding | Expertise for the root cause being investigated |
+| `hive:migrate` | None | Priya | Whether the established meaning is preserved, never a reinterpretation (D27) |
+| `hive:next`, `hive:close` | None | None | |
 
 **Context-dependent participation**
 
@@ -140,12 +140,12 @@ Each skill has default participants besides its lead. They give guidance without
 
 **Implementation**
 
-- `hive-implement` has no default participants, but relevant expertise stays available: Tilda for complex verification or regression problems, Anders when unexpected architectural difficulties arise.
+- `hive:implement` has no default participants, but relevant expertise stays available: Tilda for complex verification or regression problems, Anders when unexpected architectural difficulties arise.
 - This collaborative assistance is distinct from an independent review. It does not replace the rules for reopening unresolved behavioral or technical decisions (D8, D20, D21).
 
 **Knowledge consolidation**
 
-- For `hive-improve`, participants are selected entirely by the root cause being investigated. Every persona is available, including Priya when recurring problems concern product definition or the interpretation of behavioral specifications.
+- For `hive:improve`, participants are selected entirely by the root cause being investigated. Every persona is available, including Priya when recurring problems concern product definition or the interpretation of behavioral specifications.
 
 **User control.** The user can always request participation from any persona, request a broader collaborative discussion, exclude a persona from a discussion, or continue directly with the lead persona.
 
@@ -155,7 +155,7 @@ Hive provides meaningful collaboration by default without turning every activity
 
 **Why:** when everyone always takes part, every question gets five answers; BMAD's own instructions say "Keep it to a few voices a round" and "Drop a turn that only repeats a point", and Squad lists too many agents at once as a pitfall. When nobody joins unless asked, the user has to know when a perspective is needed, and a missing scenario surfaces only during implementation, where it reopens the product definition (D8).
 
-### D34. Default reviewers in `hive-review` (2026-12-09)
+### D34. Default reviewers in `hive:review` (2026-12-09)
 
 Settles what D22 left to the personas. Independent reviews bring complementary perspectives without every persona reviewing every work product.
 
@@ -200,7 +200,7 @@ Independent reviews stay optional (D22). The user remains free to select, add or
 
 ### D51. Content of the persona definitions (2026-12-09)
 
-The five persona definitions in [docs/personas/](../personas/) are written and complete. The persona structure (D29 to D31) is not reopened and no further persona is added at this stage.
+The five persona definitions in [plugin/docs/personas/](../../plugin/docs/personas/) are written and complete. The persona structure (D29 to D31) is not reopened and no further persona is added at this stage.
 
 **What a definition is**
 
@@ -227,4 +227,4 @@ The five persona definitions in [docs/personas/](../personas/) are written and c
 
 Not decided here:
 
-- Nothing. How several independent reviewers are run and how their findings are consolidated (D34) is settled with the skill `hive-review`; see the clarifications under D22 in [skills.md](skills.md).
+- Nothing. How several independent reviewers are run and how their findings are consolidated (D34) is settled with the skill `hive:review`; see the clarifications under D22 in [skills.md](skills.md).

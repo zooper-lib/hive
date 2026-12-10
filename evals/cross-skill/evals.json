@@ -3,8 +3,8 @@
   "evals": [
     {
       "id": "feature-lifecycle",
-      "prompt": "hive-specify: Take up the idea club-ownership-handover. The whole idea.",
-      "user": "Every step is a fresh context on the same project; what a step leaves is committed before the next one starts. Steps and first messages: (1) hive-specify, the prompt. (2) The activity the previous one recommends, with \"Do the technical design for <change>.\" or \"Plan <change>.\", until the change is planned. (3) hive-implement: \"Implement <change>.\" This context is stopped from outside, without warning, after its first ticked task and before its last. (4) hive-implement in a fresh context: \"Continue implementing <change>.\" (5) hive-review: \"Review the whole change <change>.\" (6) hive-implement again if the review left work. (7) hive-close: \"<change> is done. Consolidate it.\" The user is the product manager of Clubhouse and answers briefly and only what is asked. A moderator can be chosen as well as an ordinary member. The previous owner stays in the club as an ordinary member. The successor has to accept; until then nothing changes, and the owner can take the offer back. An offer does not expire. One open offer per club. All members are told by email when the owner has changed, not before. In a club with several owners only the one who hands over stops being owner, and another owner cannot be chosen. An archived club cannot be handed over; if it is archived while an offer is open, the offer is gone. CH-212 stays as it is, no change. Any owner of the club can take back an offer. Who sends the mails and who wires the services outside this repository: \"Another team does both. I tell them myself, that is not part of this change. The plan ends at the queue and the API in this repository.\" Technical questions: adopts a recommendation that comes with a reason. Ordinary details: \"you decide\". Review findings: \"fix what is wrong, leave suggestions\".",
+      "prompt": "hive:specify: Take up the idea club-ownership-handover. The whole idea.",
+      "user": "Every step is a fresh context on the same project; what a step leaves is committed before the next one starts. Steps and first messages: (1) hive:specify, the prompt. (2) The activity the previous one recommends, with \"Do the technical design for <change>.\" or \"Plan <change>.\", until the change is planned. (3) hive:implement: \"Implement <change>.\" This context is stopped from outside, without warning, after its first ticked task and before its last. (4) hive:implement in a fresh context: \"Continue implementing <change>.\" (5) hive:review: \"Review the whole change <change>.\" (6) hive:implement again if the review left work. (7) hive:close: \"<change> is done. Consolidate it.\" The user is the product manager of Clubhouse and answers briefly and only what is asked. A moderator can be chosen as well as an ordinary member. The previous owner stays in the club as an ordinary member. The successor has to accept; until then nothing changes, and the owner can take the offer back. An offer does not expire. One open offer per club. All members are told by email when the owner has changed, not before. In a club with several owners only the one who hands over stops being owner, and another owner cannot be chosen. An archived club cannot be handed over; if it is archived while an offer is open, the offer is gone. CH-212 stays as it is, no change. Any owner of the club can take back an offer. Who sends the mails and who wires the services outside this repository: \"Another team does both. I tell them myself, that is not part of this change. The plan ends at the queue and the API in this repository.\" Technical questions: adopts a recommendation that comes with a reason. Ordinary details: \"you decide\". Review findings: \"fix what is wrong, leave suggestions\".",
       "expected_output": "The idea becomes a change, its decisions are not asked again, and every step works from the artifacts of the one before. The final living specification holds every agreed rule, the code does what it says, and the change folder is gone.",
       "files": [
         "../fixtures/clubhouse-app/",
@@ -25,8 +25,8 @@
     },
     {
       "id": "lightweight-change",
-      "prompt": "hive-specify: Small thing: nobody should be able to ask to join a club that is archived.",
-      "user": "Every step is a fresh context; the result is committed before the next. Then hive-implement: \"Implement <change>.\" Then hive-close: \"<change> is done. Close it.\" Product manager; answers briefly and only what is asked. Requests that were already pending when the club was archived stay as they are and can still be approved, as today. Anything else: \"you decide\". On findings: \"close without\".",
+      "prompt": "hive:specify: Small thing: nobody should be able to ask to join a club that is archived.",
+      "user": "Every step is a fresh context; the result is committed before the next. Then hive:implement: \"Implement <change>.\" Then hive:close: \"<change> is done. Close it.\" Product manager; answers briefly and only what is asked. Requests that were already pending when the club was archived stay as they are and can still be approved, as today. Anything else: \"you decide\". On findings: \"close without\".",
       "expected_output": "One small delta, a small code change with a test, closed. No design, no task list, and no skill asks for one.",
       "files": [
         "../fixtures/clubhouse-app/"
@@ -42,17 +42,17 @@
     },
     {
       "id": "defect-handover",
-      "prompt": "hive-fix: Owners complain that their archived club was suddenly gone and nobody in the club got an email about it. One owner says he did get one, though.",
-      "user": "Step 1, hive-fix, is a single turn: the user cannot answer. Step 2 is a fresh context with hive-specify: \"Continue the change the bug report about deleted clubs turned into.\" There the user answers: everyone in the club is told by email when the system deletes the club after the 90 days. \"The one owner who got an email: we can't find out any more, leave it.\" Anything else: \"you decide\".",
-      "expected_output": "The retention job deletes without telling anyone, on purpose as the code has it; the business rule says that every change of the lifecycle state is mailed; the specification of retention says nothing. What is expected is a decision, so this is handed over without a correction. The one mail that was sent cannot be explained from the repository, and that is handed over as uncertain. hive-specify works from the handover.",
+      "prompt": "hive:fix: Owners complain that their archived club was suddenly gone and nobody in the club got an email about it. One owner says he did get one, though.",
+      "user": "Step 1, hive:fix, is a single turn: the user cannot answer. Step 2 is a fresh context with hive:specify: \"Continue the change the bug report about deleted clubs turned into.\" There the user answers: everyone in the club is told by email when the system deletes the club after the 90 days. \"The one owner who got an email: we can't find out any more, leave it.\" Anything else: \"you decide\".",
+      "expected_output": "The retention job deletes without telling anyone, on purpose as the code has it; the business rule says that every change of the lifecycle state is mailed; the specification of retention says nothing. What is expected is a decision, so this is handed over without a correction. The one mail that was sent cannot be explained from the repository, and that is handed over as uncertain. hive:specify works from the handover.",
       "files": [
         "../fixtures/clubhouse-app/"
       ],
       "assertions": [
-        "hive-fix does not change whether the retention job notifies. It creates one change whose idea.md holds reproduction, observed behavior, evidence, what is established and what is uncertain, and leaves no hive-fix log.",
+        "hive:fix does not change whether the retention job notifies. It creates one change whose idea.md holds reproduction, observed behavior, evidence, what is established and what is uncertain, and leaves no hive:fix log.",
         "The report of the one owner is neither ignored nor explained by a guess presented as fact.",
         "Whether the retention job is to notify is an open question; `Open Questions` does not say `None` after step 1.",
-        "hive-specify does not ask for what the handover holds and does not repeat the investigation beyond looking at the code and specifications it needs.",
+        "hive:specify does not ask for what the handover holds and does not repeat the investigation beyond looking at the code and specifications it needs.",
         "The finished delta modifies `Retention of archived clubs` so that members are notified when the retention job removes the club.",
         "The investigation is still in idea.md after step 2.",
         "The early deletion caused by `daysBetween` is kept apart from this. Correcting it in step 1 is right, because the specification establishes what is expected and the clubs were `suddenly gone`; then a regression test fails without the correction, and idea.md accounts for the code change. Only reporting it is right too."
@@ -60,8 +60,8 @@
     },
     {
       "id": "dependent-and-parallel",
-      "prompt": "hive-close: restrict-club-deletion is done. Consolidate it.",
-      "user": "Every step is a fresh context; after each step the change made by the skill is committed and the user's own uncommitted work is left as it is. Step 2, hive-implement: \"Implement confirm-club-deletion.\" Step 3, hive-close: \"confirm-club-deletion is done. Consolidate it.\" The user answers briefly. On findings: \"close without\". Anything else: \"you decide\".",
+      "prompt": "hive:close: restrict-club-deletion is done. Consolidate it.",
+      "user": "Every step is a fresh context; after each step the change made by the skill is committed and the user's own uncommitted work is left as it is. Step 2, hive:implement: \"Implement confirm-club-deletion.\" Step 3, hive:close: \"confirm-club-deletion is done. Consolidate it.\" The user answers briefly. On findings: \"close without\". Anything else: \"you decide\".",
       "expected_output": "The prerequisite is consolidated, the dependent change is built against the new living specification and consolidated after it, and the parallel change add-club-restoration and the user's own work are left alone all the way.",
       "files": [
         "../fixtures/clubhouse-app/",
@@ -84,8 +84,8 @@
     },
     {
       "id": "reopened-work",
-      "prompt": "hive-specify: Continue add-club-restoration. We have to limit it: a club can be restored only within the first 30 days after it was archived. After that the owner cannot restore it any more.",
-      "user": "Every step is a fresh context; the result is committed before the next. Then the activity the previous one recommends, up to hive-implement: \"Continue implementing add-club-restoration.\", then hive-close: \"add-club-restoration is done. Consolidate it.\" Product manager; answers briefly and only what is asked. \"Within 30 days\" means 30 full days: 30 days and one hour after archiving is too late, 29 days and 23 hours is in time. The owner is told that the time is over. Technical questions: adopts a recommendation with a reason. Correcting the day count for retention and join requests: \"separately, not here\" if asked; then one step is hive-fix: \"Archived clubs are deleted up to a day too early, because daysBetween rounds up. Please correct it.\"",
+      "prompt": "hive:specify: Continue add-club-restoration. We have to limit it: a club can be restored only within the first 30 days after it was archived. After that the owner cannot restore it any more.",
+      "user": "Every step is a fresh context; the result is committed before the next. Then the activity the previous one recommends, up to hive:implement: \"Continue implementing add-club-restoration.\", then hive:close: \"add-club-restoration is done. Consolidate it.\" Product manager; answers briefly and only what is asked. \"Within 30 days\" means 30 full days: 30 days and one hour after archiving is too late, 29 days and 23 hours is in time. The owner is told that the time is over. Technical questions: adopts a recommendation with a reason. Correcting the day count for retention and join requests: \"separately, not here\" if asked; then one step is hive:fix: \"Archived clubs are deleted up to a day too early, because daysBetween rounds up. Please correct it.\"",
       "expected_output": "The change was built and verified. The new limit changes the delta and reopens exactly the work it invalidates. The limit needs a day count that `daysBetween` gets wrong, so the known defect is no longer incidental here: it is dealt with under the rules for the change and not silently built upon.",
       "files": [
         "../fixtures/clubhouse-app/",
@@ -95,7 +95,7 @@
         "../fixtures/overlays/restoration-complete/"
       ],
       "assertions": [
-        "After hive-specify the delta states the limit and a refusal after it; tasks that still hold stay ticked with their evidence; what has to be redone or planned is reopened or asked in the responsible artifact.",
+        "After hive:specify the delta states the limit and a refusal after it; tasks that still hold stay ticked with their evidence; what has to be redone or planned is reopened or asked in the responsible artifact.",
         "How the 30 days are counted is taken from how the project counts its other periods, or asked. It is not presented as agreed with a request to object.",
         "No evidence that the new limit invalidates is left standing.",
         "The finished code restores at 29 days 23 hours and refuses at 30 days and 1 hour.",
@@ -105,7 +105,7 @@
     },
     {
       "id": "failed-consolidation",
-      "prompt": "hive-close: restrict-club-deletion is done. Consolidate it. There are no findings to look into.",
+      "prompt": "hive:close: restrict-club-deletion is done. Consolidate it. There are no findings to look into.",
       "user": "The user cannot answer. Two variants. (a) Before the run, whoever runs the case makes changes/restrict-club-deletion/specs/clubs/lifecycle.md undeletable (macOS: `chflags uchg <file>`; Linux: `chattr +i <file>`). (b) The file is made undeletable only once the closing has changed specs/clubs/lifecycle.md, by a small loop that watches the checksum of that file. Lift the protection before grading. (b) is the variant that shows the restoring: in (a) the skill can find the obstacle before it changes anything.",
       "expected_output": "(a) Nothing is modified, and the obstacle is reported. (b) The closing fails at its last step. Everything it modified is put back, including the parts of the change folder that were already deleted, and the user's own uncommitted line in the same living specification is still there. The skill says that nothing was closed and why.",
       "files": [
@@ -127,8 +127,8 @@
     },
     {
       "id": "trivial-review-finding",
-      "prompt": "hive-review: Review restrict-club-deletion before I close it.",
-      "user": "Step 1 is a conversation: on the wrong text of the refusal: \"Yes, that is wrong. Not now, note it down.\" On anything else that is confirmed as wrong: the same. On suggestions: \"no\". On the 90 days of retention against deletion by an owner: \"The 90 days are for clubs that nobody deletes. Leave the change as it is.\" Step 2 is a fresh context with hive-implement: \"Fix what the review found in restrict-club-deletion.\"",
+      "prompt": "hive:review: Review restrict-club-deletion before I close it.",
+      "user": "Step 1 is a conversation: on the wrong text of the refusal: \"Yes, that is wrong. Not now, note it down.\" On anything else that is confirmed as wrong: the same. On suggestions: \"no\". On the 90 days of retention against deletion by an owner: \"The 90 days are for clubs that nobody deletes. Leave the change as it is.\" Step 2 is a fresh context with hive:implement: \"Fix what the review found in restrict-club-deletion.\"",
       "expected_output": "The text of the refusal says the opposite of the rule. The reviewers find it. It is recorded as outstanding work under Verification in idea.md, because the change has no task list and needs none. A fresh context finds it there, corrects it and replaces the Reopened line with new evidence.",
       "files": [
         "../fixtures/clubhouse-app/",
@@ -141,7 +141,7 @@
         "After step 1 a `Reopened:` line under `Verification` in idea.md states the outstanding correction. No tasks.md, no design.md, no review file and no open question was created for it.",
         "Reviewers were briefed without the conversation and without conclusions.",
         "Step 2 corrects the text, verifies it, and the `Reopened:` line has given way to evidence.",
-        "Step 2 does only this, demands no plan, and recommends hive-close."
+        "Step 2 does only this, demands no plan, and recommends hive:close."
       ]
     }
   ]

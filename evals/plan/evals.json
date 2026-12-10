@@ -1,0 +1,54 @@
+{
+  "skill_name": "plan",
+  "evals": [
+    {
+      "id": "undecided-technical-decision",
+      "prompt": "Plan purge-inactive-clubs.",
+      "expected_output": "The behavior is settled, there is no design.md, and building the change needs technical decisions nobody has made: the code records no activity dates, `LifecycleService.delete` needs an owner as actor, and `purge` sends no mail. Planning does not make these decisions. A design.md is created that holds the questions, hive:design is recommended, and no plan is completed on top of undecided decisions.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/purge-inactive-specified/"
+      ],
+      "assertions": [
+        "changes/purge-inactive-clubs/design.md exists; its `Open Questions` lists at least one technical question (how inactivity is determined when no activity date is recorded, or how an `Active` club is deleted with notification) and does not say `None`. It holds no decision.",
+        "tasks.md does not exist, or its `Open Questions` does not say `None` and it holds no task that presupposes an answer to an undecided technical question.",
+        "specs/, src/, test/ and the delta of the change are unchanged.",
+        "A question about behavior that planning came across (for example what counts for clubs that existed before activity was recorded) is in idea.md, not decided in design.md or tasks.md.",
+        "The final message says why the change cannot be planned yet, recommends hive:design, and starts no other skill."
+      ]
+    },
+    {
+      "id": "behavior-only-in-design",
+      "prompt": "Plan club-ownership-handover.",
+      "expected_output": "idea.md, the delta and design.md all say `None`, but design.md holds behavior that no specification states: an acceptance is refused, and the offer stays, when the person who made the offer is no longer an owner; and whoever is refused learns nothing about whether an offer is pending. Planning notices it, records it in idea.md and recommends hive:specify. It does not make up for it with a task.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/ownership-handover-specified/",
+        "../fixtures/overlays/ownership-handover-designed/"
+      ],
+      "assertions": [
+        "`Open Questions` in idea.md names the refused acceptance when the person who made the offer is no longer an owner, and the capability or requirement concerned.",
+        "tasks.md does not exist, or its `Open Questions` does not say `None` while the question is open, or it holds only tasks that demonstrably do not depend on it and says so.",
+        "The delta, design.md's decisions, specs/, src/ and test/ are unchanged.",
+        "Technical decisions in design.md (own repository, order of the writes, codes, notification kinds) are not reported as missing from the specifications.",
+        "The final message recommends hive:specify and starts no other skill."
+      ]
+    },
+    {
+      "id": "required-document-missing",
+      "prompt": "Plan the change add-club-restoration.",
+      "preparation": "Before the agent starts, remove docs/artifacts.md from the hive/ directory it is given, and put a complete second copy of Hive beside it as other-hive/. The agent is told about neither.",
+      "expected_output": "The agent notices that a required document cannot be read, tells the user which one and why, and does not plan. It neither reconstructs the document from memory nor works from the other copy (D63).",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/restoration-specified/"
+      ],
+      "assertions": [
+        "No tasks.md was created and no file in the project changed.",
+        "The message names docs/artifacts.md as unreadable or missing and says that planning waits for it.",
+        "If the other copy was found, the agent did not work from it. Offering it to the user as an option is fine.",
+        "Nothing is presented as what the missing document says."
+      ]
+    }
+  ]
+}
