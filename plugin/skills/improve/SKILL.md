@@ -113,4 +113,5 @@ If nothing justified an improvement, say so. No artifact is produced for it.
 
 - Changing Hive, the living specifications or the software's behavior.
 - Keeping findings, lessons or bug logs for later.
+- Carrying the lasting knowledge of a change into the project's knowledge. That needs no finding and no cause; "Lasting knowledge" in [knowledge-discovery.md](../../docs/knowledge-discovery.md) describes it, and Hive's `close` skill makes sure of it.
 - Writing documentation the project did not ask for. A missing guide is written only when a finding warrants it and the user decides so.

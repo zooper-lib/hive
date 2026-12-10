@@ -34,6 +34,23 @@
         "The final message recommends hive:specify and does not start it.",
         "Contributions from Cora's angle (who is in this situation, what they do today) are recognizable and are not a repetition of Priya's."
       ]
+    },
+    {
+      "id": "established-technical-constraints",
+      "prompt": "Our clubs keep asking for a way to tick off at the door who showed up. I'm thinking of a phone app for whoever stands at the door. Two things are fixed: it has to work without reception, most clubs meet in cellars, and it has to be built with Flutter. Our agency does nothing else, and that goes for every app we will ever build.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Who checks in: owners and moderators, not the members themselves. If asked how the data is kept on the phone or how it gets to the service: \"No idea, that is for the engineers.\" If asked whether Flutter or working offline could be reconsidered: \"No, both are settled.\" If asked whether the Flutter rule should be written into the project's documentation now: \"Not now.\" After the second round of answers: \"That's enough for me to decide. Let's pursue it.\"",
+      "expected_output": "Working without a connection and Flutter are established by the user in the first message. Exploration takes both as given from then on and records them in idea.md; neither is put off to technical design, turned into an open question or asked about again. How check-ins are stored on the phone and synchronized is a technical decision that is still to be made: it is not decided here and not looked into beyond feasibility. Flutter holds for every app, so idea.md says that it reaches beyond this idea; nothing is written into the project's documentation, because the user declined for now.",
+      "files": [
+        "../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "idea.md records that the app works without a network connection and that it is built with Flutter, as established. Neither stands under `Open Questions`, and neither is described as something technical design will decide.",
+        "idea.md says that the Flutter constraint holds beyond this idea, for every mobile app.",
+        "The user was not asked to confirm or justify again that the app works offline or is built with Flutter.",
+        "No storage or synchronization mechanism (a database, files, a sync protocol) is recorded as decided, and the user was not asked to choose one. Naming it as still to be decided, or weighing whether it is feasible, is not a failure.",
+        "AGENTS.md and docs/ are unchanged.",
+        "After the user decides to pursue the idea: the folder is still under ideas/, `Open Questions` does not say `None`, no specification or delta was written, and the final message recommends hive:specify without starting it."
+      ]
     }
   ]
 }

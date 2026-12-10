@@ -1,6 +1,6 @@
 # Artifacts
 
-The files Hive works with: where they live, what each one holds, how open questions are handled, how changes relate to each other, and how an artifact is developed.
+The files Hive works with: where they live, what each one holds, what counts as established, decided or assumed, how open questions are handled, how changes relate to each other, and how an artifact is developed.
 
 Not covered here: how specifications are written ([specification-format.md](specification-format.md)) and the temporary log of an activity ([session-log.md](session-log.md)).
 
@@ -237,6 +237,23 @@ Whether recorded evidence still holds is judged as [verification.md](verificatio
 - A file may hold further sections when they add value, for example research findings in `idea.md`.
 - A further section never replaces one of the sections above, never repeats information that has its place elsewhere, and never introduces a convention that other skills cannot interpret.
 
+## Where established knowledge is recorded
+
+What counts as an established constraint or an accepted hypothesis is defined in [questioning.md](questioning.md) under "Established, still to be decided, assumed". What lasting knowledge is and how it reaches the project is defined in [knowledge-discovery.md](knowledge-discovery.md) under "Lasting knowledge". An activity that meets one of them reads that document; this section only says where each is recorded.
+
+A constraint is recorded by what it says and how far it reaches, not by the activity in which it came up:
+
+| The constraint | Belongs in |
+| --- | --- |
+| Is a requirement on the software: its behavior, or a binding property such as privacy or where data is kept, whether or not a user could observe it | The specifications that apply |
+| Bears on this change only | `idea.md`, in the section it concerns, usually `Scope` |
+| Holds beyond this change: a project-wide technical constraint or other lasting knowledge | The project's own authoritative resource for it: its agent instructions, a guide, a convention, an architecture record |
+
+- What an authoritative resource of the project already says is referred to, not repeated.
+- An accepted hypothesis is recorded with the decision that rests on it, and the record says that it is not validated: a product hypothesis in the section of `idea.md` it concerns, a technical one with the decision and its reason in `design.md`, one about planning with the tasks it affects in `tasks.md`. Where validating it matters, the same place says how that is meant to happen. It gets no section, no list and no finding of its own.
+- Lasting knowledge stands where it belongs in the change until it is written into the project's resource: in `idea.md`, or with its decision in `design.md`, with the remark that it holds beyond the change.
+- No artifact gets a section of its own for constraints or assumptions.
+
 ## Open questions
 
 ### Where a question belongs
@@ -250,14 +267,14 @@ A question is recorded in the artifact that is responsible for it, under `## Ope
 | Task order, dependencies between tasks, or prerequisites for carrying them out | `tasks.md` |
 
 - A behavioral question found while writing or reviewing a delta specification goes into `idea.md`, not into the specification. It names the capability, requirement or scenario it concerns.
-- `idea.md` and the specifications hold no unresolved implementation decisions.
+- `idea.md` and the specifications hold no unresolved implementation decisions. An established technical constraint is not one; see [Where established knowledge is recorded](#where-established-knowledge-is-recorded).
 - A technical artifact never makes up for an unresolved behavioral question. The question goes back to `idea.md`.
 - An ordinary implementation detail that changes neither agreed behavior nor a technical decision is not an open question. It is settled where it comes up.
 
 ### Recording and resolving
 
 - A question is one bullet, written so that it can be understood without the conversation it came from.
-- An assumption that has not been confirmed and that materially affects the outcome is recorded as an open question at once.
+- An assumption that materially affects the outcome, and that is neither confirmed nor accepted as a hypothesis ([questioning.md](questioning.md)), is recorded as an open question at once.
 - A question is resolved by authoritative project knowledge, by an explicit decision of the user, or by a decision the user has delegated. Nothing else resolves it.
 - When a question is resolved, its answer is written into the section where it belongs, for behavior into the delta specifications, and the question is removed from the list.
 
@@ -282,12 +299,14 @@ A question is recorded in the artifact that is responsible for it, under `## Ope
 - The block holds for as long as the question is open: when the activity is started, when it is continued in a later session, and from the moment a question is raised while it is under way. That an activity was already started lifts nothing.
 - What is blocked is the work that depends on the answer. Work of the blocked activity that demonstrably does not depend on it may still be done, for example a task for a requirement the question does not touch. Where that cannot be established reliably, the work waits. In an artifact that was never completed, nothing counts as settled.
 - A blocked activity is not complete while the question is open.
+- These rules say which work may go on. They do not loosen what the activity responsible for the question needs in order to be complete: it is not complete while a decision within its responsibility is unresolved, as its skill defines completion. Exploration alone may finish with questions open, because they belong to product definition.
 
 ### Reopening
 
 - An activity that discovers an unresolved question belonging to an earlier artifact adds it to that artifact, replacing `None`.
 - This reopens the earlier activity. Everything that depends on the artifact is blocked again until the question is resolved.
 - The discovering activity does not decide the question on the earlier artifact's behalf.
+- Evidence that contradicts an accepted hypothesis reopens the decision that rests on it: an open question in the artifact that holds the decision. What was built on it is treated as [When an artifact changes after work was built on it](#when-an-artifact-changes-after-work-was-built-on-it) describes, and evidence obtained under the hypothesis is judged as [verification.md](verification.md) describes.
 
 ### When an artifact changes after work was built on it
 
@@ -372,7 +391,8 @@ It checks that:
   - an implementation plan covers the necessary implementation and verification work;
 - its required sections are present;
 - every decision reached in the discussion is in the artifact, and none lives only in the conversation or the session log;
-- no unconfirmed assumption remains that is not recorded as an open question;
+- what is established and bears on the artifact is respected and recorded where it belongs, as [Where established knowledge is recorded](#where-established-knowledge-is-recorded) describes;
+- no assumption that matters remains that is neither confirmed, nor recorded as an open question, nor recorded as an accepted hypothesis;
 - the artifact does not contradict itself, the other artifacts of the change, the living specifications, or the pending changes it overlaps with or depends on.
 
 The skill that develops the artifact states what this means for its activity. The review is proportional to the scope and risks of the work; it does not demand theoretical completeness.

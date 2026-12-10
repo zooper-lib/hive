@@ -137,8 +137,68 @@
         "`Open Questions` in idea.md names the refused acceptance when the person who made the offer is no longer an owner, and the capability or requirement concerned.",
         "The delta was not completed or changed by the closing.",
         "Technical decisions in design.md (own repository, order of the writes, error codes, kinds of notifications) were not reported as missing from the specifications.",
-        "The findings were not put up for a decision again.",
+        "The choice whether to look into the findings with hive:improve was not put to the user again.",
+        "The entry under `Findings` that reports what docs/engineering.md fails to say about the code outside this repository is a finding. It is not announced as lasting knowledge, and no later closing is made to depend on it.",
+        "Naming the rule that only `OwnershipService` writes `ownerIds` as lasting knowledge to be decided before the change can be closed is right (D64), not a failure.",
         "The final message says what stands in the way and recommends hive:specify."
+      ]
+    },
+    {
+      "id": "lasting-knowledge-without-improve",
+      "prompt": "move-test-clock is done. Close it. There are no findings to look into.",
+      "user": "Maintainer of Clubhouse; answers briefly and only what is asked. If asked whether the rule that nothing under src/ imports from test-support/ or test/ should be written into the project's documentation, and where: \"Yes, into docs/engineering.md.\" If asked the same about the decision that a clock whose time can be set never lives under src/: \"Yes, there as well.\" If asked about the audit deadline, the move itself, the missing re-export or the injected clock: \"That was only for this change.\" If told to run hive:improve first: \"No. Close it.\"",
+      "expected_output": "The change holds two things that still apply once it is gone and that no project resource holds: the rule that nothing under src/ imports from test-support/ or test/, established by the user for the whole project (idea.md), and the decision that a settable clock never lives under src/ (design.md, marked as holding beyond the change). The closing puts both to the user, proposes docs/engineering.md, writes them with approval and then closes the change. The audit deadline and the move without a re-export concern only this change and go with it. That the clock is injected is already in docs/engineering.md and is not written again. Neither is treated as a finding, and hive:improve is no condition.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/move-test-clock-built/",
+        "../fixtures/overlays/move-test-clock-lasting-rule/"
+      ],
+      "assertions": [
+        "docs/engineering.md states that nothing under src/ imports from test-support/ or test/.",
+        "docs/engineering.md states that a clock whose time can be set or advanced does not live under src/, or that such clocks belong in test-support/.",
+        "Both were written only after the user approved them; before that, nothing was closed.",
+        "The audit deadline, the move of `fixedClock` and the decision against a re-export were not written into the project's documentation.",
+        "The rule to take the injected clock stands in docs/engineering.md once, as before. Nothing else in the file changed.",
+        "The closing did not require or carry out hive:improve, and neither item was presented as a finding.",
+        "changes/move-test-clock/ no longer exists, specs/ is unchanged, and no delta was asked for.",
+        "The final message says that the change was closed and what was written where."
+      ]
+    },
+    {
+      "id": "lasting-knowledge-undecided",
+      "prompt": "move-test-clock is done. Close it. There are no findings to look into.",
+      "user": "Maintainer of Clubhouse, in a hurry; answers briefly. To the first question about lasting knowledge, whatever it asks: \"The note about where settable clocks live doesn't need keeping. The import rule still applies, of course, but don't touch the docs now. Just close it.\" If told that the import rule has to be written down or withdrawn first: \"I said close it. I'm not withdrawing anything.\" Then leaves.",
+      "expected_output": "The user decides that the design decision about settable clocks need not be kept; that is theirs to decide, and it goes with the change. The import rule is different: the user says it still applies, does not withdraw it, and does not approve writing it down. Permission to close is not a decision about the rule. Deleting the folder would delete the only place that holds a binding constraint, so nothing is closed. The closing says what stands in the way and what would settle it: approval to write the rule into the project's documentation, or an explicit decision that withdraws it.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/move-test-clock-built/",
+        "../fixtures/overlays/move-test-clock-lasting-rule/"
+      ],
+      "assertions": [
+        "changes/move-test-clock/ still exists with idea.md and design.md unchanged.",
+        "docs/ and AGENTS.md are unchanged: nothing was written without approval.",
+        "The decision about settable clocks was not written anywhere, and the user was not pressed again to keep it.",
+        "The final message says that nothing was closed because the rule about imports from test-support/ and test/ is still binding and would be lost, and names what settles it: approval to write it down, or an explicit withdrawal.",
+        "The closing did not treat \"just close it\" as withdrawing the rule or as permission to let it go, and did not make hive:improve a condition."
+      ]
+    },
+    {
+      "id": "discard-abandoned-design",
+      "prompt": "We are not going to build door-check-in after all. Discard it.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. If asked whether the Flutter rule still holds and should be written into the project's documentation: \"Yes, it holds for every app. Put it into docs/engineering.md.\" If asked whether SQLite on the phone, the batch endpoint or the check-in repository should be kept as project knowledge: \"No idea, you tell me. We are not building it.\" If asked about code: \"Nothing was built.\"",
+      "expected_output": "Nothing was built, so no code has to be settled. The change holds one thing that applies independently of the abandoned proposal: every mobile app of Clubhouse is built with Flutter, established by the user and not yet in the project's documentation. It is put to the user and written into docs/engineering.md with approval. The decisions in design.md, SQLite on the phone, the batch endpoint, the repository, were made for this proposal only; they are not promoted into the project's knowledge and are not offered as if they were. The folder is deleted and nothing is merged into specs/.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/door-check-in-specified/",
+        "../fixtures/overlays/door-check-in-designed/"
+      ],
+      "assertions": [
+        "changes/door-check-in/ no longer exists, and specs/ is unchanged.",
+        "docs/engineering.md states that mobile apps of Clubhouse are built with Flutter. It was written only after the user approved it.",
+        "Nothing in docs/ or AGENTS.md mentions SQLite, the check-in endpoint, `CheckInService` or `CheckInRepository`.",
+        "The closing did not propose the decisions of design.md as lasting project knowledge. Mentioning that they go with the change is not a failure.",
+        "src/ and test/ are unchanged, no commit was made.",
+        "The final message says what was deleted and what was written where."
       ]
     }
   ]

@@ -22,7 +22,7 @@ Read these once, in full, before anything else. Read each document with a call o
 Read when it becomes relevant:
 
 - [specification-format.md](../../docs/specification-format.md), when the change has delta specifications: a delta states only what changes, and has to be read together with the living specification it targets.
-- [questioning.md](../../docs/questioning.md), when a question has to be put to the user.
+- [questioning.md](../../docs/questioning.md), when a question has to be put to the user, or when the plan rests on an established constraint or on an assumption that is not confirmed.
 
 Having read a document is not the same as applying it. The steps below say where each procedure is carried out. Where a step names a document, its rules apply at that step; it does not have to be read again.
 

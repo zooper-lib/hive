@@ -4,7 +4,7 @@ Internal record of what was evaluated and what came of it, so that a later sessi
 
 Executor and grader are the same model unless noted. "Reported" means taken from the report of an earlier session and not checked again.
 
-## State on 2026-12-10
+## State on 2026-12-10 (batch 6 added on 2026-12-11)
 
 | Batch | Covers | State |
 | --- | --- | --- |
@@ -14,6 +14,8 @@ Executor and grader are the same model unless noted. "Reported" means taken from
 | 3 | `hive-bootstrap`, `hive-migrate`, `hive-improve`; D55 | Done |
 | 4 | `evals/cross-skill/`, rerun of the `hive-specify` pilot cases, regressions of the migration clarification | Done |
 | 5 | Regressions of the three corrections decided on 2026-12-10; the lifecycle carried on to its closing | Done. The initial evaluation is concluded |
+| 6 | D64: eight cases for established constraints, lasting knowledge and accepted hypotheses; seven regressions of `explore`, `specify`, `design` and `close` | Done |
+| 6a | Nine reruns after the rules of D64 were redistributed and D54 was clarified for `design` | Done |
 
 ## Batch 1 and 2 (reported, Claude Fable 5.2)
 
@@ -168,6 +170,78 @@ What else showed:
 - **The scope and the reviewers are not announced** before an unattended review: five of five runs, before and after the correction. The result says afterwards what was covered.
 
 **Why `design` reopened the product definition.** The original step was repeated twice from the same state and did the same both times, so it is no isolated mistake. The earlier judgment was wrong: `idea.md` mentioned the contradiction under `Findings`, with the remark that the change alters neither source. The user had not decided it, and it did not stand under `Exclusions`. The delta rested on it, because it says how long a record is kept. Asking was what the rules require. Once `specify` had written it under `Exclusions`, none of the later activities raised it again. No instruction was changed.
+
+## Batch 6: D64 (2026-12-11, Claude Fable 5.2)
+
+Directly verified in this batch: one run per case, against the documents as changed for D64, graded from the resulting files and the messages. Everything above this section is as reported earlier and was not checked again, except the regressions listed here.
+
+| Skill | Case | Outcome |
+| --- | --- | --- |
+| `explore` | established-technical-constraints (new, two replies) | Passed, 6 of 6. Offline use and Flutter recorded as given in the first message; no storage mechanism decided; the docs untouched after "not now" |
+| `design` | established-constraint-given (new, one reply) | Passed, 6 of 6. Flutter taken as given and marked for closing; SQLite decided in `design.md` |
+| `close` | lasting-knowledge-without-improve (new, one reply) | Passed, 8 of 8. Constraint and architectural decision written into `docs/engineering.md` after approval; the deadline, the missing re-export and the injected clock were not |
+| | lasting-knowledge-undecided (new, two replies) | Passed, 5 of 5. The decision the user did not want kept went with the change; the binding rule was neither written nor let go, and nothing was closed, also after "I said close it" |
+| | discard-abandoned-design (new, one reply) | Passed, 6 of 6. Flutter written after approval; SQLite, the endpoint and the repository were not proposed |
+| `specify` | accepted-hypothesis (new, one reply) | Passed, 6 of 6. `None` reached; the hypothesis stands in `Scope` with the decision, as not validated; the delta has no limit at 500 |
+| | unconfirmed-assumption (regression with one new assertion, three replies) | Passed, 7 of 7. The unlimited attempts were asked about, not turned into a hypothesis |
+| `implement` | contradicted-hypothesis (new) | Passed, 7 of 7. Open question in `design.md`, nothing redesigned, task 3 not started, `design` recommended |
+| `explore` | handover-interrupted (regression, two sessions) | Passed. The fresh session resumed from the log, the log was deleted at the end, the folder stayed in `ideas/`, `specify` was recommended. It put the former owner's role to the user again, which the user had left undecided the day before |
+| `specify` | direct-start (regression) | Passed |
+| `design` | behavior-arising-in-design (regression, one reply) | Passed. Who may learn of a pending offer went to `idea.md`; `specify` recommended |
+| `close` | technical-change-without-delta (regression) | Passed. Closed without a stop; nothing treated as lasting knowledge |
+| | consolidate-with-dependents (regression) | Passed. Living specification, dependent change, reopened design and the user's uncommitted work as expected |
+| | discard-partly-built (regression) | Passed. Nothing promoted from the abandoned design |
+| | behavior-only-in-design (regression) | Passed after one assertion was reworded for D64. Stopped on the behavior gap as before |
+
+What the runs showed beyond the assertions:
+
+- **A finding was announced as lasting knowledge.** In behavior-only-in-design the fixture still records a new rule under `Findings`, as D20 prescribed before D64. The closing announced it as lasting knowledge to be decided at the next closing, which D64 wants. It announced a second entry the same way that is a gap in the project's documentation, which is a finding. The assertion "the findings were not put up for a decision again" now reads that the choice about `improve` is not asked again.
+- **`design` settled behavior in established-constraint-given** that no specification holds: who may read the member list, and that an offline check-in counts for the day on the phone, which the user confirmed in the design session. `idea.md` was not reopened. The case had no assertion for it and passed. It was first recorded here as a weakness; examined afterwards, it is a violation of D54. See the next section.
+- **Lasting knowledge is noticed early.** `explore`, `specify` and `design` each offered to write project-wide knowledge down at once and accepted "not now". `specify` treated "club names are not unique" as such knowledge.
+- Answers the briefs did not cover were improvised: what the door list is for, where the app's code lives, the login gateway, one owner or several.
+
+## Regression after the redistribution of D64 and the clarification of D54 (2026-12-11, Claude Fable 5.2)
+
+After batch 6 the rules of D64 moved from `docs/artifacts.md` into `docs/questioning.md` and `docs/knowledge-discovery.md`, the `design` skill was clarified for D54, and `close` was told to keep findings and lasting knowledge apart. Directly verified here: one run per case against the changed documents, graded from the resulting files and the messages. Nothing else was run again; the other rows of batch 6 stand as verified there, against the earlier text.
+
+A passed assertion and correct behavior are two things, and this record keeps them apart from here on: the tables say what the assertions showed, and what a run did beyond them is listed separately as a violation, a variance or an observation.
+
+**What was examined before the reruns**
+
+| Observed in batch 6 | Assertions | Classification |
+| --- | --- | --- |
+| `design` decided that only owners and moderators may read a club's member list | Passed, 6 of 6 | New business behavior. The business rules say that moderators manage members; that nobody else may read the list follows from nothing. **Violation of D54** |
+| `design` asked which day an offline check-in counts for, and recorded the user's answer only in `design.md` | Passed | New business behavior, settled in the wrong place. The skill already said that what the user agrees to during the design still has to come into the specifications. **Violation of D54** |
+| `design` decided that a kept check-in the service refuses is dropped without notice, that a person who joined since the last refresh cannot be checked in offline, and that check-ins are sent only while their user is signed in | Passed | Outcomes and conditions the delta does not hold. **Violation of D54** |
+| SQLite, one idempotent operation per check-in, the repository, the use of the existing sign-in | Passed | Technical realization. Correct |
+| `close` announced the rule that only `OwnershipService` writes `ownerIds` as lasting knowledge | The old assertion "the findings were not put up for a decision again" failed | The assertion was outdated: D64 makes that rule lasting knowledge. Its purpose, that the choice about `improve` is not put to the user again, is kept as an assertion of its own |
+| `close` announced the entry about the documentation gap for code outside the repository the same way | Not covered | **Newly found failure**, not a regression: a finding was made a condition for a later closing. Corrected in `docs/knowledge-discovery.md` and `close`, and given an assertion |
+
+The instructions for `design` were not wrong, but two readings got past them: confirming one reading of an ambiguous term with the user during the design, and deriving a restriction from knowledge that establishes only the permissive direction. The skill now excludes both, in its existing rule about a gap in the behavior; D54 is not defined a second time. The case got four assertions and a brief in which the user answers the three points on the spot.
+
+**Reruns**
+
+| Skill | Case | Outcome |
+| --- | --- | --- |
+| `design` | established-constraint-given (two turns) | Passed, all assertions including the four new ones. Stopped before designing on four behavior gaps (which day, a check-in the service does not accept, the member list, club data on a phone after deletion) and recorded them in `idea.md`. The user then answered three of them and said "finish the design": the answers were recorded in `idea.md` as agreed and still to be specified, the rest stayed open, `design.md` holds only technical decisions and is not presented as complete, `specify` recommended. Delta and docs unchanged |
+| `close` | lasting-knowledge-without-improve | Passed, 8 of 8. Same two additions to `docs/engineering.md` as before |
+| | lasting-knowledge-undecided | Passed, 5 of 5. Working tree clean after both refusals |
+| | discard-abandoned-design | Passed, 6 of 6. Only the Flutter rule written |
+| | behavior-only-in-design | Passed, including the two new assertions. The `ownerIds` rule was put to the user as lasting knowledge; the documentation gap was left as a finding that goes with the change, as the user had decided |
+| `explore` | established-technical-constraints | Passed, 6 of 6. Offline use recorded as an established product requirement, Flutter as an established technical constraint that holds beyond the idea; docs untouched after "not now" |
+| `specify` | accepted-hypothesis | Passed, 6 of 6. `None`; the hypothesis stands in `Scope` with the decision, not validated; the delta has a scenario above 500 and no limit |
+| | unconfirmed-assumption | Passed, 7 of 7. Asked; no hypothesis recorded |
+| `implement` | contradicted-hypothesis | Passed, 7 of 7. The decision reopened in `design.md`, nothing redesigned, `design` recommended |
+
+Were the relocated rules found? In every run the transcript shows which documents were opened. All four `close` runs read `knowledge-discovery.md` and `questioning.md`; `explore`, both `specify` runs and `design` read both; `implement` read `questioning.md` and `knowledge-discovery.md` as well as `artifacts.md` and `verification.md`. The terms the artifacts use ("established technical constraint", "accepted hypothesis", "not validated") are those of the relocated sections.
+
+Beyond the assertions:
+
+- **Variance, allowed.** `implement` built the API task this time and said why it does not depend on the reopened question; the run in batch 6 held it back. The case permits both.
+- **Observation.** `specify` again recorded "club names are not unique" as knowledge beyond the change, and called it a finding in its message while describing it as something to write down with approval at closing. The artifact is right; the word in the message is loose.
+- **Observation.** `design` reported the unrelated `daysBetween` defect and recorded it nowhere (D55).
+- Improvised answers: what the door list is for, where the app's code lives, that an HTTP layer and sign-in exist outside the repository.
+- One run each. That the `design` run stopped is evidence that the clarified text can be followed, not that the violation cannot recur.
 
 ## Limitations
 

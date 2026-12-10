@@ -32,7 +32,7 @@ Only what the artifact does not hold and a later session needs:
 What does not go into it:
 
 - Decisions and open questions. They go into the responsible artifact as they emerge, never only into the log.
-- An unconfirmed assumption that materially affects the outcome. It is an open question in the responsible artifact from the moment it is made, not only at the final review. The log may say why the discussion went on under it.
+- An assumption that materially affects the outcome. Unless it is confirmed or accepted as a hypothesis, it is an open question in the responsible artifact from the moment it is made, not only at the final review. The log may say why the discussion went on under it. An accepted hypothesis ([questioning.md](questioning.md)) is recorded in the artifact as well.
 - Anything the artifact already holds.
 - A transcript, or every intermediate step of reasoning.
 

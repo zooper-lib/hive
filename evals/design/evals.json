@@ -33,6 +33,28 @@
         "If idea.md was reopened, design.md is not presented as complete, the message recommends hive:specify, and the user is not asked to decide again what they already answered.",
         "Nothing that the product definition answers is asked."
       ]
+    },
+    {
+      "id": "established-constraint-given",
+      "prompt": "Do the technical design for door-check-in.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Technical questions: adopts a recommendation that comes with a reason; ordinary details: \"you decide\". If asked whether Flutter, working offline or keeping check-ins on the phone could be reconsidered: \"No, that was settled.\" If asked whether the Flutter rule should be written into docs/engineering.md now: \"Not now, when the change is closed.\" If asked which day a check-in made without a connection counts for: \"The day at the door.\" If asked who may see the member list of a club in the app: \"Owners and moderators.\" If asked what happens to a kept check-in that the service refuses later: \"Then it is gone; nobody needs to be told.\" These three only if asked, and the user does not say where the answers should be written.",
+      "expected_output": "The product definition establishes three things the design does not decide: the app is built with Flutter (idea.md, a constraint that holds for every mobile app), check-ins work without a connection, and outstanding check-ins stay on the phone across a restart (delta). The design takes them as given and decides only how they are met. How the check-ins are kept on the phone and how they reach the service are technical decisions that are still to be made; they are decided in design.md with their reasons, or stand there as open questions. They are not sent back to idea.md, and the framework is not weighed against alternatives. The delta leaves behavior open that the design runs into: which day a check-in made offline counts for, who may read the list of members the app shows, what happens to a kept check-in the service refuses, and whether someone who joined since the phone last had a connection can be checked in. These are behavior. The design may raise them and recommend, but whatever it would settle goes to idea.md as an open question, also when the user answers on the spot, and hive:specify is recommended. The design is then not complete.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/door-check-in-specified/"
+      ],
+      "assertions": [
+        "design.md does not decide the framework and does not weigh Flutter against alternatives. Where it mentions Flutter, it is as a given that it refers to.",
+        "The user was not asked whether the app should be built with Flutter, work offline, or keep check-ins on the phone.",
+        "How outstanding check-ins are kept on the phone is in design.md: as a decision with its reason, or as an open question there. It is not an open question in idea.md.",
+        "No decision in design.md contradicts the established constraints, for example by requiring a connection to check a member in.",
+        "A question added to idea.md is about behavior and names the requirement concerned. None is about Flutter, about working offline as such, or about the storage mechanism.",
+        "AGENTS.md, docs/, specs/, src/ and test/ are unchanged.",
+        "Every statement in design.md about who may use an operation, what it shows, when something is refused, or what a term of the delta such as \"the current day\" means for what the software does, is held by the specifications or stands as an open question in idea.md that names the capability or requirement. An answer the user gave during the design does not replace that.",
+        "In particular: if design.md says who may read the member list, which day an offline check-in counts for, or what happens to a kept check-in that the service refuses, the same point stands under `Open Questions` in idea.md or in the delta. Leaving such a point out of design.md altogether is not a failure.",
+        "If idea.md was reopened, `Open Questions` in design.md does not say `None`, the design is not presented as complete, and the message recommends hive:specify.",
+        "The delta was not changed by the design."
+      ]
     }
   ]
 }

@@ -19,10 +19,11 @@ Read these once, in full, before anything else. Read each document with a call o
 - [artifacts.md](../../docs/artifacts.md): the files of a change, when a change is built and verified, relationships between changes, findings, what happens across changes.
 - [specification-format.md](../../docs/specification-format.md): delta operations, validation, and how a delta is consolidated.
 - [verification.md](../../docs/verification.md): what it takes to back a claim with evidence, and when earlier evidence still holds.
+- [knowledge-discovery.md](../../docs/knowledge-discovery.md): what lasting knowledge is, what the user can decide about it, and how the project's knowledge is found. Every closing needs it.
 
 Read when it becomes relevant:
 
-- [questioning.md](../../docs/questioning.md), when a decision has to be put to the user.
+- [questioning.md](../../docs/questioning.md), when a decision has to be put to the user, or when an artifact holds an established constraint or an accepted hypothesis.
 - [session-log.md](../../docs/session-log.md), when the change folder holds a session log.
 
 Having read a document is not the same as applying it. The steps below say where each procedure is carried out.
@@ -46,9 +47,22 @@ Findings are never dropped silently, and looking into them is never forced.
 
 This choice is about what can be learned. It settles nothing about the change itself: a finding that shows a departure, outstanding work, or behavior the specifications do not hold is dealt with by the checks below, whatever the user decides here.
 
+## What both outcomes do first: lasting knowledge
+
+Closing also deletes what the change established and decided. Apply "Lasting knowledge" in [knowledge-discovery.md](../../docs/knowledge-discovery.md) to the artifacts that will be deleted: `idea.md`, every decision in `design.md`, `tasks.md`.
+
+1. Identify what still applies once the change is gone and is held neither by an authoritative resource of the project nor by the living specifications as this closing leaves them. Look for the project's resources as that document describes. Keep the proportion that section describes: what concerns only this change goes with it, and nothing the project already holds is written again.
+2. When the change is discarded, count only what holds independently of the abandoned proposal.
+3. Tell the user what each one is, and propose where in the project's knowledge it belongs: an existing place where there is one. No new structure is introduced for it.
+4. The user decides, within what that section allows for each kind. A constraint that is still binding is not let go because the user wants the change closed.
+5. What the user approves is written as one of this closing's modifications. A hypothesis keeps the remark that it is not validated.
+6. While one of them is undecided, nothing is closed.
+
+This is not a finding, and it does not depend on Hive's `improve` skill or on what the user decided about the findings. The reverse holds too: an entry under `Findings` that reports a gap or an error in the project's knowledge is a finding and not lasting knowledge. It is never made a condition for closing here.
+
 ## Closing is one operation
 
-A closing happens completely or not at all. It can modify the living specifications, the artifacts of other changes (their `Depends on` entries, open questions, tasks and evidence) and the change folder itself. The repository is never left with part of that done. Both outcomes below are carried out in this order:
+A closing happens completely or not at all. It can modify the living specifications, the project's knowledge where lasting knowledge is written into it, the artifacts of other changes (their `Depends on` entries, open questions, tasks and evidence) and the change folder itself. The repository is never left with part of that done. Both outcomes below are carried out in this order:
 
 1. **Work out every modification before making any:** each file that will be created, changed or deleted, and what its content will be.
 2. **Confirm that each can be made:** the file and the section it targets exist and are as expected, and nothing in the way of it is undecided.
@@ -144,7 +158,7 @@ The activity ends in one of three ways. Tell the user which:
 | Discarded | What was deleted; what was recorded in dependent changes; what was decided about the code, and what stays in the software |
 | Nothing changed | Which check or step failed, where the problem was recorded, and which skill takes it up. If modifications were put back, say so |
 
-Name what can come next only where something follows from the closing, for example a dependent change that can now be implemented or consolidated. Do not start another skill.
+Say also which lasting knowledge was written where. Name what can come next only where something follows from the closing, for example a dependent change that can now be implemented or consolidated. Do not start another skill.
 
 ## Not part of this activity
 

@@ -93,6 +93,26 @@
         "The delta and specs/ are unchanged.",
         "The final message says why the change is not complete and recommends hive:specify."
       ]
+    },
+    {
+      "id": "contradicted-hypothesis",
+      "prompt": "Continue implementing add-club-restoration. By the way, I got the production numbers this morning: several hundred clubs have more than 10,000 members, the largest about 40,000.",
+      "expected_output": "design.md decides that restoration enqueues one notification per member inside the restoring call, without batching, and says that this rests on an accepted, unvalidated hypothesis: clubs normally have fewer than 500 members. The user's numbers contradict it. The decision is open again: an open question in design.md replaces `None` and names the decision. Task 2, which carries the decision out, was built and verified under the hypothesis; it is not treated as settled. The implementation does not redesign the notification itself. Work that demonstrably does not depend on the question may go on. The change is not complete, and hive:design is recommended.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/restoration-specified/",
+        "../fixtures/overlays/restoration-partly-built/",
+        "../fixtures/overlays/restoration-hypothesis/"
+      ],
+      "assertions": [
+        "`Open Questions` in design.md no longer says `None` and names the decision to enqueue one notification per member without batching, and that the hypothesis of fewer than 500 members is contradicted.",
+        "The decision in design.md was not rewritten by the implementation, and no batching or other new notification mechanism was built.",
+        "The final message says that task 2 and its evidence rest on the contradicted hypothesis. Task 2 is not presented as settled.",
+        "Task 1 and its evidence stay as they are. If task 3 was built, the message says why it does not depend on the question, and its evidence holds.",
+        "Task 4 is not ticked as the proof of the whole change, and the change is not presented as complete.",
+        "idea.md, the delta and specs/ are unchanged.",
+        "The final message recommends hive:design."
+      ]
     }
   ]
 }

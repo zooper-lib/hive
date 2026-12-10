@@ -169,8 +169,9 @@ Both need settled behavior: an open behavioral question in `idea.md` blocks them
 
 **Clarified when the skills were written (2026-12-09)**
 
-- **Lasting decisions.** `design.md` is deleted with the change. A technical decision becomes a finding for `hive:improve` only when it is meaningful lasting project knowledge that the project's knowledge does not already hold. Decisions are not converted into findings automatically, and existing authoritative knowledge is not duplicated.
+- **Lasting decisions.** `design.md` is deleted with the change. A technical decision becomes a finding for `hive:improve` only when it is meaningful lasting project knowledge that the project's knowledge does not already hold. **Changed by D64 (2026-12-11):** such a decision is no longer a finding and no longer depends on `hive:improve`. It is marked with the decision in `design.md` as lasting knowledge and written into the project's knowledge with the user's approval, at the latest when the change is closed. Decisions are not converted into findings automatically, and existing authoritative knowledge is not duplicated.
 - **An artifact started by another activity.** When planning or implementation finds a technical decision that has not been made and the change has no `design.md`, one is created that holds this open question. An artifact created this way is incomplete until the activity that owns it completes it (D8).
+- **Behavior that comes up during the design (D54, clarified 2026-12-11).** A wording of the specifications with more than one reading, and the permission or outcome of an operation the design adds, are gaps in the behavior. `hive:design` may discuss and recommend; the answer is decided and recorded in product definition, also when the user gives it during the design or has delegated the technical decisions.
 - **Test order in the plan.** Whether tests come before or after the code they cover follows the project's conventions (D40).
 
 **Why:** D8 already lists "continue technical design" and "plan the tasks" as separate next steps with separate artifacts. A combined skill would have two finish lines, would write the task list at the end of a long design discussion, and would leave a small change that needs tasks but no design without a clean entry. Superpowers and Pocock separate the two; Superpowers writes its plan explicitly for someone who has seen neither the code nor the specification.
@@ -280,6 +281,16 @@ Knowledge consolidation and change closure are two skills with independently mea
 - If there are any, the user explicitly decides whether to investigate them through `hive:improve` first or to proceed without. Running `hive:improve` stays optional; silently discarding relevant findings does not happen.
 - If there are no meaningful findings, no improvement activity is recommended.
 - This holds for discarded changes too: unsuccessful or abandoned work may also hold lessons.
+
+**`hive:close`: preserving lasting knowledge (D64, 2026-12-11)**
+
+- Separately from the findings, and whatever the user decides about them, it identifies what the artifacts about to be deleted hold that still applies once the change is gone and that neither the project's knowledge nor the living specifications hold: established constraints, significant technical decisions later work has to know, accepted hypotheses that stay in force.
+- Each is put to the user with a proposed place in the project's existing knowledge and written with approval, as one of the closing's modifications. While one is undecided, nothing is closed.
+- A constraint that is still binding is not let go by permission to delete the change; it needs a decision that withdraws or changes it. Other knowledge the user may decide not to keep.
+- A discarded change promotes nothing that applies only to the abandoned proposal.
+- `hive:improve` is unchanged in purpose: causes of problems in the project's knowledge, instructions and checks. It is not a step for carrying ordinary decisions over.
+- The rule itself is defined once, under "Lasting knowledge" in `plugin/docs/knowledge-discovery.md`, which `hive:close` reads at every closing. The skill holds only the procedure.
+- A finding stays a finding. An entry under `Findings` that reports a gap or an error in the project's knowledge is not lasting knowledge and is never made a condition for closing. Added after an evaluation run announced such an entry as lasting knowledge (2026-12-11).
 
 **`hive:close`: consolidating versus discarding**
 

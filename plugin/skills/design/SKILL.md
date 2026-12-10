@@ -14,8 +14,8 @@ The behavior is given. This activity decides how it is built; it does not change
 Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
 - [artifacts.md](../../docs/artifacts.md): the files of a change and their sections, open questions and what they block, relationships between changes, findings, the final review.
-- [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used.
-- [questioning.md](../../docs/questioning.md): how questions are worked through with the user.
+- [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used, and what happens to knowledge that holds beyond the change.
+- [questioning.md](../../docs/questioning.md): how questions are worked through with the user, and what counts as established, still to be decided or assumed.
 - [session-log.md](../../docs/session-log.md): the log of this activity, `hive-design.log.md` in the change folder.
 - [personas.md](../../docs/personas.md), with the definitions of the lead and the default participants below.
 
@@ -52,6 +52,7 @@ Develop `design.md` following "Developing an artifact" in [artifacts.md](../../d
    | It is | Then |
    | --- | --- |
    | Governed by a project guide, convention or earlier decision | Follow it and refer to it. It is not decided again |
+   | Given by an established constraint, in the specifications, in `idea.md` or in the project's knowledge, as "Established constraints" in [questioning.md](../../docs/questioning.md) defines | Design within it. Only how it is met is decided here |
    | A significant decision: it shapes the structure, is hard to reverse, has real alternatives, or others will have to know it | It belongs in `design.md` |
    | An ordinary implementation detail | Leave it to planning and implementation |
 
@@ -62,7 +63,10 @@ Develop `design.md` following "Developing an artifact" in [artifacts.md](../../d
 ### What comes up on the way
 
 - **A gap in the behavior.** When the design shows that the specifications do not say what the software should do, or contradict each other, the question is added to `Open Questions` in `idea.md` as "Reopening" in [artifacts.md](../../docs/artifacts.md) describes. It is not decided here, in either direction. That includes behavior that a technical decision would settle along the way, such as a further case in which something is refused, or who may learn of something: what the user agrees to here still has to come into the specifications, as "Agreed behavior is in the specifications" there defines. Tell the user and recommend Hive's `specify` skill. From then on the question blocks as "What an open question blocks" in [artifacts.md](../../docs/artifacts.md) defines, and the design is not complete while it is open.
-- **A decision that reaches beyond this change.** Most decisions concern only this change and need nothing further. `design.md` is deleted with the change, though, so a decision that is meaningful lasting knowledge for the project, such as a new convention or an architectural decision later work will have to know, is recorded under `Findings` with where it would belong, so that Hive's `improve` skill can carry it into the project's knowledge. A decision that only applies what the project's knowledge already holds is not a finding. Do not write guides or architecture records on the side.
+  - A wording of the specifications that can be read in more than one way is such a gap when the readings differ in what the software does, for example which day counts. So is an operation the design adds and no specification names, as soon as the design says who may use it, what it shows or when it is refused.
+  - Putting the question to the user here and writing the answer into `design.md` does not close the gap, and a delegation of technical decisions does not cover it. Neither does a rule that follows from what is established only in part: that owners may do something does not establish that nobody else may.
+  - The design may discuss the question and recommend an answer. Where the answer is decided and recorded is product definition.
+- **A decision that reaches beyond this change.** Most decisions concern only this change and need nothing further. `design.md` is deleted with the change, though, so a decision that later work will have to know, such as a new convention or an architectural decision, is lasting knowledge: say so with the decision, and where in the project's knowledge it would belong. "Lasting knowledge" in [knowledge-discovery.md](../../docs/knowledge-discovery.md) says how it gets there. It is not a finding. Write it into the project's knowledge only when the user approves that; otherwise it is taken up when the change is closed.
 - **A problem with the project's knowledge.** A guide that is missing, outdated or contradictory is recorded under `Findings` when it is found, as [knowledge-discovery.md](../../docs/knowledge-discovery.md) describes.
 - **An experiment.** Reading code and trying something out to answer a design question is part of this activity. What was tried is removed again; building the change is not.
 - **A decision that changes what later work rests on.** When the change already has a `tasks.md`, implemented work or recorded evidence, and a decision made here changes what they rest on, follow "When an artifact changes after work was built on it" in [artifacts.md](../../docs/artifacts.md). Do not replan here.
@@ -75,7 +79,7 @@ Perform the final review of [artifacts.md](../../docs/artifacts.md) on `design.m
 - each decision agrees with the project's guides, architecture and earlier decisions, or departs from them openly and says why;
 - the design agrees with the designs of the changes this one depends on;
 - it is clear how the behavior will be verified and how each decision fails, from Tilda's angle, and that it can be built simply, from Diego's;
-- `design.md` states no behavior that the specifications do not hold; go through its decisions one by one for refusals, conditions, permissions and outcomes, and compare each with the specifications. It contains no task list.
+- `design.md` states no behavior that the specifications do not hold; go through its decisions one by one for refusals, conditions, permissions, outcomes and what a term of the specifications is taken to mean, and compare each with the specifications. It contains no task list.
 
 Only when the review finds nothing open is `None` written under `Open Questions`.
 
@@ -104,4 +108,4 @@ If the session stops earlier, `Open Questions` in `design.md` says what is still
 - Deciding or changing behavior. That is Hive's `specify` skill.
 - Breaking the work into tasks. That is Hive's `plan` skill.
 - Building the change. That is Hive's `implement` skill.
-- Changing the project's guides, conventions or architecture documentation. That is Hive's `improve` skill.
+- Improving the project's guides, conventions or architecture documentation. That is Hive's `improve` skill. Writing down lasting knowledge this change established is something else; see above.

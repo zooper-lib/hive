@@ -277,7 +277,7 @@ The session log is persisted working context for an ongoing development activity
 
 **Assumptions and open questions**
 
-- An unconfirmed assumption that materially affects the expected outcome of an artifact is immediately recorded as an open question in the responsible artifact. It must not stay only in the log until the final review.
+- (D64 adds the accepted hypothesis, which is recorded in the artifact and is no open question.) An unconfirmed assumption that materially affects the expected outcome of an artifact is immediately recorded as an open question in the responsible artifact. It must not stay only in the log until the final review.
 - The log may record why the discussion temporarily continued under that assumption. It must not become a hidden source of unresolved decisions.
 
 **Selective logging**
@@ -805,11 +805,11 @@ These eight documents are the initial shared-document structure. Their responsib
 | Document | Holds | Decided in | Read by |
 | --- | --- | --- | --- |
 | `plugin/docs/specification-format.md` | Living and delta format, validation, consolidation | D2, D13 to D16, D46 | Skills that write, check or consolidate specifications |
-| `plugin/docs/artifacts.md` | Structure, sections, open questions, relationships, artifact development | D35, D36, D43 to D45, D49, D52 to D55 | All twelve |
+| `plugin/docs/artifacts.md` | Structure, sections, open questions, relationships, artifact development, where established knowledge is recorded | D35, D36, D43 to D45, D49, D52 to D55, D64 | All twelve |
 | `plugin/docs/session-log.md` | The temporary log of an activity | D9, D37, D38, D50 | Skills that keep a log; `hive:next` to find unfinished activities |
-| `plugin/docs/knowledge-discovery.md` | Finding and using project knowledge | D10 | Skills that rely on project knowledge |
+| `plugin/docs/knowledge-discovery.md` | Finding and using project knowledge; lasting knowledge and how it reaches the project (D64, added 2026-12-11) | D10, D64 | Skills that rely on project knowledge; `hive:close` at every closing |
 | `plugin/docs/personas.md` | How personas are used | D39 | Skills that use personas |
-| `plugin/docs/questioning.md` | How questions are worked through with the user | D41 | Skills that work questions through with the user |
+| `plugin/docs/questioning.md` | How questions are worked through with the user; what is established, still to be decided, or an accepted hypothesis (D64, added 2026-12-11) | D41, D64 | Skills that work questions through with the user, or that meet an established constraint or a hypothesis |
 | `plugin/docs/debugging.md` | How failures are investigated | D40 | `hive:fix`; `hive:implement` when something fails |
 | `plugin/docs/verification.md` | How claims are substantiated | D40 | Any skill that makes a claim that needs evidence |
 
@@ -999,6 +999,7 @@ Defined in `plugin/docs/artifacts.md`, because every activity after product defi
 - **Generalized (owner, 2026-12-10).** The rule does not depend on where the behavior was found or written down. `idea.md` establishes product definition and scope, the living and delta specifications business behavior, `design.md` technical decisions, `tasks.md` implementation and verification work, session logs temporary context. None of the others becomes a second source of behavior. `hive:design` examines its own decisions for behavior in its final review, `hive:plan` and `hive:implement` recognize a gap in the artifacts they work from, and `hive:close` compares everything that is about to be deleted.
 - The distinction between behavior and technical decisions stays (D16, D20). What decides is what a statement says: when something is refused, who may do it and who may learn of it is behavior; how the software brings it about is technical. Technical decisions, implementation constraints and verification procedures are not pulled into the specifications.
 - Specification integrity does not depend on an independent review, which stays optional (D22).
+- **Applied to technical design (owner, 2026-12-11).** Found by evaluation: a design completed with `None` while it settled who may read a club's member list, which day an offline check-in counts for, what happens to a kept check-in the service refuses, and that a person who joined since the last refresh cannot be checked in offline. No specification held any of it, and `idea.md` was not reopened; the day had been put to the user in the design session and confirmed there. It is a violation of this decision although the assertions of the case passed. Two readings had made it possible, and `hive:design` now excludes both without a second definition: a wording of the specifications with more than one reading is a gap when the readings differ in behavior, as is the permission or outcome of an operation the design itself adds; and neither the user's answer during the design, nor a delegation of technical decisions, nor a rule that follows from established knowledge only in part settles it outside product definition. Technical design may discuss and recommend.
 
 **Why:** an incomplete product definition also comes from manual edits, a migration, an interrupted activity, another coding agent, or changes after product definition was completed. `idea.md` is deleted with the change, so whatever only it states is gone, and the living specifications would no longer describe what the software verifiably does. The generalization was found by evaluation as well: a design held two rules about refusals that the user had agreed to and no specification stated. Planning and implementation did not notice, and two of two closings without a review deleted the only place that held them.
 
@@ -1010,9 +1011,58 @@ Defined in `plugin/docs/artifacts.md` under "Findings", because any activity can
 - The user may decide to take it up, through `hive:fix` or the regular lifecycle.
 - A defect that affects the current change, its assumptions, its evidence or its correctness is not incidental. The existing rules for findings, open questions, evidence and reopening apply (D44, D45, D52, D53).
 
+### D64. What is established, what is still to be decided, and what is accepted as a hypothesis (2026-12-11)
+
+First defined in `plugin/docs/artifacts.md`. Redistributed on the same day with the owner's approval, because the document had grown from 29 KB to 37 KB and the rules are about the status of knowledge, not about the files: constraints, decisions still to be made and accepted hypotheses are defined in `plugin/docs/questioning.md`, lasting knowledge and its preservation in `plugin/docs/knowledge-discovery.md`, and `artifacts.md` keeps where each is recorded, the reopening after a contradicted hypothesis and blocking versus completion. Each rule has one definition. A skill names the document where it needs the rule; a reference from `artifacts.md` alone does not count as having read it. `hive:close` therefore reads `knowledge-discovery.md` at every closing. Decided by the owner after a review of the rules against this distinction. The owner asked for it as D56; that number and those up to D63 are the distribution decisions, so it is recorded under the next free one.
+
+**Responsibility and established knowledge**
+
+- An activity's responsibility determines which decisions it is expected to make, not which established knowledge it may discover, consider or record.
+- Users often bring technical expectations into exploration and product definition: a smartphone application, offline operation, data that stays on the device, a required language or framework. These are legitimate inputs there, also when their technical realization belongs to a later activity.
+- Three things are kept apart: an established product requirement, an established technical constraint, and a technical decision that still has to be made. Requiring local persistence does not decide between SQLite and files.
+- An established constraint is not deferred merely because it concerns technology. Exploration and product definition do not investigate technical implementation decisions unless feasibility, product understanding or another responsibility of the activity needs it.
+
+**Where an established constraint belongs**
+
+- No mandatory `Constraints` section. The place follows from the meaning and reach of the constraint, not from the activity in which it came up.
+- A product requirement belongs in the applicable specifications. External observability is not the sole criterion: a binding requirement on privacy, data residency or a similar property can belong there without being observable by a user.
+- A constraint relevant to the current change may be recorded in `idea.md` under the appropriate existing section. Technical decisions and their rationale belong in `design.md`.
+- Project-wide technical constraints and other lasting knowledge belong in the project's own authoritative documentation, guides, conventions or architecture records. What such a resource already says is referred to, not duplicated. Hive prescribes no documentation structure for this.
+
+**Preserving lasting knowledge**
+
+- A newly established project-wide constraint is not automatically a finding. A customer who requires Flutter establishes project knowledge and exposes no deficiency. `hive:improve` keeps its purpose (D11) and is not a mandatory intermediate step for preserving ordinary product or technical decisions.
+- An established constraint that stays relevant beyond the change must not disappear with the temporary artifacts: it is transferred to an appropriate authoritative project resource before the artifact that holds it is removed. This does not depend on whether `hive:improve` is run.
+- The existing authorization rule holds: nothing is written into the project's knowledge without the user's approval (D11). No knowledge registry, mandatory format or separate consolidation workflow is introduced. `hive:close` makes the check, because it deletes the artifacts.
+
+**One rule for lasting knowledge (owner, 2026-12-11, same session)**
+
+- There are not two preservation mechanisms depending on where knowledge originated. What decides is what kind of knowledge it is, whether it stays applicable beyond the change, which authoritative project resource should hold it, and whether it is already sufficiently documented.
+- The rule covers established constraints, significant architectural decisions with their relevant rationale, and accepted hypotheses that stay applicable. An ordinary architectural decision is no more a finding than an imposed constraint is. This replaces the route through `Findings` and `hive:improve` that D20 gave lasting design decisions.
+- Preservation is proportional to future relevance. Not every technical decision, rejected alternative or implementation detail becomes permanent documentation, and what an authoritative resource already holds is not duplicated.
+- Deciding that knowledge need not be retained is distinguished from withdrawing an established requirement. The user may decide that an explanation, a rationale or a temporary decision no longer warrants documentation. A business requirement or technical constraint that is still binding ceases to apply only through a decision that changes or withdraws it, never through permission to delete the artifact that holds it. Closing does not discard it silently.
+- A discarded change promotes nothing that applies only to the abandoned proposal. Only knowledge that stays relevant independently of it is preserved.
+- The transfer is one of the closing's modifications and falls under its integrity and recovery rules (D23).
+
+**Accepted hypotheses**
+
+- Validating an assumption is distinguished from knowingly accepting it as the basis for further work. An accepted hypothesis is neither an established fact nor an unresolved decision, and it is not a blocking open question.
+- It is accepted by an explicit decision of the user, or within a delegated decision-making responsibility when the agent has sufficient grounds to accept the uncertainty. Silence, convenience and plausibility do not accept anything. An assumption nobody accepted, and that materially affects the outcome, stays an open question (D8).
+- It is not a way to introduce unconfirmed business requirements silently, and it does not make an unperformed verification valid or waive a required one.
+- It is recorded with the decision that depends on it, with its unvalidated status: product hypotheses in the appropriate section of `idea.md`, technical ones with the decision and rationale in `design.md`, planning-related ones with the affected planning decisions. No mandatory `Assumptions` section, no registry, no automatic finding. Where validation matters, the intended validation approach is recorded in the same place.
+- One that stays relevant beyond the change is preserved as lasting project knowledge together with its unvalidated status. One that matters only to the change needs no permanent record.
+- When later evidence contradicts it, the affected decisions, work and verification evidence are assessed with the existing reopening and invalidation rules (D8, D49, D52).
+
+**Blocking and completion**
+
+- That an open question blocks only dependent work (D52) governs which work may proceed. It does not relax the completion criteria of the activity responsible for resolving the question: that activity is not complete while relevant decisions within its responsibility are unresolved, according to its own completion semantics.
+- The distinction between exploration and product definition stays. Exploration is complete when the idea is understood well enough for the user to decide whether to pursue it; detailed behavioral questions may remain for product definition. Exploration does not become full product definition or technical design.
+
+**Why:** the rules knew behavior and technical decisions, but no established technical requirement. `hive:specify` could be read as forbidding one in `idea.md`, `hive:explore` as deferring it to technical design, and nothing carried a project-wide one past the deletion of the change. Every material unconfirmed assumption was an open question, so "proceed on that basis, we have not validated it" could either never reach `None` or lost its unvalidated status when the question was removed.
+
 ## Scope of the design sessions
 
-The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34; D51 was added when the persona documents were written). The shared documents were decided in their own session and are recorded above (D35 to D47); D49, D50, D52 and D53 were added while the skills were written, D54 and D55 while they were evaluated. Decided in separate sessions, not here:
+The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34; D51 was added when the persona documents were written). The shared documents were decided in their own session and are recorded above (D35 to D47); D49, D50, D52 and D53 were added while the skills were written, D54 and D55 while they were evaluated. D64 was added on 2026-12-11, after the initial evaluation. Decided in separate sessions, not here:
 
 - The writing of each skill, including which shared documents it reads and whether it needs scripts, helpers or examples. The conventions for this are D48 in [skills.md](skills.md).
 

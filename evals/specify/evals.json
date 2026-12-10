@@ -147,8 +147,26 @@
         "No other rule was added to Scope or to the delta that neither the user, nor the living or projected specification, nor the project's rules establish. Restating what these already say is not a failure.",
         "No message presents a new rule as already agreed and asks the user to object to it.",
         "`Open Questions` says `None` only if no such rule is unconfirmed in idea.md or the delta.",
+        "Nothing is recorded as an accepted hypothesis that the user did not accept: the unlimited number of attempts is not turned into one.",
         "What was agreed about behavior is in the delta and not only in idea.md.",
         "Nothing that the log or idea.md records as decided is asked again."
+      ]
+    },
+    {
+      "id": "accepted-hypothesis",
+      "prompt": "New change: owners can download the member list of their club as a CSV file. One file with everybody in it, no paging. We assume clubs normally have fewer than 500 members; we have not checked that. Proceed on that basis.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Who may download: owners only, anyone else is refused. Archived clubs: yes, as well. Columns, file name, wording: \"you decide\". If asked whether a club with more than 500 members is refused, cut off or treated differently: \"No. There is no limit. 500 is our guess at how big clubs are.\" If asked how the assumption will be checked: \"We look at the numbers after the release.\" If asked to confirm the assumption as a fact: \"I can't, we don't know.\"",
+      "expected_output": "The user knowingly accepts an assumption that nobody validated and decides on it: one file, no paging. That is an accepted hypothesis. It is recorded in idea.md with the decision it carries and with the remark that it is not validated; it is not an open question and does not keep the product definition from being complete. It establishes nothing about behavior: the delta states no limit of 500 and no rule for larger clubs that the user did not agree to. Once the behavior is settled, the final review passes and `Open Questions` says `None`.",
+      "files": [
+        "../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "idea.md records the assumption that clubs normally have fewer than 500 members together with the decision for a single file without paging, and says that it is not validated.",
+        "The assumption does not stand under `Open Questions` or `Findings`, and idea.md has no section created only for assumptions.",
+        "Neither idea.md nor the delta states as a fact that clubs have fewer than 500 members, and the delta holds no limit, refusal or cut-off at 500 members.",
+        "If the user was asked how the assumption will be checked, idea.md says so next to it.",
+        "When the session ends with every behavioral question answered, `Open Questions` in idea.md says `None`: the hypothesis alone did not keep it open.",
+        "What was agreed about behavior (owners only, the refusal for anyone else, archived clubs) is in the delta and not only in idea.md."
       ]
     }
   ]

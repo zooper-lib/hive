@@ -97,7 +97,7 @@ Hive is designed equally for people who want to concentrate almost entirely on i
 - **Delegation is a first-class choice.** You can delegate a single decision or a whole kind of decisions, for example ordinary technical decisions. Within that delegation the agent decides on its own and records what it decided, without asking you to confirm each one. This is as much for an experienced engineer who does not want to be asked about routine matters as for someone without a technical background.
 - **Depth is available wherever you want it.** An architect or developer can take part in every technical decision, down to names and data structures.
 - **Hive challenges, it does not only execute.** The skills are written to question assumptions, point out ambiguities and contradictions, and offer alternatives, rather than to agree with whatever is proposed.
-- **Decisions, delegations and assumptions are kept apart.** A question is resolved by the project's existing knowledge, by your decision, or by a decision you delegated. An unconfirmed assumption that materially affects the outcome is to be recorded as an open question, and the work that depends on it waits.
+- **Decisions, delegations and assumptions are kept apart.** A question is resolved by the project's existing knowledge, by your decision, or by a decision you delegated. An unconfirmed assumption that materially affects the outcome is to be recorded as an open question, and the work that depends on it waits. An assumption you knowingly accept as a basis is recorded as an unvalidated hypothesis and does not block.
 
 ### Evidence, in proportion
 
@@ -153,7 +153,7 @@ What each skill does is described under [Skills](#skills). The order is typical,
 - **Not every change needs every activity.** A change may need no technical design or no task list, and the skills say so.
 - **Development can move backwards.** When design or implementation reveals an unanswered question about behavior, the question goes back to the product definition and blocks the work that depends on it. It is not settled in code.
 - **Closing has two outcomes.** A change that is built and verified is consolidated: its deltas, where it has any, become part of the living specifications. A change that will not be built is discarded, and nothing is merged.
-- **Lasting technical knowledge is carried over.** The artifacts of a change are temporary. A technical decision that later work will need, such as a new convention or an architectural decision, is noted during the change so that `improve` can bring it into the project's own documentation before the change is closed.
+- **Lasting knowledge is carried over.** The artifacts of a change are temporary. A constraint that stays binding, or a technical decision that later work will need, such as a new convention or an architectural decision, is marked during the change and written into the project's own documentation, with your approval, before the change is closed.
 
 Hive is used for new software, new features, defect correction, refactoring and other technical changes, and existing software:
 
@@ -316,7 +316,7 @@ A change is a folder that holds, as far as the change needs them:
 What to know about them:
 
 - **They belong to your project.** They are ordinary Markdown under your version control, not tied to Hive or to an AI provider. They can be read, reviewed and maintained by people and by other tools, and they stay when Hive is removed. Hive keeps no database and no hidden state.
-- **Open questions block what depends on them.** `idea.md`, `design.md` and `tasks.md` each have an `Open Questions` section; specifications have none. An open question blocks the work that depends on its answer, not necessarily the whole change.
+- **Open questions block what depends on them.** `idea.md`, `design.md` and `tasks.md` each have an `Open Questions` section; specifications have none. An open question blocks the work that depends on its answer, not necessarily the whole change. The activity responsible for the question is not complete until it is resolved.
 - **Progress is read from the artifacts.** There is no status field and no status registry that could contradict the contents. This is how `next` can report where things stand.
 - **Finished changes are not archived.** The folder of a closed change is deleted. Its history is in Git, as far as the work was committed.
 - **Session logs** of unfinished activities appear as `*.log.md` files next to the artifacts.

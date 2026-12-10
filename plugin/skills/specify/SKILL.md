@@ -15,8 +15,8 @@ Read these once, in full, before anything else. Read each document with a call o
 
 - [artifacts.md](../../docs/artifacts.md): the files of a change and their sections, open questions, relationships between changes, findings, the final review.
 - [specification-format.md](../../docs/specification-format.md): how living and delta specifications are written and validated.
-- [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used.
-- [questioning.md](../../docs/questioning.md): how questions are worked through with the user.
+- [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used, and what happens to knowledge that holds beyond the change.
+- [questioning.md](../../docs/questioning.md): how questions are worked through with the user, and what counts as established, still to be decided or assumed.
 - [session-log.md](../../docs/session-log.md): the log of this activity, `hive-specify.log.md` in the change folder.
 - [personas.md](../../docs/personas.md), with the definitions of the lead and the default participants below.
 
@@ -71,11 +71,11 @@ Which part of an idea is built now is a product decision, made here with the use
 Develop `idea.md` and the deltas together, following "Developing an artifact" in [artifacts.md](../../docs/artifacts.md). Decisions, open questions and findings are written into `idea.md` when they arise, not collected for the end. Working context that belongs in no artifact goes into the session log as the conversation goes.
 
 1. **Discover what the project knows.** The discovery made at the start was enough to settle what the change is. Before defining or deciding any behavior, continue the procedure of [knowledge-discovery.md](../../docs/knowledge-discovery.md) in the detail the definition needs: the references in the project's instructions that bear on this change, the living specifications, the pending changes that touch the same capabilities, and the code and tests where existing behavior has to be understood. Repeat it whenever the discussion reaches behavior not yet looked at. A problem with the project's knowledge is recorded under `Findings` when it is found.
-2. **What and why, scope, exclusions.** Establish what the change is for and where its boundaries are.
+2. **What and why, scope, exclusions.** Establish what the change is for and where its boundaries are. That includes the constraints that are already established, technical ones too: each is treated as "Established constraints" in [questioning.md](../../docs/questioning.md) describes and recorded where [artifacts.md](../../docs/artifacts.md) places it, and none is left for technical design to find out again.
 3. **Existing behavior.** From what step 1 found, identify the living specifications the change touches and other existing behavior it may affect that the user has not mentioned. Raise those effects as questions.
 4. **Pending changes.** Read the deltas and `Depends on` sections of the other changes in `changes/` that touch the same capabilities. Settle overlaps, conflicts, dependencies and cycles as [artifacts.md](../../docs/artifacts.md) describes. A pending change is never treated as established behavior unless this change declares that it depends on it. A conflict is recorded in the `idea.md` of both changes and is the user's to resolve.
 5. **Delta specifications.** Write a delta for every capability whose behavior changes, in the format of [specification-format.md](../../docs/specification-format.md). Cover what matters in this scope: the normal case, alternative outcomes, edge cases, failure conditions, who is allowed to do what, and the business constraints that apply.
-   - Behavior only: no technical decisions, implementation choices or references to engineering guides.
+   - Behavior only: no technical decisions, implementation choices or references to engineering guides. An established requirement is behavior also when it sounds technical, such as working offline or data that stays on the device. How it is met is not.
    - When the change alters what a capability is for, its Purpose is updated with `MODIFIED Purpose`. The new Purpose reflects the agreed behavior and adds none.
    - A change that only restores or preserves established behavior, such as a defect correction, a refactoring or another purely technical change, gets no delta. `idea.md` names the living specifications that define the behavior, where there are any. If a defect reveals behavior that is missing or ambiguous, settle it and write the delta.
    - Bootstrapping is for existing behavior that has to be established before it can reliably be changed. When this change modifies existing behavior that no living specification describes, recommend Hive's `bootstrap` skill to write it down first, as a separate change this one depends on. A genuinely new capability needs no bootstrap, and neither does a change that leaves the unspecified behavior as it is: a purely technical change is not held up because a living specification is missing.
@@ -97,7 +97,7 @@ Perform the final review of [artifacts.md](../../docs/artifacts.md) over `idea.m
 - the deltas cover every behavioral change the change makes and introduce no behavior outside the agreed scope; a change without a behavioral change has no delta, and `idea.md` names the living specifications that define the behavior it restores or preserves, where such specifications exist;
 - the affected living specifications and the overlapping or prerequisite changes were considered: dependencies are declared, conflicts are resolved or recorded, there is no cycle;
 - every delta validates;
-- neither `idea.md` nor a delta holds an implementation decision.
+- neither `idea.md` nor a delta holds an implementation decision. An established technical constraint is not one, and it is recorded where it belongs.
 
 Only when the review finds nothing open is `None` written under `Open Questions`.
 

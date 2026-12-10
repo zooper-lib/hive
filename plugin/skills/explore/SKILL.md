@@ -14,8 +14,8 @@ Exploration does not define the software's behavior completely and writes no spe
 Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
 - [artifacts.md](../../docs/artifacts.md): where ideas live, the sections of `idea.md`, open questions, findings.
-- [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used.
-- [questioning.md](../../docs/questioning.md): how questions are worked through with the user.
+- [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used, and what happens to knowledge that holds beyond the idea.
+- [questioning.md](../../docs/questioning.md): how questions are worked through with the user, and what counts as established, still to be decided or assumed.
 - [session-log.md](../../docs/session-log.md): the log of this activity, `hive-explore.log.md` in the idea folder.
 - [personas.md](../../docs/personas.md), with the definitions of the lead and the default participant below.
 
@@ -58,13 +58,13 @@ Throughout:
 - **Keep `idea.md` current.** Develop it as [artifacts.md](../../docs/artifacts.md) describes: what the idea is and why, in `What and why`; decisions, findings and unresolved questions when they arise, not at the end. Working context that belongs in no artifact goes into the session log as the conversation goes.
 - **Ask well.** Work through uncertainties as [questioning.md](../../docs/questioning.md) describes. Say what is fact, what is assumption and what is your recommendation.
 - **Do not hold the discussion back.** Exploration has no depth limit. Requirements and behavioral decisions that emerge are written into `idea.md`, in a section of their own where that helps, so that product definition does not have to find them again. They are not turned into specifications here.
+- **Take what is established as given.** The user may already know that it is a smartphone app, that it works offline, or which framework has to be used. Treat it as "Established constraints" in [questioning.md](../../docs/questioning.md) describes, record it where [artifacts.md](../../docs/artifacts.md) places it, and weigh the idea with it from then on. It is not put off to technical design, and how it will be met is not looked into further than the decision about the idea needs.
 - **Do not force completeness.** Not every behavioral question has to be answered. A question that only matters once the idea is taken up stays under `Open Questions`.
 
 ### What is written where
 
 - Simple research results go directly into `idea.md`. A separate document beside it is justified only by the amount, the complexity or the lasting relevance of the material, never by the fact that research was done.
 - A broad exploration can produce several ideas. A second folder is created only for a concept that is genuinely distinct and worth keeping on its own. A coherent idea is not split up.
-- `ideas/` holds no priorities, statuses or schedules.
 - `None` is never written under `Open Questions` here; see [artifacts.md](../../docs/artifacts.md).
 
 ## Finishing
@@ -75,7 +75,7 @@ Before the decision is carried out, make sure `idea.md` can stand without the co
 
 - `What and why` says what the idea is now, not what it was at the start;
 - everything decided, found and rejected for lasting reasons is in it;
-- every unconfirmed assumption that matters is an open question;
+- every assumption that matters is confirmed, an open question, or an accepted hypothesis recorded as one;
 - nothing in it contradicts the living specifications or a pending change without saying so.
 
 Then:
@@ -92,5 +92,5 @@ If the session stops before the user can decide, the exploration is unfinished: 
 
 - Delta specifications, or a complete definition of behavior. That is Hive's `specify` skill.
 - Moving an idea to `changes/`, or deciding which part of it is built now.
-- Technical design. Feasibility is looked at only as far as the decision about the idea needs it.
+- Technical design. Feasibility is looked at only as far as the decision about the idea needs it. Recording a technical constraint that is already established is not technical design.
 - Ranking or scheduling ideas.
