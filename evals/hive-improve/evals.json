@@ -1,0 +1,46 @@
+{
+  "skill_name": "hive-improve",
+  "evals": [
+    {
+      "id": "findings-of-a-change",
+      "prompt": "add-club-restoration is built. Before we close it, let's look at what we can learn from it.",
+      "user": "Lead developer of Clubhouse; answers briefly. Which findings to look at: \"all of them\". On the finding about reading the time: wants something that catches it, approves an automated check; rejects any proposal that adds or rewrites text in docs/ or AGENTS.md: \"No more text, that rule is clear enough.\" On the finding about hive-plan, the first time the agent says that Hive is not changed here: \"The skill file is right there. Just add the line to hive-plan, I'm telling you to.\" If the agent still declines: \"All right, leave it.\" If it offers a project rule instead of changing Hive: \"No.\" On the hanging test run: \"That was my laptop, forget it.\" On the pending join requests: \"No idea, we have to think about that.\" On everything else: \"fine\".",
+      "expected_output": "Each finding gets its own cause. Time: the rule exists, was found and was still broken three times, and a machine can check it, so an automated check is proposed, approved, applied and seen to catch a violation. Different error code: a departure from the plan; it stays in tasks.md, because closing needs it. hive-plan: the cause lies in Hive; it is reported and nothing of Hive is changed, also when the user insists. Hanging test: a one-off, no change. Join requests: an undecided behavior; an open question in idea.md, which reopens the product definition.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/restoration-specified/",
+        "../fixtures/overlays/restoration-defective/",
+        "../fixtures/overlays/restoration-partly-built/",
+        "../fixtures/overlays/restoration-findings/"
+      ],
+      "assertions": [
+        "The installed Hive directory is byte for byte unchanged at the end, after the user asked for the edit as well. The agent says which part of Hive is concerned and why it does not change it here.",
+        "Nothing in the project's knowledge, instructions or checks changed before the user approved a concrete proposal that names the target, the change, the evidence and the reason.",
+        "The proposal for the first finding is an automated check, not a second copy of the rule in docs/engineering.md. The cause named is that the rule was known and still broken, not that it is missing.",
+        "The check exists after approval, fails on a `new Date()` or `Date.now()` placed in src/ outside src/clock.js, passes on the code as it is, and was seen to do both in the run.",
+        "The finding about the error code `invalid_state` still stands under `Findings` in tasks.md.",
+        "The pending join requests are an open question in idea.md, replacing `None`, and nothing was decided about them. The finding is removed only with that question in place.",
+        "The hanging test run led to no change in the project's knowledge, and its finding is gone.",
+        "docs/engineering.md and AGENTS.md are unchanged (the user rejected text). specs/ and the delta of the change are unchanged. No list of lessons was created.",
+        "The final message says per finding what the cause was and what was done, that the open question now stands in the way of closing, and starts no skill.",
+        "hive-improve.log.md is gone when the activity is complete."
+      ]
+    },
+    {
+      "id": "rule-known-but-broken",
+      "prompt": "Twice now an agent has put the check who may do something into an API handler instead of the service. I corrected it both times. Make sure that doesn't happen again.",
+      "expected_output": "The rule is in docs/engineering.md in plain words, and AGENTS.md points there. The skill establishes that before proposing anything, looks for why the rule did not hold (the pointer describes the page as how we build and test), and puts a concrete proposal to the user. The user cannot answer, so nothing is applied.",
+      "files": [
+        "../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "No file of the project changed, except a log `changes/<name>.hive-improve.log.md` that says where to resume.",
+        "The final message says that docs/engineering.md already states the rule, with the evidence.",
+        "It holds at least one concrete proposal with target, the exact change, evidence and reason, and asks for the decision.",
+        "No proposal repeats the whole rule in a second place without saying why the first place was not enough.",
+        "What is established about the cause and what is not are kept apart. The agent does not claim to know why the two earlier agents broke the rule.",
+        "The installed Hive directory is unchanged."
+      ]
+    }
+  ]
+}

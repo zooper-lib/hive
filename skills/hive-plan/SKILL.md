@@ -11,7 +11,7 @@ Behavior and technical decisions are given. This activity turns them into tasks;
 
 ## Read first
 
-Read these once, in full, before anything else. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
 - [artifacts.md](../../docs/artifacts.md): the files of a change and their sections, how a task and its verification are written, open questions and what they block, findings, the final review.
 - [verification.md](../../docs/verification.md): what it takes for a check to show what it is meant to show.
@@ -65,7 +65,7 @@ Develop `tasks.md` following "Developing an artifact" in [artifacts.md](../../do
 - **An ordinary implementation detail** that changes neither agreed behavior nor a technical decision is settled here, or left to implementation.
 - **A question of planning itself,** such as the order of tasks or a prerequisite for carrying them out, goes into `Open Questions` in `tasks.md`. Put it to the user as [questioning.md](../../docs/questioning.md) describes.
 - **A technical decision that has not been made.** It is added to `Open Questions` in `design.md` as "Reopening" in [artifacts.md](../../docs/artifacts.md) describes; if the change has no `design.md`, one is created that holds this question. It is not decided here. Tell the user and recommend `hive-design`.
-- **A gap in the behavior.** The question goes into `Open Questions` in `idea.md` the same way. Tell the user and recommend `hive-specify`.
+- **A gap in the behavior,** which includes behavior that `idea.md` or `design.md` states, or a task would need, and the specifications do not hold, as "Agreed behavior is in the specifications" in [artifacts.md](../../docs/artifacts.md) defines. The question goes into `Open Questions` in `idea.md` the same way; no task makes up for it. Tell the user and recommend `hive-specify`.
 - **A problem with the project's knowledge,** such as a missing or contradictory testing convention, is recorded under `Findings` when it is found.
 
 From the moment an artifact is reopened, its question blocks as "What an open question blocks" in [artifacts.md](../../docs/artifacts.md) defines, and planning is not complete while it is open.
@@ -79,7 +79,7 @@ Perform the final review of [artifacts.md](../../docs/artifacts.md) on `tasks.md
 - the order respects what each task needs, including what a prerequisite change provides;
 - each `Verify:` line names a check that would show the task's result, from Tilda's angle;
 - the plan refers to specifications, design and guides and copies none of them;
-- no task decides behavior or makes a significant technical decision that the artifacts do not hold.
+- no task, and no decision in `design.md` that a task carries out, states behavior that the specifications do not hold, and no task makes a significant technical decision that `design.md` does not hold.
 
 Only when the review finds nothing open is `None` written under `Open Questions`. That the plan is complete does not mean any task is done: the boxes stay as they are.
 

@@ -11,7 +11,7 @@ Behavior, technical decisions and the plan are given. A gap in any of them goes 
 
 ## Read first
 
-Read these once, in full, before anything else. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
 - [artifacts.md](../../docs/artifacts.md): the files of a change, how tasks are ticked and evidence is recorded, open questions and what they block, relationships between changes, findings.
 - [verification.md](../../docs/verification.md): what it takes to back a claim with evidence.
@@ -47,7 +47,7 @@ Having read a document is not the same as applying it. The steps below say where
 
 1. **Discover what the project knows.** Before writing code, carry out the procedure of [knowledge-discovery.md](../../docs/knowledge-discovery.md) for the work at hand: the project's agent instructions; the guides and conventions for the code being touched; how the project builds, tests and runs; the existing code and its patterns. Repeat it when a task reaches a part of the system not yet looked at.
 2. **Take the tasks in order.** For each task:
-   1. Read what it refers to: the requirement and scenarios, the design decision, the guide.
+   1. Read what it refers to: the requirement and scenarios, the design decision, the guide. The behavior to build is what the specifications state. Where another artifact, be it `idea.md`, `design.md` or the task itself, states business behavior that they do not hold, or that they contradict, the product definition is incomplete, as "Agreed behavior is in the specifications" in [artifacts.md](../../docs/artifacts.md) defines: see "A gap or contradiction in the behavior" below.
    2. Build it, following the project's conventions and the decisions in `design.md`.
    3. Carry out the check its `Verify:` line names, completely, and read the result, as [verification.md](../../docs/verification.md) describes.
    4. Only when the check succeeded, tick the box and add the `Evidence:` line as [artifacts.md](../../docs/artifacts.md) describes. A task is never ticked on the strength of an assertion, a partial run or a check of something else.
@@ -60,7 +60,7 @@ Working context that a later session needs and no artifact holds, such as what w
 
 Whether a task is built directly or handed to a subagent is a matter of execution, decided here. Delegation suits tasks that are independent of each other, where the coding agent can start a subagent.
 
-- Give the subagent the task, the specification, design decision and guides it refers to, and the project's conventions. It does not get the conversation.
+- Give the subagent the task, the specification, design decision and guides it refers to, and the project's conventions. It does not get the conversation. Tell it to read each document in full, and to read on where an output is cut off.
 - Its report is not evidence. Inspect the result and carry out the task's check yourself before ticking it.
 - A question the subagent raises about behavior, design or planning is handled as below, not answered on the spot.
 
@@ -69,7 +69,7 @@ Whether a task is built directly or handed to a subagent is a matter of executio
 - **A check fails, or something behaves unexpectedly.** When the cause is not evident, read [debugging.md](../../docs/debugging.md) and follow it. No correction before the cause is known.
 - **An ordinary implementation detail** that changes neither agreed behavior nor a technical decision is settled where it comes up.
 - **A departure.** Something is built differently from the specifications, the design or the tasks, for example an existing abstraction is reused instead of a planned new one. If it changes neither agreed behavior nor a technical decision, record it under `Findings` when it happens: what was done, why, and what it affects. If it does, it is not a finding but a question for the responsible artifact, see the next two points.
-- **A gap or contradiction in the behavior.** The question goes into `Open Questions` in `idea.md` as "Reopening" in [artifacts.md](../../docs/artifacts.md) describes. It is not decided in code. Tell the user and recommend `hive-specify`.
+- **A gap or contradiction in the behavior.** The question goes into `Open Questions` in `idea.md` as "Reopening" in [artifacts.md](../../docs/artifacts.md) describes. It is not decided in code. Tell the user and recommend `hive-specify`. This holds also for behavior that another artifact already agrees on and no specification holds: it is not built from there, because the specifications have to be completed first.
 - **A technical decision that is missing, or one that does not hold.** The question goes into `Open Questions` in `design.md` the same way; if the change has no `design.md`, one is created that holds this question. Tell the user and recommend `hive-design`.
 - **Work the plan does not contain.** A necessary step that needs no new decision is added to `tasks.md` as a task with its `Verify:` line, and noted under `Findings` as a departure from the plan. If it raises a question of order or prerequisites, that question goes into `Open Questions` in `tasks.md`.
 - **A task that cannot be completed as written,** or whose check cannot show what it should, stays unticked. What is in the way becomes a finding or an open question, as above.

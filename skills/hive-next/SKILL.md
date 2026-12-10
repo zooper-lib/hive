@@ -11,7 +11,7 @@ This skill only reads and reports. It changes no file, starts no other skill, ke
 
 ## Read first
 
-Read these once, in full, before anything else. They define how progress is read, and this skill does not repeat them.
+Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. They define how progress is read, and this skill does not repeat them.
 
 - [artifacts.md](../../docs/artifacts.md): where things live, how progress is read from the artifacts, what an open question blocks, when a change is built and verified, relationships between changes.
 - [session-log.md](../../docs/session-log.md): what a session log does and does not tell about progress, and logs that sit directly in `changes/`.

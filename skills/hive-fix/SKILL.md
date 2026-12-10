@@ -11,7 +11,7 @@ A defect whose correction needs a new decision about behavior, or a significant 
 
 ## Read first
 
-Read these once, in full, before anything else. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
 - [debugging.md](../../docs/debugging.md): how a failure is investigated.
 - [verification.md](../../docs/verification.md): what it takes to back a claim with evidence.

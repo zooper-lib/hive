@@ -11,7 +11,7 @@ A finding does not automatically become a new rule. "No improvement justified" i
 
 ## Read first
 
-Read these once, in full, before anything else. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
 - [artifacts.md](../../docs/artifacts.md): the files of a change and their `Findings` sections, and where questions about behavior, design and planning belong.
 - [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found, which is how the cause of most findings is established.

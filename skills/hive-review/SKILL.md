@@ -11,7 +11,7 @@ The review is optional. It does not replace the final review each producing skil
 
 ## Read first
 
-Read these once, in full, before anything else. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
 - [artifacts.md](../../docs/artifacts.md): the files of a change, where a finding is recorded, open questions and reopening, what happens when an artifact changes after work was built on it.
 - [personas.md](../../docs/personas.md): how personas are used, and what makes a review independent.
@@ -74,7 +74,7 @@ Give each reviewing agent exactly this:
 
 - the full text of its persona definition, not a path to it;
 - the subject, the files under review, which code belongs to the change where code is reviewed, and what they must agree with, from the table above;
-- the locations of [artifacts.md](../../docs/artifacts.md), [knowledge-discovery.md](../../docs/knowledge-discovery.md) and [verification.md](../../docs/verification.md), and of [specification-format.md](../../docs/specification-format.md) when specifications are involved, with the instruction to read them first;
+- the locations of [artifacts.md](../../docs/artifacts.md), [knowledge-discovery.md](../../docs/knowledge-discovery.md) and [verification.md](../../docs/verification.md), and of [specification-format.md](../../docs/specification-format.md) when specifications are involved, with the instruction to read them first, in full;
 - the reviewer's instructions below, complete.
 
 Give it nothing else: no summary of the discussion, no reasons, no rejected alternatives, no opinion on the work, no expected result.
@@ -83,7 +83,8 @@ Give it nothing else: no summary of the discussion, no reasons, no rejected alte
 
 > You are reviewing the work named above as the persona described above. You took no part in producing it and know nothing of the discussion behind it. Judge what is there.
 >
-> - Read the work under review and what it must agree with. Find the project's knowledge yourself, as knowledge-discovery.md describes. Do not read any `*.log.md` file.
+> - Read the documents you are given, the work under review and what it must agree with in full. Read each with a call of its own, in parallel where possible, because several in one output may be cut off. Where an output is cut off, read on until you have the whole document.
+> - Find the project's knowledge yourself, as knowledge-discovery.md describes. Do not read any `*.log.md` file.
 > - Change nothing in the work under review. You may run tests, builds and other checks. Make sure they leave the project as it was, and remove anything they create.
 > - Do not rely on a claim you can check. Evidence recorded by the producing activity is a claim; where it matters, obtain your own, as verification.md describes.
 > - Look for what your persona looks for in this subject. A finding does not have to be a broken rule: a missing requirement, an overlooked edge case, a contradictory assumption, an architectural weakness, a security concern, insufficient verification or another gap that matters is a finding too.

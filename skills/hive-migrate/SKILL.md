@@ -11,7 +11,7 @@ Migration restructures and may reformulate. It never reinterprets, and it never 
 
 ## Read first
 
-Read these once, in full, before anything else. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
 - [artifacts.md](../../docs/artifacts.md): where things live, the files of a change and their sections, open questions, relationships between changes.
 - [specification-format.md](../../docs/specification-format.md): how living and delta specifications are written and validated.
@@ -66,7 +66,11 @@ Keep the mapping and the progress in the session log as the work goes. A migrati
   - It does not establish that every owner may archive every club; further conditions may apply. A scenario in which an owner succeeds is derived only where the source establishes that too.
   - A necessary condition never becomes a sufficient one, and no guarantee is added that the source does not give. An error message, a status code or a further authorization condition that the source does not establish would be new behavior.
 - A requirement without written scenarios can still be migrated faithfully: its scenarios are derived from what its statement establishes. Where a scenario the format requires cannot be derived without adding meaning, that is an ambiguity; see below.
-- The normative keywords of [specification-format.md](../../docs/specification-format.md) express the strength the source has. A recommendation does not become an obligation.
+- The normative keywords of [specification-format.md](../../docs/specification-format.md) express obligations, and only an obligation of the source is written with them.
+- **A recommendation stays unmigrated.** What the source only recommends cannot be represented in a living specification. It is neither turned into an obligation nor dropped silently: it stays in the source, and the report names it.
+  - Mandatory behavior that gives someone a choice is not a recommendation. "A member may bring a guest" obliges the system to allow it, and it is migrated.
+  - If the user clarifies that the source meant an established obligation, it is migrated as one. Making a real recommendation binding now is a change of behavior, for `hive-specify`.
+  - What is migrated without the recommendation must still say what the source says. Where a related requirement would be misread without it, that is an ambiguity; see below.
 
 ### When the source is ambiguous or incomplete
 
@@ -89,6 +93,8 @@ For each capability in the mapping:
    | Cannot reliably be shown to mean the same | A collision |
 
    A collision is reported. The existing specification is never overwritten and never merged automatically. The user either leaves the source unmigrated, or resolves it through the regular activities; migration does not change existing Hive behavior.
+
+   An ambiguity or a collision may have been settled in an earlier migration. Before asking, look whether the answer is established in `specs/`, `changes/` or other authoritative project knowledge. Where it is, use it, report it with where it comes from, and do not ask again; for a collision this means that the source stays unmigrated. Where it cannot be reconstructed, ask; an earlier decision is never presumed.
 2. **Convert** the source into a living specification in the format of [specification-format.md](../../docs/specification-format.md), within what "What a conversion may do" allows.
 3. **Verify the conversion** as [verification.md](../../docs/verification.md) describes:
    - compare every requirement, scenario and constraint of the source with the result: each is present with the same meaning, and the result holds nothing the source does not establish;

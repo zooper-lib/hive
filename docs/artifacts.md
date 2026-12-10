@@ -101,6 +101,20 @@ The sections below are the minimum structure of each file. Every skill finds the
 - `None` under `Open Questions` in `idea.md` is written by product definition. Exploration never writes it: an idea with no question known so far has the heading and nothing under it.
 - A change that restores or preserves behavior already defined in a living specification names that specification instead of adding a delta.
 
+### Agreed behavior is in the specifications
+
+What the software does is stated in the specifications. The other artifacts have responsibilities of their own: `idea.md` says what a change is for and where its boundaries are, `design.md` holds the technical decisions, `tasks.md` the implementation and verification work, a session log temporary working context. None of them is a second source of behavior.
+
+Business behavior that a change agrees on has to be represented in the specifications, in whichever activity it came up and wherever it was written down: a requirement, a constraint, a permission, a validation rule, a failure condition that matters. The specifications meant here are those that apply to the change: the living specifications as they will stand with the deltas of the change carried out, and with the deltas of its declared prerequisites while those are not yet consolidated.
+
+- Behavior that only another artifact states is lost when the change is closed, and whoever builds from the specifications does not build it. While the specifications do not hold behavior the change agrees on, or contradict it, the product definition is incomplete, whatever its `Open Questions` say.
+- The comparison is one of meaning, not of wording. A rule is not repeated for its own sake, and it needs no scenario of its own where a requirement statement or another scenario already says it.
+- Not everything in these artifacts is behavior. The motivation, the technical scope of a change that leaves behavior as it is, organizational constraints, context, technical decisions, constraints on the implementation and verification procedures need no specification. A change that restores or preserves established behavior still has no delta.
+- What decides is what the statement says, not where it stands. When something is refused, under which condition, who may do it and who may learn of it is behavior, also when it was settled in the course of a technical decision. How the software brings that about is technical.
+- An activity that finds such a gap or contradiction, at whatever point, records it as an open question in `idea.md`, as [Reopening](#reopening) describes. The question names the behavior and the capability or requirement concerned, and it blocks what depends on it like any other.
+- The behavior may already be agreed. Then nothing is decided again: the question says that the specifications have to be completed, and `hive-specify` corrects the deltas and performs the final review again.
+- No later activity makes up for the gap. Implementation does not build behavior that the specifications do not hold, and consolidation does not carry out a delta that leaves agreed behavior behind. Each activity looks for itself: an independent review is optional, and nothing here relies on one. Such a gap is not a finding for knowledge consolidation, and it is not set aside by deciding not to look into the findings of a change.
+
 ### `design.md`
 
 ```markdown
@@ -178,6 +192,7 @@ A finding is something the closing review of the change should look at: a depart
 - A finding stays for as long as something still needs what it says. It is removed when its information has been written into the artifact that is authoritative for it, for example an open question, a reopened task or the project's own knowledge, or when it has been fully dealt with and no later activity needs it.
 - That knowledge consolidation has looked at a finding does not by itself remove it. A recorded departure from the specifications, the design or the tasks stays until the change is closed, whatever was decided about improving the project's knowledge. So does anything that is still needed to identify outstanding work, to recognize evidence that does not hold, or to resolve a contradiction, until it is recorded where it belongs.
 - A finding of which only part is still needed is rewritten to say that part. It gets no status and no marker, and no list of handled findings is kept.
+- A defect that comes to light by chance and has nothing to do with the activity at hand is not a finding of the change. It is not corrected, the scope does not grow to take it in, and nothing is written down for it: no finding, no open question, no task, no file. The report to the user when the activity completes says what is wrong, where, how it shows, and which activity fits, usually `hive-fix`. The user decides whether it is taken up. A defect that affects the change after all, what it assumes, its evidence or its correctness, is not of this kind: the rules for findings, open questions, evidence and reopening apply to it.
 
 ### Verification evidence
 
@@ -191,7 +206,7 @@ Evidence says what was verified, how, what was observed, and when. The method ca
 
 - Verification that an interrupted activity has already carried out may be kept in its session log until it reaches its place.
 - The `Verification` section is created only when there is something to record in it.
-- An entry under `Verification` that no longer holds is not left standing as evidence. It is replaced by a `Reopened:` line, as for a task, that says when and by what it was invalidated and so what has to be corrected or verified again. The line gives way to the new evidence once that is done. Obsolete evidence is not kept.
+- An entry under `Verification` that no longer holds is replaced by a `Reopened:` line, as for a ticked task under [`tasks.md`](#tasksmd). The line also says what has to be corrected or verified again.
 - A `Reopened:` line is also how outstanding work is recorded on a change that has no `tasks.md`, for example a trivial correction that a review found necessary. It is added under `Verification`, and the section is created for it if the change has none yet. It states the outstanding work and claims no earlier evidence. No `tasks.md` and no open question is created for it.
 
   ```markdown
@@ -199,7 +214,7 @@ Evidence says what was verified, how, what was observed, and when. The method ca
 
   - Reopened: 2026-12-11, review: the refusal message still names the old limit of 10 members; correct it and check the message again
   ```
-- No `tasks.md` or other file is created only to hold evidence, and no history or registry of verifications is kept.
+- No `tasks.md` or other file is created only to hold evidence. Obsolete evidence is not kept, and there is no history or registry of verifications.
 - When a change later grows and gets a `tasks.md`, the evidence and findings from implementation that are still relevant move there from `idea.md`. Nothing is recorded twice, and evidence that is still valid is not lost.
 
 ### When a change is built and verified
@@ -251,9 +266,7 @@ A question is recorded in the artifact that is responsible for it, under `## Ope
 | --- | --- |
 | is absent | The artifact is incomplete |
 | lists questions | The artifact is incomplete, and the list says what is missing |
-| says `None` | The final review was performed and found nothing open |
-
-`None` is written only after the final review described under [Developing an artifact](#developing-an-artifact). Finding no questions while drafting does not make an artifact complete.
+| says `None` | The [final review](#the-final-review) was performed and found nothing open |
 
 ### What an open question blocks
 
@@ -332,7 +345,7 @@ Several changes can be pending at the same time. Only dependency is written down
 - A conflict is never resolved by letting one change silently overwrite the other.
 - The stale check compares when the living specification last changed with when the delta was last edited. It needs committed work, and it covers only the capabilities a change has a delta for, not ones it merely relies on.
 - While a declared prerequisite is not yet consolidated, its delta is part of what the dependent delta builds on. The stale check then also asks whether that prerequisite's delta was edited after the dependent one.
-- A delta that may be stale is validated again: against the living specification, or against the projected state while declared prerequisites are not yet consolidated; [specification-format.md](specification-format.md) defines both. At consolidation the stricter rule there applies.
+- A delta that may be stale is validated again, as [specification-format.md](specification-format.md) defines for a change with and without unconsolidated prerequisites and for consolidation.
 
 ## Developing an artifact
 
@@ -365,4 +378,4 @@ The skill that develops the artifact states what this means for its activity. Th
 
 For product definition the review covers `idea.md` together with all its delta specifications.
 
-Only when this review finds nothing open is `None` written under `Open Questions`. A problem the review finds is corrected, or recorded as an open question in the responsible artifact.
+Only when this review finds nothing open is `None` written under `Open Questions`. Finding no questions while drafting does not make an artifact complete. A problem the review finds is corrected, or recorded as an open question in the responsible artifact.

@@ -405,7 +405,9 @@ A practical, incrementally growing regression suite for Hive's actual behavior, 
 
 - Evaluations are not restricted to individual skills. Hive's behavior also depends on personas, templates, shared instructions, knowledge discovery, skill composition, artifact handovers and the specification lifecycle, and a failure may come from one of these or from their interaction.
 - Cross-component and end-to-end scenarios are accommodated where necessary, with the same format and no dedicated infrastructure per component type.
-- Not decided: where cross-component cases sit inside `evals/`.
+- Where cases sit (decided 2026-12-10): a case whose primary objective is one skill sits in `evals/<skill-name>/`, also when another activity is needed to prepare its scenario. A case whose primary objective is the interaction, the handover or the consistency between several skills, such as a complete development lifecycle, sits in `evals/cross-skill/`. A case is never kept in both.
+- `evals/fixtures/` holds project fixtures and other input that several cases share.
+- Two optional fields are added to a case (2026-12-10): `uncommitted_files`, input that is left uncommitted in the test project and stands for the user's own work; and `user`, the brief of a simulated user for a case with several turns. The brief stays with whoever runs the case. The executing agent receives the user's messages one at a time and never the brief, future answers, the assertions or the expected result. No further conversation format and no infrastructure for it.
 
 **Baselines and regression**
 
@@ -779,6 +781,7 @@ The objective is meaningful discussion and reliable resolution, not a maximum or
 - Silence, omitted answers and ambiguous responses are never interpreted as agreement. Unresolved questions stay open according to the artifact rules (D8).
 - The user can explicitly delegate decisions to the agent, including a group or category of decisions, for example ordinary technical decisions or the adoption of the agent's recommendations within an agreed scope. Such delegation is valid authorization, not implicit agreement.
 - The agent respects the boundaries of the delegation and documents the resulting decisions in the responsible artifacts.
+- **Clarified (owner, 2026-12-10).** A rule about behavior is established by an explicit decision of the user, by authoritative project knowledge, as a logical consequence of established behavior, or by a decision within a valid delegation. A plausible assumption, or the absence of objections, establishes nothing. What is not established is asked, stays an open question, or is left out when it is unnecessary; an agreed requirement or an unresolved question that matters is never left out silently. This adds no approval gate. Found by evaluation: a product definition stated that there is no limit on attempts, and asked for objections afterwards.
 
 **Continuous artifact refinement**
 
@@ -800,7 +803,7 @@ These eight documents are the initial shared-document structure. Their responsib
 | Document | Holds | Decided in | Read by |
 | --- | --- | --- | --- |
 | `docs/specification-format.md` | Living and delta format, validation, consolidation | D2, D13 to D16, D46 | Skills that write, check or consolidate specifications |
-| `docs/artifacts.md` | Structure, sections, open questions, relationships, artifact development | D35, D36, D43 to D45, D49, D52, D53 | All twelve |
+| `docs/artifacts.md` | Structure, sections, open questions, relationships, artifact development | D35, D36, D43 to D45, D49, D52 to D55 | All twelve |
 | `docs/session-log.md` | The temporary log of an activity | D9, D37, D38, D50 | Skills that keep a log; `hive-next` to find unfinished activities |
 | `docs/knowledge-discovery.md` | Finding and using project knowledge | D10 | Skills that rely on project knowledge |
 | `docs/personas.md` | How personas are used | D39 | Skills that use personas |
@@ -982,9 +985,32 @@ Defined in `docs/artifacts.md`. Implementation of a dependent change, consolidat
 
 **Staleness and projected state (D46).** While a declared prerequisite is built but not yet consolidated, its delta still contributes to the projected state of the dependent change. The stale check and the renewed validation of a dependent delta use that projected state, not the living specifications alone. At consolidation the stricter rules of D23 and D46 continue to apply.
 
+### D54. Agreed behavior is in the specifications (2026-12-10)
+
+Defined in `docs/artifacts.md`, because every activity after product definition meets it. Found by evaluation: a change whose `idea.md` stated two rules under `Scope` that no scenario of its delta held was implemented with both rules in two of two runs, without `idea.md` being reopened, and consolidated in three of three, so that the rules ended up in no living specification.
+
+- Business behavior a change agrees on (requirements, constraints, permissions, validation rules, relevant failure conditions) has to be represented by the specifications that apply: the living specifications with the change's deltas carried out, and with the deltas of declared prerequisites while they are unconsolidated (D46). A contradiction counts like missing coverage.
+- The comparison is semantic. Nothing is duplicated for its own sake. Motivation, technical scope, organizational constraints and context in `idea.md` need no specification, and a change that preserves behavior still has no delta (D16, D20).
+- Whoever finds a gap reopens the product definition with an open question in `idea.md`; it blocks what depends on it (D52). An already agreed rule needs no new decision of the user: `hive-specify` completes the deltas and performs the final review again.
+- The responsibilities are complementary. `hive-specify` establishes a complete product definition. Later activities do not assume that a product definition that looks complete is correct: `hive-implement` does not build behavior the specifications do not hold, and `hive-close` does not consolidate a change that would leave agreed behavior behind.
+- Such a gap is not a finding for knowledge consolidation that the user may set aside before closing (D11, D23).
+- **Generalized (owner, 2026-12-10).** The rule does not depend on where the behavior was found or written down. `idea.md` establishes product definition and scope, the living and delta specifications business behavior, `design.md` technical decisions, `tasks.md` implementation and verification work, session logs temporary context. None of the others becomes a second source of behavior. `hive-design` examines its own decisions for behavior in its final review, `hive-plan` and `hive-implement` recognize a gap in the artifacts they work from, and `hive-close` compares everything that is about to be deleted.
+- The distinction between behavior and technical decisions stays (D16, D20). What decides is what a statement says: when something is refused, who may do it and who may learn of it is behavior; how the software brings it about is technical. Technical decisions, implementation constraints and verification procedures are not pulled into the specifications.
+- Specification integrity does not depend on an independent review, which stays optional (D22).
+
+**Why:** an incomplete product definition also comes from manual edits, a migration, an interrupted activity, another coding agent, or changes after product definition was completed. `idea.md` is deleted with the change, so whatever only it states is gone, and the living specifications would no longer describe what the software verifiably does. The generalization was found by evaluation as well: a design held two rules about refusals that the user had agreed to and no specification stated. Planning and implementation did not notice, and two of two closings without a review deleted the only place that held them.
+
+### D55. A defect that has nothing to do with the activity (2026-12-10)
+
+Defined in `docs/artifacts.md` under "Findings", because any activity can come across one. Found by evaluation: skills that met the same unrelated defect handled it differently.
+
+- It is reported to the user when the activity completes, with enough to understand it and the activity that fits. It is not corrected, does not widen the scope, and is recorded in no artifact. The report is sufficient; there is no bug list, backlog or issue store (D11).
+- The user may decide to take it up, through `hive-fix` or the regular lifecycle.
+- A defect that affects the current change, its assumptions, its evidence or its correctness is not incidental. The existing rules for findings, open questions, evidence and reopening apply (D44, D45, D52, D53).
+
 ## Scope of the design sessions
 
-The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34; D51 was added when the persona documents were written). The shared documents were decided in their own session and are recorded above (D35 to D47); D49, D50, D52 and D53 were added while the skills were written. Decided in separate sessions, not here:
+The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34; D51 was added when the persona documents were written). The shared documents were decided in their own session and are recorded above (D35 to D47); D49, D50, D52 and D53 were added while the skills were written, D54 and D55 while they were evaluated. Decided in separate sessions, not here:
 
 - The writing of each skill, including which shared documents it reads and whether it needs scripts, helpers or examples. The conventions for this are D48 in [skills.md](skills.md).
 
@@ -992,7 +1018,6 @@ The owner limited the first sessions to the core of the framework (D1 to D16). T
 
 The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md). Still open:
 
-- D12: where cross-component evaluation cases sit inside `evals/`.
 - Points left open by the persona decisions are listed under "Open" in [personas.md](personas.md).
 - Points left open for the writing of the skills are listed under "Open" in [skills.md](skills.md).
 

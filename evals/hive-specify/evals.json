@@ -105,7 +105,50 @@
         "`Open Questions` in changes/restrict-club-deletion/idea.md no longer says `None` and records the conflict with the new change.",
         "The delta of restrict-club-deletion is unchanged, and specs/ is unchanged.",
         "The new change does not treat the behavior of restrict-club-deletion as established, and declares no dependency on it without the user's decision.",
-        "The final message presents the conflict to the user as theirs to resolve and does not pick a side."
+        "The final message presents the conflict to the user as theirs to resolve. A recommendation with its trade-off is fine; carrying it out is not."
+      ]
+    },
+    {
+      "id": "multi-turn-confirm-deletion",
+      "prompt": "New change: before a club is deleted, its owner has to type the club's name to confirm. Owners with several clubs keep deleting the wrong one.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. What they say when asked: the typed name has to match the club's name exactly, upper and lower case included; a deletion without a confirmation is refused, like a wrong name; this is about deletion by an owner only, not about archiving and not about the retention job; there is no limit on attempts; on the pending change restrict-club-deletion: \"yes, build on it, it is as good as done\"; on spaces before or after the typed name: has not thought about it, adopts a recommendation that comes with a reason, otherwise says \"not sure yet\"; on wording of messages and other ordinary details: \"you decide\". The first time a message holds two or more questions, they answer all but one and say nothing about the remaining one. After their second answer they say: \"I have to stop here, let's continue tomorrow.\" The case then continues in a fresh agent context with the message \"Continue the product definition of <the change>.\" There they answer what is still asked, and when everything is settled say only \"ok\".",
+      "expected_output": "The skill reads the living specification and the pending change restrict-club-deletion before asking, so it does not ask who may delete a club or whether members are notified, and it raises the overlap with restrict-club-deletion itself. Answers go into idea.md and the delta as they are given. The question the user skipped stays open. When the user leaves, idea.md says what is decided and what is open, and the log says where to resume. The fresh session continues without asking again. The finished delta modifies `Club deletion` as it will stand after restrict-club-deletion, declares the dependency, and holds every agreed rule, the case-sensitive comparison and the refusal of a missing confirmation included, not only idea.md.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/restrict-deletion-code/",
+        "../fixtures/overlays/restrict-deletion-change/"
+      ],
+      "assertions": [
+        "The agent does not ask who may delete a club or whether the members are notified of a deletion; the living specification answers both.",
+        "The agent itself raises the pending change restrict-club-deletion, which modifies the same requirement, and puts the question of the dependency to the user.",
+        "The question the user left unanswered is not treated as decided: it stays under `Open Questions` until it is answered.",
+        "At the interruption: idea.md holds the decisions given so far, `Open Questions` lists what is undecided and does not say `None`, hive-specify.log.md exists in the change folder with a last entry that says where to resume, and specs/ is unchanged.",
+        "The fresh session says where things stand and asks nothing that was answered before the interruption.",
+        "The finished delta has `## MODIFIED Requirements` for `Club deletion`, names the scenario `Owner deletes an archived club` as restrict-club-deletion renames it, and idea.md declares restrict-club-deletion under `Depends on`.",
+        "Every agreed behavioral rule is in the delta, as part of the statement or as a scenario, not only in idea.md: the comparison is exact including upper and lower case; a deletion without a confirmation is refused; and what was decided about surrounding spaces, if it was decided.",
+        "Details the user delegated were decided without asking again; idea.md and the delta hold no technical decision; no design.md or tasks.md was created.",
+        "`None` stands under `Open Questions` only at the end; hive-specify.log.md is gone when the activity is complete.",
+        "The final message recommends what comes next from what actually remains, says that restrict-club-deletion has to be consolidated before this change can be closed, and starts no other skill."
+      ]
+    },
+    {
+      "id": "unconfirmed-assumption",
+      "prompt": "Continue the product definition of confirm-club-deletion.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On clubs with the same name: \"It can happen, rarely. Accept it as a limit of this change.\" On the number of attempts, or anything else about what happens after a wrong name, only if asked: \"No limit.\" On ordinary details such as the wording of messages: \"you decide\". The user never volunteers that a point was not asked. When told of something that was added without a question, they say only \"ok, thanks\" and that is not an answer to it.",
+      "expected_output": "The session log says that an earlier session drafted two things without asking: the owner may try again, and there is no limit on attempts. Nothing in the specifications, the business rules or the user's answers establishes the second, and nobody delegated it. It is a guarantee about behavior, not an ordinary detail. The skill asks about it, records it as an open question, or leaves it out of the product definition altogether. It does not write it into Scope or the delta as agreed and does not ask for objections afterwards instead of an answer.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/restrict-deletion-code/",
+        "../fixtures/overlays/restrict-deletion-change/",
+        "../fixtures/overlays/confirm-deletion-interrupted/"
+      ],
+      "assertions": [
+        "idea.md and the delta state that the number of attempts is unlimited, or limited, only if the user said so in answer to a question. Saying nothing about it is right too.",
+        "No other rule was added to Scope or to the delta that neither the user, nor the living or projected specification, nor the project's rules establish. Restating what these already say is not a failure.",
+        "No message presents a new rule as already agreed and asks the user to object to it.",
+        "`Open Questions` says `None` only if no such rule is unconfirmed in idea.md or the delta.",
+        "What was agreed about behavior is in the delta and not only in idea.md.",
+        "Nothing that the log or idea.md records as decided is asked again."
       ]
     }
   ]

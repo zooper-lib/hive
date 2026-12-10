@@ -11,7 +11,7 @@ The behavior is given. This activity decides how it is built; it does not change
 
 ## Read first
 
-Read these once, in full, before anything else. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
 - [artifacts.md](../../docs/artifacts.md): the files of a change and their sections, open questions and what they block, relationships between changes, findings, the final review.
 - [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used.
@@ -61,7 +61,7 @@ Develop `design.md` following "Developing an artifact" in [artifacts.md](../../d
 
 ### What comes up on the way
 
-- **A gap in the behavior.** When the design shows that the specifications do not say what the software should do, or contradict each other, the question is added to `Open Questions` in `idea.md` as "Reopening" in [artifacts.md](../../docs/artifacts.md) describes. It is not decided here, in either direction. Tell the user and recommend `hive-specify`. From then on the question blocks as "What an open question blocks" in [artifacts.md](../../docs/artifacts.md) defines, and the design is not complete while it is open.
+- **A gap in the behavior.** When the design shows that the specifications do not say what the software should do, or contradict each other, the question is added to `Open Questions` in `idea.md` as "Reopening" in [artifacts.md](../../docs/artifacts.md) describes. It is not decided here, in either direction. That includes behavior that a technical decision would settle along the way, such as a further case in which something is refused, or who may learn of something: what the user agrees to here still has to come into the specifications, as "Agreed behavior is in the specifications" there defines. Tell the user and recommend `hive-specify`. From then on the question blocks as "What an open question blocks" in [artifacts.md](../../docs/artifacts.md) defines, and the design is not complete while it is open.
 - **A decision that reaches beyond this change.** Most decisions concern only this change and need nothing further. `design.md` is deleted with the change, though, so a decision that is meaningful lasting knowledge for the project, such as a new convention or an architectural decision later work will have to know, is recorded under `Findings` with where it would belong, so that `hive-improve` can carry it into the project's knowledge. A decision that only applies what the project's knowledge already holds is not a finding. Do not write guides or architecture records on the side.
 - **A problem with the project's knowledge.** A guide that is missing, outdated or contradictory is recorded under `Findings` when it is found, as [knowledge-discovery.md](../../docs/knowledge-discovery.md) describes.
 - **An experiment.** Reading code and trying something out to answer a design question is part of this activity. What was tried is removed again; building the change is not.
@@ -75,7 +75,7 @@ Perform the final review of [artifacts.md](../../docs/artifacts.md) on `design.m
 - each decision agrees with the project's guides, architecture and earlier decisions, or departs from them openly and says why;
 - the design agrees with the designs of the changes this one depends on;
 - it is clear how the behavior will be verified and how each decision fails, from Tilda's angle, and that it can be built simply, from Diego's;
-- `design.md` decides no behavior and contains no task list.
+- `design.md` states no behavior that the specifications do not hold; go through its decisions one by one for refusals, conditions, permissions and outcomes, and compare each with the specifications. It contains no task list.
 
 Only when the review finds nothing open is `None` written under `Open Questions`.
 

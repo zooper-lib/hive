@@ -66,6 +66,8 @@ The activity ends when its completion criteria are met, not when every conceivab
 - The user can delegate decisions explicitly: a single one, or a group or kind of decisions, for example ordinary technical decisions, or adopting the recommendations within an agreed scope.
 - A delegation is a real authorization. Stay inside its bounds, make the decisions, and write them into the responsible artifact like any other decision.
 - Anything outside the delegation is still the user's to decide.
+- A rule about how the software behaves is established by an explicit decision of the user, by authoritative project knowledge, because it follows from established behavior, or by a decision within a valid delegation. A plausible assumption does not establish it, and neither does announcing it and hearing no objection. That nobody named a limit does not establish that there is none.
+- A rule that is not established is asked about, stays an open question, or is left out when the work does not need it. What was agreed is never left out this way, and neither is an unresolved question that matters for the current scope.
 
 ## Keep the artifact current
 

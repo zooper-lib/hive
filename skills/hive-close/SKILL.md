@@ -14,7 +14,7 @@ Either way the change is gone afterwards, and Git is its history. This skill is 
 
 ## Read first
 
-Read these once, in full, before anything else. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
 - [artifacts.md](../../docs/artifacts.md): the files of a change, when a change is built and verified, relationships between changes, findings, what happens across changes.
 - [specification-format.md](../../docs/specification-format.md): delta operations, validation, and how a delta is consolidated.
@@ -44,6 +44,8 @@ Closing deletes the artifacts that hold what was learned. Before that happens:
 
 Findings are never dropped silently, and looking into them is never forced.
 
+This choice is about what can be learned. It settles nothing about the change itself: a finding that shows a departure, outstanding work, or behavior the specifications do not hold is dealt with by the checks below, whatever the user decides here.
+
 ## Closing is one operation
 
 A closing happens completely or not at all. It can modify the living specifications, the artifacts of other changes (their `Depends on` entries, open questions, tasks and evidence) and the change folder itself. The repository is never left with part of that done. Both outcomes below are carried out in this order:
@@ -66,6 +68,7 @@ Every check below has to succeed before anything else is done. If one fails, not
 | --- | --- | --- |
 | The change is built and verified, as "When a change is built and verified" in [artifacts.md](../../docs/artifacts.md) defines | An open question, an unticked task, missing evidence, or a `Reopened:` line | The activity whose artifact is incomplete |
 | The recorded evidence still holds, as "Evidence obtained earlier" in [verification.md](../../docs/verification.md) describes | Something relevant changed since it was recorded, or that cannot be ruled out | The task or the `Verification` entry is reopened; `hive-implement` repeats the verification |
+| The specifications hold the behavior the change agrees on, as "Agreed behavior is in the specifications" in [artifacts.md](../../docs/artifacts.md) defines. Compare what the artifacts that will be deleted say about behavior, `idea.md`, every decision in `design.md`, every task, the `Findings` and a session log that is still there, with the living specifications as the deltas will leave them | Business behavior that one of them agrees on, or reports as built, would be in no living specification once the folder is deleted, or would contradict one | An open question in `idea.md`; `hive-specify` completes the deltas. The delta is not completed here |
 | No recorded departure contradicts the deltas | A `Findings` entry describes behavior that was built differently from what a delta says | An open question in `idea.md`. Either the implementation is corrected, or the behavior is changed through `hive-specify` on its own merits. The delta is never adjusted here to match the code |
 | Every prerequisite is consolidated | An entry is left under `Depends on` | Nowhere; the change waits for its prerequisite |
 | The deltas still fit: the stale check of [artifacts.md](../../docs/artifacts.md), then validation of every delta against the living specifications as they stand now, as "Consolidation" in [specification-format.md](../../docs/specification-format.md) describes | Any of the problems listed there, including the conditions for removing a capability | An open question in `idea.md`, naming the capability, requirement or scenario |

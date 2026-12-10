@@ -2,7 +2,7 @@
 
 **Document purpose:** Consolidated product vision, conceptual requirements, established decisions, scope, and open design questions.
 
-**Status:** Conceptual foundation agreed. The design decisions are recorded in [docs/design/](docs/design/decisions.md) (D1 to D53) and the shared documents, the persona documents and the twelve skills are written. Evaluating the skills remains; see section 20.
+**Status:** Conceptual foundation agreed. The design decisions are recorded in [docs/design/](docs/design/decisions.md) (D1 to D55) and the shared documents, the persona documents and the twelve skills are written and have been through an initial evaluation; see section 20.
 
 ---
 
@@ -759,15 +759,13 @@ The design questions this section originally left open have since been settled i
 | Temporary session persistence | What format and lifecycle reliably preserve unfinished discussions and allow safe removal after consolidation? | D9, D37, D38, D50 |
 | Context discovery | How should relevant project instructions, guides, documentation, living specifications, and pending changes be located and selectively loaded? | D10 |
 | Knowledge consolidation | How should findings be classified, existing knowledge located, conflicts resolved, and reviewed changes applied without imposing a project documentation architecture? | D11, D23 |
-| Evaluation | Which lightweight evaluation and regression mechanisms are useful for the foundation, and how should project-level instructions be tested where practical? | D12; where cross-component cases sit in `evals/` is open |
+| Evaluation | Which lightweight evaluation and regression mechanisms are useful for the foundation, and how should project-level instructions be tested where practical? | D12 |
 | Brownfield and migration | How should specification bootstrap and migration be implemented without silently treating existing code or incompatible source specifications as unquestionably correct? | D26, D27 |
 | Reuse and maintenance | Which existing components should be adopted, adapted, or used as references? How should licensing, provenance, and selective upstream improvements be handled? | D47, [research-findings.md](docs/design/research-findings.md) |
 | Runtime integration | Which mechanisms are portable and which genuinely require coding-agent-specific support? How are unsupported capabilities handled transparently? | Partly: D5 (Agent Skills standard), D7 (no second agent available). No dedicated decision yet |
 
 Still open:
 
-- Evaluating the twelve skills (D12). They are written; only `hive-specify` has evaluation cases so far, and the further cases are listed in [skills.md](docs/design/skills.md).
-- Where cross-component evaluation cases sit inside `evals/` (D12).
 - Runtime integration beyond D5 and D7: which mechanisms need coding-agent-specific support and how unsupported capabilities are reported.
 
 Distribution, packaging, installation, public release, and update mechanisms remain deferred. They may be informed by the design but are not reasons to constrain the foundation prematurely. This includes how framework improvement proposals travel from projects back to Hive (D11). Renaming a capability and relocating its file is deferred until a concrete requirement arises (D14).

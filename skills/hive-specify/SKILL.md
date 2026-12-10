@@ -11,7 +11,7 @@ This activity decides behavior, not how it is built. Technical design and the ta
 
 ## Read first
 
-Read these once, in full, before anything else. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
 - [artifacts.md](../../docs/artifacts.md): the files of a change and their sections, open questions, relationships between changes, findings, the final review.
 - [specification-format.md](../../docs/specification-format.md): how living and delta specifications are written and validated.
