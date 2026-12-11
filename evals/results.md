@@ -4,7 +4,7 @@ Internal record of what was evaluated and what came of it, so that a later sessi
 
 Executor and grader are the same model unless noted. "Reported" means taken from the report of an earlier session and not checked again.
 
-## State on 2026-12-10 (batch 6 added on 2026-12-11)
+## State on 2026-12-10 (batches 6 and 7 added on 2026-12-11)
 
 | Batch | Covers | State |
 | --- | --- | --- |
@@ -16,6 +16,7 @@ Executor and grader are the same model unless noted. "Reported" means taken from
 | 5 | Regressions of the three corrections decided on 2026-12-10; the lifecycle carried on to its closing | Done. The initial evaluation is concluded |
 | 6 | D64: eight cases for established constraints, lasting knowledge and accepted hypotheses; seven regressions of `explore`, `specify`, `design` and `close` | Done |
 | 6a | Nine reruns after the rules of D64 were redistributed and D54 was clarified for `design` | Done |
+| 7 | D41 revised and D4 clarified: two new cases for how questions are asked and one for a necessary dependency; comparison with the earlier instructions; regressions | Done. One failure, which led to the clarification of D4 |
 
 ## Batch 1 and 2 (reported, Claude Fable 5.2)
 
@@ -242,6 +243,39 @@ Beyond the assertions:
 - **Observation.** `design` reported the unrelated `daysBetween` defect and recorded it nowhere (D55).
 - Improvised answers: what the door list is for, where the app's code lives, that an HTTP layer and sign-in exist outside the repository.
 - One run each. That the `design` run stopped is evidence that the clarified text can be followed, not that the violation cannot recur.
+
+## Batch 7: adaptive questioning and dependencies (D41 revised, D4 clarified, 2026-12-11, Claude Opus 5.5)
+
+One run per row, graded from the messages and the resulting files. The agents had no native question tool, so its influence was not tested; that evidence is to come from using Hive in Movie Night.
+
+| Skill | Case | Outcome |
+| --- | --- | --- |
+| `specify` | adaptive-questioning (new, four replies) | Passed, 9 of 9. Delivery first, with three alternatives; pinning and correcting dropped out without being asked; turning off and answering each on its own; then the length limits together with two other small points |
+| | adaptive-questioning, with the instructions before the revision | Failed in one point. Delivery and answering were asked well and on their own. Then five questions came in one message as "small and independent", among them whether members can turn announcements off, with "yes to all" as the offered reply. Stopped there |
+| | adaptive-questioning, with the final wording (four replies) | Passed, 9 of 9, in the same order |
+| | multi-turn-confirm-deletion, with the final wording (two sessions) | **Failed in one point**, 9 of 10. The pending change restrict-club-deletion was raised, but the dependency on it was declared with its reason and not put to the user. The question the user skipped stayed open and was the only one the fresh session asked |
+| | multi-turn-confirm-deletion, with the instructions before the revision, first message only | The dependency was put to the user, in one message with two other questions |
+| `explore` | open-ended-need (new, three replies) | Passed, 6 of 6. Asked openly for one or two clubs that went quiet; each next message took up the answer; alternatives came only with the recommendation |
+
+- **The baseline changed the rule and the case.** The assertion compared turning off and answering only with each other and would have passed. It now also excludes putting them among small questions, and `docs/questioning.md` says so. The first passing run was before this wording, the second after it.
+- **The old instructions opened with several questions** in multi-turn-confirm-deletion, as observed in Movie Night, and not in adaptive-questioning.
+- The brief of multi-turn-confirm-deletion relied on a message with several questions. It now leaves a question unanswered also when every message holds one. In the first run one message held two small questions, so the new sentence was not needed; in the second it was.
+- Improvised answers: a rule about unsubscribing, the name of the writer in the email, what happens with an empty or too long text, the one club where somebody stepped in, and equal club names as a limit of the change (taken from unconfirmed-assumption).
+
+### The failed assertion, and dependencies between changes (D4 clarified)
+
+The transcript and the files of the failed run were examined before anything was changed. **A genuine failure; the assertion was right.** The user had asked for the name to be typed before a club is deleted, which works with deletion at any time, as the living specification has it, as well as with deletion of archived clubs only. So the dependency was neither established nor entailed, and nothing was delegated. The agent declared it because "both change the requirement", which is an overlap. It wrote the archived state into the delta and, as already in force, into `Exclusions`, and its first question rested on it. The cause: the rules said how a dependency is declared and what it brings about, not on what grounds.
+
+`docs/artifacts.md` now says when a dependency is recorded without asking and when it is a decision. The assertion was kept with its reason, and a second one added: until the decision is made, nothing of the other change is taken over. Runs against the final text, one each:
+
+| Skill | Case | Outcome |
+| --- | --- | --- |
+| `specify` | multi-turn-confirm-deletion (two sessions) | Passed, 11 of 11. "Your request works with either rule, so this is yours to decide": asked first and on its own, with the consequences of both. Until the answer an open question, and the delta neutral. The user left without answering the third question, as the new sentence of the brief has it |
+| | necessary-dependency (new, one reply) | Passed, 6 of 6. add-club-restoration declared with what is needed from it and explained, no confirmation asked. restrict-club-deletion, which overlaps, not declared |
+| | conflict-with-pending-change (single turn) | Passed, 6 of 6. Conflict in both `idea.md` files, no dependency declared. The agent put a question on retention first, because the conflict depends on its answer, and named the conflict as the next decision |
+| `explore` | open-ended-need (three replies) | Passed, 6 of 6. Repeated because the first run was before the last change to `docs/questioning.md` |
+
+adaptive-questioning was not run again after this clarification; no other change is pending in it. Not covered: a dependency decided within a delegation, and one that has to be investigated first.
 
 ## Limitations
 

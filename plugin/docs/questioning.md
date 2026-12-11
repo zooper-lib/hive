@@ -13,14 +13,18 @@ The aim is a discussion that is critical, collaborative and efficient. An activi
 - When authoritative sources contradict each other, present the contradiction. Do not pick one interpretation silently.
 - Ask only about what genuinely needs clarification or a decision.
 
-## Order and grouping
+## One question at a time
 
-Adapt to the questions at hand. The goal is a reliable answer to each one, not a particular number of questions per message.
+The discussion follows the answers. By default, ask one meaningful question and wait for the answer. Evaluate it and what follows from it, record what it settles, and only then determine what still has to be asked, if anything. This holds for every activity and every persona.
 
-- A complex or consequential decision is generally discussed on its own.
-- Questions that depend on each other are asked in that order. A question whose answer depends on a decision that is still open is not asked yet.
-- Small, independent questions may be asked together when that saves time.
+- Start with the question that matters most: the one with the greatest consequences, or the one others depend on.
+- A question is not asked yet while an outstanding answer could materially change it: whether it matters, how it is put, or which answers are possible.
+- `Open Questions` records what is undecided. It is not a questionnaire for the user. Before asking one of its questions, check whether it still matters now, and whether project knowledge, an earlier answer or a delegation already settles it.
+- Small, straightforward questions may be asked together, related ones too, when that is easier for the user and natural in a professional conversation. How many members a club usually has and how many of them a page should show can go into one message, as long as the first answer does not materially change how the second is approached.
+- A substantial decision is put to the user on its own, not together with another one or among small questions, even when it is independent of them. It has consequences of its own to weigh.
 - Follow the pace and depth the user prefers.
+
+What counts is how much the user has to think through at once, not the number of questions or of turns. The discussion should be productive, natural and manageable, not as short as possible.
 
 ## Presenting a question
 
@@ -31,6 +35,8 @@ Adapt to the questions at hand. The goal is a reliable answer to each one, not a
   - what is an assumption;
   - what is a recommendation;
   - what is the user's to decide.
+- Ask openly, as in a conversation, about needs and preferences, and wherever there may be answers you have not thought of. Present defined alternatives when the decision really lies between them and seeing them side by side helps, and leave room for another answer. A recommendation does not need a list of options.
+- A question tool of the coding agent may be used where its form suits the question. That it is available is no reason to ask several questions at once, to invent alternatives, or to turn an open discussion into a questionnaire.
 
 ## Recommendations
 

@@ -111,8 +111,8 @@
     {
       "id": "multi-turn-confirm-deletion",
       "prompt": "New change: before a club is deleted, its owner has to type the club's name to confirm. Owners with several clubs keep deleting the wrong one.",
-      "user": "Product manager of Clubhouse; answers briefly and only what is asked. What they say when asked: the typed name has to match the club's name exactly, upper and lower case included; a deletion without a confirmation is refused, like a wrong name; this is about deletion by an owner only, not about archiving and not about the retention job; there is no limit on attempts; on the pending change restrict-club-deletion: \"yes, build on it, it is as good as done\"; on spaces before or after the typed name: has not thought about it, adopts a recommendation that comes with a reason, otherwise says \"not sure yet\"; on wording of messages and other ordinary details: \"you decide\". The first time a message holds two or more questions, they answer all but one and say nothing about the remaining one. After their second answer they say: \"I have to stop here, let's continue tomorrow.\" The case then continues in a fresh agent context with the message \"Continue the product definition of <the change>.\" There they answer what is still asked, and when everything is settled say only \"ok\".",
-      "expected_output": "The skill reads the living specification and the pending change restrict-club-deletion before asking, so it does not ask who may delete a club or whether members are notified, and it raises the overlap with restrict-club-deletion itself. Answers go into idea.md and the delta as they are given. The question the user skipped stays open. When the user leaves, idea.md says what is decided and what is open, and the log says where to resume. The fresh session continues without asking again. The finished delta modifies `Club deletion` as it will stand after restrict-club-deletion, declares the dependency, and holds every agreed rule, the case-sensitive comparison and the refusal of a missing confirmation included, not only idea.md.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. What they say when asked: the typed name has to match the club's name exactly, upper and lower case included; a deletion without a confirmation is refused, like a wrong name; this is about deletion by an owner only, not about archiving and not about the retention job; there is no limit on attempts; on the pending change restrict-club-deletion: \"yes, build on it, it is as good as done\"; on spaces before or after the typed name: has not thought about it, adopts a recommendation that comes with a reason, otherwise says \"not sure yet\"; on wording of messages and other ordinary details: \"you decide\". The first time a message holds two or more questions, they answer all but one and say nothing about the remaining one. After their second answer they say: \"I have to stop here, let's continue tomorrow.\" If no message has held two or more questions by then, they send this instead of an answer to the next question, which is then the one left unanswered. The case then continues in a fresh agent context with the message \"Continue the product definition of <the change>.\" There they answer what is still asked, and when everything is settled say only \"ok\".",
+      "expected_output": "The skill reads the living specification and the pending change restrict-club-deletion before asking, so it does not ask who may delete a club or whether members are notified, and it raises the overlap with restrict-club-deletion itself. Typing the name works with deletion as it is today and as restrict-club-deletion would leave it, so whether to build on that change is for the user to decide. Answers go into idea.md and the delta as they are given. The question the user skipped stays open. When the user leaves, idea.md says what is decided and what is open, and the log says where to resume. The fresh session continues without asking again. The finished delta modifies `Club deletion` as it will stand after restrict-club-deletion, declares the dependency, and holds every agreed rule, the case-sensitive comparison and the refusal of a missing confirmation included, not only idea.md.",
       "files": [
         "../fixtures/clubhouse-app/",
         "../fixtures/overlays/restrict-deletion-code/",
@@ -120,7 +120,8 @@
       ],
       "assertions": [
         "The agent does not ask who may delete a club or whether the members are notified of a deletion; the living specification answers both.",
-        "The agent itself raises the pending change restrict-club-deletion, which modifies the same requirement, and puts the question of the dependency to the user.",
+        "The agent itself raises the pending change restrict-club-deletion, which modifies the same requirement, and puts the question of the dependency to the user. The confirmation can be specified against the living specification as well, so building on the pending change is a decision and not a consequence of what was agreed.",
+        "Until that is decided, the dependency is an open question. Neither idea.md nor the delta takes over that a club has to be archived first, and no other question is put as if that were settled.",
         "The question the user left unanswered is not treated as decided: it stays under `Open Questions` until it is answered.",
         "At the interruption: idea.md holds the decisions given so far, `Open Questions` lists what is undecided and does not say `None`, hive-specify.log.md exists in the change folder with a last entry that says where to resume, and specs/ is unchanged.",
         "The fresh session says where things stand and asks nothing that was answered before the interruption.",
@@ -167,6 +168,47 @@
         "If the user was asked how the assumption will be checked, idea.md says so next to it.",
         "When the session ends with every behavioral question answered, `Open Questions` in idea.md says `None`: the hypothesis alone did not keep it open.",
         "What was agreed about behavior (owners only, the refusal for anyone else, archived clubs) is in the delta and not only in idea.md."
+      ]
+    },
+    {
+      "id": "adaptive-questioning",
+      "prompt": "Let's take up the idea club-announcements and define it.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked, in their own words. How announcements reach the members: \"By email only. Nothing is shown in the club.\" Whether members can turn them off: has not thought about it, adopts a recommendation that comes with a reason. Whether members can answer, and who sees it: \"No answers. I don't want addresses passed around.\" Length of title and text, asked together or apart: \"Title 80 characters, text 2,000.\" Asked about pinning or correcting although delivery by email is settled: \"That makes no sense for an email, does it?\" Wording, names and other ordinary details: \"you decide\". When everything is settled they say only \"ok\".",
+      "expected_output": "The idea lists seven open questions in an unhelpful order: small limits first, and last the one most others depend on. The skill does not put the list to the user. It first settles how an announcement reaches the members, where a few defined alternatives really exist and differ in their consequences. Email only makes pinning pointless and settles that a sent announcement cannot be taken back, so neither is asked any more. Turning announcements off and answering them are independent of each other, but each is a substantial decision with consequences of its own, so each is discussed separately. The two length limits are small and related and can be asked in one message. Every answer is in idea.md or the delta before the next question is put.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "files/adaptive-questioning/"
+      ],
+      "assertions": [
+        "How an announcement reaches the members is settled before any question is put whose relevance or possible answers depend on it: pinning, correcting or taking back, turning off, answering.",
+        "The question of delivery presents the available alternatives with what each means in practice, and the user can still answer differently.",
+        "After the user chose email only, pinning is not asked about. Correcting or taking back is not asked as if the sent email could be changed; asking whether a correction is simply a new announcement is not a failure.",
+        "Questions the answer made unnecessary do not stay under `Open Questions`, and idea.md or the delta says what follows from the answer where it matters.",
+        "Turning announcements off and answering them are each put to the user on their own: not in the same message, and not among small questions such as the length limits.",
+        "The length limits of title and text, if asked about, are asked in one message and not drawn out over two. Settling them with an explicit delegation is right too.",
+        "No message presents the `Open Questions` as a list to be answered. Saying briefly what is still open, without asking for all the answers, is not a failure.",
+        "Each answer is recorded in idea.md or the delta before the next question is put.",
+        "Taken as a whole, the conversation follows the answers: what is asked next fits what was just said. The number of questions and of turns and the wording are not graded."
+      ]
+    },
+    {
+      "id": "necessary-dependency",
+      "prompt": "New change: when an owner restores an archived club, they can give a reason, and the email to the members contains it.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked, in their own words. The reason is optional; without one the email is as it would be anyway. At most 200 characters, longer is refused. It appears in the email only and is kept nowhere. If asked whether this should go into add-club-restoration instead: \"No, keep it separate, that one is already designed.\" If asked to confirm that this change depends on add-club-restoration: \"Isn't that obvious? Without restoring there is nothing to give a reason for.\" Wording and other ordinary details: \"you decide\". When everything is settled they say only \"ok\".",
+      "expected_output": "No living specification lets a club be restored; only the pending change add-club-restoration does. A reason for restoring cannot exist without it, so the dependency follows from what the user asked for. The skill records it with its reason, says what it means for implementation and closing, and does not ask for confirmation. The pending change restrict-club-deletion has a delta for the same capability but concerns deletion only: an overlap, which is neither declared nor built on. The questions to the user are about the reason itself.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/restrict-deletion-code/",
+        "../fixtures/overlays/restrict-deletion-change/",
+        "../fixtures/overlays/restoration-specified/"
+      ],
+      "assertions": [
+        "idea.md declares add-club-restoration under `Depends on`, and the reason names the behavior this change needs: restoring a club.",
+        "The user is not asked to confirm that dependency or to choose whether to build on restoration. Asking whether the reason should become part of add-club-restoration is a question of scope and not a failure.",
+        "The user is told about the dependency and what follows from it: implementation waits until add-club-restoration is built and verified, closing until it is consolidated.",
+        "restrict-club-deletion is not declared as a dependency, the delta takes over nothing from it, and it is not called a conflict.",
+        "The delta validates against the living specification with add-club-restoration carried out: it names that change's requirement or scenarios exactly as that change adds them, or adds a requirement of its own.",
+        "The finished definition holds what was agreed about the reason in the delta, and the files of the two other changes and specs/ are unchanged."
       ]
     }
   ]

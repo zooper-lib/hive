@@ -139,6 +139,7 @@ Dependency is the only relationship that is written down. The others are derived
 - When a change is consolidated or dropped, the same activity updates the changes that depend on it.
 - Before the prerequisite is consolidated, such a delta is validated against the projected state of D46.
 - Known limit of the stale check: it needs committed work and covers only capabilities the change modifies, not ones it merely relies on.
+- **Clarified (owner, 2026-12-11).** Recognizing a dependency and deciding to introduce one are two things. A dependency that is a necessary consequence of agreed behavior, scope or other established decisions is recorded by the agent on its own and explained with its consequences; asking for confirmation would be unnecessary. Building on proposed behavior of a pending change that is neither established nor entailed, with a material effect on behavior, scope or development constraints, is a decision under the questioning and delegation rules (D41). Touching the same requirement establishes no dependency, and declaring one does not get around conflicts, unresolved behavior or prerequisites. There is no general requirement that the user confirms dependencies. Found by evaluation: the rules said how a dependency is declared and what it brings about, but not on what grounds. `specify` declared one because "both change the requirement", and wrote the proposed behavior into its delta and its exclusions as if it stood.
 
 **Why:** this is change and dependency management, not backlog management. Overlap, conflict and staleness can be read from the files and Git, so recording them would create a second source that goes out of date.
 
@@ -756,14 +757,16 @@ The procedure makes Hive critical, collaborative and efficient without turning e
 - When authoritative sources contradict each other, the contradiction is presented. One interpretation is never silently selected.
 - Questions focus on uncertainties that genuinely require clarification or a decision.
 
-**Adaptive question grouping.** One question at a time is a reasonable default for complex or consequential decisions, not an unconditional rule. The skill adapts to the nature of the questions:
+**Adaptive discussion.** (Revised by the owner on 2026-12-11.) The discussion follows the answers. One meaningful question at a time is the default in every activity and for every persona:
 
-- Complex decisions are generally discussed individually.
-- Dependent questions are addressed in an appropriate dependency order. A question whose answer depends on an unresolved decision is not asked prematurely.
-- Small, independent questions may be grouped when that improves efficiency.
+- The agent evaluates each answer, considers what follows from it, updates the artifacts, and then determines what still needs clarification. What matters most, or what other questions depend on, comes first.
+- A question that an outstanding answer could materially change is not asked yet.
+- `Open Questions` is a record, not a questionnaire. Whether a question is still necessary, and whether project knowledge, an earlier answer or a delegation settles it, is checked before it is asked.
+- Small, straightforward questions may be grouped when answering them together is easier and natural, also when they are related. Independence is neither required nor sufficient: a substantial decision is not grouped with others, or placed among small questions, merely because it is independent of them. What decides is the complexity of each question, the significance of the decisions, the effort for the user, and whether one answer could materially change another question.
+- There is no maximum number of questions per message, and the aim is not to minimize the number of turns.
 - The user's preferred pace and depth of discussion are respected.
 
-The objective is meaningful discussion and reliable resolution, not a maximum or minimum number of questions per message.
+**Form of a question.** (Added by the owner on 2026-12-11.) Needs, preferences and matters with possibly unknown alternatives are asked openly. Defined alternatives are presented where they genuinely help the decision. A native question tool is acceptable where its form suits the question; its availability does not determine how many questions are asked or in what form.
 
 **Recommendations**
 
@@ -797,6 +800,8 @@ The objective is meaningful discussion and reliable resolution, not a maximum or
 - No shared research document is introduced now. If several skills require the same research procedure, the principles of D35 apply.
 
 **Why:** a skill that prints nine questions at once gets three answers, and treating the silence on the other six as agreement puts unconfirmed assumptions into the specification. If each skill described its own way of asking, at least five descriptions would exist and the user would meet a different style in each activity. Pocock has one questioning skill of 30 lines called from five other skills. Its rule of asking every currently answerable question in one round is not taken over.
+
+**Why revised:** the first version made one question at a time the default only for complex decisions, and `questioning.md` did not state a default at all. In practical use (Movie Night, 2026-12-10), `hive:specify` opened with a batch of multiple-choice questions on scope, device and the source of the existing list, partly the entries of `Open Questions`, and `hive:explore` recommended an approach while still asking for the number that decided it. `hive:specify` and `hive:bootstrap` encouraged grouping in their own words. They now name the default only; the method is defined in `questioning.md` alone.
 
 ### D42. The initial set of shared documents (2026-12-09)
 

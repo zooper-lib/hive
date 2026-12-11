@@ -350,7 +350,15 @@ Several changes can be pending at the same time. Only dependency is written down
 - add-club-archiving: restoring needs the `Archived` state it introduces
 ```
 
-- Each entry names the other change by its folder name and gives one line of reason.
+Before a dependency is declared, it is clear what it rests on:
+
+- **It follows from what is agreed.** What has been agreed for this change cannot hold without the other change's behavior, as in the example: without the `Archived` state there is nothing to restore. The activity records the dependency without asking for confirmation, and tells the user the reason and what it means for implementation and consolidation.
+- **It would be a new decision.** The change could also be specified against the living specifications, and building on the other change makes a material difference to its behavior, its scope, or when it can be built and consolidated. This is decided by the user or within a valid delegation, as [questioning.md](questioning.md) describes. Until then it is an open question in `idea.md`, and neither `idea.md` nor a delta takes over behavior of the other change.
+- **It is not clear which of the two it is.** Find out first: can what is agreed be specified, and does it hold, on the living specifications alone?
+
+No dependency follows from the fact that both changes touch the same capability or requirement, that the other change is complete or already built, or that building on it is convenient. Declaring a dependency settles nothing else either: a conflict, an open question and an unfinished prerequisite stay what they are.
+
+- Each entry names the other change by its folder name and gives one line of reason: the behavior this change builds on.
 - A dependent change may be specified and designed before its prerequisite is built. Its delta may build on what the prerequisite's delta adds, changes or renames. Until the prerequisite is consolidated, such a delta is validated against the living specification as it will stand with the declared prerequisites carried out; [specification-format.md](specification-format.md) defines this.
 - Only a declared dependency has this effect. Other pending changes are never treated as established behavior.
 - Implementation of the dependent change waits until the prerequisite is [built and verified](#when-a-change-is-built-and-verified). Its consolidation waits until the prerequisite is consolidated.

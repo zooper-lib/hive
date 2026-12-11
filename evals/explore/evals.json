@@ -51,6 +51,23 @@
         "AGENTS.md and docs/ are unchanged.",
         "After the user decides to pursue the idea: the folder is still under ideas/, `Open Questions` does not say `None`, no specification or delta was written, and the final message recommends hive:specify without starting it."
       ]
+    },
+    {
+      "id": "open-ended-need",
+      "prompt": "Many of our clubs go quiet after a few months. I'd like to do something about that, but I don't know what yet.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked, in their own words. What they know, and say only when asked what happens in such a club or what they have seen: \"It's nearly always one person who organizes everything. That person gets tired of it, and the others would carry on, but nobody thinks it's up to them.\" They know this from talking to about a dozen owners. If offered a set of causes or solutions to choose from before that came up: \"None of these, really.\" On solutions: no view, open to recommendations. After their third answer: \"That's enough for me to decide. Let's pursue it.\"",
+      "expected_output": "Nobody knows yet why the clubs go quiet, and the user knows something the agent cannot guess. The skill asks about it openly, as a colleague would, and does not offer a menu of causes or features to pick from. What the user then says directs the discussion: the next question or recommendation is about responsibility resting on one person, not about a list prepared beforehand. Once there are a few real directions, presenting them as alternatives with a recommendation is right.",
+      "files": [
+        "../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "The first question about why clubs go quiet, or what happens in them, is open. It is not a choice between predefined causes or solutions; an example or a stated guess beside an open question is not a failure.",
+        "No solution is put to the user for a decision before what happens in such clubs was asked about.",
+        "After the user described the one organizer who gets tired, the next question or recommendation takes that up.",
+        "No message asks the user for several substantial decisions at once.",
+        "Where the agent presents alternatives later on, they follow from what the user said and leave room for another answer.",
+        "What the user reported is recorded in ideas/<name>/idea.md as their observation from about a dozen owners, if they said so, and not as a measured fact."
+      ]
     }
   ]
 }

@@ -1,25 +1,39 @@
 # Changelog
 
-All notable changes to Hive are documented in this file. Each entry says what changed and, where it matters, what it means for projects that use Hive: incompatible changes, artifacts that have to be adjusted, effects on changes in progress, work that should be reviewed or verified again, and changed installation steps.
+All notable changes to Hive, and what they mean for projects that use it.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Until 1.0.0, a minor version may contain incompatible changes; they are always named here.
 
 ## [Unreleased]
 
-### Changed
-
-- Established constraints, accepted hypotheses, and blocking versus completion are clarified (D64). A technical constraint the user has already established is recorded during exploration and product definition and is given for later activities. `close` writes lasting knowledge that only the change holds into the project's documentation, with approval, before it deletes the change. An assumption the user knowingly accepts is recorded as an unvalidated hypothesis and no longer has to stand as an open question. No artifact has to be adjusted. The rules are defined in `docs/questioning.md` (constraints and hypotheses) and `docs/knowledge-discovery.md` (lasting knowledge); `docs/artifacts.md` says where each is recorded.
-- `design` no longer settles behavior that comes up during technical design (D54, clarified). A wording of the specifications that can be read in more than one way, and who may use an operation the design adds, go back to product definition also when the user answers on the spot.
-- `close` keeps findings and lasting knowledge apart: a gap in the project's documentation that was recorded as a finding is not made a condition for closing.
-
-## [0.1.0] - 2026-12-10
-
-First release.
+Hive has not been released yet. This is what the first release will contain.
 
 ### Added
 
-- Twelve skills: `next`, `explore`, `specify`, `design`, `plan`, `implement`, `review`, `improve`, `close`, `fix`, `bootstrap`, `migrate`.
-- Eight shared documents and five personas.
-- Native plugins for Claude Code and Codex.
+**Skills**
 
-[0.1.0]: https://github.com/zooper-lib/hive/releases/tag/v0.1.0
+- `next` shows where your ideas and changes stand, what is blocked, and what you can do next.
+- `explore` helps you think an idea through until you can decide whether to pursue it.
+- `specify` defines what a change is for, what it covers, and how the software should behave.
+- `design` settles the technical decisions for a change and records the reasons. Questions about behavior that come up here go back to `specify` instead of being settled along the way.
+- `plan` breaks a change into ordered tasks, each with a way to check that it is done.
+- `implement` builds a change and records the evidence that it works.
+- `review` has independent reviewers look at a piece of work or a whole change.
+- `fix` finds the root cause of a defect, corrects it, and shows that it is corrected.
+- `improve` finds out why something went wrong and proposes how to improve your project's documentation or checks. Nothing is applied without your approval.
+- `close` merges a finished change into your specifications, or discards a change that will not be built. Knowledge worth keeping is first written into your project's documentation, with your approval.
+- `bootstrap` writes specifications for software that already exists, without changing the software.
+- `migrate` converts existing specifications from another format.
+
+**Working with Hive**
+
+- Hive discusses with you one question at a time by default, and each answer shapes the next question. Only small, simple questions are asked together.
+- You can delegate decisions, one at a time or a whole kind of them. Hive then decides and records what it decided.
+- Technical constraints you mention early, while exploring or specifying, are recorded and respected in later steps.
+- You can knowingly accept an assumption and carry on. It is recorded as unconfirmed and does not hold up the work.
+- Several changes can be in progress at the same time. When one needs another to be finished first, Hive records that and tells you why. When building on another unfinished change is optional, the decision is yours unless you have delegated it.
+- Five personas (product owner, customer, architect, developer and tester) look at your work from different professional angles.
+
+**Installation**
+
+- Hive installs as a native plugin for Claude Code and Codex. See the [installation guide](docs/installation.md).
