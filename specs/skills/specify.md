@@ -3,7 +3,7 @@
 ## Purpose
 What Hive's `specify` skill reliably achieves for one change, and how it deals with the user while doing so: the scope of the change and exactly how the software is expected to behave, as `idea.md` and delta specifications.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Carried out from the skill
 The skill SHALL be complete for its main path, so that a product definition can be started and finished without reading another document first.
