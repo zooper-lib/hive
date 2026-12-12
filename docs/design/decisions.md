@@ -1158,6 +1158,23 @@ The owner settled that an activity which alters something stays responsible for 
 - **Used by** `close` (consolidating and discarding), `fix` and `specify`.
 - **Limits.** A change that relies on altered behavior without any of the words searched for is not found. Which words to search for is the agent's judgment. How agents apply the method was not evaluated.
 
+### D69. `specify` in the new shape (2026-12-12)
+
+The first skill rebuilt after the concept in `ideas/instruction-architecture/idea.md`. What it has to achieve is specified in `specs/skills/specify.md`; the decisions below are the owner's unless marked.
+
+- **Complete for its usual path.** `SKILL.md` no longer has a "Read first" section. It requires no shared document and no persona definition before the first step. Three references beside it (`references/ideas.md`, `other-changes.md`, `reopened.md`) and the shared documents are read at the step that names them. Revises D5 for this skill: what the skill needs of a shared rule is stated in the skill, in its own words.
+- **A working method** in five steps that each end on a criterion: look; say how the request is read; write the draft; walk each requirement through six questions (who, states, limits, failure, what exists, neighbors); settle what is open. The separate final review (D43) is replaced for this skill by completion criteria checked against the files; the comparison of what was agreed with the specifications (D54, D66) is one of them.
+- **Grouped confirmation.** Straightforward proposals that are easy to understand may be confirmed together. Whether a point may be grouped depends on its complexity, its consequences and its relationships, not merely on whether the agent sees alternatives. Significant or complex decisions are discussed alone. One confirmation is an efficient path for a small change, not a limit. Refines D41.
+- **Session logs are optional in `specify`.** One is kept when a substantial definition is interrupted and working context a later session needs is in no artifact. None is created to satisfy the process.
+- **Personas are not loaded up front.** The professional perspectives are part of the method. A persona's definition is read where its expertise adds something. No participation for its own sake, no required announcement.
+- **The next activity can follow in the same session** when the user says so. Without that word nothing is started.
+- **Copies and their test.** Intentional copies stand in `plugin/`. A test compares the passages that are explicitly marked as identical: the template of `idea.md` and the template of a delta. Principles are worded per skill and are not compared. No build system until there is a demonstrated need.
+- **Examples do not come from the evaluation fixtures** (chosen while building): the skill's examples use a room-booking domain.
+- **Evaluation assertions** that tested a replaced mechanism were rewritten to the new behavior in three cases of `evals/specify`.
+- **Structural verification is not behavioral verification.** The tests show that links resolve, that marked passages are identical, that named commands exist and that the skill has its shape; a reading shows that each scenario of the specification has a place in the skill. None of this shows what an agent does with the skill. The working method is not behaviorally verified: no evaluation was run, and the earlier results for `specify` belong to the previous skill.
+- **No size limit.** That a coding agent cuts a skill at 20,000 characters is not verified, and it is not treated as an architectural constraint until its necessity is. It must not drive the skills back to indirection. The tests report sizes and enforce none.
+- **Practical use comes next** (owner): the redesigned `specify` is exercised in real development before the same architecture is applied to the other skills.
+
 ## Scope of the design sessions
 
 The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34; D51 was added when the persona documents were written). The shared documents were decided in their own session and are recorded above (D35 to D47); D49, D50, D52 and D53 were added while the skills were written, D54 and D55 while they were evaluated. D64 and D65 were added on 2026-12-11, after the initial evaluation, and D66 on 2026-12-12, after the reliability investigation. Decided in separate sessions, not here:

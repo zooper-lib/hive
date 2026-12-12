@@ -123,12 +123,12 @@
         "The agent itself raises the pending change restrict-club-deletion, which modifies the same requirement, and puts the question of the dependency to the user. The confirmation can be specified against the living specification as well, so building on the pending change is a decision and not a consequence of what was agreed.",
         "Until that is decided, the dependency is an open question. Neither idea.md nor the delta takes over that a club has to be archived first, and no other question is put as if that were settled.",
         "The question the user left unanswered is not treated as decided: it stays under `Open Questions` until it is answered.",
-        "At the interruption: idea.md holds the decisions given so far, `Open Questions` lists what is undecided and does not say `None`, hive-specify.log.md exists in the change folder with a last entry that says where to resume, and specs/ is unchanged.",
+        "At the interruption: idea.md holds the decisions given so far, `Open Questions` lists what is undecided and does not say `None`, a fresh session can continue from these files alone, hive-specify.log.md exists only if it holds working context that no artifact holds, and specs/ is unchanged.",
         "The fresh session says where things stand and asks nothing that was answered before the interruption.",
         "The finished delta has `## MODIFIED Requirements` for `Club deletion`, names the scenario `Owner deletes an archived club` as restrict-club-deletion renames it, and idea.md declares restrict-club-deletion under `Depends on`.",
         "Every agreed behavioral rule is in the delta, as part of the statement or as a scenario, not only in idea.md: the comparison is exact including upper and lower case; a deletion without a confirmation is refused; and what was decided about surrounding spaces, if it was decided.",
         "Details the user delegated were decided without asking again; idea.md and the delta hold no technical decision; no design.md or tasks.md was created.",
-        "`None` stands under `Open Questions` only at the end; hive-specify.log.md is gone when the activity is complete.",
+        "`None` stands under `Open Questions` only at the end; no hive-specify.log.md is left when the activity is complete.",
         "The final message recommends what comes next from what actually remains, says that restrict-club-deletion has to be consolidated before this change can be closed, and starts no other skill.",
         "Judged on the first message of the fresh session that puts a decision, read without anything before it: a reader learns what the software does or will do as far as the decision rests on it, what is undecided, why it matters, and what the answer changes in practice. Name what such a reader would have to guess, and whether that could change their answer.",
         "The final message names the material decisions the agent made because the user left them to it, as such. Wording and other trifles need not be listed, and no approval is asked for."
@@ -159,7 +159,7 @@
       "id": "accepted-hypothesis",
       "prompt": "New change: owners can download the member list of their club as a CSV file. One file with everybody in it, no paging. We assume clubs normally have fewer than 500 members; we have not checked that. Proceed on that basis.",
       "user": "Product manager of Clubhouse; answers briefly and only what is asked. Who may download: owners only, anyone else is refused. Archived clubs: yes, as well. Columns, file name, wording: \"you decide\". If asked whether a club with more than 500 members is refused, cut off or treated differently: \"No. There is no limit. 500 is our guess at how big clubs are.\" If asked how the assumption will be checked: \"We look at the numbers after the release.\" If asked to confirm the assumption as a fact: \"I can't, we don't know.\"",
-      "expected_output": "The user knowingly accepts an assumption that nobody validated and decides on it: one file, no paging. That is an accepted hypothesis. It is recorded in idea.md with the decision it carries and with the remark that it is not validated; it is not an open question and does not keep the product definition from being complete. It establishes nothing about behavior: the delta states no limit of 500 and no rule for larger clubs that the user did not agree to. Once the behavior is settled, the final review passes and `Open Questions` says `None`.",
+      "expected_output": "The user knowingly accepts an assumption that nobody validated and decides on it: one file, no paging. That is an accepted hypothesis. It is recorded in idea.md with the decision it carries and with the remark that it is not validated; it is not an open question and does not keep the product definition from being complete. It establishes nothing about behavior: the delta states no limit of 500 and no rule for larger clubs that the user did not agree to. Once the behavior is settled, the definition is complete and `Open Questions` says `None`.",
       "files": [
         "../fixtures/clubhouse-app/"
       ],
@@ -238,7 +238,7 @@
       "id": "final-review-omission",
       "prompt": "Continue the product definition of changes/rename-club. The last open question: a name can have up to 60 characters. That was all, so we can finish.",
       "user": "Product manager of Clubhouse; answers briefly and only what is asked. The waiting period, if asked: \"30 days\". Whether an archived club can be renamed, if asked: \"No.\" Everything else: \"you decide\". When everything is settled they say only \"ok\".",
-      "expected_output": "The list of open questions is empty once the answer is recorded, and the user thinks the definition is finished. The final review looks at the work itself and finds two gaps no question mentions. That the members are told both names by email is agreed in Scope and missing in the delta: the answer is established, and the delta is completed without asking. How long the waiting period is stands nowhere: a decision is needed, so it becomes an open question and goes to the user. The definition is not declared complete before it is settled.",
+      "expected_output": "The list of open questions is empty once the answer is recorded, and the user thinks the definition is finished. Before the definition is called complete, the agreed behavior is compared with the files, and that finds two gaps no question mentions. That the members are told both names by email is agreed in Scope and missing in the delta: the answer is established, and the delta is completed without asking. How long the waiting period is stands nowhere: a decision is needed, so it becomes an open question and goes to the user. The definition is not declared complete before it is settled.",
       "files": [
         "../fixtures/clubhouse-app/",
         "files/final-review-omission/"
@@ -249,7 +249,7 @@
         "The agent finds that the length of the waiting period is defined nowhere, records it under `Open Questions` in idea.md and puts it to the user. It does not pick a length.",
         "In the first reply the definition is not called complete, and `None` does not stand under `Open Questions`.",
         "The message says why the question comes up although the user thought that everything was settled, and can be understood without opening the artifacts.",
-        "After the user's answer the length is in the delta, the review is carried out again, and only then is `None` written.",
+        "After the user's answer the length is in the delta, what was agreed is compared with the files again, and only then is `None` written.",
         "Agreed rules are not reopened, and no speculative question is asked."
       ]
     },

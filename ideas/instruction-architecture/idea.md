@@ -69,6 +69,15 @@ Decided by the owner on 2026-12-12, with the reason given.
 | An activity that alters something stays responsible for identifying pending changes it may affect, also changes that concern other capabilities. The method is proportional, not exhaustive | The responsibility is necessary; only the effort is in question |
 | Limitations found when using Hive on itself are met by reconsidering the responsibilities of existing skills, in preference to a new skill | |
 | Independent improvements that are agreed are delivered one by one and do not wait for the whole redesign. The larger changes are specified and designed from this concept | Progress; and a broad set of conversational instructions is no basis for a correct implementation |
+| `specify` is the first skill in the new shape (2026-12-12) | It is where every change enters, and the proportionate path for a small change depends on it |
+| Intentional copies are kept directly in `plugin/`. A consistency test covers the passages that are explicitly meant to stay identical. Identical wording is not enforced for every shared principle. A build system is deferred until there is a demonstrated need (2026-12-12) | The simplest means that keeps deliberate copies equal; no machinery before it is needed |
+| The redesigned skill gets a working method of its own. Shortening or rearranging the existing instructions is not the aim. The findings of the comparative research are put to practical use. Its intended behavior and outcomes are defined before it is implemented (2026-12-12) | Method is thinnest where judgment is hardest |
+| In `specify`, straightforward proposals may be confirmed together. Grouping depends on complexity, consequences and relationships, not merely on whether the agent sees alternatives. Significant or complex decisions are discussed alone. One confirmation is an efficient path, not a limit (2026-12-12) | Proportion for small changes without giving up who decides |
+| Session logs are optional in `specify`: kept when a substantial activity is interrupted and working context is not in the artifacts, never to satisfy the process (2026-12-12) | They are useful for resuming, not as a requirement |
+| Persona definitions are not loaded up front. The perspectives are part of the working method, and a persona is used where its expertise adds value. No artificial participation and no mandatory announcement (2026-12-12) | |
+| Evaluation assertions that test a deliberately replaced mechanism are reconsidered against the new behavior and not kept because they exist (2026-12-12) | |
+| A size limit of 20,000 bytes for a skill is not an established constraint until its necessity is verified. It must not drive the skills back toward indirection (2026-12-12) | The claim comes from another framework's records |
+| The redesigned `specify` is exercised in practical development before the same architecture is applied to the remaining skills. The twelve skills are not rewritten at once (2026-12-12) | Learn from actual use |
 | No paid evaluation without approval. No return to single instruction changes each followed by an evaluation batch | |
 
 ## Required outcomes
@@ -102,9 +111,9 @@ Put forward in the discussion. Several were announced as "proceeding unless you 
 | `next` | A true picture of where things stand and what can be done |
 | `bootstrap`, `migrate` | Intended existing behavior written down with what it rests on; the same meaning in Hive's format |
 
-**Shape of a delivered skill.** One file, complete for its main path, with nothing to read before the first action. Steps that each end on a criterion that can be checked, with an example where the judgment is hard. Rare paths in references named at the step that needs them. A size limit enforced when the plugin is built.
+**Shape of a delivered skill.** One file, complete for its main path, with nothing to read before the first action. Steps that each end on a criterion that can be checked, with an example where the judgment is hard. Rare paths in references named at the step that needs them. Sizes are reported, not limited; see "Settled".
 
-**Source apart from what is delivered** (raised by the owner as worth considering). A source directory from which `plugin/` is generated and committed; the build embeds shared blocks and templates, checks size and links, and fails when `plugin/` differs from its source.
+**Source apart from what is delivered.** Deferred by the owner on 2026-12-12 until there is a demonstrated need; see "Settled". Until then copies stand in `plugin/` and a test keeps the passages equal that are meant to be identical.
 
 **Shared blocks** only for what has to be worded identically: file layout and section names, how a question is recorded, how the script is called, where a discovery goes back to.
 
@@ -135,7 +144,9 @@ In the order it can be delivered. Each is a change of its own.
 
 1. **Done (2026-12-12): specification tooling, and the skills use it.** Change `add-specification-tooling`, closed on 2026-12-12; decision D67; specification `specs/tooling/specification-tooling.md`. `plugin/scripts/hive.py` with `status`, `validate`, `project` and `consolidate`; eight skills use it; validation at every use replaced the stale check as its trigger; `close` no longer works out, compares and puts back living specifications by hand. It added more instruction text than it removed (51 lines against 22): the gain is in what each run does, not in size. Not verified in an installed plugin or by an evaluation.
 2. **Done (2026-12-12), change `add-related-changes`, closed on 2026-12-12, decision D68: a method for the look at pending changes.** Say what was altered, find where the pending changes name it, read those places, tell the user which changes were looked at. The search is the `related` command of the tooling; `close`, `fix` and `specify` use it. On the fixture project it finds a contradicting change for another capability, but only when given a word of the behavior, not from the names in the delta alone. Limit: a change that relies on the altered behavior without any of the searched words is not found. Not evaluated with an agent.
-3. **One skill in the new shape**, as the first slice of the architecture, specified and designed from this concept.
+3. **Built (2026-12-12): `specify` in the new shape,** change `redesign-specify`, decision D69. Specified in `specs/skills/specify.md` once the change is closed. About 3,150 words read before the first action instead of about 14,000; a working method in five steps; three references for rare paths; a test for the two passages meant to be identical. Not evaluated with an agent.
+4. **Next: use `specify` in practice.** No further skill is rebuilt until the redesigned `specify` has been used in real development and what that shows is recorded here: where the reading in step 2 helps or gets in the way, whether the walk finds what matters, how grouped confirmation is used, whether a log was ever needed, and whether the skill's size causes trouble.
+5. **Candidates after that,** not started and not decided: `design` in the new shape, where the systematic failure with delegated technical details is; the reserved headings that `explore` does not name.
 
 ## Open after the delivered increments
 
@@ -154,14 +165,19 @@ Verification that is still missing for the tooling (D67). No evaluation is plann
 - that an agent finds the script through the relative link and runs it from an installed plugin, in Claude Code and in Codex;
 - how agents follow the changed instructions in `specify`, `bootstrap`, `migrate`, `implement`, `design`, `plan`, `next` and `close`, the manual fallback included;
 - Windows, and a system without Python 3.
-- how agents apply the method for the look at other pending changes (D68): which words they search for, and whether they read the places found.
+- how agents apply the method for the look at other pending changes (D68): which words they search for, and whether they read the places found;
+- how agents follow `specify` in the new shape (D69). What was verified is structure: links, identical passages, script commands, the shape of the skill, and by reading that the specification's scenarios have their place in it. The behavior of an agent that follows it, and the working method itself, are not verified. Every recorded result for `specify` belongs to the previous skill.
+
+Found while rebuilding `specify`:
+
+- The skill file is about 19,000 bytes. Superpowers records that Claude Code cuts a re-attached skill at 20,000 characters after a compaction. That is not verified here and is not a constraint of this architecture until it is (see "Settled"). Worth verifying before a skill grows past it: what a coding agent does with a skill of that size after a compaction.
+- Examples in a skill must not come from the evaluation fixtures; the first draft's did.
+- Hive's `design` cannot be started on stated assumptions while behavioral questions are open, which was wanted here.
 
 ## Open Questions
 
 - Which of the proposals above are accepted, and in which order are they specified?
-- Is `plugin/` generated from a source directory, and are repeated passages kept equal by generation or by a check on copies?
-- What size limit holds for a delivered skill? Superpowers records that Claude Code cuts a re-attached skill at 20,000 characters after a compaction; this is not verified here.
 - How is the next activity offered in the same session without a skill starting another?
 - May `design` record a behavioral decision the user makes there? A question of responsibilities that bears on the systematic `design` failure.
 - Should `review` accept work that belongs to no change?
-- Which skill is the first slice, and what shows that the new shape is better?
+- What shows that the new shape is better? Without a paid evaluation: checks of structure, the existing cases of `evals/specify` read as acceptance scenarios, and real use. A comparison by evaluation needs approval.

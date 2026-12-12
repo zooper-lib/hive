@@ -498,3 +498,13 @@ After batch 10 the skills `specify`, `bootstrap`, `migrate`, `implement`, `desig
 Checked locally, without an agent: the tests in `tests/tooling`, the commands run the way the skills write them with a copy of the script outside the project, and the fixtures of this folder (a consolidation that gives the expected living specification byte for byte, and two changes that depend on each other).
 
 Not checked: that an agent finds and runs the script from an installed plugin in Claude Code and in Codex, how agents follow the changed instructions and the manual fallback, Windows, and a system without Python 3. The cases `stale-delta` in `implement` and the dependent lifecycle in `cross-skill` describe behavior the new instructions should still produce; they were read, not run, and no assertion was changed.
+
+## Not covered by any run: `specify` in the new shape (D69, 2026-12-12)
+
+`plugin/skills/specify/SKILL.md` was rewritten: no documents read up front, a working method in five steps, grouped confirmation of straightforward points, completion criteria in place of the final review, an optional session log, personas only where their expertise is needed. Every result above for `specify`, and for the `specify` steps of the cross-skill cases, was obtained with the previous skill.
+
+Assertions that tested a replaced mechanism were rewritten in `evals/specify/evals.json`: in `multi-turn-confirm-deletion` the session log at the interruption is no longer required, only that a fresh session can continue from the files; in `final-review-omission` and `accepted-hypothesis` the final review is named as the comparison of what was agreed with the files. In `evals/cross-skill`, `feature-lifecycle` still expects recognizable persona contributions across the whole lifecycle; whether `specify` contributes to that is no longer certain and is to be judged when the case is next run.
+
+The examples in the new skill use a room-booking domain, so that they do not give away what the cases on the club project expect.
+
+What was checked is structure, locally and without an agent: `tests/instructions` (links, marked passages identical, script commands exist, shape of the skill) and a reading of each scenario of `specs/skills/specify.md` against the skill. That is not a check of behavior. What an agent does when it follows the redesigned skill, and whether its working method works, is not verified.

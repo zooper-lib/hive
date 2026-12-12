@@ -66,6 +66,7 @@ A delta sits inside the change, at the path of the living specification it chang
 
 A delta states only what changes. Every intended change to the living specification is written as an operation; anything no operation targets stays as it is.
 
+<!-- same: delta-template -->
 ```markdown
 ## MODIFIED Purpose
 <full new Purpose, only when the Purpose changes>
@@ -102,6 +103,7 @@ A delta states only what changes. Every intended change to the living specificat
 ### Requirement: <existing name>
 **Reason**: <why>
 ```
+<!-- /same: delta-template -->
 
 - **Existing names.** Every operation on an existing requirement or scenario names it exactly as it stands in the living specification before this delta is consolidated. This holds for `MODIFIED`, `RENAMED` and `REMOVED` at both levels, also when the same item is renamed in this delta. The order in which operations are written or carried out therefore does not matter. When the change depends on another change, the living specification meant here is the one that results once that prerequisite is consolidated: the delta may name a requirement or scenario the prerequisite adds, and uses the new name of one the prerequisite renames.
 - **Added requirement.** Written in full, like in a living specification, with its scenarios under plain `#### Scenario:` headings. Its name is not yet used in the capability.

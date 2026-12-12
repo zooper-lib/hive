@@ -72,6 +72,7 @@ The sections below are the minimum structure of each file. Every skill finds the
 
 ### `idea.md`
 
+<!-- same: idea-template -->
 ```markdown
 # <Name>
 
@@ -89,6 +90,7 @@ The sections below are the minimum structure of each file. Every skill finds the
 
 ## Open Questions
 ```
+<!-- /same: idea-template -->
 
 | Section | Holds | Required |
 | --- | --- | --- |
