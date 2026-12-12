@@ -35,7 +35,9 @@ Read in proportion to the scope. An overview reads the artifacts and the deltas 
 
 ## Reading where things stand
 
-Start with what progress is derived from, as "Progress is read from the artifacts" in [artifacts.md](../../docs/artifacts.md) defines: the folders in `ideas/` and `changes/`, the `Open Questions` sections, the task boxes with their `Evidence:` and `Reopened:` lines, the `Verification` sections, the `Depends on` sections, and the session logs. Read further only where a reliable answer needs it.
+Begin with the `status` command of Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project: `python3 <path to hive.py> status`, or `status <name>` for one change. It reports what the files say and whether each delta fits, and it judges nothing; the table below is how its facts are read. Where it cannot be run, read the same facts from the files.
+
+They are what progress is derived from, as "Progress is read from the artifacts" in [artifacts.md](../../docs/artifacts.md) defines: the folders in `ideas/` and `changes/`, the `Open Questions` sections, the task boxes with their `Evidence:` and `Reopened:` lines, the `Verification` sections, the `Depends on` sections, and the session logs. Read further only where a reliable answer needs it.
 
 A change is not sorted into one state. For each idea or change, establish three things: what is settled, what is outstanding or blocked, and which activities are therefore available. Several rows of this table can apply to the same change at once:
 
@@ -92,9 +94,9 @@ The comparison stays small. It covers what was agreed and looks for no new cases
 As "Relationships between changes" in [artifacts.md](../../docs/artifacts.md) defines:
 
 - **Dependencies.** Follow the `Depends on` sections. Say which change waits for which, and for what: implementation waits until the prerequisite is built and verified, consolidation until it is consolidated. Report a cycle.
-- **Overlap.** Two changes with a delta for the same capability file overlap. That is a potential problem, not yet a conflict.
+- **Overlap.** Two changes with a delta for the same capability file overlap; `status` names them. That is a potential problem, not yet a conflict.
 - **Conflict.** Whether overlapping changes conflict is decided by reading their delta operations and the requirements they touch. Do this where the scope calls for it; otherwise report the overlap and say that it has not been examined.
-- **Stale assumptions.** Where the scope calls for it, carry out the stale check for a change's deltas.
+- **Deltas that no longer fit, and stale assumptions.** `status` reports a delta that does not fit. Where the scope calls for it, look also for a specification that changed around a delta that still fits, as "Overlap, conflict and staleness" there describes.
 
 Keep apart what is confirmed and what is only possible, and say which is which.
 

@@ -6,7 +6,7 @@ Software development is moving away from being centered on code. AI coding agent
 
 Hive is built for that part. It covers the development of software from the first idea through product discovery, behavioral specification, technical design, planning, implementation and verification to continuous improvement, and it keeps the specifications as the lasting, authoritative description of how the software is meant to behave.
 
-Hive is deliberately lightweight. It is a coherent set of skills, shared rules and personas that your coding agent loads as a native plugin, and it keeps all of its work as Markdown files in your repository. It adds no runtime, service or account of its own.
+Hive is deliberately lightweight. It is a coherent set of skills, shared rules and personas that your coding agent loads as a native plugin, and it keeps all of its work as Markdown files in your repository. It adds no service or account of its own. One small script does the mechanical work on specifications; it needs Python 3, and where that is missing Hive does the same work by hand.
 
 **Get started:** [Installation](#installation) · [Quick start](#quick-start)
 

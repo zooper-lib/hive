@@ -63,12 +63,14 @@ This is not a finding, and it does not depend on Hive's `improve` skill or on wh
 
 ## Closing is one operation
 
-A closing happens completely or not at all. It can modify the living specifications, the project's knowledge where lasting knowledge is written into it, the artifacts of other changes (their `Depends on` entries, open questions, tasks and evidence) and the change folder itself. The repository is never left with part of that done. Both outcomes below are carried out in this order:
+A closing happens completely or not at all. It can modify the living specifications, the project's knowledge where lasting knowledge is written into it, the artifacts of other changes (their `Depends on` entries, open questions, tasks and evidence) and the change folder itself. The repository is never left with part of that done.
 
-1. **Work out every modification before making any:** each file that will be created, changed or deleted, and what its content will be.
+The living specifications are modified by Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project: `python3 <path to hive.py> consolidate <name>`. It carries out every delta of the change or none, touches nothing outside `specs/`, and puts `specs/` back itself when it fails. Where it cannot be run, "Tooling" in [specification-format.md](../../docs/specification-format.md) says what is done instead. Everything else is modified by hand. Both outcomes below are carried out in this order:
+
+1. **Work out every modification before making any:** each file that will be created, changed or deleted, and what its content will be. For the living specifications, `consolidate <name> --dry-run` names the files and `project <name>` prints their content.
 2. **Confirm that each can be made:** the file and the section it targets exist and are as expected, and nothing in the way of it is undecided.
-3. **Note the present content** of every file that will be modified, as it is now, the user's uncommitted modifications included.
-4. **Make the modifications, and verify them.** The change folder is deleted last, and only when everything else has been verified.
+3. **Note the present content** of every file outside `specs/` that will be modified, as it is now, the user's uncommitted modifications included.
+4. **Make the modifications, and verify them:** first those outside `specs/`, then the consolidation by the script. The change folder is deleted last, and only when everything else has been verified.
 5. **If any of it fails,** put the files this closing modified back to the content noted in step 3, and remove the files it created. Touch nothing else: modifications that were there before, and unrelated uncommitted work, stay exactly as they were. Do not use Git operations that discard work, such as checking out, restoring, resetting, stashing or cleaning. Say what failed and that nothing was closed.
 
 Recording why a check failed, as an open question or a reopened task in the responsible artifact, is not part of the closing itself. It is done as described below, and it stays.
@@ -86,7 +88,7 @@ Every check below has to succeed before anything else is done. If one fails, not
 | The specifications hold the behavior the change agrees on, as "Agreed behavior is in the specifications" in [artifacts.md](../../docs/artifacts.md) defines. Compare what the artifacts that will be deleted say about behavior, `idea.md`, every decision in `design.md`, every task, the `Findings` and a session log that is still there, with the living specifications as the deltas will leave them | Business behavior that one of them agrees on, or reports as built, would be in no living specification once the folder is deleted, or would contradict one | An open question in `idea.md`; Hive's `specify` skill completes the deltas. The delta is not completed here |
 | No recorded departure contradicts the deltas | A `Findings` entry describes behavior that was built differently from what a delta says | An open question in `idea.md`. Either the implementation is corrected, or the behavior is changed through Hive's `specify` skill on its own merits. The delta is never adjusted here to match the code |
 | Every prerequisite is consolidated | An entry is left under `Depends on` | Nowhere; the change waits for its prerequisite |
-| The deltas still fit: the stale check of [artifacts.md](../../docs/artifacts.md), then validation of every delta against the living specifications as they stand now, as "Consolidation" in [specification-format.md](../../docs/specification-format.md) describes | Any of the problems listed there, including the conditions for removing a capability | An open question in `idea.md`, naming the capability, requirement or scenario |
+| The deltas still fit the living specifications as they stand now: `python3 <path to hive.py> validate <name> --living` | It reports a problem; "Consolidation" in [specification-format.md](../../docs/specification-format.md) lists them, the conditions for removing a capability included | An open question in `idea.md`, naming the capability, requirement or scenario |
 
 - At consolidation a delta is validated against the living specifications only. The projected state is not used here.
 - A problem is reported and recorded, never resolved silently. An unambiguous mistake of form in a delta may be corrected directly.
@@ -96,7 +98,7 @@ When a check fails, say what failed, record it where the table says, recommend t
 
 ### 2. Work out what the consolidation changes
 
-- **The living specifications.** For each delta, the living specification that results when every operation is carried out, as "Consolidation" in [specification-format.md](../../docs/specification-format.md) describes. A delta for a new capability creates the file. A capability removal deletes it.
+- **The living specifications.** For each delta, the living specification that results when every operation is carried out: `project <name>` prints it. A delta for a new capability creates the file. A capability removal deletes it.
 - **Changes that depend on this one.** Their `Depends on` entry for it is removed. The dependency is fulfilled.
 - **Other pending changes it affects.** Apply what "When an artifact changes after work was built on it" in [artifacts.md](../../docs/artifacts.md) says about effects across changes. Start from the behavior this consolidation actually changes in the living specifications, and follow it to the pending changes that relate to it:
   - a change with a delta for a capability that changes: does its delta still fit, and does what it assumes about the surrounding behavior still hold? A delta that still validates can rest on an assumption that no longer does;
@@ -108,9 +110,8 @@ When a check fails, say what failed, record it where the table says, recommend t
 
 Carry out steps 2 to 4 of "Closing is one operation". Before the change folder is deleted, show that the result is correct, as [verification.md](../../docs/verification.md) describes:
 
-- each living specification compared with its delta: every operation was carried out, and nothing else in the file changed;
-- each living specification is well-formed and holds no operation keyword and no reason;
-- every living specification the change did not target is untouched;
+- the script reported the consolidation as done: it has carried out every operation and checked what it wrote;
+- the Git diff of `specs/` holds what this change's deltas say and nothing else, and every living specification the change did not target is untouched;
 - in the other changes, exactly the intended entries were removed and the intended questions and reopenings recorded.
 
 If any of this does not hold, the closing has failed: step 5 of "Closing is one operation" applies.

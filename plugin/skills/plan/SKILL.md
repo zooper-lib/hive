@@ -53,7 +53,7 @@ Develop `tasks.md` following "Developing an artifact" in [artifacts.md](../../do
 
 1. **Discover what the project knows.** Before writing tasks, carry out the procedure of [knowledge-discovery.md](../../docs/knowledge-discovery.md) for what the work needs: how the project builds, tests and verifies; the guides and conventions the tasks have to follow; the code as it is now, which may differ from what the design assumed.
 2. **Collect what has to be done.** The plan carries out three things, and all of each:
-   - every requirement and scenario of the deltas, each read together with the living specification it changes; for a change without a delta, what `idea.md` describes, together with the living specifications it names, where there are any;
+   - every requirement and scenario of the deltas, each read together with the living specification it changes: `python3 <path to hive.py> project <name>`, with Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project, prints them that way, and where it cannot be run the two are read side by side; for a change without a delta, what `idea.md` describes, together with the living specifications it names, where there are any;
    - every decision in `design.md`;
    - the verification the change needs: of each behavior, and of the whole, such as regression runs and the checks the project requires.
 3. **Decide whether the change needs a plan.** When implementation and verification are a trivial step that can be done directly, say so and write no `tasks.md`.

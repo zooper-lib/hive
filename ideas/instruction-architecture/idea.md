@@ -1,0 +1,148 @@
+# Instruction architecture
+
+## What and why
+
+Change how Hive's runtime instructions are structured and delivered, so that an agent carrying out an activity has what it needs in the skill it was started with, is taught a working method rather than mainly told what must not happen, and no longer does by hand what a program can do.
+
+The aim is a framework that is more effective and becomes simpler as it does so. It is not a redistribution of the present instructions.
+
+## Problems to solve
+
+1. **Too much is read before the first action.** A skill requires 10,700 to 18,900 words up front: itself, up to eight shared documents and its personas. The skills hold 257 links into shared documents, and one judgment often needs three documents at once.
+2. **The shared documents are rule books.** `artifacts.md` (6,151 words, 37 KB) does about nine jobs and defines states largely by what does not follow from them. Every skill loads all of it.
+3. **Method is thinnest where judgment is hardest.** `debugging.md`, `improve`, `fix` and the task loop of `implement` teach how to work. `specify` and `design` mostly name what the result contains. The walk that would produce a complete artifact ("go through them one by one") stands in the final review as a check afterwards.
+4. **Instructions have accumulated as responses to single failures.** Examples: the "Read first" paragraph in twelve skills, "having read is not applying" in eleven, the conditional read in `communication.md`, the wording of the announcement in `review`.
+5. **Deterministic work is done by hand.** Validating a delta, the projected state, consolidation, the stale check and the rollback of a failed closing are prose procedures.
+6. **A small change has no proportionate path.** It takes `specify`, `implement` and `close`, in practice three sessions and about 46,000 words of instructions.
+7. **Hive cannot assess work that belongs to no change.** `review` accepts only the work products of a change; `improve` starts from a single finding.
+
+## What was found
+
+### Independent assessment (2026-12-12)
+
+Made from `plugin/` before any evaluation record was read.
+
+- Worth keeping: the separation of intent, specification and implementation; living specifications and deltas; state read from the artifacts; open questions that block; evidence for completion; the distinction between established, delegated, assumed and accepted as a hypothesis; `verification.md` and `debugging.md`; the persona definitions; the cause table of `improve`; "deriving is not inventing" in `migrate`.
+- The rule on what an answer establishes is Hive's most important one and sits in the middle of `questioning.md`, which six skills do not read at the start.
+- The check that agreed behavior is in the specifications is defined separately in `design`, `plan`, `implement`, `next` and `close`.
+- A change without `tasks.md` records outstanding work as `Reopened:` lines under `Verification`, a mechanism five files have to explain.
+- Found while using Hive on itself: `explore` invites further sections in `idea.md` and names none of the reserved headings. A section called `Findings` that held research results was counted as findings of the idea.
+- Found while using Hive on itself: `close` asks for the user's explicit decision before it deletes uncommitted artifacts, and the owner commits himself. Closing work that was done in one session therefore takes a round trip.
+
+### Corroborated by Hive's own records
+
+From `evals/results.md` and `docs/design/`, read afterwards.
+
+- The "Read first" paragraph answers a tool limit: read together with another document, `artifacts.md` was cut in 33 of 45 contexts of batch 4.
+- Adding sentences did not change behavior where it was measured: 7 of 10 failures with a clarifying sentence and 7 of 10 without; an added line in `design` changed 0 of 3.
+- `design` decided behavior inside a delegation of technical details in 6 of 6 runs, although its final review has a step written for exactly that.
+- Two of the four defects corrected in D66 were definitions that existed twice and had drifted apart.
+- The same model writes the cases, plays the user and grades, on one sample project.
+
+### Comparative research (2026-12-12)
+
+Source of BMAD-METHOD 5b9138e, OpenSpec 0512477, Spec Kit 425e9b1, Superpowers 522986d, mattpocock/skills 26fa27a, and AI-DLC 1cab9fe in outline. Design evidence and maintainers' own records, not measurements of outcomes.
+
+- None has shared rule documents that a skill reads up front. The text for one activity is 100 to 3,500 words (BMAD about 7,000 over a whole path, one step at a time). AI-DLC, with an always-loaded protocol of 14,900 words, is the exception and records cutting it back.
+- Repetition is deliberate and common. BMAD turned shared review prompts back into local copies. OpenSpec generates shared blocks into every skill.
+- Uncontrolled repetition drifts: contradictions between Spec Kit's commands, a reviewer persona in Superpowers that "drifted independently". Where it is controlled, a check in the repository keeps the copies equal.
+- What Hive states as prose about artifacts, the others mostly carry in templates and in scripts.
+- Method is taught with examples, limits and completion criteria. Superpowers and Pocock record that prohibition is the weaker form and keep it for failures of discipline.
+- Small work is triaged inside the activity where it enters, or given a path that creates everything in one pass.
+- Hive is stricter than all of them about who decides and about not trusting earlier work. Part of their lightness is bought with weaker guarantees, so their sizes are no target.
+- Scripts bring a dependency: BMAD stops without `uv`, Spec Kit maintains each script three times, OpenSpec has code that merges deltas and still tells the agent to merge by hand.
+
+## Settled
+
+Decided by the owner on 2026-12-12, with the reason given.
+
+| Decision | Reason |
+| --- | --- |
+| The instruction architecture is improved on its own account. That its volume and distribution cause the reliability failures is a working hypothesis, not an established cause | The architecture is worth improving whether or not the hypothesis holds |
+| Every activity stays independently executable and does not assume that an earlier activity was carried out correctly | A repeated instruction and an independent integrity check are different things |
+| Several activities do not require several sessions | Small changes are to be handled in proportion, without giving up necessary responsibilities |
+| Deterministic operations are done by scripts: status, validation, the projected specification state and consolidation. They are to be working capabilities. Python 3.8 or later without external dependencies is acceptable for now. Where Python is missing, a manual fallback stays, without the full procedures repeated across the skills | Supporting scripts do not conflict with a runtime-independent architecture |
+| A single definition per rule is not a general principle for instructions. Skills are self-contained and understandable alone; repetition on purpose is acceptable | Instructions are not code. The earlier emphasis on removing redundancy and centralizing is seen as part of the problem |
+| Direction: self-contained skills, supported by references, templates, generated blocks and scripts where these bring a real benefit. These are one direction, not alternatives | Supported by the comparative research |
+| Neither extracting a shared passage nor wording it identically is mandatory | Different activities may have to state one principle differently as part of their method |
+| The work starts from what each activity has to accomplish reliably. An existing mechanism or guarantee is not preserved merely because it exists | The objective is effective working methods |
+| An activity that alters something stays responsible for identifying pending changes it may affect, also changes that concern other capabilities. The method is proportional, not exhaustive | The responsibility is necessary; only the effort is in question |
+| Limitations found when using Hive on itself are met by reconsidering the responsibilities of existing skills, in preference to a new skill | |
+| Independent improvements that are agreed are delivered one by one and do not wait for the whole redesign. The larger changes are specified and designed from this concept | Progress; and a broad set of conversational instructions is no basis for a correct implementation |
+| No paid evaluation without approval. No return to single instruction changes each followed by an evaluation batch | |
+
+## Required outcomes
+
+- An agent can carry out the main path of an activity from the skill it was started with.
+- The skills teach how the work is done, most of all in `specify` and `design`.
+- Status, validation, projected state and consolidation give the same result every time and are tested.
+- A small change can be carried through in one session.
+- The guarantees Hive keeps are kept on purpose, each by a means that suits it.
+- Hive gets smaller as it gets more capable.
+
+## Proposed, not accepted
+
+Put forward in the discussion. Several were announced as "proceeding unless you object"; that is not an acceptance.
+
+**Principles a skill carries out.** Behavior is decided by the user, the project's knowledge or a delegation, and is written in the specifications. Nothing that matters is decided silently. Done means shown by a check that was carried out. What was agreed and where the work stands is in the repository. An activity checks for itself what it builds on. The project's rules apply, and effort follows the change.
+
+**What each activity has to achieve.**
+
+| Activity | Reliable result |
+| --- | --- |
+| `explore` | The user can decide what happens to the idea, and the idea stands without the conversation |
+| `specify` | Every statement of behavior goes back to a decision; the cases beyond the expected path are covered; the definition fits the living specifications and pending changes; what is undecided is visible |
+| `design` | The significant technical decisions, made openly with reasons and grounded in the code as it is; behavior untouched |
+| `plan` | Tasks a fresh session can carry out, each with a check that could fail, covering every requirement and decision |
+| `implement` | Code that does what the specifications say, each task shown by a check that ran; departures visible |
+| `review` | Findings from a context that did not produce the work, each dismissed or recorded |
+| `close` | The living specifications are exactly the old ones with the deltas carried out; nothing lasting is lost; the change is gone |
+| `fix` | The cause found, corrected where it starts, shown by a reproduction that failed and now passes |
+| `improve` | The cause of a finding and the smallest correction to the project's knowledge or checks, or none |
+| `next` | A true picture of where things stand and what can be done |
+| `bootstrap`, `migrate` | Intended existing behavior written down with what it rests on; the same meaning in Hive's format |
+
+**Shape of a delivered skill.** One file, complete for its main path, with nothing to read before the first action. Steps that each end on a criterion that can be checked, with an example where the judgment is hard. Rare paths in references named at the step that needs them. A size limit enforced when the plugin is built.
+
+**Source apart from what is delivered** (raised by the owner as worth considering). A source directory from which `plugin/` is generated and committed; the build embeds shared blocks and templates, checks size and links, and fails when `plugin/` differs from its source.
+
+**Shared blocks** only for what has to be worded identically: file layout and section names, how a question is recorded, how the script is called, where a discovery goes back to.
+
+**Templates** for `idea.md`, `design.md`, `tasks.md` and a delta, embedded in the skills that create them.
+
+**Mechanisms to change or drop.**
+
+- The separate final review becomes the completion criteria of the method; `None` stays as the sign-off.
+- The behavior check defined in five skills becomes each activity's own entry check, in its own words.
+- Outstanding work is always a task; `Reopened:` under `Verification` goes.
+- Session logs stay, without the handover procedures.
+- The workarounds listed under problem 4 go.
+
+## Rejected
+
+| Approach | Why |
+| --- | --- |
+| One foundation document of definitions that every skill reads | Withdrawn after the research: no inspected framework does it, always-loaded text grows, and no skill would be understandable alone |
+| A core of a fixed size, such as 1,500 words | Size follows from responsibilities |
+| A single definition per rule as a general principle | See "Settled" |
+| Reducing the look at pending changes to those with a delta for the same capability | The responsibility stays, also across capabilities; the method becomes proportional |
+| A new skill for assessing existing work | Existing responsibilities are reconsidered first |
+| A check of the basis of each decision, mandatory independent review, a clarifying sentence on necessary consequences, a line in `design` naming behavior as a kind of its own | Tested in the reliability investigation without sufficient benefit (D66). Not proposed again in other words |
+
+## Actionable work
+
+In the order it can be delivered. Each is a change of its own.
+
+1. **Done (2026-12-12): specification tooling, and the skills use it.** Change `add-specification-tooling`, decision D67. `plugin/scripts/hive.py` with `status`, `validate`, `project` and `consolidate`; eight skills use it; validation at every use replaced the stale check as its trigger; `close` no longer works out, compares and puts back living specifications by hand. It added more instruction text than it removed (51 lines against 22): the gain is in what each run does, not in size. Not verified in an installed plugin or by an evaluation.
+2. **A proportional method for the look at pending changes**, supported by what the tooling reports about overlaps and dependencies.
+3. **One skill in the new shape**, as the first slice of the architecture, specified and designed from this concept.
+
+## Open Questions
+
+- Which of the proposals above are accepted, and in which order are they specified?
+- Is `plugin/` generated from a source directory, and are repeated passages kept equal by generation or by a check on copies?
+- What size limit holds for a delivered skill? Superpowers records that Claude Code cuts a re-attached skill at 20,000 characters after a compaction; this is not verified here.
+- How is the next activity offered in the same session without a skill starting another?
+- May `design` record a behavioral decision the user makes there? A question of responsibilities that bears on the systematic `design` failure.
+- Should `review` accept work that belongs to no change?
+- Which skill is the first slice, and what shows that the new shape is better?

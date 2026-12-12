@@ -172,6 +172,9 @@ A whole capability is removed only by an explicit operation. Removing its last r
 
 When the change is consolidated, each operation is carried out on the living specification: added requirements and scenarios are appended, modified statements, steps and Purposes are replaced, renamed requirements and scenarios get their new name, removed requirements and scenarios are deleted. The living specification holds the resulting behavior only: no operation keywords and no reasons.
 
+- An added requirement is appended after the last requirement, an added scenario after the last scenario of its requirement, each in the order the delta lists them.
+- Everything no operation targets stays exactly as it is, down to its spacing: the other requirements and scenarios, and any further section of the file.
+
 A delta that does not fit the living specification is reported, never silently resolved, both when it is validated and when it is consolidated. This covers:
 
 - a named requirement or scenario that does not exist;
@@ -195,3 +198,25 @@ A change can declare that it depends on other changes; [artifacts.md](artifacts.
 - The projected state exists only for validation. It is not written down anywhere and changes no living specification.
 - When the dependencies form a cycle, or the deltas of the prerequisites conflict with each other, there is no projected state. This is reported.
 - At consolidation the prerequisites must already be consolidated. The delta is then validated again, against the living specification as it stands.
+
+## Tooling
+
+Validation, the projected state and consolidation are carried out by a script that comes with Hive, `scripts/hive.py` beside this `docs/` folder. It needs Python 3.8 or later and nothing else. Run it from the root of the project:
+
+| Command | Does |
+| --- | --- |
+| `python3 <hive>/scripts/hive.py validate <change>` | Says for each delta of the change whether it fits the projected state, and lists every problem named under [Consolidation](#consolidation). With `--living` it validates against the living specifications only, as consolidation does |
+| `python3 <hive>/scripts/hive.py project <change>` | Prints each specification the change targets as it will stand with the declared prerequisites and the change carried out. With `--base`: as it stands before the change. Writes nothing |
+| `python3 <hive>/scripts/hive.py consolidate <change>` | Carries every delta of the change out on `specs/`: all of them, or none. Refuses while an entry stands under `Depends on` or a delta does not fit the living specifications. With `--dry-run` it names the files it would create, change or delete. It touches nothing outside `specs/` |
+| `python3 <hive>/scripts/hive.py status [<change>]` | Reports what the artifacts say; see "Progress is read from the artifacts" in [artifacts.md](artifacts.md) |
+
+`<hive>` is the folder that holds this document's `docs/` folder. The script ends with status 0 when the operation was done or everything fits, 1 when it found and reported a problem, and 2 when it could not run the command, for example because the change does not exist.
+
+The script carries out and reports. It decides nothing about behavior, and what it reports is settled as the skill that ran it describes.
+
+### Where the script cannot be run
+
+Where Python 3 is missing or the script fails to start, the operation is carried out by hand from this document, and the user is told that it was done by hand.
+
+- **Validation:** build the state the delta is validated against, then check the delta for each problem listed under [Consolidation](#consolidation).
+- **Consolidation:** work out the full resulting text of every living specification before writing any of them, and note what each file holds now. Write them. Then compare each with its delta: every operation was carried out, nothing else in the file changed, no operation keyword and no reason is left, and every specification the change does not target is untouched. If one of these does not hold, put every file back to what was noted and report it.

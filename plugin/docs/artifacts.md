@@ -46,6 +46,8 @@ The state of an idea or change is never stored. It is read from what exists:
 - the `Verification` section of `idea.md`;
 - the `Depends on` sections.
 
+The `status` command of Hive's script reports these facts for one change or for all of them, and whether each delta fits; "Tooling" in [specification-format.md](specification-format.md) says how it is run. It reads what the files say and judges nothing: whether a change is ready for an activity is decided by the rules of this document.
+
 Rules:
 
 - No status field, no status in frontmatter, no status file. Such a field can contradict the contents.
@@ -371,7 +373,7 @@ Several changes can be pending at the same time. Only dependency is written down
 | Overlap | Two changes have a delta for the same capability file | Nothing |
 | Conflict | Reading the overlapping deltas shows incompatible behavior | An open question in the `idea.md` of both changes, until it is resolved |
 | Dependency | Declared | An entry under `## Depends on` in the dependent change's `idea.md` |
-| Stale assumption | The living specification changed after the delta was last edited | Nothing; the Git history of the two files shows it |
+| Stale assumption | The living specification changed after the delta was written, and the delta still fits | Nothing; the Git history of the two files shows it |
 
 ### Dependencies
 
@@ -402,9 +404,8 @@ No dependency follows from the fact that both changes touch the same capability 
 
 - An overlap is not a conflict. Whether two overlapping changes conflict is decided by reading their delta operations and the requirements they touch.
 - A conflict is never resolved by letting one change silently overwrite the other.
-- The stale check compares when the living specification last changed with when the delta was last edited. It needs committed work, and it covers only the capabilities a change has a delta for, not ones it merely relies on.
-- While a declared prerequisite is not yet consolidated, its delta is part of what the dependent delta builds on. The stale check then also asks whether that prerequisite's delta was edited after the dependent one.
-- A delta that may be stale is validated again, as [specification-format.md](specification-format.md) defines for a change with and without unconsolidated prerequisites and for consolidation.
+- A delta is validated every time an activity builds on it, as "Tooling" in [specification-format.md](specification-format.md) describes: against the projected state while declared prerequisites are not yet consolidated, against the living specifications at consolidation. Nothing has to suggest first that the specification moved.
+- Validation shows that a delta still fits. It does not show that what the delta assumes still holds: a living specification, or the delta of a prerequisite, can change around a requirement without touching it. Where the Git history shows such a change since the delta was written, read what changed before building on the delta. This needs committed work, and it covers only the capabilities the change has a delta for, not ones it merely relies on.
 
 ## Developing an artifact
 

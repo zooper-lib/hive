@@ -159,7 +159,7 @@ A ticked box in the source is not evidence. Every migrated task, done or still t
 
 As a living specification is verified, and in addition:
 
-- every delta validates against the migrated living specifications, or against the projected state of its declared prerequisites, as [specification-format.md](../../docs/specification-format.md) describes;
+- every delta validates against the migrated living specifications, with the deltas of its declared prerequisites carried out: `python3 <path to hive.py> validate <name>`, with Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project, reports no problem. Where it cannot be run, "Tooling" in [specification-format.md](../../docs/specification-format.md) says what is done instead.
 - the operations have the same effect as the source's;
 - dependencies and references point at what they pointed at before.
 
