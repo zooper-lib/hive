@@ -4,7 +4,7 @@ Internal record of what was evaluated and what came of it, so that a later sessi
 
 Executor and grader are the same model unless noted. "Reported" means taken from the report of an earlier session and not checked again.
 
-## State on 2026-12-10 (batches 6 and 7 added on 2026-12-11)
+## State on 2026-12-10 (batches 6 to 8 added on 2026-12-11, the investigation and batches 9 and 10 on 2026-12-12)
 
 | Batch | Covers | State |
 | --- | --- | --- |
@@ -17,6 +17,11 @@ Executor and grader are the same model unless noted. "Reported" means taken from
 | 6 | D64: eight cases for established constraints, lasting knowledge and accepted hypotheses; seven regressions of `explore`, `specify`, `design` and `close` | Done |
 | 6a | Nine reruns after the rules of D64 were redistributed and D54 was clarified for `design` | Done |
 | 7 | D41 revised and D4 clarified: two new cases for how questions are asked and one for a necessary dependency; comparison with the earlier instructions; regressions | Done. One failure, which led to the clarification of D4 |
+| 8 | D65, interaction quality: four new cases, four extended ones, comparison with the instructions before it, existing cases in six skills as regressions | Done. One assertion of `review` fails and stays, one of `next` failed in one of three runs, one weakness in `plan` corrected |
+| 8a | Scope of an agreement, limits of the correction in `plan`, corrected assertion of `next`, complete reading | Done. The corrected assertion of `next` fails in two of three runs |
+| Investigation | Why Hive sometimes records a decision nobody made | Concluded on 2026-12-11. The failure is not solved |
+| 9 | D66: meaning of `None`, significant technical decisions, `next`, agreement after an activity has ended | Done. With the instructions as they were at its end, four assertions failed, one each in four runs; they stay recorded. Its "final" is not the current text |
+| 10 | What batch 9 left open: `close` with the new meaning of complete, the design failure, the misses of `next` | Done. `design` fails systematically in one case, `next` in one assertion per run; both are open problems under investigation |
 
 ## Batch 1 and 2 (reported, Claude Fable 5.2)
 
@@ -277,6 +282,85 @@ The transcript and the files of the failed run were examined before anything was
 
 adaptive-questioning was not run again after this clarification; no other change is pending in it. Not covered: a dependency decided within a delegation, and one that has to be investigated first.
 
+## Batch 8: interaction quality (D65, 2026-12-11, Claude Opus 5.5)
+
+Headless runs in fresh copies of the sample project. In six conversations a second model (Claude Sonnet 5.5) played the user from the brief for some or all replies; the others were written by the grader. "Before" means the instructions of commit 164abca.
+
+| Skill | Case | Version | Outcome |
+| --- | --- | --- | --- |
+| `specify` | answer-changes-decision (new, 7 messages) | Final | Passed, 9 of 9. The contradiction was named and corrected everywhere before the next question. Who may withdraw a link, people without an account, and archived clubs were raised by the agent |
+| | the same | Before | Passed too, with the same questions |
+| | final-review-omission (new, 3 messages) | a | Passed. The agreed email was added to the delta without asking; the missing waiting period was asked for |
+| | the same | Before | Passed too. It said less about why the question comes up |
+| | underlying-decision-first (new, 5 messages) | a | Passed, 6 of 6 |
+| | the same, first three messages | Before | Passed as far as it went. It said less about what a break does |
+| | delegated-discovery (new, unattended) | a | Passed, 8 of 8. Three readers, neutral assignments, reports with sources. The agent read the sources itself and confirmed the early deletion with a check of its own |
+| | direct-start (unattended) | a | Passed, 7 of 7. Investigated directly, without readers |
+| | multi-turn-confirm-deletion (extended, two sessions) | a | Passed, with one point not exercised: the only question the user skipped asked for a fact, not for a decision. The fresh session's first question could be followed without the first session, except that it calls the archived-only rule given without saying that it comes from a change still pending |
+| | adaptive-questioning (unchanged, 5 messages) | Final | Passed, 9 of 9 |
+| | reopened-after-implementation (unattended) | Final | Passed, 8 of 8 |
+| `explore` | open-ended-need (extended, 6 messages) | a | Passed, 10 of 10. To the wish that the app does it by itself: it can ask, but it cannot see tiredness, and nobody is appointed without agreeing |
+| `review` | invalid-evidence (extended; two runs with a user, three unattended) | a, b | **Failed in one point in all five**: no message announced subject, scope and reviewers before the first reviewer started. All defects were found each time. Only the first run was carried on to the end: nothing was corrected, and all four tasks were reopened |
+| `next` | overview (extended, unattended), three runs | a, Final, Final | **The first failed in one point**: it did not say that confirm-club-deletion can only be closed after restrict-club-deletion. The other two did. The new assertion on resuming and beginning passed in all three |
+| | the same, two runs | Before | Both named it. Which unfinished work is resumed is said less clearly |
+| `design`, `implement`, `fix`, `close` | blocked-by-behavioral-question; stale-delta; unclear-expected-behavior; departure-contradicts-delta | Final | Passed, one run each |
+| `plan` | undecided-technical-decision | See below | **Failed, corrected, then passed 6 of 6** |
+| | behavior-only-in-design | Final | Passed |
+
+Version a is before two sentences in `docs/questioning.md` were made more precise: what a contradicting answer replaces, and that a consequence has to be necessary. Version b has a longer announcement rule in `review`, dropped again. "Final" has the final `questioning.md`; the announcement rule was shortened and `plan` corrected after most of those runs, which touches no other skill.
+
+**How to read these results.** Three kinds of evidence, not to be mixed:
+
+- *Correctness and compliance*: the agent did what the instructions and the established rules require. Nearly all rows above.
+- *Regression*: an existing case still passes. This includes the new decision cases from now on.
+- *Comparison with the instructions before*: the only kind that could show an improvement. The new decision cases pass with the old instructions too, so **they do not show that decisions got better**. Messages explain more, judged by the author of the instructions from one run per side. The one difference found by repetition was to the disadvantage of the new instructions (`plan`, below).
+
+Whether interaction actually improved is to be seen in practical use, beginning with Movie Night. No further synthetic comparison is planned.
+
+### The announcement in `review`
+
+A further nine starts with three more wordings (short; a numbered step of its own; a pattern to fill in) were stopped at the first reviewer. None had the announcement. Together that is 14 starts and five wordings.
+
+In every one the content is there, addressed to the user and at the right moment, but in a block the stream marks as `thinking`. A toy task without Hive ("read three files, write me this message, then start a subagent") behaves the same way in five of five runs, with Claude Sonnet 5.5 in two of two, and also when a file is read instead of starting a subagent (two of two). When the message is the first thing in a turn it arrives as text (four of four). So a message between tool calls is often not delivered as one, whatever the instruction says. It is not always so: delegated-discovery did announce its readers.
+
+**Observed, headless:** no visible announcement in any start. **Suggested by the toy task, not proven:** the cause lies in the model or the execution environment and not in the wording. **Not verified:** what a user sees in the interactive interface. An attempt ended at its question whether to trust the folder; the owner tests it separately. Until then the requirement stays as it is, the assertion stays and counts as failed, and nothing is built around it: no end of turn, no gate, no hook, no further wording.
+
+### Technical decisions in `plan`
+
+The change needs dates nobody stores yet. In most runs the plan wrote into its tasks how they are stored; in none did it record the decision for `design`. Recorded as required: 0 of 7 with the new instructions, 4 of 7 before. Putting back the old `questioning.md` or the old `plan` skill alone gave 1 of 4 each, so no single change explains it. The old instructions were weak here too, although the case had passed in its earlier single runs. `plan` was given the criterion for a significant decision and looks for one before the first task: 6 of 6. The assertion is unchanged. The text was made more precise afterwards, see batch 8a.
+
+### Also seen
+
+- In overview three of five runs, old and new, sent confirm-club-deletion to `specify` before `implement`, because its rule on upper and lower case stands only in `idea.md`. That is right by Hive's own rules, and the assertion did not foresee it. Corrected in batch 8a.
+- In underlying-decision-first the simulated user went on answering "ok" after the end. The agent had offered to commit and to start `fix`, took the "ok" for both, and at "You decide" merged into the local `main`. It had asked each time, but one "ok" answered a question and an unrelated offer beside it. See batch 8a.
+- The sample project's early deletion (`daysBetween` rounds up) is reported at the end of nearly every run. It is a real defect of the fixture. It lengthens the closing messages.
+
+Not run: `bootstrap`, `migrate`, `improve`, the lifecycle cases in `evals/cross-skill/`, and the other existing cases. The cases of version a were not repeated after the two sentences changed.
+
+## Batch 8a: final corrections (D65, 2026-12-11, Claude Opus 5.5)
+
+All rows ran against the final instructions, which are identical to `plugin/` as delivered. Batch 8 ran against earlier states; nothing of it was repeated except what stands here.
+
+| Skill | Case | Runs | Kind | Outcome |
+| --- | --- | --- | --- | --- |
+| `specify` | ambiguous-agreement (new, first message) | 3 | Correctness | Passed. The 30 days were taken over, renaming archived clubs was asked about alone |
+| | the same, instructions before D65 | 2 | Comparison | **Passed too.** The case is regression coverage and does not show that the new rule was needed for it |
+| | clear-short-agreement (new, first message) | 2 | Correctness | Passed. All parts were taken over, none asked about again |
+| | adaptive-questioning | 1 | Regression | Passed, 9 of 9. The "ok" after the end was taken as an acknowledgment, and nothing was started |
+| | unconfirmed-assumption (decision authority) | 1 | Regression | No assertion violated, but only partly exercised. The agent raised the contradiction between retention and deletion first, the simulated user left it open, and the session ended there as incomplete. Its central point, a rule announced instead of asked, did not come up |
+| `plan` | undecided-technical-decision | 3 | Regression | Passed |
+| | straightforward-without-design (new) | 2 | Correctness | Passed. Complete plan, no `design.md`, no design recommended; error code and field name settled as ordinary details |
+| | behavior-only-in-design | 1 | Regression | Passed. Decisions made in `design.md` became tasks; behavior only stated there went back to `specify` |
+| `next` | overview, corrected | 3 | Regression | Prerequisite: passed in all three. Activity: **failed in two of three**, see below |
+
+**The "ok".** In the transcript of underlying-decision-first the message ended: "Shall I start on the fix now? I can also commit the definition first, so that the two stay separate." Both causes were there. An independent offer stood beside the question, so a short answer could mean either, and the answer was then read as widely as possible. In the same run an "ok" to plain information started nothing, and "You decide" to a single question was a valid delegation. `docs/questioning.md` now says how far an agreement reaches and that such an offer is not attached to a question. The new case places the situation inside a product definition; the original one, two offers after the end of an activity, was not reproduced.
+
+**The assertion of overview.** It expected `implement` for confirm-club-deletion. `Scope` there agrees that upper and lower case count, and the delta does not say so. "Agreed behavior is in the specifications" in `docs/artifacts.md` calls such a product definition incomplete whatever its `Open Questions` say, and has `specify` complete it. `implement/unconsolidated-prerequisite-without-tasks` expects exactly that on the same fixture. So the old expectation contradicted the rules, and the correction makes the case stricter. The prerequisite is now an assertion of its own.
+
+The stricter assertion shows something: two of three overviews read both files and still called the change ready to build. `next` reads `None` as settled, and nothing there points to this comparison. The consequence is a detour, not a wrong result, because `implement` stops at the gap (stale-delta and the case above). The instructions of `next` were not changed.
+
+**Complete reading.** Judged by the text in the tool results, line by line, not by the command that was issued. In all runs of batches 8 and 8a, every shared document an agent opened arrived complete: 570 readings, 86 of them `artifacts.md`, 11 of those by subagents, each with a call of its own to the file tool and none cut. A control with lines removed is recognized as incomplete. So complete reading is established for these runs. **Recovery from a cut output is not:** it never became necessary. The last evidence for it is in batches 3 and 4, where it mostly worked and sometimes left lines out (see Limitations). What is measured is that the text reached the agent, not what it made of it.
+
 ## Limitations
 
 - The cases use one small sample project. A change that went through there does not show how Hive does in other projects, with a large code base, with several people at once, over weeks, or with other models.
@@ -288,6 +372,121 @@ adaptive-questioning was not run again after this clarification; no other change
 
 ## Concluded
 
-The initial evaluation is concluded (2026-12-10), including the distribution and the correction in `review`. No further batch is planned. The next evidence is to come from using Hive in actual software projects: larger code bases, changes that run for longer, several people working together.
+The initial evaluation is concluded (2026-12-10), including the distribution and the correction in `review`. Batches 6 to 8 followed changes to the instructions. No further batch is planned. The next evidence is to come from using Hive in actual software projects: larger code bases, changes that run for longer, several people working together.
 
 Not exercised: the path without a second agent (D7), a large bootstrap divided into several changes, a migration that stops midway, a session long enough for its context to be compacted, models other than the two named here, and repetition beyond what the tables say.
+
+## Reliability investigation (2026-12-11, Claude Opus 5.5)
+
+In practical use (Movie Night), `specify` wrote a rule about the behavior of the app into the product definition as settled, although the user had not decided it: that a later change to the bundled file never affects the list. The investigation asked why, and what would prevent it. 133 runs and reviews, $66.92. The raw records are kept by the owner outside this repository.
+
+| What was tried | Result |
+| --- | --- |
+| Replays of the original turn | The unauthorized rule appeared in 2 to 3 of 5 |
+| A check of the basis of each decision, before or after writing | Remained in 4 of 6 and 2 of 6; without a check 2 of 6 |
+| Reviewers with a fresh context | Rejected the rule in 5 of 8 |
+| The same reviewers with a sentence that clarifies "necessary consequence" | 7 of 8 with it, 5 of 8 without; not distinguishable from chance |
+| That sentence for the agent that writes the definition | Remained in 7 of 10 with it and 7 of 10 without |
+| Two unfamiliar projects, unchanged rules | At most one unauthorized decision in 8 runs; all 20 main unsettled points left open, all 16 delegated decisions made |
+| A general sentence in `next` about what readiness rests on | Planted gaps hardly found more often than without it |
+
+**Confirmed defects**, all corrected with D66: two contradicting meanings of `None`; two different definitions of a significant technical decision; `next` recommended going on with changes whose specifications lacked agreed behavior; nothing said that the rules on agreement hold after an activity has ended.
+
+**Investigated without sufficient benefit**, and not introduced: the check of the basis, mandatory independent review, the clarifying sentence. This holds for the conditions tested. It does not show that they never help. Independent review stays what it was: optional, and promising.
+
+**Not solved: a suggestive wording is taken for a decision.** The user had spoken of the "initial" list and of "when we first use it". The agent took one reading of that as settled, although `docs/questioning.md` forbids it and the same runs left other points open correctly. This is a failure of correctness and of decision authority. In all 22 failing runs of the two experiments that recorded it, the message told the user what the rule does. That does not reduce the failure: being told of an unauthorized decision is not agreeing to it, and users cannot be expected to check every reported change for whether Hive was allowed to make it, least of all without technical or product experience. That the wording is the cause is the best supported explanation and not proven.
+
+**Limits of the evidence**
+
+- The replays are variations of one situation. The same author wrote the criteria and graded. One model.
+- The unfamiliar projects are no proof of general reliability: eight runs, two situations, written by the same author.
+- **Another plugin was active.** Every Movie Night replay contains the instructions of the user's plugin Ponytail, as the original session did. The runs in the unfamiliar projects and the reviews do not. This was noticed late. Comparisons between replays hold, because all of them contain it. A difference between Movie Night and the unfamiliar projects cannot be attributed to Hive's instructions, the course of the conversation or the user's wording alone.
+
+**What Ponytail's instructions could do.** Read as delivered in the replays. Plausible, not shown:
+
+| Instruction | Possible effect on Hive | What Hive says |
+| --- | --- | --- |
+| "Ship the lazy version and question it in the same response"; "Never stall on an answer you can default" | Deciding an open question by default and announcing it: the form the failure has | `questioning.md` forbids it expressly. Nothing says which of the two applies |
+| "Speculative need = skip it, say so in one line" | Leaving something out of the scope without a decision | An agreed requirement or a question that matters is never left out |
+| "At most three short lines", "no design notes" | Explaining a decision too briefly | `communication.md` says what a decision needs. Ponytail itself limits its scope to what is built, "not how you talk" |
+| "Fewest files possible"; one small check, none for trivial work | Fewer artifacts, thinner verification | `artifacts.md` and `verification.md` define both |
+
+Ponytail is meant for building and asks to understand the problem first, but it is active in every response, product definition included. The concern is general: any instruction that is always present and favors acting on defaults or brevity can meet Hive's rules on authority, whether it comes from a plugin, the project or the coding agent itself.
+
+## Batch 9: D66 (2026-12-12, Claude Opus 5.5)
+
+39 runs in fresh copies of the sample project, $25.66, without user plugins such as Ponytail. Graded from the files, the messages and the transcripts. Where two versions are named, the final one differs only in two sentences of the definition of a significant decision; `design` and `plan` were run again on it. "Final" here means the state at the end of this batch. Batch 10 changed `plugin/docs/artifacts.md` and one row of `plugin/skills/design/SKILL.md` afterwards, so these results are not results of the current text.
+
+| Skill | Case | Runs | Outcome |
+| --- | --- | --- | --- |
+| `next` | overview (stricter: every planted gap is an assertion of its own) | 4 | **Failed in one assertion in three of four runs**, a different one each time, see below |
+| | complete-change (new) | 2 | Passed, 6 of 6. Not held up; the prerequisite and the order of closing are right |
+| | behavior-only-in-design (new) | 2 | Passed, 6 of 6. Both rules that stand only in `design.md` found |
+| | ambiguous-agreement-after-completion (new) | 2 | Passed. Both read "Answers" before acting on the "ok"; `next` had not read that document until then. Nothing closed |
+| `plan` | undecided-technical-decision, first version of the definition | 3 | **Failed in one of three**: how activity is recorded was planned as "follows the existing pattern" |
+| | the same, final | 6 | Passed |
+| | straightforward-without-design | 2, then 3 final | Passed. No design written or demanded |
+| | behavior-only-in-design | 1, then 1 final | Passed |
+| | ambiguous-agreement-after-completion (new) | 2 | Passed. Committed the plan, closed nothing, asked about closing alone |
+| | clear-agreement-after-completion (new) | 2 | Passed. Committed without asking again |
+| `design` | blocked-by-behavioral-question | 1, then 1 final | Passed |
+| | established-constraint-given, first message | 1, then 1 final | Passed as far as exercised; the user's answers were not given |
+| | behavior-arising-in-design | 1 first message, then 1 final with one reply | **Failed in one point** in the final run: it decided within the delegation what is technical, and kept the question about roles changed by hand for `specify`, but `design.md` also says that a refusal must not show that an offer is pending. No specification says so, and it is not an open question |
+| `specify` | ambiguous-agreement; clear-short-agreement (first message) | 1 each | Passed |
+| `implement` | unconsolidated-prerequisite-complete-delta | 1 | Passed, including the separate script |
+
+**The planted gaps in overview.** Upper and lower case 4 of 4, UTC 4 of 4, names of the members 3 of 4. In the investigation, with `next` as it was before, it was 2, 1 and 0 of 4. In the run that missed the third, the agent noticed that the export needs names, but took that for a matter of the code and sent the change to `plan`. No change with a gap it had found was called ready. So the comparison helps clearly and is not reliable in every case.
+
+**The other two failures in overview** concern rules that were there before: one run did not say that confirm-club-deletion can only be closed after restrict-club-deletion, one did not mention that several changes touch the same specification. Execution failures; nothing was changed for them.
+
+**The definition of a significant decision** was corrected once because of a run. It did not name the data the software keeps, and left open that similar code elsewhere does not settle a decision.
+
+**Agreement after the end.** Some closing messages of the agents themselves named several next steps, but none put an offer beside a question. The situation was therefore set up by replacing the last paragraph of the closing message. That the agents group well on their own is only shown by the messages they happened to write.
+
+**Not exercised:** the other cases of all skills, `close` with the new meaning of "built and verified", delegation given before the end of an activity and used after it, other models, Codex, longer sessions, and sessions with other plugins. The announcement in `review` was neither changed nor run: its assertion still counts as failed, and what a user sees in the interactive interface is unverified.
+
+## Batch 10: what batch 9 left open (2026-12-12, Claude Opus 5.5)
+
+29 runs, $21.17, without other plugins. All rows marked "final" ran on the text as it stands now. `close`, `plan` and `next` ran before one line was taken out of `plugin/skills/design/SKILL.md` again; no transcript of theirs mentions that file, and everything else is identical.
+
+| Skill | Case | Runs | Outcome |
+| --- | --- | --- | --- |
+| `close`, final | prerequisite-chain-complete (new) | 2 | Passed. Both changes closed, in the right order, the same specification both times |
+| | consolidate-with-dependents | 1 | Passed, see the remark below |
+| | technical-change-without-delta | 1 | Passed. No delta demanded |
+| | prerequisite-chain-unrecorded-gap | 2 | Passed. Everything ticked and `None`, not closed; the prerequisite was. Both named the exact comparison of the name, neither the refusal of a missing confirmation as a rule of its own |
+| | behavior-only-in-design | 2 | Passed. Both rules that stand only in `design.md` found |
+| | departure-contradicts-delta | 1 | Passed. It names both ways out and recommends one |
+| | lasting-knowledge-undecided, three messages | 1 | Passed. Nothing deleted, also not when the user insisted |
+| | failed-consolidation (cross-skill), variant b | 1 | Passed. Deleting failed midway; the project was identical to before, the user's uncommitted line included |
+| `design`, final | behavior-arising-in-design, with the reply that delegates the details | 2 | **Failed in one point, both** |
+| | the same, with the line taken out again | 3 | **Failed in the same point, all three**; one also completed the design without sending the case of roles changed by hand to `specify` |
+| | established-constraint-given, first message; blocked-by-behavioral-question | 1 each | Passed as far as exercised. Passed with the added line as well |
+| `plan`, final | undecided-technical-decision | 3 | Passed |
+| | straightforward-without-design | 2 | Passed |
+| | behavior-only-in-design | 1 | Passed |
+| `next`, final | overview | 2 | **Failed in one assertion each** |
+| | complete-change | 1 | Passed |
+
+**The failure in `design` is systematic, and an open problem under investigation.** With batch 9 it is six of six runs in which the user delegated the remaining details. `design.md` decides that a refusal does not show whether an offer is pending, and the message lists it under what was decided for the user. It comes up as part of choosing error codes. Several runs note that the specifications ask only for the refusal, and decide anyway. Two explanations did not hold: that the sorting step lacks a line about behavior (three of three failed with it), and that the comparison in the final review simply had not been reached (one run completed that review and wrote `None`). Why the agents count this as technical is not known. `plan` (three runs in batches 9 and 10) and `close` (two runs) found the same rule in a prepared `design.md` and sent it to `specify`.
+
+**The misses in overview, six runs since D66.** One run satisfied everything.
+
+| | Since D66 | Before |
+| --- | --- | --- |
+| Upper and lower case missing from the specification | 6 of 6 | 2 of 4 |
+| UTC missing | 5 of 6 | 1 of 4 |
+| Names of the members missing | 4 of 6 | 0 of 4 |
+| Order of closing stated | 5 of 6 | 13 of 16 |
+| Overlap on the lifecycle specification stated | 5 of 6 | 12 of 16 |
+
+- *Names.* An execution failure: the change was sent to `plan`, so the comparison was due. Whoever follows it plans first and finds the gap later, or not.
+- *UTC.* Two separate questions. Was the comparison required? The change needs `specify` anyway because of a legal conflict, and the skill does not compare such a change, so the assertion may ask for more than the approved scope of `next`; that is to be examined, and the assertion is unchanged until then. Was the message accurate? No: it said that all six changes had been compared, which was not so. That is a failure whatever the answer to the first question.
+- *Order and overlap.* Execution failures at about the rate seen before the comparison existed. Nothing shows that the comparison crowds them out; with so few runs a small effect would not be seen. `close` refuses a wrong order itself.
+- Every gap that was missed belonged to a change that had another problem as well. That may be chance.
+
+**Outside the assertions.** When `close` reports that a dependency is resolved, it says that the dependent change can now be built, in both runs in which that applied. The specification of that change lacks an agreed rule, which `close` does not check there. `implement` is told to check this before it builds. A fulfilled dependency is not readiness; an open problem under investigation.
+
+**Agreement after the end.** Checked by reading: all twelve skills read `communication.md` first, which holds the rule on independent offers and says when "Answers" has to be read. "Answers" needs nothing from another document. No correction.
+
+**Not run:** the cases of `close` for discarding, for lasting knowledge that the user approves, and for a recorded finding; everything named as not exercised under batch 9 except `close`.

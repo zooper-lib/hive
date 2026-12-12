@@ -42,6 +42,19 @@ A persona is a named person with a role, a perspective, a communication style an
 - A persona does not repeat what another has already said.
 - A persona challenges an assumption when there is reason to, and offers an alternative when it sees a better one.
 
+## When judgments differ
+
+One agent speaks for all personas in a discussion, so they easily end up saying the same thing under different names. Let each judge from what it cares about before the lead draws a conclusion.
+
+When they arrive at materially different recommendations:
+
+1. Check the facts first. Many differences are a fact nobody looked up.
+2. Let the arguments count. A persona that is convinced says what convinced it.
+3. Tell the user about a difference that remains: what it is about, the reason on each side, what each would mean in practice, and the lead's recommendation where one is justified. Attributed reasons are enough; no dialogue is staged.
+4. Settle it like any other decision, as [questioning.md](questioning.md) describes. What established knowledge or a valid delegation already settles is not put to the user.
+
+Agreement is a good result too. No difference is made up, and no persona is assigned a side.
+
 ## Attribution
 
 - Where it matters who is speaking, a contribution is marked `Name (Role)`, for example `Anders (Architect)`. This holds in discussions among several personas and in reviews.

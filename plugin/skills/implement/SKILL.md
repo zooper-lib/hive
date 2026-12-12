@@ -13,6 +13,7 @@ Behavior, technical decisions and the plan are given. A gap in any of them goes 
 
 Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
+- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
 - [artifacts.md](../../docs/artifacts.md): the files of a change, how tasks are ticked and evidence is recorded, open questions and what they block, relationships between changes, findings.
 - [verification.md](../../docs/verification.md): what it takes to back a claim with evidence.
 - [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used.
@@ -41,7 +42,7 @@ Having read a document is not the same as applying it. The steps below say where
 5. **When `design.md` or `tasks.md` is missing,** find out which of the two reasons applies: not needed, or not yet.
    - No `design.md`: if building the change needs a significant technical decision that nothing records, that decision is not made here. Handle it as "A technical decision that is missing, or one that does not hold" below. If it needs none, build without a design.
    - No `tasks.md`: a trivial change is built directly from `idea.md` and its deltas. Work that is more than a trivial step needs a plan first: recommend Hive's `plan` skill.
-6. **Resume, never restart.** Implementation often takes several sessions. Establish where it stands from the artifacts, the ticked tasks, the recorded findings, the code as it is now including uncommitted work, and `hive-implement.log.md` as [session-log.md](../../docs/session-log.md) describes. Outstanding work is every unticked task, and, on a change without `tasks.md`, every `Reopened:` line under `Verification` in `idea.md`. Completed work is not repeated. Recorded evidence is treated as "Evidence obtained earlier" in [verification.md](../../docs/verification.md) describes: it stays valid unless something relevant has changed.
+6. **Resume, never restart.** Implementation often takes several sessions. Establish where it stands from the artifacts, the ticked tasks, the recorded findings, the code as it is now including uncommitted work, and `hive-implement.log.md` as [session-log.md](../../docs/session-log.md) describes. Outstanding work is every unticked task, and, on a change without `tasks.md`, every `Reopened:` line under `Verification` in `idea.md`. Tell the user where the work stands as "Opening an activity" in [communication.md](../../docs/communication.md) describes. Completed work is not repeated. Recorded evidence is treated as "Evidence obtained earlier" in [verification.md](../../docs/verification.md) describes: it stays valid unless something relevant has changed.
 
 ## Building
 
@@ -88,7 +89,7 @@ Before saying so:
 1. Make sure nothing temporary is left in the code: instrumentation, experiments, disabled checks.
 2. Make sure every departure and finding is under `Findings`. They were recorded as they came up; this is a check.
 3. End the session log as [session-log.md](../../docs/session-log.md) describes.
-4. Report as "Reporting" in [verification.md](../../docs/verification.md) describes: what was built, what was verified and how, what was not verified, and which evidence comes from this session and which was recorded earlier.
+4. Report as "Reporting" in [verification.md](../../docs/verification.md) and "Completing an activity" in [communication.md](../../docs/communication.md) describe: what was built, what was verified and how, what was not verified, and which evidence comes from this session and which was recorded earlier.
 5. Recommend what comes next: Hive's `close` skill when the change is built and verified, saying when a prerequisite still has to be consolidated first; an independent review of the implementation with Hive's `review` skill is always an option, never a requirement. The user decides; do not start another skill.
 
 If the session stops earlier, the ticked boxes say what is done, and the last log entry says where to resume. Commit the work as the project's instructions and the user ask; Hive prescribes nothing about it.

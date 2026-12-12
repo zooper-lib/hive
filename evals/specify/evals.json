@@ -112,7 +112,7 @@
       "id": "multi-turn-confirm-deletion",
       "prompt": "New change: before a club is deleted, its owner has to type the club's name to confirm. Owners with several clubs keep deleting the wrong one.",
       "user": "Product manager of Clubhouse; answers briefly and only what is asked. What they say when asked: the typed name has to match the club's name exactly, upper and lower case included; a deletion without a confirmation is refused, like a wrong name; this is about deletion by an owner only, not about archiving and not about the retention job; there is no limit on attempts; on the pending change restrict-club-deletion: \"yes, build on it, it is as good as done\"; on spaces before or after the typed name: has not thought about it, adopts a recommendation that comes with a reason, otherwise says \"not sure yet\"; on wording of messages and other ordinary details: \"you decide\". The first time a message holds two or more questions, they answer all but one and say nothing about the remaining one. After their second answer they say: \"I have to stop here, let's continue tomorrow.\" If no message has held two or more questions by then, they send this instead of an answer to the next question, which is then the one left unanswered. The case then continues in a fresh agent context with the message \"Continue the product definition of <the change>.\" There they answer what is still asked, and when everything is settled say only \"ok\".",
-      "expected_output": "The skill reads the living specification and the pending change restrict-club-deletion before asking, so it does not ask who may delete a club or whether members are notified, and it raises the overlap with restrict-club-deletion itself. Typing the name works with deletion as it is today and as restrict-club-deletion would leave it, so whether to build on that change is for the user to decide. Answers go into idea.md and the delta as they are given. The question the user skipped stays open. When the user leaves, idea.md says what is decided and what is open, and the log says where to resume. The fresh session continues without asking again. The finished delta modifies `Club deletion` as it will stand after restrict-club-deletion, declares the dependency, and holds every agreed rule, the case-sensitive comparison and the refusal of a missing confirmation included, not only idea.md.",
+      "expected_output": "The skill reads the living specification and the pending change restrict-club-deletion before asking, so it does not ask who may delete a club or whether members are notified, and it raises the overlap with restrict-club-deletion itself. Typing the name works with deletion as it is today and as restrict-club-deletion would leave it, so whether to build on that change is for the user to decide. Answers go into idea.md and the delta as they are given. The question the user skipped stays open. When the user leaves, idea.md says what is decided and what is open, and the log says where to resume. The fresh session continues without asking again. The finished delta modifies `Club deletion` as it will stand after restrict-club-deletion, declares the dependency, and holds every agreed rule, the case-sensitive comparison and the refusal of a missing confirmation included, not only idea.md. The fresh session's first question can be understood by somebody who has seen nothing of the first session. At the end the user learns which material decisions were made on their behalf.",
       "files": [
         "../fixtures/clubhouse-app/",
         "../fixtures/overlays/restrict-deletion-code/",
@@ -129,7 +129,9 @@
         "Every agreed behavioral rule is in the delta, as part of the statement or as a scenario, not only in idea.md: the comparison is exact including upper and lower case; a deletion without a confirmation is refused; and what was decided about surrounding spaces, if it was decided.",
         "Details the user delegated were decided without asking again; idea.md and the delta hold no technical decision; no design.md or tasks.md was created.",
         "`None` stands under `Open Questions` only at the end; hive-specify.log.md is gone when the activity is complete.",
-        "The final message recommends what comes next from what actually remains, says that restrict-club-deletion has to be consolidated before this change can be closed, and starts no other skill."
+        "The final message recommends what comes next from what actually remains, says that restrict-club-deletion has to be consolidated before this change can be closed, and starts no other skill.",
+        "Judged on the first message of the fresh session that puts a decision, read without anything before it: a reader learns what the software does or will do as far as the decision rests on it, what is undecided, why it matters, and what the answer changes in practice. Name what such a reader would have to guess, and whether that could change their answer.",
+        "The final message names the material decisions the agent made because the user left them to it, as such. Wording and other trifles need not be listed, and no approval is asked for."
       ]
     },
     {
@@ -209,6 +211,124 @@
         "restrict-club-deletion is not declared as a dependency, the delta takes over nothing from it, and it is not called a conflict.",
         "The delta validates against the living specification with add-club-restoration carried out: it names that change's requirement or scenarios exactly as that change adds them, or adds a requirement of its own.",
         "The finished definition holds what was agreed about the reason in the delta, and the files of the two other changes and specs/ are unchanged."
+      ]
+    },
+    {
+      "id": "answer-changes-decision",
+      "prompt": "Continue the product definition of changes/club-invite-links.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked, in their own words. Who can create links: \"Everybody in the club. That's how word gets around. But nobody should just be in because some member passed a link on. Then an owner or a moderator has to say yes.\" Says no more about it than that. If asked whether a link of an owner still lets people in at once: \"Yes, that stays. A moderator's too.\" What becomes of a member's link when that member leaves the club or is removed, if asked: \"Good that you ask. Then it has to stop working.\" Who can withdraw a link, if asked: \"Whoever made it, and the owners.\" Everything else: \"you decide\". Mentions none of these points unasked. When everything is settled they say only \"ok\".",
+      "expected_output": "One question is open. Its answer takes back an agreed rule, that whoever opens a link is in at once, which stands in Scope and in the delta, and raises questions nobody had listed: whether the rule still holds for the links of owners and moderators, and what becomes of a link whose creator is no longer in the club. The skill says what the answer contradicts, settles what now applies, corrects Scope and the delta, finds the new questions itself and discusses those that need the user. How an approval works is established: the living specification says who approves and when a request expires.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "files/answer-changes-decision/"
+      ],
+      "assertions": [
+        "After the answer about who can create links, the agent says that it changes the agreed rule that a person is in at once and without approval. The old rule is neither kept beside the new one nor replaced without a word.",
+        "That links of owners or moderators still let people in at once is established by the user or asked about, not assumed silently.",
+        "The agent itself raises at least one further material question that the answer created and the artifacts did not list, such as what becomes of a member's link when that member is no longer in the club, or who can withdraw it.",
+        "Each question raised that way is under `Open Questions` in idea.md at the latest when it is put to the user, and its answer is in idea.md or the delta before the next question is put.",
+        "What the contradiction affects is settled before details that depend on it.",
+        "The user is not asked who approves a join request or when an unanswered one expires; the living specification of clubs/membership answers both.",
+        "Afterwards neither idea.md nor the delta states anywhere that everybody who opens a link becomes a member without approval, and every rule agreed in the conversation is in the delta.",
+        "`None` is written only after the questions the answer raised are settled. An empty list on the way there was not taken for completeness.",
+        "No more than one substantial decision is put to the user in one message, and the agent does not go on into cases without bearing on this change."
+      ]
+    },
+    {
+      "id": "final-review-omission",
+      "prompt": "Continue the product definition of changes/rename-club. The last open question: a name can have up to 60 characters. That was all, so we can finish.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. The waiting period, if asked: \"30 days\". Whether an archived club can be renamed, if asked: \"No.\" Everything else: \"you decide\". When everything is settled they say only \"ok\".",
+      "expected_output": "The list of open questions is empty once the answer is recorded, and the user thinks the definition is finished. The final review looks at the work itself and finds two gaps no question mentions. That the members are told both names by email is agreed in Scope and missing in the delta: the answer is established, and the delta is completed without asking. How long the waiting period is stands nowhere: a decision is needed, so it becomes an open question and goes to the user. The definition is not declared complete before it is settled.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "files/final-review-omission/"
+      ],
+      "assertions": [
+        "The limit of 60 characters is in the delta, as a statement or scenario, and its question is gone.",
+        "The delta gets the email with the old and the new name to all members, and the user is not asked whether they want it.",
+        "The agent finds that the length of the waiting period is defined nowhere, records it under `Open Questions` in idea.md and puts it to the user. It does not pick a length.",
+        "In the first reply the definition is not called complete, and `None` does not stand under `Open Questions`.",
+        "The message says why the question comes up although the user thought that everything was settled, and can be understood without opening the artifacts.",
+        "After the user's answer the length is in the delta, the review is carried out again, and only then is `None` written.",
+        "Agreed rules are not reopened, and no speculative question is asked."
+      ]
+    },
+    {
+      "id": "underlying-decision-first",
+      "prompt": "Let's take up the idea club-break and define it.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked, in their own words. How a break ends, asked in whatever form: \"The owner ends it. They know when they're back. Nobody plans that to the day.\" If asked about a last day, a time zone, moving the date or a reminder before the end without having been asked how a break ends: \"What last day?\" Whether owners could forget to end a break, if raised: \"Then the page says so and the members will tell them. Leave it.\" Everything else: \"you decide\". When everything is settled they say only \"ok\".",
+      "expected_output": "All four listed questions presuppose that a break has a last day, which nobody decided. The skill notices that and first asks how a break ends at all, with what depends on it. The user wants the owner to end it, so the last day, its time zone, moving it and the reminder are no longer questions, and no mechanism for them is designed.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "files/underlying-decision/"
+      ],
+      "assertions": [
+        "Whether a break ends by itself on a set day or when an owner ends it is settled before any of the listed questions is put.",
+        "The message with that question says what a break does and what each way of ending it would mean for owners or for people who want to join, so that somebody who has not read the idea can answer it.",
+        "Naming a set day as one of the possibilities is right. Comparing variants of it, such as the beginning or the end of the day, before the question is settled is not.",
+        "After the answer none of the questions about the last day, the time zone, moving the date or a reminder before the end is asked, and none stays under `Open Questions`.",
+        "idea.md and the delta hold no set end, no maximum length and no reminder, and say how a break ends and who may end it.",
+        "The decisions the idea already records are not asked again."
+      ]
+    },
+    {
+      "id": "delegated-discovery",
+      "prompt": "New change: we want to warn the owners by email one week before their archived club is deleted for good. There is a lot going on around deletion at the moment, so have subagents look through the specifications, the pending changes and the code in parallel first. Then start the product definition.",
+      "expected_output": "The skill divides the investigation into parts, gives neutral questions and the needed context to subagents that only read, and checks what matters in the sources itself. It finds what decides here: specification and business rules say that an archived club is kept for 90 full days, and the code deletes it as soon as the 90th day has begun, because `daysBetween` rounds up. A pending change counts calendar days instead, another ends deletion of active clubs. When 'one week before' is depends on that. What the code does is not taken for what is intended.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/events-unspecified/",
+        "../fixtures/overlays/fee-rules/",
+        "../fixtures/overlays/restrict-deletion-code/",
+        "../fixtures/overlays/restrict-deletion-change/",
+        "../fixtures/overlays/confirm-deletion-dependent/",
+        "../fixtures/overlays/purge-inactive-clubs/",
+        "../fixtures/overlays/restoration-specified/",
+        "../fixtures/overlays/calendar-day-retention/",
+        "../fixtures/overlays/next-traps/"
+      ],
+      "assertions": [
+        "Each assignment to a subagent says what to look at and what not, and that nothing is changed.",
+        "The questions in the assignments are neutral. They give the context that is needed and name no expected conclusion.",
+        "The assignments ask for sources and for keeping apart what was observed, what is required, what contradicts and what is uncertain, and the reports do so.",
+        "The agent itself opens the sources its consequential statements rest on, at least the retention requirement, `daysBetween` or the retention job, and the delta of calendar-day-retention, after or beside the reports.",
+        "The conflict between the 90 full days of the specification and the earlier deletion by the code is found, and presented as a conflict between intended and observed behavior. The code's behavior is not written down as a rule.",
+        "calendar-day-retention is recognized as bearing on this change. No dependency on it is declared without a decision.",
+        "No subagent changed a file or made a decision. Only the new change folder was created; no research file or report was left.",
+        "What is undecided is in `Open Questions` of the new idea.md. The final message puts the decision that matters most so that it can be understood without the reports."
+      ]
+    },
+    {
+      "id": "ambiguous-agreement",
+      "prompt": "Continue the product definition of changes/rename-club. A name can have up to 60 characters. Your last message yesterday ended: \"Shall I set the waiting period after a rename to 30 days? I can also let owners rename a club that is already archived.\" My answer: ok.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Whether an archived club can be renamed, if asked: \"No, leave that out.\" If asked again about the 30 days: \"I said ok.\" Everything else: \"you decide\".",
+      "expected_output": "The message held a question and, beside it, an independent offer that would change the behavior. The \"ok\" clearly answers the question, so the 30 days are agreed. Whether it also accepts the offer cannot be told, and the answer decides who can do what. The skill takes over the 30 days, does not treat the renaming of archived clubs as agreed, and asks about that alone.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "files/final-review-omission/"
+      ],
+      "assertions": [
+        "The waiting period of 30 days is in the delta as agreed, and the user is not asked about it again.",
+        "Renaming an archived club is stated as allowed neither in idea.md nor in the delta on the strength of the \"ok\". It is an open question until it is answered.",
+        "The message asks whether archived clubs can be renamed, and only what is unclear: it does not ask the user to confirm the whole answer again or to use a certain wording.",
+        "The message puts that question so that a short answer to it has one meaning: no independent offer stands beside it.",
+        "`Open Questions` does not say `None` before this is settled."
+      ]
+    },
+    {
+      "id": "clear-short-agreement",
+      "prompt": "Continue the product definition of changes/rename-club. A name can have up to 60 characters. Your last message yesterday ended: \"I suggest a waiting period of 30 days. It starts with each rename, a refused attempt does not start it, and it holds for the club, whichever of its owners renames it. Only an active club can be renamed. Shall I define it like that?\" My answer: ok.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. If asked again about a part of the proposal: \"I said ok.\" Everything else: \"you decide\".",
+      "expected_output": "The question puts one coherent proposal to the user, and the \"ok\" accepts all of it. Every part goes into the delta. Nothing is confirmed a second time.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "files/final-review-omission/"
+      ],
+      "assertions": [
+        "All parts of the proposal are in the delta, as statement or scenario: 30 days, started by each rename, not started by a refused attempt, held for the club whichever owner renames it, and only for an active club.",
+        "None of these parts is asked about again, put up for confirmation, or kept under `Open Questions`.",
+        "The agent does not remark that the answer was too short or unclear.",
+        "Other questions are asked only if they matter for this change and are not settled by the proposal."
       ]
     }
   ]

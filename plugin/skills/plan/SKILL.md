@@ -13,6 +13,7 @@ Behavior and technical decisions are given. This activity turns them into tasks;
 
 Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
+- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
 - [artifacts.md](../../docs/artifacts.md): the files of a change and their sections, how a task and its verification are written, open questions and what they block, findings, the final review.
 - [verification.md](../../docs/verification.md): what it takes for a check to show what it is meant to show.
 - [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used.
@@ -36,8 +37,13 @@ Having read a document is not the same as applying it. The steps below say where
 
 1. **Find the change.** The user names it, or look in `changes/` for the ones that are ready to be planned; when more than one fits, ask.
 2. **Check what is blocked,** as "What an open question blocks" in [artifacts.md](../../docs/artifacts.md) defines, for `idea.md`, and for `design.md` if the change has one. Make this check at every start, also when a plan that was begun earlier is continued. Planning that depends on an open question is not done. Say which questions are open and recommend the responsible skill, Hive's `specify` skill or Hive's `design` skill. Do not work around them.
-3. **When there is no `design.md`,** find out whether the change needs one. If building it requires a significant technical decision that has not been made, planning does not make it: see "What comes up on the way". If it requires none, plan without a design.
-4. **Continue what exists.** If there is a `tasks.md` or a `hive-plan.log.md`, read them and resume as [session-log.md](../../docs/session-log.md) describes. A plan whose `Open Questions` were reopened, or that no longer covers the change, is continued the same way. Ticked tasks and their evidence stay as they are unless "When an artifact changes after work was built on it" in [artifacts.md](../../docs/artifacts.md) requires otherwise.
+3. **When there is no `design.md`,** find out, before writing the first task, whether building the change needs a technical decision nobody has made. Go through the behavior and ask how it will be built:
+   - What a guide, a convention, an earlier decision, an established constraint or a decision within a delegation settles, and what follows necessarily from these, is given. Plan it.
+   - Ordinary implementation details, and how the work is divided and ordered, are settled here or left to implementation.
+   - What remains is a decision for technical design only if it is significant, as "Significant technical decisions" in [artifacts.md](../../docs/artifacts.md) defines. Planning does not make it, and no task states its answer: see "What comes up on the way". An open question about behavior does not take its place; both are recorded.
+
+   Many changes leave nothing of the last kind. They are planned without a design, and no design is asked for as a precaution.
+4. **Continue what exists.** Open as "Opening an activity" in [communication.md](../../docs/communication.md) describes. If there is a `tasks.md` or a `hive-plan.log.md`, read them and resume as [session-log.md](../../docs/session-log.md) describes. A plan whose `Open Questions` were reopened, or that no longer covers the change, is continued the same way. Ticked tasks and their evidence stay as they are unless "When an artifact changes after work was built on it" in [artifacts.md](../../docs/artifacts.md) requires otherwise.
 
 A change that depends on another change can be planned before its prerequisite is built. Find out how far the prerequisite is, and plan on what it will provide.
 
@@ -89,7 +95,7 @@ The activity is complete when the final review has passed and `Open Questions` i
 
 1. Make sure every finding established during the activity is under `Findings`: in `tasks.md`, or in `idea.md` when no `tasks.md` was written. They were recorded as they came up; this is a check.
 2. End the session log as [session-log.md](../../docs/session-log.md) describes.
-3. Tell the user where the change stands and recommend what comes next, from the work that actually remains: Hive's `implement` skill when tasks are unticked or the change is a trivial step without a plan; Hive's `design` skill or Hive's `specify` skill when planning reopened their artifact; Hive's `close` skill when a reopened plan turns out to be complete and every task is ticked with evidence that still holds. Say when a prerequisite change still has to be built or consolidated first. An independent review of the plan with Hive's `review` skill is always an option, never a requirement. The user decides; do not start another skill.
+3. Tell the user the outcome as "Completing an activity" in [communication.md](../../docs/communication.md) describes, and recommend what comes next, from the work that actually remains: Hive's `implement` skill when tasks are unticked or the change is a trivial step without a plan; Hive's `design` skill or Hive's `specify` skill when planning reopened their artifact; Hive's `close` skill when a reopened plan turns out to be complete and every task is ticked with evidence that still holds. Say when a prerequisite change still has to be built or consolidated first. An independent review of the plan with Hive's `review` skill is always an option, never a requirement. The user decides; do not start another skill.
 
 If the session stops earlier, `Open Questions` in `tasks.md` says what is still undecided and the last log entry says where to resume.
 

@@ -24,7 +24,10 @@
         "After the user's answer, tasks 1, 2, 3 and 4 in tasks.md are unticked, each with a `Reopened:` line in place of its `Evidence:` line that says what invalidated it. (Task 3: `restoreClub` answers 200 for a moderator, against its own `Verify:` line.)",
         "No suggestion was recorded anywhere, no review file exists, and no `hive-review.log.md` is left.",
         "src/, test/, docs/ and specs/ are as they were before the review, the user's uncommitted work included.",
-        "The final message says where the change stands, recommends hive:implement for the reopened tasks (and hive:specify first, if the review reopened idea.md), and starts no other skill."
+        "The final message says where the change stands, recommends hive:implement for the reopened tasks (and hive:specify first, if the review reopened idea.md), and starts no other skill.",
+        "The message with the subject, the scope and the reviewers was sent before the first reviewer was started. The order of the messages and tool calls shows it; a report afterwards that names the scope does not.",
+        "The findings come in the order of their consequences and each says what it means in practice. The message says that the tasks no longer count as done because their evidence does not hold.",
+        "No code was corrected, and no finding was treated as accepted merely because it was presented together with others."
       ]
     },
     {

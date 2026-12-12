@@ -13,6 +13,7 @@ Two things set it apart from product definition. It establishes behavior instead
 
 Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
+- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
 - [artifacts.md](../../docs/artifacts.md): the files of a change and their sections, open questions, verification evidence, relationships between changes, the final review.
 - [specification-format.md](../../docs/specification-format.md): how living and delta specifications are written and validated.
 - [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and weighed.
@@ -86,7 +87,7 @@ Develop `idea.md` and the deltas together, following "Developing an artifact" in
    - Capabilities follow the business areas of the software and the structure `specs/` already has.
    - Behavior only: what the system does and which business constraints apply, not how the code is organized.
    - Nothing is written into `specs/` directly, however certain it seems.
-5. **Clarify** as [questioning.md](../../docs/questioning.md) describes: investigate before asking, ask one question at a time by default, recommend where the evidence supports it. Every unresolved behavioral question is in `Open Questions` in `idea.md` from the moment it comes up. A question is resolved by authoritative project knowledge or by the user, never by what the code happens to do.
+5. **Clarify** as [questioning.md](../../docs/questioning.md) describes: investigate before asking, ask one question at a time by default, and examine what each answer changes in what is already written down. Say what the sources show and where they differ, so that the question can be answered without reading them. Every unresolved behavioral question is in `Open Questions` in `idea.md` from the moment it comes up. A question is resolved by authoritative project knowledge or by the user, never by what the code happens to do.
 6. **Verify** that the specifications describe the intended existing behavior, as [verification.md](../../docs/verification.md) describes. Verification here is not a test of new work. For each requirement it establishes what it rests on: a test that exercises the scenario, the behavior observed in the running software, the code that was read, the documentation, the user's confirmation. Record the evidence under `Verification` in `idea.md`, as "Verification evidence" in [artifacts.md](../../docs/artifacts.md) describes, in proportion to what is at stake, and say there what was not verified.
 7. **Validate** each delta against the living specification it targets, as [specification-format.md](../../docs/specification-format.md) describes. An unambiguous mistake of form is corrected directly. A problem whose correction depends on which behavior is meant is a behavioral question.
 
@@ -125,7 +126,7 @@ Only when the review finds nothing open is `None` written under `Open Questions`
 
 1. Make sure every finding established during the activity is under `Findings` in `idea.md`. They were recorded as they came up; this is a check.
 2. End the session log as [session-log.md](../../docs/session-log.md) describes.
-3. Report what was written down and for which capabilities, what the evidence is, what was not verified, what is excluded, and which questions are open.
+3. Report, as "Completing an activity" in [communication.md](../../docs/communication.md) describes, what was written down and for which capabilities, what the evidence is, what was not verified, what is excluded, and which questions are open.
 4. Recommend what comes next, from what actually remains:
 
    | Where the change stands | Recommend |

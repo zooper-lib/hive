@@ -2,7 +2,7 @@
 
 **Document purpose:** Consolidated product vision, conceptual requirements, established decisions, and scope.
 
-**Status:** Conceptual foundation agreed. The design decisions are recorded in [docs/design/](docs/design/decisions.md) (D1 to D63); section 20 shows where each design question was settled.
+**Status:** Conceptual foundation agreed. The design decisions are recorded in [docs/design/](docs/design/decisions.md) (D1 to D65); section 20 shows where each design question was settled.
 
 ---
 

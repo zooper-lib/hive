@@ -139,6 +139,28 @@ Business behavior that a change agrees on has to be represented in the specifica
 - A rejected alternative stays in `design.md` only when it has lasting value for understanding the decision and its rationale.
 - Approaches that were tried and dropped, and the course of the discussion, belong in the session log. `design.md` is not a record of how the decisions were reached.
 
+### Significant technical decisions
+
+Three questions about a technical decision are kept apart. None of them answers another.
+
+**Is it significant?** It is when its consequences are material: choosing differently, or choosing without noticing it, would make a real difference to the software or to the work that follows. Such consequences lie, for example, in
+
+- the structure of the software, or one of its important boundaries;
+- viable approaches that differ in what they cost, risk or make possible;
+- the data the software keeps: what is recorded and in which form, its integrity, its security;
+- compatibility, or a contract with something outside;
+- what it would take to reverse the decision later, or to migrate what was built on it;
+- constraints on later development that last;
+- what other parts of the system have to do to fit in with it.
+
+These are considerations, not a checklist. The weight of the consequences decides, not that one of them can be named. That other developers will have to know or understand a choice does not make it significant.
+
+**Does it still have to be made?** Not where a guide, a convention, an earlier decision or an established constraint settles it, or where it follows necessarily from what is established. Such a decision is as significant as before: it is followed, and its significance is no reason to open it again. Code that does something similar elsewhere suggests an approach; by itself it does not show that the decision was made for this case.
+
+**Who may make it?** That is defined in [questioning.md](questioning.md), and neither the significance of a decision nor the artifact it belongs in changes it.
+
+A change needs technical design when a significant technical decision still has to be made, not because technical choices exist. The decision is worked out in technical design and recorded in `design.md`, also when it is made under a delegation. How the work is divided and ordered is planning. An ordinary implementation detail, whose alternatives come to much the same or which is easily changed, is settled where it comes up.
+
 ### `tasks.md`
 
 ```markdown
@@ -222,8 +244,8 @@ Evidence says what was verified, how, what was observed, and when. The method ca
 
 Whether a change is built and verified is read from its artifacts, like everything else about its progress. It is stored nowhere. A change is built and verified when all of this holds:
 
-- its product definition is complete: `Open Questions` in `idea.md` says `None`;
-- its `design.md` and `tasks.md`, where it has them, are complete: their `Open Questions` say `None`;
+- its product definition is complete: `Open Questions` in `idea.md` says `None`, and the specifications hold the behavior the change agrees on (see [Agreed behavior is in the specifications](#agreed-behavior-is-in-the-specifications));
+- nothing is open in its `design.md` and `tasks.md`, where it has them: their `Open Questions` say `None`;
 - where it has no `design.md` or no `tasks.md`, it needs none: no significant technical decision is left unmade, and its implementation needs no plan;
 - its implementation is done and the evidence for it still holds:
   - with a `tasks.md`, every task is ticked;
@@ -275,7 +297,7 @@ A question is recorded in the artifact that is responsible for it, under `## Ope
 
 - A question is one bullet, written so that it can be understood without the conversation it came from.
 - An assumption that materially affects the outcome, and that is neither confirmed nor accepted as a hypothesis ([questioning.md](questioning.md)), is recorded as an open question at once.
-- A question is resolved by authoritative project knowledge, by an explicit decision of the user, or by a decision the user has delegated. Nothing else resolves it.
+- A question is resolved by authoritative project knowledge, as a necessary consequence of established behavior, by an explicit decision of the user, or by a decision the user has delegated. Nothing else resolves it. One that another answer has made pointless is removed.
 - When a question is resolved, its answer is written into the section where it belongs, for behavior into the delta specifications, and the question is removed from the list.
 
 ### What the section says
@@ -284,7 +306,16 @@ A question is recorded in the artifact that is responsible for it, under `## Ope
 | --- | --- |
 | is absent | The artifact is incomplete |
 | lists questions | The artifact is incomplete, and the list says what is missing |
-| says `None` | The [final review](#the-final-review) was performed and found nothing open |
+| says `None` | The [final review](#the-final-review) was performed, and it concluded that no question within the responsibility of this activity is known to be open |
+
+`None` is a recorded conclusion. An artifact without it is incomplete, but an artifact with it is not thereby shown to be complete. Three things are kept apart: what the section records, what the conclusion rests on, and whether the work is in fact correct and complete. `None` alone does not show that
+
+- the final review was carried out correctly or found every question;
+- the specifications hold all the behavior that was agreed;
+- the other conditions for completing the activity are met;
+- a later activity can begin.
+
+An activity that builds on an artifact therefore checks what its own work needs. `None` replaces none of these checks.
 
 ### What an open question blocks
 
@@ -383,7 +414,7 @@ An artifact grows during the discussion. It is not written at the end of the ses
 2. Write a first draft from what is available.
 3. Identify missing information, unresolved decisions, contradictions and open questions.
 4. Record these questions in the artifact.
-5. Refine the artifact with the user and resolve the questions.
+5. Refine the artifact with the user and resolve the questions. After each answer, look for what it changes in the artifact and which questions it raises or removes, as "The discussion follows the answers" in [questioning.md](questioning.md) describes.
 6. Keep the artifact current as decisions are made and further questions appear.
 7. Perform the final review.
 
@@ -407,4 +438,4 @@ The skill that develops the artifact states what this means for its activity. Th
 
 For product definition the review covers `idea.md` together with all its delta specifications.
 
-Only when this review finds nothing open is `None` written under `Open Questions`. Finding no questions while drafting does not make an artifact complete. A problem the review finds is corrected, or recorded as an open question in the responsible artifact.
+Only when this review finds nothing open is `None` written under `Open Questions`. Finding no questions while drafting, or having answered all that were recorded, does not make an artifact complete. The review looks at the work itself, not at the list of questions. What it finds is corrected where the answer is already established. Where it needs a decision, it is recorded as an open question in the responsible artifact, the discussion goes on, and the review is performed again.

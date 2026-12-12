@@ -13,6 +13,7 @@ A finding does not automatically become a new rule. "No improvement justified" i
 
 Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
+- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
 - [artifacts.md](../../docs/artifacts.md): the files of a change and their `Findings` sections, and where questions about behavior, design and planning belong.
 - [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found, which is how the cause of most findings is established.
 - [questioning.md](../../docs/questioning.md): how proposals and decisions are worked through with the user.
@@ -100,7 +101,7 @@ Keep the working context that no artifact holds, such as causes already ruled ou
 The activity is complete when every finding that was taken up has ended: in an applied and verified improvement, a rejected proposal, no change, or an unresolved result the user has been told about. Then:
 
 1. End the session log as [session-log.md](../../docs/session-log.md) describes.
-2. Report, as "Reporting" in [verification.md](../../docs/verification.md) describes:
+2. Report, as "Reporting" in [verification.md](../../docs/verification.md) and "Completing an activity" in [communication.md](../../docs/communication.md) describe:
    - per finding that was looked into: the cause, what was done, and what was verified;
    - what is unresolved: a cause that could not be established, an improvement whose verification failed, with what is known and what is not;
    - what was found to lie in Hive, and what was passed on as a question, as reopened work or as a new change;

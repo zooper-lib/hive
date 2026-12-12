@@ -316,7 +316,7 @@ A change is a folder that holds, as far as the change needs them:
 What to know about them:
 
 - **They belong to your project.** They are ordinary Markdown under your version control, not tied to Hive or to an AI provider. They can be read, reviewed and maintained by people and by other tools, and they stay when Hive is removed. Hive keeps no database and no hidden state.
-- **Open questions block what depends on them.** `idea.md`, `design.md` and `tasks.md` each have an `Open Questions` section; specifications have none. An open question blocks the work that depends on its answer, not necessarily the whole change. The activity responsible for the question is not complete until it is resolved.
+- **Open questions block what depends on them.** `idea.md`, `design.md` and `tasks.md` each have an `Open Questions` section; specifications have none. An open question blocks the work that depends on its answer, not necessarily the whole change. The activity responsible for the question is not complete until it is resolved. `None` records that the final review left no known question open. It does not prove that nothing was missed, so later activities check for themselves what they rely on.
 - **Progress is read from the artifacts.** There is no status field and no status registry that could contradict the contents. This is how `next` can report where things stand.
 - **Finished changes are not archived.** The folder of a closed change is deleted. Its history is in Git, as far as the work was committed.
 - **Session logs** of unfinished activities appear as `*.log.md` files next to the artifacts.

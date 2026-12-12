@@ -13,6 +13,7 @@ The review is optional. It does not replace the final review each producing skil
 
 Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
+- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
 - [artifacts.md](../../docs/artifacts.md): the files of a change, where a finding is recorded, open questions and reopening, what happens when an artifact changes after work was built on it.
 - [personas.md](../../docs/personas.md): how personas are used, and what makes a review independent.
 
@@ -62,9 +63,15 @@ A review of an implementation, or of a whole change, covers the code of this cha
 - An uncommitted modification is not attributed to the change merely because it is there. Other changes, a defect correction or the user's own work may be in the same tree.
 - If the scope cannot be established reliably, say so with the findings: what was reviewed, and what could not be attributed. Do not present such a review as covering the whole implementation.
 
-Tell the user the subject, the scope and the reviewers before starting, and adjust if they say so.
-
 ## Running the review
+
+### Announce it first
+
+Before the first reviewer starts, tell the user in two or three short sentences what is reviewed, what is left out of it, and which reviewers take part. Write it as an ordinary message to the user, not only in your own reasoning. As long as it is not written, start no reviewer. This holds for every subject and for every review, also when nobody is there to answer; a report afterwards does not replace it.
+
+It informs and asks for no approval. Once the scope is sufficiently established, start the reviewers right after it, in the same turn, and adjust if the user says so.
+
+### Starting the reviewers
 
 Each reviewer is a separate agent with a fresh context, as "Independent review" in [personas.md](../../docs/personas.md) requires. The context has to be fresh in fact: an agent that inherits this conversation is not an independent reviewer. Reviewers run at the same time where the coding agent allows it, and none sees another's findings.
 
@@ -110,11 +117,17 @@ Give it nothing else: no summary of the discussion, no reasons, no rejected alte
 - Merge findings that say the same thing, and keep who raised them.
 - Keep real differences. When two reviewers judge the same point differently, present both views.
 - Add no findings of your own, and leave none out.
-- Present them attributed as `Name (Role)`, defects first, then open questions, then suggestions, together with what each reviewer examined and left out.
+- Present them attributed as `Name (Role)`, in the order of their consequences: what matters most to the users, the business or the completion of the change comes first, whatever its kind. An undecided behavior can weigh more than a small defect. Suggestions come last.
+- Say of each what it is: a violation of an established requirement or decision, a technical defect, evidence that is missing or does not hold, an undecided question, or a suggestion. Say what it means in practice and what shows it, so that it can be understood without opening the code.
+- Where recorded evidence does not hold, say which claim of completion is no longer supported.
+- Say what each reviewer examined and left out.
 
 ## Settling the findings
 
 The work under review has not been changed up to here. Now go through the findings with the user as [questioning.md](../../docs/questioning.md) describes.
+
+- Evident corrections that do not depend on each other may be put to the user together. A substantial decision is discussed on its own.
+- Putting findings together authorizes none of them. Each is settled for itself.
 
 The user decides what is done about a finding, and when. What the artifacts say about the state of the work is not theirs to waive: a finding that is confirmed is recorded even when it is not addressed now.
 
@@ -147,7 +160,7 @@ None of this makes a review mandatory or turns it into an approval. It only keep
 
 ## Finishing
 
-The review is complete when every finding is either dismissed or recorded where it belongs. Then tell the user where the change stands now and recommend what comes next, naming the skill: the one responsible for an artifact that was reopened, Hive's `implement` skill for tasks that were added, or the activity that was next before the review when nothing changed. Do not start it.
+The review is complete when every finding is either dismissed or recorded where it belongs. Then tell the user the outcome as "Completing an activity" in [communication.md](../../docs/communication.md) describes: what was recorded where, what was dismissed, and where the change stands now. Recommend what comes next, naming the skill: the one responsible for an artifact that was reopened, Hive's `implement` skill for tasks that were added, or the activity that was next before the review when nothing changed. Do not start it.
 
 If the session has to stop before every finding is settled, keep the findings not yet settled in `hive-review.log.md` in the change folder, as [session-log.md](../../docs/session-log.md) describes, and delete it when the last one is settled.
 

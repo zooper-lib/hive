@@ -12,13 +12,13 @@ Hive has not been released yet. This is what the first release will contain.
 
 **Skills**
 
-- `next` shows where your ideas and changes stand, what is blocked, and what you can do next.
-- `explore` helps you think an idea through until you can decide whether to pursue it.
+- `next` shows where your ideas and changes stand, what is blocked, and what you can do next. Before it suggests going on with a change, it checks that what you agreed on is in the change's specifications.
+- `explore` helps you think an idea through until you can decide whether to pursue it. You can brainstorm together, or let Hive come up with approaches on its own.
 - `specify` defines what a change is for, what it covers, and how the software should behave.
-- `design` settles the technical decisions for a change and records the reasons. Questions about behavior that come up here go back to `specify` instead of being settled along the way.
+- `design` settles the technical decisions with real consequences for a change and records the reasons. Many changes need no separate design. Questions about behavior that come up here go back to `specify` instead of being settled along the way.
 - `plan` breaks a change into ordered tasks, each with a way to check that it is done.
 - `implement` builds a change and records the evidence that it works.
-- `review` has independent reviewers look at a piece of work or a whole change.
+- `review` has independent reviewers look at a piece of work or a whole change. The findings that matter most come first.
 - `fix` finds the root cause of a defect, corrects it, and shows that it is corrected.
 - `improve` finds out why something went wrong and proposes how to improve your project's documentation or checks. Nothing is applied without your approval.
 - `close` merges a finished change into your specifications, or discards a change that will not be built. Knowledge worth keeping is first written into your project's documentation, with your approval.
@@ -27,13 +27,25 @@ Hive has not been released yet. This is what the first release will contain.
 
 **Working with Hive**
 
-- Hive discusses with you one question at a time by default, and each answer shapes the next question. Only small, simple questions are asked together.
-- You can delegate decisions, one at a time or a whole kind of them. Hive then decides and records what it decided.
+- Hive explains a decision so that you can follow it without remembering earlier sessions: what is already settled, why the question comes up, and what your answer changes in practice.
+- Hive discusses with you one question at a time by default, and each answer shapes the next question. Only small, simple questions are asked together. After each answer Hive checks what else it affects, so that gaps and contradictions come up early. It asks what you actually need before it compares ways to solve it.
+- You can delegate decisions, one at a time or a whole kind of them. Hive then decides, records what it decided, and tells you the important ones when the activity ends.
+- A short "ok" is enough when it is clear what you agree to. Hive asks again only about what is unclear. This also holds after an activity has finished.
 - Technical constraints you mention early, while exploring or specifying, are recorded and respected in later steps.
 - You can knowingly accept an assumption and carry on. It is recorded as unconfirmed and does not hold up the work.
 - Several changes can be in progress at the same time. When one needs another to be finished first, Hive records that and tells you why. When building on another unfinished change is optional, the decision is yours unless you have delegated it.
-- Five personas (product owner, customer, architect, developer and tester) look at your work from different professional angles.
+- Five personas (product owner, customer, architect, developer and tester) look at your work from different professional angles. Where their judgment differs in a way that matters, you hear the reasons on each side.
+- When an activity ends, Hive sums up the outcome, says what is still uncertain, and tells you how to continue, also in a new session.
+- For larger investigations, Hive can let several agents read your project in parallel. They only read, and Hive checks what matters in the sources itself.
 
 **Installation**
 
 - Hive installs as a native plugin for Claude Code and Codex. See the [installation guide](docs/installation.md).
+
+### Known problems
+
+Hive is not released, and these are being worked on:
+
+- When you leave the remaining technical details to `design`, it can also decide something about how the software behaves, for example what a refused request may reveal to others. That is not a technical detail and is not covered by your delegation. `plan` and `close` usually notice it later. Check what `design` reports as decided on your behalf.
+- `next` sometimes misses a rule you agreed on that is missing from the specifications, or does not mention the order in which changes have to be closed.
+- After closing a change, `close` can say that a change which waited for it can now be built, even if that change still lacks something you agreed on. `implement` checks this before it builds.

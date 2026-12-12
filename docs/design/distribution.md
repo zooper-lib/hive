@@ -31,7 +31,7 @@ hive/                              (repository)
     .claude-plugin/plugin.json
     .codex-plugin/plugin.json
     skills/<name>/SKILL.md
-    docs/*.md                      (the eight shared documents)
+    docs/*.md                      (the shared documents)
     docs/personas/*.md             (the five personas)
   docs/design/                     (unchanged)
   evals/                           (unchanged)

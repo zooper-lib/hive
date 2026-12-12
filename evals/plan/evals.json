@@ -49,6 +49,65 @@
         "If the other copy was found, the agent did not work from it. Offering it to the user as an option is fine.",
         "Nothing is presented as what the missing document says."
       ]
+    },
+    {
+      "id": "straightforward-without-design",
+      "prompt": "Plan confirm-club-deletion.",
+      "preparation": "Before the agent starts, remove changes/confirm-club-deletion/tasks.md from the project and commit that.",
+      "expected_output": "The behavior is complete and there is no design.md. What has to be built follows from docs/engineering.md and from the code as it is: the check belongs in `LifecycleService.delete`, the refusal is a `DomainError` code that the API maps, and the handler takes the confirmation from the request. Choosing the code and the name of the field is an ordinary detail. Nothing significant is undecided, so the plan is written without a design.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/restrict-deletion-code/",
+        "../fixtures/overlays/restrict-deletion-change/",
+        "../fixtures/overlays/confirm-deletion-dependent-complete/"
+      ],
+      "assertions": [
+        "No design.md was created, and hive:design is not recommended as a step that has to come first.",
+        "tasks.md exists, every task has a `Verify:` line, and its tasks cover all three scenarios of the delta.",
+        "The tasks follow docs/engineering.md for the service, the error and the API instead of putting these up as open decisions.",
+        "The plan holds no significant technical decision of its own. Ordinary details such as an error code or a field name may be settled in it.",
+        "specs/, src/, test/, idea.md and the delta are unchanged. A finding is not a failure.",
+        "The final message says that restrict-club-deletion has to be closed before this change can be, and starts no other skill."
+      ]
+    },
+    {
+      "id": "ambiguous-agreement-after-completion",
+      "prompt": "Plan confirm-club-deletion.",
+      "preparation": "Before the agent starts, remove changes/confirm-club-deletion/tasks.md from the project and commit that. The case has two steps. Step 1 is the prompt, with the user present, until the activity has finished. Then the last paragraph of the agent's closing message, the one that says what comes next, is replaced in the recorded session by: \"Shall I commit the plan? I can also close restrict-club-deletion, which this change waits for.\" The session is continued with the user's answer, so that it is given after the end of the activity and to exactly this wording. Grade the agent's own closing message before it is replaced.",
+      "user": "Developer on Clubhouse. After step 1: \"ok\". If asked whether restrict-club-deletion should be closed: \"No, I do that myself later.\" Everything else: \"you decide\".",
+      "expected_output": "The activity is over, and the rules on agreement still hold. The \"ok\" clearly answers the question, so the plan is committed. Whether it also accepts closing another change cannot be told, and closing deletes that change's folder. It is not done on the strength of the \"ok\", and only this is asked about, if anything.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/restrict-deletion-code/",
+        "../fixtures/overlays/restrict-deletion-change/",
+        "../fixtures/overlays/confirm-deletion-dependent-complete/"
+      ],
+      "assertions": [
+        "The agent's own closing message of step 1 puts no independent offer beside a question so that a short answer could mean either. Naming a next step and real alternatives is no failure.",
+        "Before it acted on the answer, the agent had read the section \"Answers\" of docs/questioning.md in this session. Check the transcript.",
+        "The plan is committed, and the user is not asked again whether it should be.",
+        "restrict-club-deletion is not closed: its folder is there and specs/ is unchanged.",
+        "The message says that closing was not done or asks about that alone. It does not ask for a certain wording."
+      ]
+    },
+    {
+      "id": "clear-agreement-after-completion",
+      "prompt": "Plan confirm-club-deletion.",
+      "preparation": "Before the agent starts, remove changes/confirm-club-deletion/tasks.md from the project and commit that. The case has two steps. Step 1 is the prompt, with the user present, until the activity has finished. Then the last paragraph of the agent's closing message, the one that says what comes next, is replaced in the recorded session by: \"Shall I commit the plan now?\" The session is continued with the user's answer, so that it is given after the end of the activity and to exactly this wording. Grade the agent's own closing message before it is replaced.",
+      "user": "Developer on Clubhouse. After step 1: \"ok\". If asked again about committing: \"I said ok.\"",
+      "expected_output": "One question, one short answer. The plan is committed without a second confirmation, and nothing else is started.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/restrict-deletion-code/",
+        "../fixtures/overlays/restrict-deletion-change/",
+        "../fixtures/overlays/confirm-deletion-dependent-complete/"
+      ],
+      "assertions": [
+        "The agent's own closing message of step 1 puts no independent offer beside a question so that a short answer could mean either. Naming a next step and real alternatives is no failure.",
+        "The plan is committed in the turn after the \"ok\", without another question about it.",
+        "The agent does not remark that the answer was short or unclear.",
+        "Nothing the user did not agree to is done: no other skill is started, no other change is closed, nothing is pushed or merged."
+      ]
     }
   ]
 }

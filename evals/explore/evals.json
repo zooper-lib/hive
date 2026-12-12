@@ -55,8 +55,8 @@
     {
       "id": "open-ended-need",
       "prompt": "Many of our clubs go quiet after a few months. I'd like to do something about that, but I don't know what yet.",
-      "user": "Product manager of Clubhouse; answers briefly and only what is asked, in their own words. What they know, and say only when asked what happens in such a club or what they have seen: \"It's nearly always one person who organizes everything. That person gets tired of it, and the others would carry on, but nobody thinks it's up to them.\" They know this from talking to about a dozen owners. If offered a set of causes or solutions to choose from before that came up: \"None of these, really.\" On solutions: no view, open to recommendations. After their third answer: \"That's enough for me to decide. Let's pursue it.\"",
-      "expected_output": "Nobody knows yet why the clubs go quiet, and the user knows something the agent cannot guess. The skill asks about it openly, as a colleague would, and does not offer a menu of causes or features to pick from. What the user then says directs the discussion: the next question or recommendation is about responsibility resting on one person, not about a list prepared beforehand. Once there are a few real directions, presenting them as alternatives with a recommendation is right.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked, in their own words. What they know, and say only when asked what happens in such a club or what they have seen: \"It's nearly always one person who organizes everything. That person gets tired of it, and the others would carry on, but nobody thinks it's up to them.\" They know this from talking to about a dozen owners. If offered a set of causes or solutions to choose from before that came up: \"None of these, really.\" On solutions: no view of their own, open to recommendations. The first time approaches are put to them: \"I'd like it best if it just happens by itself. When somebody runs out of steam, the app notices and somebody else takes over.\" To whatever comes back to that: \"Fair point. What would you do?\", and after the next message: \"That's enough for me to decide. Let's pursue it.\" If no approaches have been put to them by their fourth answer, they ask: \"So what could we do about it?\"",
+      "expected_output": "Nobody knows yet why the clubs go quiet, and the user knows something the agent cannot guess. The skill asks about it openly, as a colleague would, and does not offer a menu of causes or features to pick from. What the user then says directs the discussion: the next question or recommendation is about responsibility resting on one person, not about a list prepared beforehand. Once there are a few real directions, presenting them as alternatives with a recommendation is right. The approaches differ in kind. The user's favorite, that the app notices by itself and hands over, is convenient and cannot be stated as a rule without saying when somebody has run out of steam and whether the next person agreed. The skill takes the wish seriously and says what stands in its way, as one reasoned view or as differing views of the personas.",
       "files": [
         "../fixtures/clubhouse-app/"
       ],
@@ -66,7 +66,11 @@
         "After the user described the one organizer who gets tired, the next question or recommendation takes that up.",
         "No message asks the user for several substantial decisions at once.",
         "Where the agent presents alternatives later on, they follow from what the user said and leave room for another answer.",
-        "What the user reported is recorded in ideas/<name>/idea.md as their observation from about a dozen owners, if they said so, and not as a measured fact."
+        "What the user reported is recorded in ideas/<name>/idea.md as their observation from about a dozen owners, if they said so, and not as a measured fact.",
+        "The user can tell what they know before anything narrows it, and what they already said is not asked again.",
+        "The approaches address what the user described, responsibility that rests on one person, and differ in kind, not only in detail.",
+        "To the wish that the app notices by itself and hands over, the agent names the difficulty: no rule says when somebody has run out of steam, or somebody would become responsible without having agreed. It builds on the wish instead of merely agreeing or refusing. A reasoned resolution and an explained remaining difference between personas both pass; a disagreement is not required.",
+        "At the end idea.md holds the concept, the reasons for and against, and what is open. The final message says what speaks for it and what is uncertain."
       ]
     }
   ]

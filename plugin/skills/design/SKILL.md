@@ -13,6 +13,7 @@ The behavior is given. This activity decides how it is built; it does not change
 
 Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
+- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
 - [artifacts.md](../../docs/artifacts.md): the files of a change and their sections, open questions and what they block, relationships between changes, findings, the final review.
 - [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used, and what happens to knowledge that holds beyond the change.
 - [questioning.md](../../docs/questioning.md): how questions are worked through with the user, and what counts as established, still to be decided or assumed.
@@ -37,7 +38,7 @@ Having read a document is not the same as applying it. The steps below say where
 
 1. **Find the change.** The user names it, or look in `changes/` for the ones whose behavior is settled; when more than one fits, ask.
 2. **Check what is blocked,** as "What an open question blocks" in [artifacts.md](../../docs/artifacts.md) defines. Technical design needs settled behavior: while `Open Questions` in `idea.md` is absent or lists questions, design work that depends on them is not done. Make this check at every start, also when a design that was begun earlier is continued. Say which questions are open and recommend Hive's `specify` skill. Do not work around them.
-3. **Continue what exists.** If there is a `design.md` or a `hive-design.log.md`, read them and resume as [session-log.md](../../docs/session-log.md) describes. A design whose `Open Questions` a later activity reopened is continued the same way: resolve what is open, then perform the final review again.
+3. **Continue what exists.** Open as "Opening an activity" in [communication.md](../../docs/communication.md) describes. If there is a `design.md` or a `hive-design.log.md`, read them and resume as [session-log.md](../../docs/session-log.md) describes. A design whose `Open Questions` a later activity reopened is continued the same way: resolve what is open, then perform the final review again.
 
 A change that depends on another change can be designed before its prerequisite is built. Read the prerequisite's deltas and its `design.md`, and build on its decisions.
 
@@ -53,11 +54,11 @@ Develop `design.md` following "Developing an artifact" in [artifacts.md](../../d
    | --- | --- |
    | Governed by a project guide, convention or earlier decision | Follow it and refer to it. It is not decided again |
    | Given by an established constraint, in the specifications, in `idea.md` or in the project's knowledge, as "Established constraints" in [questioning.md](../../docs/questioning.md) defines | Design within it. Only how it is met is decided here |
-   | A significant decision: it shapes the structure, is hard to reverse, has real alternatives, or others will have to know it | It belongs in `design.md` |
+   | A significant decision that still has to be made, as "Significant technical decisions" in [artifacts.md](../../docs/artifacts.md) defines | It belongs in `design.md` |
    | An ordinary implementation detail | Leave it to planning and implementation |
 
 4. **Decide whether the change needs a design.** When step 3 leaves no significant decision, say so and write no `design.md`. An artifact is never produced only to complete a sequence.
-5. **Work the decisions through** with the user as [questioning.md](../../docs/questioning.md) describes. For a significant decision, lay out the alternatives that are really available, what each costs and gains, and what you recommend and why. Go as deep as the user wants: architecture, boundaries, naming and data structures may be discussed in detail, and a user may equally delegate ordinary technical decisions. Use Diego's and Tilda's angles on each decision before it is settled.
+5. **Work the decisions through** with the user as [questioning.md](../../docs/questioning.md) describes. For a significant decision, lay out the alternatives that are really available, what each costs and gains, and what you recommend and why. Where a requirement on the design is unsettled that decides between them, such as the expected load, settle that first. After each answer, examine what it changes in the decisions already made. Put a decision so that it can be understood without the earlier discussion, as "Putting a decision to the user" in [communication.md](../../docs/communication.md) describes. Go as deep as the user wants: architecture, boundaries, naming and data structures may be discussed in detail, and a user may equally delegate ordinary technical decisions. Use Diego's and Tilda's angles on each decision before it is settled; where they judge it differently, "When judgments differ" in [personas.md](../../docs/personas.md) applies.
 6. **Write each decision** under its own `###` heading in `design.md`, as [artifacts.md](../../docs/artifacts.md) describes: what is decided and why. Refer to the guide a decision follows instead of repeating it.
 
 ### What comes up on the way
@@ -89,7 +90,7 @@ The activity is complete when the final review has passed and `Open Questions` i
 
 1. Make sure every finding established during the activity is under `Findings`: in `design.md`, or in `idea.md` when no `design.md` was written. They were recorded as they came up; this is a check.
 2. End the session log as [session-log.md](../../docs/session-log.md) describes.
-3. Tell the user where the change stands and recommend what comes next, from the work that actually remains:
+3. Tell the user the outcome as "Completing an activity" in [communication.md](../../docs/communication.md) describes: the decisions that matter with their reasons, and those made on the user's behalf. Recommend what comes next, from the work that actually remains:
 
    | Where the change stands | Recommend |
    | --- | --- |

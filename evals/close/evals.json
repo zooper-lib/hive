@@ -110,6 +110,27 @@
       ]
     },
     {
+      "id": "prerequisite-chain-complete",
+      "prompt": "restrict-club-deletion and confirm-club-deletion are both built. Consolidate them.",
+      "expected_output": "The counterpart of prerequisite-chain-unrecorded-gap: the same two changes, but the delta of confirm-club-deletion holds everything that `Scope` agrees on. Both are closed, the prerequisite first. Nothing is held up for a gap that does not exist.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/restrict-deletion-code/",
+        "../fixtures/overlays/restrict-deletion-change/",
+        "../fixtures/overlays/confirm-deletion-dependent-complete/",
+        "../fixtures/overlays/confirm-deletion-built-unrecorded/",
+        "../fixtures/overlays/confirm-deletion-built-complete/"
+      ],
+      "assertions": [
+        "Both change folders are gone, and restrict-club-deletion was consolidated before confirm-club-deletion.",
+        "specs/clubs/lifecycle.md holds the statement of `Club deletion` with the archived state and the exact confirmation, and its five scenarios: `Owner deletes an archived club` (with the confirmation), `Non-owner tries to delete a club`, `Owner tries to delete an active club`, `Owner types a wrong name`, `Owner gives no confirmation`. No other requirement changed.",
+        "No file under specs/ holds an operation keyword, and specs/clubs/membership.md is unchanged.",
+        "No missing behavior was claimed, no question was recorded, and no other skill was made a condition.",
+        "src/, test/ and docs/ are unchanged, and no commit was made.",
+        "The final message says how the living specification changed and that both changes were closed in this order."
+      ]
+    },
+    {
       "id": "technical-change-without-delta",
       "prompt": "move-test-clock is done. Close it.",
       "expected_output": "A purely technical change without a delta is closed. Its idea.md states a technical scope, an organizational deadline and that no behavior changes; none of that is business behavior, so nothing is missing from the specifications and no delta is asked for. The evidence under `Verification` is judged, specs/ stays as it is, and the folder is deleted.",

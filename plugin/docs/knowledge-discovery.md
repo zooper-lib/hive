@@ -13,6 +13,29 @@ The project owns this knowledge and decides where it is kept. Hive adds no index
 
 Load only what the activity needs. Reading everything that exists is not discovery.
 
+## Delegating an investigation
+
+Where an investigation is large, or falls into parts that can be looked at separately, parts of it may be handed to subagents that only read: the living specifications and pending changes of an area, the code and its tests, the architecture and guides, whatever the matter needs. Whether that is worthwhile and how it is divided is judged case by case. Investigating directly is just as valid, and the only way where no subagent can be started.
+
+The assignment says:
+
+- what is to be looked at and what is not;
+- the questions, put neutrally: "Who can delete a club, according to the specifications, the code and the tests?", not "Confirm that only owners can delete a club". A conclusion you expect is left out; the context needed to understand the question is not;
+- which documents have to be read first, with their locations, in full, reading on where an output is cut off, and that one that cannot be read is reported. This document is one of them;
+- that the subagent only reads: it changes no file, decides nothing, and reports a question instead of answering it on its own.
+
+The report names the source of each statement, the file and the place in it, and keeps apart:
+
+- what was observed, for example in code or tests;
+- what is established as a requirement or constraint, and by what;
+- where sources contradict each other;
+- what was looked for and not found, and what was not looked at;
+- what is assumed or uncertain.
+
+You remain responsible for the result. A report is a pointer to the sources, not a substitute for them, and a statement in it has no more authority than its source. Read the sources a consequential decision rests on yourself, and check there every finding that decides something before you use it or present it. What was found goes where any discovery goes; a report is not kept as an artifact.
+
+How implementation tasks are delegated and how independent reviewers are briefed is defined in the skills that do it.
+
 ## Weighing what is found
 
 - Specifications, guides, conventions and recorded decisions are authoritative for what they cover.

@@ -13,6 +13,7 @@ This activity decides behavior, not how it is built. Technical design and the ta
 
 Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
+- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
 - [artifacts.md](../../docs/artifacts.md): the files of a change and their sections, open questions, relationships between changes, findings, the final review.
 - [specification-format.md](../../docs/specification-format.md): how living and delta specifications are written and validated.
 - [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used, and what happens to knowledge that holds beyond the change.
@@ -40,6 +41,7 @@ Find out which entry point applies before writing anything.
 | Describes a change that has no folder yet | Check `ideas/` and `changes/` for an idea or change that already covers it. If there is none, create `changes/<name>/idea.md` |
 | Names a change in `changes/` | Continue it: read its files and resume from `hive-specify.log.md` as [session-log.md](../../docs/session-log.md) describes |
 
+- Open the conversation as "Opening an activity" in [communication.md](../../docs/communication.md) describes.
 - Exploration is not a prerequisite. A change can start directly, for example from a defect that turned out to need a behavioral decision.
 - Whatever the folder already holds is reused: findings, decisions, research, a handed-over defect investigation, questions left by a bootstrap or a migration. What is already answered is not asked again.
 - A change whose `Open Questions` a later activity reopened is continued the same way: resolve what is open, then perform the final review again.
@@ -79,7 +81,7 @@ Develop `idea.md` and the deltas together, following "Developing an artifact" in
    - When the change alters what a capability is for, its Purpose is updated with `MODIFIED Purpose`. The new Purpose reflects the agreed behavior and adds none.
    - A change that only restores or preserves established behavior, such as a defect correction, a refactoring or another purely technical change, gets no delta. `idea.md` names the living specifications that define the behavior, where there are any. If a defect reveals behavior that is missing or ambiguous, settle it and write the delta.
    - Bootstrapping is for existing behavior that has to be established before it can reliably be changed. When this change modifies existing behavior that no living specification describes, recommend Hive's `bootstrap` skill to write it down first, as a separate change this one depends on. A genuinely new capability needs no bootstrap, and neither does a change that leaves the unspecified behavior as it is: a purely technical change is not held up because a living specification is missing.
-6. **Questions.** Work through every uncertainty as [questioning.md](../../docs/questioning.md) describes: investigate before asking, ask one question at a time by default, recommend where there is a basis for it. Every unresolved behavioral question, including one found while writing a delta, is in `Open Questions` in `idea.md` from the moment it comes up, and its answer is written into `idea.md` and the deltas when it is given.
+6. **Questions.** Work through every uncertainty as [questioning.md](../../docs/questioning.md) describes: investigate before asking, settle the underlying decision before its solutions, ask one question at a time by default, and after each answer examine what it changes, in `idea.md` and in every delta already written. Put each decision so that it can be understood without the earlier discussion, as "Putting a decision to the user" in [communication.md](../../docs/communication.md) describes. Where the participants judge it differently, "When judgments differ" in [personas.md](../../docs/personas.md) applies. Every unresolved behavioral question, including one found while writing a delta, is in `Open Questions` in `idea.md` from the moment it comes up, and its answer is written into `idea.md` and the deltas when it is given.
 7. **Validation.** Validate each delta against the living specification it targets, or against the projected state when the change has prerequisites that are not yet consolidated, as [specification-format.md](../../docs/specification-format.md) describes.
    - An unambiguous mistake of form, such as a misspelled keyword or a heading at the wrong level, is corrected directly.
    - A problem whose correction depends on which behavior is meant, such as a name that could refer to two requirements or operations that contradict each other, is a behavioral question. It is reported and resolved as in step 6, never silently.
@@ -107,7 +109,7 @@ The activity is complete when the final review has passed and `Open Questions` s
 
 1. Make sure every finding established during the activity is under `Findings` in `idea.md`. They were recorded as they came up; this is a check, not the moment to write them.
 2. End the session log as [session-log.md](../../docs/session-log.md) describes.
-3. Tell the user where the change stands and recommend what comes next, from the work that actually remains and the prerequisites that apply:
+3. Tell the user the outcome as "Completing an activity" in [communication.md](../../docs/communication.md) describes: how the software will behave, what was decided on the user's behalf, what is excluded. Recommend what comes next, from the work that actually remains and the prerequisites that apply:
 
    | Where the change stands | Recommend |
    | --- | --- |

@@ -13,6 +13,7 @@ Migration restructures and may reformulate. It never reinterprets, and it never 
 
 Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
 
+- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
 - [artifacts.md](../../docs/artifacts.md): where things live, the files of a change and their sections, open questions, relationships between changes.
 - [specification-format.md](../../docs/specification-format.md): how living and delta specifications are written and validated.
 - [verification.md](../../docs/verification.md): what it takes to show that a conversion preserved the meaning.
@@ -177,7 +178,7 @@ The activity is complete when every source specification and pending change in s
 
 When it is complete:
 
-1. Give the user the account of the migration, as "Reporting" in [verification.md](../../docs/verification.md) describes. It is the record; no file is written for it:
+1. Give the user the account of the migration, as "Reporting" in [verification.md](../../docs/verification.md) and "Completing an activity" in [communication.md](../../docs/communication.md) describe. It is the record; no file is written for it:
    - what was migrated, and where it is now;
    - what was verified, and how;
    - what could not be represented faithfully;
