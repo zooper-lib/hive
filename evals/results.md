@@ -490,3 +490,11 @@ Ponytail is meant for building and asks to understand the problem first, but it 
 **Agreement after the end.** Checked by reading: all twelve skills read `communication.md` first, which holds the rule on independent offers and says when "Answers" has to be read. "Answers" needs nothing from another document. No correction.
 
 **Not run:** the cases of `close` for discarding, for lasting knowledge that the user approves, and for a recorded finding; everything named as not exercised under batch 9 except `close`.
+
+## Not covered by any run: the specification tooling (D67, 2026-12-12)
+
+After batch 10 the skills `specify`, `bootstrap`, `migrate`, `implement`, `design`, `plan`, `next` and `close` were changed to use a script for validation, the projected state, consolidation and status, and the stale check no longer triggers validation. No evaluation was run for this. Every result above was obtained with the instructions as they were before.
+
+Checked locally, without an agent: the tests in `tests/tooling`, the commands run the way the skills write them with a copy of the script outside the project, and the fixtures of this folder (a consolidation that gives the expected living specification byte for byte, and two changes that depend on each other).
+
+Not checked: that an agent finds and runs the script from an installed plugin in Claude Code and in Codex, how agents follow the changed instructions and the manual fallback, Windows, and a system without Python 3. The cases `stale-delta` in `implement` and the dependent lifecycle in `cross-skill` describe behavior the new instructions should still produce; they were read, not run, and no assertion was changed.

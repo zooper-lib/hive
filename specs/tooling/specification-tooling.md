@@ -3,7 +3,7 @@
 ## Purpose
 The operations on Hive's artifacts that give the same result every time: validating a delta, the projected state, consolidation, and reading the state of ideas and changes. The format they work on is defined in `plugin/docs/specification-format.md`.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Validation of a delta
 The tooling SHALL report every way in which a delta specification of a change does not fit the specification it targets, and SHALL change no file while doing so.

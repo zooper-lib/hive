@@ -133,9 +133,27 @@ Put forward in the discussion. Several were announced as "proceeding unless you 
 
 In the order it can be delivered. Each is a change of its own.
 
-1. **Done (2026-12-12): specification tooling, and the skills use it.** Change `add-specification-tooling`, decision D67. `plugin/scripts/hive.py` with `status`, `validate`, `project` and `consolidate`; eight skills use it; validation at every use replaced the stale check as its trigger; `close` no longer works out, compares and puts back living specifications by hand. It added more instruction text than it removed (51 lines against 22): the gain is in what each run does, not in size. Not verified in an installed plugin or by an evaluation.
+1. **Done (2026-12-12): specification tooling, and the skills use it.** Change `add-specification-tooling`, closed on 2026-12-12; decision D67; specification `specs/tooling/specification-tooling.md`. `plugin/scripts/hive.py` with `status`, `validate`, `project` and `consolidate`; eight skills use it; validation at every use replaced the stale check as its trigger; `close` no longer works out, compares and puts back living specifications by hand. It added more instruction text than it removed (51 lines against 22): the gain is in what each run does, not in size. Not verified in an installed plugin or by an evaluation.
 2. **A proportional method for the look at pending changes**, supported by what the tooling reports about overlaps and dependencies.
 3. **One skill in the new shape**, as the first slice of the architecture, specified and designed from this concept.
+
+## Open after the delivered increments
+
+Carried over when a change was closed, so that it does not live only in the Git history.
+
+Unresolved, and candidates for later work:
+
+- `explore` invites further sections in `idea.md` and names none of the reserved headings (`Findings`, `Open Questions`, `Verification`, `Depends on`). A section called `Findings` with research results was counted as 17 findings. Either `explore` names the reserved headings, or `status` should not be the only place where this shows.
+- The skills themselves have no specifications. `specs/tooling/specification-tooling.md` is the first living specification of this repository; what a skill must reliably accomplish is written only in this concept's proposals. The first skill in the new shape is the occasion to specify one.
+- This repository has no agent instructions of its own, so every Hive activity run here starts without knowing where decisions (`docs/design/decisions.md`), the changelog rules and the tests are.
+- Using the tooling made the instructions larger, not smaller (51 lines added, 22 removed in `plugin/`). Scripts reduce the work and the risk of a run. They do not reduce what is read up front; that needs the new shape of the skills.
+- `close` wants the user's explicit decision before it deletes uncommitted artifacts. For work done in one session this costs a round trip and two commits. Whether that is the right price is open.
+
+Verification that is still missing for the tooling (D67). No evaluation is planned for it alone; it is to be covered when an evaluation is run for another reason, and by real use:
+
+- that an agent finds the script through the relative link and runs it from an installed plugin, in Claude Code and in Codex;
+- how agents follow the changed instructions in `specify`, `bootstrap`, `migrate`, `implement`, `design`, `plan`, `next` and `close`, the manual fallback included;
+- Windows, and a system without Python 3.
 
 ## Open Questions
 
