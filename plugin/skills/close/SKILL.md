@@ -100,9 +100,7 @@ When a check fails, say what failed, record it where the table says, recommend t
 
 - **The living specifications.** For each delta, the living specification that results when every operation is carried out: `project <name>` prints it. A delta for a new capability creates the file. A capability removal deletes it.
 - **Changes that depend on this one.** Their `Depends on` entry for it is removed. The dependency is fulfilled.
-- **Other pending changes it affects.** Apply what "When an artifact changes after work was built on it" in [artifacts.md](../../docs/artifacts.md) says about effects across changes. Start from the behavior this consolidation actually changes in the living specifications, and follow it to the pending changes that relate to it:
-  - a change with a delta for a capability that changes: does its delta still fit, and does what it assumes about the surrounding behavior still hold? A delta that still validates can rest on an assumption that no longer does;
-  - a change without such a delta that relies on the changed behavior, in its product definition, a technical decision, a task or recorded evidence.
+- **Other pending changes it affects.** Follow the method under "When an artifact changes after work was built on it" in [artifacts.md](../../docs/artifacts.md): start from the behavior this consolidation actually changes in the living specifications, and find the places that name it with `python3 <path to hive.py> related <name> --term <word>`, giving it the words of that behavior. A change for another capability can be affected: it may rely on the changed behavior in its product definition, a technical decision, a task or recorded evidence. For a change with a delta for a capability that changes, ask also whether what the delta assumes about the surrounding behavior still holds; a delta that still validates can rest on an assumption that no longer does.
 
   Where something demonstrably no longer holds, the question, the reopened task or the reopened evidence is part of this closing's modifications. Where it holds, the change is left alone. Unrelated changes are not examined, and nothing is reopened on speculation; a possible effect that cannot be confirmed is reported.
 
@@ -156,7 +154,7 @@ The activity ends in one of three ways. Tell the user which, as "Completing an a
 
 | Outcome | Report |
 | --- | --- |
-| Consolidated | Which living specifications changed and how; which changes had a dependency resolved; which other changes were reopened and why, and which possible effects could not be confirmed. The result is an ordinary change to the repository, to be reviewed in the Git diff and committed as the project's instructions and the user ask |
+| Consolidated | Which living specifications changed and how; which changes had a dependency resolved; which other changes were looked at, which were reopened and why, and which possible effects could not be confirmed. The result is an ordinary change to the repository, to be reviewed in the Git diff and committed as the project's instructions and the user ask |
 | Discarded | What was deleted; what was recorded in dependent changes; what was decided about the code, and what stays in the software |
 | Nothing changed | Which check or step failed, where the problem was recorded, and which skill takes it up. If modifications were put back, say so |
 

@@ -1148,6 +1148,16 @@ The owner decided that the deterministic operations on Hive's artifacts are carr
 - **The format document now states** that text no operation targets is kept exactly, and that added requirements and scenarios are appended in the order listed.
 - **Not verified:** that an agent finds and runs the script from an installed plugin in Claude Code and in Codex, and how agents follow the changed instructions. No evaluation was run.
 
+### D68. A method for the look at other pending changes (2026-12-12)
+
+The owner settled that an activity which alters something stays responsible for finding the pending changes it may affect, also those that concern another capability, and that the method is proportional and not exhaustive. D66 had said that the look is proportional and follows "a recognizable relation", without a way of finding it.
+
+- **The method,** in `plugin/docs/artifacts.md` under "When an artifact changes after work was built on it": say what was altered in the project's words; find where the pending changes name it; read those places; a change that names none of it is not examined, and the user is told which changes were looked at and which were not.
+- **The search is done by the tooling.** `hive.py related [<change>] [--term <text>]` lists, for every other pending change, declared dependencies, deltas for the same capability and the lines that name what the change's deltas alter or a given text. It reports places to read and judges no effect. Specified in `specs/tooling/specification-tooling.md`.
+- **Names are not enough.** On the fixture project the names of the requirement and scenarios that `restrict-club-deletion` alters find nothing in `purge-inactive-clubs`, a change for another capability that deletes active clubs and so contradicts it. The word stem `delet` finds it. The method therefore asks for the words of the behavior.
+- **Used by** `close` (consolidating and discarding), `fix` and `specify`.
+- **Limits.** A change that relies on altered behavior without any of the words searched for is not found. Which words to search for is the agent's judgment. How agents apply the method was not evaluated.
+
 ## Scope of the design sessions
 
 The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34; D51 was added when the persona documents were written). The shared documents were decided in their own session and are recorded above (D35 to D47); D49, D50, D52 and D53 were added while the skills were written, D54 and D55 while they were evaluated. D64 and D65 were added on 2026-12-11, after the initial evaluation, and D66 on 2026-12-12, after the reliability investigation. Decided in separate sessions, not here:

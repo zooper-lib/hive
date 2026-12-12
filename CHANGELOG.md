@@ -37,6 +37,7 @@ Hive has not been released yet. This is what the first release will contain.
 - Five personas (product owner, customer, architect, developer and tester) look at your work from different professional angles. Where their judgment differs in a way that matters, you hear the reasons on each side.
 - When an activity ends, Hive sums up the outcome, says what is still uncertain, and tells you how to continue, also in a new session.
 - Checking a change's specifications, showing how they will read once the change is done, and merging them when a change is closed is done by a small script that comes with Hive. It needs Python 3.8 or later and nothing else. Where Python is missing, Hive does the same work by hand and tells you so.
+- When a change is closed or a defect is corrected, Hive searches the other changes in progress for the places that mention what was altered, also in changes about a different area, reads those places, and tells you which changes it looked at.
 - For larger investigations, Hive can let several agents read your project in parallel. They only read, and Hive checks what matters in the sources itself.
 
 **Installation**

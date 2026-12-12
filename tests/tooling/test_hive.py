@@ -512,6 +512,111 @@ class Consolidation(Case):
         self.assertEqual(self.tree(), before)
 
 
+class RelatedChanges(Case):
+    """Requirement: Related changes."""
+
+    OTHER_CAP = "clubs/inactivity.md"
+    PURGE = """# Club inactivity
+
+## Purpose
+Clubs nobody uses.
+
+## ADDED Requirements
+
+### Requirement: Purge
+The system SHALL remove an `Active` club after a warning.
+
+#### Scenario: Warned club
+- **WHEN** 30 days have passed
+- **THEN** the club is deleted
+"""
+
+    def project(self):
+        self.write("specs/" + CAP, LIVING)
+        self.change("add-restoration", DELTA)
+        self.change("restrict-restoration", ProjectedState.DEPENDENT, depends=["add-restoration"])
+        self.change("purge", self.PURGE, cap=self.OTHER_CAP)
+        self.write("changes/purge/tasks.md", "# t\n\n## Tasks\n\n- [ ] 1. Reuse what CLUB DELETION does\n")
+        self.write("changes/purge/hive-plan.log.md", "club deletion, club restoration\n")
+        self.change("unrelated")
+
+    def test_searches_for_what_the_deltas_name(self):
+        self.project()
+        before = self.tree()
+        code, out = self.run_tool("related", "add-restoration")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.tree(), before)
+        for expected in ("capability " + CAP, "requirement 'Club deletion'", "requirement 'Club restoration'",
+                         "scenario 'Owner restores an archived club'", "scenario 'Owner deletes a club'",
+                         "scenario 'Owner tries to delete an active club'"):
+            self.assertIn(expected, out.split("NAMED IN")[0])
+        self.assertNotIn("Club archiving", out.split("NAMED IN")[0])     # not touched by the delta
+
+    def test_new_names_of_what_is_renamed_are_searched_for(self):
+        self.write("specs/" + CAP, LIVING)
+        self.change("rename", "## RENAMED Requirements\n\n### Requirement: Club deletion\n**To**: Club removal\n\n"
+                    "## MODIFIED Requirements\n\n### Requirement: Club deletion\n\n"
+                    "#### RENAMED Scenario: Owner deletes a club\n**To**: Owner removes a club\n")
+        out = self.run_tool("related", "rename")[1]
+        for expected in ("requirement 'Club deletion'", "requirement 'Club removal'",
+                         "scenario 'Owner deletes a club'", "scenario 'Owner removes a club'"):
+            self.assertIn(expected, out)
+
+    def test_lists_declared_structural_and_named_relations(self):
+        self.project()
+        out = self.run_tool("related", "add-restoration")[1]
+        named, rest = out.split("NAMED IN", 1)[1].split("NOT NAMED IN")
+        self.assertIn("restrict-restoration\n  depends on add-restoration", named)
+        self.assertIn("specs/%s: a delta for the same capability; both change requirement 'Club restoration'" % CAP, named)
+        self.assertIn("purge\n  tasks.md:5  requirement 'Club deletion'  | - [ ] 1. Reuse what CLUB DELETION does", named)
+        self.assertNotIn("log.md", out)
+        self.assertEqual(rest.split("\n")[1].strip(), "unrelated")
+        self.assertIn("places to read, not effects", out)
+
+    def test_prerequisite_is_listed(self):
+        self.project()
+        out = self.run_tool("related", "restrict-restoration")[1]
+        self.assertIn("add-restoration\n  is a prerequisite of restrict-restoration", out)
+
+    def test_same_capability_delta_is_listed_by_line_only_for_a_term(self):
+        self.project()
+        out = self.run_tool("related", "add-restoration")[1]
+        self.assertNotIn("restrict-restoration\n  depends on add-restoration\n  specs/%s:1" % CAP, out)
+        self.assertNotRegex(out, r"specs/clubs/lifecycle\.md:\d+  requirement")
+        out = self.run_tool("related", "add-restoration", "--term", "member")[1]
+        self.assertRegex(out, r"specs/clubs/lifecycle\.md:\d+  term 'member'")
+
+    def test_term_finds_a_change_for_another_capability(self):
+        self.project()
+        self.write("changes/purge/tasks.md", "# t\n")
+        out = self.run_tool("related", "add-restoration")[1]
+        self.assertIn("purge", out.split("NOT NAMED IN")[1])
+        out = self.run_tool("related", "add-restoration", "--term", "DELET")[1]
+        self.assertRegex(out.split("NOT NAMED IN")[0], r"purge\n  specs/clubs/inactivity\.md:\d+  term 'DELET'  \| - \*\*THEN\*\* the club is deleted")
+
+    def test_search_without_a_change(self):
+        self.project()
+        code, out = self.run_tool("related", "--term", "restor")
+        self.assertEqual(code, 0)
+        named = out.split("NAMED IN", 1)[1].split("NOT NAMED IN")[0]
+        self.assertIn("add-restoration\n", named)
+        self.assertIn("restrict-restoration\n", named)
+
+    def test_nothing_to_search_for(self):
+        self.project()
+        code, out = self.run_tool("related")
+        self.assertEqual(code, 2)
+        self.assertIn("name a change, or give at least one --term", out)
+        self.assertEqual(self.run_tool("related", "nope")[0], 2)
+
+    def test_nothing_found_succeeds(self):
+        self.write("specs/" + CAP, LIVING)
+        self.change("add-restoration", DELTA)
+        code, out = self.run_tool("related", "add-restoration")
+        self.assertEqual(code, 0)
+        self.assertIn("no other change", out)
+
+
 class Status(Case):
     """Requirement: Status."""
 

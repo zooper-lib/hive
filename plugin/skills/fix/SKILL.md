@@ -43,7 +43,7 @@ Having read a document is not the same as applying it. The steps below say where
 ## Resolving
 
 1. **Establish what is expected.** Carry out the procedure of [knowledge-discovery.md](../../docs/knowledge-discovery.md) for the behavior concerned: the living specifications that cover it, the project's guides and testing conventions, the code and its tests. The expected behavior does not have to be written in a specification. A crash, a leak, a deadlock, a resource that is not released or an error that is handled wrongly has a correct resolution without one. What matters is whether the expected behavior is sufficiently established.
-2. **Look at the pending changes** in `changes/` that touch the same behavior or the same code. A correction never implements behavior that so far exists only in a delta.
+2. **Look at the pending changes** in `changes/` that touch the same behavior or the same code. Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project, lists the places that name it: `python3 <path to hive.py> related --term <word>`, with the words of the behavior and the files concerned. A correction never implements behavior that so far exists only in a delta.
 3. **Investigate** as [debugging.md](../../docs/debugging.md) describes, from stating the failure to telling the cause from its symptoms. Use Tilda's angle for the reproduction. Keep what was ruled out, and where the investigation stands, in the session log as it goes.
 4. **Correct it at the cause.**
    - Where practical, first write a regression test that reproduces the defect, and see it fail because of the defect.
@@ -55,7 +55,7 @@ Having read a document is not the same as applying it. The steps below say where
    - where an automated reproduction was impractical, use another suitable check and say what it leaves uncertain.
 
    The defect is never called corrected without sufficient evidence.
-6. **Follow the correction into the pending changes.** When it alters something a pending change assumes, has implemented or has verified, apply "When an artifact changes after work was built on it" in [artifacts.md](../../docs/artifacts.md) to that change: reopen the tasks and evidence that demonstrably no longer hold, record a question where something now has to be decided, and leave everything else as it is. Telling the user is not enough when evidence is demonstrably invalidated.
+6. **Follow the correction into the pending changes.** When it alters something a pending change assumes, has implemented or has verified, apply "When an artifact changes after work was built on it" in [artifacts.md](../../docs/artifacts.md) to that change, finding the changes by the method described there, now with what the correction actually altered: reopen the tasks and evidence that demonstrably no longer hold, record a question where something now has to be decided, and leave everything else as it is. Telling the user is not enough when evidence is demonstrably invalidated.
 
 The living specifications in `specs/` are not changed by a correction. If a specification itself turns out to be wrong or unclear, that is a behavioral question and a regular change.
 

@@ -361,7 +361,11 @@ A decision can change an artifact that later work already rests on: behavior cha
 The same holds across changes. Work done outside a pending change can alter what that change assumes, has implemented or has verified: a standalone defect correction, the consolidation or discarding of another change. The activity that does this work looks at the pending changes it touches and applies the table above to each of them.
 
 - A pending change can be affected without a delta for the same capability: it may assume the altered behavior, rest a technical decision on it, or hold work or evidence that was obtained against it. A delta that still validates does not show that what it assumes still holds.
-- The look is proportional. It starts from what actually changed and follows it to the pending changes that have a recognizable relation to it. Unrelated changes are not examined.
+- The look is proportional. It reads the places where a pending change names what was altered, not every pending change in full:
+  1. **Say what was altered,** in the words the project uses for it: the requirements whose behavior changed, the states, rules and terms involved, and the code that changed where code did.
+  2. **Find where the pending changes name it.** The `related` command of Hive's script lists those places in every other pending change, together with declared dependencies and deltas for the same capability: `related <change> --term <word>`, or only `--term` for work that belongs to no change. It searches for the names in the change's deltas by itself. A change for another capability rarely uses those names, so give it the words of the behavior as well, shortened to what their forms have in common: `delet` finds "delete", "deleted" and "deletion". "Tooling" in [specification-format.md](specification-format.md) says how it is run; where it cannot be run, search `changes/` for the same words.
+  3. **Read those places,** and what is needed around them to understand them, and decide for each change whether it is affected.
+  4. **A change that names none of it is not examined.** The user is told which changes were looked at, and which were not because nothing in them names what was altered.
 - Only what is demonstrably affected is reopened; a possible effect that cannot be confirmed is reported to the user and reopens nothing.
 
 ## Relationships between changes

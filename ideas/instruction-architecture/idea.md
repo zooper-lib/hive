@@ -134,7 +134,7 @@ Put forward in the discussion. Several were announced as "proceeding unless you 
 In the order it can be delivered. Each is a change of its own.
 
 1. **Done (2026-12-12): specification tooling, and the skills use it.** Change `add-specification-tooling`, closed on 2026-12-12; decision D67; specification `specs/tooling/specification-tooling.md`. `plugin/scripts/hive.py` with `status`, `validate`, `project` and `consolidate`; eight skills use it; validation at every use replaced the stale check as its trigger; `close` no longer works out, compares and puts back living specifications by hand. It added more instruction text than it removed (51 lines against 22): the gain is in what each run does, not in size. Not verified in an installed plugin or by an evaluation.
-2. **A proportional method for the look at pending changes**, supported by what the tooling reports about overlaps and dependencies.
+2. **Built (2026-12-12), change `add-related-changes`, decision D68: a method for the look at pending changes.** Say what was altered, find where the pending changes name it, read those places, tell the user which changes were looked at. The search is the `related` command of the tooling; `close`, `fix` and `specify` use it. On the fixture project it finds a contradicting change for another capability, but only when given a word of the behavior, not from the names in the delta alone. Limit: a change that relies on the altered behavior without any of the searched words is not found. Not evaluated with an agent.
 3. **One skill in the new shape**, as the first slice of the architecture, specified and designed from this concept.
 
 ## Open after the delivered increments
@@ -154,6 +154,7 @@ Verification that is still missing for the tooling (D67). No evaluation is plann
 - that an agent finds the script through the relative link and runs it from an installed plugin, in Claude Code and in Codex;
 - how agents follow the changed instructions in `specify`, `bootstrap`, `migrate`, `implement`, `design`, `plan`, `next` and `close`, the manual fallback included;
 - Windows, and a system without Python 3.
+- how agents apply the method for the look at other pending changes (D68): which words they search for, and whether they read the places found.
 
 ## Open Questions
 

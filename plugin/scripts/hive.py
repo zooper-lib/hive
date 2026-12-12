@@ -7,6 +7,7 @@ Deterministic operations on a project's Hive artifacts:
   validate <change>          does each delta fit the specification it targets?
   project <change> [cap]     the specifications as they stand with the change carried out
   consolidate <change>       carry the deltas out on the living specifications
+  related [change] [--term]  places in the other changes that name what a change alters
 
 The format is defined in docs/specification-format.md, which stays the authority.
 Run from the root of the project, or pass --root. Needs Python 3.8+, nothing else.
@@ -862,6 +863,85 @@ def cmd_status(project, args):
     return 0
 
 
+def touched(delta):
+    """Names of the requirements and scenarios a delta adds, changes, renames or removes."""
+    reqs = [r.name for r in delta.added] + [name for name, _, _ in delta.modified]
+    reqs += [n for pair in delta.renamed for n in pair] + [name for name, _ in delta.removed]
+    scenarios = [s.name for r in delta.added for s in r.scenarios]
+    for _, _, ops in delta.modified:
+        for _, name, body in ops:
+            scenarios.append(name)
+            scenarios += [m.group(1) for m in (RE_TO.match(line) for line in body) if m]
+    unique = lambda names: list(dict.fromkeys(names))
+    return unique(reqs), unique(scenarios)
+
+
+def cmd_related(project, args):
+    """Candidates for the look at other pending changes. Reports places to read, judges no effect."""
+    change = args.change
+    if not change and not args.term:
+        raise HiveError("name a change, or give at least one --term")
+    subjects, own = [], {}                       # (label, text searched for); capability -> requirement names
+    if change:
+        project.change_dir(change)
+        for cap in project.capabilities(change):
+            reqs, scenarios = touched(project.delta(change, cap))
+            own[cap] = reqs
+            subjects.append(("capability %s" % cap, cap))
+            subjects += [("requirement '%s'" % n, n) for n in reqs]
+            subjects += [("scenario '%s'" % n, n) for n in scenarios]
+    subjects += [("term '%s'" % term, term) for term in args.term if term.strip()]
+    subjects = list(dict.fromkeys(subjects))
+
+    print("Searched for:")
+    for label, _ in subjects:
+        print("  " + label)
+    if change and not own and not args.term:
+        print("  nothing: %s has no delta specifications. Name what it alters with --term." % change)
+
+    related, unrelated = [], []
+    for other in project.folders(project.changes):
+        if other == change:
+            continue
+        lines = []
+        if change and change in project.depends_on(other):
+            lines.append("depends on %s" % change)
+        if change and other in project.depends_on(change):
+            lines.append("is a prerequisite of %s" % change)
+        base = os.path.join(project.changes, other)
+        files = [n for n in ("idea.md", "design.md", "tasks.md") if os.path.isfile(os.path.join(base, n))]
+        caps = project.capabilities(other)
+        for cap in caps:
+            if cap in own:
+                both = [n for n in touched(project.delta(other, cap))[0] if n in own[cap]]
+                lines.append("specs/%s: a delta for the same capability%s" % (
+                    cap, "; both change " + ", ".join("requirement '%s'" % n for n in both) if both else ""))
+        for name in files + ["specs/" + cap for cap in caps]:
+            same = name.startswith("specs/") and name[len("specs/"):] in own
+            for number, line in enumerate(to_lines(project.read(os.path.join(base, name))), 1):
+                low = line.lower()
+                hits = [label for label, text in subjects
+                        if text.lower() in low and not (same and not label.startswith("term "))]
+                if hits:
+                    shown = line.strip()
+                    lines.append("%s:%d  %s  | %s" % (name, number, "; ".join(hits),
+                                                     shown if len(shown) <= 110 else shown[:107] + "..."))
+        (related if lines else unrelated).append((other, lines))
+
+    print("\nNAMED IN")
+    for other, lines in related:
+        print(other)
+        for line in lines:
+            print("  " + line)
+    if not related:
+        print("  no other change")
+    if unrelated:
+        print("\nNOT NAMED IN\n  " + ", ".join(name for name, _ in unrelated))
+    print("\nThese are places to read, not effects. A change that relies on the altered behavior without "
+          "naming it\nis not found: search again with its words (--term).")
+    return 0
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="hive.py", description="Hive specification tooling")
     parser.add_argument("--root", default=".", help="root of the project (default: the current directory)")
@@ -889,6 +969,12 @@ def main(argv=None):
     p.add_argument("change")
     p.add_argument("--dry-run", action="store_true")
     p.set_defaults(run=cmd_consolidate)
+
+    p = sub.add_parser("related", help="places in the other changes that name what a change alters")
+    p.add_argument("change", nargs="?")
+    p.add_argument("--term", action="append", default=[],
+                   help="further text to search for: a word of the domain, a state, a file of the code; repeatable")
+    p.set_defaults(run=cmd_related)
 
     args = parser.parse_args(argv)
     try:
