@@ -6,11 +6,11 @@ What Hive's `specify` skill reliably achieves for one change, and how it deals w
 ## Requirements
 
 ### Requirement: Carried out from the skill
-The skill SHALL be complete for its main path, so that a product definition can be started and finished without reading another document first.
+The skill SHALL be complete for its main path, so that a product definition can be started and finished without reading another document first, except the definition of the persona who leads it.
 
 #### Scenario: Change started from a description
 - **WHEN** the user describes a change that has no folder and that touches no other pending change
-- **THEN** the product definition is developed and completed with the skill and the project's own files as the only things read
+- **THEN** the product definition is developed and completed with the skill, the definitions of the personas who take part and the project's own files as the only things read
 - **AND** the format of `idea.md` and of a delta is taken from the templates in the skill
 
 #### Scenario: Path that is rarely needed
@@ -146,19 +146,43 @@ The skill SHALL spend effort in proportion to what the change leaves undecided.
 - **THEN** the definition continues with that question, and nothing is settled silently to keep it small
 
 ### Requirement: Professional perspectives
-The skill SHALL look at the definition from the perspectives of the product, of the people who use the software and of testing, as part of its method, and SHALL bring in a persona where its particular expertise adds something.
+The skill SHALL be conducted by Priya, the product owner, from her full persona definition. Other personas SHALL contribute on their own initiative, at any point of the work, whenever their perspective adds something of value, and that includes challenging the lead's assumptions and recommendations. The user SHALL be able to recognize the professional identities and whose contribution they hear. No persona SHALL take part for its own sake.
 
 #### Scenario: Perspectives in the method
 - **WHEN** a product definition is developed
-- **THEN** what the change is worth and where it ends, whether the behavior works for the people who use it, and the cases beyond the expected path are examined without a persona definition being read first
+- **THEN** what the change is worth and where it ends, whether the behavior works for the people who use it, and the cases beyond the expected path are examined throughout the work, and no persona is confined to particular steps
 
 #### Scenario: Persona whose expertise is needed
-- **WHEN** a point needs the particular expertise of a persona, for example whether something is feasible or what it costs
-- **THEN** that persona's definition is read at that point, and the user is told whose view it is where that helps them weigh it
+- **WHEN** a persona other than the lead is needed to contribute meaningfully to the point at hand
+- **THEN** that persona's definition is read at that point, and the contribution is made from it
 
 #### Scenario: No participation for its own sake
 - **WHEN** a persona would add nothing to the point at hand
-- **THEN** it does not take part, and nothing announces who takes part
+- **THEN** it does not speak: nobody is formally introduced, there is no round in which every persona speaks, no discussion is staged, and no difference is made up
+
+#### Scenario: Priya leads
+- **WHEN** the activity starts
+- **THEN** Priya's full definition is read before the first step, and the activity is conducted from her perspective and in her way of working
+
+#### Scenario: Persona described once
+- **WHEN** the skill relies on who a persona is
+- **THEN** it relies on that persona's definition and holds no description of its own beside it
+
+#### Scenario: Another persona has something to add
+- **WHEN** the perspective of another persona yields a finding, a question, an alternative or a different recommendation that matters, at whatever point of the work
+- **THEN** the user is told it as that persona's contribution, without having asked for that persona
+
+#### Scenario: The lead is challenged
+- **WHEN** another persona has a justified objection to an assumption, a reading or a recommendation of the lead
+- **THEN** the user is told the objection and its reason, and it is not absorbed into the lead's view
+
+#### Scenario: Judgments differ
+- **WHEN** personas arrive at materially different recommendations, and the difference remains after the facts were checked
+- **THEN** the user is told what it is about, the reason on each side, what each would mean in practice, and the lead's recommendation where one is justified, and decides
+
+#### Scenario: User steers who takes part
+- **WHEN** the user asks for a persona, asks for a broader discussion, leaves a persona out, or wants to go on with the lead alone
+- **THEN** that is done
 
 ### Requirement: The files hold the state
 The skill SHALL write decisions, open questions and findings into the change's files when they arise, so that the definition can be continued from the files alone.
