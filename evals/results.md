@@ -515,4 +515,30 @@ In practical use the redesigned `specify` showed no visible lead and no persona 
 
 The case `persona-collaboration` was added to `evals/specify/evals.json` and has not been run. Its assertions grade substantive contributions, independent perspectives and meaningful challenges; the occurrence of persona names passes nothing.
 
+A second case, `persona-collaboration-resumed`, was added on the same day and has not been run: the same matter, entered at an open question an earlier session left with a recommendation, as in the Movie Night session that still showed no persona behavior. Its assertions are labeled by concern (delivery, activation, leadership, collaboration, proportion). Background and the plan for the runs: `docs/findings/persona-behavior-investigation.md`.
+
 What was checked is structure, locally and without an agent: `tests/instructions` and a reading of the modified requirements against the skill. No statement about behavior follows from it.
+
+## Batch 11: persona behavior (D71, 2026-12-13, Claude Opus 5.5)
+
+Headless runs with effort high, Hive as the only plugin, on the owner's subscription. 67 turns. Cases: `persona-collaboration` (fresh, two conversations per arm continued for three turns with the user's brief), `persona-collaboration-resumed` (first message), and a replay of the Movie Night turn the owner reported. The first messages of the baseline and of the final version were graded blind by a separate agent; everything else by the author. Full account: `docs/findings/persona-behavior-investigation.md`.
+
+| | Before (D70) | After (D71) |
+| --- | --- | --- |
+| Skill delivered complete | all runs | all runs |
+| Definitions read for every persona a contribution is attributed to | 5 of 8 attributions | 9 of 9 runs read all three at the start |
+| Movie Night: recorded alternative dropped without a word | 2 of 3 | 0 of 3 |
+| Movie Night: persona named without a point | 3 of 3 (author), 1 of 3 (blind) | 0 of 3 |
+| Movie Night: lead's judgment, 0 to 2, blind | 1.0 | 2.0 |
+| Fresh: user's stated position questioned with a reason, decision left with them | 0 of 2, in no turn | 3 of 3 in the first message |
+| Resumed: lead's judgment, 0 to 2, blind | 1.8 (before D70: 0.7) | 1.3 |
+| Staged discussion, round or introduction | none | none; two messages noted as bordering on a round |
+
+**Corrected because of it:** the personas work on the request and on each question before it is put, the three sides are stated once, a question found in the files is examined and not passed on, the lead says what a recommendation gives up, and Cora's and Tilda's definitions are read at the start.
+
+**Not improved:** the lead's own judgment on a fresh request (1.0 before and after), and the resumed sample case, where D70 was already acceptable.
+
+**Cost:** about 260 tokens more instructions; output including reasoning 10 to 26 percent higher to the first message. **Evidence:** `hive-reliability-evidence/7-persona-behavior/`, outside the repository.
+
+**Not exercised:** more than three turns, a compacted session, other models, Codex, the interactive interface, the other skills. Three runs per cell: the behavior occurred and the reported failure did not recur; no rate follows from that.
+

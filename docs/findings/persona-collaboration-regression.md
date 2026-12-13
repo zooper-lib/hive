@@ -1,6 +1,6 @@
 # Persona Collaboration Regression
 
-**Status:** Corrected in the instructions on 2026-12-13 (change `restore-persona-collaboration`, D70). Open until practical use or an evaluation shows the behavior
+**Status:** Corrected in the instructions on 2026-12-13 (change `restore-persona-collaboration`, D70). Open until practical use or an evaluation shows the behavior. Practical use on the same day did not show it: see [persona-behavior-investigation.md](persona-behavior-investigation.md)
 **Scope:** `specify` in the new shape (D69), and every skill that is rebuilt after the same concept
 **Observation:** 2026-12-13, Movie Night, using the redesigned `specify` skill
 **Requirements:** D70 in [decisions.md](../design/decisions.md)

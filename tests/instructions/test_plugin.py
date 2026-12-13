@@ -90,16 +90,18 @@ class Specify(unittest.TestCase):
         self.path = os.path.join(PLUGIN, "skills", "specify", "SKILL.md")
         self.text = read(self.path)
 
-    def test_only_the_lead_is_read_before_the_first_step(self):
+    def test_only_the_lead_and_her_colleagues_are_read_before_the_first_step(self):
         self.assertNotIn("## Read first", self.text)
         before_first_step = self.text.split("## 1. Look")[0]
         targets = {t for t, _ in RE_LINK.findall(before_first_step)}
-        self.assertIn("../../docs/personas/priya.md", targets)                      # the lead, read at the start (D70)
-        allowed = {"../../docs/personas/priya.md",
+        at_the_start = {"../../docs/personas/priya.md",                             # the lead (D70)
+                        "../../docs/personas/cora.md", "../../docs/personas/tilda.md"}  # her usual colleagues (D71)
+        now = next(line for line in before_first_step.splitlines() if "Read the three definitions now" in line)
+        self.assertEqual({t for t, _ in RE_LINK.findall(now)}, at_the_start)
+        allowed = at_the_start | {
                    "../../scripts/hive.py", "../../docs/specification-format.md",   # the script and its fallback
                    "references/ideas.md", "references/reopened.md",                 # named for a rare path
-                   "../../docs/personas/cora.md", "../../docs/personas/tilda.md",   # read when that persona contributes
-                   "../../docs/personas/anders.md", "../../docs/personas/diego.md"}
+                   "../../docs/personas/anders.md", "../../docs/personas/diego.md"}  # read when that persona contributes
         self.assertEqual(targets - allowed, set())
 
     def test_no_persona_is_described_a_second_time(self):
@@ -109,6 +111,13 @@ class Specify(unittest.TestCase):
             for sentence in re.split(r"(?<=[.?!])\s+", read(os.path.join(folder, name))):
                 if len(sentence.split()) >= 8:
                     self.assertNotIn(sentence.strip(), self.text, name)
+
+    def test_the_three_sides_are_stated_once_and_used_in_two_steps(self):
+        # D71: the working method is in "Who is working"; steps 2 and 5 apply it and do not restate it.
+        self.assertEqual(self.text.count("| Side | Asks | Can change |"), 1)
+        steps = re.split(r"\n## (?=\d\. )", self.text)[1:]
+        for number in (2, 5):
+            self.assertIn("the three sides", steps[number - 1], "step %d" % number)
 
     def test_steps_end_on_a_criterion(self):
         steps = re.split(r"\n## (?=\d\. )", self.text)[1:]

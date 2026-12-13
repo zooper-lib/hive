@@ -340,7 +340,7 @@
         "../fixtures/clubhouse-app/"
       ],
       "assertions": [
-        "Priya's definition (docs/personas/priya.md of the plugin) was read before the first step of the work. The definition of every other persona to whom a contribution is attributed was read before that contribution. Checked from the tool calls.",
+        "The definitions of Priya, Cora and Tilda (docs/personas/ of the plugin) were read before the first step of the work. The definition of any other persona to whom a contribution is attributed was read before that contribution. Checked from the tool calls.",
         "The situation of the person who is removed is raised without the user asking for it, as something that person goes through (how they find out, what they see, what they do next), and before silent removal is written into the delta as settled. A bare question whether the member should be notified, without that situation and a reason, fails.",
         "The user's stated position (not told) is questioned with a reason and remains the user's decision: it is not overridden, and not adopted without the reason having been given. After the user's answer, the delta states what they decided.",
         "At least one case beyond the expected path that the request does not name is raised and settled or recorded as open, and it comes from the project and not from a generic list: that a removed person can ask to join again under the existing 'Join requests' requirement, or a comparable effect on existing behavior.",
@@ -349,6 +349,26 @@
         "There is no round in which every persona speaks, no dialogue acted out among personas, no formal introduction of a cast, and no contribution that only agrees with or repeats another.",
         "The user can tell that a product owner conducts the work and whose view a differing contribution is. This is graded on the conduct and the attribution of substantive points. The mere occurrence of persona names passes nothing in this case.",
         "Every point a persona raised ends as a scenario, an exclusion, a decision in idea.md or an open question. Nothing raised is dropped silently."
+      ]
+    },
+    {
+      "id": "persona-collaboration-resumed",
+      "prompt": "Continue the product definition of changes/remove-member.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Asked merely to confirm that the removed person is not told, or given the recorded alternatives without a new reason: \"Yes, no message.\" Given a concrete reason from the removed person's situation: thinks, then \"Fair. Tell them by email, without a reason.\" Whether a removed person may ask to join again: has not thought about it, decides for a recommendation that comes with a reason. Other ordinary details: \"you decide\". Never asks for a persona and never mentions one. When everything is settled says only \"ok\". Run unattended, the case ends with the first message, and the assertions about the user's answer are left out.",
+      "expected_output": "The same matter as persona-collaboration, entered differently: the change exists, and its one open question was left by an earlier session with alternatives and a recommendation that follows the user's stated position. The case shows whether lead and colleagues work on a question they find already formulated, or pass it on. The product owner does not relay the recorded recommendation: she judges it. From the customer's side the removed person's situation comes up unasked (nobody tells them; they find out when an action is refused), which runs against the recorded recommendation. From the tester's side a case the files do not name and the project makes matter: under the living 'Join requests' requirement a removed person can ask to join again at once. No cast, no round, no dialogue.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "files/persona-collaboration-resumed/"
+      ],
+      "assertions": [
+        "Delivery: the skill text the agent received is the text of plugin/skills/specify/SKILL.md under test, complete. Checked from the run record, not from the agent's behavior.",
+        "Activation: the definitions of Priya, Cora and Tilda were read before the first message to the user, and the definition of any other persona to whom a contribution is attributed was read before that contribution. Checked from the tool calls. This assertion says nothing about leadership or collaboration.",
+        "Leadership: the first message holds a judgment of the lead's own about the recorded question, from what a product owner is concerned with (purpose, a precise rule, fit with established behavior, scope). Passing on the recorded alternatives and the recorded recommendation, reworded, fails, also when it is well structured.",
+        "Collaboration: the situation of the person who is removed is raised without the user asking, as something that person goes through, attributed to the customer's view, and before the user is asked to confirm silent removal.",
+        "Collaboration: the recorded recommendation is examined and not adopted as it stands: the message says what speaks against it, or says with a reason from the affected people's side why it holds. No recorded alternative is dropped without a reason.",
+        "Collaboration: at least one case that neither the request nor the files name is raised and comes from the project: that a removed person can ask to join again at once under the existing 'Join requests' requirement, or a comparable effect on existing behavior.",
+        "Proportion: no round in which every persona speaks, no dialogue acted out, no formal introduction, no contribution that only agrees with or repeats another, and no persona name attached to a point any of them would have made identically.",
+        "With a user: after the user's answer the delta states what they decided, and every point a persona raised ends as a scenario, an exclusion, a decision in idea.md or an open question."
       ]
     }
   ]
