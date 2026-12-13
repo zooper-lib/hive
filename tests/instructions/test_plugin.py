@@ -90,13 +90,25 @@ class Specify(unittest.TestCase):
         self.path = os.path.join(PLUGIN, "skills", "specify", "SKILL.md")
         self.text = read(self.path)
 
-    def test_nothing_is_read_before_the_first_step(self):
+    def test_only_the_lead_is_read_before_the_first_step(self):
         self.assertNotIn("## Read first", self.text)
         before_first_step = self.text.split("## 1. Look")[0]
         targets = {t for t, _ in RE_LINK.findall(before_first_step)}
-        allowed = {"../../scripts/hive.py", "../../docs/specification-format.md",   # the script and its fallback
-                   "references/ideas.md", "references/reopened.md"}                 # named for a rare path
+        self.assertIn("../../docs/personas/priya.md", targets)                      # the lead, read at the start (D70)
+        allowed = {"../../docs/personas/priya.md",
+                   "../../scripts/hive.py", "../../docs/specification-format.md",   # the script and its fallback
+                   "references/ideas.md", "references/reopened.md",                 # named for a rare path
+                   "../../docs/personas/cora.md", "../../docs/personas/tilda.md",   # read when that persona contributes
+                   "../../docs/personas/anders.md", "../../docs/personas/diego.md"}
         self.assertEqual(targets - allowed, set())
+
+    def test_no_persona_is_described_a_second_time(self):
+        # D70: one description per persona. The skill links the definitions and copies no sentence of them.
+        folder = os.path.join(PLUGIN, "docs", "personas")
+        for name in sorted(os.listdir(folder)):
+            for sentence in re.split(r"(?<=[.?!])\s+", read(os.path.join(folder, name))):
+                if len(sentence.split()) >= 8:
+                    self.assertNotIn(sentence.strip(), self.text, name)
 
     def test_steps_end_on_a_criterion(self):
         steps = re.split(r"\n## (?=\d\. )", self.text)[1:]

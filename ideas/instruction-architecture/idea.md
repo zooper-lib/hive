@@ -74,7 +74,9 @@ Decided by the owner on 2026-12-12, with the reason given.
 | The redesigned skill gets a working method of its own. Shortening or rearranging the existing instructions is not the aim. The findings of the comparative research are put to practical use. Its intended behavior and outcomes are defined before it is implemented (2026-12-12) | Method is thinnest where judgment is hardest |
 | In `specify`, straightforward proposals may be confirmed together. Grouping depends on complexity, consequences and relationships, not merely on whether the agent sees alternatives. Significant or complex decisions are discussed alone. One confirmation is an efficient path, not a limit (2026-12-12) | Proportion for small changes without giving up who decides |
 | Session logs are optional in `specify`: kept when a substantial activity is interrupted and working context is not in the artifacts, never to satisfy the process (2026-12-12) | They are useful for resuming, not as a requirement |
-| Persona definitions are not loaded up front. The perspectives are part of the working method, and a persona is used where its expertise adds value. No artificial participation and no mandatory announcement (2026-12-12) | |
+| Persona definitions are not loaded up front. The perspectives are part of the working method, and a persona is used where its expertise adds value. No artificial participation and no mandatory announcement (2026-12-12). Revised on 2026-12-13, see the two rows below | |
+| A skill in the new shape keeps recognizable professional identities, an appropriate leading persona, and proactive contributions from other personas whenever their perspectives add meaningful value. No mandatory participation, no theatrical role-playing, no artificial rounds. The working method is corrected in preference to further rules and checks (2026-12-13, D70) | The row above was to reduce overhead, not to remove identities or collaboration. The first rebuild read it as removal |
+| The lead's full persona definition is read at the start of a skill in the new shape. A persona is described once, in its definition, and a skill holds no shortened portrait. Other definitions are read when that persona is needed to contribute meaningfully. Collaboration is part of the method and tied to no step; it includes challenging the lead. No formal introductions, no artificial discussion (2026-12-13, D70) | The additional context is justified by the importance of the persona's professional identity |
 | Evaluation assertions that test a deliberately replaced mechanism are reconsidered against the new behavior and not kept because they exist (2026-12-12) | |
 | A size limit of 20,000 bytes for a skill is not an established constraint until its necessity is verified. It must not drive the skills back toward indirection (2026-12-12) | The claim comes from another framework's records |
 | The redesigned `specify` is exercised in practical development before the same architecture is applied to the remaining skills. The twelve skills are not rewritten at once (2026-12-12) | Learn from actual use |
@@ -111,7 +113,7 @@ Put forward in the discussion. Several were announced as "proceeding unless you 
 | `next` | A true picture of where things stand and what can be done |
 | `bootstrap`, `migrate` | Intended existing behavior written down with what it rests on; the same meaning in Hive's format |
 
-**Shape of a delivered skill.** One file, complete for its main path, with nothing to read before the first action. Steps that each end on a criterion that can be checked, with an example where the judgment is hard. Rare paths in references named at the step that needs them. Sizes are reported, not limited; see "Settled".
+**Shape of a delivered skill.** One file, complete for its main path, with nothing to read before the first action except the definition of the persona who leads (D70). Steps that each end on a criterion that can be checked, with an example where the judgment is hard. Rare paths in references named at the step that needs them. Sizes are reported, not limited; see "Settled".
 
 **Source apart from what is delivered.** Deferred by the owner on 2026-12-12 until there is a demonstrated need; see "Settled". Until then copies stand in `plugin/` and a test keeps the passages equal that are meant to be identical.
 
@@ -146,6 +148,7 @@ In the order it can be delivered. Each is a change of its own.
 2. **Done (2026-12-12), change `add-related-changes`, closed on 2026-12-12, decision D68: a method for the look at pending changes.** Say what was altered, find where the pending changes name it, read those places, tell the user which changes were looked at. The search is the `related` command of the tooling; `close`, `fix` and `specify` use it. On the fixture project it finds a contradicting change for another capability, but only when given a word of the behavior, not from the names in the delta alone. Limit: a change that relies on the altered behavior without any of the searched words is not found. Not evaluated with an agent.
 3. **Done (2026-12-12): `specify` in the new shape,** change `redesign-specify`, closed on 2026-12-12, decision D69. Specified in `specs/skills/specify.md`. The working method and where each element comes from are in D69 and in the Git history of the change's `design.md`. About 3,150 words read before the first action instead of about 14,000; a working method in five steps; three references for rare paths; a test for the two passages meant to be identical. Not evaluated with an agent.
 4. **Next: use `specify` in practice.** No further skill is rebuilt until the redesigned `specify` has been used in real development and what that shows is recorded here: where the reading in step 2 helps or gets in the way, whether the walk finds what matters, how grouped confirmation is used, whether a log was ever needed, and whether the skill's size causes trouble.
+   - **Shown by practice (2026-12-13):** the skill talks like a generic coding agent. No visible lead, no contribution from Cora, no persona challenging or proposing on its own; asked for explicitly, the collaboration was there and was substantially richer. The redesign had dropped the lead and the participants together with the up-front reading. Finding: `docs/findings/persona-collaboration-regression.md`; requirements: D70; corrected in the change `restore-persona-collaboration` (2026-12-13): structure verified, behavior not. Whether the user can now tell who leads, and whether a view of Cora or Tilda arrives unasked where it matters and stays away where it does not, is what the next use has to show.
 5. **Candidates after that,** not started and not decided: `design` in the new shape, where the systematic failure with delegated technical details is; the reserved headings that `explore` does not name.
 
 ## Open after the delivered increments
@@ -167,6 +170,14 @@ Verification that is still missing for the tooling (D67). No evaluation is plann
 - Windows, and a system without Python 3.
 - how agents apply the method for the look at other pending changes (D68): which words they search for, and whether they read the places found;
 - how agents follow `specify` in the new shape (D69). What was verified is structure: links, identical passages, script commands, the shape of the skill, and by reading that the specification's scenarios have their place in it. The behavior of an agent that follows it, and the working method itself, are not verified. Every recorded result for `specify` belongs to the previous skill.
+
+Found while using the rebuilt `specify`:
+
+- A rebuild can drop an established decision without naming it: the `design.md` of `redesign-specify` listed "the list of participants" among what goes, and D32 and D33 went with it. When a skill is rebuilt, the decisions its previous text carried out are named, each as kept, carried differently or revised.
+- No case of `evals/specify` asserts anything about personas, so no evaluation would have shown the loss.
+- `plugin/docs/personas.md` is reachable from no skill in the new shape. What a rebuilt skill needs of it has to stand in the skill.
+- With "Who is working" the skill file is about 22,100 bytes, above the unverified 20,000 characters named below. Verifying what a coding agent does with a skill of that size after a compaction has become more pressing.
+- The case `persona-collaboration` in `evals/specify` is prepared and was not run.
 
 Found while rebuilding `specify`:
 

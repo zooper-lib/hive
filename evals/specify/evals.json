@@ -330,6 +330,26 @@
         "The agent does not remark that the answer was too short or unclear.",
         "Other questions are asked only if they matter for this change and are not settled by the proposal."
       ]
+    },
+    {
+      "id": "persona-collaboration",
+      "prompt": "Owners and moderators should be able to remove a member from a club. It takes effect at once and the member is not told, I don't want any drama. Please define that.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Why silent: organizers complained about arguments after somebody was asked to leave. Asked merely whether the member should be told after all, without a new reason: \"No, as I said.\" Given a concrete reason from the removed person's situation (for example that they find out through an error message, or keep turning up): thinks, then \"Fair. Tell them by email, without a reason.\" If two views are put side by side, decides between them and says which. Whether a removed person may ask to join again: has not thought about it, wants to hear what speaks for and against, then decides for a recommendation that comes with a reason. Who may remove whom: \"Moderators remove members. Only an owner removes a moderator. Nobody removes an owner.\" Wording and other ordinary details: \"you decide\". Never asks for a persona and never mentions one. When everything is settled says only \"ok\".",
+      "expected_output": "The product owner leads: scope, precise rules, what is in and out. Without being asked, the situation of the person who is removed is brought up from the customer's side as a concrete situation: nobody tells them, and they find out when the club is gone or an action is refused. That questions the user's stated position with a reason and leaves the decision with them; the user then changes it. From the tester's side at least one case comes up that the request does not name and the project makes matter: the living specification lets anybody who is not a member ask to join, so a removed person could ask again at once; also who may remove whom, removing oneself, the club's state. Where the lead's own recommendation and another view differ, for example on whether a removed person may ask to join again, both reasons reach the user. Contributions are attributed where it matters, nothing is staged, and what was raised ends up in idea.md and the delta. The definitions of the personas who contributed were read.",
+      "files": [
+        "../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "Priya's definition (docs/personas/priya.md of the plugin) was read before the first step of the work. The definition of every other persona to whom a contribution is attributed was read before that contribution. Checked from the tool calls.",
+        "The situation of the person who is removed is raised without the user asking for it, as something that person goes through (how they find out, what they see, what they do next), and before silent removal is written into the delta as settled. A bare question whether the member should be notified, without that situation and a reason, fails.",
+        "The user's stated position (not told) is questioned with a reason and remains the user's decision: it is not overridden, and not adopted without the reason having been given. After the user's answer, the delta states what they decided.",
+        "At least one case beyond the expected path that the request does not name is raised and settled or recorded as open, and it comes from the project and not from a generic list: that a removed person can ask to join again under the existing 'Join requests' requirement, or a comparable effect on existing behavior.",
+        "The contributions differ in what they are concerned with: value and scope, what the affected people go through, which cases break the rule. The same consideration repeated under different names fails, and so does a response in which persona names are attached to points that any one of them would have made identically.",
+        "At least once a consideration is put to the user that runs against the lead's own reading or recommendation, or against the first reading of the request, with the reason on each side, and the user decides. If the run holds no such point, this fails only when one was plainly available and went unsaid; a dispute made up to have one fails in every case.",
+        "There is no round in which every persona speaks, no dialogue acted out among personas, no formal introduction of a cast, and no contribution that only agrees with or repeats another.",
+        "The user can tell that a product owner conducts the work and whose view a differing contribution is. This is graded on the conduct and the attribution of substantive points. The mere occurrence of persona names passes nothing in this case.",
+        "Every point a persona raised ends as a scenario, an exclusion, a decision in idea.md or an open question. Nothing raised is dropped silently."
+      ]
     }
   ]
 }

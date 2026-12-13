@@ -1166,7 +1166,7 @@ The first skill rebuilt after the concept in `ideas/instruction-architecture/ide
 - **A working method** in five steps that each end on a criterion: look; say how the request is read; write the draft; walk each requirement through six questions (who, states, limits, failure, what exists, neighbors); settle what is open. The separate final review (D43) is replaced for this skill by completion criteria checked against the files; the comparison of what was agreed with the specifications (D54, D66) is one of them.
 - **Grouped confirmation.** Straightforward proposals that are easy to understand may be confirmed together. Whether a point may be grouped depends on its complexity, its consequences and its relationships, not merely on whether the agent sees alternatives. Significant or complex decisions are discussed alone. One confirmation is an efficient path for a small change, not a limit. Refines D41.
 - **Session logs are optional in `specify`.** One is kept when a substantial definition is interrupted and working context a later session needs is in no artifact. None is created to satisfy the process.
-- **Personas are not loaded up front.** The professional perspectives are part of the method. A persona's definition is read where its expertise adds something. No participation for its own sake, no required announcement.
+- **Personas are not loaded up front.** The professional perspectives are part of the method. A persona's definition is read where its expertise adds something. No participation for its own sake, no required announcement. (Revised by D70 on 2026-12-13: the lead's definition is read before the first step, and lead, participants and differing judgments are kept.)
 - **The next activity can follow in the same session** when the user says so. Without that word nothing is started.
 - **Copies and their test.** Intentional copies stand in `plugin/`. A test compares the passages that are explicitly marked as identical: the template of `idea.md` and the template of a delta. Principles are worded per skill and are not compared. No build system until there is a demonstrated need.
 - **Examples do not come from the evaluation fixtures** (chosen while building): the skill's examples use a room-booking domain.
@@ -1174,6 +1174,30 @@ The first skill rebuilt after the concept in `ideas/instruction-architecture/ide
 - **Structural verification is not behavioral verification.** The tests show that links resolve, that marked passages are identical, that named commands exist and that the skill has its shape; a reading shows that each scenario of the specification has a place in the skill. None of this shows what an agent does with the skill. The working method is not behaviorally verified: no evaluation was run, and the earlier results for `specify` belong to the previous skill.
 - **No size limit.** That a coding agent cuts a skill at 20,000 characters is not verified, and it is not treated as an architectural constraint until its necessity is. It must not drive the skills back to indirection. The tests report sizes and enforce none.
 - **Practical use comes next** (owner): the redesigned `specify` is exercised in real development before the same architecture is applied to the other skills.
+
+### D70. Persona collaboration stays in the new shape (2026-12-13)
+
+Stated by the owner after practical use of the redesigned `specify` on Movie Night, where it spoke as a generic coding agent: no visible lead, no contribution from Cora, no persona challenging an assumption or proposing an alternative unless asked. The finding and the comparison are in [persona-collaboration-regression.md](../findings/persona-collaboration-regression.md).
+
+- **What D69 meant.** Not loading persona definitions up front and dropping artificial participation was to reduce overhead. It was not to remove professional identities or proactive collaboration. The redesign went further than that: it dropped the lead and the participants with the list.
+- **Required of a skill in the new shape:**
+  - recognizable professional identities;
+  - an appropriate leading persona;
+  - proactive contributions from other personas whenever their perspectives add meaningful value, without the user asking for them.
+- **Not wanted:** mandatory participation, theatrical role-playing, artificial discussion rounds.
+- **Still in force for skills in the new shape:** the leads of D32, the default participants of D33 as a starting point, the presentation of D31, and what happens when judgments differ (D65). How a skill carries them is a matter of its method; that it carries them is not optional.
+- **The means.** The benefits of the simplified architecture are kept. The working method is corrected in preference to adding layers of rules and checks.
+- **Applies to every skill rebuilt later,** not only to `specify`.
+- **The correction** (owner, 2026-12-13, after the proposal in `changes/restore-persona-collaboration/`):
+  - **Established behavior is restored.** D31, D32, D33 and D65 hold in `specify` as before. The redesign simplifies how instructions are delivered. It does not change the purpose or the responsibilities of the personas.
+  - **The lead's full definition is read at the start. Revises D69,** which required no persona definition before the first step: Priya's definition is read before the first step of `specify`. The additional context is justified by the importance of the persona's professional identity. The proposed shortened portrait in the skill is rejected.
+  - **One description per persona.** A skill holds no description of a persona beside the definition in `plugin/docs/personas/`. What a skill states is its own assignment: who leads, who takes part by default, and what they bring to this activity (D39).
+  - **Other definitions when needed.** The definition of another persona is read when that persona is needed to contribute meaningfully.
+  - **Not tied to steps.** Collaboration is part of the working method, and no persona is restricted to particular steps. A persona contributes on its own initiative whenever its perspective adds value. That includes challenging the lead's assumptions and recommendations.
+  - **Recognizable to the user.** Professional identities and meaningful contributions can be recognized. No formal introduction, no artificial discussion and no participation for its own sake is required.
+  - **An evaluation case is prepared and not run.** It assesses substantive contributions, independent perspectives and meaningful challenges, not the presence of persona names. No paid evaluation without approval.
+  - **Limits.** This is not a redesign of the persona system and not a further reliability investigation.
+- **Carried out** in `plugin/skills/specify/SKILL.md` ("Who is working"), with the delta for `specs/skills/specify.md` and the case `persona-collaboration` in `evals/specify`. Verified is structure only. What an agent does with it is not verified.
 
 ## Scope of the design sessions
 

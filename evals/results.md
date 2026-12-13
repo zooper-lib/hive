@@ -508,3 +508,11 @@ Assertions that tested a replaced mechanism were rewritten in `evals/specify/eva
 The examples in the new skill use a room-booking domain, so that they do not give away what the cases on the club project expect.
 
 What was checked is structure, locally and without an agent: `tests/instructions` (links, marked passages identical, script commands exist, shape of the skill) and a reading of each scenario of `specs/skills/specify.md` against the skill. That is not a check of behavior. What an agent does when it follows the redesigned skill, and whether its working method works, is not verified.
+
+## Not covered by any run: persona collaboration in `specify` (D70, 2026-12-13)
+
+In practical use the redesigned `specify` showed no visible lead and no persona contribution unless asked (`docs/findings/persona-collaboration-regression.md`). The skill got a section "Who is working": Priya leads from her full definition, read before the first step; other personas contribute unasked where their view changes something.
+
+The case `persona-collaboration` was added to `evals/specify/evals.json` and has not been run. Its assertions grade substantive contributions, independent perspectives and meaningful challenges; the occurrence of persona names passes nothing.
+
+What was checked is structure, locally and without an agent: `tests/instructions` and a reading of the modified requirements against the skill. No statement about behavior follows from it.
