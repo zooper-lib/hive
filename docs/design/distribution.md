@@ -1,6 +1,6 @@
 # Distribution, installation and updates
 
-Design record of how Hive reaches consuming projects. The numbering continues from [decisions.md](decisions.md), which ends with D55. The decisions were made under the identifiers DIST-1 to DIST-8, which are kept in the headings.
+Design record of how Hive reaches consuming projects. The numbering continues from [decisions.md](decisions.md), which ends with D55. The decisions were made under the identifiers DIST-1 to DIST-9, which are kept in the headings.
 
 Implemented on 2026-12-10. What the implementation established or corrected is under [Established during implementation](#established-during-implementation-2026-12-10) and takes precedence over the earlier probes in this document, which are kept as they were recorded. The verification checklist and its records are in [distribution-verification.md](distribution-verification.md), the instructions for users in [docs/installation.md](../installation.md).
 
@@ -126,6 +126,8 @@ Both agents:
 ### D60 (DIST-5). Versioning and updates (2026-12-10)
 
 **Release identity (approved)**
+
+*Branching and the exclusions below were changed on 2026-12-14 by D74.*
 
 - A release is a Git commit holding the complete, consistent runtime resources, with the same version number in both plugin manifests and a matching tag such as `v1.2.0`.
 - `main` holds releases only; framework development happens on other branches. A developer following `main` receives released content.
@@ -260,6 +262,8 @@ Codex needed no grant: the read-only sandbox allowed reads of the plugin cache.
 
 ### D62 (DIST-7). Distribution verification (2026-12-10)
 
+*The exclusion of scripts and CI jobs was narrowed on 2026-12-14 by D74.*
+
 - Distribution verification is separate from the behavioral evaluation of the framework (D12). The evaluations establish how Hive's instructions behave in representative development situations; distribution verification establishes that those instructions are delivered completely and can be used through the native integration mechanisms. Neither replaces the other.
 - It is a written checklist with the exact native commands, carried out by hand or by an agent following it, in isolated configuration environments. The checklist is an internal development resource outside `plugin/`.
 - No scripts, CI jobs, maintained probe plugins or test harnesses. A small internal automation is introduced only when repeated manual checks prove tedious or error-prone.
@@ -306,6 +310,43 @@ A framework integrity rule the distribution work made explicit.
 - If the resource stays unavailable, the agent reports the problem and suspends the work that depends on it.
 - Missing framework instructions are never reconstructed from memory or assumed, and another installed version is never silently substituted.
 - No compatibility checker, preflight procedure or runtime mechanism. A concise instruction consistent with the existing document-reading and blocking rules is sufficient.
+
+### D74 (DIST-9). Branching and releases (2026-12-14)
+
+Decided by the owner. Replaces the rule of D60 that `main` holds releases only, and narrows the exclusions of D60 and D62 as stated below.
+
+**Branching: GitHub flow**
+
+- `main` is the development line. It is always in a working state and may hold changes that are not released yet.
+- Work happens on short-lived branches started from `main` and merged back into `main` through a pull request. There is no `develop` branch.
+- A maintenance branch `release/<major>.<minor>`, started from a release tag, is created only when a correction to an older release is actually needed.
+
+**A release is carried out by the agent, with the `release` skill**
+
+The owner starts it with `/release` in Claude Code and does nothing else but push. The skill is internal, in `.claude/skills/release/`, outside `plugin/`.
+
+- The agent determines the version from what changed since the last release tag, by D60's semantic versioning. Until 1.0.0 an incompatible change raises the minor version. The step to 1.0.0 is a product decision; the agent takes it only when the owner names the version.
+- It creates the branch `v<version>` from `main`, writes the version into both plugin manifests, turns `## [Unreleased]` in `CHANGELOG.md` into `## [<version>] - <date>`, adds what the changelog has to say about incompatible changes and their consequences for projects (D60) if it is missing, and updates the version shown in the installation instructions.
+- It runs the tests, the Tier 1 checks and the version check on the branch, merges the branch into `main` with a merge commit, deletes the branch and creates the annotated tag `v<version>` on the merge commit, with the changelog section as the tag's message. The branch is deleted before the tag is created, because a branch and a tag of the same name make `git push` ambiguous.
+- It does not push. The owner pushes `main` and the tag. After the push, `/release verify` carries out the checks after publication.
+- The agent stops without merging when a check fails, when nothing in `plugin/` or the user documentation changed since the last release, and when Tier 2 is due because the integration changed (D62); Tier 2 and the evaluations are not part of the skill.
+
+**Version check**, a test in `tests/distribution/` that runs on the branch and in CI: the newest version section of the changelog is what is released. Both manifests carry that version, it is higher than every tag reachable from the commit, and no `[Unreleased]` section above it holds entries. Before the first release, the changelog has no version section and the manifests carry the intended first version.
+
+**Checks in CI.** On every pull request into `main` and every push to `main`, a workflow runs the tests, the Tier 1 checks that need no coding agent, and the version check. CI creates no tag and no version.
+
+**Protection.** A tag ruleset on `v*` in the repository's GitHub settings forbids updating and deleting tags, so a published tag is never moved (D60). It is set by the owner.
+
+**Implementation.** `.claude/skills/release/SKILL.md`, `tests/distribution/` (the Tier 1 checks that need no coding agent and the version check), `.github/workflows/ci.yml`, and [docs/releasing.md](../releasing.md). No separate release tool: the last release is found with `git describe`, and the agent writes the tag message. Release versions are `X.Y.Z`; pre-release suffixes are not supported until one is needed.
+
+**Following `main` without a pin** gives the latest development state, not a release. It stays documented for trying Hive out; teams pin a tag.
+
+**Changes to earlier decisions**
+
+- D60: "`main` holds releases only" is replaced by the branching above. "No release branch, packaging process, release pipeline or version management infrastructure" now reads: no packaging or build; the release is carried out by the `release` skill and checked in CI.
+- D62: "No scripts, CI jobs" no longer applies to the Tier 1 checks that need no coding agent. Probe plugins and test harnesses stay excluded.
+
+**Why:** GitHub flow is the established workflow for a project of this size; a `main` limited to releases forced every branch to wait until it was releasable. The owner wants a release to need nothing from them but the push: choosing the version needs judgment about what changed, which an agent can make from the changelog and the diff and a workflow cannot, so the agent does it and no automation derives or creates a version on its own. Pushing stays with the owner, because it publishes. Tags are created locally by the agent and pushed by the owner, so CI must not create tags as well.
 
 ## Established during implementation (2026-12-10)
 

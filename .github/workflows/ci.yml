@@ -1,0 +1,26 @@
+# Checks every pull request and push. Releases are made with the release skill, not here (D74 in docs/design/distribution.md).
+name: CI
+
+on:
+  pull_request:
+    branches: [main, "release/**"]
+  push:
+    branches: [main, "release/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the version check needs the tags
+      - name: Tests of the instructions
+        run: python3 -m unittest discover tests/instructions
+      - name: Tests of the specification script
+        run: python3 -m unittest discover tests/tooling
+      - name: Distribution and version checks
+        run: python3 -m unittest discover tests/distribution
+

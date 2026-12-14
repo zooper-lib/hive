@@ -15,40 +15,20 @@ Never use the normal configuration of either agent.
 
 ## Tier 1: every release, before publication
 
-Run from the root of the repository.
+Checks 1 to 6 run in CI on every pull request and every push to `main` (D74). To run them yourself, from the root of the repository:
 
 ```bash
-# 1. Every relative link in plugin/ resolves inside plugin/
-python3 - <<'PY'
-import os, re, glob
-root = os.path.realpath('plugin'); n = 0
-for f in glob.glob('plugin/**/*.md', recursive=True):
-    for target in re.findall(r'\]\(([^)#]+)(?:#[^)]*)?\)', open(f).read()):
-        if '://' in target: continue
-        p = os.path.realpath(os.path.join(os.path.dirname(f), target)); n += 1
-        if not (p.startswith(root + os.sep) and os.path.exists(p)): print('BROKEN', f, target)
-print(n, 'links checked')
-PY
+python3 -m unittest discover tests/distribution
+```
 
-# 2. Nothing in plugin/ refers to internal resources or to the former names; expect no output
-grep -rnE 'docs/design|evals/|Hive-Framework-Description|\bD[0-9]{1,2}\b|DIST-' plugin
-grep -rnE 'hive-[a-z]+' plugin | grep -vE 'hive-(<skill-name>|[a-z]+)\.log\.md|# Session log: hive-'
+It holds checks 1 to 6: links inside `plugin/`, no internal references, skill names, resources, manifests and license, and for check 5 the version check of D74: the manifests agree with each other, with the changelog and with the tags.
 
-# 3. Skill name equals directory name; expect no output
-for s in plugin/skills/*/; do n=$(basename "$s"); grep -qx "name: $n" "$s/SKILL.md" || echo "MISMATCH $n"; done
+Check 7 needs the coding agents. The `release` skill runs it on the branch `v<version>` before merging, with the redirect above:
 
-# 4. Resources: 12 skills, 8 documents, 5 personas, license, two manifests, nothing else
-find plugin -type f | sort
-
-# 5. Versions agree with each other, the tag and the changelog
-grep '"version"' plugin/.claude-plugin/plugin.json plugin/.codex-plugin/plugin.json; grep -m1 '^## \[[0-9]' CHANGELOG.md
-
-# 6. License text is current; expect no output
-diff LICENSE plugin/LICENSE
-
+```bash
 # 7. Native validation. Codex has no validator; installing into an empty home counts
 claude plugin validate . --strict && claude plugin validate plugin --strict
-CODEX_HOME=<empty> codex plugin marketplace add https://github.com/zooper-lib/hive.git --ref <tag> && CODEX_HOME=<empty> codex plugin add hive@hive
+CODEX_HOME=<empty> codex plugin marketplace add https://github.com/zooper-lib/hive.git --ref v<version> && CODEX_HOME=<empty> codex plugin add hive@hive
 diff -r plugin <empty>/plugins/cache/hive/hive/<version>
 ```
 
@@ -56,9 +36,9 @@ The validator's note about a missing icon concerns Anthropic's public plugin dir
 
 ## After publication: every release
 
-With the redirect removed, in empty configurations, and with the exact commands of [docs/installation.md](../installation.md):
+Carried out by `/release verify` after the push. With the redirect removed, in empty configurations, and with the exact commands of [docs/installation.md](../installation.md):
 
-1. The tag and `main` hold the verified commit: `git ls-remote https://github.com/zooper-lib/hive.git main <tag>`. For an annotated tag, compare `<tag>^{}`.
+1. The pushed tag is the one created by the release: `git ls-remote https://github.com/zooper-lib/hive.git '<tag>^{}'` prints the same commit as `git rev-parse '<tag>^{}'`, and `origin/main` contains it.
 2. Claude Code: adopt Hive in a project with the two documented commands and the new tag.
 3. Codex: the documented machine setup without `--ref`, then adoption in a trusted project with the new tag.
 4. In both, the installed files equal `plugin/` at the tag (`diff -r`), and the version shown is the new one.

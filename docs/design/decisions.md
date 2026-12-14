@@ -1268,6 +1268,6 @@ The owner limited the first sessions to the core of the framework (D1 to D16). T
 
 Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).
 
-How Hive's skills and documents reach a project, how framework findings travel back to Hive (D11) and how internal and distributable resources are separated (D28) is settled in D56 to D63, recorded in [distribution.md](distribution.md).
+How Hive's skills and documents reach a project, how framework findings travel back to Hive (D11) and how internal and distributable resources are separated (D28) is settled in D56 to D63, and how Hive is branched and released in D74, all recorded in [distribution.md](distribution.md).
 
 Deferred until a concrete requirement arises: renaming a capability and relocating its file (D14).

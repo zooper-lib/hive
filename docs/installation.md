@@ -192,12 +192,12 @@ The same steps with the earlier version. This brings back the earlier Hive, not 
 
 ### Without a fixed version
 
-A project that does not need everyone on the same version can leave the version out: no `#v0.1.0` in the Claude Code command, and `ref = "main"` for Codex (write it out; without a `ref` line Codex may not install the plugin). It then follows the branch `main`, which holds released versions only.
+A project that does not need everyone on the same version can leave the version out: no `#v0.1.0` in the Claude Code command, and `ref = "main"` for Codex (write it out; without a `ref` line Codex may not install the plugin). It then follows the branch `main`: Hive's latest development state, which may include changes that are not released yet.
 
 - Claude Code: update with `claude plugin marketplace update hive`, then `claude plugin update hive@hive --scope project`.
 - Codex: update with `codex plugin marketplace upgrade hive`. Codex may also do this by itself when a session starts.
 
-For teams, a fixed version is recommended.
+Use this to try out what is coming. For a project you rely on, and for every team, use a fixed version.
 
 ## Disabling and removing Hive
 
