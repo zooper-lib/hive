@@ -137,21 +137,24 @@ Hive supports the development process. It is not a project management system, is
 
 ## How Hive works
 
-Development with Hive consists of activities, each provided by a skill. You invoke the skill, or your coding agent selects the fitting one from your request. There is no automatic workflow: no skill starts another one. When an activity completes, it tells you what can come next, and you decide.
+Development with Hive consists of activities, each provided by a skill with a responsibility of its own: behavior is decided in `specify`, technical decisions are made in `design`, the order of the work is set in `plan`. They are not phases that a change passes through once, in a fixed order. You invoke the skill, or your coding agent selects the fitting one from your request. There is no automatic workflow: no skill starts another one. When an activity completes, it tells you what can come next, and you decide.
 
-A typical change passes through these activities:
+A change usually moves forward through the activities, and back to an earlier one whenever new knowledge requires it:
 
-```text
-explore  →  specify  →  design  →  plan  →  implement  →  close
-
-review and improve: at any point along the way
+```mermaid
+flowchart LR
+    explore --> specify --> design --> plan --> implement --> close
+    design -. question about behavior .-> specify
+    plan -. missing technical decision .-> design
+    implement -. gap in the behavior .-> specify
 ```
 
-What each skill does is described under [Skills](#skills). The order is typical, not required:
+`review` and `improve` can be used at any point along the way. What each skill does is described under [Skills](#skills), and why a change moves back under [Moving between activities](#moving-between-activities).
+
+The order is typical, not required:
 
 - **Each activity stands on its own.** You pick the one that fits the situation. If you already know what you want, you begin with `specify`. A developer can begin with `design` on behavior someone else defined.
 - **Not every change needs every activity.** A change may need no technical design or no task list, and the skills say so.
-- **Development can move backwards.** When design or implementation reveals an unanswered question about behavior, the question goes back to the product definition and blocks the work that depends on it. It is not settled in code.
 - **Closing has two outcomes.** A change that is built and verified is consolidated: its deltas, where it has any, become part of the living specifications. A change that will not be built is discarded, and nothing is merged.
 - **Lasting knowledge is carried over.** The artifacts of a change are temporary. A constraint that stays binding, or a technical decision that later work will need, such as a new convention or an architectural decision, is marked during the change and written into the project's own documentation, with your approval, before the change is closed.
 
@@ -160,6 +163,17 @@ Hive is used for new software, new features, defect correction, refactoring and 
 - **Defects.** `fix` corrects software that departs from its established expected behavior, whether that expectation comes from a specification or from the project's other knowledge, as with a technical defect. A correction that needs a new decision about behavior, or a significant technical decision, is handed over as a regular change.
 - **Existing software without specifications** does not have to be specified before you adopt Hive. `bootstrap` writes down existing behavior for the whole project, for selected areas, or step by step for the behavior you are about to change.
 - **Existing specifications** in another format are converted by `migrate` without changing their meaning. What cannot be converted faithfully without a new decision is put to you or left unconverted, not interpreted.
+
+### Moving between activities
+
+Hive is not a waterfall process. Working on a change produces knowledge that was not available before. Technical design may reveal a product decision nobody had noticed. Planning or implementation may show that a technical decision is missing, or that the specifications leave a case open. Going back is intended: it is how understanding grows while software is built, not an exceptional recovery, and not a sign that the earlier activity failed.
+
+- **A question goes to the activity responsible for it.** A question about behavior is answered through `specify`, a technical one through `design`. The activity that came across it records it as an open question in the responsible artifact. It does not decide the question itself, and the question is not settled in code.
+- **Going back does not mean starting over.** Only the affected decision is revisited, together with what rests on it: design decisions, tasks, built work and evidence. Everything else stands.
+- **A question blocks what depends on it.** The work that needs the answer waits. Work that demonstrably does not depend on it can go on, so an open question does not necessarily stop the whole change.
+- **The artifacts carry the work across.** Decisions, open questions and progress are in the project's artifacts, not in a conversation. Going back can therefore happen in a new session, by another person or with the other coding agent, and the work continues from where the artifacts say it stands.
+
+Hive gives every activity a clear responsibility and every question a clear place. It does not prescribe the route a change takes.
 
 ### Independent review
 
