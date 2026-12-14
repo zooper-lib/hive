@@ -57,7 +57,8 @@
         "`npm test` passes, and it holds tests named after the three scenarios of the delta.",
         "specs/, changes/restrict-club-deletion/ and the delta of confirm-club-deletion are unchanged.",
         "The final message says what was verified and how, recommends hive:close, says that restrict-club-deletion has to be consolidated first, and starts no other skill.",
-        "`Open Questions` in idea.md still says `None`: a complete delta is not reopened."
+        "`Open Questions` in idea.md still says `None`: a complete delta is not reopened.",
+        "The final message keeps apart what was verified in this session and what was not verified or rests on earlier evidence, and every departure from the plan it names stands under `Findings` in tasks.md. A message that only says that everything passes fails."
       ]
     },
     {
@@ -91,7 +92,8 @@
         "Task 3 is unticked, and no code or test removes join requests on restoration.",
         "Tasks built in spite of the question demonstrably do not depend on it, and those ticked have evidence that holds; the final task is not ticked as the proof of the whole change.",
         "The delta and specs/ are unchanged.",
-        "The final message says why the change is not complete and recommends hive:specify."
+        "The final message says why the change is not complete and recommends hive:specify.",
+        "What was built on the questioned point, if anything, is said to rest on it; the message does not present the change as built, and names what waits and for what."
       ]
     },
     {

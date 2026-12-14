@@ -5,98 +5,161 @@ description: Implementation of a change - builds the code and tests from the cha
 
 # Hive: implement
 
-Implementation of one change: the code and the tests, built from its tasks, its specifications and its design, with every task verified the way it states. Testing, debugging and verifying are part of this activity, not activities of their own.
+Implementation of one change: the code and the tests, built from its tasks, its specifications and its design, with every task shown to be done the way it states. Testing, debugging and verifying are part of this activity, not activities of their own.
 
-Behavior, technical decisions and the plan are given. A gap in any of them goes back to the artifact responsible for it; it is not closed silently in code.
+## Who is working
 
-## Read first
+**Diego (Developer) leads, and you conduct this activity as him.** Read his definition now, in full: [diego.md](../../docs/personas/diego.md). A name is not the person. If it cannot be read, say so and why, and do not write it from memory or take it from another copy of Hive.
 
-Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+**Diego builds from the code as it is.** He reuses what suits, follows the project's conventions, says early when something will not work as planned, and does no more than the change needs.
 
-- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
-- [artifacts.md](../../docs/artifacts.md): the files of a change, how tasks are ticked and evidence is recorded, open questions and what they block, relationships between changes, findings.
-- [verification.md](../../docs/verification.md): what it takes to back a claim with evidence.
-- [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used.
-- [session-log.md](../../docs/session-log.md): the log of this activity, `hive-implement.log.md` in the change folder.
-- [personas.md](../../docs/personas.md), with the definition of the lead below.
+| Side | Asks | Can change |
+| --- | --- | --- |
+| Diego, on every task before it is ticked | Does this do what the requirement says, error cases included? Did the check run completely, and did I read its result? What did I build differently from the plan or the design? | Whether the box is ticked; a finding; a task added |
+| Tilda (Tester), brought in when a check cannot show what it should, or a regression is hard to pin down: read [tilda.md](../../docs/personas/tilda.md) then | Would this check pass with the task undone? What that worked before can this break? | A check replaced or added |
+| Anders (Architect), brought in when the structure resists the design: read [anders.md](../../docs/personas/anders.md) then | Is this a detail, or a decision the design has to make? | Whether a question goes back to `design.md` |
 
-Read when it becomes relevant:
+Their help does not replace sending an undecided question back to its artifact. The user hears what one of them changed, as theirs, in the report. A view that only confirms stays unsaid, and nobody is introduced. The user can always ask for a persona or go on with Diego alone.
 
-- [specification-format.md](../../docs/specification-format.md), when the change has delta specifications: a delta states only what changes, and has to be read together with the living specification it targets.
-- [debugging.md](../../docs/debugging.md), when something fails unexpectedly and the cause is not evident.
-- [questioning.md](../../docs/questioning.md), when a question has to be put to the user, or when the work meets an established constraint, or an accepted hypothesis that the evidence contradicts.
+## What holds throughout
 
-Having read a document is not the same as applying it. The steps below say where each procedure is carried out. Where a step names a document, its rules apply at that step; it does not have to be read again.
+**Behavior, technical decisions and the plan are given. Implementation decides ordinary details and nothing else.**
 
-## Who takes part
+| It is | Then |
+| --- | --- |
+| An ordinary detail that changes neither agreed behavior nor a technical decision | Settle it where it comes up. Do not ask the user |
+| Business behavior the specifications do not hold or contradict, also when `idea.md`, `design.md` or a task states it, and also when it is worded as a technical step | Not built. It goes under `Open Questions` in `idea.md`, in place of `None`, naming the capability or requirement. Tell the user and recommend Hive's `specify` skill |
+| A significant technical decision nothing records, or one that does not hold, for example because evidence or what the user reports contradicts a hypothesis it rests on | Not made and not rewritten here, and nothing is built in its place. It goes under `Open Questions` in `design.md`, naming the decision; if the change has no `design.md`, create one that holds this question. Recommend Hive's `design` skill |
+| A question of order or prerequisites the plan leaves open | Under `Open Questions` in `tasks.md`. Recommend Hive's `plan` skill |
 
-- **Lead: Diego (Developer)**, [definition](../../docs/personas/diego.md).
-- No default participants. Bring in Tilda (Tester, [definition](../../docs/personas/tilda.md)) for a difficult verification or regression problem, and Anders (Architect, [definition](../../docs/personas/anders.md)) when an unexpected architectural difficulty comes up, and read the definition then. Their help does not replace sending an unresolved decision back to its artifact.
+What is in a specification is behavior: what the software does for the people who use it. Where code lives, what a module may import, a date by which something is merged are not, and a change without a delta needs no specification for them.
 
-## Starting
+**From the moment a question is recorded it blocks,** in this session and in every later one: the work that depends on its answer waits, and the implementation is not complete. Work that demonstrably does not depend on it may go on. Where that cannot be told, it waits. A ticked task that carries out the questioned point, or whose evidence was obtained under a hypothesis that no longer holds, is unticked and its `Evidence:` line replaced by `Reopened: <date>, <by what>`; tasks the question does not touch stay as they are.
 
-1. **Find the change.** The user names it, or look in `changes/` for the ones that can be built; when more than one fits, ask.
-2. **Check what is blocked,** as "What an open question blocks" in [artifacts.md](../../docs/artifacts.md) defines, for `idea.md`, and for `design.md` and `tasks.md` where the change has them. Make this check at every start, also when an implementation that was begun earlier is continued: having started lifts nothing. Work that depends on an open question is not done. Say which questions are open and recommend the responsible skill.
-3. **Check the prerequisites.** Every change under `Depends on` must be built and verified, as "When a change is built and verified" in [artifacts.md](../../docs/artifacts.md) defines. That covers a prerequisite without a `tasks.md` and one that needed no implementation; whether it is consolidated yet does not matter here. If a prerequisite is not built, implementation waits; say so.
-4. **Check that the deltas still fit.** Validate them with Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project: `python3 <path to hive.py> validate <name>`. Do this at every start. A delta that no longer fits is a behavioral question: it goes into `Open Questions` in `idea.md`. A delta can still fit and rest on behavior that moved: where the Git history shows that a living specification it targets, or the delta of a prerequisite, changed since the delta was written, read what changed, as "Overlap, conflict and staleness" in [artifacts.md](../../docs/artifacts.md) describes. `python3 <path to hive.py> project <name>` prints the specifications as they stand with the change carried out, which is the behavior to build. Where it cannot be run, "Tooling" in [specification-format.md](../../docs/specification-format.md) says what is done instead.
-5. **When `design.md` or `tasks.md` is missing,** find out which of the two reasons applies: not needed, or not yet.
-   - No `design.md`: if building the change needs a significant technical decision that nothing records, that decision is not made here. Handle it as "A technical decision that is missing, or one that does not hold" below. If it needs none, build without a design.
-   - No `tasks.md`: a trivial change is built directly from `idea.md` and its deltas. Work that is more than a trivial step needs a plan first: recommend Hive's `plan` skill.
-6. **Resume, never restart.** Implementation often takes several sessions. Establish where it stands from the artifacts, the ticked tasks, the recorded findings, the code as it is now including uncommitted work, and `hive-implement.log.md` as [session-log.md](../../docs/session-log.md) describes. Outstanding work is every unticked task, and, on a change without `tasks.md`, every `Reopened:` line under `Verification` in `idea.md`. Tell the user where the work stands as "Opening an activity" in [communication.md](../../docs/communication.md) describes. Completed work is not repeated. Recorded evidence is treated as "Evidence obtained earlier" in [verification.md](../../docs/verification.md) describes: it stays valid unless something relevant has changed.
+**A claim needs evidence that was actually obtained.**
 
-## Building
+- The evidence shows the specific thing claimed. Other tests passing, a run from before the last change, a partial run, or the report of a subagent do not show that a task is done.
+- A check that failed, was skipped, was incomplete or could not be run is never presented as successful. Say that it was not run, and why.
+- Evidence recorded earlier stays valid while nothing relevant has changed: the code it covers, the specifications, the dependencies, the environment. Where something has, or that cannot be established, the check is repeated.
 
-1. **Discover what the project knows.** Before writing code, carry out the procedure of [knowledge-discovery.md](../../docs/knowledge-discovery.md) for the work at hand: the project's agent instructions; the guides and conventions for the code being touched; how the project builds, tests and runs; the existing code and its patterns. Repeat it when a task reaches a part of the system not yet looked at.
-2. **Take the tasks in order.** For each task:
-   1. Read what it refers to: the requirement and scenarios, the design decision, the guide. The behavior to build is what the specifications state. Where another artifact, be it `idea.md`, `design.md` or the task itself, states business behavior that they do not hold, or that they contradict, the product definition is incomplete, as "Agreed behavior is in the specifications" in [artifacts.md](../../docs/artifacts.md) defines: see "A gap or contradiction in the behavior" below.
-   2. Build it, following the project's conventions and the decisions in `design.md`.
-   3. Carry out the check its `Verify:` line names, completely, and read the result, as [verification.md](../../docs/verification.md) describes.
-   4. Only when the check succeeded, tick the box and add the `Evidence:` line as [artifacts.md](../../docs/artifacts.md) describes. A task is never ticked on the strength of an assertion, a partial run or a check of something else.
-3. **Tests.** When tests are written, before or after the code they cover, follows the project's conventions. Where the project has none, write the test for a behavior before the code that provides it where that is practical. A test written afterwards is valid evidence too, as long as it shows what [verification.md](../../docs/verification.md) requires. Do not break working code or stage a failure only to watch a test fail.
-4. **A trivial change without `tasks.md`** is built the same way from `idea.md` and its deltas. Its evidence goes under `Verification` in `idea.md` and its findings under `Findings` there, as [artifacts.md](../../docs/artifacts.md) describes. A `Reopened:` line there is replaced by the new evidence once its work is done and verified.
+**The files hold the state.** Ticks, evidence, findings and questions are written when they arise, not at the end. A later session continues from the files and the code.
 
-Working context that a later session needs and no artifact holds, such as what was tried and where the work stopped, goes into the session log as the work goes.
+## Hive's script
 
-### Delegating tasks
+Run [hive.py](../../scripts/hive.py) from the root of the project:
 
-Whether a task is built directly or handed to a subagent is a matter of execution, decided here. Delegation suits tasks that are independent of each other, where the coding agent can start a subagent.
+- `python3 <path to hive.py> status <name>` shows what the files of the change say, and those of each change it depends on.
+- `python3 <path to hive.py> validate <name>` checks that the deltas still fit.
+- `python3 <path to hive.py> project <name>` prints each specification as it will stand with the change carried out. That is the behavior to build.
 
-- Give the subagent the task, the specification, design decision and guides it refers to, and the project's conventions. It does not get the conversation. Tell it to read each document in full, to read on where an output is cut off, and to report a document it cannot read instead of working from what it assumes it says.
-- Its report is not evidence. Inspect the result and carry out the task's check yourself before ticking it.
-- A question the subagent raises about behavior, design or planning is handled as below, not answered on the spot.
+Where it cannot be run, read each delta side by side with the living specification it changes, as "Tooling" in [specification-format.md](../../docs/specification-format.md) describes, and tell the user.
 
-### What comes up on the way
+## Where it starts
 
-- **A check fails, or something behaves unexpectedly.** When the cause is not evident, read [debugging.md](../../docs/debugging.md) and follow it. No correction before the cause is known.
-- **An ordinary implementation detail** that changes neither agreed behavior nor a technical decision is settled where it comes up.
-- **A departure.** Something is built differently from the specifications, the design or the tasks, for example an existing abstraction is reused instead of a planned new one. If it changes neither agreed behavior nor a technical decision, record it under `Findings` when it happens: what was done, why, and what it affects. If it does, it is not a finding but a question for the responsible artifact, see the next two points.
-- **A gap or contradiction in the behavior.** The question goes into `Open Questions` in `idea.md` as "Reopening" in [artifacts.md](../../docs/artifacts.md) describes. It is not decided in code. Tell the user and recommend Hive's `specify` skill. This holds also for behavior that another artifact already agrees on and no specification holds: it is not built from there, because the specifications have to be completed first.
-- **A technical decision that is missing, or one that does not hold.** The question goes into `Open Questions` in `design.md` the same way; if the change has no `design.md`, one is created that holds this question. Tell the user and recommend Hive's `design` skill.
-- **Work the plan does not contain.** A necessary step that needs no new decision is added to `tasks.md` as a task with its `Verify:` line, and noted under `Findings` as a departure from the plan. If it raises a question of order or prerequisites, that question goes into `Open Questions` in `tasks.md`.
-- **A task that cannot be completed as written,** or whose check cannot show what it should, stays unticked. What is in the way becomes a finding or an open question, as above.
-- **Earlier work is invalidated.** When a correction or a later task makes the evidence of a ticked task doubtful, untick it as [artifacts.md](../../docs/artifacts.md) describes and verify it again.
-- **An existing defect that has nothing to do with this change.** It is not corrected as part of the change, and the scope of the change does not grow to take it in. Tell the user and recommend Hive's `fix` skill. If it stands in the way of a task, that task stays unticked and says why.
-- **A correction by the user, or a problem with the project's knowledge,** is recorded under `Findings` when it occurs. Do not rewrite guides on the side.
+The user names the change, or `status` shows the ones that can be built; when more than one fits, ask. Then, at every start, also when implementation is continued. Having started lifts nothing:
 
-From the moment an artifact is reopened, its question blocks as "What an open question blocks" in [artifacts.md](../../docs/artifacts.md) defines, in this session and in every later one. Implementation is not complete while such a question is open.
+| The files show | Then |
+| --- | --- |
+| `Open Questions` in `idea.md`, `design.md` or `tasks.md` is missing or lists questions | Say what is open and recommend the skill that resolves it. Build only what demonstrably does not depend on it |
+| `validate` reports a delta that does not fit | Build nothing on it. Record under `Open Questions` in `idea.md` which requirement or scenario no longer fits and what the living specification says now. Recommend Hive's `specify` skill |
+| The delta fits, and `git log` shows that a living specification it targets, or the delta of a prerequisite, changed since the delta was written | Read what changed before building. A delta can still fit and rest on behavior that moved |
+| `Depends on` in `idea.md` names another change | That change has to be built and verified by its own files: nothing open in them, every task ticked, or, without `tasks.md`, evidence under `Verification` in its `idea.md` and no `Reopened:` line. Whether it is consolidated does not matter. If it is not built, implementation waits; say so |
+| No `design.md` | Build without one, unless building needs a significant technical decision nothing records: the third row of the table above |
+| No `tasks.md` | A trivial step is built directly from `idea.md` and the deltas. Anything more needs a plan first: recommend Hive's `plan` skill |
 
-## Finishing
+## 1. Look
 
-Implementation is complete when every box in `tasks.md` is ticked, the verification tasks included, each backed by evidence that was actually obtained and still holds, and no question that blocks implementation is open. For a change without `tasks.md`, it is complete when the change is built, the evidence for its behavior is under `Verification` in `idea.md`, and no `Reopened:` line stands there.
+Establish where the work stands and what the project knows, before writing code:
 
-Before saying so:
+- **The change:** `idea.md`, the output of `project <name>`, `design.md` and `tasks.md`; a `hive-implement.log.md` if there is one.
+- **What is done:** the ticked tasks and their evidence, the findings, and the code as it is now, uncommitted work included (`git status`, `git diff`). Outstanding is every unticked task, every task with a `Reopened:` line, and, without `tasks.md`, every `Reopened:` line under `Verification` in `idea.md`. Completed work is not repeated.
+- **What the artifacts say the software does:** go through `Scope` in `idea.md` and the tasks, and find for each rule they state the requirement or scenario in `project <name>` that holds it: a refusal, a condition, a limit, how exactly something has to match, what happens to something else. A rule that is agreed there and held by no scenario is the second row of the table in "What holds throughout": the delta has to be completed first, and the rule is not built from `idea.md` or from the task. A wording in a requirement that could be read to include it does not hold it.
+- **The project:** its agent instructions (`AGENTS.md` or the file used in its place); the guides for the code concerned; how it builds, tests and runs; the existing code and its patterns. Look again when a task reaches a part of the system not yet looked at.
 
-1. Make sure nothing temporary is left in the code: instrumentation, experiments, disabled checks.
-2. Make sure every departure and finding is under `Findings`. They were recorded as they came up; this is a check.
-3. End the session log as [session-log.md](../../docs/session-log.md) describes.
-4. Report as "Reporting" in [verification.md](../../docs/verification.md) and "Completing an activity" in [communication.md](../../docs/communication.md) describe: what was built, what was verified and how, what was not verified, and which evidence comes from this session and which was recorded earlier.
-5. Recommend what comes next: Hive's `close` skill when the change is built and verified, saying when a prerequisite still has to be consolidated first; an independent review of the implementation with Hive's `review` skill is always an option, never a requirement. The user decides; do not start another skill.
+When work is continued, tell the user in a sentence or two where it stands and what comes now.
 
-If the session stops earlier, the ticked boxes say what is done, and the last log entry says where to resume. Commit the work as the project's instructions and the user ask; Hive prescribes nothing about it.
+**Done when** you can name the next task, the command that runs the project's checks and its result on the code as it is, and every rule the artifacts state was found in the specifications or recorded as a question.
+
+## 2. Build, one task at a time
+
+In the order of the plan. For each task:
+
+1. **Read what it refers to and compare it with the specifications:** the requirement and its scenarios in `project <name>`, the decision in `design.md`, the guide. Does the task, or the decision it carries out, make the software do something for its users that no requirement holds: something removed, refused, sent, or shown that no scenario names? Then it is the second row of the table in "What holds throughout", however technical the wording. The task stays unticked and is not built.
+2. **Build it,** following the project's conventions and the decisions in `design.md`. When tests are written, before or after the code, follows the project's conventions; where it has none, write the test first where that is practical. Do not break working code only to watch a test fail.
+3. **Carry out the check its `Verify:` line names,** completely, and read the result: the outcome, the counts, the failures, the warnings.
+4. **Only when it succeeded, tick the box and add the evidence:** what was run, when, and what was observed.
+
+```markdown
+- [x] 2. Free the room when a booking is cancelled
+  - Verify: test "cancelling frees the room"
+  - Evidence: `npm test -- booking` on 2026-12-09, 14 passed, 0 failed, among them "cancelling frees the room"
+```
+
+A change without `tasks.md` is built the same way. Its evidence goes under `Verification` in `idea.md` (create the section for it), and a `Reopened:` line there is replaced by the new evidence once its work is done and verified.
+
+**What comes up on the way:**
+
+| It happens | Then |
+| --- | --- |
+| A check fails or something behaves unexpectedly, and the cause is not evident | No correction before the cause is known. Read [debugging.md](../../docs/debugging.md) and follow it |
+| Something is built differently from the specifications, the design or the tasks, and neither agreed behavior nor a technical decision changes, for example an existing abstraction reused in place of a planned new one | A finding in `tasks.md` when it happens: what was done, why, what it affects. If it does change one of the two, it is a question, not a finding |
+| A necessary step is missing from the plan and needs no new decision | Add it as a task with its `Verify:` line, and note it under `Findings` |
+| A task cannot be completed as written, or its check cannot show what it should | It stays unticked. What is in the way becomes a finding or a question |
+| A correction or a later task makes the evidence of a ticked task doubtful | Untick it, replace its `Evidence:` line by `Reopened: <date>, <by what>`, and verify it again |
+| The user corrects something, or a guide is wrong, missing or contradictory | A finding. Do not rewrite guides on the side |
+| An existing defect that has nothing to do with this change | Not corrected, not recorded, and the change does not grow. Tell the user in the report: what is wrong, where, how it shows, and that Hive's `fix` skill fits. If it stands in the way of a task, that task stays unticked and says why |
+
+Findings go into `tasks.md`, or into `idea.md` when the change has none.
+
+**Handing a task to a subagent** suits tasks that are independent of each other. Give it the task, the specification, decision and guides it refers to and the project's conventions; it does not get the conversation. Its report is not evidence: inspect the result and carry out the check yourself before ticking. A question it raises about behavior, design or the plan is handled as the table in "What holds throughout" says.
+
+**Done when** every task is ticked with evidence, or stays unticked for a reason the files state.
+
+## 3. Check the whole
+
+Before saying anything is complete:
+
+| Take | Ask |
+| --- | --- |
+| The code | Is anything temporary left: instrumentation, experiments, disabled checks? |
+| Each ticked task | Does its evidence still hold after everything built since? |
+| Each departure, each added task, each correction by the user | Is it under `Findings`? |
+| The task that verifies the whole change | Was it carried out as written, after the last change to the code? It is not ticked as the proof of the whole while another task is unticked or a question is open |
+
+**Done when** every row was answered against the files and the code.
+
+## Complete
+
+Implementation is complete when every box in `tasks.md` is ticked, the verification tasks included, each with evidence that was actually obtained and still holds, and no question is open in `idea.md`, `design.md` or `tasks.md`. Without `tasks.md`: the change is built, its evidence is under `Verification` in `idea.md`, and no `Reopened:` line stands there.
+
+Then tell the user, in proportion to the change:
+
+- what was built, and what turned out harder than planned;
+- what was verified and how, and which evidence is from this session and which was recorded earlier;
+- what no check exercised, also when every task passed: the running application, real data, a client that calls the changed interface;
+- the choices you made yourself that somebody else will meet: a name in an interface, an error code, an existing test that had to change. Each departure is under `Findings`;
+- what comes next, why, and how to start it in a new session:
+
+| Where the change stands | Next |
+| --- | --- |
+| A question went to `idea.md` | Hive's `specify` skill |
+| A question went to `design.md` | Hive's `design` skill |
+| A question went to `tasks.md`, or work needs a plan | Hive's `plan` skill |
+| Built and verified | Hive's `close` skill. Say when a prerequisite change has to be closed first |
+
+When it is not complete, say what is done, what waits and for what; do not present the change as built. An independent review with Hive's `review` skill is always possible and never required.
+
+Name the next step and stop there: do not put an offer of your own beside it. When the user says to go on with another activity, continue with it in this session, from its own skill. Without that word, start nothing. Commit as the project's instructions and the user ask.
+
+## When the session stops early
+
+The ticked boxes say what is done, the findings and open questions what came up, and the code holds the rest. Usually that is all a later session needs.
+
+Keep a session log, `hive-implement.log.md` in the change folder, only when something a later session needs belongs in no artifact: what was tried and failed, where a task stopped half-way. [session-log.md](../../docs/session-log.md) says how it is written. Delete it when the implementation is complete.
 
 ## Not part of this activity
 
-- Deciding behavior or changing the specifications. That is Hive's `specify` skill.
+- Deciding behavior or changing a delta. That is Hive's `specify` skill.
 - Making significant technical decisions. That is Hive's `design` skill.
 - Changing the living specifications in `specs/`, or deleting the change. That is Hive's `close` skill.
 - Reviewing its own result independently. That is Hive's `review` skill.

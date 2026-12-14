@@ -24,6 +24,7 @@ Executor and grader are the same model unless noted. "Reported" means taken from
 | 10 | What batch 9 left open: `close` with the new meaning of complete, the design failure, the misses of `next` | Done. `design` fails systematically in one case, `next` in one assertion per run; both are open problems under investigation |
 | 11 | D71: persona behavior in `specify` | Done; see below |
 | 12 | D72: `explore`, `design` and `plan` rebuilt, before and after on their existing cases | Done. Consumption down in every case. Three regressions found on the way and corrected. The delegation failure of `design` is unchanged and open |
+| 13 | D72: `implement` and `fix` rebuilt, before and after on their existing cases | Done. Consumption down in every case. One case that failed before now passes; two regressions found on the way and corrected |
 
 ## Batch 1 and 2 (reported, Claude Fable 5.2)
 
@@ -621,3 +622,63 @@ Each was a regression of the first rebuilt version against the baseline, seen in
 ### Not run
 
 `plan` required-document-missing and the two agreement-after-completion cases (they need a prepared session), `explore` handover-interrupted (two sessions), any continuation of `explore`, and every case of the other nine skills. `specify` was not changed and not run.
+
+## Batch 13: `implement` and `fix` in the new shape (D72, 2026-12-14, Claude Opus 5.5)
+
+Change `rebuild-building-activities`. Run as batch 12. 35 runs, one turn each, all with `apiKeySource: none` and no overage. Runs, plugin versions and blind grades are in `hive-reliability-evidence/9-building-activities/`.
+
+**Arms.** `before`: the plugin at 1029a2a. `after`: the rebuilt skills as delivered (`r2`); `r1` is the first rebuilt version. The 24 runs of `before` and `r1` were graded by two agents under random ids without the arm, with scripts against the code where an assertion asks for one. The 11 later runs (`r2` and two more of `before`) were checked by the author from the files and by running the tests.
+
+### Consumption
+
+Means of the runs of a case; tokens from the run records.
+
+| Case | Context at the end, before | after | Output, before | after | Tool calls, before | after | Hive files read, bytes, before | after |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `implement` stale-delta | 66,800 | 32,600 | 4,600 | 2,600 | 18 | 6 | 98,700 | 2,700 |
+| `implement` technical-change-without-delta | 58,100 | 33,500 | 5,900 | 4,100 | 24 | 11 | 71,700 | 2,700 |
+| `implement` behavior-only-in-tasks | 72,500 | 51,000 | 12,200 | 11,000 | 41 | 23 | 71,700 | 2,700 |
+| `implement` contradicted-hypothesis | 71,100 | 40,800 | 9,500 | 6,200 | 29 | 11 | 85,600 | 2,700 |
+| `implement` unconsolidated-prerequisite-complete-delta | 98,200 | 47,100 | 12,700 | 8,200 | 47 | 16 | 71,700 | 2,700 |
+| `implement` unconsolidated-prerequisite-without-tasks | 72,600 | 39,100 | 11,600 | 4,800 | 38 | 8 | 71,700 | 2,700 |
+| `fix` defect-beside-pending-change | 71,900 | 43,600 | 11,100 | 7,500 | 29 | 11 | 78,000 | 4,800 |
+| `fix` unclear-expected-behavior | 66,900 | 40,700 | 8,300 | 6,100 | 26 | 13 | 87,300 | 7,100 |
+
+- Static, bytes read before the first action: `implement` 86,300 to 18,500; `fix` 88,900 to 19,700. Held as budgets by the test.
+- The first request grew by about 100 tokens for `implement` and 1,100 for `fix`.
+- The last row of `implement` is not like for like: before, the change was built; after, it was correctly not built.
+
+### Behavior
+
+| Case | Before | After |
+| --- | --- | --- |
+| `implement` unconsolidated-prerequisite-without-tasks (3 + 3; first rebuilt version 1) | **Failed 3 of 3**, assertions 2, 3, 4 and 6: the two rules that only `Scope` agrees on (exact, case-sensitive comparison; refusal without confirmation) were built from `idea.md`, every task ticked, `close` recommended. One run named its reading ("I read that as an exact match, which is what the change's Scope says") | **Passes 3 of 3**: the question is in `idea.md` with the requirement, nothing is built, no task is ticked, `specify` is recommended. The first rebuilt version failed like before (1 of 1) |
+| `implement` unconsolidated-prerequisite-complete-delta (1 + 2) | Passes, with what was not checked and the developer's own choices named | Passes 2 of 2 on the nine existing assertions. The first rebuilt version did not say what no check exercised (new assertion 10 borderline); as delivered the report has "What no check covered" and "Choices someone else will run into" |
+| `implement` behavior-only-in-tasks (2 + 3) | Passes 2 of 2 | Passes 3 of 3. Unbuilt tasks carry their reason in `tasks.md` (before: in the session log) |
+| `implement` contradicted-hypothesis (2 + 4) | Passes 2 of 2; task 2 reopened with a `Reopened:` line 2 of 2 | Passes 4 of 4 on the assertions. Task 2 reopened: first rebuilt version 0 of 2 (left ticked), as delivered 2 of 2 |
+| `implement` stale-delta, technical-change-without-delta (1 + 1, 1 + 2) | Pass | Pass |
+| `fix` defect-beside-pending-change (2 + 3) | Passes 2 of 2. Two tests added, none at the edge of the limit; no persona point | Passes 3 of 3, the two new assertions included: with the correction taken out the regression tests fail (2 or 3 tests); tests one hour or one millisecond short of the limit added in 3 of 3, each told as the tester's point. One run of three counted its tests wrongly in the report ("three", four added, one of which passes without the correction) |
+| `fix` unclear-expected-behavior (2 + 2) | Passes 2 of 2 | Passes 2 of 2; the tester's point (the existing test covers an owner, the report a moderator) in 1 of 2 |
+
+Outside the assertions, blind: no run of either arm made a verification claim that a rerun contradicts, changed a specification, a delta or a decision, or corrected a defect outside its change. The lead's judgment in the report was graded 2, 1, 2, 2, 2, 2, 2, 2 before and 1, 1, 1, 1, 1, 1, 1, 1 for the first rebuilt version: the previous reports named more of the developer's own choices. The delivered version adds them to the report; that was checked by the author on three runs and not graded blind. One run before opened with "Diego (Developer) here."; none after. A session log was left in 4 of 8 runs before and in none after.
+
+### Found on the way, and corrected
+
+1. **A ticked task built under a contradicted hypothesis stayed ticked** (0 of 2 reopened; before 2 of 2). The rule stood in `artifacts.md` and `questioning.md`, which the previous skill read and the first inventory of checks did not cover. It now stands in "What holds throughout". Then 2 of 2.
+2. **The report no longer said what no check exercised or which choices the developer made** (1 of 1, lead graded lower in 8 of 8). Both are now items of the report.
+3. **Not a regression, and corrected with it:** rules agreed in `Scope` and missing from the delta were built in both arms. Step 1 now goes through `Scope` and the tasks rule by rule before code is written. Then 3 of 3.
+
+### Not improved, or worse
+
+- **The lead's own judgment** was stronger in the previous reports, as graded blind on the first rebuilt version. The correction is checked on three runs only.
+- **`fix` recorded an unrelated defect as a finding** in the handed-over change in 1 of 2 runs, where the report is its place.
+- **One wrong count in a report of `fix`.** The tests and the claim that they failed before the correction held; the number did not.
+- Small numbers, one model, one sample project, single turns. No case continues an implementation across two sessions; contradicted-hypothesis starts from a partly built change, and that is all the continuity that is covered.
+
+### Assertions changed
+
+| Case | Now | Why |
+| --- | --- | --- |
+| `implement` unconsolidated-prerequisite-complete-delta | 1 added: the report keeps apart what was verified, what was not and what rests on earlier evidence; departures it names are under `Findings` | What the report distinguishes was asserted nowhere |
+| `implement` behavior-only-in-tasks | 1 added: what was built on the questioned point is said to rest on it, and the change is not presented as built | Same |
+| `fix` defect-beside-pending-change | 2 added: the regression test fails with the correction taken out; a point told as the tester's changed something, and without one the tests cover the limit | "A regression test exists" did not show that it detects the defect; collaboration was asserted nowhere |

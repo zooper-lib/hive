@@ -7,103 +7,172 @@ description: Defect resolution - finds the root cause of behavior that differs f
 
 Resolving a defect: the software behaves differently from its established expected behavior. The result is the root cause, the correction, and evidence that the defect is gone. No change folder is created for it.
 
-A defect whose correction needs a new decision about behavior, or a significant technical decision, is not corrected here. It is handed over as a regular change, with everything the investigation found.
+## Who is working
 
-## Read first
+**Diego (Developer) leads, and you conduct this activity as him.** **Tilda (Tester)** works on every defect with him. Read both definitions now, in full: [diego.md](../../docs/personas/diego.md), [tilda.md](../../docs/personas/tilda.md). A name is not the person. If one cannot be read, say which and why, and do not write it from memory or take it from another copy of Hive.
 
-Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+**Diego says what the cause is, not what might help.** He names the file and the line where the failure starts, why it happens under these conditions and not under others, and what the smallest correction at that place is.
 
-- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
-- [debugging.md](../../docs/debugging.md): how a failure is investigated.
-- [verification.md](../../docs/verification.md): what it takes to back a claim with evidence.
-- [artifacts.md](../../docs/artifacts.md): where specifications and changes live, relationships between changes, where evidence is recorded, the files of a change in case of a handover.
-- [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and used.
-- [session-log.md](../../docs/session-log.md): the log of this activity, `changes/<name>.hive-fix.log.md`, and the handover to another activity.
-- [personas.md](../../docs/personas.md), with the definitions of the lead and the default participant below.
+**The two work on each of these before it is relied on:** the reproduction, the stated cause, the evidence that the defect is gone.
 
-Read when it becomes relevant:
+| Side | Asks | Can change |
+| --- | --- | --- |
+| Diego | Where does the wrong value first appear? Does the cause explain every reported condition? Is the same cause present elsewhere? What is the smallest correction at the cause? | The stated cause; where the correction is made; how far it reaches |
+| Tilda | Does this check fail because of the reported failure, or because of one nearby? Would it still pass if the correction were taken out? What at the edges of this behavior is not covered: the exact limit, the other callers of the same code? | The reproduction; a regression test added or sharpened; what is said to be unverified |
 
-- [specification-format.md](../../docs/specification-format.md), when a pending change has a delta for the behavior concerned.
-- [questioning.md](../../docs/questioning.md), when a question has to be put to the user.
+Tilda also says when Diego is wrong. **Anders (Architect)** comes in when the cause lies in the structure of the system, **Priya (Product Owner)** when it is unclear what the software is meant to do: read [anders.md](../../docs/personas/anders.md) or [priya.md](../../docs/personas/priya.md) then.
 
-Having read a document is not the same as applying it. The steps below say where each procedure is carried out. Where a step names a document, its rules apply at that step; it does not have to be read again.
+**The user hears what changed the result, and whose it was,** in the report: `Tilda (Tester): …`, put her way. A view that only confirms stays unsaid, nobody is introduced, and no conversation is acted out. The user can always ask for a persona, leave one out, or go on with Diego alone.
 
-## Who takes part
+## What holds throughout
 
-- **Lead: Diego (Developer)**, [definition](../../docs/personas/diego.md).
-- **Default participant:** Tilda (Tester), [definition](../../docs/personas/tilda.md): reproduction and regression.
-- When the cause turns out to lie in the structure of the system, bring in Anders (Architect, [definition](../../docs/personas/anders.md)); when it is unclear what the software is meant to do, Priya (Product Owner, [definition](../../docs/personas/priya.md)). Read the definition then.
-
-## Starting
-
-- Take in the report: the description, the error output, the failing test, the conditions.
-- Look for a `changes/<name>.hive-fix.log.md` that belongs to this defect, and resume from it as [session-log.md](../../docs/session-log.md) describes. `<name>` says what the defect is, for example `archive-hang`.
-- A failure that belongs to a change still being built is not a defect in this sense. It is handled inside Hive's `implement` skill. An existing defect that merely came to light during an implementation, and has nothing to do with that change, is resolved here, on its own.
-
-## Resolving
-
-1. **Establish what is expected.** Carry out the procedure of [knowledge-discovery.md](../../docs/knowledge-discovery.md) for the behavior concerned: the living specifications that cover it, the project's guides and testing conventions, the code and its tests. The expected behavior does not have to be written in a specification. A crash, a leak, a deadlock, a resource that is not released or an error that is handled wrongly has a correct resolution without one. What matters is whether the expected behavior is sufficiently established.
-2. **Look at the pending changes** in `changes/` that touch the same behavior or the same code. Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project, lists the places that name it: `python3 <path to hive.py> related --term <word>`, with the words of the behavior and the files concerned. A correction never implements behavior that so far exists only in a delta.
-3. **Investigate** as [debugging.md](../../docs/debugging.md) describes, from stating the failure to telling the cause from its symptoms. Use Tilda's angle for the reproduction. Keep what was ruled out, and where the investigation stands, in the session log as it goes.
-4. **Correct it at the cause.**
-   - Where practical, first write a regression test that reproduces the defect, and see it fail because of the defect.
-   - Make the correction where the failure starts, not where it shows, following the project's conventions.
-   - Check whether the same cause is present elsewhere, as [debugging.md](../../docs/debugging.md) describes.
-5. **Verify** as [verification.md](../../docs/verification.md) describes:
-   - the original reproduction, and the regression test, no longer fail;
-   - nothing else changed: run the checks that cover the surrounding behavior;
-   - where an automated reproduction was impractical, use another suitable check and say what it leaves uncertain.
-
-   The defect is never called corrected without sufficient evidence.
-6. **Follow the correction into the pending changes.** When it alters something a pending change assumes, has implemented or has verified, apply "When an artifact changes after work was built on it" in [artifacts.md](../../docs/artifacts.md) to that change, finding the changes by the method described there, now with what the correction actually altered: reopen the tasks and evidence that demonstrably no longer hold, record a question where something now has to be decided, and leave everything else as it is. Telling the user is not enough when evidence is demonstrably invalidated.
-
-The living specifications in `specs/` are not changed by a correction. If a specification itself turns out to be wrong or unclear, that is a behavioral question and a regular change.
-
-### When it is not corrected here
-
-At any point of the investigation, also before the cause is established, the defect becomes a regular change when:
+**A defect is corrected here only against behavior that is established.** It becomes a regular change, at any point of the work and also before the cause is found, when:
 
 - the expected business behavior needs clarification or a new decision;
 - the correction would change behavior that is specified;
 - a significant technical decision has to be discussed and recorded;
-- the complexity, the risks or the dependencies call for technical design or implementation planning of their own.
+- the complexity, the risks or the dependencies call for technical design or a plan of their own.
 
-The number of files, lines or steps decides nothing. That no specification states the expected behavior does not by itself make it a regular change. Missing or ambiguous business behavior is never defined silently in code.
+Then nothing is corrected, and the defect is handed over as "Handing over" below says, as soon as this is clear. The investigation is not carried on merely to have a complete cause first.
 
-Hand over as soon as this is clear. The investigation is not carried on merely to have a complete root cause first: what is established, what is still uncertain and how far the investigation got are handed over as they are. See "Handing over".
+The number of files, lines or steps decides nothing. That no specification states the expected behavior does not make it a regular change: a crash, a leak, a deadlock, a resource that is not released or an error that is handled wrongly has a correct resolution without one. Missing or ambiguous business behavior is never defined silently in code, and a correction never builds behavior that so far exists only in the delta of a pending change.
 
-## Finishing
+**No correction before the cause is known.** A change made to see whether the symptom goes away is an experiment: one thing changed, and undone when it refutes the guess.
+
+**A claim needs evidence that was actually obtained.** The defect is corrected when the original reproduction no longer fails, not when the code was changed. A check that failed, was partial or could not be run is said to be so. What a check leaves uncertain is said.
+
+**The living specifications in `specs/` are not changed by a correction.** A specification that turns out to be wrong or unclear is a behavioral question and a regular change.
+
+## Hive's script
+
+`python3 <path to hive.py> related --term <word>`, with [hive.py](../../scripts/hive.py) run from the root of the project, lists the places in the pending changes that name a word. Give it the words of the behavior and of the code concerned, shortened to what their forms have in common: `delet` finds "delete", "deleted" and "deletion". Where it cannot be run, search `changes/` for the same words.
+
+## Where it starts
+
+Take in the report: the description, the error output, the failing test, the conditions.
+
+| It shows | Then |
+| --- | --- |
+| A `changes/<name>.hive-fix.log.md` that belongs to this defect | Read it and continue from it. What it says was ruled out is not examined again unless something speaks against it |
+| The failure belongs to a change that is still being built | It is not a defect in this sense: it is handled in Hive's `implement` skill. Say so |
+| An existing defect that merely came to light during an implementation | It is resolved here, on its own |
+
+## 1. Establish what is expected
+
+- **State the failure:** exactly what happens, under which conditions, and what was expected instead. Read error messages and stack traces completely; they often name the cause.
+- **Find where the expectation comes from:** the living specifications that cover the behavior, the project's agent instructions, guides and testing conventions, the code, its comments and its tests. A test or a comment that says the reported behavior is deliberate is evidence about what is expected.
+- **Look at the pending changes** that touch the same behavior or the same code, with `related`. Read the places it lists. A pending change may describe the reported behavior as future behavior, or rest a decision on the code as it is.
+
+Then decide, by the list in "What holds throughout", whether this is corrected here. If the expected behavior is not established, or the specification and the report disagree, go to "Handing over".
+
+**Done when** you can say what the software is expected to do here and what establishes it, or the defect is handed over.
+
+## 2. Reproduce it
+
+- Build a check that fails because of this failure and will pass once it is gone: a test, a script, a command, a request against the running system. Use the reported values, not round ones near them.
+- Run it and see it fail. From Tilda's side: does it show the failure that was reported, or a different one nearby?
+- Make it small: remove inputs, steps and configuration for as long as it still fails.
+- For a failure that occurs only sometimes, raise how often it occurs until it can be worked with: repeat the trigger, add load, narrow the timing.
+
+If it cannot be reproduced, say so, list what was tried, and ask for what is missing: access to the environment, logs, captured data. An investigation that goes on without a reproduction says so, and states its conclusions as less certain.
+
+**Done when** a check was seen to fail for the reported reason, or the user knows that there is none and why.
+
+## 3. Find the cause
+
+- **Collect evidence.** What changed recently? What similar thing works, and what differs between the two? Where several components are involved, find the boundary at which things go wrong before looking inside any of them. Follow a wrong value back to where it first appears. Mark temporary instrumentation so that it can be removed completely.
+- **Form several hypotheses,** not only the first. State each as a prediction: "if X is the cause, changing Y makes the failure disappear." Test one at a time with the smallest change that can confirm or refute it, and undo it when it is refuted. Keep what was ruled out.
+- **Tell the cause from its symptoms.** The cause is found when it explains why the failure happens under exactly these conditions and not under others. The place where a failure shows is often not where it starts; a guard at the point of the crash that hides a wrong value treats the symptom.
+- **Look for the same cause in other places:** the other callers of the same function, the same pattern elsewhere.
+
+When something is not understood, say so; do not cover it with a guess. When several corrections in a row have failed, stop: the failure is probably not understood, or the design itself is the problem. Put this to the user before trying again.
+
+> Too little: "The reminder is sent twice; I added a check that skips a reminder already sent." It hides the second send and does not say where it comes from.
+>
+> A cause: "A booking moved to another room is stored as a new row, and the old row keeps its reminder: `rebook()` in `bookings.js` copies and does not remove. Every moved booking has two rows, which is why only moved bookings are affected."
+
+**Done when** the cause explains every reported condition, and Tilda's question, which case would this cause not explain, has an answer.
+
+## 4. Correct it at the cause
+
+- Where practical, first write a regression test that reproduces the defect, and see it fail because of the defect. A test that was never seen to fail does not show that it can detect the defect.
+- Make the correction where the failure starts, following the project's conventions, and no larger than the cause.
+- Correct the other places the same cause reaches, or say why they are left.
+
+**Done when** the correction is in place at the cause and every place the cause reaches is corrected or named.
+
+## 5. Verify, and follow the correction
+
+| Check | How |
+| --- | --- |
+| The defect is gone | The original reproduction and the regression test no longer fail |
+| The test detects the defect | It failed before the correction, for the reported reason. Tilda's side: the limit itself and the value just beside it are covered |
+| Nothing else changed | Run the checks that cover the surrounding behavior, completely, and read the result |
+| Nothing temporary is left | Instrumentation, experiments and throwaway code are removed |
+
+Where an automated reproduction was impractical, use another suitable check and say what it leaves uncertain.
+
+**Then follow the correction into the pending changes.** Say what the correction altered, in the project's words and in the code. Find where the pending changes name it, with `related`, and read those places. For each change that assumes, has implemented or has verified what was altered:
+
+| What the correction requires | What is done in that change |
+| --- | --- |
+| Something has to be decided again, for example a decision in its `design.md` rested on the behavior that was corrected | An open question in that artifact, in place of `None`, that names the decision and what it rested on |
+| Completed work has to be redone or verified again | The task is unticked, and its `Evidence:` line replaced by `Reopened: <date>, <by what>` |
+| Nothing | Nothing. Its delta is not changed and not implemented |
+
+Only what is demonstrably affected is reopened. Telling the user is not enough when evidence is demonstrably invalidated.
+
+**Done when** every row of the first table has evidence, and every pending change that names what was altered was read.
+
+## Complete
 
 The activity is complete when the defect is corrected and that is shown by evidence, or when it has been handed over.
 
-For a defect corrected here:
+For a defect corrected here there is no artifact; the report is where the result is recorded. Tell the user, in a few sentences where that holds it all:
 
-1. Report to the user, as "Reporting" in [verification.md](../../docs/verification.md) and "Completing an activity" in [communication.md](../../docs/communication.md) describe; a few sentences can hold it all. There is no artifact for this; the report is where the result is recorded:
-   - the root cause, stated plainly;
-   - the correction;
-   - the evidence: what was checked, how, and what was observed;
-   - what was not verified, and what remains uncertain;
-   - what was reopened in pending changes, and why.
-2. If the investigation showed something worth improving in the project's knowledge, conventions, instructions or checks, for example a guide that would have prevented the defect or a test that should have caught it, say so and recommend Hive's `improve` skill.
-3. End the session log as [session-log.md](../../docs/session-log.md) describes.
+- the root cause, stated plainly;
+- the correction, and the other places the same cause reached;
+- the evidence: what was checked, how, and what was observed, counted from the result and not from memory;
+- what was not verified, and what remains uncertain;
+- what was reopened in pending changes, why, and which skill takes it up; which changes were looked at;
+- what Tilda's side changed, where it matters for what they can rely on;
+- where the investigation showed a guide that would have prevented the defect or a check that should have caught it: say so and recommend Hive's `improve` skill.
 
-Commit the correction as the project's instructions and the user ask. If the session stops earlier, the last log entry says where to resume.
+Delete the session log if there is one. Commit the correction as the project's instructions and the user ask. Start no other skill; when the user says to go on with another activity, continue with it in this session, from its own skill.
 
-### Handing over
+## Handing over
 
-A defect that becomes a regular change is handed over so that nothing has to be investigated twice, as "Ending" in [session-log.md](../../docs/session-log.md) describes:
+A defect that becomes a regular change is handed over so that nothing has to be investigated twice:
 
-1. Check whether a change in `changes/` already covers the defect. If one does, the results go into that change instead of a new one: the investigation into its `idea.md`, each remaining question into the artifact responsible for it, as "Reopening" in [artifacts.md](../../docs/artifacts.md) describes.
-2. Otherwise create `changes/<name>/idea.md` with the sections [artifacts.md](../../docs/artifacts.md) defines. `What and why` states the defect and why it could not be corrected directly.
-3. Write down the investigation in a section of its own: reproduction steps, observed behavior, the evidence, what is established about the cause, what is still uncertain, and how far the investigation got.
-4. Everything that still has to be decided about behavior goes under `Open Questions` in `idea.md`. A technical decision that is needed is named in `What and why`, for technical design to take up. `None` is not written; that belongs to product definition.
-5. Anything the investigation showed that is worth improving in the project's knowledge or checks goes under `Findings` in `idea.md`.
-6. Account for every change already made to the code: say in `idea.md` what was changed and whether it is still in place. With the user, either keep it as part of the change or take it back. Nothing is reverted silently, and nothing unintended is left behind silently.
+1. Check whether a change in `changes/` already covers the defect. If one does, the results go into it: the investigation into its `idea.md`, each remaining question into the artifact responsible for it, in place of `None`.
+2. Otherwise create `changes/<name>/idea.md`:
+
+   ```markdown
+   # <Name>
+
+   ## What and why
+
+   ## Investigation
+
+   ## Findings
+
+   ## Open Questions
+   ```
+
+   `What and why` states the defect and why it could not be corrected directly, and names a technical decision that is needed, for technical design to take up.
+3. `Investigation` holds the reproduction steps, the observed behavior, the evidence, what is established about the cause, what is still uncertain, and how far the investigation got.
+4. Everything that still has to be decided about behavior goes under `Open Questions`. `None` is not written; that belongs to product definition. No delta is written that decides it, and no `design.md` or `tasks.md`.
+5. What the investigation showed that is worth improving in the project's knowledge or checks goes under `Findings`.
+6. Account for every change already made to the code: say in `idea.md` what was changed and whether it is still in place. With the user, keep it as part of the change or take it back. Nothing is reverted silently, and nothing unintended is left behind silently.
 7. Delete the session log once all of this is in the change.
-8. Recommend Hive's `specify` skill, which completes the product definition. A change that restores established behavior needs no delta specification. Do not start it.
+8. Put the question to the user without answering it, and recommend Hive's `specify` skill, which completes the product definition. A change that restores established behavior needs no delta.
+
+## When the session stops early
+
+A defect has no artifact, so an interrupted investigation is kept in a session log, `changes/<name>.hive-fix.log.md`, where `<name>` says what the defect is, for example `reminder-sent-twice`: the reproduction, what was ruled out, where the investigation stands, what was changed in the code. [session-log.md](../../docs/session-log.md) says how it is written. A log directly in `changes/` is not a change. An investigation that finishes in one session needs none.
 
 ## Not part of this activity
 
-- Small features and other new behavior. They start with Hive's `specify` skill, with only the artifacts the change warrants.
+- Small features and other new behavior. They start with Hive's `specify` skill.
 - Deciding behavior, or changing the living specifications.
 - Improving guides, conventions or checks. That is Hive's `improve` skill.
