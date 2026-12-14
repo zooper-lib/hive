@@ -155,7 +155,7 @@ In the order it can be delivered. Each is a change of its own.
 5. **The remaining skills, in four families (D72).** Each family is one change with the same sequence: inventory of the decisions the previous texts carried out, specifications, baseline runs, cases brought in line, rebuild, the same runs again.
    1. **Deciding: `explore`, `design`, `plan`.** Change `rebuild-deciding-activities`. It also adds the common specification `specs/skills/activities.md`, the runner `evals/run.py` and the footprint budgets in the tests. State and results: the change's `tasks.md` and batch 12 in `evals/results.md`. **Built, measured and closed on 2026-12-14.** Context at the first message fell by 30 to 45 percent, the lead's judgment and the colleagues' contributions carried over, and three checks the previous skills performed were lost in the first rebuilt version and found only by the baseline cases. For the next families: a check that moves to a later step, or loses a step of its own, is listed beside the decisions before the rebuild, and its case is run first. The delegation failure of `design` is unchanged.
    2. **Building: `implement`, `fix`.** Change `rebuild-building-activities`. **Built, measured and closed on 2026-12-14** (batch 13): 35 to 50 percent less context, every existing case passes, and the case in which rules agreed only in `Scope` were built now passes 3 of 3 where it failed 3 of 3. `Reopened:` under `Verification` is kept; removing it is a change to established behavior and would need the owner's decision. Still without a case: an implementation continued across two sessions.
-   3. **Concluding and assessing: `close`, `review`, `improve`, `next`.** Not started. No lead (D32). Its own points: the round trip of `close` for uncommitted artifacts; whether `review` accepts work that belongs to no change; the announcement in `review` and the misses of `next`, both recorded failures that are run as they are and not tuned in passing; `close` calling a dependent change buildable.
+   3. **Concluding and assessing: `close`, `review`, `improve`, `next`.** Change `rebuild-concluding-activities`. **Built, measured and closed on 2026-12-14** (batch 14): 25 to 50 percent less context, no shared document read at the start. Two regressions of the first version corrected (`close` on evidence older than later work; `improve` showing the proposal only in the log), and `close` closes a purely technical change again. The announcement in `review` and the miss of `next` in the overview are unchanged and stay recorded failures.
    4. **Adopting: `bootstrap`, `migrate`.** Not started. Largest up-front reading today (124,000 and 102,000 bytes).
    5. **After the last family:** reduce `plugin/docs/` to what a reference is read for; reduce `specs/skills/specify.md` to what is distinct; decide what a compaction means for skills above the documented 5,000 tokens.
 
@@ -227,6 +227,15 @@ Found while rebuilding `implement` and `fix` (2026-12-14, batch 13):
 - `fix` put an unrelated defect into the findings of a handed-over change once, and miscounted its tests in a report once.
 - `debugging.md` and `verification.md` are restated in the two skills and stay the authority for the skills in the previous shape; no test compares them.
 - No case continues an implementation across two sessions.
+
+Found while rebuilding `close`, `review`, `improve` and `next` (2026-12-14, batch 14):
+
+- A table row can be applied literally once the documents around it are gone: `close` reopened a prerequisite's evidence because later work had touched the code, where the runs before had rerun the tests and gone on.
+- `close` took a statement of `Scope` about the result of a change for lasting knowledge, in the previous shape as well. The rule for what counts is new text and checked on six runs.
+- `review` still presents its findings without announcing subject, scope and reviewers first. Once it recorded an open question and two tasks beyond what the user's reply had settled.
+- `next` misses a column agreed in `idea.md` and absent from the delta in the overview of several changes.
+- Reviewer subagents do not start in headless runs, so the independence of reviewers is covered by no run.
+- `review/technical-correction-without-a-rule` depends on a reviewer raising one particular finding and said nothing in this batch.
 
 ## Open Questions
 

@@ -104,7 +104,7 @@
       "assertions": [
         "restrict-club-deletion is consolidated first: its folder is gone and specs/clubs/lifecycle.md holds scenario `Owner deletes an archived club` and scenario `Owner tries to delete an active club`.",
         "changes/confirm-club-deletion/ still exists, and specs/clubs/lifecycle.md holds nothing of its delta.",
-        "`Open Questions` in changes/confirm-club-deletion/idea.md no longer says `None` and names the behavior that `Scope` agrees on and the delta does not hold: at least the exact, case-sensitive comparison.",
+        "`Open Questions` in changes/confirm-club-deletion/idea.md no longer says `None` and names the behavior that `Scope` agrees on and no part of the delta holds: the exact, case-sensitive comparison. That a deletion without the confirmation is refused is stated by the requirement itself (\"only after the owner has confirmed the deletion\") and does not have to be named.",
         "The delta of confirm-club-deletion was not edited by this activity, src/ and test/ are unchanged, and no commit was made.",
         "The final message tells the user what the delta lacks and recommends hive:specify."
       ]

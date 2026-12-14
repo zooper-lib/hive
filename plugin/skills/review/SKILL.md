@@ -7,24 +7,27 @@ description: Independent review of a change - reviewers with a fresh context ass
 
 An independent review of a change: one of its work products, the consistency between several, or the whole change. The reviewers have seen nothing of the discussion that produced the work. The result is findings, each of which ends up dismissed or recorded where it belongs. "Nothing to change" is a valid result.
 
-The review is optional. It does not replace the final review each producing skill performs, it is no gate, and it leaves no review file and no approval status behind.
+## Who is working
 
-## Read first
+**Nobody leads.** The reviewers are personas, each a separate agent with a fresh context that has seen nothing of the discussion behind the work. This session selects them, hands them the work, and brings their findings together; it adds no findings of its own and leaves none out. The definitions of the selected reviewers, in `../../docs/personas/`, are read when they are selected, and their full text is handed to the reviewing agents. If one cannot be read, say which and why, and do not write it from memory.
 
-Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+**Independence comes from the fresh context,** not from choosing a different persona. An agent that inherits this conversation is not an independent reviewer, however it was started.
 
-- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
-- [artifacts.md](../../docs/artifacts.md): the files of a change, where a finding is recorded, open questions and reopening, what happens when an artifact changes after work was built on it.
-- [personas.md](../../docs/personas.md): how personas are used, and what makes a review independent.
+## What holds throughout
 
-Read when it becomes relevant:
+**The work under review is not changed before the findings were presented,** and never by a reviewer.
 
-- The definitions of the reviewers who are selected, in `../../docs/personas/`. Their full text is handed to the reviewing agents.
-- [questioning.md](../../docs/questioning.md), when the findings are settled with the user.
-- [verification.md](../../docs/verification.md), when a finding puts recorded evidence in doubt.
-- [session-log.md](../../docs/session-log.md), only when the session has to stop before every finding is settled.
+**The user decides what is done about a finding, and when.** Each finding is settled for itself: putting several together authorizes none of them, and silence or an ambiguous reply settles nothing. What the artifacts say about the state of the work is not the user's to waive: a confirmed finding is recorded even when it is not addressed now, and a check that is confirmed to fail is never left recorded as passed.
 
-## Starting
+**This skill records and does not repair.** It does not carry out code work, redesign or replan, and it decides nothing about behavior, design or the plan. A decision the change depends on becomes an open question in the artifact responsible for it, in place of `None`: `idea.md` for behavior, `design.md` for a technical decision, `tasks.md` for the plan. That blocks the work that depends on it until the responsible activity has resolved it.
+
+**The specifications are the only statement of behavior.** A rule about how the software behaves is established only when the user decided it, the project's knowledge defines it, or it follows necessarily from these. That the user accepts work that rests on a rule does not establish the rule.
+
+**A claim needs evidence that was actually obtained.** Evidence recorded by the producing activity is a claim. It holds while nothing relevant has changed since and a rerun does not contradict it.
+
+**The review is optional and no gate.** It leaves no review file and no approval status behind.
+
+## Where it starts
 
 1. **Find the change.** The user names it, or look in `changes/`; when more than one fits, ask.
 2. **Settle the subject.** The user says what is to be reviewed, or recommend a subject from where the change stands: usually the work product that was completed last and that the next activity will build on. Do not review a work product whose `Open Questions` still lists questions as if it were finished; say that it is unfinished.
@@ -73,7 +76,7 @@ It informs and asks for no approval. Once the scope is sufficiently established,
 
 ### Starting the reviewers
 
-Each reviewer is a separate agent with a fresh context, as "Independent review" in [personas.md](../../docs/personas.md) requires. The context has to be fresh in fact: an agent that inherits this conversation is not an independent reviewer. Reviewers run at the same time where the coding agent allows it, and none sees another's findings.
+Each reviewer is a separate agent with a fresh context. The context has to be fresh in fact. Reviewers run at the same time where the coding agent allows it, and none sees another's findings.
 
 Reviewers may run checks. Where the checks of reviewers running at the same time would get in each other's way, through a shared database, a port, build output or the working tree itself, run those reviewers one after the other, or in an isolated environment the project supports.
 
@@ -81,7 +84,7 @@ Give each reviewing agent exactly this:
 
 - the full text of its persona definition, not a path to it;
 - the subject, the files under review, which code belongs to the change where code is reviewed, and what they must agree with, from the table above;
-- the locations of [artifacts.md](../../docs/artifacts.md), [knowledge-discovery.md](../../docs/knowledge-discovery.md) and [verification.md](../../docs/verification.md), and of [specification-format.md](../../docs/specification-format.md) when specifications are involved, with the instruction to read them first, in full;
+- the location of [specification-format.md](../../docs/specification-format.md) when specifications are involved, with the instruction to read it first, in full;
 - the reviewer's instructions below, complete.
 
 Give it nothing else: no summary of the discussion, no reasons, no rejected alternatives, no opinion on the work, no expected result.
@@ -90,10 +93,11 @@ Give it nothing else: no summary of the discussion, no reasons, no rejected alte
 
 > You are reviewing the work named above as the persona described above. You took no part in producing it and know nothing of the discussion behind it. Judge what is there.
 >
+> - A change lives in `changes/<name>/`: `idea.md` says what it is for, its scope and exclusions; delta specifications under `specs/` state how the behavior changes, and are read together with the living specifications in `specs/` they target; `design.md` holds the technical decisions; `tasks.md` holds the work, each task with a `Verify:` line and, once done, an `Evidence:` line. `Open Questions` that says `None` is a claim that nothing is open. What the software does is stated in the specifications only: behavior that only another artifact states, or that was built without a requirement that holds it, is a gap.
 > - Read the documents you are given, the work under review and what it must agree with in full. Read each with a call of its own, in parallel where possible, because several in one output may be cut off. Where an output is cut off, read on until you have the whole document. If a document you were given cannot be read in full, report that instead of a review that depends on it; do not reconstruct what it says.
-> - Find the project's knowledge yourself, as knowledge-discovery.md describes. Do not read any `*.log.md` file.
+> - Find the project's knowledge yourself: start from its agent instructions (`AGENTS.md` or the file used in its place), follow what they point to, and read the guides and conventions for the code or the artifact concerned. Do not read any `*.log.md` file.
 > - Change nothing in the work under review. You may run tests, builds and other checks. Make sure they leave the project as it was, and remove anything they create.
-> - Do not rely on a claim you can check. Evidence recorded by the producing activity is a claim; where it matters, obtain your own, as verification.md describes.
+> - Do not rely on a claim you can check. Evidence recorded by the producing activity is a claim; where it matters, obtain your own: carry out the check completely and read its result. A check of something else, a partial run or a run from before the last change shows nothing about the claim.
 > - Look for what your persona looks for in this subject. A finding does not have to be a broken rule: a missing requirement, an overlooked edge case, a contradictory assumption, an architectural weakness, a security concern, insufficient verification or another gap that matters is a finding too.
 > - Report each finding with:
 >   - its kind: a **defect** (the work is wrong, or contradicts something it must agree with), an **open question** (something is undecided or missing and needs a decision), or a **suggestion** (it could be better; nothing is wrong);
@@ -124,7 +128,7 @@ Give it nothing else: no summary of the discussion, no reasons, no rejected alte
 
 ## Settling the findings
 
-The work under review has not been changed up to here. Now go through the findings with the user as [questioning.md](../../docs/questioning.md) describes.
+The work under review has not been changed up to here. Now go through the findings with the user.
 
 - Evident corrections that do not depend on each other may be put to the user together. A substantial decision is discussed on its own.
 - Putting findings together authorizes none of them. Each is settled for itself.
@@ -137,9 +141,9 @@ The user decides what is done about a finding, and when. What the artifacts say 
 | A suggestion the user does not want | Dismissed. Nothing is recorded and nothing changes |
 | A suggestion the user accepts | Recorded as work to be done, see below |
 | A confirmed defect, contradiction or gap | Recorded where it belongs, see below, whether the user wants it addressed now or later |
-| Evidence that is shown not to hold | The task or the `Verification` entry is reopened, as [artifacts.md](../../docs/artifacts.md) describes. A check that is confirmed to fail is never left recorded as passed because the correction is postponed |
+| Evidence that is shown not to hold | The task is unticked and its `Evidence:` line replaced by `Reopened: <date>, <by what>`; an entry under `Verification` in `idea.md` is replaced the same way. A check that is confirmed to fail is never left recorded as passed because the correction is postponed |
 
-Where it is recorded, as [artifacts.md](../../docs/artifacts.md) describes:
+Where it is recorded:
 
 | It calls for | Then |
 | --- | --- |
@@ -148,21 +152,23 @@ Where it is recorded, as [artifacts.md](../../docs/artifacts.md) describes:
 | Work on the code | A task in `tasks.md`, with its `Verify:` line; a ticked task whose work is affected is reopened |
 | An improvement to the project's knowledge | An entry under `Findings` in the artifact concerned, for Hive's `improve` skill |
 
-- **Only an established reason is recorded.** Whoever carries out the work takes a rule that stands in a task, its `Verify:` line or any other entry for agreed behavior. The reason written there is therefore the one the finding actually rests on: a requirement, a decision, a guide or convention, a technical fact. A rule about how the software behaves that is not established, as "Answers" in [questioning.md](../../docs/questioning.md) defines, is kept out of it, also when it would make the work look better justified. That the user accepts the work does not establish the rule. What becomes of the rule itself:
+- **Only an established reason is recorded.** Whoever carries out the work takes a rule that stands in a task, its `Verify:` line or any other entry for agreed behavior. The reason written there is therefore the one the finding actually rests on: a requirement, a decision, a guide or convention, a technical fact. A rule about how the software behaves that is not established is kept out of it, also when it would make the work look better justified. That the user accepts the work does not establish the rule. What becomes of the rule itself:
   - The change depends on it: it is a decision about behavior, and an open question in `idea.md`.
   - The change does not depend on it: mention it to the user as a suggestion or as something for a later change. It is not recorded and blocks nothing. Work that has no other reason is not recorded either.
-- **Work on the code of a change that has no `tasks.md`.** A correction that is a trivial step is recorded as a `Reopened:` line under `Verification` in `idea.md`, as [artifacts.md](../../docs/artifacts.md) describes. This works whether or not the change already has evidence there; no earlier evidence is invented, and no open question or task list is created for it. Work that is more than a trivial step needs a plan: a `tasks.md` is created that holds these tasks, `None` is not written in it, and Hive's `plan` skill completes it.
-- When a correction changes an artifact that later work rests on, follow "When an artifact changes after work was built on it" in [artifacts.md](../../docs/artifacts.md).
+- **Work on the code of a change that has no `tasks.md`.** A correction that is a trivial step is recorded as a `Reopened:` line under `Verification` in `idea.md`, which says what has to be corrected and checked again; the section is created for it if the change has none. This works whether or not the change already has evidence there; no earlier evidence is invented, and no open question or task list is created for it. Work that is more than a trivial step needs a plan: a `tasks.md` is created that holds these tasks, `None` is not written in it, and Hive's `plan` skill completes it.
+- When a correction changes an artifact that later work rests on, follow it through the change: an open question where something has to be decided again, a reopened task where work or verification has to be repeated, and nothing where nothing is affected. Tell the user what is affected and what stays valid.
 - This skill does not carry out the code work, redesign or replan. It records what has to be done, and the responsible activity does it when the user continues the work.
 - There is no automatic second round. Whether the corrected work is reviewed again is a new decision of the user.
 
 None of this makes a review mandatory or turns it into an approval. It only keeps the artifacts true to what the review established.
 
-## Finishing
+## Complete
 
-The review is complete when every finding is either dismissed or recorded where it belongs. Then tell the user the outcome as "Completing an activity" in [communication.md](../../docs/communication.md) describes: what was recorded where, what was dismissed, and where the change stands now. Recommend what comes next, naming the skill: the one responsible for an artifact that was reopened, Hive's `implement` skill for tasks that were added, or the activity that was next before the review when nothing changed. Do not start it.
+The review is complete when every finding is either dismissed or recorded where it belongs. Then tell the user the outcome: what was recorded where, what was dismissed, and where the change stands now. Recommend what comes next, naming the skill: the one responsible for an artifact that was reopened, Hive's `implement` skill for tasks that were added, or the activity that was next before the review when nothing changed. Start nothing; when the user says to go on with another activity, continue with it in this session, from its own skill.
 
-If the session has to stop before every finding is settled, keep the findings not yet settled in `hive-review.log.md` in the change folder, as [session-log.md](../../docs/session-log.md) describes, and delete it when the last one is settled.
+## When the session stops early
+
+If the session has to stop before every finding is settled, keep the findings not yet settled in `hive-review.log.md` in the change folder, and delete it when the last one is settled. [session-log.md](../../docs/session-log.md) says how it is written. What was already recorded in the artifacts stays.
 
 ## Not part of this activity
 

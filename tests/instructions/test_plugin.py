@@ -93,6 +93,11 @@ NEW_SHAPE = {
     "explore": {"start": ("priya", "cora"), "steps": 0, "budget": 19100},
     "implement": {"start": ("diego",), "steps": 3, "budget": 18700},
     "fix": {"start": ("diego", "tilda"), "steps": 5, "budget": 19800},
+    # No lead: nobody is read at the start, and no sides are stated.
+    "close": {"start": (), "steps": 0, "budget": 21000},
+    "review": {"start": (), "steps": 0, "budget": 19000},
+    "improve": {"start": (), "steps": 0, "budget": 13100},
+    "next": {"start": (), "steps": 0, "budget": 14200},
 }
 PERSONAS = os.path.join(PLUGIN, "docs", "personas")
 RE_STEP = re.compile(r"\n## (?=\d\. )")
@@ -111,8 +116,8 @@ class NewShape(unittest.TestCase):
         for name, shape, path, text in self.each():
             self.assertNotIn("## Read first", text)
             start = {"../../docs/personas/%s.md" % p for p in shape["start"]}
-            now = next(line for line in text.splitlines() if re.search(r"definitions? now, in full", line))
-            self.assertEqual({t for t, _ in RE_LINK.findall(now)}, start)
+            now = [line for line in text.splitlines() if re.search(r"definitions? now, in full", line)]
+            self.assertEqual({t for line in now for t, _ in RE_LINK.findall(line)}, start)
             who = text.split("## Who is working")[1].split("\n## ")[0]
             others = {t for t, _ in RE_LINK.findall(who)} - start
             self.assertTrue(all(t.startswith("../../docs/personas/") for t in others), others)
@@ -125,7 +130,7 @@ class NewShape(unittest.TestCase):
 
     def test_the_sides_are_stated_once(self):
         for name, shape, path, text in self.each():
-            self.assertEqual(text.count("| Side | Asks | Can change |"), 1)
+            self.assertEqual(text.count("| Side | Asks | Can change |"), 1 if shape["start"] else 0)
 
     def test_no_persona_is_described_a_second_time(self):
         # D70: one description per persona. A skill links the definitions and copies no sentence of them.

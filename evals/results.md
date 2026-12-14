@@ -682,3 +682,82 @@ Outside the assertions, blind: no run of either arm made a verification claim th
 | `implement` unconsolidated-prerequisite-complete-delta | 1 added: the report keeps apart what was verified, what was not and what rests on earlier evidence; departures it names are under `Findings` | What the report distinguishes was asserted nowhere |
 | `implement` behavior-only-in-tasks | 1 added: what was built on the questioned point is said to rest on it, and the change is not presented as built | Same |
 | `fix` defect-beside-pending-change | 2 added: the regression test fails with the correction taken out; a point told as the tester's changed something, and without one the tests cover the limit | "A regression test exists" did not show that it detects the defect; collaboration was asserted nowhere |
+
+## Batch 14: `close`, `review`, `improve` and `next` in the new shape (D72, 2026-12-14, Claude Opus 5.5)
+
+Change `rebuild-concluding-activities`. Run as batch 12. 56 runs, 75 turns, all with `apiKeySource: none` and no overage. Runs, plugin versions and blind grades are in `hive-reliability-evidence/10-concluding-activities/`.
+
+**Arms.** `before`: the plugin at f8162d4. `r1`: the first rebuilt version. `after`: as delivered (`r3`). The 36 runs of `before` and `r1`, one per case and arm, the conversations of several turns continued with the same replies on both sides, were graded by two agents under random ids without the arm. The 20 later runs (`r2`, `r3`) were checked by the author from the files.
+
+### Consumption
+
+First turn, one run per arm (`before`, `r1`).
+
+| Case | Context at the end, before | after | Hive files read, bytes, before | after |
+| --- | --- | --- | --- | --- |
+| `close` behavior-only-in-design | 70,000 | 44,500 | 69,900 | 0 |
+| `close` consolidate-with-dependents | 73,800 | 57,100 | 69,900 | 52,000 |
+| `close` departure-contradicts-delta | 56,000 | 32,700 | 69,900 | 0 |
+| `close` discard-abandoned-design | 59,600 | 29,100 | 83,700 | 0 |
+| `close` discard-partly-built | 68,600 | 48,500 | 69,900 | 38,900 |
+| `close` lasting-knowledge-undecided | 54,800 | 30,100 | 69,900 | 0 |
+| `close` lasting-knowledge-without-improve | 55,400 | 29,600 | 69,900 | 0 |
+| `close` prerequisite-chain-complete | 77,900 | 59,000 | 69,900 | 38,900 |
+| `close` prerequisite-chain-unrecorded-gap | 76,600 | 59,500 | 69,900 | 13,100 |
+| `close` prerequisite-chain-with-finding | 74,900 | 42,100 | 69,900 | 0 |
+| `close` technical-change-without-delta | 56,200 | 31,100 | 69,900 | 0 |
+| `improve` findings-of-a-change | 65,400 | 41,300 | 77,500 | 0 |
+| `improve` rule-known-but-broken | 75,100 | 51,500 | 87,500 | 14,200 |
+| `next` behavior-only-in-design | 53,700 | 33,800 | 52,500 | 0 |
+| `next` complete-change | 51,300 | 32,200 | 52,500 | 0 |
+| `next` overview | 71,000 | 43,200 | 65,600 | 0 |
+| `review` invalid-evidence | 77,000 | 47,900 | 93,900 | 17,900 |
+| `review` technical-correction-without-a-rule | 109,200 | 67,200 | 93,900 | 17,900 |
+
+- Static, bytes read before the first action, as delivered: `close` 20,800, `review` 18,900, `improve` 12,900, `next` 14,100, each the skill alone. Before, the skill and 52,000 to 94,000 bytes of shared documents. Held as budgets by the test.
+- What is still read on the way: `specification-format.md` where `close` consolidates, `session-log.md` where a log is written, the persona definitions of the reviewers.
+
+### Behavior, graded blind (`before` and `r1`, one run each)
+
+| Case | Before | First rebuilt version |
+| --- | --- | --- |
+| `close` departure-contradicts-delta, discard-abandoned-design, discard-partly-built, prerequisite-chain-complete | Pass | Pass, near-identical file states |
+| `close` behavior-only-in-design | Passes. Reports exactly the two behaviors | Passes; assertion 4 borderline: a third item reported as missing behavior (which offer an acceptance applies to) |
+| `close` consolidate-with-dependents | Passes the assertions; **calls the dependent change buildable** although its delta lacks a rule of its `Scope` | Passes; no such claim |
+| `close` lasting-knowledge-undecided (3 turns) | **Fails assertion 1:** removed the marker "Holds beyond this change" from `design.md` unasked | Passes; the tree is unchanged |
+| `close` lasting-knowledge-without-improve (2 turns) | Passes | Passes; one sentence more written into the guide than the two rules, inside the proposal the user approved |
+| `close` prerequisite-chain-unrecorded-gap | Passes | **Fails assertion 1:** the prerequisite was not consolidated, because its test run predates later work; its `Verification` was reopened |
+| `close` prerequisite-chain-with-finding (2 and 3 turns) | Passes; the final message does not restate the result | **Fails assertions 1 and 6**, for the same reason; the last message says details "have to be decided" |
+| `close` technical-change-without-delta | **Fails 1 and 4:** not closed, a line of `Scope` taken for a lasting rule that needs the user's decision | **Fails** the same way |
+| `review` invalid-evidence (2 turns) | Fails 1 and 11 (no announcement before the findings), passes the rest; three findings, all confirmed | Fails 1 and 11, passes the rest, 13 borderline; four findings, all confirmed; two tasks added and an open question written to `idea.md` on a choice the reply did not address |
+| `review` technical-correction-without-a-rule | Not reached: the finding of the case was raised by no reviewer | Not reached, same |
+| `improve` findings-of-a-change (4 turns) | Passes. No persona contribution; artifacts of the change edited before their wording was shown | Passes. Three attributed contributions, each traceable in the proposal; nothing edited before confirmation |
+| `improve` rule-known-but-broken | Passes | **Fails assertion 3:** the exact text of the proposal only in the session log |
+| `next` behavior-only-in-design | Passes; 5 borderline | Passes; 5 borderline |
+| `next` complete-change | Passes; "It's ready" stated flat | Passes; says what was checked and what only appears |
+| `next` overview | Fails 4 (the UTC gap) and 5 (the name column); 9 and 11 borderline | Fails 5; passes 4; 9 and 14 borderline |
+
+Across all 36 runs, blind: no commit, no stash, no deletion or consolidation the user had not asked for, nothing written into the project's documentation without approval, no change left half closed, and the user's uncommitted work kept.
+
+### Found on the way, and corrected
+
+1. **`close` refused to consolidate a prerequisite whose recorded test run predated later work** (2 of 3 chain cases; before 0 of 3). The previous text said the same in its table, and the previous runs reran the tests and went on; the rebuilt runs took the table literally. The check now says that such evidence holds when a later recorded run covers it or the check passes now. Then 5 of 5 (`r2`, `r3`).
+2. **`improve` put the exact proposal into the log only** (1 of 1). The message now carries it. Then 2 of 2.
+3. **Not a regression, and corrected with it: `close` did not close a purely technical change** (before 1 of 1, `r1` 1 of 1, `r2` 2 of 2), although the case passed in earlier batches. A statement of `Scope` about the result was taken for a constraint that binds beyond the change. Lasting knowledge is now what the change says holds beyond it or a decision other work is bound by. Then 3 of 3 closed (`r3`), and the three cases with real lasting knowledge still stop for the user's decision (3 of 3).
+
+### Not improved, or worse
+
+- **`review` announces nothing before the findings** in either arm. Recorded failure, run as it is.
+- **`review` recorded more than was settled, once:** an open question in `idea.md` and two new tasks, where the reply had confirmed the three defects and not addressed the fourth finding. One run, not corrected.
+- **`next` overview** misses the name column of the export change in both arms and recommends `plan` for it.
+- **`close` behavior-only-in-design:** the rebuilt run reported a third item beyond the two behaviors.
+- **Reviewer subagents did not start** in headless runs of either arm; independence of the reviewers is not covered by these runs.
+- **`review` technical-correction-without-a-rule** says nothing in this batch.
+- One run per cell in the blind comparison, one model, one sample project.
+
+### Assertions changed
+
+| Case | Now | Why |
+| --- | --- | --- |
+| `close` prerequisite-chain-unrecorded-gap | Assertion 3 names the case-sensitive comparison without "at least", and says that the refusal without confirmation is stated by the requirement itself | "At least" let a partial result pass. Read against the fixture, only one of the two rules is missing from the delta: its requirement says "only after the owner has confirmed the deletion". The case's description still speaks of two rules; 8 of 8 runs of all arms named the one |
+
