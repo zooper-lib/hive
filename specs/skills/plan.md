@@ -3,7 +3,7 @@
 ## Purpose
 What Hive's `plan` skill reliably achieves for one change beyond what `specs/skills/activities.md` requires of every activity: tasks that a fresh session can carry out, in order, each with a check that could fail, covering every requirement and every technical decision of the change, as `tasks.md`.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Planning starts from settled behavior and settled decisions
 The skill SHALL plan only on behavior and technical decisions that are settled, and SHALL establish that for itself at every start.

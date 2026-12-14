@@ -3,7 +3,7 @@
 ## Purpose
 What Hive's `explore` skill reliably achieves for one idea beyond what `specs/skills/activities.md` requires of every activity: an idea understood well enough that the user can decide what happens to it, kept in `ideas/<name>/idea.md` so that it stands without the conversation.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Where an exploration starts
 The skill SHALL start from a new thought or from an idea in `ideas/`, and SHALL find out first whether the project already covers it.

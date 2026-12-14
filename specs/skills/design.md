@@ -3,7 +3,7 @@
 ## Purpose
 What Hive's `design` skill reliably achieves for one change beyond what `specs/skills/activities.md` requires of every activity: the significant technical decisions that have to be made before the change can be built, made openly with their reasons and grounded in the code as it is, as `design.md`, with the behavior left untouched.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Design starts from settled behavior
 The skill SHALL design only on behavior that is settled, and SHALL establish that for itself at every start.

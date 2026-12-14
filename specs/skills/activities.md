@@ -3,7 +3,7 @@
 ## Purpose
 What every Hive skill in the new shape reliably does, whatever its activity: who decides, how the lead and the other personas work, how questions are put, where the state of the work is, how work moves between activities, how completion and correctness are established, and what the instructions may cost. The specification of a single skill states only what is distinct to it.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Skills in the new shape
 The requirements of this specification SHALL hold for `specify`, `explore`, `design` and `plan`.
