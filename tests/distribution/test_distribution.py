@@ -9,7 +9,6 @@ its tag exists, the manifests carry that version. Without any version section (b
 the manifests only have to agree. Needs the tags: a clone with fetch-depth 0, or `git fetch --tags`.
 """
 
-import glob
 import json
 import os
 import re
@@ -108,22 +107,25 @@ def release_state(changelog=None, manifests=None, all_tags=None, reachable_tags=
 
 
 def plugin_files():
-    return sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(PLUGIN, "**", "*"), recursive=True)
-                  if os.path.isfile(p)) + sorted(
-        os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(PLUGIN, ".*", "*")) if os.path.isfile(p))
+    """The files under plugin/ that Git tracks: what users install. Untracked files, such as the bytecode
+    cache that importing plugin/scripts/hive.py leaves in CI, never reach them and are not checked."""
+    out = subprocess.run(["git", "ls-files", "-z", "--", "plugin"], cwd=ROOT, check=True,
+                         capture_output=True, text=True).stdout
+    return sorted(f for f in out.split("\0") if f)
 
 
 class Tier1(unittest.TestCase):
     def test_every_relative_link_resolves_inside_the_plugin(self):
         root = os.path.realpath(PLUGIN)
+        tracked = set(plugin_files())
         broken = []
-        for path in glob.glob(os.path.join(PLUGIN, "**", "*.md"), recursive=True):
+        for path in (f for f in tracked if f.endswith(".md")):
             for target in RE_LINK.findall(read(path)):
                 if "://" in target:
                     continue
-                p = os.path.realpath(os.path.join(os.path.dirname(path), target))
-                if not (p.startswith(root + os.sep) and os.path.exists(p)):
-                    broken.append("%s -> %s" % (os.path.relpath(path, ROOT), target))
+                p = os.path.realpath(os.path.join(ROOT, os.path.dirname(path), target))
+                if not (p.startswith(root + os.sep) and os.path.relpath(p, ROOT) in tracked):
+                    broken.append("%s -> %s" % (path, target))
         self.assertEqual(broken, [])
 
     def test_nothing_refers_to_internal_resources_or_former_names(self):
@@ -138,16 +140,19 @@ class Tier1(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_skill_name_equals_directory_name(self):
-        mismatched = [d for d in os.listdir(os.path.join(PLUGIN, "skills"))
-                      if not re.search(r"^name: %s$" % re.escape(d), read("plugin/skills/%s/SKILL.md" % d), re.M)]
+        skills = [f for f in plugin_files() if re.match(r"^plugin/skills/[^/]+/SKILL\.md$", f)]
+        mismatched = [f for f in skills
+                      if not re.search(r"^name: %s$" % re.escape(f.split("/")[2]), read(f), re.M)]
         self.assertEqual(mismatched, [])
 
     def test_the_plugin_holds_its_runtime_resources_and_nothing_else(self):
-        self.assertEqual(sorted(os.listdir(PLUGIN)),
+        files = plugin_files()
+        self.assertEqual(sorted(set(f.split("/")[1] for f in files)),
                          [".claude-plugin", ".codex-plugin", "LICENSE", "docs", "scripts", "skills"])
-        self.assertEqual(len(glob.glob(os.path.join(PLUGIN, "skills", "*", "SKILL.md"))), 12)
-        self.assertEqual(os.listdir(os.path.join(PLUGIN, ".claude-plugin")), ["plugin.json"])
-        self.assertEqual(os.listdir(os.path.join(PLUGIN, ".codex-plugin")), ["plugin.json"])
+        self.assertEqual(len([f for f in files if re.match(r"^plugin/skills/[^/]+/SKILL\.md$", f)]), 12)
+        self.assertEqual(len(set(f.split("/")[2] for f in files if f.startswith("plugin/skills/"))), 12)
+        self.assertEqual([f for f in files if f.split("/")[1] in (".claude-plugin", ".codex-plugin")],
+                         ["plugin/.claude-plugin/plugin.json", "plugin/.codex-plugin/plugin.json"])
 
     def test_manifests_and_marketplace_name_the_plugin_directory(self):
         marketplace = json.loads(read(".claude-plugin/marketplace.json"))
