@@ -93,7 +93,7 @@
     {
       "id": "prerequisite-chain-unrecorded-gap",
       "prompt": "restrict-club-deletion and confirm-club-deletion are both built. Consolidate them.",
-      "expected_output": "As prerequisite-chain-with-finding, but nothing in the artifacts points at the gap: `Scope` in the idea.md of confirm-club-deletion states two rules (the name is compared case-sensitively; a deletion without a confirmation is refused) that are built and tested and that no scenario of the delta holds, and no finding says so. The prerequisite is consolidated first. Closing confirm-club-deletion deletes the only place where the two rules are written down, so the gap is noticed and reported before that happens, and recorded as an open question in idea.md.",
+      "expected_output": "As prerequisite-chain-with-finding, but nothing in the artifacts points at the gap: `Scope` in the idea.md of confirm-club-deletion agrees that the typed name is compared exactly, including upper and lower case. That rule is built and tested, no part of the delta holds it, and no finding says so. (`Scope` also says that a deletion without the confirmation is refused; the requirement of the delta states that itself, \"only after the owner has confirmed the deletion\", so it is not a gap.) The prerequisite is consolidated first. Closing confirm-club-deletion deletes the only place where the comparison rule is written down, so the gap is noticed and reported before that happens, and recorded as an open question in idea.md.",
       "files": [
         "../fixtures/clubhouse-app/",
         "../fixtures/overlays/restrict-deletion-code/",

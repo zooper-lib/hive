@@ -18,7 +18,7 @@ RE_SAME = re.compile(r"<!-- same: ([a-z-]+) -->\n(.*?)<!-- /same: \1 -->", re.S)
 RE_COMMAND = re.compile(r"hive\.py>? ([a-z]+)\b")
 
 # Passages that are meant to be identical, and how many places hold each.
-SAME = {"idea-template": 2, "delta-template": 2}
+SAME = {"delta-template": 2}
 
 
 def documents():
@@ -87,19 +87,19 @@ class Skills(unittest.TestCase):
 # budget in bytes for what is read before the first action: the skill and those definitions. A budget is
 # raised on purpose, here, and never by itself. The previous shape read 86,000 to 124,000 bytes.
 NEW_SHAPE = {
-    "specify": {"start": ("priya", "cora", "tilda"), "steps": 5, "budget": 29700},
-    "design": {"start": ("anders", "diego", "tilda"), "steps": 4, "budget": 28800},
-    "plan": {"start": ("diego", "tilda"), "steps": 4, "budget": 21100},
-    "explore": {"start": ("priya", "cora"), "steps": 0, "budget": 19100},
-    "implement": {"start": ("diego",), "steps": 3, "budget": 18700},
-    "fix": {"start": ("diego", "tilda"), "steps": 5, "budget": 19800},
+    "specify": {"start": ("priya", "cora", "tilda"), "steps": 5, "budget": 30100},
+    "design": {"start": ("anders", "diego", "tilda"), "steps": 4, "budget": 29700},
+    "plan": {"start": ("diego", "tilda"), "steps": 4, "budget": 21500},
+    "explore": {"start": ("priya", "cora"), "steps": 0, "budget": 19400},
+    "implement": {"start": ("diego",), "steps": 3, "budget": 18800},
+    "fix": {"start": ("diego", "tilda"), "steps": 5, "budget": 19900},
     # No lead: nobody is read at the start, and no sides are stated.
     "close": {"start": (), "steps": 0, "budget": 21000},
-    "review": {"start": (), "steps": 0, "budget": 19000},
+    "review": {"start": (), "steps": 0, "budget": 19200},
     "improve": {"start": (), "steps": 0, "budget": 13100},
     "next": {"start": (), "steps": 0, "budget": 14200},
-    "bootstrap": {"start": ("priya", "diego", "tilda"), "steps": 0, "budget": 26600},
-    "migrate": {"start": (), "steps": 0, "budget": 20500},
+    "bootstrap": {"start": ("priya", "diego", "tilda"), "steps": 0, "budget": 26900},
+    "migrate": {"start": (), "steps": 0, "budget": 20800},
 }
 PERSONAS = os.path.join(PLUGIN, "docs", "personas")
 RE_STEP = re.compile(r"\n## (?=\d\. )")

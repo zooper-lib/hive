@@ -127,7 +127,7 @@ Specifications that keep their meaning and consistency only together, for exampl
 A pending change builds on a baseline: the living specifications its deltas target and, where it depends on another pending change, what that change's deltas introduce. A change is never presented as ready while part of its baseline is missing.
 
 1. **Work out the mappings and the dependencies first,** for all pending changes in scope: which living specifications each builds on, and which other pending change. A source change can refer to behavior that only another pending change introduces, whether or not the source declares that.
-2. **Migrate in that order:** the living specifications first, then prerequisites before the changes that depend on them. Dependencies are declared under `Depends on` in `idea.md`, one bullet per prerequisite with the migrated name of the change and what is needed from it.
+2. **Migrate in that order:** the living specifications first, then prerequisites before the changes that depend on them. Dependencies are declared under `Depends on` in `idea.md`, one bullet per prerequisite, written `- <migrated folder name of the change>: <what is needed from it>`.
 3. **Where a prerequisite is missing or not migrated, a dependency cannot be preserved, or its mapping cannot be established,** the change is either left unmigrated, with the reason reported, or migrated with the gap as an open question in its `idea.md`. It is never shown as ready.
 
 Each change becomes `changes/<name>/` with the files and sections named in "What holds throughout". Where `changes/` already holds a change of that name, treat it as an existing living specification is treated: reported as already represented where its identity and equivalent content can be established reliably, a collision otherwise.
@@ -158,7 +158,7 @@ Progress is preserved where it can be established reliably. An activity that was
 - the migrated artifact does what it is there for: it covers its scope, every decision the source records is in it, no assumption that matters is unconfirmed and unrecorded, and it contradicts neither itself, nor the other artifacts of the change, nor the migrated specifications;
 - no question is unresolved and no assumption has become invalid.
 
-This checks the converted artifact. It does not repeat the activity that produced it, and it needs no new approval. It is the only case in which this skill writes `None`.
+This checks the converted artifact. It does not repeat the activity that produced it, and it needs no new approval. A tension between the change and other knowledge of the project that the source did not raise was there before the migration and is not created by it: it is named in the account, for the user to take up, and does not make a completed artifact incomplete. It is the only case in which this skill writes `None`.
 
 Otherwise `None` is not written, and what is missing or uncertain is a question under `Open Questions` of the responsible artifact, for its activity to take up. An activity that was complete in the source can still need clarification when its converted artifact does not meet Hive's requirements.
 

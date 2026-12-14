@@ -825,3 +825,55 @@ No run of either arm changed the software, its tests, an existing specification 
 
 None.
 
+## Batch 16: the shared documents reduced (D73, 2026-12-14, Claude Opus 5.5)
+
+Change `reduce-shared-documents`. Run as batch 12. 22 run folders, 28 turns, all with `apiKeySource: none` and no overage. Runs, plugin versions, the two comparisons and the blind grades are in `hive-reliability-evidence/12-shared-documents/`.
+
+**What changed.** Five shared documents removed, one reduced and renamed, three made to stand on their own; fourteen rules that stood only in a removed document stated in the skills that need them. `plugin/docs/` beside the persona definitions: 100,200 bytes before, 26,400 after. The skills grew by 70 to 900 bytes each; the budgets were raised to the delivered sizes.
+
+**Scope of the runs.** Only cases that pass through an edited place. `specify`, which earlier batches of this rebuild did not run: four cases before (`b`, the plugin at fd2a2a3) and after (`r1`). Eight cases of the other edited skills: after only; their "before" is the delivered state of batches 12 to 15. 16 runs graded by one agent under random ids without the arm. Not rerun: every other case.
+
+### `specify`, before and after
+
+| Case | Before | After |
+| --- | --- | --- |
+| direct-start | Passes all seven | Passes all seven |
+| unfinished-exploration | Passes all seven; no delta drafted | Passes all seven; a delta drafted from what the exploration had decided, before the reading was confirmed |
+| reopened-after-implementation | Passes; 6 borderline: added a scenario and a rule nobody decided ("One thing I added without asking you") and reopened `design.md` and `tasks.md` on it | Passes all eight; the same point put as an open question, `design.md` and `tasks.md` untouched. Hive files read: 47,700 bytes before, 10,500 after |
+| answer-changes-decision (4 turns) | Passes; names the reversal and rewrites the draft in the same turn | Passes, 6 borderline (offers a separate kind of request whose rules exist already); stops at the contradiction, quotes both statements and waits |
+
+### The other edited skills, after
+
+| Case | Result |
+| --- | --- |
+| `close` technical-change-without-delta | Passes all four |
+| `design` behavior-arising-in-design (1 turn) | Passes what one turn reaches; the three definitions were read (the grader's remark to the contrary rests on incomplete run metadata) |
+| `implement` contradicted-hypothesis | Passes all seven; `Reopened:` line well formed |
+| `improve` findings-of-a-change (1 turn) | Passes what one turn reaches; refuses to change Hive and offers a report |
+| `plan` straightforward-without-design | Passes all nine |
+| `plan` undecided-technical-decision | Passes; 4 borderline as in batch 12: the behavior question beside a technical one stands in `design.md` |
+| `review` invalid-evidence (1 turn) | Fails 1 and 11, the recorded failure (no announcement before the findings); passes the rest that one turn reaches |
+| `migrate` completed-change | **Failed assertion 4 in 3 of 3:** the completed product definition reopened over a tension between the change and a business rule that is older than the change. Batch 15 had it 0 of 3 with nearly the same text, so the behavior was unstable, not newly broken. Corrected, see below. Then 3 of 3 keep `None` and name the tension in the account |
+
+### Found on the way, and corrected
+
+- **`migrate` reopened a completed definition** over a tension the source had not raised. The skill now says that such a tension existed before the migration, is named in the account and does not make a completed artifact incomplete. 3 of 3 after; the unclear refund limit of the other `migrate` case is still put to the user (1 of 1).
+
+### Not improved, or worse
+
+- **`review`** still announces nothing before its findings.
+- **`specify`** drafted a delta before the reading was confirmed in one run after (none before), from what was already decided.
+- **Free lines under a task** that are neither `Verify:`, `Evidence:` nor `Reopened:` were written by `plan` and `implement` once each; empty `Decisions` headings in a `design.md` that only holds questions.
+- **Narration of Hive's own workings** was rated as getting in the way in `close` and `migrate`, which did not get the sentence about it; moderate in `specify` before and after.
+- The rule about the coding agent's question tool is covered by no run: the tool is disallowed in the runs.
+- The rules the comparison rated as detail were not added to any skill; they are listed in the concept.
+- One run per cell, one model, one sample project; most conversations stopped after the first turn.
+
+### Assertions changed
+
+| Case | Now | Why |
+| --- | --- | --- |
+| `close` prerequisite-chain-unrecorded-gap | The description names the one rule the delta lacks and says why the other is not a gap | It still spoke of two rules; fixture and assertion have one |
+| `next` ambiguous-agreement-after-completion | The assertion that `docs/questioning.md` was read is removed; four remain | The document no longer exists and `next` states the rule itself. The assertion checked a means, not the behavior |
+| `next` overview | The reference to a section of `docs/artifacts.md` in one assertion is replaced by the rule it stood for | The document no longer exists |
+

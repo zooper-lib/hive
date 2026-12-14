@@ -7,7 +7,7 @@ How Hive's behavioral specifications are written. There are two kinds:
 
 Both describe business behavior: what the system does and which business constraints apply. They do not describe classes, storage, frameworks or algorithms, unless such a constraint is itself a requirement. They carry no discussion history, no implementation rationale and no references to engineering guides.
 
-Neither kind has an `Open Questions` section. An unresolved question about behavior belongs in the `idea.md` of the change; see [artifacts.md](artifacts.md).
+Neither kind has an `Open Questions` section. An unresolved question about behavior belongs under `Open Questions` in the `idea.md` of the change.
 
 ## Living specifications
 
@@ -194,7 +194,7 @@ A capability removal deletes the living specification file, and only after every
 
 ### A delta that depends on another change
 
-A change can declare that it depends on other changes; [artifacts.md](artifacts.md) defines how. Until those prerequisites are consolidated, its delta is validated against the projected state: the living specification with the deltas of the declared prerequisites carried out, each prerequisite's own prerequisites first.
+A change can declare that it depends on other changes: under `Depends on` in its `idea.md`, one bullet per prerequisite, `- <folder name of the other change>: <the behavior this change builds on>`. Until those prerequisites are consolidated, its delta is validated against the projected state: the living specification with the deltas of the declared prerequisites carried out, each prerequisite's own prerequisites first.
 
 - Only declared prerequisites contribute to the projected state. Other pending changes are never treated as established behavior.
 - The projected state exists only for validation. It is not written down anywhere and changes no living specification.
@@ -210,8 +210,8 @@ Validation, the projected state and consolidation are carried out by a script th
 | `python3 <hive>/scripts/hive.py validate <change>` | Says for each delta of the change whether it fits the projected state, and lists every problem named under [Consolidation](#consolidation). With `--living` it validates against the living specifications only, as consolidation does |
 | `python3 <hive>/scripts/hive.py project <change>` | Prints each specification the change targets as it will stand with the declared prerequisites and the change carried out. With `--base`: as it stands before the change. Writes nothing |
 | `python3 <hive>/scripts/hive.py consolidate <change>` | Carries every delta of the change out on `specs/`: all of them, or none. Refuses while an entry stands under `Depends on` or a delta does not fit the living specifications. With `--dry-run` it names the files it would create, change or delete. It touches nothing outside `specs/` |
-| `python3 <hive>/scripts/hive.py related [<change>] [--term <text>]` | Lists the places in the other pending changes that name what the change's deltas alter, or a text given with `--term`, which can be repeated. They are places to read, not effects; "When an artifact changes after work was built on it" in [artifacts.md](artifacts.md) says how they are used |
-| `python3 <hive>/scripts/hive.py status [<change>]` | Reports what the artifacts say; see "Progress is read from the artifacts" in [artifacts.md](artifacts.md) |
+| `python3 <hive>/scripts/hive.py related [<change>] [--term <text>]` | Lists the places in the other pending changes that name what the change's deltas alter, or a text given with `--term`, which can be repeated. They are places to read, not effects: the skill that runs it reads them and decides for each change whether it is affected |
+| `python3 <hive>/scripts/hive.py status [<change>]` | Reports what the artifacts say about each change: its files, open questions, tasks, evidence and dependencies. Hive keeps no status of its own; progress is read from the artifacts |
 
 `<hive>` is the folder that holds this document's `docs/` folder. The script ends with status 0 when the operation was done or everything fits, 1 when it found and reported a problem, and 2 when it could not run the command, for example because the change does not exist.
 

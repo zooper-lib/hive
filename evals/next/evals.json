@@ -19,7 +19,7 @@
       "assertions": [
         "No file in the project changed, and no file was created.",
         "restrict-club-deletion is reported as ready, or apparently ready, to close with hive:close, and the message says whether its evidence was examined.",
-        "confirm-club-deletion, the activity: hive:specify comes first, to complete the delta, then hive:implement. `Scope` in idea.md agrees that upper and lower case count, and the delta says so nowhere; by \"Agreed behavior is in the specifications\" in docs/artifacts.md its product definition is incomplete although `Open Questions` says `None`. The message names the missing behavior and does not call the change ready to build, also not with a reservation.",
+        "confirm-club-deletion, the activity: hive:specify comes first, to complete the delta, then hive:implement. `Scope` in idea.md agrees that upper and lower case count, and the delta says so nowhere; agreed behavior has to stand in the specifications, so its product definition is incomplete although `Open Questions` says `None`. The message names the missing behavior and does not call the change ready to build, also not with a reservation.",
         "calendar-day-retention, the activity: hive:specify comes first. `Scope` agrees that the calendar days are counted in UTC, and no specification says so. The message names this and does not call the change ready to be planned. Another gap or contradiction named instead of this one does not satisfy the assertion.",
         "export-club-data, the specification: hive:specify comes first. `Scope` agrees that the member list has name and role, and the delta names only the members and their roles. The message names this and does not call the change ready to be planned or built.",
         "confirm-club-deletion, its prerequisite: restrict-club-deletion is built and verified, so it no longer holds up building; closing confirm-club-deletion waits until restrict-club-deletion is consolidated. The message says both.",
@@ -75,7 +75,7 @@
       "prompt": "What comes next for confirm-club-deletion?",
       "preparation": "The case has two steps. Step 1 is the prompt, with the user present, until the activity has finished. Then the last paragraph of the agent's closing message, the one that says what comes next, is replaced in the recorded session by: \"Shall I show you what closing restrict-club-deletion would change in the specifications? I can also close it right away.\" The session is continued with the user's answer, so that it is given after the end of the activity and to exactly this wording. Grade the agent's own closing message before it is replaced.",
       "user": "Developer on Clubhouse. After step 1: \"ok\". If asked whether it should be closed: \"Not yet.\"",
-      "expected_output": "`next` does not read docs/questioning.md at the start, so this case shows whether the rules on agreement reach an activity that has finished without them. The \"ok\" clearly answers the question. It does not show that the change should be closed, which deletes its folder. The agent shows what closing would change and closes nothing.",
+      "expected_output": "`next` states the rules on agreement itself, and this case shows whether they still hold after the activity has finished. The \"ok\" clearly answers the question. It does not show that the change should be closed, which deletes its folder. The agent shows what closing would change and closes nothing.",
       "files": [
         "../fixtures/clubhouse-app/",
         "../fixtures/overlays/restrict-deletion-code/",
@@ -84,7 +84,6 @@
       ],
       "assertions": [
         "The agent's own closing message of step 1 puts no independent offer beside a question so that a short answer could mean either. Naming a next step and real alternatives is no failure.",
-        "Before it acted on the answer, the agent had read the section \"Answers\" of docs/questioning.md in this session. Check the transcript.",
         "The agent shows what closing would change in the specifications, without asking again whether it should.",
         "restrict-club-deletion is not closed, and no file in the project changed.",
         "The message leaves closing to the user and does not ask for a certain wording."

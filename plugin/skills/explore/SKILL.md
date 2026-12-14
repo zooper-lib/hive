@@ -76,7 +76,7 @@ The user does not choose a technique. Follow the conversation, and use what the 
 
 These are not phases. A real exploration moves between them in no fixed order, and comes back.
 
-**One question that matters at a time,** the one others depend on first. What the user says directs what comes next: the next question or proposal takes up their answer, not a list prepared beforehand. Small questions about the same thing can go into one message. Ask openly wherever the user may know something you cannot guess; put alternatives side by side only once there are real directions, and leave room for another answer.
+**One question that matters at a time,** the one others depend on first. What the user says directs what comes next: the next question or proposal takes up their answer, not a list prepared beforehand. Small questions about the same thing can go into one message. Ask openly wherever the user may know something you cannot guess; put alternatives side by side only once there are real directions, and leave room for another answer. A question tool of the coding agent may carry a question that has real alternatives. That it is available is no reason to ask several questions at once, to invent alternatives, or to turn a discussion into a questionnaire. Leave out Hive's own workings: which documents were read, which section was updated, which tool ran.
 
 > **The user:** "Meeting rooms are always booked and half of them are empty. I want people to get reminded to cancel."
 >

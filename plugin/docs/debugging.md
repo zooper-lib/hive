@@ -2,7 +2,7 @@
 
 How an unexpected failure is investigated: a reported defect, a check that fails during implementation, behavior that differs from what was expected.
 
-Read this when a failure needs investigating. How a correction is shown to work is defined in [verification.md](verification.md).
+Read this when a failure needs investigating. How a correction is shown to work is stated in the skill that makes it.
 
 The rule behind every step: no correction before the cause is known. A change made to see whether the symptom goes away is an experiment, not a correction.
 

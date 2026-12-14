@@ -38,7 +38,7 @@ Tilda and Diego also say when Priya is wrong. **Cora (Customer)** comes in when 
 | The code, and what the running software does | Evidence of what happens. Consistent patterns suggest intent; an untested path alone shows little |
 | What the user says | Decides what is meant, where they know it |
 
-**A question is resolved by the project's knowledge or by the user, never by what the code happens to do.** Investigate before asking. A question of consequence is put alone, with what each source shows and where they differ, so that it can be answered without reading them; small points that do not depend on each other may be put together. Silence, a skipped question and an ambiguous reply decide nothing. When an answer changes what is already written, bring every place up to date before the next question.
+**A question is resolved by the project's knowledge or by the user, never by what the code happens to do.** Investigate before asking. A question of consequence is put alone, with what each source shows and where they differ, so that it can be answered without reading them; small points that do not depend on each other may be put together. A question tool of the coding agent may carry a question that has real alternatives. That it is available is no reason to ask several questions at once, to invent alternatives, or to turn a discussion into a questionnaire. Leave out Hive's own workings: which documents were read, which tool ran. Silence, a skipped question and an ambiguous reply decide nothing. When an answer changes what is already written, bring every place up to date before the next question.
 
 **Nothing is written into `specs/`.** The result is a change with delta specifications, consolidated later by Hive's `close` skill.
 

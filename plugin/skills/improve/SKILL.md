@@ -77,7 +77,7 @@ Say which findings there are, treat the ones that describe the same thing togeth
 8. **Deal with the entry in `Findings`.** That this activity has looked at a finding does not remove it:
    - A finding that only held a lesson for the project's knowledge, and has ended, is removed.
    - A finding that records a departure from the specifications, the design or the tasks stays, whatever was decided here: Hive's `close` skill still needs it. Rejecting an improvement does not undo the departure.
-   - A finding that shows outstanding work, evidence that does not hold, or a contradiction in behavior or design is first recorded where it belongs: a reopened task or `Verification` entry, or an open question in the responsible artifact. Only then is it removed.
+   - A finding that shows outstanding work, evidence that does not hold, or a contradiction in behavior or design is first recorded where it belongs: a task that is unticked, with `Reopened: <date>, <by what>` in place of its `Evidence:` line; the same line in place of an entry under `Verification` in `idea.md`; or an open question in the responsible artifact. Only then is it removed.
    - A finding that ended unresolved stays, unless the user decides that it is finished.
    - Where only part of a finding is still needed, rewrite it to say that part. Add no status and no marker.
 

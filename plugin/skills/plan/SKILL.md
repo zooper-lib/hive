@@ -67,9 +67,10 @@ The user names the change, or `status` shows the ones that are ready to be plann
 
 | The files show | Then |
 | --- | --- |
-| `Open Questions` in `idea.md` is missing or lists questions, or `validate` reports a delta that does not fit | Say what is open and recommend Hive's `specify` skill. Plan only what demonstrably does not depend on it, and say so in the plan; where that cannot be told, nothing |
+| `Open Questions` in `idea.md` is missing, empty or lists questions, or `validate` reports a delta that does not fit | Say what is open and recommend Hive's `specify` skill. Plan only what demonstrably does not depend on it, and say so in the plan; where that cannot be told, nothing |
 | `design.md` exists and its `Open Questions` is missing or lists questions | The same, with Hive's `design` skill |
-| A `tasks.md`, or `hive-plan.log.md` | Read them. Tell the user in a sentence what matters now and continue. Ticked tasks and their evidence stay as they are unless what they rest on has changed |
+| A `tasks.md`, or `hive-plan.log.md` | Read them. Tell the user in a sentence what matters now and continue. Ticked tasks and their evidence stay as they are unless what they rest on has changed: such a task is unticked, and its `Evidence:` line replaced by `Reopened: <date>, <by what>` |
+| Evidence or a `Reopened:` line under `Verification` in `idea.md`, and the change gets its first `tasks.md` | What is still relevant moves into the plan, to the task it belongs to, so that building does not lose sight of it |
 | `Depends on` in `idea.md` names another change | It need not be built first. Find out how far it is, and plan on what it will provide |
 
 ## 1. Look

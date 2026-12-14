@@ -76,7 +76,7 @@ The user names the change, or `status` shows the ones whose behavior is settled;
 
 | The files show | Then |
 | --- | --- |
-| `Open Questions` in `idea.md` is missing or lists questions | Say which are open and what they hold up, and recommend Hive's `specify` skill. Design only what demonstrably does not depend on them; where that cannot be told, nothing |
+| `Open Questions` in `idea.md` is missing, empty or lists questions | Say which are open and what they hold up, and recommend Hive's `specify` skill. Design only what demonstrably does not depend on them; where that cannot be told, nothing |
 | `validate` reports a delta that does not fit | That is a question about behavior: record it in `idea.md` and treat it as the row above |
 | A `design.md`, or `hive-design.log.md` | Read them. Tell the user in a sentence or two what matters now, and continue at the step the files call for. Ask nothing they already answer |
 | `Depends on` in `idea.md` names another change | It need not be built first. Read its deltas and its `design.md`, and build on its decisions |
@@ -89,7 +89,7 @@ Before you propose anything, find out what the change meets:
 - the project's agent instructions (`AGENTS.md` or the file used in its place), and the guides, conventions, architecture records and earlier decisions they point to for this area;
 - the code and the tests the change will alter or rely on. Read them; do not infer them from names.
 
-A large investigation can be divided among subagents that only read; "Delegating an investigation" in [knowledge-discovery.md](../../docs/knowledge-discovery.md) says how they are briefed. You read for yourself what a decision will rest on.
+A large investigation can be divided among subagents that only read; [delegated-investigation.md](../../docs/delegated-investigation.md) says how they are briefed. You read for yourself what a decision will rest on.
 
 **Done when** you can name, for each requirement of the change, the code it touches and the guide or convention that governs that code, or can say there is none. Look again whenever the discussion reaches a part of the system you have not read.
 
@@ -162,7 +162,9 @@ Follow the user in depth: precise terms with an engineer, the same matter explai
 
 > Changed: "How the cancellation messages go out. I had two alternatives: send inside the cancellation, or put them on the queue. Diego (Developer): `NotificationQueue` retries by itself and `ReminderJob` already uses it, so sending directly would be a second path to keep alive. Tilda (Tester): with the queue, a cancellation can succeed and its messages fail later, and nobody would see it; she wants the failed ones visible to an administrator, which the queue's dead-letter list already gives. I recommend the queue, with that list as the place to look. It gives up telling the person who cancels that everybody was reached."
 
-Do not attach a second, independent decision or an offer to a decision, so that a short answer could mean either.
+Do not attach a second, independent decision or an offer to a decision, so that a short answer could mean either. A question tool of the coding agent may carry a question that has real alternatives. That it is available is no reason to ask several questions at once, to invent alternatives, or to turn a discussion into a questionnaire.
+
+Leave out Hive's own workings: which documents were read, which section was updated, which tool ran. Mention a file when the user needs it.
 
 **Each decision is written down before the next is put,** under its own `###` heading in `design.md`: what is decided and why, in a few lines, referring to the guide it follows instead of repeating it. A rejected alternative stays only where the decision cannot be understood without it.
 
@@ -178,12 +180,12 @@ Do not attach a second, independent decision or an offer to a decision, so that 
 ## Open Questions
 ```
 
-Then look at what the decision changes in the ones already made, and correct them in the same pass.
+Then look at what the decision changes in the ones already made, and correct them in the same pass. Where an answer contradicts an earlier decision, say so with what both say before either is changed; neither is overwritten silently and neither is left standing beside the other.
 
 - **A decision that later work has to know,** such as a new convention or an architectural decision, says so, and where in the project's knowledge it would belong. `design.md` is deleted with the change. Write it into the project's knowledge only when the user approves that now; otherwise Hive's `close` skill takes it up.
 - **An assumption the user knowingly accepts** ("we assume fewer than 500 bookings a day") is written with the decision that rests on it, with the remark that it is not validated. One that matters and that nobody accepted is an open question.
 - **Trying something out** to answer a design question is part of this activity. What was tried is removed again.
-- **When the change already has `tasks.md`, built work or recorded evidence** and a decision changes what they rest on: untick the tasks that no longer hold and replace their `Evidence:` line by `Reopened: <date>, <what invalidated it>`; where the plan no longer covers the change, write a question into `tasks.md` in place of `None`; leave everything else as it is, and tell the user what is affected. Do not replan.
+- **When the change already has `tasks.md`, built work or recorded evidence** and a decision changes what they rest on: untick the tasks that no longer hold and replace their `Evidence:` line by `Reopened: <date>, <what invalidated it>`; where the plan no longer covers the change, write a question into `tasks.md` in place of `None`; leave everything else as it is, and tell the user what is affected. Do not replan. A pending change that names this one under `Depends on` builds on these decisions too: tell the user which one, and where something has to be decided again there, record that as a question in its `design.md`.
 
 **Done when** every decision of step 2 is in `design.md`, or stands as a question under `Open Questions` there.
 
@@ -237,6 +239,7 @@ Keep a session log, `hive-design.log.md` in the change folder, only when a subst
 ## Not part of this activity
 
 - Deciding or changing behavior, and changing a delta. That is Hive's `specify` skill.
+- Changing Hive's own files, also when the user asks for it. They are not part of the project: offer a report for Hive's repository instead.
 - Breaking the work into tasks. That is Hive's `plan` skill.
 - Building the change. That is Hive's `implement` skill.
 - Improving the project's guides, conventions or architecture documentation. That is Hive's `improve` skill. Writing down a lasting decision this change made is something else; see step 3.

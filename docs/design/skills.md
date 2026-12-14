@@ -4,6 +4,8 @@ Agreed decisions on which skills Hive has: their names and, for each, what activ
 
 The numbering continues from [decisions.md](decisions.md), which holds the core decisions D1 to D16. References to D1 to D16 below point there. The conceptual foundation is [Hive-Framework-Description.md](../../Hive-Framework-Description.md); supporting evidence is in [research-findings.md](research-findings.md). Only decisions confirmed by the project owner are listed as established.
 
+**What a skill reads has changed since these entries were written.** They name shared documents in `plugin/docs/` that each skill read at its start. Since D69 to D73 in [decisions.md](decisions.md) a skill carries what it applies; `communication.md`, `questioning.md`, `verification.md`, `personas.md` and `artifacts.md` no longer exist, and `knowledge-discovery.md` became `delegated-investigation.md`. The rules the entries establish hold; where they say a document is read, the skill now states the rule itself. The entries are kept as they were decided.
+
 ## Established
 
 ### D17. What qualifies as a skill (2026-12-09)

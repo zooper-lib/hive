@@ -29,7 +29,7 @@ Their help does not replace sending an undecided question back to its artifact. 
 | --- | --- |
 | An ordinary detail that changes neither agreed behavior nor a technical decision | Settle it where it comes up. Do not ask the user |
 | Business behavior the specifications do not hold or contradict, also when `idea.md`, `design.md` or a task states it, and also when it is worded as a technical step | Not built. It goes under `Open Questions` in `idea.md`, in place of `None`, naming the capability or requirement. Tell the user and recommend Hive's `specify` skill |
-| A significant technical decision nothing records, or one that does not hold, for example because evidence or what the user reports contradicts a hypothesis it rests on | Not made and not rewritten here, and nothing is built in its place. It goes under `Open Questions` in `design.md`, naming the decision; if the change has no `design.md`, create one that holds this question. Recommend Hive's `design` skill |
+| A significant technical decision nothing records (one where choosing differently would make a real difference to the structure, the stored data, a contract, security, or what it costs to reverse), or one that does not hold, for example because evidence or what the user reports contradicts a hypothesis it rests on | Not made and not rewritten here, and nothing is built in its place. It goes under `Open Questions` in `design.md`, naming the decision; if the change has no `design.md`, create one that holds this question. Recommend Hive's `design` skill |
 | A question of order or prerequisites the plan leaves open | Under `Open Questions` in `tasks.md`. Recommend Hive's `plan` skill |
 
 What is in a specification is behavior: what the software does for the people who use it. Where code lives, what a module may import, a date by which something is merged are not, and a change without a delta needs no specification for them.
@@ -60,7 +60,7 @@ The user names the change, or `status` shows the ones that can be built; when mo
 
 | The files show | Then |
 | --- | --- |
-| `Open Questions` in `idea.md`, `design.md` or `tasks.md` is missing or lists questions | Say what is open and recommend the skill that resolves it. Build only what demonstrably does not depend on it |
+| `Open Questions` in `idea.md`, `design.md` or `tasks.md` is missing, empty or lists questions | Say what is open and recommend the skill that resolves it. Build only what demonstrably does not depend on it |
 | `validate` reports a delta that does not fit | Build nothing on it. Record under `Open Questions` in `idea.md` which requirement or scenario no longer fits and what the living specification says now. Recommend Hive's `specify` skill |
 | The delta fits, and `git log` shows that a living specification it targets, or the delta of a prerequisite, changed since the delta was written | Read what changed before building. A delta can still fit and rest on behavior that moved |
 | `Depends on` in `idea.md` names another change | That change has to be built and verified by its own files: nothing open in them, every task ticked, or, without `tasks.md`, evidence under `Verification` in its `idea.md` and no `Reopened:` line. Whether it is consolidated does not matter. If it is not built, implementation waits; say so |
@@ -160,6 +160,7 @@ Keep a session log, `hive-implement.log.md` in the change folder, only when some
 ## Not part of this activity
 
 - Deciding behavior or changing a delta. That is Hive's `specify` skill.
+- Changing Hive's own files, also when the user asks for it. They are not part of the project: offer a report for Hive's repository instead.
 - Making significant technical decisions. That is Hive's `design` skill.
 - Changing the living specifications in `specs/`, or deleting the change. That is Hive's `close` skill.
 - Reviewing its own result independently. That is Hive's `review` skill.

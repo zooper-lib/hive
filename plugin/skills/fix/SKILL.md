@@ -174,5 +174,6 @@ A defect has no artifact, so an interrupted investigation is kept in a session l
 ## Not part of this activity
 
 - Small features and other new behavior. They start with Hive's `specify` skill.
+- Changing Hive's own files, also when the user asks for it. They are not part of the project: offer a report for Hive's repository instead.
 - Deciding behavior, or changing the living specifications.
 - Improving guides, conventions or checks. That is Hive's `improve` skill.

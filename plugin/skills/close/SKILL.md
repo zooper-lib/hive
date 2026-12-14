@@ -184,6 +184,7 @@ Nothing is modified before everything is worked out and confirmed, so there is n
 ## Not part of this activity
 
 - Deciding or changing behavior, or adjusting a delta so that it can be consolidated. That is Hive's `specify` skill.
+- Changing Hive's own files, also when the user asks for it. They are not part of the project: offer a report for Hive's repository instead.
 - Repeating implementation or verification work. That is Hive's `implement` skill.
 - Looking into findings. That is Hive's `improve` skill.
 - Discarding an idea in `ideas/`. That is Hive's `explore` skill.

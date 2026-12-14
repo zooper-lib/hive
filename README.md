@@ -200,7 +200,7 @@ A persona is not a coding agent. The persona defines a perspective; the coding a
 
 In all of them, a persona's priorities shape how it approaches a question and do not fix the answer. Personas change their view on evidence, do not agree or disagree for the sake of it, and speak only when they have something relevant to add. They advise; the decisions stay with you. You can ask for any persona, ask for a broader discussion, or exclude one.
 
-The rules are in [personas.md](plugin/docs/personas.md), the definitions in [plugin/docs/personas/](plugin/docs/personas/).
+The definitions are in [plugin/docs/personas/](plugin/docs/personas/). How the personas work together in an activity is stated in each skill.
 
 ## Installation
 
@@ -225,7 +225,7 @@ To join a project that already uses Hive, run the same two commands in your clon
 
 `claude plugin list --json` shows the installed version of `hive@hive` for each project.
 
-Hive's skills read their shared rules from the plugin's folder, which lies outside your project, so Claude Code asks for permission to read them. You can confirm the prompt or [allow it permanently](docs/installation.md#allow-claude-code-to-read-hives-files).
+Hive's skills read the persona definitions and a few reference documents from the plugin's folder, which lies outside your project, so Claude Code asks for permission to read them. You can confirm the prompt or [allow it permanently](docs/installation.md#allow-claude-code-to-read-hives-files).
 
 ### Codex
 
@@ -336,7 +336,7 @@ What to know about them:
 - **Session logs** of unfinished activities appear as `*.log.md` files next to the artifacts.
 - **Hive's own files are not part of the project.** The skills are instructed never to modify the installed framework, also not at your request; this is an instruction, not a technical protection. When the cause of a problem lies in Hive, `improve` prepares a report instead.
 
-The details are in [artifacts.md](plugin/docs/artifacts.md).
+Each skill states the details for the files it works on.
 
 ## Documentation
 
@@ -344,7 +344,7 @@ The details are in [artifacts.md](plugin/docs/artifacts.md).
 | --- | --- |
 | [docs/installation.md](docs/installation.md) | Installing, updating, rolling back and removing Hive |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each release and what it means for projects that use Hive. Hive uses [semantic versioning](https://semver.org) |
-| [plugin/docs/](plugin/docs/) | The shared rules the skills follow: artifacts, specification format, personas, verification and others |
+| [plugin/docs/](plugin/docs/) | What the skills read when they need it: the persona definitions, the specification format, the session log, debugging, and how an investigation is delegated |
 | [plugin/skills/](plugin/skills/) | The skills themselves |
 | [Hive-Framework-Description.md](Hive-Framework-Description.md) | The vision and conceptual foundation |
 | [docs/design/](docs/design/) | The design decisions and their reasons |

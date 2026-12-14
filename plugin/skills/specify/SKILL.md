@@ -88,7 +88,7 @@ Before you write or propose anything, find out what the change meets:
 - the pending changes: `status`, then `related --term <word>` with the words of the request;
 - the code and its tests, where existing behavior has to be understood and no specification describes it.
 
-A large investigation can be divided among subagents that only read; "Delegating an investigation" in [knowledge-discovery.md](../../docs/knowledge-discovery.md) says how they are briefed. You check what matters in the sources yourself.
+A large investigation can be divided among subagents that only read; [delegated-investigation.md](../../docs/delegated-investigation.md) says how they are briefed. You check what matters in the sources yourself.
 
 **Done when** you can name the capabilities concerned, the requirements that already cover part of the behavior, and the pending changes that name it, or can say there are none. Look again whenever the discussion reaches behavior you have not looked at.
 
@@ -134,7 +134,6 @@ Work on the request from the three sides before you write the reading. What that
 
 Write `idea.md` and a delta for every capability whose behavior changes. Only what is decided becomes a requirement or a scenario. Everything else is a bullet under `Open Questions`.
 
-<!-- same: idea-template -->
 ```markdown
 # <Name>
 
@@ -152,7 +151,6 @@ Write `idea.md` and a delta for every capability whose behavior changes. Only wh
 
 ## Open Questions
 ```
-<!-- /same: idea-template -->
 
 - `What and why`, `Scope`, `Exclusions` and `Open Questions` are always there when the definition is complete. `Exclusions` says so when nothing is excluded.
 - `Depends on`, `Findings` and `Verification` are there only when they have content. `Verification` is not written by this activity.
@@ -265,11 +263,13 @@ A question nothing changed is put without any of this.
 
 > Changed: "The question was whether everybody invited is told when a booking is cancelled. Underneath it is a rule we never decided: who takes part in a booking, those invited or those who accepted? Reminders need the same answer, so I would decide it once. Cora (Customer): somebody invited to six meetings a day ignores these messages already. She would write only to those who accepted, and let the others see it in their calendar. Tilda (Tester): somebody who accepts a minute after the cancellation gets neither. I recommend Cora's version, with that acceptance refused. It gives up the message to somebody who never answered and comes anyway. Should it be that, or a message to everybody invited?"
 
-Do not attach a second, independent decision or an offer to a question, so that a short answer could mean either.
+Do not attach a second, independent decision or an offer to a question, so that a short answer could mean either. A question tool of the coding agent may carry a question that has real alternatives. That it is available is no reason to ask several questions at once, to invent alternatives, or to turn a discussion into a questionnaire.
+
+Leave out Hive's own workings: which documents were read, which section was updated, which tool ran. Mention a file when the user needs it.
 
 Working with the answers:
 
-- **Each answer is written down before the next question:** into `idea.md` and the deltas, in every place that rests on it. Then walk again the requirements it touches.
+- **Each answer is written down before the next question:** into `idea.md` and the deltas, in every place that rests on it. Then walk again the requirements it touches. Where an answer contradicts an earlier decision, say so with what both say before either is changed; neither is overwritten silently.
 - **Silence, a skipped question and an ambiguous reply decide nothing.** The question stays open.
 - **A delegation is a real authorization.** When the user leaves a decision or a kind of decision to you, decide within exactly that, write it down like any other decision, and remember it for the summary at the end. What lies outside it is still theirs.
 - **An assumption the user knowingly accepts** ("we assume fewer than 500 members, we have not checked") is written with the decision that rests on it, with the remark that it is not validated. It is not an open question and holds nothing up. It establishes no behavior: what the software does is still stated in the delta. An assumption that matters and that nobody accepted is an open question.

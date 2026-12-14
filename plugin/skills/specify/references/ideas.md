@@ -28,4 +28,6 @@ An idea folder that holds `hive-explore.log.md` was not explored to the end. Say
 1. Write what the log holds and the files do not into `idea.md`: decisions with their reasons, findings, context the definition needs, and every unresolved question and unconfirmed assumption as an open question.
 2. Delete the exploration log. It never moves into `changes/`.
 
+When only part of the idea is taken up, the exploration of the rest is still unfinished, and its log stays with the idea in `ideas/`: carry over what concerns the part taken up, leave the rest, and append an entry to the log that says which part was taken up, into which change, and a `Resume at:` that fits what remains. Earlier entries are not rewritten.
+
 Then take up the idea as usual. What the exploration left undecided is now among the open questions and is settled like any other.
