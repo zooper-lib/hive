@@ -46,6 +46,14 @@ The skill SHALL not legitimize a defect, and SHALL correct nothing.
 - **WHEN** the intended behavior is established and the software does not satisfy it
 - **THEN** the user chooses: the behavior is excluded with the reason, where what remains is still true, or the requirement states the intended behavior and the discrepancy is recorded as outstanding work that blocks closing
 
+#### Scenario: Detail left to the skill
+- **WHEN** the user leaves a detail to the skill and no source states it
+- **THEN** it is left out or stays a question, and is not written as a requirement the software fails
+
+#### Scenario: Defect left out
+- **WHEN** a defect is excluded from the change
+- **THEN** the report names how it gets corrected, separately from this change
+
 #### Scenario: Exclusion that would misrepresent
 - **WHEN** leaving a behavior out would leave a requirement that misrepresents the established rules
 - **THEN** it is not left out

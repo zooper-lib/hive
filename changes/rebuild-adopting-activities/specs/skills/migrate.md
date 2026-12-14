@@ -27,6 +27,14 @@ The skill SHALL restructure and reformulate without introducing, removing or rei
 - **WHEN** a statement cannot be converted without deciding something about behavior
 - **THEN** the user is asked, the specification concerned stays unmigrated while it is unclear, and an answer that would change established behavior goes to Hive's `specify` skill
 
+#### Scenario: Source leaves something unsaid
+- **WHEN** a statement can be written as the source says it, and the source leaves a neighbouring point open
+- **THEN** it is converted in the source's own words, the open point is named in the account, and nothing is asked
+
+#### Scenario: Migration run again
+- **WHEN** a migration is run again and source content is not in Hive
+- **THEN** it is not reported as missed, only what is still needed to convert it is asked, and the removal of the source is not raised again unless something new was migrated
+
 #### Scenario: Removal
 - **WHEN** a source delta leaves something out and it is unclear whether that is meant as a removal
 - **THEN** it is not read as one, and it is an open question in the migrated change
