@@ -3,7 +3,7 @@
 ## Purpose
 What Hive's `improve` skill reliably achieves beyond what `specs/skills/activities.md` requires of every activity: each finding that is looked into gets a root cause, and the cause decides whether the project's own knowledge, instructions or checks are improved, or nothing is changed.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: The cause comes before the improvement
 The skill SHALL establish what happened and what the project already knows before it proposes anything, and SHALL propose nothing on a guess.

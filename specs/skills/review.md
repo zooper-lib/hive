@@ -3,7 +3,7 @@
 ## Purpose
 What Hive's `review` skill reliably achieves beyond what `specs/skills/activities.md` requires of every activity: findings on a work product of a change from reviewers who took no part in producing it, each finding dismissed or recorded where it belongs.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Reviewers are independent
 The skill SHALL have each reviewer work in a fresh context that received the persona's full definition, the work and what it must agree with, and nothing of the discussion behind it.

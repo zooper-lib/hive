@@ -3,7 +3,7 @@
 ## Purpose
 What Hive's `close` skill reliably achieves for one change beyond what `specs/skills/activities.md` requires of every activity: the change is consolidated into the living specifications or discarded, completely or not at all, with nothing lost that the project still has to know.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: The outcome and what is deleted are the user's decision
 The skill SHALL consolidate or discard only on the user's explicit decision, and SHALL not delete information that exists nowhere else without one.

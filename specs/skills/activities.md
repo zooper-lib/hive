@@ -6,11 +6,15 @@ What every Hive skill in the new shape reliably does, whatever its activity: who
 ## Requirements
 
 ### Requirement: Skills in the new shape
-The requirements of this specification SHALL hold for `specify`, `explore`, `design`, `plan`, `implement` and `fix`.
+The requirements of this specification SHALL hold for `specify`, `explore`, `design`, `plan`, `implement`, `fix`, `close`, `review`, `improve` and `next`.
 
 #### Scenario: Skill that is not rebuilt yet
 - **WHEN** an activity is carried out with a skill this requirement does not name
 - **THEN** that skill's own text and the shared documents it names define its behavior, and nothing here is claimed for it
+
+#### Scenario: Activity without a lead
+- **WHEN** an activity has no lead
+- **THEN** no persona definition is read at its start, the skill says so where it says who works, and a persona that is brought in for a point is read at that point
 
 ### Requirement: Carried out from the skill
 A skill SHALL be complete for its usual path, so that its activity can be started and finished without another document being read first, except the definitions of the persona who leads it and of the lead's usual colleagues.

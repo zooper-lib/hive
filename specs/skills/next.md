@@ -3,7 +3,7 @@
 ## Purpose
 What Hive's `next` skill reliably achieves beyond what `specs/skills/activities.md` requires of every activity: the user knows where the ideas and changes stand, what blocks what, and which activity can be done next, read from the files and without anything being changed.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Guidance only reads
 The skill SHALL change no file, start no activity and keep no state.
