@@ -3,7 +3,7 @@
 ## Purpose
 What Hive's `bootstrap` skill reliably achieves beyond what `specs/skills/activities.md` requires of every activity: the behavior existing software is meant to have, established from the code, the tests, the documentation and the user, written as a change with delta specifications, without the software being changed.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Only unspecified existing behavior is bootstrapped
 The skill SHALL write down only behavior that exists and that no living specification describes.

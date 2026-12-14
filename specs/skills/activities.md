@@ -6,11 +6,11 @@ What every Hive skill in the new shape reliably does, whatever its activity: who
 ## Requirements
 
 ### Requirement: Skills in the new shape
-The requirements of this specification SHALL hold for `specify`, `explore`, `design`, `plan`, `implement`, `fix`, `close`, `review`, `improve` and `next`.
+The requirements of this specification SHALL hold for every skill of Hive.
 
 #### Scenario: Skill that is not rebuilt yet
-- **WHEN** an activity is carried out with a skill this requirement does not name
-- **THEN** that skill's own text and the shared documents it names define its behavior, and nothing here is claimed for it
+- **WHEN** a skill is added to Hive
+- **THEN** it is written in this shape, and these requirements hold for it
 
 #### Scenario: Activity without a lead
 - **WHEN** an activity has no lead
