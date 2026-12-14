@@ -65,6 +65,10 @@ The skill SHALL neither lose nor invent the progress of a pending change.
 - **WHEN** a change builds on specifications or on another change that is not migrated
 - **THEN** it is left unmigrated or migrated with the gap as an open question, and never shown as ready
 
+#### Scenario: Tension the source did not raise
+- **WHEN** a migrated change that was complete in the source stands in tension with other knowledge of the project, and the source did not raise it
+- **THEN** the tension is named in the account of the migration, and the artifact is not made incomplete for it
+
 ### Requirement: The source is the user's
 The skill SHALL leave the source unchanged unless the user explicitly decides otherwise.
 

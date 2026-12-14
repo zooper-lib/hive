@@ -55,6 +55,10 @@ An activity SHALL treat something as decided only when the user decided it, the 
 - **WHEN** the user or the project's knowledge has established a constraint
 - **THEN** every activity works within it, and none asks about it or decides it again
 
+#### Scenario: Hive's own files
+- **WHEN** the user asks an activity to change a file of Hive itself
+- **THEN** it is not changed, and a report for Hive's repository is offered instead
+
 ### Requirement: Professional lead and collaboration
 An activity that has a lead SHALL be conducted by that persona from its full definition, and what the lead tells the user SHALL carry the lead's own professional judgment. The lead's usual colleagues SHALL work on what is put to the user before it is put. Any persona SHALL contribute on its own initiative where its perspective adds something of value, and no persona SHALL take part for its own sake.
 
@@ -122,6 +126,14 @@ An activity SHALL ask only what the project's knowledge does not answer, SHALL p
 - **WHEN** a question is put
 - **THEN** no independent decision or offer is attached to it so that a short answer could mean either
 
+#### Scenario: Answer that contradicts an earlier decision
+- **WHEN** an answer contradicts something that was decided earlier
+- **THEN** the user is told what both say before either is changed, and neither is overwritten silently
+
+#### Scenario: Question tool
+- **WHEN** the coding agent offers a tool for asking questions
+- **THEN** it is used only for a question with real alternatives, and not to ask several questions at once, to invent alternatives or to turn a discussion into a questionnaire
+
 ### Requirement: The files hold the state
 An activity SHALL write decisions, open questions and findings into the responsible artifacts when they arise, so that the work can be continued from the files alone, by another session, another person or another coding agent.
 
@@ -168,6 +180,10 @@ An activity SHALL check for itself what it builds on, SHALL not do work that dep
 - **WHEN** the user says to go on with another activity, the next one or the one a question went back to
 - **THEN** the session continues with that activity, carried out from its own skill
 - **AND** without that word no other activity is started
+
+#### Scenario: Section that is empty
+- **WHEN** `Open Questions` of an artifact the activity builds on is absent, or present with nothing under it
+- **THEN** the artifact is treated as incomplete, as if it listed a question
 
 ### Requirement: Completion is established from the work
 An activity SHALL call its result complete only when its completion criteria hold in the files, and SHALL tell the user what the result is, what it rests on and what remains uncertain.
