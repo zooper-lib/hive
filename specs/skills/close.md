@@ -1,0 +1,80 @@
+# Closing a change (close)
+
+## Purpose
+What Hive's `close` skill reliably achieves for one change beyond what `specs/skills/activities.md` requires of every activity: the change is consolidated into the living specifications or discarded, completely or not at all, with nothing lost that the project still has to know.
+
+## Requirements
+
+### Requirement: The outcome and what is deleted are the user's decision
+The skill SHALL consolidate or discard only on the user's explicit decision, and SHALL not delete information that exists nowhere else without one.
+
+#### Scenario: Outcome not stated
+- **WHEN** the user has not said whether the change is consolidated or discarded
+- **THEN** the skill asks, and discards nothing on an assumption
+
+#### Scenario: Unfinished activity or uncommitted work
+- **WHEN** the change folder holds a session log, or work that is neither committed nor kept elsewhere
+- **THEN** the user is told before anything else and decides explicitly, and nothing is committed or archived on their behalf
+
+### Requirement: Findings and lasting knowledge are settled before anything is deleted
+The skill SHALL put the findings of the change to the user, and SHALL make sure that knowledge which still applies once the change is gone is written into the project's own resources or explicitly let go.
+
+#### Scenario: Findings
+- **WHEN** the artifacts hold findings worth looking into
+- **THEN** the user decides explicitly whether to look into them with Hive's `improve` skill first or to close without, and that choice settles nothing about a departure, outstanding work or missing behavior a finding shows
+
+#### Scenario: Lasting knowledge
+- **WHEN** the change holds an established constraint, a significant technical decision or an accepted hypothesis that still applies and that neither the project's resources nor the living specifications hold
+- **THEN** the user is told what it is and where it would belong, and nothing is closed while it is undecided
+
+#### Scenario: Binding constraint
+- **WHEN** such knowledge is a requirement or constraint that is still binding
+- **THEN** it is written down, or withdrawn by an explicit decision about the constraint itself, and the wish to close the change is not such a decision
+
+#### Scenario: Result of the change, not a rule
+- **WHEN** a change only describes what it did and why, and neither says that something holds beyond it nor records a decision other work is bound by
+- **THEN** nothing is put to the user as lasting knowledge, and closing goes on
+
+### Requirement: A change is consolidated only when every check holds
+The skill SHALL consolidate only a change that is built and verified, whose evidence still holds, whose specifications hold the behavior it agrees on, whose prerequisites are consolidated and whose deltas fit the living specifications.
+
+#### Scenario: Check that fails
+- **WHEN** one of these checks fails
+- **THEN** nothing is consolidated or deleted, the problem is recorded in the artifact responsible for it, and the skill that takes it up is recommended
+
+#### Scenario: Behavior outside the specifications
+- **WHEN** an artifact that will be deleted agrees on business behavior, or reports it as built, and no living specification would hold it afterwards, or a recorded departure contradicts a delta
+- **THEN** that is an open question in `idea.md`, whatever the user decided about the findings, and the delta is not adjusted here
+
+#### Scenario: Evidence older than later work
+- **WHEN** code changed after the evidence of a change was recorded
+- **THEN** the evidence holds when a later recorded run of the same check covers it or the check passes when run now, and is reopened otherwise
+
+### Requirement: Closing is one operation
+The skill SHALL work out and confirm every modification before making any, and SHALL leave the repository as it was when one fails.
+
+#### Scenario: Carried out
+- **WHEN** a change is consolidated
+- **THEN** the living specifications hold what its deltas say and nothing else, dependent changes lose their `Depends on` entry, other pending changes that demonstrably rest on what changed are reopened where they are affected, and the change folder is deleted last
+
+#### Scenario: Failure
+- **WHEN** a modification fails or the result cannot be verified
+- **THEN** the files this closing modified are put back, nothing else is touched, no Git operation that discards work is used, and the user is told that nothing was closed
+
+### Requirement: Discarding leaves no unspecified behavior behind
+The skill SHALL not let code that introduces or changes business behavior stay in the software once its delta is gone.
+
+#### Scenario: Code that changes behavior
+- **WHEN** a discarded change has code that introduces or changes business behavior
+- **THEN** the user either keeps the behavior through a regular change or authorizes its removal, the removal is verified, and the change is not discarded where the code cannot be identified or taken back cleanly
+
+#### Scenario: Dependent changes
+- **WHEN** another change depends on a discarded one
+- **THEN** what it loses is recorded in its artifacts before the `Depends on` entry is removed
+
+### Requirement: The report says no more than the files show
+The skill SHALL tell the user what changed, what was looked at and what follows, and SHALL not call a dependent change ready on the strength of a resolved dependency.
+
+#### Scenario: Dependency resolved
+- **WHEN** a consolidation resolves the dependency of another change
+- **THEN** the user is told that the dependency is resolved, and what that change still needs is read from its own files

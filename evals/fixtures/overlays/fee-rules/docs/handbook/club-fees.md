@@ -1,0 +1,8 @@
+# Club fees
+
+Decided by the product board in March 2026. These are the rules we work by; support and finance both go by this page.
+
+- A club can ask its members for a monthly fee. Only an owner of the club sets or changes it.
+- A changed fee applies from the first day of the following month. The month that is running is never recalculated.
+- Members under 18 pay half the fee.
+- Nobody pays for the month in which they join.

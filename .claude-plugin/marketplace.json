@@ -1,0 +1,15 @@
+{
+  "name": "hive",
+  "owner": {
+    "name": "Zooper",
+    "url": "https://github.com/zooper-lib"
+  },
+  "description": "Hive, a specification-driven software development framework for AI coding agents",
+  "plugins": [
+    {
+      "name": "hive",
+      "source": "./plugin",
+      "description": "Specification-driven software development, from the first idea to verified software"
+    }
+  ]
+}

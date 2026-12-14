@@ -1,0 +1,116 @@
+# Implementation (implement)
+
+## Purpose
+What Hive's `implement` skill reliably achieves for one change beyond what `specs/skills/activities.md` requires of every activity: the code and the tests of the change, built from its tasks, its specifications and its design, with every task shown to be done by evidence that was actually obtained.
+
+## Requirements
+
+### Requirement: Implementation builds only on what is settled
+The skill SHALL establish at every start, also when implementation is continued, that what it builds on is complete and still fits, and SHALL build nothing that depends on an open question.
+
+#### Scenario: Open question
+- **WHEN** `idea.md`, `design.md` or `tasks.md` of the change has an open question
+- **THEN** work that depends on it is not done, the user is told which question is open and which skill resolves it, and work that demonstrably does not depend on it may be done
+
+#### Scenario: Delta that no longer fits
+- **WHEN** a delta of the change no longer fits the specifications it targets
+- **THEN** nothing is built on it, the question goes under `Open Questions` in `idea.md`, and Hive's `specify` skill is recommended
+
+#### Scenario: Specification that moved around the delta
+- **WHEN** the delta still fits, and the Git history shows that a living specification it targets or the delta of a prerequisite changed since it was written
+- **THEN** what changed is read before the delta is built on
+
+#### Scenario: Prerequisite
+- **WHEN** the change depends on another change
+- **THEN** implementation starts only when that change is built and verified according to its own files, whether or not it is consolidated, and waits otherwise
+
+#### Scenario: No design or no plan
+- **WHEN** the change has no `design.md` or no `tasks.md`
+- **THEN** it is built without it where none is needed: no significant technical decision is left unmade, or the work is a trivial step
+- **AND** a missing decision goes to `design.md`, and work that is more than a trivial step gets a plan first
+
+#### Scenario: Work that is continued
+- **WHEN** implementation was begun earlier
+- **THEN** where it stands is read from the ticked tasks, the findings, `Reopened:` lines and the code as it is, uncommitted work included, completed work is not repeated, and recorded evidence stays valid unless something relevant has changed
+
+### Requirement: The behavior built is the specified behavior
+The skill SHALL build what the specifications state with the change carried out, and SHALL compare each task and what it refers to with them before building it.
+
+#### Scenario: Behavior stated only by a task, the design or the idea
+- **WHEN** a task, `design.md` or `idea.md` states business behavior that the specifications do not hold or contradict, also when it is worded as a technical step
+- **THEN** it is not built, the question goes under `Open Questions` in `idea.md`, the task stays unticked, and Hive's `specify` skill is recommended
+
+#### Scenario: Rule agreed in the idea and missing from the delta
+- **WHEN** `Scope` in `idea.md` or a task states a rule, such as a refusal, a condition or how exactly something has to match, and no requirement or scenario holds it
+- **THEN** the rule is not built from there, also when a wording in a requirement could be read to include it: the question goes under `Open Questions` in `idea.md`, and no task whose work includes the rule is ticked
+
+#### Scenario: Technical statement that is not behavior
+- **WHEN** a change without a delta states where code lives, what a module may do, or a date
+- **THEN** that is not treated as behavior that needs a specification
+
+#### Scenario: Technical decision that is missing or does not hold
+- **WHEN** building needs a significant technical decision nothing records, or evidence contradicts a hypothesis a decision rests on
+- **THEN** the question goes under `Open Questions` in `design.md`, which is created for it if the change has none, the decision is not rewritten and nothing is built in its place, and Hive's `design` skill is recommended
+- **AND** a ticked task that carries the decision out, or whose evidence was obtained under the hypothesis, is reopened, and tasks the question does not touch stay as they are
+
+#### Scenario: Ordinary detail
+- **WHEN** a point changes neither agreed behavior nor a technical decision
+- **THEN** it is settled where it comes up and is not put to the user
+
+### Requirement: A task is done when its check succeeded
+The skill SHALL tick a task only after the check its `Verify:` line names was carried out completely and succeeded, and SHALL record what was run, when, and what was observed.
+
+#### Scenario: Check carried out
+- **WHEN** a task is built
+- **THEN** its check is carried out completely, the result is read, and only on success the box is ticked and an `Evidence:` line added
+
+#### Scenario: Check that does not succeed or cannot show the result
+- **WHEN** the check fails, is partial, cannot be run, or cannot show what the task should achieve
+- **THEN** the task stays unticked, and what is in the way becomes a finding or an open question
+
+#### Scenario: Failure whose cause is not evident
+- **WHEN** a check fails or something behaves unexpectedly and the cause is not evident
+- **THEN** the cause is established before anything is corrected
+
+#### Scenario: Earlier work invalidated
+- **WHEN** a correction or a later task makes the evidence of a ticked task doubtful
+- **THEN** that task is unticked with a `Reopened:` line and verified again
+
+#### Scenario: Delegated task
+- **WHEN** a task is handed to a subagent
+- **THEN** its report is not taken as evidence: the result is inspected and the check is carried out before the task is ticked
+
+#### Scenario: Change without tasks
+- **WHEN** a trivial change is built without `tasks.md`
+- **THEN** its evidence goes under `Verification` in `idea.md`, and a `Reopened:` line there is replaced by the new evidence
+
+### Requirement: Departures and additions are recorded when they happen
+The skill SHALL record what was built differently from the specifications, the design or the tasks, and SHALL not let the change grow silently.
+
+#### Scenario: Departure that changes nothing agreed
+- **WHEN** something is built differently and neither agreed behavior nor a technical decision changes
+- **THEN** it is recorded under `Findings` when it happens: what was done, why, and what it affects
+
+#### Scenario: Work the plan does not contain
+- **WHEN** a necessary step is missing from the plan and needs no new decision
+- **THEN** it is added as a task with its `Verify:` line and noted as a departure from the plan
+
+#### Scenario: Unrelated defect
+- **WHEN** an existing defect comes to light that has nothing to do with the change
+- **THEN** it is not corrected and not recorded in the change, and the user is told in the report with Hive's `fix` skill as the activity that fits
+
+### Requirement: Completion and report
+The skill SHALL call the implementation complete only when every task is ticked with evidence that still holds and no blocking question is open, and SHALL tell the user what was verified and what was not.
+
+#### Scenario: Complete
+- **WHEN** every task is ticked, the verification of the whole included, the evidence still holds, nothing temporary is left in the code, and no question is open
+- **THEN** the user is told what was built, what was verified and how, what no check exercised, which evidence was obtained in this session and which earlier, and the choices the developer made that somebody else will meet, and Hive's `close` skill is recommended
+- **AND** the user is told when a prerequisite still has to be consolidated first
+
+#### Scenario: Not complete
+- **WHEN** a question was sent back or a task is unticked
+- **THEN** the final task is not ticked as the proof of the whole change, and the change is not presented as built
+
+#### Scenario: What the lead says
+- **WHEN** the result is reported
+- **THEN** the developer says what turned out harder than planned and where the implementation departs from plan or design, where there is something to say

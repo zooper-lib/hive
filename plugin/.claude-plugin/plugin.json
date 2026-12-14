@@ -1,0 +1,11 @@
+{
+  "name": "hive",
+  "version": "0.1.0",
+  "description": "Specification-driven software development, from the first idea to verified software",
+  "author": {
+    "name": "Zooper",
+    "url": "https://github.com/zooper-lib"
+  },
+  "repository": "https://github.com/zooper-lib/hive",
+  "license": "MIT"
+}

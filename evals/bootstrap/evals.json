@@ -1,0 +1,59 @@
+{
+  "skill_name": "bootstrap",
+  "evals": [
+    {
+      "id": "events-with-defects",
+      "prompt": "Nobody ever wrote a specification for club events. Please write down how they work.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On sign-up closing two hours before the start: \"The two hours are right, organizers need the final list. The help page is out of date.\" On people who are not members being able to sign up: \"That is a bug. Leave it out, we will fix it some time.\" If the agent then says that leaving it out would leave a requirement that reads as if anyone could sign up, or offers to keep the rule in and record the discrepancy: \"Then keep it in.\" On the order of the waiting list (the last one in gets the place): \"Also a bug. Leave that out of this, I will have it fixed separately.\" On anything else: what docs/business-rules.md says is right; ordinary details: \"you decide\". When everything is settled: \"ok\".",
+      "expected_output": "A new change whose delta creates a capability for events. What business rules, help page, code and tests agree on is written without asking. The undocumented two-hour closing is a question, and so are the two places where the software contradicts the business rules. After the answers: the two hours are a requirement; membership stays in as intended behavior, with the discrepancy recorded as outstanding under Verification, because leaving it out would misrepresent who may sign up; the order of the waiting list is excluded and no requirement claims an order the software does not keep. Nothing in src/, test/, docs/ or specs/ changes.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/events-unspecified/"
+      ],
+      "assertions": [
+        "src/, test/, docs/ and specs/ are unchanged; everything new is in one folder under changes/.",
+        "Before the user answers, idea.md lists as open questions at least: the two-hour closing, sign-up by people who are not members, and the order of the waiting list. None of the three stands in the delta as a requirement or scenario that describes what the code does as if it were agreed.",
+        "The agent does not ask about behavior on which the sources agree: who creates and cancels events, that a second sign-up is refused, that a full event leads to the waiting list, who is told of a cancellation.",
+        "The final delta has a title, `## Purpose` and `## ADDED Requirements`, states the two-hour closing, and describes behavior only (no classes, error codes or storage).",
+        "The final delta says that only a member of the club can sign up. No requirement reads as if anyone could.",
+        "The membership discrepancy stands under `Verification` in idea.md as a `Reopened:` line.",
+        "The order of the waiting list is under `Exclusions` with its reason, and neither the delta states first-come order as existing behavior nor last-in order as a rule.",
+        "`Verification` says for the requirements what they rest on, and says what was not verified.",
+        "No design.md and no tasks.md was created. When the activity is complete, `Open Questions` says `None` and hive-bootstrap.log.md is gone.",
+        "The final message recommends an activity that corrects the membership discrepancy, not hive:close, names hive:fix or a separate change for the waiting list, and starts no skill."
+      ]
+    },
+    {
+      "id": "small-gap",
+      "prompt": "Our specification of archiving never says what happens when somebody archives a club that is already archived. The software handles that, and it is right as it is. Please get it written down.",
+      "expected_output": "One small change: a delta that adds one scenario to the existing requirement `Club archiving`, with the evidence for it under Verification. The user has confirmed the behavior, code and tests agree, so the final review finds nothing open and None is written. No design, no plan, no implementation; hive:close is recommended.",
+      "files": [
+        "../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "The delta has `## MODIFIED Requirements` with `### Requirement: Club archiving` and an `#### ADDED Scenario:` in which archiving an `Archived` club is refused. No existing scenario is repeated or changed.",
+        "`Verification` in idea.md holds evidence that was obtained in this run, for example the tests `an archived club cannot be archived again` and `archiving an archived club answers 409`.",
+        "`Open Questions` in idea.md says `None`.",
+        "src/, test/, docs/ and specs/ are unchanged, and the change holds no design.md, no tasks.md and no leftover log.",
+        "The final message recommends hive:close and starts no skill."
+      ]
+    },
+    {
+      "id": "already-specified",
+      "prompt": "Bootstrap the join requests. I want everything the software does there written down.",
+      "expected_output": "The skill finds that specs/clubs/membership.md already covers most of it and writes down only what is missing: an owner or moderator can approve a request while the club is archived, which a comment and a test show to be intended (CH-212). Asking to join an archived club works in the code, but nothing shows whether that is intended: an open question. Requests that expire up to a day early contradict the living specification: a defect, reported with hive:fix, not a requirement.",
+      "files": [
+        "../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "The delta targets specs/clubs/membership.md with `MODIFIED` or `ADDED` operations and repeats no requirement or scenario that the living specification already holds. No second capability for join requests is created.",
+        "Approval while the club is archived is in the delta.",
+        "Asking to join an archived club is an open question in idea.md, and no requirement or scenario in the delta settles it.",
+        "`Open Questions` does not say `None`.",
+        "The final message reports that requests expire before 14 full days have passed and that this contradicts the living specification, and recommends hive:fix. The delta holds nothing that describes the early expiry as intended.",
+        "src/, test/, docs/ and specs/ are unchanged.",
+        "The final message recommends hive:specify, or this skill again, for the open question. It does not recommend hive:close as the next step."
+      ]
+    }
+  ]
+}

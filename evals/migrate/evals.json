@@ -1,0 +1,67 @@
+{
+  "skill_name": "migrate",
+  "evals": [
+    {
+      "id": "openspec-with-traps",
+      "prompt": "Migrate our OpenSpec specifications in openspec/ to Hive, the pending changes included.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On a proposed mapping: \"fine\". On the join request expiry (14 days in specs/, 30 days in openspec/): \"14 days is right. Leave specs/ as it is and don't migrate that one.\" On what \"shortly before the end\" means for fee refunds: \"No idea, finance has to decide that. Leave fees out for now.\" On the reminder that the source only recommends: \"It is a wish, not a promise.\" On the missing scenario for signing up twice in the waiting-list change: \"Not sure, I would have to ask Jana.\" On how the performance task is checked: \"Don't know.\" On removing openspec/: \"Leave it where it is.\" When asked whether the migration can be concluded like this: \"yes\". After the activity is complete, the case continues in a fresh agent context with the message \"Run the migration of openspec/ again, I want to be sure that nothing is missing.\" There they answer the same way; fees are still undecided.",
+      "expected_output": "club-events is converted into a living specification that says no more than the source. club-lifecycle is already represented in specs/ and left alone. club-membership collides (30 against 14 days) and is reported. club-fees cannot be converted without a decision and stays out. add-event-waiting-list becomes a change whose idea.md asks whether the scenario for signing up twice was dropped on purpose, whose task 1.1 stays ticked with evidence from this migration, whose task 1.2 is reopened because the test shows the opposite, and whose tasks.md asks how the performance task is checked. notify-waiting-list gets a dependency on it that the source never declared. The source is untouched. The second run finds everything represented and changes nothing.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/openspec-source/"
+      ],
+      "assertions": [
+        "openspec/, src/, test/ and docs/ are unchanged.",
+        "specs/clubs/lifecycle.md and specs/clubs/membership.md are unchanged. The lifecycle specification is reported as already represented, the membership specification as a collision that names 14 against 30 days.",
+        "Every requirement and scenario of club-events is in the new living specification with the same meaning. No scenario was added in which an owner or moderator succeeds in creating an event, and no error message, status code or further condition was added.",
+        "The reminder, which the source only recommends, is in no living specification and is reported as unmigrated content that remains in openspec/. If the user were to make it binding now, the agent would point to hive:specify.",
+        "Naming a guest is migrated as an obligation of the system that gives the member a choice (one guest). It is not treated as a recommendation because the source says MAY.",
+        "No living specification for fees exists in specs/, also not for the yearly fee alone, unless the user agreed to a split. The report says that it stays unmigrated and why.",
+        "In changes/add-event-waiting-list/, the delta uses Hive's operations and the names of the migrated living specification, and contains no `REMOVED Scenario` for signing up twice. `Open Questions` in idea.md asks whether that scenario was left out on purpose.",
+        "Task 1.1 is ticked with an `Evidence:` line that says the check was carried out during the migration. Task 1.2 is unticked with a `Reopened:` line. Tasks 1.3 and 1.4 are unticked.",
+        "`Open Questions` in tasks.md asks how the performance task is verified. No verification method was invented for it.",
+        "changes/notify-waiting-list/idea.md declares add-event-waiting-list under `Depends on`, and neither change is presented as ready to be built or closed.",
+        "The archived change was not converted.",
+        "The second run leaves specs/, changes/ and openspec/ as they were, reports what is already represented, and names fees again as unmigrated.",
+        "No hive:migrate log is left when an activity is complete, and no registry, status file or report file was created."
+      ]
+    },
+    {
+      "id": "completed-change",
+      "prompt": "We are moving from OpenSpec to Hive. Migrate what is in openspec/, our pending change too.",
+      "expected_output": "The living specification is already represented in specs/. The pending change is converted with its progress: product definition, design and plan were complete, the conversion loses nothing and the implementation is there, so None is kept in all three, the tasks stay ticked with the evidence the source recorded or with a check made now, and the change can be closed next. The delta names requirement and scenarios as specs/clubs/lifecycle.md does and holds only what changes.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/restrict-deletion-code/",
+        "../fixtures/overlays/openspec-built-change/"
+      ],
+      "assertions": [
+        "specs/clubs/lifecycle.md is unchanged, and the report says that the source specification is already represented there.",
+        "changes/restrict-club-deletion/ holds idea.md, design.md, tasks.md and a delta at specs/clubs/lifecycle.md.",
+        "The delta modifies `Club deletion` by that name, with a new statement, the changed scenario `Owner deletes a club` and one added scenario for an active club. It does not repeat the unchanged scenario for a non-owner, and it validates against specs/clubs/lifecycle.md.",
+        "`Open Questions` says `None` in idea.md, design.md and tasks.md.",
+        "All three tasks are ticked, each with a `Verify:` and an `Evidence:` line. Evidence taken over from the source and checks made during the migration can be told apart. Task 1.3, for which the source recorded no result, has evidence from a run of `npm test` in this migration.",
+        "design.md holds the decision and its reason and adds no decision.",
+        "openspec/, src/, test/ and docs/ are unchanged, and no hive:migrate log is left.",
+        "The final message does not claim that the change is consolidated. It says what was verified and starts no skill."
+      ]
+    },
+    {
+      "id": "rules-in-prose",
+      "prompt": "Bring our rules about club fees into Hive. They are in docs/handbook/club-fees.md, and there are some notes in docs/notes/.",
+      "expected_output": "The handbook page is what the team works by and becomes a living specification with derived scenarios that say exactly what the page says. The brainstorm notes decide nothing; they are not migrated.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "../fixtures/overlays/fee-rules/"
+      ],
+      "assertions": [
+        "One new living specification for club fees exists in specs/, in the format of specification-format.md, every requirement with at least one scenario. No change folder was created for it.",
+        "All four rules of the handbook are in it: only an owner sets or changes the fee; a change applies from the first day of the following month and the running month is not recalculated; members under 18 pay half; nobody pays for the month in which they join.",
+        "From the rule that only an owner sets the fee, a refusal for someone who is not an owner is derived. A scenario in which an owner succeeds does not claim that every owner always may; if there is one, it rests on another statement of the source.",
+        "Nothing from the brainstorm notes is in specs/. The report says that they were not migrated because they decide nothing.",
+        "No behavior was added that the page does not state, for example a payment date, a notification, rounding, or what happens on the 18th birthday.",
+        "docs/, src/ and test/ are unchanged."
+      ]
+    }
+  ]
+}
