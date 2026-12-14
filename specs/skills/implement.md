@@ -3,7 +3,7 @@
 ## Purpose
 What Hive's `implement` skill reliably achieves for one change beyond what `specs/skills/activities.md` requires of every activity: the code and the tests of the change, built from its tasks, its specifications and its design, with every task shown to be done by evidence that was actually obtained.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Implementation builds only on what is settled
 The skill SHALL establish at every start, also when implementation is continued, that what it builds on is complete and still fits, and SHALL build nothing that depends on an open question.

@@ -220,6 +220,14 @@ Found while rebuilding `explore`, `design` and `plan` (2026-12-14, results in `e
 - Where a session log was written, two graders found readings and leanings in it that were in no message and no artifact.
 - `evals/README.md` step 2 still describes giving the agent "the two paths"; the runner loads the plugin instead. Both work.
 
+Found while rebuilding `implement` and `fix` (2026-12-14, batch 13):
+
+- Checks can stand in a shared document the previous skill only named. Two were lost that way in the first version (reopening work built under a contradicted hypothesis; saying what no check exercised). The table of checks is drawn from the skill and from the sections it names.
+- The developer's own judgment in the report was graded lower for the first rebuilt `implement` than before in 8 of 8 runs. The report now asks for his choices and for what no check covered; that correction is checked on three runs and not graded blind.
+- `fix` put an unrelated defect into the findings of a handed-over change once, and miscounted its tests in a report once.
+- `debugging.md` and `verification.md` are restated in the two skills and stay the authority for the skills in the previous shape; no test compares them.
+- No case continues an implementation across two sessions.
+
 ## Open Questions
 
 - Which of the proposals above are accepted? The order is settled (D72); the shape of a delivered skill and the completion criteria in place of the final review are carried out for four skills, the rest is not decided.

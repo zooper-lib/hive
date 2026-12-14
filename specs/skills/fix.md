@@ -3,7 +3,7 @@
 ## Purpose
 What Hive's `fix` skill reliably achieves for one defect beyond what `specs/skills/activities.md` requires of every activity: the root cause, the correction at the cause, and evidence that the defect is gone and nothing else changed, without a change folder; or, where the correction needs a decision, a change that holds everything the investigation found.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: A defect is corrected only against established behavior
 The skill SHALL establish what the software is expected to do before it corrects anything, and SHALL hand the defect over as a regular change as soon as the correction needs a decision.

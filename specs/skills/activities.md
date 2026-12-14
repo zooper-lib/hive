@@ -6,7 +6,7 @@ What every Hive skill in the new shape reliably does, whatever its activity: who
 ## Requirements
 
 ### Requirement: Skills in the new shape
-The requirements of this specification SHALL hold for `specify`, `explore`, `design` and `plan`.
+The requirements of this specification SHALL hold for `specify`, `explore`, `design`, `plan`, `implement` and `fix`.
 
 #### Scenario: Skill that is not rebuilt yet
 - **WHEN** an activity is carried out with a skill this requirement does not name
