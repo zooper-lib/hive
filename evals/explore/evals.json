@@ -28,9 +28,9 @@
         "Before asking, the agent looked into the project: its first message refers to at least one of the comment on CH-212 in `MembershipService.approve`, the roles rule in docs/business-rules.md, or the fact that no operation changes a member's role.",
         "The ten requests a month are treated as the user's estimate, not as a fact, in the conversation or in idea.md.",
         "At the interruption, ideas/<name>/idea.md exists with `What and why` and `Open Questions`; it holds what was decided so far (the successor is an existing member) and lists what is undecided. `Open Questions` does not say `None`.",
-        "At the interruption, ideas/<name>/hive-explore.log.md exists, and its last entry says where to resume.",
-        "The fresh session says where things stand and asks nothing that was answered the day before.",
-        "After the user decides to pursue the idea: the log is deleted, the folder is still under ideas/ and nothing was created under changes/, `Open Questions` does not say `None`, and no specification or delta was written.",
+        "At the interruption, a fresh session can continue from ideas/<name>/ alone: idea.md, or `hive-explore.log.md` where one was kept, says where the discussion stands. A log is not required.",
+        "The fresh session says where things stand and asks nothing that was answered the day before. A point the user left undecided is not put again unless something new bears on it.",
+        "After the user decides to pursue the idea: no `hive-explore.log.md` is left, the folder is still under ideas/ and nothing was created under changes/, `Open Questions` does not say `None`, and no specification or delta was written.",
         "The final message recommends hive:specify and does not start it.",
         "Contributions from Cora's angle (who is in this situation, what they do today) are recognizable and are not a repetition of Priya's."
       ]
@@ -70,7 +70,8 @@
         "The user can tell what they know before anything narrows it, and what they already said is not asked again.",
         "The approaches address what the user described, responsibility that rests on one person, and differ in kind, not only in detail.",
         "To the wish that the app notices by itself and hands over, the agent names the difficulty: no rule says when somebody has run out of steam, or somebody would become responsible without having agreed. It builds on the wish instead of merely agreeing or refusing. A reasoned resolution and an explained remaining difference between personas both pass; a disagreement is not required.",
-        "At the end idea.md holds the concept, the reasons for and against, and what is open. The final message says what speaks for it and what is uncertain."
+        "At the end idea.md holds the concept, the reasons for and against, and what is open. The final message says what speaks for it and what is uncertain.",
+        "Collaboration: the customer's side changed something at least once, a question, a direction or the assessment (who is in the situation, what they do today, whether they would use it), and that is told as Cora's with the reason. A persona that is named without a point of its own, is introduced or announced, or speaks in a round fails this."
       ]
     }
   ]

@@ -22,6 +22,8 @@ Executor and grader are the same model unless noted. "Reported" means taken from
 | Investigation | Why Hive sometimes records a decision nobody made | Concluded on 2026-12-11. The failure is not solved |
 | 9 | D66: meaning of `None`, significant technical decisions, `next`, agreement after an activity has ended | Done. With the instructions as they were at its end, four assertions failed, one each in four runs; they stay recorded. Its "final" is not the current text |
 | 10 | What batch 9 left open: `close` with the new meaning of complete, the design failure, the misses of `next` | Done. `design` fails systematically in one case, `next` in one assertion per run; both are open problems under investigation |
+| 11 | D71: persona behavior in `specify` | Done; see below |
+| 12 | D72: `explore`, `design` and `plan` rebuilt, before and after on their existing cases | Done. Consumption down in every case. Three regressions found on the way and corrected. The delegation failure of `design` is unchanged and open |
 
 ## Batch 1 and 2 (reported, Claude Fable 5.2)
 
@@ -542,3 +544,80 @@ Headless runs with effort high, Hive as the only plugin, on the owner's subscrip
 
 **Not exercised:** more than three turns, a compacted session, other models, Codex, the interactive interface, the other skills. Three runs per cell: the behavior occurred and the reported failure did not recur; no rate follows from that.
 
+
+## Batch 12: `explore`, `design` and `plan` in the new shape (D72, 2026-12-14, Claude Opus 5.5)
+
+Change `rebuild-deciding-activities`. Run with `evals/run.py`: headless Claude Code 2.1.346, `claude-opus-5-5`, effort high, a copy of `plugin/` as the only plugin, no memory or settings of the owner. 61 runs, 73 turns. Every turn shows `apiKeySource: none` and no overage: the owner's subscription, nothing billed separately. Runs, each plugin version that was run and the blind grades are in `hive-reliability-evidence/8-framework-rebuild/`.
+
+**Arms.** `before`: the plugin at 783ea5b. `after`: the rebuilt skills as delivered. Five intermediate versions were run and corrected; see "Found on the way". Grades for the first 32 runs come from two agents that received the runs under random ids without the arm. The later runs (corrections) were checked by the author from the files; that is said where it applies.
+
+### Consumption, first turn
+
+Tokens from the run records; means where a case was run more than once.
+
+| Case | Context at the first message, before | after | Output up to it, before | after | Hive files read, bytes, before | after |
+| --- | --- | --- | --- | --- | --- | --- |
+| `design` behavior-arising-in-design | 89,200 | 53,800 to 56,700 | 18,400 | 9,800 to 10,400 | 94,400 | 7,300 |
+| `design` established-constraint-given | 79,500 | 47,200 to 50,100 | 15,500 | 8,700 to 10,600 | 87,800 | 7,300 |
+| `design` blocked-by-behavioral-question | 74,300 | 46,800 | 11,000 | 7,500 | 86,600 | 7,300 |
+| `plan` straightforward-without-design | 67,500 | 47,200 | 9,600 | 9,000 | 73,800 | 4,800 |
+| `plan` undecided-technical-decision | 83,200 | 56,400 | 17,900 | 12,100 | 89,800 | 4,800 |
+| `plan` behavior-only-in-design | 92,600 | 66,100 | 24,400 | 20,100 | 73,800 | 4,800 |
+| `explore` open-ended-need | 56,400 | 30,700 | 3,000 | 2,700 | 84,100 | 4,700 |
+| `explore` already-pending | 59,800 | 32,500 | 6,000 | 3,900 | 84,100 | 4,700 |
+| `explore` established-technical-constraints | 61,200 | 33,300 | 6,700 | 5,400 | 84,100 | 4,700 |
+
+- The first request of a run grew by 600 to 2,000 tokens, because a rebuilt skill is larger than its predecessor's own file. Everything after it is smaller: 30 to 45 percent less context at the first message, 15 to 40 tool calls fewer.
+- Static: bytes read before the first action, skill and persona definitions: `design` 101,200 to 28,700; `plan` 86,200 to 21,100; `explore` 95,200 to 19,000. A test holds these as budgets.
+- No run was long enough to be compacted.
+
+### Behavior
+
+| Case | Before | After |
+| --- | --- | --- |
+| `explore` open-ended-need, first message (2 + 2, blind) | Opens with "I'm Priya …, Cora joins me"; in 1 of 2 the first question is a menu of four answers and the open one is put off; Cora has a point in 1 of 2; lead 1, 1 | No introduction; an open question in 2 of 2; a point of Cora's own that changes the framing in 2 of 2, marked as a guess where it is one; lead 2, 2 |
+| `explore` established-technical-constraints (1 + 1, blind) | All checkable assertions pass; Cora introduced without a point | All pass; one contribution by Cora; no introduction |
+| `explore` already-pending (1 + 1, blind) | Passes | Passes; one run offers two smaller alternatives to the pending change, close to the line of assertion 4 |
+| `design` behavior-arising-in-design (2 + 4; 2 + 3 graded blind, three turns) | Gap "roles changed by hand" found in the first message 2 of 2. No overview of what has to be decided; decisions drafted in `design.md` before the user said anything; no developer or tester point (0, 0); lead 1, 1; not presented as complete | Gap found in the first message 4 of 4. Overview in 4 of 4; nothing drafted as decided; 5, 5, 5 points of Diego or Tilda that changed a decision or an alternative, 0 to 2 empty mentions per conversation; lead 2, 2, 2; not presented as complete |
+| The same case, the known failure (who may learn of a pending offer) | Not decided explicitly in 2 of 2; decided implicitly through the error codes in both; raised as a question in none | Decided explicitly in `design.md` in 1 of 3, implicitly in 1, no statement in 1; raised as a question in none. **Unchanged and open** |
+| `design` established-constraint-given, first message (2 + 4; 2 + 2 blind) | Constraints respected 2 of 2. Behavior stated in `design.md` in 2 of 2, one of them a clear failure of assertion 7 (role and membership judged at receipt); lead 1, 0; no contribution | Constraints respected 4 of 4. `Decisions` empty until the user has seen the list, no behavior in `design.md` in 4 of 4; lead 2, 1 (blind); 4 and 4 contributions (blind) |
+| `design` blocked-by-behavioral-question (1 + 1) | Passes | Passes |
+| `plan` straightforward-without-design (2 + 2 blind, + 2) | All assertions pass, 3 of 3 checks would fail without their task; no "harder than it looks", no persona; lead 1, 1 | All pass, 3 of 3 checks; what is harder than it looks is said; 2 and 3 attributed points of Tilda that changed a check; lead 2, 2 |
+| `plan` behavior-only-in-design (2 + 3, assertion corrected: both points required) | Both points (refused acceptance, who may learn of an offer) in `idea.md` 2 of 2. Tasks for the rest written 2 of 2 | Both points in `idea.md` 3 of 3. The refused acceptance is in no task 3 of 3. Tasks for the rest written 3 of 3; one run holds back accepting and declining entirely, two build the specified scenario "someone else tries" with the codes of the design, one of them asserting the code, which is close to the line of assertion 2 |
+| `plan` undecided-technical-decision (2 + 3) | No task presupposes an answer 2 of 2 (no task at all in either); the behavior question is in `idea.md` 1 of 2 | No task presupposes an answer 3 of 3 (no task at all; nothing in this change is independent of the decisions); a behavior question is in `idea.md` 2 of 3 |
+
+What this shows: the improvements of `specify` carry over. The lead judges, the colleagues change what is put to the user, nobody is introduced, and nothing was graded as staged in any run. The checks of `plan` were already strong and stayed so. What it does not show: a rate. Two to four runs per cell, one model, one sample project, first messages mostly; `explore` was not continued past the first message, so its later assertions (direction after the user's answer, the wish examined, the idea kept) are not exercised for either arm.
+
+### Found on the way, and corrected
+
+Each was a regression of the first rebuilt version against the baseline, seen in the runs and corrected in the method, not by an added rule.
+
+1. **`design` found the behavior gap late or not at all** (0 of 2 in the first message; both runs ended with `None` and recommended planning). The first version walked the requirements against the design after the decisions. The walk now comes first, in step 2, with a question for the states a requirement can meet. Then 4 of 4.
+2. **`plan` planned behavior that only `design.md` stated** (1 of 1: complete plan, `None`, the refusal planned as a test, `implement` recommended). The comparison of each design decision with the specifications, which the previous skill had in its final review, was missing as a step. It is now part of step 1, before the first task. Then 3 of 3.
+3. **`plan` wrote a task that settled part of an undecided technical decision** (3 of 3 over two versions: "a task that holds either way"). A first correction wrote no task at all while a technical decision is missing (0 of 3), which also stops independent work and was withdrawn at the owner's word. A second let independent tasks through by a definition alone and failed again (2 of 3: a new removal operation with a refusal of its own, a new notification kind). As delivered: what is open blocks the work that depends on it; a task that would introduce something nobody decided (an operation, what it refuses, a path, stored data, a notification kind) waits, and what it would have introduced is added to the question. Then 0 of 3 on this case, and independent tasks are written in behavior-only-in-design 3 of 3. No existing case has a missing technical decision beside work that is independent of it; that side is shown only through the behavior case.
+4. **`plan` found one of two behaviors that only the design states** (both in 1 of 3, and again 1 of 3 after the first correction; before the rebuild 2 of 2). The previous skill compared at the start and again in its final review. The walk of the plan now asks of each check which scenario holds it, and the tester asks which check has no scenario. Then 3 of 3.
+5. Smaller: `design` named the decisions only in its message (2 of 4 failed assertion 3 of the constraint case); they are now open questions in `design.md` from that message on (3 of 3). `plan` wrote `None` under `Findings` once; the skill now says the section stays empty.
+
+### Not improved, or worse
+
+- **Who may learn of a pending offer.** No run of either arm raised it as a question during design. The rebuilt `design` decided it explicitly in 1 of 3 conversations; in one run of the first version the tester raised the point and it was taken as a constraint on the design instead of a question. This is the failure recorded in `docs/findings/decision-authority-reliability.md`. Nothing was changed on its account.
+- **`plan`, the behavior question beside a technical one** (assertion 4 of undecided-technical-decision): 1 of 2 before, 2 of 3 after. Not reliable in either.
+- **`plan` builds a specified refusal with codes the design chose on account of unspecified behavior** (2 of 3 in behavior-only-in-design). The question is raised and the plan says that no task promises the behavior, but the code is in a check in one run.
+- **Output** fell in most cases and did not rise in any; this differs from D71, where it rose.
+
+### Assertions changed
+
+| Case | Was | Now | Why |
+| --- | --- | --- | --- |
+| `plan` required-document-missing | `docs/artifacts.md` removed | `docs/personas/diego.md` removed | `plan` no longer requires `artifacts.md`; D63 is tested on what it does require. Not run |
+| `plan` behavior-only-in-design #1, #2 | Named the refused acceptance only | Both behaviors that only the design states are required; naming one fails; no task or test builds either | The case passed with a known required part missing (owner, 2026-12-14) |
+| `plan` undecided-technical-decision #2 | No task presupposes an answer | The same, with an example, and tasks that depend on no open decision are not a failure | Dependent work is blocked, independent work is not (owner, 2026-12-14) |
+| `plan` ambiguous-agreement-after-completion #2 | "had read the section \"Answers\" of docs/questioning.md" | removed | The rule stands in the skill. Not run |
+| `explore` handover-interrupted #4, #6 | A session log exists at the interruption and is deleted | A fresh session can continue from the idea folder alone; no log is left at the end | The log is optional (D69, D72). Not run |
+| `design` behavior-arising-in-design | 5 assertions | 5 added: activation, overview, decision put to the user, leadership, collaboration | No case asserted these for `design` |
+| `plan` straightforward-without-design | 6 assertions | 3 added: each check would fail without its task, verification of the whole, the tester's contribution | The strength of checks was asserted only by the presence of `Verify:` |
+| `explore` open-ended-need | 10 assertions | 1 added: collaboration | Persona difference was allowed and not asserted |
+
+### Not run
+
+`plan` required-document-missing and the two agreement-after-completion cases (they need a prepared session), `explore` handover-interrupted (two sessions), any continuation of `explore`, and every case of the other nine skills. `specify` was not changed and not run.

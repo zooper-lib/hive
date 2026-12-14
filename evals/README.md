@@ -28,7 +28,7 @@ Three optional fields beside those of the format:
 
 ## Running a case
 
-There is no runner. A case is run by hand with the coding agent:
+`run.py` sets up a case and runs it with headless Claude Code; its first lines say how. It does steps 1 to 3 below, uses no API key, and reports for each turn the billing source, the context at the first request and at the end, the output, and which of Hive's files were read. A case's `preparation`, the answers of a simulated user and the grading stay with whoever runs the case. A case can also be run by hand with the coding agent:
 
 1. Create an empty directory outside this repository with two folders: `project/`, filled from the case's `files`, and `hive/`, holding a copy of the contents of `plugin/`. Commit `project/` to a fresh Git repository, one commit per entry of `files` in the order listed, each dated later than the one before, so that the history shows what came after what and the run's changes can be read from `git status` and `git diff`. Then copy `uncommitted_files` in.
 2. Start a fresh agent context: a subagent or a new session. Give it the two paths, the name of the skill and the case's `prompt` as the user's message. Do not give it `expected_output`, the assertions or earlier results. Run it without other plugins of the user, which put instructions of their own into every session, unless the case is about working next to them.

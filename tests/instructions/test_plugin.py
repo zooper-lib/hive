@@ -83,57 +83,85 @@ class Skills(unittest.TestCase):
         self.assertTrue(sizes)
 
 
-class Specify(unittest.TestCase):
-    """The skill in the new shape: complete for its usual path, references read where a step names them."""
+# Skills in the new shape (D69 to D72): the definitions read at the start, the number of steps, and the
+# budget in bytes for what is read before the first action: the skill and those definitions. A budget is
+# raised on purpose, here, and never by itself. The previous shape read 86,000 to 124,000 bytes.
+NEW_SHAPE = {
+    "specify": {"start": ("priya", "cora", "tilda"), "steps": 5, "budget": 29700},
+    "design": {"start": ("anders", "diego", "tilda"), "steps": 4, "budget": 28800},
+    "plan": {"start": ("diego", "tilda"), "steps": 4, "budget": 21100},
+    "explore": {"start": ("priya", "cora"), "steps": 0, "budget": 19100},
+}
+PERSONAS = os.path.join(PLUGIN, "docs", "personas")
+RE_STEP = re.compile(r"\n## (?=\d\. )")
 
-    def setUp(self):
-        self.path = os.path.join(PLUGIN, "skills", "specify", "SKILL.md")
-        self.text = read(self.path)
 
-    def test_only_the_lead_and_her_colleagues_are_read_before_the_first_step(self):
-        self.assertNotIn("## Read first", self.text)
-        before_first_step = self.text.split("## 1. Look")[0]
-        targets = {t for t, _ in RE_LINK.findall(before_first_step)}
-        at_the_start = {"../../docs/personas/priya.md",                             # the lead (D70)
-                        "../../docs/personas/cora.md", "../../docs/personas/tilda.md"}  # her usual colleagues (D71)
-        now = next(line for line in before_first_step.splitlines() if "Read the three definitions now" in line)
-        self.assertEqual({t for t, _ in RE_LINK.findall(now)}, at_the_start)
-        allowed = at_the_start | {
-                   "../../scripts/hive.py", "../../docs/specification-format.md",   # the script and its fallback
-                   "references/ideas.md", "references/reopened.md",                 # named for a rare path
-                   "../../docs/personas/anders.md", "../../docs/personas/diego.md"}  # read when that persona contributes
-        self.assertEqual(targets - allowed, set())
+class NewShape(unittest.TestCase):
+    """Complete for the usual path, the personas working on what is put to the user, a footprint that is kept."""
+
+    def each(self):
+        for name, shape in NEW_SHAPE.items():
+            path = os.path.join(PLUGIN, "skills", name, "SKILL.md")
+            with self.subTest(skill=name):
+                yield name, shape, path, read(path)
+
+    def test_only_the_lead_and_the_usual_colleagues_are_read_at_the_start(self):
+        for name, shape, path, text in self.each():
+            self.assertNotIn("## Read first", text)
+            start = {"../../docs/personas/%s.md" % p for p in shape["start"]}
+            now = next(line for line in text.splitlines() if "definitions now, in full" in line)
+            self.assertEqual({t for t, _ in RE_LINK.findall(now)}, start)
+            who = text.split("## Who is working")[1].split("\n## ")[0]
+            others = {t for t, _ in RE_LINK.findall(who)} - start
+            self.assertTrue(all(t.startswith("../../docs/personas/") for t in others), others)
+
+    def test_who_works_and_who_decides_stand_first(self):
+        # What a coding agent keeps of a skill after a compaction is its beginning.
+        for name, shape, path, text in self.each():
+            sections = re.findall(r"^## (.+)$", text, re.M)
+            self.assertEqual(sections[:2], ["Who is working", "What holds throughout"])
+
+    def test_the_sides_are_stated_once(self):
+        for name, shape, path, text in self.each():
+            self.assertEqual(text.count("| Side | Asks | Can change |"), 1)
 
     def test_no_persona_is_described_a_second_time(self):
-        # D70: one description per persona. The skill links the definitions and copies no sentence of them.
-        folder = os.path.join(PLUGIN, "docs", "personas")
-        for name in sorted(os.listdir(folder)):
-            for sentence in re.split(r"(?<=[.?!])\s+", read(os.path.join(folder, name))):
-                if len(sentence.split()) >= 8:
-                    self.assertNotIn(sentence.strip(), self.text, name)
-
-    def test_the_three_sides_are_stated_once_and_used_in_two_steps(self):
-        # D71: the working method is in "Who is working"; steps 2 and 5 apply it and do not restate it.
-        self.assertEqual(self.text.count("| Side | Asks | Can change |"), 1)
-        steps = re.split(r"\n## (?=\d\. )", self.text)[1:]
-        for number in (2, 5):
-            self.assertIn("the three sides", steps[number - 1], "step %d" % number)
+        # D70: one description per persona. A skill links the definitions and copies no sentence of them.
+        for name, shape, path, text in self.each():
+            for persona in sorted(os.listdir(PERSONAS)):
+                for sentence in re.split(r"(?<=[.?!])\s+", read(os.path.join(PERSONAS, persona))):
+                    if len(sentence.split()) >= 8:
+                        self.assertNotIn(sentence.strip(), text, persona)
 
     def test_steps_end_on_a_criterion(self):
-        steps = re.split(r"\n## (?=\d\. )", self.text)[1:]
-        self.assertEqual(len(steps), 5)
-        for step in steps[:4]:
-            self.assertIn("**Done when**", step, step.splitlines()[0])
+        for name, shape, path, text in self.each():
+            steps = RE_STEP.split(text)[1:]
+            self.assertEqual(len(steps), shape["steps"])
+            for step in steps[:4]:
+                self.assertIn("**Done when**", step, step.splitlines()[0])
+            self.assertIn("\n## Complete\n", text)
+            self.assertIn("\n## When the session stops early\n", text)
 
     def test_references_exist_and_are_named_in_the_skill(self):
-        folder = os.path.join(os.path.dirname(self.path), "references")
-        for name in sorted(os.listdir(folder)):
-            self.assertIn("references/" + name, self.text)
+        for name, shape, path, text in self.each():
+            folder = os.path.join(os.path.dirname(path), "references")
+            for reference in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+                self.assertIn("references/" + reference, text)
 
-    def test_size_is_reported(self):
-        words = len(self.text.split())
-        print("\nspecify/SKILL.md: %d words, %d bytes" % (words, os.path.getsize(self.path)))
-        self.assertGreater(words, 0)
+    def test_what_is_read_before_the_first_action_stays_within_its_budget(self):
+        print()
+        for name, shape, path, text in self.each():
+            size = os.path.getsize(path) + sum(os.path.getsize(os.path.join(PERSONAS, p + ".md")) for p in shape["start"])
+            print("%s: %d bytes before the first action (skill %d), budget %d" % (name, size, os.path.getsize(path), shape["budget"]))
+            self.assertLessEqual(size, shape["budget"])
+
+
+class Specify(unittest.TestCase):
+    def test_the_three_sides_are_used_in_two_steps(self):
+        # D71: the working method is in "Who is working"; steps 2 and 5 apply it and do not restate it.
+        steps = RE_STEP.split(read(os.path.join(PLUGIN, "skills", "specify", "SKILL.md")))[1:]
+        for number in (2, 5):
+            self.assertIn("the three sides", steps[number - 1], "step %d" % number)
 
 
 if __name__ == "__main__":
