@@ -98,6 +98,8 @@ NEW_SHAPE = {
     "review": {"start": (), "steps": 0, "budget": 19000},
     "improve": {"start": (), "steps": 0, "budget": 13100},
     "next": {"start": (), "steps": 0, "budget": 14200},
+    "bootstrap": {"start": ("priya", "diego", "tilda"), "steps": 0, "budget": 26600},
+    "migrate": {"start": (), "steps": 0, "budget": 20500},
 }
 PERSONAS = os.path.join(PLUGIN, "docs", "personas")
 RE_STEP = re.compile(r"\n## (?=\d\. )")

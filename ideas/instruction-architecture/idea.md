@@ -156,7 +156,7 @@ In the order it can be delivered. Each is a change of its own.
    1. **Deciding: `explore`, `design`, `plan`.** Change `rebuild-deciding-activities`. It also adds the common specification `specs/skills/activities.md`, the runner `evals/run.py` and the footprint budgets in the tests. State and results: the change's `tasks.md` and batch 12 in `evals/results.md`. **Built, measured and closed on 2026-12-14.** Context at the first message fell by 30 to 45 percent, the lead's judgment and the colleagues' contributions carried over, and three checks the previous skills performed were lost in the first rebuilt version and found only by the baseline cases. For the next families: a check that moves to a later step, or loses a step of its own, is listed beside the decisions before the rebuild, and its case is run first. The delegation failure of `design` is unchanged.
    2. **Building: `implement`, `fix`.** Change `rebuild-building-activities`. **Built, measured and closed on 2026-12-14** (batch 13): 35 to 50 percent less context, every existing case passes, and the case in which rules agreed only in `Scope` were built now passes 3 of 3 where it failed 3 of 3. `Reopened:` under `Verification` is kept; removing it is a change to established behavior and would need the owner's decision. Still without a case: an implementation continued across two sessions.
    3. **Concluding and assessing: `close`, `review`, `improve`, `next`.** Change `rebuild-concluding-activities`. **Built, measured and closed on 2026-12-14** (batch 14): 25 to 50 percent less context, no shared document read at the start. Two regressions of the first version corrected (`close` on evidence older than later work; `improve` showing the proposal only in the log), and `close` closes a purely technical change again. The announcement in `review` and the miss of `next` in the overview are unchanged and stay recorded failures.
-   4. **Adopting: `bootstrap`, `migrate`.** Not started. Largest up-front reading today (124,000 and 102,000 bytes).
+   4. **Adopting: `bootstrap`, `migrate`.** Change `rebuild-adopting-activities`. **Built, measured and closed on 2026-12-14** (batch 15). Up-front reading fell from 124,000 and 102,000 bytes to 26,500 and 20,300. Three earlier failures no longer occur in the blind comparison, and nothing that passed before fails. `migrate` saves only 10 to 15 percent of context where it converts pending changes, because it reads the specification format for the delta operations.
    5. **After the last family:** reduce `plugin/docs/` to what a reference is read for; reduce `specs/skills/specify.md` to what is distinct; decide what a compaction means for skills above the documented 5,000 tokens.
 
 ## Open after the delivered increments
@@ -236,6 +236,14 @@ Found while rebuilding `close`, `review`, `improve` and `next` (2026-12-14, batc
 - `next` misses a column agreed in `idea.md` and absent from the delta in the overview of several changes.
 - Reviewer subagents do not start in headless runs, so the independence of reviewers is covered by no run.
 - `review/technical-correction-without-a-rule` depends on a reviewer raising one particular finding and said nothing in this batch.
+
+Found while rebuilding `bootstrap` and `migrate` (2026-12-14, batch 15):
+
+- A sentence added against a rare failure made `migrate` stop on a case it had passed, 3 of 3. Corrections are run on the neighbouring cases before they are kept.
+- A repeated migration asks again what the user decided to leave out, because nothing records that decision and no registry is kept. Whether such a decision gets a place is open.
+- Both versions of `migrate` derive a scenario in which the owner succeeds in setting a fee from a rule that says who may set it.
+- `bootstrap` still turns behavior that a test and a recorded decision establish into a question in one run of four.
+- `migrate` gains little where pending changes are converted; reducing `specification-format.md` to what is read for is part of item 5.5.
 
 ## Open Questions
 

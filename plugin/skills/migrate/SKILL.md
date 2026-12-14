@@ -9,31 +9,46 @@ Bringing specifications a team already works by into Hive. Established behavior 
 
 Migration restructures and may reformulate. It never reinterprets, and it never decides behavior. That is why its result goes directly into `specs/`: nothing about the behavior is new. Whatever cannot be converted without a new decision is not converted.
 
-## Read first
+## Who is working
 
-Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+**Nobody leads.** Migration is exact work. When it takes knowledge of the domain to judge whether a conversion keeps the established meaning, bring in Priya (Product Owner) for that point and read her definition then, in full: [priya.md](../../docs/personas/priya.md). She judges whether the meaning is preserved. She does not reinterpret it. If the definition cannot be read, say so and do not write it from memory.
 
-- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
-- [artifacts.md](../../docs/artifacts.md): where things live, the files of a change and their sections, open questions, relationships between changes.
-- [specification-format.md](../../docs/specification-format.md): how living and delta specifications are written and validated.
-- [verification.md](../../docs/verification.md): what it takes to show that a conversion preserved the meaning.
-- [questioning.md](../../docs/questioning.md): how ambiguities are worked through with the user.
-- [session-log.md](../../docs/session-log.md): the log of this activity, `changes/<name>.hive-migrate.log.md`, where `<name>` says what is migrated, for example `changes/openspec.hive-migrate.log.md`.
+## What holds throughout
 
-Read when it becomes relevant:
+**Migration converts the representation and decides nothing about behavior.** Whatever cannot be converted without a new decision is not converted. An ambiguity of the source is put to the user and never resolved to satisfy the format; a question of consequence is put alone, with the source's wording and the readings it allows. Silence and an ambiguous reply decide nothing. Before asking, look whether the answer is already established in `specs/`, `changes/` or other authoritative knowledge of the project.
 
-- [knowledge-discovery.md](../../docs/knowledge-discovery.md), when the source has to be found, or the project's knowledge is needed to understand what a source statement establishes.
-- [personas.md](../../docs/personas.md) and the definition of a persona, when one is brought in.
+**`specs/` never holds a partial or unverified conversion,** also not when a session stops. Existing Hive specifications and changes are never overwritten or merged.
 
-Having read a document is not the same as applying it. The steps below say where each procedure is carried out.
+**A claim needs evidence that was actually obtained.** A conversion is verified by comparing every requirement, scenario and constraint of the source with the result, not by the result being well-formed. A ticked box or a completion marker of the source is a claim, not evidence. What could not be verified is said to be unverified.
 
-## Who takes part
+**The source stays unchanged** unless the user explicitly decides otherwise, and only for what was migrated and verified.
 
-There is no lead. When it takes knowledge of the domain to judge whether a conversion keeps the established meaning, bring in Priya (Product Owner, [definition](../../docs/personas/priya.md)) for that point, and read the definition then. She judges whether the meaning is preserved. She does not reinterpret it.
+**The format.** A living specification is one file per capability under `specs/`:
 
-## Starting
+```markdown
+# <Capability>
 
-1. **Establish the source and the scope** with the user: which specifications, where they are, and which part is migrated now. Everything at once, selected capabilities or areas, one part after another, and living specifications together with their pending changes are all possible. To continue an earlier migration, resume from its log as [session-log.md](../../docs/session-log.md) describes.
+## Purpose
+<one or two sentences on what the capability is for>
+
+## Requirements
+
+### Requirement: <name>
+The system SHALL <normative statement>.
+
+#### Scenario: <name>
+- **GIVEN** <precondition, when needed>
+- **WHEN** <trigger>
+- **THEN** <outcome>
+```
+
+A requirement has a statement with SHALL or MUST, or their negations, and at least one scenario. Names are the identity: a requirement name is unique within its capability, a scenario name within its requirement. Before a pending change with deltas is converted, read [specification-format.md](../../docs/specification-format.md) in full: it defines the delta operations and how they are validated.
+
+**The files of a change.** `changes/<name>/` holds `idea.md` (`What and why`, `Scope`, `Exclusions`, `Depends on` when it has entries, `Findings`, `Verification`, `Open Questions`), the deltas under `specs/` at the path of the living specification they change, `design.md` (`Decisions` with one `###` heading each, `Findings`, `Open Questions`) and `tasks.md` (`Tasks`, `Findings`, `Open Questions`) where the source has them. `Open Questions` that says `None` states that the activity responsible for the artifact is complete; a list says what is missing.
+
+## Where it starts
+
+1. **Establish the source and the scope** with the user: which specifications, where they are, and which part is migrated now. Everything at once, selected capabilities or areas, one part after another, and living specifications together with their pending changes are all possible. To continue an earlier migration, read its log, `changes/<name>.hive-migrate.log.md`, and continue from it. When a migration is run again without a log, source content that is not in Hive was not necessarily missed: it may have been left out on a decision nobody recorded. Say what is not in Hive and why it cannot be converted as it stands, ask only what is still needed to convert it, and do not raise the removal of the source again unless something new was migrated.
 2. **Establish that the source is authoritative.** What decides is whether it represents established business behavior whose meaning can be preserved, not whether its structure resembles Hive's.
 
    | The source | Then |
@@ -50,7 +65,7 @@ There is no lead. When it takes knowledge of the domain to judge whether a conve
    Archived changes of the source are not converted. Their history stays in the source and in Git.
 4. **Lay out the mapping:** which source specification becomes which capability file in `specs/`, and which pending change becomes which folder in `changes/`. Capabilities may be cut differently from the source where the meaning stays the same. Put the mapping to the user where it is not evident.
 
-Keep the mapping and the progress in the session log as the work goes. A migration has no artifact of its own, and that a source file still exists says nothing about whether it was migrated.
+A migration has no artifact of its own, and that a source file still exists says nothing about whether it was migrated: what is migrated is read from `specs/` and `changes/`.
 
 ## What a conversion may do
 
@@ -67,7 +82,7 @@ Keep the mapping and the progress in the session log as the work goes. A migrati
   - It does not establish that every owner may archive every club; further conditions may apply. A scenario in which an owner succeeds is derived only where the source establishes that too.
   - A necessary condition never becomes a sufficient one, and no guarantee is added that the source does not give. An error message, a status code or a further authorization condition that the source does not establish would be new behavior.
 - A requirement without written scenarios can still be migrated faithfully: its scenarios are derived from what its statement establishes. Where a scenario the format requires cannot be derived without adding meaning, that is an ambiguity; see below.
-- The normative keywords of [specification-format.md](../../docs/specification-format.md) express obligations, and only an obligation of the source is written with them.
+- The normative keywords SHALL and MUST express obligations, and only an obligation of the source is written with them.
 - **A recommendation stays unmigrated.** What the source only recommends cannot be represented in a living specification. It is neither turned into an obligation nor dropped silently: it stays in the source, and the report names it.
   - Mandatory behavior that gives someone a choice is not a recommendation. "A member may bring a guest" obliges the system to allow it, and it is migrated.
   - If the user clarifies that the source meant an established obligation, it is migrated as one. Making a real recommendation binding now is a change of behavior, for Hive's `specify` skill.
@@ -75,9 +90,11 @@ Keep the mapping and the progress in the session log as the work goes. A migrati
 
 ### When the source is ambiguous or incomplete
 
+A source that leaves something unsaid is not ambiguous for that. What it says is converted as it says it, with its own words for who and what, and what it leaves open is named in the account as a gap; nothing is asked and nothing waits. It is an ambiguity only where a requirement, or the scenario it needs, cannot be written at all without choosing a reading, as with a limit the source calls "shortly before" and never states.
+
 Where a source statement cannot be converted without deciding something about behavior:
 
-1. Name the problem and get clarification, as [questioning.md](../../docs/questioning.md) describes. Never pick an interpretation to satisfy the format.
+1. Name the problem and get clarification. Never pick an interpretation to satisfy the format.
 2. If it cannot be clarified, the living specification concerned stays unmigrated. Unconfirmed behavior never enters `specs/`. Its conversion is not reported as verified, and it is not counted as done: see "Finishing".
 3. If the answer would be a real change to established behavior, that is not migration. It goes through the regular lifecycle, with Hive's `specify` skill.
 
@@ -96,8 +113,8 @@ For each capability in the mapping:
    A collision is reported. The existing specification is never overwritten and never merged automatically. The user either leaves the source unmigrated, or resolves it through the regular activities; migration does not change existing Hive behavior.
 
    An ambiguity or a collision may have been settled in an earlier migration. Before asking, look whether the answer is established in `specs/`, `changes/` or other authoritative project knowledge. Where it is, use it, report it with where it comes from, and do not ask again; for a collision this means that the source stays unmigrated. Where it cannot be reconstructed, ask; an earlier decision is never presumed.
-2. **Convert** the source into a living specification in the format of [specification-format.md](../../docs/specification-format.md), within what "What a conversion may do" allows.
-3. **Verify the conversion** as [verification.md](../../docs/verification.md) describes:
+2. **Convert** the source into a living specification, within what "What a conversion may do" allows.
+3. **Verify the conversion:**
    - compare every requirement, scenario and constraint of the source with the result: each is present with the same meaning, and the result holds nothing the source does not establish;
    - the result conforms to the format;
    - note anything that could not be represented faithfully.
@@ -110,10 +127,10 @@ Specifications that keep their meaning and consistency only together, for exampl
 A pending change builds on a baseline: the living specifications its deltas target and, where it depends on another pending change, what that change's deltas introduce. A change is never presented as ready while part of its baseline is missing.
 
 1. **Work out the mappings and the dependencies first,** for all pending changes in scope: which living specifications each builds on, and which other pending change. A source change can refer to behavior that only another pending change introduces, whether or not the source declares that.
-2. **Migrate in that order:** the living specifications first, then prerequisites before the changes that depend on them. Dependencies are declared under `Depends on` as [artifacts.md](../../docs/artifacts.md) describes, by the migrated names.
+2. **Migrate in that order:** the living specifications first, then prerequisites before the changes that depend on them. Dependencies are declared under `Depends on` in `idea.md`, one bullet per prerequisite with the migrated name of the change and what is needed from it.
 3. **Where a prerequisite is missing or not migrated, a dependency cannot be preserved, or its mapping cannot be established,** the change is either left unmigrated, with the reason reported, or migrated with the gap as an open question in its `idea.md`. It is never shown as ready.
 
-Each change becomes `changes/<name>/` with the files and sections [artifacts.md](../../docs/artifacts.md) defines. Where `changes/` already holds a change of that name, treat it as an existing living specification is treated: reported as already represented where its identity and equivalent content can be established reliably, a collision otherwise.
+Each change becomes `changes/<name>/` with the files and sections named in "What holds throughout". Where `changes/` already holds a change of that name, treat it as an existing living specification is treated: reported as already represented where its identity and equivalent content can be established reliably, a collision otherwise.
 
 | The source holds | It becomes |
 | --- | --- |
@@ -138,7 +155,7 @@ Progress is preserved where it can be established reliably. An activity that was
 
 - the source activity was demonstrably complete; a completion marker of the source framework is evidence of that, not proof;
 - the conversion kept all relevant information and its meaning;
-- the migrated artifact meets what "The final review" in [artifacts.md](../../docs/artifacts.md) requires of it;
+- the migrated artifact does what it is there for: it covers its scope, every decision the source records is in it, no assumption that matters is unconfirmed and unrecorded, and it contradicts neither itself, nor the other artifacts of the change, nor the migrated specifications;
 - no question is unresolved and no assumption has become invalid.
 
 This checks the converted artifact. It does not repeat the activity that produced it, and it needs no new approval. It is the only case in which this skill writes `None`.
@@ -147,11 +164,11 @@ Otherwise `None` is not written, and what is missing or uncertain is a question 
 
 ### Tasks
 
-A ticked box in the source is not evidence. Every migrated task, done or still to do, needs a way of verifying it, and a completed one needs valid evidence, as [artifacts.md](../../docs/artifacts.md) and [verification.md](../../docs/verification.md) define.
+A ticked box in the source is not evidence. Every migrated task, done or still to do, needs a `Verify:` line that says how it is shown to be done, and a completed one needs an `Evidence:` line that says what was checked, how, what was observed and when.
 
 - The `Verify:` line is taken from what the source establishes about how the task is checked. It is preserved where it exists.
 - A task stays ticked when its completion is backed by evidence the source recorded, or by a check carried out during the migration. The `Evidence:` line says which of the two it is, and when.
-- Where the completion of a task cannot be established reliably, the task is unticked with a `Reopened:` line that says so.
+- Where the completion of a task cannot be established reliably, the task is unticked, with a line `Reopened: <date>, <why>` in place of evidence.
 - Where a way of verifying a task cannot be established from the source, the plan is incomplete: an open question in `tasks.md` says so, and Hive's `plan` skill takes it up.
 - Neither a verification method nor evidence is invented to make a task look complete.
 
@@ -159,7 +176,7 @@ A ticked box in the source is not evidence. Every migrated task, done or still t
 
 As a living specification is verified, and in addition:
 
-- every delta validates against the migrated living specifications, with the deltas of its declared prerequisites carried out: `python3 <path to hive.py> validate <name>`, with Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project, reports no problem. Where it cannot be run, "Tooling" in [specification-format.md](../../docs/specification-format.md) says what is done instead.
+- every delta validates against the migrated living specifications, with the deltas of its declared prerequisites carried out: `python3 <path to hive.py> validate <name>`, with Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project, reports no problem. Where it cannot be run, "Tooling" in [specification-format.md](../../docs/specification-format.md) says what is done instead; tell the user.
 - the operations have the same effect as the source's;
 - dependencies and references point at what they pointed at before.
 
@@ -170,23 +187,25 @@ A mapping that is unresolved means the conversion of that change is not fully ve
 - The source stays unchanged. Migrating and cleaning up are separate matters.
 - Source artifacts are removed only on the user's explicit decision. Ask once the migration of the part concerned is verified, not before.
 - Cleanup covers only what was migrated and verified. Source content that is unmigrated, unresolved or excluded is not removed with it: permission to remove migrated artifacts is not permission to remove anything else. Where one source file holds both, say so and let the user decide about that file explicitly.
-- No registry, draft directory or status of the migration is kept. The session log holds the working context and is temporary.
+- No registry, draft directory or status of the migration is kept.
 
-## Finishing
+## Complete
 
-The activity is complete when every source specification and pending change in scope is migrated and verified, or is left unmigrated by the user's explicit decision. An item with an unresolved ambiguity or mapping is not finished by itself: tell the user what would stay unmigrated and why, and let them decide whether the activity is concluded without it. A large migration takes several sessions; when a session stops, the last log entry says where to resume.
+The activity is complete when every source specification and pending change in scope is migrated and verified, or is left unmigrated by the user's explicit decision. An item with an unresolved ambiguity or mapping is not finished by itself: tell the user what would stay unmigrated and why, and let them decide whether the activity is concluded without it.
 
-When it is complete:
+Then give the user the account of the migration. It is the record; no file is written for it:
 
-1. Give the user the account of the migration, as "Reporting" in [verification.md](../../docs/verification.md) and "Completing an activity" in [communication.md](../../docs/communication.md) describe. It is the record; no file is written for it:
-   - what was migrated, and where it is now;
-   - what was verified, and how;
-   - what could not be represented faithfully;
-   - what stays unmigrated, and why: the user's decision, an unresolved ambiguity, a collision, a source without authority;
-   - which migrated changes have open questions, and which skill takes each up.
-2. End the session log as [session-log.md](../../docs/session-log.md) describes.
-3. Say that the result is an ordinary change to the repository, to be reviewed in the Git diff and committed as the project does with any other. There is no separate approval.
-4. Recommend what comes next only where something follows: Hive's `next` skill for where the migrated changes stand, Hive's `bootstrap` skill for behavior the source did not establish. Do not start another skill.
+- what was migrated, and where it is now;
+- what was verified, and how;
+- what could not be represented faithfully;
+- what stays unmigrated, and why: the user's decision, an unresolved ambiguity, a collision, a source without authority;
+- which migrated changes have open questions, and which skill takes each up.
+
+Delete the session log if there is one. Say that the result is an ordinary change to the repository, to be reviewed in the Git diff and committed as the project does with any other; there is no separate approval. Recommend what comes next only where something follows: Hive's `next` skill for where the migrated changes stand, Hive's `bootstrap` skill for behavior the source did not establish. Start no other skill; when the user says to go on with another activity, continue with it in this session, from its own skill.
+
+## When the session stops early
+
+A large migration takes several sessions. What is in `specs/` and `changes/` is migrated and verified; nothing partial is left there. Keep a session log, `changes/<name>.hive-migrate.log.md`, where `<name>` says what is migrated, for example `changes/openspec.hive-migrate.log.md`, when a later session needs what the files do not hold: the mapping, what is still to convert, an ambiguity that waits for the user. [session-log.md](../../docs/session-log.md) says how it is written. A log directly in `changes/` is not a change.
 
 ## Not part of this activity
 

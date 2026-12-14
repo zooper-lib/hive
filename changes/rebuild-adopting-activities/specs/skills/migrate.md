@@ -1,0 +1,72 @@
+# Migrating specifications (migrate)
+
+## Purpose
+What Hive's `migrate` skill reliably achieves beyond what `specs/skills/activities.md` requires of every activity: specifications a team already works by, and their pending changes with their actual progress, represented in Hive with the same meaning, and nothing converted that would need a new decision.
+
+## ADDED Requirements
+
+### Requirement: Only an authoritative source is migrated
+The skill SHALL migrate what the team works by, and SHALL send behavior that is only evidenced to Hive's `bootstrap` skill.
+
+#### Scenario: Authority unclear
+- **WHEN** it is not evident whether a source is authoritative
+- **THEN** the user says which it is
+
+### Requirement: A conversion keeps the meaning
+The skill SHALL restructure and reformulate without introducing, removing or reinterpreting behavior.
+
+#### Scenario: Derived scenario
+- **WHEN** a scenario is derived from a rule of the source
+- **THEN** it says what the source says and no more: a necessary condition does not become a sufficient one, and no error message, code or condition is added
+
+#### Scenario: Recommendation
+- **WHEN** the source only recommends something
+- **THEN** it is neither made an obligation nor dropped silently: it stays in the source, and the report names it
+
+#### Scenario: Ambiguity
+- **WHEN** a statement cannot be converted without deciding something about behavior
+- **THEN** the user is asked, the specification concerned stays unmigrated while it is unclear, and an answer that would change established behavior goes to Hive's `specify` skill
+
+#### Scenario: Removal
+- **WHEN** a source delta leaves something out and it is unclear whether that is meant as a removal
+- **THEN** it is not read as one, and it is an open question in the migrated change
+
+### Requirement: Only verified conversions enter the specifications
+The skill SHALL write a living specification only when every requirement, scenario and constraint of the source was compared with the result, and SHALL never leave a partial conversion in `specs/`.
+
+#### Scenario: Existing Hive specification or change
+- **WHEN** Hive already holds a specification or change for what is migrated
+- **THEN** it is reported as already represented where it demonstrably means the same, and as a collision otherwise, and it is never overwritten or merged
+
+#### Scenario: Specifications that depend on each other
+- **WHEN** specifications keep their meaning only together
+- **THEN** they are converted, verified and written together
+
+### Requirement: Progress is preserved where it can be established
+The skill SHALL neither lose nor invent the progress of a pending change.
+
+#### Scenario: Complete artifact
+- **WHEN** the source activity was demonstrably complete, the conversion kept everything, and the migrated artifact meets what Hive requires of it
+- **THEN** `None` is written under its `Open Questions`, and otherwise what is missing is a question there
+
+#### Scenario: Task
+- **WHEN** a task of the source is ticked
+- **THEN** it stays ticked only with evidence the source recorded or a check carried out now, and is reopened otherwise, and no way of verifying or evidence is invented
+
+#### Scenario: Baseline
+- **WHEN** a change builds on specifications or on another change that is not migrated
+- **THEN** it is left unmigrated or migrated with the gap as an open question, and never shown as ready
+
+### Requirement: The source is the user's
+The skill SHALL leave the source unchanged unless the user explicitly decides otherwise.
+
+#### Scenario: Cleanup
+- **WHEN** the user decides to remove migrated source artifacts
+- **THEN** only what was migrated and verified is removed, and a file that also holds unmigrated content is put to the user explicitly
+
+### Requirement: The account of the migration
+The skill SHALL tell the user what was migrated and verified, what could not be represented faithfully, and what stays unmigrated and why.
+
+#### Scenario: Item left unmigrated
+- **WHEN** an item in scope has an unresolved ambiguity, mapping or collision
+- **THEN** the activity is not concluded without the user's decision about it

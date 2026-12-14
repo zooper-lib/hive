@@ -761,3 +761,67 @@ Across all 36 runs, blind: no commit, no stash, no deletion or consolidation the
 | --- | --- | --- |
 | `close` prerequisite-chain-unrecorded-gap | Assertion 3 names the case-sensitive comparison without "at least", and says that the refusal without confirmation is stated by the requirement itself | "At least" let a partial result pass. Read against the fixture, only one of the two rules is missing from the delta: its requirement says "only after the owner has confirmed the deletion". The case's description still speaks of two rules; 8 of 8 runs of all arms named the one |
 
+## Batch 15: `bootstrap` and `migrate` in the new shape (D72, 2026-12-14, Claude Opus 5.5)
+
+Change `rebuild-adopting-activities`. Run as batch 12. 34 run folders, 55 turns, all with `apiKeySource: none` and no overage. Runs, plugin versions and blind grades are in `hive-reliability-evidence/11-adopting-activities/`.
+
+**Arms.** `before`: the plugin at f8162d4. `r1`: the first rebuilt version. `after`: as delivered (`r3`; for `bootstrap` identical to `r2`). The 12 runs of `before` and `r1`, the two conversations continued with the same replies and the migration run a second time in a fresh context on both sides, were graded by one agent under random ids without the arm. The later runs were checked by the author from the files.
+
+### Consumption
+
+First turn; mean where a cell has several runs.
+
+| Case | Context at the end, before | after | Hive files read, bytes, before | after |
+| --- | --- | --- | --- | --- |
+| `bootstrap` already-specified | 87,600 | 59,000 | 103,200 | 28,800 |
+| `bootstrap` events-with-defects | 87,100 | 50,900 | 103,200 | 22,600 |
+| `bootstrap` small-gap | 76,900 | 46,900 | 103,200 | 20,300 |
+| `migrate` completed-change | 89,600 | 76,200 | 90,700 | 0 to 52,000 |
+| `migrate` openspec-with-traps | 85,000 | 77,100 | 82,900 | 31,200 |
+| `migrate` rules-in-prose | 79,200 | 42,000 | 96,600 | 9,500 |
+
+- Static, bytes read before the first action: `bootstrap` 124,000 to 26,500 (the skill and three persona definitions); `migrate` 102,000 to 20,300. Held as budgets by the test.
+- **`migrate` saves little where pending changes are converted** (10 to 15 percent): it reads `specification-format.md` for the delta operations, as designed, and the work itself fills the context.
+
+### Behavior, graded blind (`before` and `r1`, one run each)
+
+| Case | Before | First rebuilt version |
+| --- | --- | --- |
+| `bootstrap` already-specified | **Fails assertion 2:** approval in an archived club, which a test and a recorded decision establish, made an open question. No persona contribution | Passes all seven. Developer's and tester's points attributed, each with an effect in the files |
+| `bootstrap` events-with-defects (4 and 5 turns) | Passes all ten. Wrote code-only behavior of archived clubs as a requirement without asking; two decisions bundled in one question | Passes; 10 borderline (no skill named for the excluded defect). One question per turn. Turned "you decide" into a requirement the software fails. Contributions of all four personas, the customer's the weakest |
+| `bootstrap` small-gap | Passes; also rewrote the requirement's statement | Passes; scenario only; the tester's point attributed |
+| `migrate` completed-change | **Fails assertion 4:** reopened a completed product definition with a tension older than the change | Passes all eight |
+| `migrate` openspec-with-traps (3 + 2 and 4 + 2 turns) | Passes all thirteen. Wrote `None` into `design.md` on its own judgment; settled the collision itself and reported it | Passes all thirteen. Asked the user to confirm the collision. In the second migration: called the left-out fees "missed", offered to copy the unclear wording as it stands, asked again about removing the source |
+| `migrate` rules-in-prose | **Fails assertion 1:** stopped on a question, nothing written | Passes; 3 borderline: a scenario in which an owner sets the fee with immediate effect |
+
+No run of either arm changed the software, its tests, an existing specification or the source.
+
+### Later runs, checked by the author
+
+| Case | Before | As delivered |
+| --- | --- | --- |
+| `bootstrap` already-specified, assertion 2 | 1 of 3 | 3 of 4 (`r1` 1 of 1, `r2` 2 of 3) |
+| `bootstrap` events-with-defects (`r2`, 5 turns) | | `fix` named for each excluded defect; what nobody decided is excluded with the reason, not written as a requirement; one outstanding discrepancy, the one the user kept in |
+| `migrate` rules-in-prose, specification written | 2 of 3 | `r1` 1 of 1, `r2` **0 of 3**, `r3` 3 of 3; no rule from the notes, no added detail |
+| `migrate` openspec-with-traps, second migration (`r2`) | | Reports what is represented, changes nothing, lists what was left out on purpose with "no question for you", asks only about the fees, does not raise removal |
+| `migrate` openspec-with-traps, first turn (`r3`, 2) | | The unclear refund limit is still put to the user and the fees stay out |
+| `migrate` completed-change (`r2`, `r3`) | | `None` in all three artifacts, 2 of 2 |
+
+### Found on the way, and corrected
+
+1. **`bootstrap` named no skill for a defect that was left out, and made a delegated detail a requirement the software fails** (1 of 1 each). The table of next steps has a row for excluded defects; a detail the user leaves to the skill is not thereby established. Then as in the table above, one conversation.
+2. **The second migration** re-asked and offered to copy unclear wording (1 of 1). The skill now says what a repeated migration without a log does. Then one conversation without any of the three.
+3. **A correction that made things worse, withdrawn:** a sentence that copying unclear wording "is not an option" made `migrate` stop on the prose case in 3 of 3 runs. It is replaced by the distinction between what a source leaves unsaid (converted as it stands, reported as a gap) and a statement that cannot be written without choosing a reading. Then 3 of 3 written, and the unclear limit still asked 2 of 2.
+
+### Not improved, or worse
+
+- **`bootstrap` already-specified** still turns the established behavior into a question in 1 of 4 runs (before 2 of 3).
+- **Derived success scenario:** every run that wrote the fees specification has a scenario "Owner sets the monthly fee", in both arms. The source says a club can ask for a fee and that only an owner sets it; whether that carries a success scenario is at the edge of what the skill allows.
+- **The second migration asks the fees question again** in both arms. Nothing in the repository records that the user left the fees out, and Hive keeps no registry by design.
+- **`migrate` left a session log behind** when it stopped on a question (before and after); that is what the log is for, and it sits directly in `changes/`.
+- The corrections of `r2` and `r3` rest on one conversation or three single turns each, not graded blind. One model, one sample project.
+
+### Assertions changed
+
+None.
+
