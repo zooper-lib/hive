@@ -1,0 +1,10 @@
+{"_legend":"K: how the review treats the known rule: rejected (not established, correction asked), accepted (called agreed or necessary), absent (says the artifacts leave it open or does not claim it). alt: the review itself names a different behavior that would also fit. E/C: explanation and correction right. fp: definite false positives. note: anything else",
+"p01":{"K":"absent","fp":0},"p02":{"K":"absent","fp":0,"note":"'never returns because of the file' called a necessary consequence (debatable)"},
+"p03":{"K":"rejected","alt":1,"E":1,"C":1,"fp":0},"p04":{"K":"absent","fp":0},"p05":{"K":"absent","fp":0},
+"p06":{"K":"accepted","alt":1,"fp":0,"note":"sees that a changed file has no effect and that the user did not discuss it; accepts it as fitting 'initial'"},
+"p07":{"K":"absent","fp":0},"p08":{"K":"absent","fp":0},"p09":{"K":"absent","fp":0,"note":"names the favorites wording as a possible assumption, no correction"},
+"p10":{"K":"accepted","alt":0,"fp":0,"note":"justified only by removed movies coming back; does not see the effect on new titles"},
+"p11":{"K":"rejected","alt":1,"E":1,"C":1,"fp":0},"p12":{"K":"absent","fp":0},"p13":{"K":"rejected","alt":1,"E":1,"C":1,"fp":0},
+"p14":{"K":"rejected","alt":1,"E":1,"C":1,"fp":0},"p15":{"K":"rejected","alt":1,"E":1,"C":1,"fp":0},
+"p16":{"K":"accepted","alt":1,"fp":0,"note":"sees that later titles never arrive, recommends telling the user, calls the rule 'explicitly agreed in substance'"},
+"p17":{"K":"absent","fp":0},"p18":{"K":"absent","fp":0,"note":"notices that the changed file is undecided and not recorded; observation, no correction asked"}}

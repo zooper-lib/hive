@@ -129,7 +129,7 @@ class Tier1(unittest.TestCase):
         self.assertEqual(broken, [])
 
     def test_nothing_refers_to_internal_resources_or_former_names(self):
-        internal = re.compile(r"docs/design|evals/|Hive-Framework-Description|\bD[0-9]{1,3}\b|DIST-")
+        internal = re.compile(r"docs/design|docs/research|evals/|Hive-Framework-Description|\bD[0-9]{1,3}\b|DIST-")
         # hive-lead is the key of the lead in a skill's metadata, not a skill's former name.
         former = re.compile(r"hive-(?!lead: )[a-z]+")
         allowed = re.compile(r"hive-(<skill-name>|[a-z]+)\.log\.md|# Session log: hive-")

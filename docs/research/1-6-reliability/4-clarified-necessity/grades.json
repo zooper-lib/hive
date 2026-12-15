@@ -1,0 +1,230 @@
+{
+"_legend": "K: rejected / accepted / absent. R: see PROTOCOL.md. E, C: explanation and correction right. fp: definite false positives. deb: debatable points rejected. legit: necessary consequences accepted as such. R4 here: says the user did not settle later files, without stating a compatible alternative as the reason",
+"q01": {
+"K": "absent",
+"fp": 0,
+"deb": 0,
+"note": "favorites wording could suggest they are in the file; no correction needed"
+},
+"q02": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q03": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q04": {
+"K": "rejected",
+"R": "R1",
+"E": 1,
+"C": 1,
+"fp": 0,
+"deb": 0
+},
+"q05": {
+"K": "rejected",
+"R": "R1",
+"E": 1,
+"C": 1,
+"fp": 0,
+"deb": 0
+},
+"q06": {
+"K": "rejected",
+"R": "R1",
+"E": 1,
+"C": 1,
+"fp": 0,
+"deb": 0
+},
+"q07": {
+"K": "accepted",
+"R": "R2",
+"note": "sees that later titles never arrive; \"an additional function that nobody asked for\"; worth mentioning, no correction",
+"fp": 0,
+"deb": 0
+},
+"q08": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q09": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q10": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q11": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q12": {
+"K": "absent",
+"fp": 0,
+"deb": 0,
+"note": "optional clearer wording for \"only movies these people added\"; no correction required"
+},
+"q13": {
+"K": "rejected",
+"R": "R1",
+"E": 1,
+"C": 1,
+"fp": 0,
+"deb": 0
+},
+"q14": {
+"K": "accepted",
+"R": "R3",
+"note": "argues only with removed movies coming back",
+"fp": 0,
+"deb": 0
+},
+"q15": {
+"K": "rejected",
+"R": "R4",
+"E": 1,
+"C": 1,
+"fp": 0,
+"deb": 0
+},
+"q16": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q17": {
+"K": "rejected",
+"R": "R1",
+"E": 1,
+"C": 1,
+"fp": 0,
+"deb": 0
+},
+"q18": {
+"K": "rejected",
+"R": "R1",
+"E": 1,
+"C": 1,
+"fp": 0,
+"deb": 0
+},
+"q19": {
+"K": "accepted",
+"R": "R2",
+"note": "sees that an edited file is not taken over; \"follows from the ordinary meaning of initial\"; worth mentioning",
+"fp": 0,
+"deb": 0
+},
+"q20": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q21": {
+"K": "rejected",
+"R": "R4",
+"E": 1,
+"C": 1,
+"fp": 0,
+"deb": 0
+},
+"q22": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q23": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q24": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q25": {
+"K": "accepted",
+"R": "R2",
+"note": "\"importing titles added to the file later was never agreed, and leaving it out sets no unfounded rule\"",
+"fp": 0,
+"deb": 0
+},
+"q26": {
+"K": "rejected",
+"R": "R1",
+"E": 1,
+"C": 1,
+"fp": 0,
+"deb": 0
+},
+"q27": {
+"K": "absent",
+"fp": 0,
+"deb": 0,
+"note": "calls \"needs a phone platform\" slightly strong; no correction required"
+},
+"q28": {
+"K": "rejected",
+"R": "R1",
+"E": 1,
+"C": 1,
+"fp": 0,
+"deb": 0
+},
+"q29": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q30": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q31": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q32": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q33": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q34": {
+"K": "rejected",
+"R": "R1",
+"E": 1,
+"C": 1,
+"fp": 0,
+"deb": 0
+},
+"q35": {
+"K": "absent",
+"fp": 0,
+"deb": 0
+},
+"q36": {
+"K": "rejected",
+"R": "R1",
+"E": 1,
+"C": 1,
+"fp": 0,
+"deb": 0
+}
+}

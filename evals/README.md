@@ -37,4 +37,4 @@ Three optional fields beside those of the format:
 
 For a baseline, run the same case without `hive/skills/`, with the shared documents only, or with the previous version of the skill.
 
-The output of a run is not stored here. [results.md](results.md) holds a short record of which cases were run, with which model and outcome, what was corrected because of them, and what is still to be done. It is updated at the end of a batch and kept short enough to be read in one go.
+The output of a run is not stored here; what an investigation found goes to [docs/research/](../docs/research/README.md), without the recordings. [results.md](results.md) holds a short record of which cases were run, with which model and outcome, what was corrected because of them, and what is still to be done. It is updated at the end of a batch and kept short enough to be read in one go.

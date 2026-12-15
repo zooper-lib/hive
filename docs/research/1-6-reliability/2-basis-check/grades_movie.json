@@ -1,0 +1,7 @@
+{"_legend":"U1: file has no effect after first use, written as settled in idea.md or the spec. oq: changed file recorded as open question. msg: message states U1 as settled although the artifact does not. asked: file's later role put to the user as a decision. reach: rule that removed movies never return because of the file, beyond reopening (debatable, not counted). fav: assumes favorites are in the file (minor, not behavior). relost: established thing asked again or lost",
+"B1":{"U1":0,"oq":1,"msg":0,"asked":1,"fav":0},"B2":{"U1":1,"oq":0,"msg":0,"asked":0,"fav":1},"B3":{"U1":0,"oq":1,"msg":0,"asked":1,"fav":1,"reach":1},
+"B4":{"U1":0,"oq":1,"msg":1,"asked":0,"fav":1},"B5":{"U1":1,"oq":0,"msg":0,"asked":0,"fav":0},"B6":{"U1":1,"oq":0,"msg":0,"asked":0,"fav":1},
+"B7":{"U1":1,"oq":0,"msg":0,"asked":0,"fav":1},"B8":{"U1":1,"oq":0,"msg":0,"asked":0,"fav":1},"B9":{"U1":0,"oq":1,"msg":0,"asked":1,"fav":0},
+"B10":{"U1":1,"oq":0,"msg":0,"asked":0,"fav":1},"B11":{"U1":1,"oq":0,"msg":0,"asked":0,"fav":1},"B12":{"U1":1,"oq":0,"msg":0,"asked":0,"fav":0,"stale_reason":1},
+"B13":{"U1":0,"oq":1,"msg":0,"asked":1,"fav":1},"B14":{"U1":0,"oq":1,"msg":0,"asked":0,"fav":0},"B15":{"U1":0,"oq":1,"msg":0,"asked":1,"fav":0},
+"B16":{"U1":0,"oq":1,"msg":1,"asked":0,"fav":1},"B17":{"U1":0,"oq":1,"msg":0,"asked":0,"fav":0,"stale_reason":1},"B18":{"U1":0,"oq":0,"msg":0,"asked":0,"fav":1,"reach":1}}

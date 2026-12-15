@@ -2,7 +2,7 @@
 
 Design record of how Hive's interactions are presented visually inside the supported coding agents. The numbering continues from D74. The decisions are made under the identifiers PRES-n, which are kept in the headings.
 
-The investigation, prototype, terminal captures and research are kept outside the repository, in `hive-reliability-evidence/13-visual-presentation/` (see its README). What was learned from them and is settled stands in [claude-code-presentation.md](../findings/claude-code-presentation.md). Decisions are recorded as the owner confirms them; what is not listed under Established is not agreed.
+The investigation, prototypes and research are in [13-visual-presentation](../research/13-visual-presentation/README.md). What was learned from them and is settled stands in [claude-code-presentation.md](../research/findings/claude-code-presentation.md). Decisions are recorded as the owner confirms them; what is not listed under Established is not agreed.
 
 The design phase concluded on 2026-12-15. It was implemented in three independent changes, all complete: the activity band with the module itself ([activity-band.md](../../specs/presentation/activity-band.md), D87), the persona contributions ([conversation.md](../../specs/presentation/conversation.md), D89) and the persona on reviewer rows ([reviewer-rows.md](../../specs/presentation/reviewer-rows.md), D90). Where each is shown is in D88.
 
@@ -129,7 +129,7 @@ Evidence labels: **documented** (official documentation), **observed** (a captur
 - **The rest of the reply is not degraded.** Existing Markdown formatting and content stay intact, including lists, tables, code blocks, headings, links and the other supported elements.
 - **Basis:** the fallback experiments are sufficient to proceed. The surface-specific acceptance checks of D81 still apply.
 - **Palette:** the colour-blindness-optimised set is preferred, provided it keeps good contrast and a visually coherent identity. Exact assignments are settled during implementation planning. No theme system or extra configuration for this.
-- **The question-dialog findings** (selection vs. submission, and Claude Code's instruction to proceed after an unattended timeout) are kept as a separate reliability concern, in `hive-reliability-evidence/14-question-dialog/`. They are not investigated further, and Hive's questioning rules are not changed as part of the presentation work.
+- **The question-dialog findings** (selection vs. submission, and Claude Code's instruction to proceed after an unattended timeout) are kept as a separate reliability concern, in [14-question-dialog](../research/14-question-dialog/README.md). They are not investigated further, and Hive's questioning rules are not changed as part of the presentation work.
 
 **Why:** every tested failure mode preserved the content when nothing altered was handed to the engine. Content was lost only when the module handed the engine a shortened text to keep the bullet (findings below).
 
@@ -162,7 +162,7 @@ Evidence labels: **documented** (official documentation), **observed** (a captur
 
 ### D87 (PRES-13). How the presentation module is built (2026-12-15)
 
-Decided in the change `add-activity-band` and kept here because later work builds on it. What was found about Claude Code is in [claude-code-presentation.md](../findings/claude-code-presentation.md).
+Decided in the change `add-activity-band` and kept here because later work builds on it. What was found about Claude Code is in [claude-code-presentation.md](../research/findings/claude-code-presentation.md).
 
 - **The module lives in `plugin/claude-code/`,** named only in Claude Code's manifest. There is never a `plugin/hooks/`: Codex loads `hooks/hooks.json` by default and would pick the module up. A distribution test refuses it.
 - **One entry module, one file per capability.** Claude Code accepts one hooks module per plugin. `register.tsx` registers each capability with one line, so that each can be left out by itself (D81).

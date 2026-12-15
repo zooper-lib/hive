@@ -1,0 +1,1 @@
+[{"prompt":"Read tilda.md. Then start one general-purpose subagent in the background. Its prompt is the complete text of that file, word for word, followed by: Run the command sleep 20, then answer done."},{"until":"agent"},{"ask_agent":1},{"wait":1},{"ask_agent":1},{"wait":4},{"ask_agent":1},{"wait":28},{"ask_agent":1}]

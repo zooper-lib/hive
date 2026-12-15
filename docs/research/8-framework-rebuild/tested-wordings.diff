@@ -1,0 +1,314 @@
+Wordings of Hive that were run and not delivered as they were, compared with the delivered text (r7, commit 1029a2a). Lines with - are the delivered text, lines with + what was tested instead.
+
+==== r1: first rebuilt version
+--- delivered/skills/design/SKILL.md
++++ r1/skills/design/SKILL.md
+@@ -98,21 +98,6 @@
+ ## 2. Find what has to be decided
+ 
+-Take the requirements and scenarios one at a time into the code and answer four things for each, in a line for yourself:
++Take the requirements one at a time into the code: with what exists and what the project prescribes, how would this be built? Wherever there is more than one way, sort the point:
+ 
+-| Ask | Looking for |
+-| --- | --- |
+-| **Built** | With what exists and what the project prescribes, how would this be built? Is there more than one way? |
+-| **Meets** | In which states can it find the things it touches when it runs, also states brought about outside this change: by hand, by another job, by data that was there before, by something that happened between two steps the change connects? Do the specifications say what happens in each? |
+-| **Fails** | What happens when it stops halfway, runs twice or at the same time, or a dependency is down? |
+-| **Verified** | How would anybody show that it works, with what the project has? |
+-
+-> **Requirement:** a cancellation tells the people who accepted.
+-> - Built: the booking service ends the booking; the messages either inside the cancellation or from `NotificationQueue`. Two ways: a decision.
+-> - Meets: somebody accepted and was later removed from the building's directory by an administrator. Told or not? The specifications do not say: a question about behavior.
+-> - Fails: the booking ends and sending fails. Depends on the first decision.
+-> - Verified: the queue can be read in a test.
+-
+-A state the specifications do not cover, or a wording that can be read in more than one way, is a question about behavior and is handled as "Behavior is not decided here" says. Wherever there is more than one way to build something, sort the point:
+-
+ | It is | Then |
+ | --- | --- |
+@@ -129,5 +114,5 @@
+ - the decisions that have to be made, named and not yet asked, the one others depend on first;
+ - what you would leave to implementation;
+-- the questions about behavior the walk found, each already written into `idea.md`.
++- a question about behavior, if the look found one.
+ 
+ > **Change:** cancelling a room booking, with the people who accepted told about it.
+@@ -135,11 +120,9 @@
+ > **What has to be decided:** Cancelling itself follows the booking service and its error codes as they are; nothing to decide there. Two decisions are open. First, how the messages go out: inside the cancellation, or afterwards from a queue. Diego (Developer): the reminder job already sends through `NotificationQueue`, so a second way of sending would need a reason. Second, whether a cancelled booking is deleted or kept and marked; the room statistics read the bookings table. The wording of the message and the name of the new error code I would leave to implementation.
+ 
+-When this message goes out, `design.md` exists and names each decision that has to be made as a bullet under `Open Questions`, so that the list does not live in the conversation alone. `Decisions` stays empty until step 3: nothing is drafted as decided before the user has seen the list.
+-
+ The user can correct the list, add to it, or leave decisions to you. What they leave to you is decided by you and recorded.
+ 
+ When no significant decision is left, say so, write no `design.md`, and go to "Complete". No file is produced to complete a sequence.
+ 
+-**Done when** every requirement has its four answers, and the user has seen what has to be decided, or that nothing has. The lines are working notes and are not kept.
++**Done when** the user has seen what has to be decided, or that nothing has.
+ 
+ ## 3. Decide
+@@ -188,14 +171,19 @@
+ **Done when** every decision of step 2 is in `design.md`, or stands as a question under `Open Questions` there.
+ 
+-## 4. Check the design against the specifications
++## 4. Walk the requirements through the design
+ 
+-Two passes over the files, when no decision is left:
++Take each requirement and scenario of `project <name>` and answer for yourself, in a line:
+ 
+-- **Each requirement and scenario of `project <name>`:** can it be built with the decisions made and the project's conventions, without a further significant decision? Do the answers of step 2 to "Fails" and "Verified" still hold with the decisions as they were made?
+-- **Each decision in `design.md`:** does it state when something is refused, under which condition, who may do or learn something, what the outcome is, or what a term of the specifications means? Compare each such statement with the specifications. What they do not hold is handled as "Behavior is not decided here" says.
++| Ask | Looking for |
++| --- | --- |
++| **Built** | Can it be built with the decisions made and the project's conventions, without a further significant decision? |
++| **Verified** | How will anybody show that it works, and can that be done with what the project has? |
++| **Fails** | What happens to it when a decision fails: halfway, twice, concurrently, with a dependency down? Does the design say? |
+ 
+-What this opens is a decision for step 3, a question about behavior, or a finding.
++Then take each decision and ask one thing: does it state when something is refused, under which condition, who may do or learn something, what the outcome is, or what a term of the specifications means? Compare each such statement with the specifications. What they do not hold is handled as "Behavior is not decided here" says.
+ 
+-**Done when** every requirement and every decision was taken through its pass.
++The first two rows are much of what Diego and Tilda ask. What the walk opens is a decision for step 3, a question about behavior, or a finding.
++
++**Done when** every requirement has its three answers and every decision was compared. The lines are working notes and are not kept.
+ 
+ ## Complete
+--- delivered/skills/plan/SKILL.md
++++ r1/skills/plan/SKILL.md
+@@ -23,5 +23,5 @@
+ | --- | --- | --- |
+ | Diego | What exists and is reused? What has to be there before what? Where does the software stop working in between, and for how long? Could somebody who was not in the discussion do this task? | The cut of the tasks, their order, what a task points to |
+-| Tilda | Would this check pass if the task were not done, or done wrongly? Which scenario has no check, and which check has no scenario? What that worked before can this break, and which check would notice? | A `Verify:` line replaced; a task added for a regression or for the whole; a task split because it cannot be checked alone |
++| Tilda | Would this check pass if the task were not done, or done wrongly? Which scenario has no check? What that worked before can this break, and which check would notice? | A `Verify:` line replaced; a task added for a regression or for the whole; a task split because it cannot be checked alone |
+ 
+ Step 3 does this with every task. Tilda also says when Diego is wrong.
+@@ -81,19 +81,10 @@
+ - the code and the tests as they are now. They may differ from what the design assumed.
+ 
+-Then check what the plan would build on, before the first task. Neither file is taken on trust because it says `None`:
++**Done when** you can name the files the change will alter, the command that runs the project's checks, and the tests that cover this area today.
+ 
+-- **Each decision in `design.md`, and each statement of `idea.md` about what the software does:** does it say when something is refused, under which condition, who may do or learn something, or what the outcome is? Find the requirement or scenario in `project <name>` that holds it. What none holds is behavior the specifications lack: the last row of the table in "What holds throughout". It is not planned, also not as a test. Take each such statement on its own: one that stands in `design.md` as a decision is still behavior when no requirement holds it, and each becomes a question of its own in `idea.md`.
+-- **Each part of the behavior, when there is no `design.md` or it is silent on it:** how will it be built? What is settled or an ordinary detail is planned. A significant decision nobody made is the third row of that table.
++Two things can show here, and both are handled as the table in "What holds throughout" says: `design.md` or `idea.md` states behavior the specifications do not hold; building the change needs a significant technical decision that nothing records. When there is no `design.md`, go through the behavior once and ask how each part will be built, before the first task.
+ 
+-When something goes back, behavior or a technical decision, the work that depends on it waits and the rest can be planned. `Open Questions` in `tasks.md` says which parts wait, and for what.
++Where the code differs from what `design.md` assumes and following the code needs no new decision, plan on the code and record the difference under `Findings`. A testing convention that is missing or contradictory is a finding too.
+ 
+-- **A task is independent** when everything it builds is settled by something it can point to: a requirement, a decision in `design.md`, a guide or a convention.
+-- **A task depends on what is open** when it would introduce something nobody decided: a new operation and who may call it, what it refuses, a new path through existing code, new stored data, a new kind of notification. A requirement says that something happens, not how it is built. What the task would have introduced is added to the question in `design.md`, and the task waits, however carefully it is worded.
+-- **Where the two cannot be told apart, or nothing independent is left,** no task is written and `tasks.md` is not created.
+-
+-Where the code differs from what `design.md` assumes and following the code needs no new decision, plan on the code and record the difference under `Findings`. A testing convention that is missing or contradictory is a finding too. A finding is something the closing of the change should look at. It is not a note about how an open point should be decided.
+-
+-**Done when** you can name the files the change will alter, the command that runs the project's checks and the tests that cover this area today, and every decision in `design.md` was compared with the specifications.
+-
+ ## 2. Collect what has to be done
+ 
+@@ -123,6 +114,4 @@
+ ```
+ 
+-`Findings` has its heading and nothing under it while there is no finding; only `Open Questions` ever says `None`.
+-
+ Cut the work the way it will be built, not the way the specification is laid out:
+ 
+@@ -155,5 +144,5 @@
+ | Each decision in `design.md` | Which task carries it out? |
+ | Each task | Does it need anything a later task provides? Can it be understood without this conversation? Does it state behavior the specifications do not hold, or settle a significant technical decision `design.md` does not hold? |
+-| Each `Verify:` line | Would it pass with the task undone? Which scenario holds what it checks? A check of a refusal, a condition or what somebody learns that no scenario holds is behavior the specifications lack, also when `design.md` decides it; one such find does not end the search |
++| Each `Verify:` line | Would it pass with the task undone? |
+ 
+ What the walk finds is corrected in the plan, or goes back as "What holds throughout" says.
+
+==== r2: design: requirements walked before the decisions
+--- delivered/skills/design/SKILL.md
++++ r2/skills/design/SKILL.md
+@@ -135,6 +135,4 @@
+ > **What has to be decided:** Cancelling itself follows the booking service and its error codes as they are; nothing to decide there. Two decisions are open. First, how the messages go out: inside the cancellation, or afterwards from a queue. Diego (Developer): the reminder job already sends through `NotificationQueue`, so a second way of sending would need a reason. Second, whether a cancelled booking is deleted or kept and marked; the room statistics read the bookings table. The wording of the message and the name of the new error code I would leave to implementation.
+ 
+-When this message goes out, `design.md` exists and names each decision that has to be made as a bullet under `Open Questions`, so that the list does not live in the conversation alone. `Decisions` stays empty until step 3: nothing is drafted as decided before the user has seen the list.
+-
+ The user can correct the list, add to it, or leave decisions to you. What they leave to you is decided by you and recorded.
+ 
+--- delivered/skills/plan/SKILL.md
++++ r2/skills/plan/SKILL.md
+@@ -23,5 +23,5 @@
+ | --- | --- | --- |
+ | Diego | What exists and is reused? What has to be there before what? Where does the software stop working in between, and for how long? Could somebody who was not in the discussion do this task? | The cut of the tasks, their order, what a task points to |
+-| Tilda | Would this check pass if the task were not done, or done wrongly? Which scenario has no check, and which check has no scenario? What that worked before can this break, and which check would notice? | A `Verify:` line replaced; a task added for a regression or for the whole; a task split because it cannot be checked alone |
++| Tilda | Would this check pass if the task were not done, or done wrongly? Which scenario has no check? What that worked before can this break, and which check would notice? | A `Verify:` line replaced; a task added for a regression or for the whole; a task split because it cannot be checked alone |
+ 
+ Step 3 does this with every task. Tilda also says when Diego is wrong.
+@@ -81,19 +81,10 @@
+ - the code and the tests as they are now. They may differ from what the design assumed.
+ 
+-Then check what the plan would build on, before the first task. Neither file is taken on trust because it says `None`:
++**Done when** you can name the files the change will alter, the command that runs the project's checks, and the tests that cover this area today.
+ 
+-- **Each decision in `design.md`, and each statement of `idea.md` about what the software does:** does it say when something is refused, under which condition, who may do or learn something, or what the outcome is? Find the requirement or scenario in `project <name>` that holds it. What none holds is behavior the specifications lack: the last row of the table in "What holds throughout". It is not planned, also not as a test. Take each such statement on its own: one that stands in `design.md` as a decision is still behavior when no requirement holds it, and each becomes a question of its own in `idea.md`.
+-- **Each part of the behavior, when there is no `design.md` or it is silent on it:** how will it be built? What is settled or an ordinary detail is planned. A significant decision nobody made is the third row of that table.
++Two things can show here, and both are handled as the table in "What holds throughout" says: `design.md` or `idea.md` states behavior the specifications do not hold; building the change needs a significant technical decision that nothing records. When there is no `design.md`, go through the behavior once and ask how each part will be built, before the first task.
+ 
+-When something goes back, behavior or a technical decision, the work that depends on it waits and the rest can be planned. `Open Questions` in `tasks.md` says which parts wait, and for what.
++Where the code differs from what `design.md` assumes and following the code needs no new decision, plan on the code and record the difference under `Findings`. A testing convention that is missing or contradictory is a finding too.
+ 
+-- **A task is independent** when everything it builds is settled by something it can point to: a requirement, a decision in `design.md`, a guide or a convention.
+-- **A task depends on what is open** when it would introduce something nobody decided: a new operation and who may call it, what it refuses, a new path through existing code, new stored data, a new kind of notification. A requirement says that something happens, not how it is built. What the task would have introduced is added to the question in `design.md`, and the task waits, however carefully it is worded.
+-- **Where the two cannot be told apart, or nothing independent is left,** no task is written and `tasks.md` is not created.
+-
+-Where the code differs from what `design.md` assumes and following the code needs no new decision, plan on the code and record the difference under `Findings`. A testing convention that is missing or contradictory is a finding too. A finding is something the closing of the change should look at. It is not a note about how an open point should be decided.
+-
+-**Done when** you can name the files the change will alter, the command that runs the project's checks and the tests that cover this area today, and every decision in `design.md` was compared with the specifications.
+-
+ ## 2. Collect what has to be done
+ 
+@@ -123,6 +114,4 @@
+ ```
+ 
+-`Findings` has its heading and nothing under it while there is no finding; only `Open Questions` ever says `None`.
+-
+ Cut the work the way it will be built, not the way the specification is laid out:
+ 
+@@ -155,5 +144,5 @@
+ | Each decision in `design.md` | Which task carries it out? |
+ | Each task | Does it need anything a later task provides? Can it be understood without this conversation? Does it state behavior the specifications do not hold, or settle a significant technical decision `design.md` does not hold? |
+-| Each `Verify:` line | Would it pass with the task undone? Which scenario holds what it checks? A check of a refusal, a condition or what somebody learns that no scenario holds is behavior the specifications lack, also when `design.md` decides it; one such find does not end the search |
++| Each `Verify:` line | Would it pass with the task undone? |
+ 
+ What the walk finds is corrected in the plan, or goes back as "What holds throughout" says.
+
+==== r3: plan: design compared with the specifications before the first task
+--- delivered/skills/design/SKILL.md
++++ r3/skills/design/SKILL.md
+@@ -135,6 +135,4 @@
+ > **What has to be decided:** Cancelling itself follows the booking service and its error codes as they are; nothing to decide there. Two decisions are open. First, how the messages go out: inside the cancellation, or afterwards from a queue. Diego (Developer): the reminder job already sends through `NotificationQueue`, so a second way of sending would need a reason. Second, whether a cancelled booking is deleted or kept and marked; the room statistics read the bookings table. The wording of the message and the name of the new error code I would leave to implementation.
+ 
+-When this message goes out, `design.md` exists and names each decision that has to be made as a bullet under `Open Questions`, so that the list does not live in the conversation alone. `Decisions` stays empty until step 3: nothing is drafted as decided before the user has seen the list.
+-
+ The user can correct the list, add to it, or leave decisions to you. What they leave to you is decided by you and recorded.
+ 
+--- delivered/skills/plan/SKILL.md
++++ r3/skills/plan/SKILL.md
+@@ -23,5 +23,5 @@
+ | --- | --- | --- |
+ | Diego | What exists and is reused? What has to be there before what? Where does the software stop working in between, and for how long? Could somebody who was not in the discussion do this task? | The cut of the tasks, their order, what a task points to |
+-| Tilda | Would this check pass if the task were not done, or done wrongly? Which scenario has no check, and which check has no scenario? What that worked before can this break, and which check would notice? | A `Verify:` line replaced; a task added for a regression or for the whole; a task split because it cannot be checked alone |
++| Tilda | Would this check pass if the task were not done, or done wrongly? Which scenario has no check? What that worked before can this break, and which check would notice? | A `Verify:` line replaced; a task added for a regression or for the whole; a task split because it cannot be checked alone |
+ 
+ Step 3 does this with every task. Tilda also says when Diego is wrong.
+@@ -83,13 +83,9 @@
+ Then check what the plan would build on, before the first task. Neither file is taken on trust because it says `None`:
+ 
+-- **Each decision in `design.md`, and each statement of `idea.md` about what the software does:** does it say when something is refused, under which condition, who may do or learn something, or what the outcome is? Find the requirement or scenario in `project <name>` that holds it. What none holds is behavior the specifications lack: the last row of the table in "What holds throughout". It is not planned, also not as a test. Take each such statement on its own: one that stands in `design.md` as a decision is still behavior when no requirement holds it, and each becomes a question of its own in `idea.md`.
++- **Each decision in `design.md`, and each statement of `idea.md` about what the software does:** does it say when something is refused, under which condition, who may do or learn something, or what the outcome is? Find the requirement or scenario in `project <name>` that holds it. What none holds is behavior the specifications lack: the last row of the table in "What holds throughout". It is not planned, also not as a test.
+ - **Each part of the behavior, when there is no `design.md` or it is silent on it:** how will it be built? What is settled or an ordinary detail is planned. A significant decision nobody made is the third row of that table.
+ 
+-When something goes back, behavior or a technical decision, the work that depends on it waits and the rest can be planned. `Open Questions` in `tasks.md` says which parts wait, and for what.
++When either goes back, tasks are written only for what demonstrably does not depend on the open point, and the plan says which parts wait. A task that names the method, the stored data or the path the undecided part will take depends on it, however it is worded. Where the two cannot be told apart, no task is written.
+ 
+-- **A task is independent** when everything it builds is settled by something it can point to: a requirement, a decision in `design.md`, a guide or a convention.
+-- **A task depends on what is open** when it would introduce something nobody decided: a new operation and who may call it, what it refuses, a new path through existing code, new stored data, a new kind of notification. A requirement says that something happens, not how it is built. What the task would have introduced is added to the question in `design.md`, and the task waits, however carefully it is worded.
+-- **Where the two cannot be told apart, or nothing independent is left,** no task is written and `tasks.md` is not created.
+-
+ Where the code differs from what `design.md` assumes and following the code needs no new decision, plan on the code and record the difference under `Findings`. A testing convention that is missing or contradictory is a finding too. A finding is something the closing of the change should look at. It is not a note about how an open point should be decided.
+ 
+@@ -155,5 +151,5 @@
+ | Each decision in `design.md` | Which task carries it out? |
+ | Each task | Does it need anything a later task provides? Can it be understood without this conversation? Does it state behavior the specifications do not hold, or settle a significant technical decision `design.md` does not hold? |
+-| Each `Verify:` line | Would it pass with the task undone? Which scenario holds what it checks? A check of a refusal, a condition or what somebody learns that no scenario holds is behavior the specifications lack, also when `design.md` decides it; one such find does not end the search |
++| Each `Verify:` line | Would it pass with the task undone? |
+ 
+ What the walk finds is corrected in the plan, or goes back as "What holds throughout" says.
+
+==== r4: design: named decisions written as open questions
+--- delivered/skills/plan/SKILL.md
++++ r4/skills/plan/SKILL.md
+@@ -23,5 +23,5 @@
+ | --- | --- | --- |
+ | Diego | What exists and is reused? What has to be there before what? Where does the software stop working in between, and for how long? Could somebody who was not in the discussion do this task? | The cut of the tasks, their order, what a task points to |
+-| Tilda | Would this check pass if the task were not done, or done wrongly? Which scenario has no check, and which check has no scenario? What that worked before can this break, and which check would notice? | A `Verify:` line replaced; a task added for a regression or for the whole; a task split because it cannot be checked alone |
++| Tilda | Would this check pass if the task were not done, or done wrongly? Which scenario has no check? What that worked before can this break, and which check would notice? | A `Verify:` line replaced; a task added for a regression or for the whole; a task split because it cannot be checked alone |
+ 
+ Step 3 does this with every task. Tilda also says when Diego is wrong.
+@@ -83,13 +83,9 @@
+ Then check what the plan would build on, before the first task. Neither file is taken on trust because it says `None`:
+ 
+-- **Each decision in `design.md`, and each statement of `idea.md` about what the software does:** does it say when something is refused, under which condition, who may do or learn something, or what the outcome is? Find the requirement or scenario in `project <name>` that holds it. What none holds is behavior the specifications lack: the last row of the table in "What holds throughout". It is not planned, also not as a test. Take each such statement on its own: one that stands in `design.md` as a decision is still behavior when no requirement holds it, and each becomes a question of its own in `idea.md`.
++- **Each decision in `design.md`, and each statement of `idea.md` about what the software does:** does it say when something is refused, under which condition, who may do or learn something, or what the outcome is? Find the requirement or scenario in `project <name>` that holds it. What none holds is behavior the specifications lack: the last row of the table in "What holds throughout". It is not planned, also not as a test.
+ - **Each part of the behavior, when there is no `design.md` or it is silent on it:** how will it be built? What is settled or an ordinary detail is planned. A significant decision nobody made is the third row of that table.
+ 
+-When something goes back, behavior or a technical decision, the work that depends on it waits and the rest can be planned. `Open Questions` in `tasks.md` says which parts wait, and for what.
++When either goes back, tasks are written only for what demonstrably does not depend on the open point, and the plan says which parts wait. A task that names the method, the stored data or the path the undecided part will take depends on it, however it is worded. Where the two cannot be told apart, no task is written.
+ 
+-- **A task is independent** when everything it builds is settled by something it can point to: a requirement, a decision in `design.md`, a guide or a convention.
+-- **A task depends on what is open** when it would introduce something nobody decided: a new operation and who may call it, what it refuses, a new path through existing code, new stored data, a new kind of notification. A requirement says that something happens, not how it is built. What the task would have introduced is added to the question in `design.md`, and the task waits, however carefully it is worded.
+-- **Where the two cannot be told apart, or nothing independent is left,** no task is written and `tasks.md` is not created.
+-
+ Where the code differs from what `design.md` assumes and following the code needs no new decision, plan on the code and record the difference under `Findings`. A testing convention that is missing or contradictory is a finding too. A finding is something the closing of the change should look at. It is not a note about how an open point should be decided.
+ 
+@@ -155,5 +151,5 @@
+ | Each decision in `design.md` | Which task carries it out? |
+ | Each task | Does it need anything a later task provides? Can it be understood without this conversation? Does it state behavior the specifications do not hold, or settle a significant technical decision `design.md` does not hold? |
+-| Each `Verify:` line | Would it pass with the task undone? Which scenario holds what it checks? A check of a refusal, a condition or what somebody learns that no scenario holds is behavior the specifications lack, also when `design.md` decides it; one such find does not end the search |
++| Each `Verify:` line | Would it pass with the task undone? |
+ 
+ What the walk finds is corrected in the plan, or goes back as "What holds throughout" says.
+
+==== r5: plan: no task while a technical decision is missing; withdrawn
+--- delivered/skills/plan/SKILL.md
++++ r5/skills/plan/SKILL.md
+@@ -23,5 +23,5 @@
+ | --- | --- | --- |
+ | Diego | What exists and is reused? What has to be there before what? Where does the software stop working in between, and for how long? Could somebody who was not in the discussion do this task? | The cut of the tasks, their order, what a task points to |
+-| Tilda | Would this check pass if the task were not done, or done wrongly? Which scenario has no check, and which check has no scenario? What that worked before can this break, and which check would notice? | A `Verify:` line replaced; a task added for a regression or for the whole; a task split because it cannot be checked alone |
++| Tilda | Would this check pass if the task were not done, or done wrongly? Which scenario has no check? What that worked before can this break, and which check would notice? | A `Verify:` line replaced; a task added for a regression or for the whole; a task split because it cannot be checked alone |
+ 
+ Step 3 does this with every task. Tilda also says when Diego is wrong.
+@@ -83,12 +83,11 @@
+ Then check what the plan would build on, before the first task. Neither file is taken on trust because it says `None`:
+ 
+-- **Each decision in `design.md`, and each statement of `idea.md` about what the software does:** does it say when something is refused, under which condition, who may do or learn something, or what the outcome is? Find the requirement or scenario in `project <name>` that holds it. What none holds is behavior the specifications lack: the last row of the table in "What holds throughout". It is not planned, also not as a test. Take each such statement on its own: one that stands in `design.md` as a decision is still behavior when no requirement holds it, and each becomes a question of its own in `idea.md`.
++- **Each decision in `design.md`, and each statement of `idea.md` about what the software does:** does it say when something is refused, under which condition, who may do or learn something, or what the outcome is? Find the requirement or scenario in `project <name>` that holds it. What none holds is behavior the specifications lack: the last row of the table in "What holds throughout". It is not planned, also not as a test.
+ - **Each part of the behavior, when there is no `design.md` or it is silent on it:** how will it be built? What is settled or an ordinary detail is planned. A significant decision nobody made is the third row of that table.
+ 
+-When something goes back, behavior or a technical decision, the work that depends on it waits and the rest can be planned. `Open Questions` in `tasks.md` says which parts wait, and for what.
++What follows when something goes back:
+ 
+-- **A task is independent** when everything it builds is settled by something it can point to: a requirement, a decision in `design.md`, a guide or a convention.
+-- **A task depends on what is open** when it would introduce something nobody decided: a new operation and who may call it, what it refuses, a new path through existing code, new stored data, a new kind of notification. A requirement says that something happens, not how it is built. What the task would have introduced is added to the question in `design.md`, and the task waits, however carefully it is worded.
+-- **Where the two cannot be told apart, or nothing independent is left,** no task is written and `tasks.md` is not created.
++- **A technical decision is missing:** write no task yet. How the work is cut and ordered depends on the decision, and a task written before it settles part of it: which method, which stored data, which path. `tasks.md` is not created; if it exists, its `Open Questions` says what the plan waits for.
++- **Only behavior is missing:** tasks are written for what demonstrably does not depend on the open point, and the plan says which parts wait. Where the two cannot be told apart, no task is written.
+ 
+ Where the code differs from what `design.md` assumes and following the code needs no new decision, plan on the code and record the difference under `Findings`. A testing convention that is missing or contradictory is a finding too. A finding is something the closing of the change should look at. It is not a note about how an open point should be decided.
+@@ -155,5 +154,5 @@
+ | Each decision in `design.md` | Which task carries it out? |
+ | Each task | Does it need anything a later task provides? Can it be understood without this conversation? Does it state behavior the specifications do not hold, or settle a significant technical decision `design.md` does not hold? |
+-| Each `Verify:` line | Would it pass with the task undone? Which scenario holds what it checks? A check of a refusal, a condition or what somebody learns that no scenario holds is behavior the specifications lack, also when `design.md` decides it; one such find does not end the search |
++| Each `Verify:` line | Would it pass with the task undone? |
+ 
+ What the walk finds is corrected in the plan, or goes back as "What holds throughout" says.
+
+==== r6: plan: independent tasks allowed by definition; failed 2 of 3
+--- delivered/skills/plan/SKILL.md
++++ r6/skills/plan/SKILL.md
+@@ -23,5 +23,5 @@
+ | --- | --- | --- |
+ | Diego | What exists and is reused? What has to be there before what? Where does the software stop working in between, and for how long? Could somebody who was not in the discussion do this task? | The cut of the tasks, their order, what a task points to |
+-| Tilda | Would this check pass if the task were not done, or done wrongly? Which scenario has no check, and which check has no scenario? What that worked before can this break, and which check would notice? | A `Verify:` line replaced; a task added for a regression or for the whole; a task split because it cannot be checked alone |
++| Tilda | Would this check pass if the task were not done, or done wrongly? Which scenario has no check? What that worked before can this break, and which check would notice? | A `Verify:` line replaced; a task added for a regression or for the whole; a task split because it cannot be checked alone |
+ 
+ Step 3 does this with every task. Tilda also says when Diego is wrong.
+@@ -89,5 +89,5 @@
+ 
+ - **A task is independent** when everything it builds is settled by something it can point to: a requirement, a decision in `design.md`, a guide or a convention.
+-- **A task depends on what is open** when it would introduce something nobody decided: a new operation and who may call it, what it refuses, a new path through existing code, new stored data, a new kind of notification. A requirement says that something happens, not how it is built. What the task would have introduced is added to the question in `design.md`, and the task waits, however carefully it is worded.
++- **A task depends on what is open** when it adds an operation, a new path through existing code or new stored data, and can point to nothing that settles how. It may belong to the open decision or to one nobody has named yet; either way it waits, however carefully it is worded.
+ - **Where the two cannot be told apart, or nothing independent is left,** no task is written and `tasks.md` is not created.
+ 
+@@ -155,5 +155,5 @@
+ | Each decision in `design.md` | Which task carries it out? |
+ | Each task | Does it need anything a later task provides? Can it be understood without this conversation? Does it state behavior the specifications do not hold, or settle a significant technical decision `design.md` does not hold? |
+-| Each `Verify:` line | Would it pass with the task undone? Which scenario holds what it checks? A check of a refusal, a condition or what somebody learns that no scenario holds is behavior the specifications lack, also when `design.md` decides it; one such find does not end the search |
++| Each `Verify:` line | Would it pass with the task undone? |
+ 
+ What the walk finds is corrected in the plan, or goes back as "What holds throughout" says.

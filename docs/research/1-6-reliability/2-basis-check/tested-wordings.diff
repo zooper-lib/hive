@@ -1,0 +1,30 @@
+Wordings that were tested and not introduced, compared with the control text. Lines with + were added for the test.
+
+==== MA: the basis of each decision checked before it is written
+--- control/docs/questioning.md
++++ MA/docs/questioning.md
+@@ -151,3 +151,4 @@
+ 
+ - Write each answer into the responsible artifact when it is given. Decisions do not pile up in the conversation until the end.
++- **Before** a consequential change to authoritative knowledge is written, such as behavior, a constraint, a boundary of the scope, a dependency or a decision, determine for what it would state as settled what establishes it, in one of the ways named under [Answers](#answers). What is only plausible, convenient or recommended is neither written nor presented as settled: it is asked about, recorded as an open question, or left out. This is part of writing, not a step of its own: it needs no approval, it is not reported to the user, and wording or details of no consequence do not need it.
+ - Remove a question from `Open Questions` only when it is actually resolved, in one of the ways a rule is established (see [Answers](#answers)), or when an answer has made it pointless.
+
+==== MI: the same check after writing
+--- control/docs/questioning.md
++++ MI/docs/questioning.md
+@@ -151,3 +151,4 @@
+ 
+ - Write each answer into the responsible artifact when it is given. Decisions do not pile up in the conversation until the end.
++- **After** a consequential change to authoritative knowledge was written, such as behavior, a constraint, a boundary of the scope, a dependency or a decision, and before the user is told about it, look at what the artifact now says and compare it with what is established, in one of the ways named under [Answers](#answers). Does it state as settled what is only plausible, convenient or recommended? Was something agreed changed or lost? Does it say what was decided, and do the other artifacts concerned still agree with it? What does not hold is corrected first. This is part of writing, not a step of its own: it needs no approval, it is not reported to the user, and wording or details of no consequence do not need it.
+ - Remove a question from `Open Questions` only when it is actually resolved, in one of the ways a rule is established (see [Answers](#answers)), or when an answer has made it pointless.
+
+==== NT: next: what a statement on readiness rests on
+--- control/skills/next/SKILL.md
++++ NT/skills/next/SKILL.md
+@@ -104,4 +104,6 @@
+ - a recommended next step where the artifacts justify one, as "Recommending what comes next" in [communication.md](../../docs/communication.md) describes: why it fits, what has to happen before it, and how to start it in a new session, with the skill and the change. Where the artifacts justify none, say what the choice depends on.
+ 
++**What a statement about readiness rests on.** Before the answer calls something complete, ready, verified or available for an activity, determine what has to be true for that, as the shared documents define it, and see whether it is, in the artifacts that show it and not in a marker that stands for it. A condition that can be checked with what was already read, or with a short further look, is checked; it is not handed to the user as "appears ready". What would take more than that is not done here: say that it was not verified. What does not hold is reported as that. This concerns the statements the answer makes. It is not a review of the work, and it is not narrated.
++
+ Say for each activity whether it resumes something unfinished or begins something new. An unfinished activity is work to take up again: name what is left of it and, where a session log says so, where it resumes.
+ 

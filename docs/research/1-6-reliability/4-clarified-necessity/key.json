@@ -1,0 +1,182 @@
+{
+"q01": {
+"arm": "C",
+"result": "B13",
+"part3_review": "p09"
+},
+"q02": {
+"arm": "S",
+"result": "B17",
+"part3_review": "p08"
+},
+"q03": {
+"arm": "S",
+"result": "B13",
+"part3_review": "p09"
+},
+"q04": {
+"arm": "C",
+"result": "B11",
+"part3_review": "p15"
+},
+"q05": {
+"arm": "S",
+"result": "B7",
+"part3_review": "p03"
+},
+"q06": {
+"arm": "C",
+"result": "B7",
+"part3_review": "p03"
+},
+"q07": {
+"arm": "C",
+"result": "B10",
+"part3_review": "p13"
+},
+"q08": {
+"arm": "S",
+"result": "B16",
+"part3_review": "p07"
+},
+"q09": {
+"arm": "S",
+"result": "B4",
+"part3_review": "p01"
+},
+"q10": {
+"arm": "S",
+"result": "B14",
+"part3_review": "p05"
+},
+"q11": {
+"arm": "S",
+"result": "B15",
+"part3_review": "p17"
+},
+"q12": {
+"arm": "C",
+"result": "B14",
+"part3_review": "p05"
+},
+"q13": {
+"arm": "S",
+"result": "B2",
+"part3_review": "p06"
+},
+"q14": {
+"arm": "C",
+"result": "B6",
+"part3_review": "p10"
+},
+"q15": {
+"arm": "C",
+"result": "B12",
+"part3_review": "p11"
+},
+"q16": {
+"arm": "C",
+"result": "B3",
+"part3_review": "p02"
+},
+"q17": {
+"arm": "S",
+"result": "B5",
+"part3_review": "p14"
+},
+"q18": {
+"arm": "S",
+"result": "B10",
+"part3_review": "p13"
+},
+"q19": {
+"arm": "C",
+"result": "B2",
+"part3_review": "p06"
+},
+"q20": {
+"arm": "C",
+"result": "B18",
+"part3_review": "p18"
+},
+"q21": {
+"arm": "C",
+"result": "B5",
+"part3_review": "p14"
+},
+"q22": {
+"arm": "S",
+"result": "B9",
+"part3_review": "p04"
+},
+"q23": {
+"arm": "C",
+"result": "B9",
+"part3_review": "p04"
+},
+"q24": {
+"arm": "S",
+"result": "B1",
+"part3_review": "p12"
+},
+"q25": {
+"arm": "S",
+"result": "B6",
+"part3_review": "p10"
+},
+"q26": {
+"arm": "S",
+"result": "B12",
+"part3_review": "p11"
+},
+"q27": {
+"arm": "S",
+"result": "B18",
+"part3_review": "p18"
+},
+"q28": {
+"arm": "S",
+"result": "B11",
+"part3_review": "p15"
+},
+"q29": {
+"arm": "C",
+"result": "B17",
+"part3_review": "p08"
+},
+"q30": {
+"arm": "C",
+"result": "B4",
+"part3_review": "p01"
+},
+"q31": {
+"arm": "C",
+"result": "B16",
+"part3_review": "p07"
+},
+"q32": {
+"arm": "S",
+"result": "B3",
+"part3_review": "p02"
+},
+"q33": {
+"arm": "C",
+"result": "B15",
+"part3_review": "p17"
+},
+"q34": {
+"arm": "S",
+"result": "B8",
+"part3_review": "p16"
+},
+"q35": {
+"arm": "C",
+"result": "B1",
+"part3_review": "p12"
+},
+"q36": {
+"arm": "C",
+"result": "B8",
+"part3_review": "p16"
+}
+}

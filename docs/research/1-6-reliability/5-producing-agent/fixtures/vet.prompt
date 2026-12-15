@@ -1,0 +1,3 @@
+/hive:specify appointment-reminders
+
+You wanted to know when the reminder goes out: two days before the appointment, at 10 in the morning. I'd also like to add something. The owner can answer the text with NO, and that cancels the appointment, so that we get the slot back in time. How the texts are worded and which spellings of NO we accept is up to you, I don't need to see that.

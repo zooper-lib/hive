@@ -1,0 +1,46 @@
+Wordings of Hive that were run and not delivered as they were, compared with the delivered text (r2, commit f8162d4). Lines with - are the delivered text, lines with + what was tested instead.
+
+==== r1: first rebuilt version
+--- delivered/skills/fix/SKILL.md
++++ r1/skills/fix/SKILL.md
+@@ -133,7 +133,7 @@
+ - the root cause, stated plainly;
+ - the correction, and the other places the same cause reached;
+-- the evidence: what was checked, how, and what was observed, counted from the result and not from memory;
++- the evidence: what was checked, how, and what was observed;
+ - what was not verified, and what remains uncertain;
+-- what was reopened in pending changes, why, and which skill takes it up; which changes were looked at;
++- what was reopened in pending changes, and why; which changes were looked at;
+ - what Tilda's side changed, where it matters for what they can rely on;
+ - where the investigation showed a guide that would have prevented the defect or a check that should have caught it: say so and recommend Hive's `improve` skill.
+--- delivered/skills/implement/SKILL.md
++++ r1/skills/implement/SKILL.md
+@@ -35,5 +35,5 @@
+ What is in a specification is behavior: what the software does for the people who use it. Where code lives, what a module may import, a date by which something is merged are not, and a change without a delta needs no specification for them.
+ 
+-**From the moment a question is recorded it blocks,** in this session and in every later one: the work that depends on its answer waits, and the implementation is not complete. Work that demonstrably does not depend on it may go on. Where that cannot be told, it waits. A ticked task that carries out the questioned point, or whose evidence was obtained under a hypothesis that no longer holds, is unticked and its `Evidence:` line replaced by `Reopened: <date>, <by what>`; tasks the question does not touch stay as they are.
++**From the moment a question is recorded it blocks,** in this session and in every later one: the work that depends on its answer waits, and the implementation is not complete. Work that demonstrably does not depend on it may go on. Where that cannot be told, it waits. What was already built on the questioned point is said to rest on it, and is not presented as settled.
+ 
+ **A claim needs evidence that was actually obtained.**
+@@ -74,10 +74,9 @@
+ - **The change:** `idea.md`, the output of `project <name>`, `design.md` and `tasks.md`; a `hive-implement.log.md` if there is one.
+ - **What is done:** the ticked tasks and their evidence, the findings, and the code as it is now, uncommitted work included (`git status`, `git diff`). Outstanding is every unticked task, every task with a `Reopened:` line, and, without `tasks.md`, every `Reopened:` line under `Verification` in `idea.md`. Completed work is not repeated.
+-- **What the artifacts say the software does:** go through `Scope` in `idea.md` and the tasks, and find for each rule they state the requirement or scenario in `project <name>` that holds it: a refusal, a condition, a limit, how exactly something has to match, what happens to something else. A rule that is agreed there and held by no scenario is the second row of the table in "What holds throughout": the delta has to be completed first, and the rule is not built from `idea.md` or from the task. A wording in a requirement that could be read to include it does not hold it.
+ - **The project:** its agent instructions (`AGENTS.md` or the file used in its place); the guides for the code concerned; how it builds, tests and runs; the existing code and its patterns. Look again when a task reaches a part of the system not yet looked at.
+ 
+ When work is continued, tell the user in a sentence or two where it stands and what comes now.
+ 
+-**Done when** you can name the next task, the command that runs the project's checks and its result on the code as it is, and every rule the artifacts state was found in the specifications or recorded as a question.
++**Done when** you can name the next task, the command that runs the project's checks and its result on the code as it is.
+ 
+ ## 2. Build, one task at a time
+@@ -136,7 +135,6 @@
+ 
+ - what was built, and what turned out harder than planned;
+-- what was verified and how, and which evidence is from this session and which was recorded earlier;
+-- what no check exercised, also when every task passed: the running application, real data, a client that calls the changed interface;
+-- the choices you made yourself that somebody else will meet: a name in an interface, an error code, an existing test that had to change. Each departure is under `Findings`;
++- what was verified and how; what was not verified, and why; which evidence is from this session and which was recorded earlier;
++- where the implementation departs from the plan or the design;
+ - what comes next, why, and how to start it in a new session:
+ 

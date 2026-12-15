@@ -348,10 +348,11 @@ Each skill states the details for the files it works on.
 | [plugin/skills/](plugin/skills/) | The skills themselves |
 | [Hive-Framework-Description.md](Hive-Framework-Description.md) | The vision and conceptual foundation |
 | [docs/design/](docs/design/) | The design decisions and their reasons |
+| [docs/research/](docs/research/README.md) | What was investigated while developing Hive, what was found and what did not work |
 
 ## Contributing
 
-The installed plugin is exactly the [`plugin/`](plugin/) directory. Everything else in this repository, including the design records and the [evaluation cases](evals/), is for developing Hive and is not installed.
+The installed plugin is exactly the [`plugin/`](plugin/) directory. Everything else in this repository, including the design records, the research and the [evaluation cases](evals/), is for developing Hive and is not installed.
 
 If Hive behaves wrongly in your project, bring the report that `improve` prepares to this repository, the only place where Hive is changed.
 

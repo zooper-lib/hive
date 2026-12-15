@@ -1,0 +1,1 @@
+[{"ask": ["AssistantMessage", "m1", {"text": "Cora (Customer): One.\n\nTilda (Tester): Two.", "isFirstOfReply": true}]}, {"ask": ["AbovePrompt", "above-prompt", {"hasSurvey": false, "isCollapsed": false, "isWorking": false, "maxRows": 12, "bodyColumns": 60, "scroll": {"offset": 0, "bodyRows": 12}, "view": {}}]}]
