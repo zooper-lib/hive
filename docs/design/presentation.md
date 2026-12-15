@@ -1,0 +1,155 @@
+# Presentation in the coding agents
+
+Design record of how Hive's interactions are presented visually inside the supported coding agents. The numbering continues from D74. The decisions are made under the identifiers PRES-n, which are kept in the headings.
+
+Nothing here is implemented. The investigation, prototype, terminal captures and research are kept outside the repository, in `hive-reliability-evidence/13-visual-presentation/` (see its README). Decisions are recorded as the owner confirms them; what is not listed under Established is not agreed.
+
+The design phase concluded on 2026-12-15. Implementation is planned as three independent changes: `add-activity-band` (which also brings the module into the plugin), `add-reviewer-identity` and `add-conversation-rendering`.
+
+Evidence labels: **documented** (official documentation), **observed** (a capture or probe in the investigation), **unverified**.
+
+## Established
+
+### D75 (PRES-1). Presentation consumes existing information (2026-12-15)
+
+- **The model's output stays as it is.** No contribution classifications, no presentation-specific instructions and no additional output conventions are introduced solely to support visual rendering.
+- **Presentation consumes information that already exists; it introduces no behavioral responsibility for rendering.** What it may use:
+  - what the model already writes, such as the persona attribution of D31;
+  - reliable native events and runtime state of the coding agent;
+  - existing Hive artifacts, such as the persona definitions and the skills.
+- **Not limited to persona attributions.** Notifications, activity information, the presentation of reviewers and other visual enhancements are possible, provided they draw on such information and do not change the model's behavior.
+
+**Why:** the recorded persona runs (154 reply blocks) show that the existing attribution already opens a paragraph or list item in about 82 % of cases, and a prototype rendered those as asides without any change to what the model writes (observed). Classifications such as "concern" or "perspective" exist nowhere in Hive; asking the model for them would add a responsibility only for the sake of the display. Restricting the presentation to attributions alone would exclude information the coding agent and Hive already provide.
+
+### D76 (PRES-2). Persona identity in attributed contributions (2026-12-15)
+
+- **Form:** a coloured bar, the persona's name in bold in the normal text colour, and the role visually secondary.
+- **Colour belongs to the persona, not to the seat.** It is the persona's visual identity, not a statement of its responsibilities. Several personas in one seat (D30) stay distinguishable.
+- **Colour assignments are presentation data,** not a second persona definition.
+- **Requirements for the implementation:**
+  - the name and the contribution stay readable whatever theme is active;
+  - colour is supplementary and never needed to identify a persona: the name is always shown;
+  - the palette works reasonably well in light and dark themes;
+  - an unknown persona or an unavailable colour falls back to a neutral bar, without affecting the displayed content;
+  - no presentation-specific model instructions or responsibilities.
+- **Not approved yet:** the palette and its technical implementation.
+- **Scope:** persona identity within attributed contributions. No general restriction on how colour may be used for other visual elements.
+
+**Why:** the name in the normal text colour is readable in every theme, and the bar needs less contrast than text. Observed in the replays: a module cannot read which theme is active; named colours do not adapt (yellow on white 1.4:1); Claude Code's subagent theme keys resolve in a module, but the built-in light theme uses the same values as the dark one (about 2.9 to 3.7:1 on white, 4.5 to 5.7:1 on dark), adequate for a bar and weak for text.
+
+**Palette findings (2026-12-15, not decisions; evidence in `13-visual-presentation/2-design-questions/palette/`):**
+
+- **Fixed values work in both themes.** A mid-luminance value per persona reaches at least 3.8:1 on white, light grey, dark grey and black (computed), and is drawn as given in both themes (observed).
+- **Name and role follow the theme.** The name in the default foreground follows the terminal. The dim role is emitted by Claude Code as `#999999` on dark (5.9:1) and `#666666` on light (5.7:1).
+- **The neutral fallback bar needs another key.** `subtle` gave `#505050` on dark, 2.1:1.
+- **Some colours merge under deuteranopia.** In the hue set closest to the earlier seat colours, Cora and Diego nearly merge. A set optimised for it exists, but drops green.
+
+**Open for the implementation:** whether the subagent theme keys (`<colour>_FOR_SUBAGENTS_ONLY`) are supported outside subagents or merely resolve today. Documented: custom themes define them (terminal configuration). The API declarations shipped with Claude Code 2.1.346 state that any key a theme holds resolves in a module. Not found: any statement that they may be used outside subagents. Their names suggest they are reserved.
+
+### D77 (PRES-3). No heuristic classification of conversational content (2026-12-15)
+
+- **The presentation does not infer from wording** whether a passage is an important concern, a decision requiring the user's input, or another contribution worth attention.
+- **Why this is rejected:** such interpretations would put semantic responsibilities into the presentation layer and could misrepresent Hive's actual decision authority.
+- **Scope:** this rejects heuristic classification of conversational content, not attention-oriented visual elements. Notifications, callouts, frames and other prominent elements remain possible wherever their meaning rests on reliable existing information, native events or explicit runtime state (D75).
+- **Left to later decisions:** native question dialogs and any enhancement of them (decision 6); whether open questions, unchecked tasks or other artifact state belong in the activity band (decision 4).
+
+**Why:** nothing in the model's text marks a decision. In `specify` a question to the user is a decision, in `explore` it opens a discussion, a completion summary asks nothing. The reliability investigation found that Hive can take a suggestive wording for a decision; a frame that wrongly marks or misses a decision would mislead about exactly that boundary.
+
+### D78 (PRES-4). The activity band shows the activity and its lead (2026-12-15)
+
+- **Content:** the activity and its lead, nothing else for now. The band stays minimal and unobtrusive.
+- **Neither approved nor rejected:** the change's name, open questions, task progress. They can be considered later, based on actual use.
+- **What the band represents:** the most recently invoked Hive activity of the main session, unless a more accurate existing source is available. It does not imply that an activity is running or complete, which cannot be established.
+- **Lifecycle requirements:**
+  - a skill loaded within a subagent does not replace the main session's displayed activity;
+  - loading a skill is not the same as invoking an activity, and neither establishes that an activity is in progress;
+  - resumption, interruption, compaction and clearing keep the band's meaning accurate.
+- **Source of the lead (confirmed 2026-12-15):** explicit metadata in the officially supported `metadata` frontmatter field of each led skill, together with the existing lead assignment in the skill's instructions.
+  - The two serve different consumers: the metadata serves technical integrations, the sentence serves the model. This controlled redundancy is accepted.
+  - A consistency test ensures that they cannot diverge unnoticed.
+  - The presentation does not depend on the wording of the instruction.
+  - No generation mechanism and no restructuring of the skill architecture to remove this redundancy.
+- **Open until verified:** the exact metadata schema, the technical access mechanism, and how the lifecycle events are handled.
+
+**Feasibility findings (2026-12-15, not decisions):**
+
+- `metadata` is an official frontmatter field:
+  - **Agent Skills specification** (documented): "a map from string keys to string values", for "additional properties not defined by the Agent Skills spec", with key names "reasonably unique".
+  - **Claude Code** (documented): "Free-form YAML map for your own key-value data … Claude Code doesn't act on its contents". `claude plugin validate` passes a Hive skill that has it (observed). An unknown top-level key is also ignored by Claude Code, but claude.ai uploads and skill packaging refuse one (documented), so `metadata` is the safe place.
+  - **Codex** reads `metadata` for its own `short-description` and ignores other keys (observed, source 0.177.1). Its documentation does not mention the field.
+- **The model sees frontmatter in Codex but not in Claude Code.** Codex hands the model the whole `SKILL.md`, frontmatter included (observed, source). Claude Code hands over the body without it (observed in a recorded Hive session). The lead sentence therefore stays the model's only statement of the role in Claude Code. Metadata would be a second runtime statement of the lead. Making it the only one would need generation or a change to how the role is assigned. The persona definitions do not name the activities a persona leads.
+- **Main session or subagent:** `skill.prompt` does not say whether a skill was loaded in a subagent. `tool.call` for the Skill tool carries `agentId` in a subagent and none in the main conversation, and a typed `/hive:<skill>` arrives as `prompt.submit` with its `command` (documented in the API declarations of 2.1.346; not exercised).
+
+### D79 (PRES-5). Persona identity on reviewer rows (2026-12-15)
+
+- **Claude Code's native subagent rows for reviewers are enhanced with persona identity,** in the presentation of D76.
+- **Everything native is kept:** the description, status, duration, token information and the available interactions. Reviewer lifecycle information Claude Code already shows is not duplicated.
+- **Identity is added only when the association is unambiguous.** Unmatched or ambiguous rows stay entirely unchanged.
+- **No presentation-specific naming instructions** or other additional responsibilities for the model.
+- **Approved as design; subject to verification:** the identification mechanism and the actual rendering. A live review is needed before production integration.
+  - One successful live review establishes basic feasibility, not that identification is consistently reliable.
+  - It must be verified that a matching persona definition establishes the reviewer's identity, and does not merely appear as context in the prompt.
+  - If the existing information proves insufficient for reliable identification, the finding comes back for discussion. Model instructions or a new mechanism are not added to compensate.
+- **The rendering fallback requirement applies** (see Open requirements): the enhancement must not hide or damage native information.
+
+**Why:** `review` already hands each reviewing agent the full text of its persona definition. The row and the start of the subagent share one id, and the row already shows its status (documented in the API declarations of 2.1.346). No recorded review run exists to confirm that the definition arrives verbatim.
+
+### D80 (PRES-6). The native question dialog stays as it is (2026-12-15)
+
+- **Hive's existing rule on question tools is unchanged.** It already balances natural conversation and the native question tools: a question tool may carry a question with real alternatives; its availability is no reason to ask several questions at once, to invent alternatives, or to turn a discussion into a questionnaire.
+- **The presentation adds nothing to the native question dialog at this stage.** The dialog is already visually distinct, and repeating the activity or the lead there would add little.
+- **Not excluded:** a later visual enhancement, if a meaningful use case emerges and reliable information is available (D75).
+- **Investigated separately:** what happens when the dialog is dismissed or left unanswered. The uncertainty exists whether or not a presentation module is built. Its findings are recorded apart from this record. It is not a prerequisite for the presentation's implementation.
+
+**Why:** the tools fit Hive's principles only for questions with real alternatives, and the existing rule already limits them to those. Codex offers its question tool only in Plan mode unless a feature flag is set (observed, source 0.177.1). The dialog does not say who asks, and labelling the lead there would add what D31 deliberately leaves out.
+
+### D81 (PRES-7). Verification before and during implementation (2026-12-15)
+
+- **Before the corresponding production implementation:** the rendering fallback and the palette are investigated.
+- **Capabilities stay independently assessable.** A limitation that prevents reliable conversation rendering does not by itself prevent the activity band, reviewer rows or another independently viable enhancement.
+- **Fallback: the failure modes are distinguished.** Each needs its own result; resolving the previously observed failure does not prove that the others are covered:
+  - an exception thrown by the module itself;
+  - a rejected or interrupted call into the native rendering engine;
+  - a rendering tree rejected by the host after the hook returns;
+  - failures specific to one surface.
+- **The requirement is preservation** of conversational content and native information, not merely the absence of exceptions or error messages.
+- **Host rejection outside the module's control:** if no reliable fallback exists for it, the limitation comes back for discussion before the affected capability proceeds.
+- **The remaining verification items are acceptance criteria of the capability they concern:** lifecycle events, the lead metadata, reviewer identification, streaming, the VS Code extension and the desktop app.
+  - An enhancement is not enabled in a host or environment where its required behaviour has not been sufficiently established.
+  - Wherever an enhancement cannot be applied reliably, the native presentation is preserved.
+  - Results distinguish actual observations, documented guarantees, test-kit validation and remaining assumptions.
+
+### D82 (PRES-8). Conversation rendering draws whole replies; palette preference (2026-12-15)
+
+- **A reply with rendered persona contributions is drawn wholly by the module,** with no altered text handed to Claude Code. Losing Claude Code's native bullet on such replies is accepted in exchange for preserving conversational content.
+- **The native bullet is not imitated,** and no complexity is added to reproduce that detail.
+- **Native rendering stays in charge of:**
+  - replies without applicable persona contributions;
+  - blocks Claude Code marks as summaries.
+- **The rest of the reply is not degraded.** Existing Markdown formatting and content stay intact, including lists, tables, code blocks, headings, links and the other supported elements.
+- **Basis:** the fallback experiments are sufficient to proceed. The surface-specific acceptance checks of D81 still apply.
+- **Palette:** the colour-blindness-optimised set is preferred, provided it keeps good contrast and a visually coherent identity. Exact assignments are settled during implementation planning. No theme system or extra configuration for this.
+- **The question-dialog findings** (selection vs. submission, and Claude Code's instruction to proceed after an unattended timeout) are kept as a separate reliability concern, in `hive-reliability-evidence/14-question-dialog/`. They are not investigated further, and Hive's questioning rules are not changed as part of the presentation work.
+
+**Why:** every tested failure mode preserved the content when nothing altered was handed to the engine. Content was lost only when the module handed the engine a shortened text to keep the bullet (findings below).
+
+## Open requirements
+
+### Rendering must never lose conversational content
+
+A visual enhancement must not cause conversational content to disappear, and must not hide or damage native information such as reviewer rows (D79). Observed in the prototype: when the rendering module returned a tree that Claude Code refused, the reply's text was not drawn at all, and the error notice was stored in the session and reappeared on every resume. Claude Code documents that a hook that throws is skipped and the engine draws its own; the observed case is a tree refused after the hook completed. Whether a reliable fallback is possible in that case is not established. Unresolved technical requirement.
+
+**Findings (2026-12-15, not decisions; evidence in `13-visual-presentation/2-design-questions/fallback/`):**
+
+- In every tested failure mode the engine falls back to what the hook had handed it (documented and observed):
+  - a module exception before any call into the engine;
+  - an invalid call into the engine, which throws inside the hook;
+  - a tree refused after the hook returned;
+  - a late exception.
+- **Content was lost only when the module had handed the engine an altered text.** The prototype handed over the reply's leading text to keep the engine's bullet.
+- **With no hand-over, every passage survived every fault:** the module either leaves a reply to the engine or draws it wholly itself. The test kit validated that tree on all four surfaces and caught a refused tree on all four.
+- **The cost:** a reply the module draws has no native bullet. No prop controls the bullet.
+- **Not covered:**
+  - a tree that fails while a surface paints it (documented: the engine draws its own from the props handed down);
+  - painting in the VS Code extension and the desktop app.
+- Summary blocks (`isSummary`) lose their native mark if a module draws them.

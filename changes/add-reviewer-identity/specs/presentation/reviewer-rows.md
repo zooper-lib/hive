@@ -1,0 +1,44 @@
+# Reviewer rows
+
+## Purpose
+In Claude Code, show on the native row of a reviewing subagent which persona reviews, where that is unambiguous, while keeping everything the row shows natively.
+
+## ADDED Requirements
+
+### Requirement: Persona identity on a reviewer's row
+The system SHALL add the persona identity of contributions (a coloured bar and the name in the normal text colour) to the native row of a subagent whose prompt holds the definition of exactly one Hive persona.
+
+#### Scenario: A reviewer is started
+- **WHEN** Hive's `review` skill starts a subagent with the full definition of Tilda
+- **THEN** that subagent's row shows Tilda
+
+#### Scenario: Two reviewers
+- **WHEN** `review` starts one subagent with Diego's definition and one with Tilda's
+- **THEN** each row shows its own persona
+
+### Requirement: Unmatched rows stay native
+The system SHALL leave a subagent's row unchanged when its prompt holds no persona definition, the definitions of several personas, or an altered definition.
+
+#### Scenario: An ordinary subagent
+- **WHEN** a subagent is started whose prompt holds no persona definition
+- **THEN** its row is drawn as without Hive
+
+#### Scenario: Several definitions
+- **WHEN** a subagent is started whose prompt holds the definitions of two personas
+- **THEN** its row is drawn as without Hive
+
+### Requirement: Native information kept
+The system SHALL keep the row's native description, status, duration, token information and interactions, and SHALL NOT add lifecycle information of its own.
+
+#### Scenario: A reviewer finishes
+- **GIVEN** a row shows Tilda
+- **WHEN** the subagent completes
+- **THEN** the row shows Claude Code's own completed status beside Tilda
+- **AND** nothing of Hive's reports the completion
+
+### Requirement: Without the presentation
+Hive's reviews SHALL work unchanged where the identity cannot be shown: in Codex, without plugin modules, on a surface where it is not established, and when drawing it fails.
+
+#### Scenario: Drawing fails
+- **WHEN** adding the identity to a row fails
+- **THEN** the row is drawn as without Hive
