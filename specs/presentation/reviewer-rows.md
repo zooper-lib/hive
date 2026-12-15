@@ -3,7 +3,7 @@
 ## Purpose
 In Claude Code, show on the native row of a reviewing subagent which persona reviews, where that is unambiguous, while keeping everything the row shows natively.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Persona identity on a reviewer's row
 The system SHALL add the persona identity of contributions (a coloured bar and the name in the normal text colour) to the native row of a subagent whose prompt holds the definition of exactly one Hive persona.

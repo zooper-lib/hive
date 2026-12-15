@@ -4,7 +4,7 @@ Design record of how Hive's interactions are presented visually inside the suppo
 
 The investigation, prototype, terminal captures and research are kept outside the repository, in `hive-reliability-evidence/13-visual-presentation/` (see its README). What was learned from them and is settled stands in [claude-code-presentation.md](../findings/claude-code-presentation.md). Decisions are recorded as the owner confirms them; what is not listed under Established is not agreed.
 
-The design phase concluded on 2026-12-15. It is implemented as three independent changes. Complete are the activity band with the module itself ([activity-band.md](../../specs/presentation/activity-band.md), D87) and the persona contributions ([conversation.md](../../specs/presentation/conversation.md), D89). How far `add-reviewer-identity` is stands in its folder under `changes/`.
+The design phase concluded on 2026-12-15. It was implemented in three independent changes, all complete: the activity band with the module itself ([activity-band.md](../../specs/presentation/activity-band.md), D87), the persona contributions ([conversation.md](../../specs/presentation/conversation.md), D89) and the persona on reviewer rows ([reviewer-rows.md](../../specs/presentation/reviewer-rows.md), D90). Where each is shown is in D88.
 
 Evidence labels: **documented** (official documentation), **observed** (a capture or probe in the investigation), **unverified**.
 
@@ -204,6 +204,17 @@ Decided in the change `add-conversation-rendering` and kept here because later w
 - **What dividing would change is restored:** items after a division keep the number they would have had, an attributed item keeps its number beside the aside, and what follows a contribution inside an item keeps its indentation. In the desktop app and VS Code, which resolve reference links, each part is given the targets its links name.
 - **One list item stays as written** where an aside would damage it: a numbered list in it would be separated from it and show other markers, the contribution stands inside a quote with more text after it, or the item's first line is itself a quote or another item.
 - **The bar is a filled column, one cell wide.** A border brings empty rows of its own.
+
+### D90 (PRES-16). How a reviewer is identified (2026-12-15)
+
+Decided in the change `add-reviewer-identity` and kept here because `review` and the persona definitions bear on it. The code is in `reviewers.tsx`.
+
+- **The prompt identifies the reviewer.** `review` already hands each reviewer the full text of its persona definition. When a subagent starts, its prompt is compared with the definitions: it must hold one of them word for word, and the heading with the role line of no other. White space at line ends does not count.
+- **Strict on purpose.** A heading and a role line alone would also match an altered or shortened definition. If `review` ever paraphrases a definition or sends only a part, the row simply stays native.
+- **Only who a subagent works as is stored,** never what it is doing. The row is drawn when Claude Code asks for it, as bar and name followed by Claude Code's own row, unchanged (D79, D83).
+- **The name is given the theme's text colour explicitly,** because Claude Code dims a row that is not selected.
+
+**Basis:** one live review with Tilda and Cora, terminal, Opus 5.5. Each prompt held its own definition word for word and no other, and the findings were written from each perspective. One run shows that it works, not that it always does.
 
 ## Open requirements
 
