@@ -3,7 +3,7 @@
 ## Purpose
 In Claude Code, draw the persona contributions the model already writes in Hive's attribution form as asides with the persona's identity, without changing what the model writes and without losing or degrading any part of a reply.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Attributed contributions as asides
 The system SHALL draw a block of a finished reply that starts with the attribution of a Hive persona, with the persona's name and role as defined, as an aside: a coloured bar, the name in the normal text colour, the role secondary, and the contribution below. A persona without a colour SHALL get a neutral bar. The requirement "Preservation before enhancement" takes precedence.

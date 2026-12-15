@@ -4,7 +4,7 @@ Design record of how Hive's interactions are presented visually inside the suppo
 
 The investigation, prototype, terminal captures and research are kept outside the repository, in `hive-reliability-evidence/13-visual-presentation/` (see its README). What was learned from them and is settled stands in [claude-code-presentation.md](../findings/claude-code-presentation.md). Decisions are recorded as the owner confirms them; what is not listed under Established is not agreed.
 
-The design phase concluded on 2026-12-15. It is implemented as three independent changes. The activity band, with the module itself, is complete: [activity-band.md](../../specs/presentation/activity-band.md) and D87. How far `add-reviewer-identity` and `add-conversation-rendering` are stands in their folders under `changes/`.
+The design phase concluded on 2026-12-15. It is implemented as three independent changes. Complete are the activity band with the module itself ([activity-band.md](../../specs/presentation/activity-band.md), D87) and the persona contributions ([conversation.md](../../specs/presentation/conversation.md), D89). How far `add-reviewer-identity` is stands in its folder under `changes/`.
 
 Evidence labels: **documented** (official documentation), **observed** (a capture or probe in the investigation), **unverified**.
 
@@ -146,7 +146,7 @@ Evidence labels: **documented** (official documentation), **observed** (a captur
 - **This is a general rule,** not a list of Markdown cases.
 - **It does not justify unnecessarily restrictive rendering** or avoidable limitations of the implementation. A fallback therefore needs a reason that was established, and is as narrow as that reason.
 
-**Why:** the first implementation left three cases native. Compared with Claude Code's own drawing, none needed it to that extent (observed; `changes/add-conversation-rendering/design.md`).
+**Why:** the first implementation left three cases native. Compared with Claude Code's own drawing, none needed it to that extent (observed; see D89).
 
 ### D85 (PRES-11). Consecutive contributions are separated (2026-12-15)
 
@@ -194,11 +194,22 @@ Decided in the change `add-activity-band` and kept here because later work build
 - **It can be taken up again** when there is a reason. What has to be shown is one look at the rail with the identity in the row. The change itself is one entry in the list of surfaces in `reviewers.tsx`.
 - **In VS Code's ordinary view no row exists** that could name a reviewer, only in focus view.
 
+### D89 (PRES-15). How contributions are drawn (2026-12-15)
+
+Decided in the change `add-conversation-rendering` and kept here because later work builds on it. The code is in `reply.ts` (dividing a reply) and `conversation.tsx` (drawing).
+
+- **A reply is read as Markdown blocks,** not split at empty lines, which would cut code blocks and list items. An attribution counts only at the start of a paragraph, a quote or a list item, never in code, and only with its colon: 13 paragraphs of the recorded replies open with a sentence about a persona.
+- **The parts put back together are the reply, character for character.** A test holds this for the 77 recorded replies and for more than 1,500 composed ones. Whoever changes the dividing keeps it.
+- **The module draws the whole reply or none of it** (D82) and never hands Claude Code a changed text.
+- **What dividing would change is restored:** items after a division keep the number they would have had, an attributed item keeps its number beside the aside, and what follows a contribution inside an item keeps its indentation. In the desktop app and VS Code, which resolve reference links, each part is given the targets its links name.
+- **One list item stays as written** where an aside would damage it: a numbered list in it would be separated from it and show other markers, the contribution stands inside a quote with more text after it, or the item's first line is itself a quote or another item.
+- **The bar is a filled column, one cell wide.** A border brings empty rows of its own.
+
 ## Open requirements
 
 ### Rendering must never lose conversational content
 
-A visual enhancement must not cause conversational content to disappear, and must not hide or damage native information such as reviewer rows (D79). Observed in the prototype: when the rendering module returned a tree that Claude Code refused, the reply's text was not drawn at all, and the error notice was stored in the session and reappeared on every resume. Claude Code documents that a hook that throws is skipped and the engine draws its own; the observed case is a tree refused after the hook completed. Whether a reliable fallback is possible in that case is not established. Unresolved technical requirement.
+A visual enhancement must not cause conversational content to disappear, and must not hide or damage native information such as reviewer rows (D79). Observed in the prototype: when the rendering module returned a tree that Claude Code refused, the reply's text was not drawn at all, and the error notice was stored in the session and reappeared on every resume. Claude Code documents that a hook that throws is skipped and the engine draws its own; the observed case is a tree refused after the hook completed. **Met by D82 and D89:** nothing altered is handed to Claude Code, so a failure shows the whole reply as it would be without Hive.
 
 **Findings (2026-12-15, not decisions; evidence in `13-visual-presentation/2-design-questions/fallback/`):**
 
@@ -212,7 +223,7 @@ A visual enhancement must not cause conversational content to disappear, and mus
 - **The cost:** a reply the module draws has no native bullet. No prop controls the bullet.
 - **Not covered:**
   - a tree that fails while a surface paints it (documented: the engine draws its own from the props handed down);
-  - painting in the VS Code extension and the desktop app.
+  - painting in the VS Code extension and the desktop app (both were looked at later without a fault, D88).
 - Summary blocks (`isSummary`) lose their native mark if a module draws them.
 
 ### Outstanding before a release

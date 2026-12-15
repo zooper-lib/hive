@@ -1,6 +1,6 @@
 # Presentation in Claude Code
 
-**Status:** Settled findings of the presentation work of 2026-12-14 and 2026-12-15. What is still open for persona contributions and reviewer rows stands in `changes/` until those changes are closed
+**Status:** Settled findings of the presentation work of 2026-12-14 and 2026-12-15, which is concluded. One thing was left unproven: the persona on the desktop app's reviewer rows (D88)
 **Scope:** what Claude Code and Codex let a plugin show, and how they behave when it does. The decisions drawn from it are in [presentation.md](../design/presentation.md)
 **Versions:** terminal 2.1.346 and 2.1.347, desktop app (engine 2.1.345), VS Code extension 2.1.346, Codex source 0.177.1. Both agents change often: check a finding again before relying on it in another version
 
@@ -32,6 +32,17 @@ Labels: **observed** (seen on a screen, in a session record or in the program), 
 - **The price** of drawing a reply wholly is Claude Code's bullet. No property controls it.
 - **Not tried:** a tree that fails while a surface paints it. Documented: Claude Code draws its own.
 
+## How Claude Code draws Markdown
+
+Observed in the terminal, 2.1.347, unless another surface is named.
+
+- **A numbered list counts on from its first number,** whatever the other items say: 1. 1. 1. is shown as 1, 2, 3. A list cut in two starts again unless the numbers are written out.
+- **Numbered lists inside an item** are shown with letters, one level deeper with roman numerals. Drawn apart from their item they change their markers.
+- **Reference links** (`[text][1]`) are shown as written in the terminal, target included. The desktop app and VS Code resolve them, and need the target in the same Markdown element.
+- **A `quote` border** brings an empty row above and below. Pulled together with a negative margin it covered a line of text.
+- **A finished reply is redrawn once.** While it is written it looks as Claude Code draws it. In 34 repaints of one recorded reply nothing was lost or shown twice (one live reply).
+- **An empty line is the smallest space** between two elements in the terminal.
+
 ## Colour
 
 - **A module cannot ask which theme is active,** and named colours do not adapt: yellow on white reaches 1.4:1 (observed).
@@ -57,6 +68,7 @@ Labels: **observed** (seen on a screen, in a session record or in the program), 
 ## What Hive's replies offer
 
 - The recorded persona runs hold 77 reply blocks, 55 with attributions. About 82 % of the attributions open a paragraph or a list item, so they can be recognized without asking the model for anything. Earlier counts of 154 and 110 took each block twice.
+- The recorded replies hold no tables, code blocks or quotes. Those rest on constructed cases.
 - Nothing in the text marks a decision or a concern. A presentation that inferred it would mislead exactly where Hive separates proposals from decisions (D77).
 
 ## How it can be checked
