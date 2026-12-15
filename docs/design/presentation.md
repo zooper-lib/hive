@@ -2,9 +2,9 @@
 
 Design record of how Hive's interactions are presented visually inside the supported coding agents. The numbering continues from D74. The decisions are made under the identifiers PRES-n, which are kept in the headings.
 
-The investigation, prototype, terminal captures and research are kept outside the repository, in `hive-reliability-evidence/13-visual-presentation/` (see its README). Decisions are recorded as the owner confirms them; what is not listed under Established is not agreed.
+The investigation, prototype, terminal captures and research are kept outside the repository, in `hive-reliability-evidence/13-visual-presentation/` (see its README). What was learned from them and is settled stands in [claude-code-presentation.md](../findings/claude-code-presentation.md). Decisions are recorded as the owner confirms them; what is not listed under Established is not agreed.
 
-The design phase concluded on 2026-12-15. Implementation is planned as three independent changes: `add-activity-band` (which also brings the module into the plugin), `add-reviewer-identity` and `add-conversation-rendering`. How far each is, and what was found while building it, stands in its folder under `changes/`.
+The design phase concluded on 2026-12-15. It is implemented as three independent changes. The activity band, with the module itself, is complete: [activity-band.md](../../specs/presentation/activity-band.md) and D87. How far `add-reviewer-identity` and `add-conversation-rendering` are stands in their folders under `changes/`.
 
 Evidence labels: **documented** (official documentation), **observed** (a capture or probe in the investigation), **unverified**.
 
@@ -19,7 +19,7 @@ Evidence labels: **documented** (official documentation), **observed** (a captur
   - existing Hive artifacts, such as the persona definitions and the skills.
 - **Not limited to persona attributions.** Notifications, activity information, the presentation of reviewers and other visual enhancements are possible, provided they draw on such information and do not change the model's behavior.
 
-**Why:** the recorded persona runs (154 reply blocks) show that the existing attribution already opens a paragraph or list item in about 82 % of cases, and a prototype rendered those as asides without any change to what the model writes (observed). Classifications such as "concern" or "perspective" exist nowhere in Hive; asking the model for them would add a responsibility only for the sake of the display. Restricting the presentation to attributions alone would exclude information the coding agent and Hive already provide.
+**Why:** the recorded persona runs (77 reply blocks; first counted twice, as 154) show that the existing attribution already opens a paragraph or list item in about 82 % of cases, and a prototype rendered those as asides without any change to what the model writes (observed). Classifications such as "concern" or "perspective" exist nowhere in Hive; asking the model for them would add a responsibility only for the sake of the display. Restricting the presentation to attributions alone would exclude information the coding agent and Hive already provide.
 
 ### D76 (PRES-2). Persona identity in attributed contributions (2026-12-15)
 
@@ -32,7 +32,7 @@ Evidence labels: **documented** (official documentation), **observed** (a captur
   - the palette works reasonably well in light and dark themes;
   - an unknown persona or an unavailable colour falls back to a neutral bar, without affecting the displayed content;
   - no presentation-specific model instructions or responsibilities.
-- **Not approved yet:** the palette and its technical implementation.
+- **The palette and its technical implementation** were settled later, in D82 and D87.
 - **Scope:** persona identity within attributed contributions. No general restriction on how colour may be used for other visual elements.
 
 **Why:** the name in the normal text colour is readable in every theme, and the bar needs less contrast than text. Observed in the replays: a module cannot read which theme is active; named colours do not adapt (yellow on white 1.4:1); Claude Code's subagent theme keys resolve in a module, but the built-in light theme uses the same values as the dark one (about 2.9 to 3.7:1 on white, 4.5 to 5.7:1 on dark), adequate for a bar and weak for text.
@@ -69,7 +69,7 @@ Evidence labels: **documented** (official documentation), **observed** (a captur
   - A consistency test ensures that they cannot diverge unnoticed.
   - The presentation does not depend on the wording of the instruction.
   - No generation mechanism and no restructuring of the skill architecture to remove this redundancy.
-- **Open until verified:** the exact metadata schema, the technical access mechanism, and how the lifecycle events are handled.
+- **The metadata schema, the access to it and the lifecycle events** were settled when the band was built (D87).
 
 **Feasibility findings (2026-12-15, not decisions):**
 
@@ -159,6 +159,28 @@ Evidence labels: **documented** (official documentation), **observed** (a captur
 - **The role is an important part of a persona's identity** and stays visible whenever there is enough space. It is left out only where the transcript is narrower than 30 columns, the name never.
 
 **Why:** the prototype's limit of 60 columns hid the role in an ordinary VS Code panel (observed by the owner). The longest line, `10. ▌ Priya Product Owner`, needs fewer than 30.
+
+### D87 (PRES-13). How the presentation module is built (2026-12-15)
+
+Decided in the change `add-activity-band` and kept here because later work builds on it. What was found about Claude Code is in [claude-code-presentation.md](../findings/claude-code-presentation.md).
+
+- **The module lives in `plugin/claude-code/`,** named only in Claude Code's manifest. There is never a `plugin/hooks/`: Codex loads `hooks/hooks.json` by default and would pick the module up. A distribution test refuses it.
+- **One entry module, one file per capability.** Claude Code accepts one hooks module per plugin. `register.tsx` registers each capability with one line, so that each can be left out by itself (D81).
+- **Each capability holds its own list of surfaces** on which it was seen to work. Everywhere else Claude Code draws.
+- **Every led skill names its lead as `hive-lead: <Name>` under `metadata`,** beside the unchanged lead sentence (D78). A skill without a lead has no such key. A test in `tests/instructions` keeps the two together.
+- **Names and roles are read from the persona definitions at run time.** The module holds only the colours, so that there is no second definition of a persona.
+
+  | Persona | Colour |
+  | --- | --- |
+  | Priya | `#b84ccf` |
+  | Cora | `#cb592f` |
+  | Anders | `#516efd` |
+  | Diego | `#3a849a` |
+  | Tilda | `#cb517e` |
+
+  A persona without a colour gets the theme key `inactive`, the neutral one with enough contrast in both themes. A new persona needs a value that reaches at least 3:1 on light and dark backgrounds and stays apart from the others for people with red-green blindness.
+- **An activity counts as invoked** when the Skill tool succeeded in the main session or the user typed the command. Loading a skill's text (`skill.prompt`) does not count, because it does not say where it happens.
+- **The module's tests are not distributed and do not run in CI.** They depend on the installed Claude Code, which updates itself. `/release` therefore runs them and stops when they were skipped ([releasing.md](../releasing.md)).
 
 ## Open requirements
 

@@ -18,13 +18,9 @@ Decided by the owner on 2026-12-15: D75, D76, D79, D81, D82 and D83 in `docs/des
 - No lifecycle information of its own: status, duration and tokens stay Claude Code's.
 - No reviewer state of its own, and no row kept or recreated after Claude Code removes it (D83).
 
-## Depends on
-
-- add-activity-band: the presentation module in the plugin and its persona reading (`personas.ts`)
-
 ## Findings
 
-- `specify` and `design` were not run as activities; see `add-activity-band`.
+- `specify` and `design` were not run as activities. The behavior and the decisions come from the presentation design record, which the owner confirmed decision by decision.
 - No recorded review run existed to confirm that the persona definition reaches the reviewer verbatim. That is task 3.
 
 ## Open Questions

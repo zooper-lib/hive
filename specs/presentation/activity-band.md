@@ -3,7 +3,7 @@
 ## Purpose
 In Claude Code, show above the prompt which Hive activity was last invoked in the main session and who leads it, without changing what the model writes and without claiming a state that cannot be established.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Last invoked activity
 The system SHALL show, above the prompt, the Hive activity most recently invoked in the main session, from its invocation until the conversation is cleared. While Claude Code shows a survey of its own in that place, the system SHALL leave the place to the survey.

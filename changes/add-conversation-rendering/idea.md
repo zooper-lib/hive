@@ -20,13 +20,9 @@ Decided by the owner on 2026-12-15: D75, D76, D77, D81, D82 and D84 to D86 in `d
 - Attributions in the middle of a sentence stay plain text.
 - No change for Codex.
 
-## Depends on
-
-- add-activity-band: the presentation module in the plugin and its persona reading (`personas.ts`)
-
 ## Findings
 
-- `specify` and `design` were not run as activities; see `add-activity-band`.
+- `specify` and `design` were not run as activities. The behavior and the decisions come from the presentation design record, which the owner confirmed decision by decision.
 
 ## Open Questions
 
