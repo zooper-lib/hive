@@ -102,6 +102,25 @@ test('the terminal shows a target once, where it is written', async ($, on) => {
   expect(texts).toEqual(['Cora', ' ', 'Customer', 'See [the guide][1].', '\n[1]: https://example.com'])
 })
 
+test('where links are resolved, each part gets the targets it names', async ($, on) => {
+  serveFiles(on)
+  for (const surface of ['desktop', 'vscode'] as const) {
+    const { texts } = await reply($, 'Cora (Customer): See [the guide][1].\n\n[1]: https://example.com', { surface })
+    expect(texts).toEqual(['Cora', ' ', 'Customer', 'See [the guide][1].\n\n[1]: https://example.com'])
+  }
+})
+
+test('every established surface draws the same asides', async ($, on) => {
+  serveFiles(on)
+  const terminal = await reply($, REPLY)
+  expect(terminal.bars.length).toBeGreaterThan(0)
+  for (const surface of ['desktop', 'vscode'] as const) {
+    expect(await reply($, REPLY, { surface })).toEqual(terminal)
+    expect(await reply($, REPLY, { surface, isSummary: true })).toEqual(NATIVE)
+    expect(await reply($, 'Nothing is open.', { surface })).toEqual(NATIVE)
+  }
+})
+
 test('the number of an attributed item and the place of a contribution inside an item are drawn', async ($, on) => {
   serveFiles(on)
   const { texts, indents } = await reply($, '1. One\n1. Cora (Customer): Two\n1. Three\n\n   Tilda (Tester): Inside.\n\n   More.')
@@ -128,7 +147,7 @@ test('the role is shown from 30 columns on, the name always', async ($, on) => {
 
 test('a surface where asides are not established is left to Claude Code', async ($, on) => {
   serveFiles(on)
-  for (const surface of ['desktop', 'vscode', 'mobile'] as const) expect(await reply($, REPLY, { surface })).toEqual(NATIVE)
+  expect(await reply($, REPLY, { surface: 'mobile' })).toEqual(NATIVE)
 })
 
 test('unreadable definitions leave the reply to Claude Code', async ($, on) => {

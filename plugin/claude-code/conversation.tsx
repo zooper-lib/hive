@@ -4,7 +4,7 @@ import { personas } from './personas'
 import { isShown, partsOf, withTargets } from './reply'
 
 // Where a reply with asides was seen complete and readable. Elsewhere it is left to Claude Code.
-const SURFACES: readonly RenderSurface[] = ['terminal']
+const SURFACES: readonly RenderSurface[] = ['terminal', 'desktop', 'vscode']
 
 // Below this width the longest name and role no longer fit on a line. The role is left out; the name never is.
 const COLUMNS_FOR_ROLE = 30

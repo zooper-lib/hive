@@ -5,8 +5,8 @@ import { personas } from './personas'
 import type { Persona } from './personas'
 import type { Reviewers } from './types'
 
-// Where the row was seen to stay whole. Elsewhere it is left to Claude Code.
-const SURFACES: readonly RenderSurface[] = ['terminal']
+// Where the row was seen to stay whole. Elsewhere it is left to Claude Code; in the desktop app it was not seen yet.
+const SURFACES: readonly RenderSurface[] = ['terminal', 'vscode']
 
 const reviewers = atom({ plugin: 'hive', key: 'reviewers' } as const, {} as Reviewers)
 

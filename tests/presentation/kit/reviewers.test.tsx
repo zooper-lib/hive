@@ -42,7 +42,10 @@ test('a reviewer is named on its row, and the native row is kept', async ($, on)
   serveFiles(on)
   claudeCode(on)
   await spawn($, briefing(definition('tilda')))
-  expect(await row($, 'agent-1')).toEqual({ name: 'Tilda', bar: '#cb517e', isNativeKept: true })
+  for (const surface of ['terminal', 'vscode'] as const) {
+    expect(await row($, 'agent-1', surface)).toEqual({ name: 'Tilda', bar: '#cb517e', isNativeKept: true })
+    expect(await row($, 'agent-2', surface)).toEqual(NATIVE)
+  }
 })
 
 test('when Claude Code keeps the row of a finished reviewer, its own row stands beside the name', async ($, on) => {
@@ -104,7 +107,7 @@ test('a surface where the row is not established is left to Claude Code', async 
   serveFiles(on)
   claudeCode(on)
   await spawn($, briefing(definition('tilda')))
-  for (const surface of ['desktop', 'vscode', 'mobile'] as const) expect(await row($, 'agent-1', surface)).toEqual(NATIVE)
+  for (const surface of ['desktop', 'mobile'] as const) expect(await row($, 'agent-1', surface)).toEqual(NATIVE)
 })
 
 test('unreadable definitions leave the row to Claude Code', async ($, on) => {

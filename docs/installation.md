@@ -87,10 +87,10 @@ lists every installation with its version and project. Look for `hive@hive` with
 Hive makes three things easier to see:
 
 - **What you are working on.** A quiet line above the prompt names the Hive activity you or Claude started last in this conversation, and the persona who leads it, for example `Hive · specify · ▎Priya`. It does not say whether the activity is still running or finished. It stays when you resume or compact the conversation and goes away with `/clear`.
-- **Who says what,** in the terminal. When a persona contributes to a reply, the contribution is set apart with a coloured bar and the persona's name. The text is the same. While a reply is being written it looks as usual; the bars appear when it is complete.
-- **Who is reviewing,** in the terminal. While `review` runs, the list of running agents names the persona behind each reviewer.
+- **Who says what.** When a persona contributes to a reply, the contribution is set apart with a coloured bar and the persona's name. The text is the same. While a reply is being written it looks as usual; the bars appear when it is complete.
+- **Who is reviewing.** While `review` runs, the line of each running reviewer names the persona behind it: in the terminal in the list of running agents, in VS Code in the conversation with focus view on (`/focus on`).
 
-There is nothing to set up. It needs Claude Code 2.1.287 or later. With an earlier version, or where your organization or your settings turn off plugin modules, it is missing and Hive works the same. The line above the prompt also appears in the desktop app and the VS Code extension, the other two in the terminal only. Nothing of this appears in Codex.
+There is nothing to set up. It needs Claude Code 2.1.287 or later. With an earlier version, or where your organization or your settings turn off plugin modules, it is missing and Hive works the same. It appears in the terminal, the desktop app and the VS Code extension, except that the desktop app does not name the reviewers. Nothing of this appears in Codex.
 
 ## Codex
 

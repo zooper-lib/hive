@@ -48,7 +48,9 @@ Labels: **observed** (seen on a screen, in a session record or in the program), 
 ## The surfaces differ
 
 - **The line above the prompt** works in the terminal, the desktop app and VS Code (observed). VS Code adds "From the hive plugin". Claude Code's own surveys use the same place, and a plugin has to make room (documented).
-- **Not every list of agents asks plugins.** VS Code's Agent map does not, nor does the desktop's Background tasks pane. The running agent's line in VS Code's focus view and the section Background tasks in the desktop's session rail do (observed in the programs' code; not yet seen on a screen).
+- **Not every list of agents asks plugins.** VS Code's Agent map does not, nor does the desktop's Background tasks pane. The running agent's line in VS Code's focus view does (observed on the screen), and so does the card Background tasks in the desktop's session rail (observed in the program's code; not yet seen on a screen).
+- **The desktop's rail and pane have the same name.** The session rail is the column to the right of the conversation (⌘⇧A). Its last card, Background tasks, is there only while something runs. A side pane can take the rail's room (observed in the program's code).
+- **In VS Code's focus view the agent's line has no controls,** also without a plugin. Opening and stopping happen in the Agent map (observed in the program's code).
 - **The terminal removes a subagent's row** the moment it finishes (observed).
 - **An ordinary VS Code panel can be narrower than 60 character columns.** A limit taken from a terminal hid the personas' roles there (observed).
 

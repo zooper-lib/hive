@@ -18,7 +18,7 @@ The hook answers Claude Code's request to draw a row and does nothing else (D83)
 
 ### Surfaces
 
-As for the band: a list of surfaces where the identity was observed to keep the row whole. The desktop app draws the row as one line and takes no presses in a tree (documented), so whether its interactions survive is checked there before it is added.
+As for the band: a list of surfaces where the identity was observed to keep the row whole: the terminal and the VS Code extension. The desktop app draws the row as one line and takes no presses in a tree (documented), so whether its interactions survive is checked there before it is added. The identity was not conclusively seen there, so the app stays off the list (D88).
 
 ## Findings
 

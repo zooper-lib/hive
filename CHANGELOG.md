@@ -55,8 +55,8 @@ Hive has not been released yet. This is what the first release will contain.
 
 - A quiet line above the prompt shows which Hive activity was started last and which persona leads it.
 - What a persona contributes to a reply is set apart with a coloured bar and the persona's name, so you see at a glance who says what. Everything else in the reply looks as before.
-- While a review runs, the list of running agents shows which persona each reviewer is.
-- The line above the prompt appears in the terminal, the desktop app and the VS Code extension, the other two in the terminal. They need Claude Code 2.1.287 or later and no setup. See the [installation guide](docs/installation.md#what-hive-shows-in-claude-code).
+- While a review runs, you see which persona each running reviewer is, in the terminal and in VS Code's focus view.
+- The first two appear in the terminal, the desktop app and the VS Code extension. All of this needs Claude Code 2.1.287 or later and no setup. See the [installation guide](docs/installation.md#what-hive-shows-in-claude-code).
 
 **Installation**
 

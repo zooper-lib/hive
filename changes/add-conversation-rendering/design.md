@@ -37,7 +37,7 @@ Claude Code offers no hook for a block still being written (investigation, prior
 
 ### Surfaces
 
-As for the band: drawn only on surfaces where it was established, held as a list in the module.
+As for the band: drawn only on surfaces where it was established, held as a list in the module: the terminal, the desktop app and the VS Code extension.
 
 ## Findings
 

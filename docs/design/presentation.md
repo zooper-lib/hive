@@ -83,7 +83,7 @@ Evidence labels: **documented** (official documentation), **observed** (a captur
 ### D79 (PRES-5). Persona identity on reviewer rows (2026-12-15)
 
 - **Claude Code's native subagent rows for reviewers are enhanced with persona identity,** in the presentation of D76.
-- **Everything native is kept:** the description, status, duration, token information and the available interactions. Reviewer lifecycle information Claude Code already shows is not duplicated.
+- **Everything native is kept:** the description, status, duration, token information and the available interactions. A description that already names the persona is not rewritten, so the name may stand twice (confirmed 2026-12-15). Reviewer lifecycle information Claude Code already shows is not duplicated.
 - **Identity is added only when the association is unambiguous.** Unmatched or ambiguous rows stay entirely unchanged.
 - **No presentation-specific naming instructions** or other additional responsibilities for the model.
 - **Approved as design; subject to verification:** the identification mechanism and the actual rendering. A live review is needed before production integration.
@@ -182,6 +182,18 @@ Decided in the change `add-activity-band` and kept here because later work build
 - **An activity counts as invoked** when the Skill tool succeeded in the main session or the user typed the command. Loading a skill's text (`skill.prompt`) does not count, because it does not say where it happens.
 - **The module's tests are not distributed and do not run in CI.** They depend on the installed Claude Code, which updates itself. `/release` therefore runs them and stops when they were skipped ([releasing.md](../releasing.md)).
 
+### D88 (PRES-14). Where each enhancement is shown (2026-12-15)
+
+| | Terminal | Desktop app | VS Code extension |
+| --- | --- | --- | --- |
+| Activity band | Yes | Yes | Yes |
+| Persona contributions | Yes | Yes | Yes |
+| Persona on a reviewer's row | Yes | **No** | Yes, in focus view |
+
+- **The desktop app does not name reviewers.** This is an accepted limitation. Its session rail has a card that asks plugins for the row, and its engine answers with Hive's, but the identity was not conclusively seen on the screen (D81). Everything native stays as it is.
+- **It can be taken up again** when there is a reason. What has to be shown is one look at the rail with the identity in the row. The change itself is one entry in the list of surfaces in `reviewers.tsx`.
+- **In VS Code's ordinary view no row exists** that could name a reviewer, only in focus view.
+
 ## Open requirements
 
 ### Rendering must never lose conversational content
@@ -203,9 +215,10 @@ A visual enhancement must not cause conversational content to disappear, and mus
   - painting in the VS Code extension and the desktop app.
 - Summary blocks (`isSummary`) lose their native mark if a module draws them.
 
-### Verification outstanding before a release
+### Outstanding before a release
 
-Neither is covered by the checks of the three changes. Both stay open until they were carried out:
+None of these is covered by the checks of the three changes. They stay open until they were carried out:
 
 - **Installation.** The module was only ever loaded with `--plugin-dir`. The plugin's layout and manifest changed, so Tier 2 of [distribution-verification.md](distribution-verification.md) is due before the next release.
-- **Version compatibility.** Everything was observed with Claude Code 2.1.347. That the module works from 2.1.287 on, and that Hive works as before in earlier versions, is documented by Claude Code and was not tried.
+- **Version compatibility.** Everything was observed with Claude Code 2.1.345 to 2.1.347. That the module works from 2.1.287 on, and that Hive works as before in earlier versions, is documented by Claude Code and was not tried.
+- **The distribution test's file discovery.** Not about the presentation, but found while building it: [distribution-test-file-discovery](../../ideas/distribution-test-file-discovery/idea.md).

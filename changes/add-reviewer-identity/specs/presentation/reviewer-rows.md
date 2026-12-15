@@ -17,7 +17,7 @@ The system SHALL add the persona identity of contributions (a coloured bar and t
 - **THEN** each row shows its own persona
 
 ### Requirement: Unmatched rows stay native
-The system SHALL leave a subagent's row unchanged when its prompt holds no persona definition, the definitions of several personas, or an altered definition.
+The system SHALL leave a subagent's row unchanged when its prompt holds no persona definition, those of several personas, in full or begun, or an altered one. White space at the end of a line does not count as altered.
 
 #### Scenario: An ordinary subagent
 - **WHEN** a subagent is started whose prompt holds no persona definition
@@ -25,6 +25,10 @@ The system SHALL leave a subagent's row unchanged when its prompt holds no perso
 
 #### Scenario: Several definitions
 - **WHEN** a subagent is started whose prompt holds the definitions of two personas
+- **THEN** its row is drawn as without Hive
+
+#### Scenario: An altered definition
+- **WHEN** a subagent is started whose prompt holds Tilda's definition with a heading changed
 - **THEN** its row is drawn as without Hive
 
 ### Requirement: Native information kept
@@ -47,7 +51,11 @@ The system SHALL keep the row's native description, status, duration, token info
 - **THEN** the row shows Claude Code's own status beside Tilda
 
 ### Requirement: Without the presentation
-Hive's reviews SHALL work unchanged where the identity cannot be shown: in Codex, without plugin modules, on a surface where it is not established, and when drawing it fails.
+The identity is established on the rows of the terminal and on those of the VS Code extension's focus view. Hive's reviews SHALL work unchanged where it cannot be shown: in Codex, without plugin modules, where the persona definitions cannot be read, on a surface where it is not established, which includes the desktop app, and when drawing it fails.
+
+#### Scenario: Desktop app
+- **WHEN** `review` starts a reviewer in the desktop app
+- **THEN** the reviewer's row is drawn as without Hive
 
 #### Scenario: Drawing fails
 - **WHEN** adding the identity to a row fails

@@ -6,7 +6,7 @@ In Claude Code, draw the persona contributions the model already writes in Hive'
 ## ADDED Requirements
 
 ### Requirement: Attributed contributions as asides
-The system SHALL draw a block of a finished reply that starts with the attribution of a Hive persona, with the persona's name and role as defined, as an aside: a coloured bar, the name in the normal text colour, the role secondary, and the contribution below. The requirement "Preservation before enhancement" takes precedence.
+The system SHALL draw a block of a finished reply that starts with the attribution of a Hive persona, with the persona's name and role as defined, as an aside: a coloured bar, the name in the normal text colour, the role secondary, and the contribution below. A persona without a colour SHALL get a neutral bar. The requirement "Preservation before enhancement" takes precedence.
 
 #### Scenario: Paragraph attribution
 - **WHEN** a reply holds a paragraph that starts with `Cora (Customer):`
@@ -25,6 +25,10 @@ The system SHALL draw a block of a finished reply that starts with the attributi
 - **WHEN** two attributed blocks follow each other
 - **THEN** they are drawn as two asides, each with its own bar, with one empty line between them
 
+#### Scenario: Two contributions in one paragraph
+- **WHEN** a later line of an attributed paragraph starts with another persona's attribution
+- **THEN** a new aside begins with that line
+
 ### Requirement: Preservation before enhancement
 The system SHALL draw an attributed contribution as an aside wherever the contribution and the rest of the reply keep their content, structure and Markdown formatting. Where that cannot be established, it SHALL leave the contribution as Claude Code draws it, and SHALL leave no more of the reply without asides than that requires.
 
@@ -39,10 +43,14 @@ The system SHALL draw an attributed contribution as an aside wherever the contri
 - **AND** the text before and after it stays part of the item
 
 ### Requirement: What is not an attribution
-The system SHALL leave as written an attribution in the middle of a sentence, one inside a code block, and the name of a persona with a role that is not hers or his, or of anyone who is not a Hive persona.
+The system SHALL leave as written an attribution in the middle of a sentence, one inside a code block, one without a colon after the role, and the name of a persona with another role, or of anyone who is not a Hive persona.
 
 #### Scenario: Attribution in the middle of a sentence
 - **WHEN** a paragraph says `as Tilda (Tester) found last week`
+- **THEN** the paragraph is drawn as written
+
+#### Scenario: A sentence about a persona
+- **WHEN** a paragraph starts with `Tilda (Tester) has found a related case`
 - **THEN** the paragraph is drawn as written
 
 #### Scenario: Attribution in a code block
@@ -77,6 +85,11 @@ When the system draws a reply, every passage of it SHALL appear once, in its ord
 - **WHEN** the second item of a numbered list is attributed
 - **THEN** every item shows the number it has in Claude Code's own drawing, the attributed one beside its aside
 
+#### Scenario: A link with its target elsewhere
+- **GIVEN** Claude Code draws a link in a reply whose target stands at the end of it
+- **WHEN** the link stands in a contribution
+- **THEN** the link in the aside leads to the same target
+
 ### Requirement: Narrow width
 The system SHALL show the persona's name at every width, and SHALL show the role as well unless the transcript is narrower than 30 columns.
 
@@ -96,7 +109,7 @@ When drawing a reply fails, the system SHALL show the whole reply as Claude Code
 - **THEN** the whole reply is shown as Claude Code draws it
 
 ### Requirement: Without the presentation
-Hive SHALL work unchanged where the asides cannot be drawn: in Codex, without plugin modules, and on a surface where they are not established.
+Asides are established in the terminal, the desktop app and the VS Code extension. Hive SHALL work unchanged where they cannot be drawn: in Codex, without plugin modules, where the persona definitions cannot be read, and on a surface where they are not established.
 
 #### Scenario: Codex
 - **WHEN** Hive is used in Codex
