@@ -1,6 +1,8 @@
 ---
 name: fix
 description: Defect resolution - finds the root cause of behavior that differs from what is established, corrects it and shows by evidence that it is corrected, without creating a change. Use when something that should already work does not, such as a bug report, an error or a failing test.
+metadata:
+  hive-lead: Diego
 ---
 
 # Hive: fix

@@ -87,11 +87,11 @@ class Skills(unittest.TestCase):
 # budget in bytes for what is read before the first action: the skill and those definitions. A budget is
 # raised on purpose, here, and never by itself. The previous shape read 86,000 to 124,000 bytes.
 NEW_SHAPE = {
-    "specify": {"start": ("priya", "cora", "tilda"), "steps": 5, "budget": 30100},
+    "specify": {"start": ("priya", "cora", "tilda"), "steps": 5, "budget": 30200},
     "design": {"start": ("anders", "diego", "tilda"), "steps": 4, "budget": 29700},
     "plan": {"start": ("diego", "tilda"), "steps": 4, "budget": 21500},
     "explore": {"start": ("priya", "cora"), "steps": 0, "budget": 19400},
-    "implement": {"start": ("diego",), "steps": 3, "budget": 18800},
+    "implement": {"start": ("diego",), "steps": 3, "budget": 18900},
     "fix": {"start": ("diego", "tilda"), "steps": 5, "budget": 19900},
     # No lead: nobody is read at the start, and no sides are stated.
     "close": {"start": (), "steps": 0, "budget": 21000},
@@ -163,6 +163,28 @@ class NewShape(unittest.TestCase):
             size = os.path.getsize(path) + sum(os.path.getsize(os.path.join(PERSONAS, p + ".md")) for p in shape["start"])
             print("%s: %d bytes before the first action (skill %d), budget %d" % (name, size, os.path.getsize(path), shape["budget"]))
             self.assertLessEqual(size, shape["budget"])
+
+
+RE_LEAD = re.compile(r"^\*\*([A-Z][a-z]+) \(([^)]+)\) leads\b", re.M)
+RE_METADATA_LEAD = re.compile(r"^metadata:\n(?:  .*\n)*?  hive-lead: (.*)\n", re.M)
+
+
+class Lead(unittest.TestCase):
+    """The lead is stated twice, for two readers: the sentence for the model, the metadata for integrations."""
+
+    def test_the_metadata_names_the_persona_who_leads(self):
+        led = []
+        for path in sorted(glob.glob(os.path.join(PLUGIN, "skills", "*", "SKILL.md"))):
+            with self.subTest(skill=rel(path)):
+                _, frontmatter, body = re.split(r"^---\n", read(path), maxsplit=2, flags=re.M)
+                sentence = RE_LEAD.findall(body)
+                self.assertEqual(RE_METADATA_LEAD.findall(frontmatter), [name for name, _ in sentence])
+                self.assertEqual(frontmatter.count("hive-lead"), len(sentence))
+                for name, role in sentence:
+                    led.append(name)
+                    definition = read(os.path.join(PERSONAS, name.lower() + ".md"))
+                    self.assertTrue(definition.startswith("# %s\n\n**Role:** %s\n" % (name, role)), name)
+        self.assertEqual(len(led), 7)
 
 
 class Specify(unittest.TestCase):

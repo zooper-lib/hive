@@ -4,11 +4,12 @@
 
 In Claude Code, persona contributions the model already writes in Hive's attribution form (`Name (Role): …`, D31) are drawn as asides with the persona's identity, while everything else in the reply stays as written. The third of three independent presentation increments.
 
-Decided by the owner on 2026-12-15: D75, D76, D77, D81 and D82 in `docs/design/presentation.md`. The fallback and palette evidence is in `hive-reliability-evidence/13-visual-presentation/2-design-questions/`.
+Decided by the owner on 2026-12-15: D75, D76, D77, D81, D82 and D84 to D86 in `docs/design/presentation.md`. The fallback and palette evidence is in `hive-reliability-evidence/13-visual-presentation/2-design-questions/`.
 
 ## Scope
 
 - Recognising attributed contributions in a finished reply block, in the forms the recorded persona runs show: at the start of a paragraph, in bold, as a list item, as a quoted paragraph.
+- Leaving a contribution in native rendering only where an aside would compromise the reply (D84).
 - Drawing a reply with such contributions wholly in the module (D82); every other reply and every summary block left to Claude Code.
 
 ## Exclusions

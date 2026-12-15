@@ -24,6 +24,7 @@ Decided by the owner on 2026-12-15: D75 to D78, D81 and D82 in `docs/design/pres
 ## Findings
 
 - `specify` and `design` were not run as activities. The behavior and the decisions come from the presentation design record, which the owner confirmed decision by decision; the artifacts were written directly, as for `add-specification-tooling`.
+- Closing found four built behaviors the specification did not hold: the survey, a skill loaded for reading, an ambiguous short name, an unreadable lead. The owner approved them as built on 2026-12-15, and the specification was completed. It now also names the surfaces where the band is established.
 
 ## Open Questions
 

@@ -28,13 +28,23 @@ The system SHALL leave a subagent's row unchanged when its prompt holds no perso
 - **THEN** its row is drawn as without Hive
 
 ### Requirement: Native information kept
-The system SHALL keep the row's native description, status, duration, token information and interactions, and SHALL NOT add lifecycle information of its own.
+The system SHALL keep the row's native description, status, duration, token information and interactions. It SHALL follow Claude Code's own handling of a subagent's row: it SHALL NOT add lifecycle information of its own, and SHALL NOT keep or recreate a row that Claude Code removes.
 
 #### Scenario: A reviewer finishes
 - **GIVEN** a row shows Tilda
 - **WHEN** the subagent completes
-- **THEN** the row shows Claude Code's own completed status beside Tilda
-- **AND** nothing of Hive's reports the completion
+- **THEN** Claude Code shows the completion as it does without Hive
+- **AND** nothing of Hive's reports it
+
+#### Scenario: Claude Code removes the row
+- **GIVEN** a row shows Tilda
+- **WHEN** Claude Code removes the row
+- **THEN** the row is gone, and nothing of Hive's stands in its place
+
+#### Scenario: Claude Code keeps the row of a finished reviewer
+- **GIVEN** a row shows Tilda
+- **WHEN** the subagent completes and Claude Code keeps its row
+- **THEN** the row shows Claude Code's own status beside Tilda
 
 ### Requirement: Without the presentation
 Hive's reviews SHALL work unchanged where the identity cannot be shown: in Codex, without plugin modules, on a surface where it is not established, and when drawing it fails.

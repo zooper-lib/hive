@@ -12,6 +12,10 @@ Whether a matching definition establishes the reviewer's identity, and not only 
 
 The `AgentRow` hook draws the bar and the name, then the node `next(e)` answers, with the props as received. Rows of unidentified subagents get `next(e)` alone. Because nothing altered is handed to Claude Code, a failure leaves the native row (the fallback findings of D82).
 
+### A row is only ever drawn when Claude Code draws it
+
+The hook answers Claude Code's request to draw a row and does nothing else (D83). The stored pairs say who a subagent works as, not what it is doing, and nothing is drawn from them outside such a request. Whether a finished row stays or goes is therefore Claude Code's.
+
 ### Surfaces
 
 As for the band: a list of surfaces where the identity was observed to keep the row whole. The desktop app draws the row as one line and takes no presses in a tree (documented), so whether its interactions survive is checked there before it is added.

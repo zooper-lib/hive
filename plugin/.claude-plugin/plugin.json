@@ -7,5 +7,7 @@
     "url": "https://github.com/zooper-lib"
   },
   "repository": "https://github.com/zooper-lib/hive",
-  "license": "MIT"
+  "license": "MIT",
+  "hooks": "./claude-code/hooks.json",
+  "types": "./claude-code/types/index.d.ts"
 }

@@ -4,7 +4,7 @@
 
 In Claude Code, the native row of a reviewing subagent shows which persona reviews, when that can be established unambiguously from what `review` already hands the reviewer. The second of three independent presentation increments.
 
-Decided by the owner on 2026-12-15: D75, D76, D79, D81 and D82 in `docs/design/presentation.md`.
+Decided by the owner on 2026-12-15: D75, D76, D79, D81, D82 and D83 in `docs/design/presentation.md`.
 
 ## Scope
 
@@ -16,6 +16,7 @@ Decided by the owner on 2026-12-15: D75, D76, D79, D81 and D82 in `docs/design/p
 - No instruction for the model about naming or describing subagents (D79).
 - No change to `review`, the persona definitions or Codex.
 - No lifecycle information of its own: status, duration and tokens stay Claude Code's.
+- No reviewer state of its own, and no row kept or recreated after Claude Code removes it (D83).
 
 ## Depends on
 

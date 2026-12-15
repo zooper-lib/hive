@@ -1,6 +1,8 @@
 ---
 name: specify
 description: Product definition for a change - establishes its scope and how the software is expected to behave, as idea.md and delta specifications. Use when taking up an idea, starting a change from a description, or continuing or reopening the product definition of a change.
+metadata:
+  hive-lead: Priya
 ---
 
 # Hive: specify

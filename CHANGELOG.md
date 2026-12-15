@@ -51,6 +51,13 @@ Hive has not been released yet. This is what the first release will contain.
 - `plan` examines each task's check for whether it would also pass if the task had not been done, and tells you where that changed the plan. When a question is still open, it plans the work that does not depend on it and says which parts wait and for what.
 - For larger investigations, Hive can let several agents read your project in parallel. They only read, and Hive checks what matters in the sources itself.
 
+**In Claude Code**
+
+- A quiet line above the prompt shows which Hive activity was started last and which persona leads it.
+- What a persona contributes to a reply is set apart with a coloured bar and the persona's name, so you see at a glance who says what. Everything else in the reply looks as before.
+- While a review runs, the list of running agents shows which persona each reviewer is.
+- The line above the prompt appears in the terminal, the desktop app and the VS Code extension, the other two in the terminal. They need Claude Code 2.1.287 or later and no setup. See the [installation guide](docs/installation.md#what-hive-shows-in-claude-code).
+
 **Installation**
 
 - Hive installs as a native plugin for Claude Code and Codex. See the [installation guide](docs/installation.md).

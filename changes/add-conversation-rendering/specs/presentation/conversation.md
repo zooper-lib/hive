@@ -6,7 +6,7 @@ In Claude Code, draw the persona contributions the model already writes in Hive'
 ## ADDED Requirements
 
 ### Requirement: Attributed contributions as asides
-The system SHALL draw a block of a finished reply that starts with the attribution of a Hive persona, with the persona's name and role as defined, as an aside: a coloured bar, the name in the normal text colour, the role secondary, and the contribution below.
+The system SHALL draw a block of a finished reply that starts with the attribution of a Hive persona, with the persona's name and role as defined, as an aside: a coloured bar, the name in the normal text colour, the role secondary, and the contribution below. The requirement "Preservation before enhancement" takes precedence.
 
 #### Scenario: Paragraph attribution
 - **WHEN** a reply holds a paragraph that starts with `Cora (Customer):`
@@ -23,7 +23,20 @@ The system SHALL draw a block of a finished reply that starts with the attributi
 
 #### Scenario: Consecutive contributions
 - **WHEN** two attributed blocks follow each other
-- **THEN** they are drawn as two asides next to each other, without an empty line between them
+- **THEN** they are drawn as two asides, each with its own bar, with one empty line between them
+
+### Requirement: Preservation before enhancement
+The system SHALL draw an attributed contribution as an aside wherever the contribution and the rest of the reply keep their content, structure and Markdown formatting. Where that cannot be established, it SHALL leave the contribution as Claude Code draws it, and SHALL leave no more of the reply without asides than that requires.
+
+#### Scenario: An aside would damage the reply
+- **WHEN** drawing a contribution as an aside would change the content, the structure or the formatting of the reply
+- **THEN** that contribution is drawn as written
+- **AND** the other contributions of the reply are drawn as asides
+
+#### Scenario: Contribution inside a list item
+- **WHEN** a list item holds its own text, then a paragraph that starts with `Cora (Customer):`, then more text
+- **THEN** the contribution is drawn as an aside within the item
+- **AND** the text before and after it stays part of the item
 
 ### Requirement: What is not an attribution
 The system SHALL leave as written an attribution in the middle of a sentence, one inside a code block, and the name of a persona with a role that is not hers or his, or of anyone who is not a Hive persona.
@@ -62,13 +75,17 @@ When the system draws a reply, every passage of it SHALL appear once, in its ord
 
 #### Scenario: Numbered list with a contribution
 - **WHEN** the second item of a numbered list is attributed
-- **THEN** the first and third items keep their numbers
+- **THEN** every item shows the number it has in Claude Code's own drawing, the attributed one beside its aside
 
 ### Requirement: Narrow width
-The system SHALL show the persona's name at every width, and SHALL leave out the role where the transcript is narrower than 60 columns.
+The system SHALL show the persona's name at every width, and SHALL show the role as well unless the transcript is narrower than 30 columns.
 
-#### Scenario: Narrow terminal
-- **WHEN** a contribution is drawn 56 columns wide
+#### Scenario: Side panel
+- **WHEN** a contribution is drawn 48 columns wide
+- **THEN** the aside shows the name and the role
+
+#### Scenario: Very narrow transcript
+- **WHEN** a contribution is drawn 29 columns wide
 - **THEN** the aside shows the name without the role
 
 ### Requirement: Content survives failure

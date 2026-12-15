@@ -44,7 +44,7 @@ The activity is stored with `lasts: 'transcript'`: kept on resume and compaction
 
 ### Surfaces where the band is drawn
 
-The band is drawn only on surfaces where its behaviour has been established (D81), held as a list in the module. It starts with the terminal; the desktop app and the VS Code extension are added when the band was observed there. Elsewhere the hook leaves the site to Claude Code.
+The band is drawn only on surfaces where its behaviour has been established (D81), held as a list in the module. It started with the terminal; the desktop app and the VS Code extension were added after the band was observed there (2026-12-15). Elsewhere the hook leaves the site to Claude Code.
 
 ### Failure
 
@@ -57,6 +57,16 @@ The band hook answers its own tree or leaves the site to Claude Code; it never h
 Plugin modules need Claude Code 2.1.287 or later. In older versions, with modules disabled, or in an untrusted folder, the module does not load and Hive works as before (documented).
 
 ## Findings
+
+- **Neutral bar: `inactive`** (measured on 2026-12-15, Claude Code 2.1.347, colours read from the terminal's raw output):
+
+  | Key | dark | on `#1e1e1e` | light | on white |
+  | --- | --- | --- | --- | --- |
+  | `inactive` | `#999999` | 5.9:1 | `#666666` | 5.7:1 |
+  | `promptBorder` | `#888888` | 4.7:1 | `#8a8a8a` | 3.5:1 |
+  | `subtle` | `#505050` | 2.1:1 | `#afafaf` | 2.2:1 |
+
+  `suggestion`, `permission` and `planMode` also reach 3:1 but are coloured, so they are not neutral.
 
 ## Open Questions
 

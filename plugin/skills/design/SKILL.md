@@ -1,6 +1,8 @@
 ---
 name: design
 description: Technical design for a change - establishes the technical decisions needed to build the agreed behavior, with their rationale, as design.md. Use when a change's behavior is settled and how it is built has to be decided, or to continue or reopen a change's technical design.
+metadata:
+  hive-lead: Anders
 ---
 
 # Hive: design

@@ -22,7 +22,7 @@ The agent releases what is on `main`:
 
 1. Determines the version from what changed since the last release tag. It never chooses 1.0.0 on its own: to set a version, name it, as in `/release 1.0.0`.
 2. Creates the branch `v<version>`, writes the version into both plugin manifests, the changelog heading and the installation examples, and completes the changelog where incompatible changes are not described.
-3. Runs the tests, the distribution checks and the native validation of both agents.
+3. Runs the tests, the checks of the presentation module, the distribution checks and the native validation of both agents.
 4. Merges the branch into `main`, deletes it and creates the tag `v<version>`.
 5. Reports the version and why, and gives you the command to publish:
 
@@ -45,6 +45,18 @@ After the push, `/release verify` installs the published version in both agents,
 | `tests/distribution` | What users install: links stay inside `plugin/`, nothing refers to Hive's internal files, skill names match their folders, `plugin/` holds what it should and nothing else, the manifests and the license are right. And the version check: the version in both manifests agrees with the newest version heading in the changelog and with the tags |
 
 Run them yourself with `python3 -m unittest discover tests/<suite>`.
+
+## What CI does not check
+
+`tests/presentation` checks the module in `plugin/claude-code/`, which shows Hive's activity in Claude Code. It validates the module and runs its tests with the installed Claude Code (2.1.287 or later), on a temporary copy of `plugin/`, and makes no model request. CI does not install Claude Code, whose version updates by itself, so run the suite yourself when you change the module:
+
+```bash
+python3 -m unittest discover tests/presentation
+```
+
+Without `claude` the suite is skipped and says so. That is fine from day to day, but not for a release: `/release` runs it and stops when it was skipped or failed.
+
+The tests do not show how the result looks. Try a change in a session with `claude --plugin-dir <path to this repository>/plugin`.
 
 ## Correcting an older release
 

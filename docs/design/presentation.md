@@ -2,9 +2,9 @@
 
 Design record of how Hive's interactions are presented visually inside the supported coding agents. The numbering continues from D74. The decisions are made under the identifiers PRES-n, which are kept in the headings.
 
-Nothing here is implemented. The investigation, prototype, terminal captures and research are kept outside the repository, in `hive-reliability-evidence/13-visual-presentation/` (see its README). Decisions are recorded as the owner confirms them; what is not listed under Established is not agreed.
+The investigation, prototype, terminal captures and research are kept outside the repository, in `hive-reliability-evidence/13-visual-presentation/` (see its README). Decisions are recorded as the owner confirms them; what is not listed under Established is not agreed.
 
-The design phase concluded on 2026-12-15. Implementation is planned as three independent changes: `add-activity-band` (which also brings the module into the plugin), `add-reviewer-identity` and `add-conversation-rendering`.
+The design phase concluded on 2026-12-15. Implementation is planned as three independent changes: `add-activity-band` (which also brings the module into the plugin), `add-reviewer-identity` and `add-conversation-rendering`. How far each is, and what was found while building it, stands in its folder under `changes/`.
 
 Evidence labels: **documented** (official documentation), **observed** (a capture or probe in the investigation), **unverified**.
 
@@ -133,6 +133,33 @@ Evidence labels: **documented** (official documentation), **observed** (a captur
 
 **Why:** every tested failure mode preserved the content when nothing altered was handed to the engine. Content was lost only when the module handed the engine a shortened text to keep the bullet (findings below).
 
+### D83 (PRES-9). Reviewer rows follow Claude Code's lifecycle (2026-12-15)
+
+- **The enhancement adds persona identity to native reviewer rows that exist.** It manages no reviewer state of its own.
+- **A row Claude Code removes is gone.** Hive neither retains nor recreates it.
+
+**Why:** the terminal removes a subagent's row the moment it finishes (observed, 2.1.347). Keeping it would need the lifecycle information D79 leaves to Claude Code.
+
+### D84 (PRES-10). Preservation comes before enhancement (2026-12-15)
+
+- **Content, structure and Markdown formatting take precedence over the visual enhancement.** A contribution may stay in native rendering where setting it apart would compromise them. Where safe rendering cannot be established, the native presentation is the correct fallback.
+- **This is a general rule,** not a list of Markdown cases.
+- **It does not justify unnecessarily restrictive rendering** or avoidable limitations of the implementation. A fallback therefore needs a reason that was established, and is as narrow as that reason.
+
+**Why:** the first implementation left three cases native. Compared with Claude Code's own drawing, none needed it to that extent (observed; `changes/add-conversation-rendering/design.md`).
+
+### D85 (PRES-11). Consecutive contributions are separated (2026-12-15)
+
+- **A small, consistent vertical space stands between two contributions that follow each other,** so that they are recognizable as independent asides. It is one empty line, the smallest the terminal can draw and the same as between any other two parts of a reply.
+
+**Why:** without it the bars of two personas touch and the contributions look connected (observed by the owner in Claude Desktop and VS Code; the same in the terminal).
+
+### D86 (PRES-12). The role is shown wherever there is room (2026-12-15)
+
+- **The role is an important part of a persona's identity** and stays visible whenever there is enough space. It is left out only where the transcript is narrower than 30 columns, the name never.
+
+**Why:** the prototype's limit of 60 columns hid the role in an ordinary VS Code panel (observed by the owner). The longest line, `10. ▌ Priya Product Owner`, needs fewer than 30.
+
 ## Open requirements
 
 ### Rendering must never lose conversational content
@@ -153,3 +180,10 @@ A visual enhancement must not cause conversational content to disappear, and mus
   - a tree that fails while a surface paints it (documented: the engine draws its own from the props handed down);
   - painting in the VS Code extension and the desktop app.
 - Summary blocks (`isSummary`) lose their native mark if a module draws them.
+
+### Verification outstanding before a release
+
+Neither is covered by the checks of the three changes. Both stay open until they were carried out:
+
+- **Installation.** The module was only ever loaded with `--plugin-dir`. The plugin's layout and manifest changed, so Tier 2 of [distribution-verification.md](distribution-verification.md) is due before the next release.
+- **Version compatibility.** Everything was observed with Claude Code 2.1.347. That the module works from 2.1.287 on, and that Hive works as before in earlier versions, is documented by Claude Code and was not tried.
