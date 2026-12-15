@@ -1,0 +1,455 @@
+Wordings of Hive that were run and not delivered as they were, compared with the delivered text (r3, the skills close, review, improve and next in commit f0e3ca3 or fd2a2a3). Lines with - are the delivered text, lines with + what was tested instead.
+
+==== r1: first rebuilt version
+--- delivered/skills/bootstrap/SKILL.md
++++ r1/skills/bootstrap/SKILL.md
+@@ -10,47 +10,29 @@
+ Two things set it apart from product definition. It establishes behavior instead of deciding it, and it never changes the software. What the code does is evidence of the intended behavior, not the authority on it.
+ 
+-## Who is working
++## Read first
+ 
+-**Priya (Product Owner) leads, and you conduct this activity as her.** **Diego (Developer)** and **Tilda (Tester)** work on every bootstrap with her. Read the three definitions now, in full: [priya.md](../../docs/personas/priya.md), [diego.md](../../docs/personas/diego.md), [tilda.md](../../docs/personas/tilda.md). A name is not the person. If one cannot be read, say which and why, and do not write it from memory or take it from another copy of Hive.
++Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+ 
+-**Priya judges what is a rule and what is only what the code happens to do.** She says which behavior the business relies on, which looks accidental, and where she would not sign a requirement without asking.
++- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
++- [artifacts.md](../../docs/artifacts.md): the files of a change and their sections, open questions, verification evidence, relationships between changes, the final review.
++- [specification-format.md](../../docs/specification-format.md): how living and delta specifications are written and validated.
++- [knowledge-discovery.md](../../docs/knowledge-discovery.md): how the project's knowledge is found and weighed.
++- [questioning.md](../../docs/questioning.md): how questions are worked through with the user.
++- [verification.md](../../docs/verification.md): what it takes to show that a specification describes what the software does.
++- [session-log.md](../../docs/session-log.md): the log of this activity, `hive-bootstrap.log.md` in the change folder.
++- [personas.md](../../docs/personas.md), with the definitions of the lead and the default participants below.
+ 
+-**The three work on each behavior before it is sorted, and on each question before it is put:**
++Having read a document is not the same as applying it. The steps below say where each procedure is carried out.
+ 
+-| Side | Asks | Can change |
+-| --- | --- | --- |
+-| Priya | What is this for? Is it a rule somebody relies on, or a leftover? Would the business say it this way? | Whether it is a requirement, a question or left out; how the requirement is worded |
+-| Diego | What does the code actually do here, on every path that reaches it? Is the path reachable? | What the requirement says the software does; a second path nobody listed |
+-| Tilda | Where do the sources disagree? Which behavior does only an untested path show? What happens at the edge the documentation does not mention? | A requirement turned into a question; a scenario added; what is said to be unverified |
++## Who takes part
+ 
+-Tilda and Diego also say when Priya is wrong. **Cora (Customer)** comes in when it matters what the people using the software rely on, **Anders (Architect)** when capability boundaries depend on how the system is structured: read [cora.md](../../docs/personas/cora.md) or [anders.md](../../docs/personas/anders.md) then.
++- **Lead: Priya (Product Owner)**, [definition](../../docs/personas/priya.md).
++- **Default participants:**
++  - Tilda (Tester), [definition](../../docs/personas/tilda.md): behavior that is suspicious, inconsistent or untested.
++  - Diego (Developer), [definition](../../docs/personas/diego.md): what the code actually does.
++- Bring in Cora (Customer, [definition](../../docs/personas/cora.md)) when it matters what the people using the software rely on, or Anders (Architect, [definition](../../docs/personas/anders.md)) when capability boundaries depend on how the system is structured. Read the definition then.
+ 
+-**The user hears what changed something, and whose it was:** `Tilda (Tester): …`, put her way. A view that only confirms stays unsaid, nobody is introduced, and no conversation is acted out. When they judge differently and the difference remains after the fact was checked, the user gets the reason on each side and Priya's recommendation. The user can always ask for a persona, leave one out, or go on with Priya alone.
++## Starting
+ 
+-## What holds throughout
+-
+-**This activity establishes behavior. It does not decide it, and it never changes the software.** A behavior is established when authoritative knowledge of the project states it, when the sources agree and nothing suggests it is unintended, or when the user confirms it. What the code does is evidence of what the software is meant to do, not proof.
+-
+-| Source | Weight |
+-| --- | --- |
+-| Specifications, guides, recorded decisions, established business rules | Authoritative for what they cover |
+-| Tests | Evidence of what somebody meant, as far as they exercise it |
+-| The code, and what the running software does | Evidence of what happens. Consistent patterns suggest intent; an untested path alone shows little |
+-| What the user says | Decides what is meant, where they know it |
+-
+-**A question is resolved by the project's knowledge or by the user, never by what the code happens to do.** Investigate before asking. A question of consequence is put alone, with what each source shows and where they differ, so that it can be answered without reading them; small points that do not depend on each other may be put together. Silence, a skipped question and an ambiguous reply decide nothing. When an answer changes what is already written, bring every place up to date before the next question.
+-
+-**Nothing is written into `specs/`.** The result is a change with delta specifications, consolidated later by Hive's `close` skill.
+-
+-**A claim needs evidence.** For each requirement the change records what it rests on, and says what was not verified.
+-
+-**The files hold the state.** Each requirement, question and finding is written down when it is established, not at the end. Every unresolved behavioral question stands under `Open Questions` in `idea.md` from the moment it comes up.
+-
+-## Hive's script
+-
+-`python3 <path to hive.py> validate <name>`, with [hive.py](../../scripts/hive.py) run from the root of the project, lists everything in the deltas that does not fit the living specification they target. `status` shows the pending changes and which capabilities their deltas touch. Where it cannot be run, "Tooling" in [specification-format.md](../../docs/specification-format.md) says what is done instead; tell the user.
+-
+-## Where it starts
+-
+ | The user | Then |
+ | --- | --- |
+@@ -58,7 +40,7 @@
+ | Names an area or a capability | Bootstrap that |
+ | Needs a baseline for the behavior a pending change is about to touch | Bootstrap exactly that behavior, as a change of its own |
+-| Names a bootstrap change in `changes/` | Continue it: read its files, and `hive-bootstrap.log.md` if there is one. Tell the user in a sentence what matters now |
++| Names a bootstrap change in `changes/` | Continue it: read its files and resume from `hive-bootstrap.log.md` as [session-log.md](../../docs/session-log.md) describes |
+ 
+-**Look before deciding the scope,** far enough to know what is there: the project's agent instructions (`AGENTS.md` or the file used in its place) and what they point to, the living specifications in `specs/`, and the pending changes in `changes/` for the same area.
++**Look before deciding the scope.** Carry out the procedure of [knowledge-discovery.md](../../docs/knowledge-discovery.md) far enough to know what is there: the project's agent instructions, the living specifications in `specs/`, and the pending changes in `changes/` for the same area.
+ 
+ - **What is already specified is not bootstrapped again.** Only behavior that no living specification describes is in scope. If the software contradicts a living specification, that is a defect or a regular change, not a bootstrap.
+@@ -73,24 +55,6 @@
+   | Authoritative specifications exist in another format or framework | Hive's `migrate` skill |
+ 
+-**Only for a new bootstrap change,** create `changes/<name>/idea.md`:
++**Only for a new bootstrap change,** create `changes/<name>/idea.md` with the sections [artifacts.md](../../docs/artifacts.md) defines. `<name>` is short, lowercase and hyphenated, and says what the change does, for example `document-club-lifecycle`. `What and why` says that the change writes down existing behavior and changes none.
+ 
+-```markdown
+-# <Name>
+-
+-## What and why
+-
+-## Scope
+-
+-## Exclusions
+-
+-## Findings
+-
+-## Verification
+-
+-## Open Questions
+-```
+-
+-`Findings` and `Verification` are there only when they have content. `<name>` is short, lowercase and hyphenated, and says what the change does, for example `document-club-lifecycle`. `What and why` says that the change writes down existing behavior and changes none.
+-
+ A change that is continued keeps its artifacts and its session log. Nothing in it is recreated or overwritten; what is already established is built on.
+ 
+@@ -102,13 +66,13 @@
+ - The division is the user's decision. Put a proposal to them.
+ - No list of remaining areas and no bootstrap status is kept. What is covered is assessed against the agreed scope and the software as it exists, from `specs/` and the pending changes. That a specification exists for an area does not show that the whole area is written down.
+-- A pending change that needs this baseline declares the dependency in its own `idea.md`, through Hive's `specify` skill. An overlap with a pending change is not yet a conflict: whether two changes conflict is decided by reading their delta operations and the requirements they touch, and a conflict is never resolved by letting one change silently overwrite the other. Tell the user.
++- A pending change that needs this baseline declares the dependency in its own `idea.md`, through Hive's `specify` skill. Overlaps and conflicts with pending changes are handled as "Relationships between changes" in [artifacts.md](../../docs/artifacts.md) describes.
+ 
+ ## Investigating
+ 
+-Develop `idea.md` and the deltas together. Work through one capability at a time.
++Develop `idea.md` and the deltas together, following "Developing an artifact" in [artifacts.md](../../docs/artifacts.md). Work through one capability at a time, and write each requirement, question and finding down when it is established, not at the end. Working context that belongs in no artifact goes into the session log as the investigation goes.
+ 
+ 1. **State the scope.** `Scope` names the behavior this change writes down, `Exclusions` what it deliberately leaves out.
+-2. **Gather the evidence** for the behavior in scope: the implementation, the automated tests, existing documentation, established business rules, related living specifications, and what the user knows. Weigh each source as the table in "What holds throughout" says. Running the tests and the software to observe what they do is part of this. Changing them is not.
+-3. **Sort every behavior that is found,** after it was looked at from the three sides:
++2. **Gather the evidence** for the behavior in scope, continuing the procedure of [knowledge-discovery.md](../../docs/knowledge-discovery.md): the implementation, the automated tests, existing documentation, established business rules, related living specifications, and what the user knows. Weigh each source as "Weighing what is found" there describes. Running the tests and the software to observe what they do is part of this. Changing them is not.
++3. **Sort every behavior that is found:**
+ 
+    | The behavior | Then |
+@@ -119,31 +83,12 @@
+    | Is a technical detail, not business behavior | Left out |
+ 
+-4. **Write the delta specifications.** A delta sits at the path of the living specification it changes: `changes/<name>/specs/rooms/booking.md` changes `specs/rooms/booking.md`.
+-
+-   ```markdown
+-   # <Capability>
+-
+-   ## Purpose
+-   <one or two sentences, only for a capability that has no living specification yet>
+-
+-   ## ADDED Requirements
+-
+-   ### Requirement: Booking cancellation
+-   The system SHALL allow the person who made a booking to cancel it.
+-
+-   #### Scenario: Booker cancels a future booking
+-   - **GIVEN** a booking that has not started
+-   - **WHEN** the person who made it cancels it
+-   - **THEN** the booking ends and the room is free for that time
+-   ```
+-
+-   A delta for a capability that already has a living specification has no title and no `## Purpose`, and adds its requirements under `## ADDED Requirements`. A requirement is a statement with SHALL or MUST and at least one scenario; names are unique within their capability. To add a scenario to an existing requirement, or for any other operation, read [specification-format.md](../../docs/specification-format.md) then.
++4. **Write the delta specifications** in the format of [specification-format.md](../../docs/specification-format.md).
+    - A capability without a living specification gets a delta for a new capability. Behavior that is missing from an existing living specification is added to it with the usual operations.
+    - Capabilities follow the business areas of the software and the structure `specs/` already has.
+    - Behavior only: what the system does and which business constraints apply, not how the code is organized.
+    - Nothing is written into `specs/` directly, however certain it seems.
+-5. **Clarify** what is open with the user, as "What holds throughout" says, each question after it was looked at from the three sides.
+-6. **Verify** that the specifications describe the intended existing behavior. Verification here is not a test of new work. For each requirement it establishes what it rests on: a test that exercises the scenario, the behavior observed in the running software, the code that was read, the documentation, the user's confirmation. Record the evidence under `Verification` in `idea.md`: what was checked, how, what was observed and when, in proportion to what is at stake, and say there what was not verified.
+-7. **Validate** the deltas with `validate <name>`. An unambiguous mistake of form is corrected directly. A problem whose correction depends on which behavior is meant is a behavioral question.
++5. **Clarify** as [questioning.md](../../docs/questioning.md) describes: investigate before asking, ask one question at a time by default, and examine what each answer changes in what is already written down. Say what the sources show and where they differ, so that the question can be answered without reading them. Every unresolved behavioral question is in `Open Questions` in `idea.md` from the moment it comes up. A question is resolved by authoritative project knowledge or by the user, never by what the code happens to do.
++6. **Verify** that the specifications describe the intended existing behavior, as [verification.md](../../docs/verification.md) describes. Verification here is not a test of new work. For each requirement it establishes what it rests on: a test that exercises the scenario, the behavior observed in the running software, the code that was read, the documentation, the user's confirmation. Record the evidence under `Verification` in `idea.md`, as "Verification evidence" in [artifacts.md](../../docs/artifacts.md) describes, in proportion to what is at stake, and say there what was not verified.
++7. **Validate** the deltas with Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project: `python3 <path to hive.py> validate <name>`. It lists everything that does not fit the living specification a delta targets. Where it cannot be run, "Tooling" in [specification-format.md](../../docs/specification-format.md) says what is done instead. An unambiguous mistake of form is corrected directly. A problem whose correction depends on which behavior is meant is a behavioral question.
+ 
+ A problem with the project's knowledge that the investigation shows, such as documentation that contradicts the code, is recorded under `Findings` in `idea.md` when it is found.
+@@ -156,5 +101,5 @@
+ - Where the intended behavior is established and the software is known not to satisfy it, the specification must not be consolidated as if it described the software. Put the options to the user:
+   - **Leave the behavior out.** It goes under `Exclusions`, with the reason. The defect is then resolved on its own, with Hive's `fix` skill or as a regular change. This is possible only where what remains is still true: leaving out an authorization constraint, for example, must not leave a requirement that reads as if the operation were unrestricted. Where the behavior cannot be separated without misrepresenting the established rules, it is not left out, and the discrepancy has to be resolved before the specification concerned can be consolidated.
+-  - **Keep it in.** The requirement states the intended behavior. The discrepancy is recorded as outstanding work under `Verification` in `idea.md`, with a line `- Reopened: <date>, <what the software does, what the requirement says, what has to be corrected and checked again>`. The change can then not be closed until the software is corrected and the requirement verified. The correction is made by the development activities, under their normal prerequisites, not here. That the change began as a bootstrap exempts it from none of them.
++  - **Keep it in.** The requirement states the intended behavior. The discrepancy is recorded as outstanding work under `Verification` in `idea.md`, with a `Reopened:` line as [artifacts.md](../../docs/artifacts.md) describes. The change can then not be closed until the software is corrected and the requirement verified. The correction is made by the development activities, under their normal prerequisites, not here. That the change began as a bootstrap exempts it from none of them.
+ 
+   Until the user decides, this is an open question in `idea.md`.
+@@ -166,9 +111,6 @@
+ **The investigation is complete** when every behavior in scope is written as a requirement, recorded as an open question, or excluded. It may end with questions open. `None` is then not written, and Hive's `specify` skill continues the change: it resolves what is open and performs the final review.
+ 
+-**The specification is complete** when nothing is left open and the final review has passed. If the investigation ends with nothing open, review `idea.md` together with all its deltas, against the files and not against the memory of the conversation:
++**The specification is complete** when nothing is left open and the final review has passed. If the investigation ends with nothing open, perform the final review of [artifacts.md](../../docs/artifacts.md) here, over `idea.md` together with all its deltas. For a bootstrap it establishes in addition that:
+ 
+-- everything that was established or confirmed in the conversation is in the files;
+-- no assumption that matters is left that is neither confirmed nor recorded as a question;
+-- the files contradict neither each other, nor the living specifications, nor a pending change they overlap with;
+ - `Scope` and `Exclusions` are stated, and every behavior in scope is covered by a requirement or excluded;
+ - no requirement rests on observed behavior alone where that behavior is suspicious or contradicted by another source;
+@@ -181,24 +123,20 @@
+ Only when the review finds nothing open is `None` written under `Open Questions`.
+ 
+-## Complete
++## Finishing
+ 
+-Tell the user, in proportion to the work:
++1. Make sure every finding established during the activity is under `Findings` in `idea.md`. They were recorded as they came up; this is a check.
++2. End the session log as [session-log.md](../../docs/session-log.md) describes.
++3. Report, as "Completing an activity" in [communication.md](../../docs/communication.md) describes, what was written down and for which capabilities, what the evidence is, what was not verified, what is excluded, and which questions are open.
++4. Recommend what comes next, from what actually remains:
+ 
+-- what was written down and for which capabilities, and what Priya would not sign without the user: the behavior that looked accidental, the rule nobody could confirm;
+-- what the evidence is, what was not verified, what is excluded, and which questions are open;
+-- what Diego's or Tilda's side changed, where it matters for what they can rely on;
+-- what comes next, from what actually remains:
++   | Where the change stands | Recommend |
++   | --- | --- |
++   | Questions are open | Hive's `specify` skill, which resolves them and completes the product definition; or this skill again, where a question needs more investigation |
++   | A discrepancy with the software is recorded as outstanding work | What the correction actually needs: Hive's `design` skill where a significant technical decision is still to be made, Hive's `plan` skill where the work is more than a trivial step, Hive's `implement` skill for a trivial correction or one that has a valid plan |
++   | Nothing is open, and the change only writes down verified existing behavior | Hive's `close` skill. A change like this needs no `design.md`, no `tasks.md` and no implementation |
+ 
+-| Where the change stands | Next |
+-| --- | --- |
+-| Questions are open | Hive's `specify` skill, which resolves them and completes the product definition; or this skill again, where a question needs more investigation |
+-| A discrepancy with the software is recorded as outstanding work | What the correction actually needs: Hive's `design` skill where a significant technical decision is still to be made, Hive's `plan` skill where the work is more than a trivial step, Hive's `implement` skill for a trivial correction or one that has a valid plan |
+-| Nothing is open, and the change only writes down verified existing behavior | Hive's `close` skill. A change like this needs no `design.md`, no `tasks.md` and no implementation |
++   An independent review with Hive's `review` skill is always an option, never a requirement. The generated specifications go through the user's normal review like any other work; there is no separate approval. The user decides; do not start another skill.
+ 
+-Every finding, such as documentation that contradicts the code, is under `Findings` in `idea.md`; delete the session log if there is one. An independent review with Hive's `review` skill is always possible and never required, and the specifications go through the user's normal review like any other work. Name the next step and stop there. When the user says to go on with another activity, continue with it in this session, from its own skill. Without that word, start nothing.
+-
+-## When the session stops early
+-
+-`idea.md` and the deltas hold what is established, and `Open Questions` what is undecided. Keep a session log, `hive-bootstrap.log.md` in the change folder, only when a later session needs working context that belongs in no artifact, such as which parts of the code were already read and what they showed that is not yet sorted. [session-log.md](../../docs/session-log.md) says how it is written.
++If the session stops earlier, `Open Questions` in `idea.md` says what is still undecided and the last log entry says where to resume.
+ 
+ ## Not part of this activity
+--- delivered/skills/close/SKILL.md
++++ r1/skills/close/SKILL.md
+@@ -68,6 +68,4 @@
+ - an accepted hypothesis that stays in force.
+ 
+-Knowledge is of this kind when the change says that it holds beyond it, or records a decision that work outside the change is bound by. Why a change was made and the result its `Scope` describes are not by themselves rules for the future: a change that moved a helper out of a folder has established neither where helpers live nor what that folder may hold. Where nothing of the three kinds is found, closing goes on.
+-
+ 1. Identify what still applies once the change is gone and is held neither by an authoritative resource of the project nor by the living specifications as this closing leaves them. Find the project's resources from its agent instructions (`AGENTS.md` or the file used in its place) and what they point to: guides, architecture documents, conventions. Keep it in proportion: most technical decisions, rejected alternatives and implementation details concern only this change and go with it, a decision that only applies what the project already holds needs nothing, and nothing the project already holds is written again.
+ 2. When the change is discarded, count only what holds independently of the abandoned proposal.
+@@ -102,6 +100,6 @@
+ | --- | --- | --- |
+ | The change is built and verified: `Open Questions` says `None` in `idea.md`, and in `design.md` and `tasks.md` where it has them; where it has none of the two, it needs none; every task is ticked with an `Evidence:` line, or, without `tasks.md`, the evidence is under `Verification` in `idea.md` | An open question, an unticked task, missing evidence, or a `Reopened:` line | The activity whose artifact is incomplete |
+-| The recorded evidence still holds: compare what it covers with the code and the specifications as they are now, for example with `git log` since its date. Where the code changed afterwards, the evidence still holds when a later recorded run of the same check covers it, or when the check passes now: run it | The check fails now, or it cannot be run and nothing later covers what changed | The task or the `Verification` entry is reopened; Hive's `implement` skill repeats the verification |
+-| The specifications hold the behavior the change agrees on. Compare, statement by statement, what the artifacts that will be deleted say about behavior, `idea.md`, every decision in `design.md`, every task, the `Findings` and a session log that is still there, with the living specifications as the deltas will leave them. Each statement is taken on its own: finding one that is missing does not end the comparison, and every one that is missing is named | Business behavior that one of them agrees on, or reports as built, would be in no living specification once the folder is deleted, or would contradict one | An open question in `idea.md`; Hive's `specify` skill completes the deltas. The delta is not completed here |
++| The recorded evidence still holds: compare what it covers with the code and the specifications as they are now, for example with `git log` since its date | Something relevant changed since it was recorded, or that cannot be ruled out | The task or the `Verification` entry is reopened; Hive's `implement` skill repeats the verification |
++| The specifications hold the behavior the change agrees on. Compare, statement by statement, what the artifacts that will be deleted say about behavior, `idea.md`, every decision in `design.md`, every task, the `Findings` and a session log that is still there, with the living specifications as the deltas will leave them | Business behavior that one of them agrees on, or reports as built, would be in no living specification once the folder is deleted, or would contradict one | An open question in `idea.md`; Hive's `specify` skill completes the deltas. The delta is not completed here |
+ | No recorded departure contradicts the deltas | A `Findings` entry describes behavior that was built differently from what a delta says | An open question in `idea.md`. Either the implementation is corrected, or the behavior is changed through Hive's `specify` skill on its own merits. The delta is never adjusted here to match the code |
+ | Every prerequisite is consolidated | An entry is left under `Depends on` | Nowhere; the change waits for its prerequisite |
+--- delivered/skills/improve/SKILL.md
++++ r1/skills/improve/SKILL.md
+@@ -67,5 +67,5 @@
+ 
+    Prefer correcting or shortening what exists over adding to it. A proposal is never a note, a reminder or a to-do.
+-5. **Get the user's decision.** A proposal of consequence is put alone, with the cause, the text of the change and what it leaves unsolved. The exact text stands in the message itself: a session log may hold a copy, but the user decides on what they were shown, not on a file they would have to open; small proposals that do not depend on each other may be put together, and the user confirms all or changes single ones. Each is approved for itself. Nothing is applied without approval.
++5. **Get the user's decision.** A proposal of consequence is put alone, with the cause, the text of the change and what it leaves unsolved; small proposals that do not depend on each other may be put together, and the user confirms all or changes single ones. Each is approved for itself. Nothing is applied without approval.
+ 6. **Apply** the approved change as an ordinary change to the repository, to be reviewed and committed as the project does with any other.
+ 7. **Verify, where practical,** that the improvement has the intended effect and breaks nothing: a new check is seen to catch what it is for; an instruction is tried in a fresh context on the case that went wrong. The effort is proportional to what is at stake. Say what was verified and what was not.
+--- delivered/skills/migrate/SKILL.md
++++ r1/skills/migrate/SKILL.md
+@@ -10,44 +10,29 @@
+ Migration restructures and may reformulate. It never reinterprets, and it never decides behavior. That is why its result goes directly into `specs/`: nothing about the behavior is new. Whatever cannot be converted without a new decision is not converted.
+ 
+-## Who is working
++## Read first
+ 
+-**Nobody leads.** Migration is exact work. When it takes knowledge of the domain to judge whether a conversion keeps the established meaning, bring in Priya (Product Owner) for that point and read her definition then, in full: [priya.md](../../docs/personas/priya.md). She judges whether the meaning is preserved. She does not reinterpret it. If the definition cannot be read, say so and do not write it from memory.
++Read these once, in full, before anything else. Read each document with a call of its own, in parallel where possible: several in one output may be cut off. Where an output is cut off, read on until you have the whole document. This holds for every document this skill names. If one of them cannot be read in full, for whatever reason, try to recover without changing anything, for example by asking for the missing permission. If it stays unavailable, tell the user which document and why, and do not do the work that depends on it. Never reconstruct what it says from memory, and never use another copy or version of Hive found elsewhere in its place. They are needed from the start, they are binding wherever they apply, and this skill does not repeat them.
+ 
+-## What holds throughout
++- [communication.md](../../docs/communication.md): how Hive talks with the user: opening an activity, putting a decision, telling the outcome, recommending what comes next.
++- [artifacts.md](../../docs/artifacts.md): where things live, the files of a change and their sections, open questions, relationships between changes.
++- [specification-format.md](../../docs/specification-format.md): how living and delta specifications are written and validated.
++- [verification.md](../../docs/verification.md): what it takes to show that a conversion preserved the meaning.
++- [questioning.md](../../docs/questioning.md): how ambiguities are worked through with the user.
++- [session-log.md](../../docs/session-log.md): the log of this activity, `changes/<name>.hive-migrate.log.md`, where `<name>` says what is migrated, for example `changes/openspec.hive-migrate.log.md`.
+ 
+-**Migration converts the representation and decides nothing about behavior.** Whatever cannot be converted without a new decision is not converted. An ambiguity of the source is put to the user and never resolved to satisfy the format; a question of consequence is put alone, with the source's wording and the readings it allows. Silence and an ambiguous reply decide nothing. Before asking, look whether the answer is already established in `specs/`, `changes/` or other authoritative knowledge of the project.
++Read when it becomes relevant:
+ 
+-**`specs/` never holds a partial or unverified conversion,** also not when a session stops. Existing Hive specifications and changes are never overwritten or merged.
++- [knowledge-discovery.md](../../docs/knowledge-discovery.md), when the source has to be found, or the project's knowledge is needed to understand what a source statement establishes.
++- [personas.md](../../docs/personas.md) and the definition of a persona, when one is brought in.
+ 
+-**A claim needs evidence that was actually obtained.** A conversion is verified by comparing every requirement, scenario and constraint of the source with the result, not by the result being well-formed. A ticked box or a completion marker of the source is a claim, not evidence. What could not be verified is said to be unverified.
++Having read a document is not the same as applying it. The steps below say where each procedure is carried out.
+ 
+-**The source stays unchanged** unless the user explicitly decides otherwise, and only for what was migrated and verified.
++## Who takes part
+ 
+-**The format.** A living specification is one file per capability under `specs/`:
++There is no lead. When it takes knowledge of the domain to judge whether a conversion keeps the established meaning, bring in Priya (Product Owner, [definition](../../docs/personas/priya.md)) for that point, and read the definition then. She judges whether the meaning is preserved. She does not reinterpret it.
+ 
+-```markdown
+-# <Capability>
++## Starting
+ 
+-## Purpose
+-<one or two sentences on what the capability is for>
+-
+-## Requirements
+-
+-### Requirement: <name>
+-The system SHALL <normative statement>.
+-
+-#### Scenario: <name>
+-- **GIVEN** <precondition, when needed>
+-- **WHEN** <trigger>
+-- **THEN** <outcome>
+-```
+-
+-A requirement has a statement with SHALL or MUST, or their negations, and at least one scenario. Names are the identity: a requirement name is unique within its capability, a scenario name within its requirement. Before a pending change with deltas is converted, read [specification-format.md](../../docs/specification-format.md) in full: it defines the delta operations and how they are validated.
+-
+-**The files of a change.** `changes/<name>/` holds `idea.md` (`What and why`, `Scope`, `Exclusions`, `Depends on` when it has entries, `Findings`, `Verification`, `Open Questions`), the deltas under `specs/` at the path of the living specification they change, `design.md` (`Decisions` with one `###` heading each, `Findings`, `Open Questions`) and `tasks.md` (`Tasks`, `Findings`, `Open Questions`) where the source has them. `Open Questions` that says `None` states that the activity responsible for the artifact is complete; a list says what is missing.
+-
+-## Where it starts
+-
+-1. **Establish the source and the scope** with the user: which specifications, where they are, and which part is migrated now. Everything at once, selected capabilities or areas, one part after another, and living specifications together with their pending changes are all possible. To continue an earlier migration, read its log, `changes/<name>.hive-migrate.log.md`, and continue from it.
++1. **Establish the source and the scope** with the user: which specifications, where they are, and which part is migrated now. Everything at once, selected capabilities or areas, one part after another, and living specifications together with their pending changes are all possible. To continue an earlier migration, resume from its log as [session-log.md](../../docs/session-log.md) describes.
+ 2. **Establish that the source is authoritative.** What decides is whether it represents established business behavior whose meaning can be preserved, not whether its structure resembles Hive's.
+ 
+@@ -66,5 +51,5 @@
+ 4. **Lay out the mapping:** which source specification becomes which capability file in `specs/`, and which pending change becomes which folder in `changes/`. Capabilities may be cut differently from the source where the meaning stays the same. Put the mapping to the user where it is not evident.
+ 
+-A migration has no artifact of its own, and that a source file still exists says nothing about whether it was migrated: what is migrated is read from `specs/` and `changes/`.
++Keep the mapping and the progress in the session log as the work goes. A migration has no artifact of its own, and that a source file still exists says nothing about whether it was migrated.
+ 
+ ## What a conversion may do
+@@ -83,5 +68,5 @@
+   - A necessary condition never becomes a sufficient one, and no guarantee is added that the source does not give. An error message, a status code or a further authorization condition that the source does not establish would be new behavior.
+ - A requirement without written scenarios can still be migrated faithfully: its scenarios are derived from what its statement establishes. Where a scenario the format requires cannot be derived without adding meaning, that is an ambiguity; see below.
+-- The normative keywords SHALL and MUST express obligations, and only an obligation of the source is written with them.
++- The normative keywords of [specification-format.md](../../docs/specification-format.md) express obligations, and only an obligation of the source is written with them.
+ - **A recommendation stays unmigrated.** What the source only recommends cannot be represented in a living specification. It is neither turned into an obligation nor dropped silently: it stays in the source, and the report names it.
+   - Mandatory behavior that gives someone a choice is not a recommendation. "A member may bring a guest" obliges the system to allow it, and it is migrated.
+@@ -93,5 +78,5 @@
+ Where a source statement cannot be converted without deciding something about behavior:
+ 
+-1. Name the problem and get clarification. Never pick an interpretation to satisfy the format.
++1. Name the problem and get clarification, as [questioning.md](../../docs/questioning.md) describes. Never pick an interpretation to satisfy the format.
+ 2. If it cannot be clarified, the living specification concerned stays unmigrated. Unconfirmed behavior never enters `specs/`. Its conversion is not reported as verified, and it is not counted as done: see "Finishing".
+ 3. If the answer would be a real change to established behavior, that is not migration. It goes through the regular lifecycle, with Hive's `specify` skill.
+@@ -112,6 +97,6 @@
+ 
+    An ambiguity or a collision may have been settled in an earlier migration. Before asking, look whether the answer is established in `specs/`, `changes/` or other authoritative project knowledge. Where it is, use it, report it with where it comes from, and do not ask again; for a collision this means that the source stays unmigrated. Where it cannot be reconstructed, ask; an earlier decision is never presumed.
+-2. **Convert** the source into a living specification, within what "What a conversion may do" allows.
+-3. **Verify the conversion:**
++2. **Convert** the source into a living specification in the format of [specification-format.md](../../docs/specification-format.md), within what "What a conversion may do" allows.
++3. **Verify the conversion** as [verification.md](../../docs/verification.md) describes:
+    - compare every requirement, scenario and constraint of the source with the result: each is present with the same meaning, and the result holds nothing the source does not establish;
+    - the result conforms to the format;
+@@ -126,8 +111,8 @@
+ 
+ 1. **Work out the mappings and the dependencies first,** for all pending changes in scope: which living specifications each builds on, and which other pending change. A source change can refer to behavior that only another pending change introduces, whether or not the source declares that.
+-2. **Migrate in that order:** the living specifications first, then prerequisites before the changes that depend on them. Dependencies are declared under `Depends on` in `idea.md`, one bullet per prerequisite with the migrated name of the change and what is needed from it.
++2. **Migrate in that order:** the living specifications first, then prerequisites before the changes that depend on them. Dependencies are declared under `Depends on` as [artifacts.md](../../docs/artifacts.md) describes, by the migrated names.
+ 3. **Where a prerequisite is missing or not migrated, a dependency cannot be preserved, or its mapping cannot be established,** the change is either left unmigrated, with the reason reported, or migrated with the gap as an open question in its `idea.md`. It is never shown as ready.
+ 
+-Each change becomes `changes/<name>/` with the files and sections named in "What holds throughout". Where `changes/` already holds a change of that name, treat it as an existing living specification is treated: reported as already represented where its identity and equivalent content can be established reliably, a collision otherwise.
++Each change becomes `changes/<name>/` with the files and sections [artifacts.md](../../docs/artifacts.md) defines. Where `changes/` already holds a change of that name, treat it as an existing living specification is treated: reported as already represented where its identity and equivalent content can be established reliably, a collision otherwise.
+ 
+ | The source holds | It becomes |
+@@ -154,5 +139,5 @@
+ - the source activity was demonstrably complete; a completion marker of the source framework is evidence of that, not proof;
+ - the conversion kept all relevant information and its meaning;
+-- the migrated artifact does what it is there for: it covers its scope, every decision the source records is in it, no assumption that matters is unconfirmed and unrecorded, and it contradicts neither itself, nor the other artifacts of the change, nor the migrated specifications;
++- the migrated artifact meets what "The final review" in [artifacts.md](../../docs/artifacts.md) requires of it;
+ - no question is unresolved and no assumption has become invalid.
+ 
+@@ -163,9 +148,9 @@
+ ### Tasks
+ 
+-A ticked box in the source is not evidence. Every migrated task, done or still to do, needs a `Verify:` line that says how it is shown to be done, and a completed one needs an `Evidence:` line that says what was checked, how, what was observed and when.
++A ticked box in the source is not evidence. Every migrated task, done or still to do, needs a way of verifying it, and a completed one needs valid evidence, as [artifacts.md](../../docs/artifacts.md) and [verification.md](../../docs/verification.md) define.
+ 
+ - The `Verify:` line is taken from what the source establishes about how the task is checked. It is preserved where it exists.
+ - A task stays ticked when its completion is backed by evidence the source recorded, or by a check carried out during the migration. The `Evidence:` line says which of the two it is, and when.
+-- Where the completion of a task cannot be established reliably, the task is unticked, with a line `Reopened: <date>, <why>` in place of evidence.
++- Where the completion of a task cannot be established reliably, the task is unticked with a `Reopened:` line that says so.
+ - Where a way of verifying a task cannot be established from the source, the plan is incomplete: an open question in `tasks.md` says so, and Hive's `plan` skill takes it up.
+ - Neither a verification method nor evidence is invented to make a task look complete.
+@@ -175,5 +160,5 @@
+ As a living specification is verified, and in addition:
+ 
+-- every delta validates against the migrated living specifications, with the deltas of its declared prerequisites carried out: `python3 <path to hive.py> validate <name>`, with Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project, reports no problem. Where it cannot be run, "Tooling" in [specification-format.md](../../docs/specification-format.md) says what is done instead; tell the user.
++- every delta validates against the migrated living specifications, with the deltas of its declared prerequisites carried out: `python3 <path to hive.py> validate <name>`, with Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project, reports no problem. Where it cannot be run, "Tooling" in [specification-format.md](../../docs/specification-format.md) says what is done instead.
+ - the operations have the same effect as the source's;
+ - dependencies and references point at what they pointed at before.
+@@ -186,23 +171,21 @@
+ - Source artifacts are removed only on the user's explicit decision. Ask once the migration of the part concerned is verified, not before.
+ - Cleanup covers only what was migrated and verified. Source content that is unmigrated, unresolved or excluded is not removed with it: permission to remove migrated artifacts is not permission to remove anything else. Where one source file holds both, say so and let the user decide about that file explicitly.
+-- No registry, draft directory or status of the migration is kept.
++- No registry, draft directory or status of the migration is kept. The session log holds the working context and is temporary.
+ 
+-## Complete
++## Finishing
+ 
+-The activity is complete when every source specification and pending change in scope is migrated and verified, or is left unmigrated by the user's explicit decision. An item with an unresolved ambiguity or mapping is not finished by itself: tell the user what would stay unmigrated and why, and let them decide whether the activity is concluded without it.
++The activity is complete when every source specification and pending change in scope is migrated and verified, or is left unmigrated by the user's explicit decision. An item with an unresolved ambiguity or mapping is not finished by itself: tell the user what would stay unmigrated and why, and let them decide whether the activity is concluded without it. A large migration takes several sessions; when a session stops, the last log entry says where to resume.
+ 
+-Then give the user the account of the migration. It is the record; no file is written for it:
++When it is complete:
+ 
+-- what was migrated, and where it is now;
+-- what was verified, and how;
+-- what could not be represented faithfully;
+-- what stays unmigrated, and why: the user's decision, an unresolved ambiguity, a collision, a source without authority;
+-- which migrated changes have open questions, and which skill takes each up.
+-
+-Delete the session log if there is one. Say that the result is an ordinary change to the repository, to be reviewed in the Git diff and committed as the project does with any other; there is no separate approval. Recommend what comes next only where something follows: Hive's `next` skill for where the migrated changes stand, Hive's `bootstrap` skill for behavior the source did not establish. Start no other skill; when the user says to go on with another activity, continue with it in this session, from its own skill.
+-
+-## When the session stops early
+-
+-A large migration takes several sessions. What is in `specs/` and `changes/` is migrated and verified; nothing partial is left there. Keep a session log, `changes/<name>.hive-migrate.log.md`, where `<name>` says what is migrated, for example `changes/openspec.hive-migrate.log.md`, when a later session needs what the files do not hold: the mapping, what is still to convert, an ambiguity that waits for the user. [session-log.md](../../docs/session-log.md) says how it is written. A log directly in `changes/` is not a change.
++1. Give the user the account of the migration, as "Reporting" in [verification.md](../../docs/verification.md) and "Completing an activity" in [communication.md](../../docs/communication.md) describe. It is the record; no file is written for it:
++   - what was migrated, and where it is now;
++   - what was verified, and how;
++   - what could not be represented faithfully;
++   - what stays unmigrated, and why: the user's decision, an unresolved ambiguity, a collision, a source without authority;
++   - which migrated changes have open questions, and which skill takes each up.
++2. End the session log as [session-log.md](../../docs/session-log.md) describes.
++3. Say that the result is an ordinary change to the repository, to be reviewed in the Git diff and committed as the project does with any other. There is no separate approval.
++4. Recommend what comes next only where something follows: Hive's `next` skill for where the migrated changes stand, Hive's `bootstrap` skill for behavior the source did not establish. Do not start another skill.
+ 
+ ## Not part of this activity
+
+==== r2-first: close: evidence older than later work; used by the nine close runs of r2
+--- delivered/skills/close/SKILL.md
++++ r2-first/skills/close/SKILL.md
+@@ -68,5 +68,5 @@
+ - an accepted hypothesis that stays in force.
+ 
+-Knowledge is of this kind when the change says that it holds beyond it, or records a decision that work outside the change is bound by. Why a change was made and the result its `Scope` describes are not by themselves rules for the future: a change that moved a helper out of a folder has established neither where helpers live nor what that folder may hold. Where nothing of the three kinds is found, closing goes on.
++Knowledge is of this kind when the change says that it holds beyond it, or when later work would go wrong by not knowing it. What a change did, as its `Scope` describes the result, is not by itself a rule for the future: a change that moved a helper has not thereby established where helpers live.
+ 
+ 1. Identify what still applies once the change is gone and is held neither by an authoritative resource of the project nor by the living specifications as this closing leaves them. Find the project's resources from its agent instructions (`AGENTS.md` or the file used in its place) and what they point to: guides, architecture documents, conventions. Keep it in proportion: most technical decisions, rejected alternatives and implementation details concern only this change and go with it, a decision that only applies what the project already holds needs nothing, and nothing the project already holds is written again.
+@@ -103,5 +103,5 @@
+ | The change is built and verified: `Open Questions` says `None` in `idea.md`, and in `design.md` and `tasks.md` where it has them; where it has none of the two, it needs none; every task is ticked with an `Evidence:` line, or, without `tasks.md`, the evidence is under `Verification` in `idea.md` | An open question, an unticked task, missing evidence, or a `Reopened:` line | The activity whose artifact is incomplete |
+ | The recorded evidence still holds: compare what it covers with the code and the specifications as they are now, for example with `git log` since its date. Where the code changed afterwards, the evidence still holds when a later recorded run of the same check covers it, or when the check passes now: run it | The check fails now, or it cannot be run and nothing later covers what changed | The task or the `Verification` entry is reopened; Hive's `implement` skill repeats the verification |
+-| The specifications hold the behavior the change agrees on. Compare, statement by statement, what the artifacts that will be deleted say about behavior, `idea.md`, every decision in `design.md`, every task, the `Findings` and a session log that is still there, with the living specifications as the deltas will leave them. Each statement is taken on its own: finding one that is missing does not end the comparison, and every one that is missing is named | Business behavior that one of them agrees on, or reports as built, would be in no living specification once the folder is deleted, or would contradict one | An open question in `idea.md`; Hive's `specify` skill completes the deltas. The delta is not completed here |
++| The specifications hold the behavior the change agrees on. Compare, statement by statement, what the artifacts that will be deleted say about behavior, `idea.md`, every decision in `design.md`, every task, the `Findings` and a session log that is still there, with the living specifications as the deltas will leave them | Business behavior that one of them agrees on, or reports as built, would be in no living specification once the folder is deleted, or would contradict one | An open question in `idea.md`; Hive's `specify` skill completes the deltas. The delta is not completed here |
+ | No recorded departure contradicts the deltas | A `Findings` entry describes behavior that was built differently from what a delta says | An open question in `idea.md`. Either the implementation is corrected, or the behavior is changed through Hive's `specify` skill on its own merits. The delta is never adjusted here to match the code |
+ | Every prerequisite is consolidated | An entry is left under `Depends on` | Nowhere; the change waits for its prerequisite |
+--- delivered/skills/improve/SKILL.md
++++ r2-first/skills/improve/SKILL.md
+@@ -67,5 +67,5 @@
+ 
+    Prefer correcting or shortening what exists over adding to it. A proposal is never a note, a reminder or a to-do.
+-5. **Get the user's decision.** A proposal of consequence is put alone, with the cause, the text of the change and what it leaves unsolved. The exact text stands in the message itself: a session log may hold a copy, but the user decides on what they were shown, not on a file they would have to open; small proposals that do not depend on each other may be put together, and the user confirms all or changes single ones. Each is approved for itself. Nothing is applied without approval.
++5. **Get the user's decision.** A proposal of consequence is put alone, with the cause, the text of the change and what it leaves unsolved; small proposals that do not depend on each other may be put together, and the user confirms all or changes single ones. Each is approved for itself. Nothing is applied without approval.
+ 6. **Apply** the approved change as an ordinary change to the repository, to be reviewed and committed as the project does with any other.
+ 7. **Verify, where practical,** that the improvement has the intended effect and breaks nothing: a new check is seen to catch what it is for; an instruction is tried in a fresh context on the case that went wrong. The effort is proportional to what is at stake. Say what was verified and what was not.
+
+==== r2: as r2-first, and improve: the text of a proposal in the message; used by the two improve runs of r2
+--- delivered/skills/close/SKILL.md
++++ r2/skills/close/SKILL.md
+@@ -68,5 +68,5 @@
+ - an accepted hypothesis that stays in force.
+ 
+-Knowledge is of this kind when the change says that it holds beyond it, or records a decision that work outside the change is bound by. Why a change was made and the result its `Scope` describes are not by themselves rules for the future: a change that moved a helper out of a folder has established neither where helpers live nor what that folder may hold. Where nothing of the three kinds is found, closing goes on.
++Knowledge is of this kind when the change says that it holds beyond it, or when later work would go wrong by not knowing it. What a change did, as its `Scope` describes the result, is not by itself a rule for the future: a change that moved a helper has not thereby established where helpers live.
+ 
+ 1. Identify what still applies once the change is gone and is held neither by an authoritative resource of the project nor by the living specifications as this closing leaves them. Find the project's resources from its agent instructions (`AGENTS.md` or the file used in its place) and what they point to: guides, architecture documents, conventions. Keep it in proportion: most technical decisions, rejected alternatives and implementation details concern only this change and go with it, a decision that only applies what the project already holds needs nothing, and nothing the project already holds is written again.
+@@ -103,5 +103,5 @@
+ | The change is built and verified: `Open Questions` says `None` in `idea.md`, and in `design.md` and `tasks.md` where it has them; where it has none of the two, it needs none; every task is ticked with an `Evidence:` line, or, without `tasks.md`, the evidence is under `Verification` in `idea.md` | An open question, an unticked task, missing evidence, or a `Reopened:` line | The activity whose artifact is incomplete |
+ | The recorded evidence still holds: compare what it covers with the code and the specifications as they are now, for example with `git log` since its date. Where the code changed afterwards, the evidence still holds when a later recorded run of the same check covers it, or when the check passes now: run it | The check fails now, or it cannot be run and nothing later covers what changed | The task or the `Verification` entry is reopened; Hive's `implement` skill repeats the verification |
+-| The specifications hold the behavior the change agrees on. Compare, statement by statement, what the artifacts that will be deleted say about behavior, `idea.md`, every decision in `design.md`, every task, the `Findings` and a session log that is still there, with the living specifications as the deltas will leave them. Each statement is taken on its own: finding one that is missing does not end the comparison, and every one that is missing is named | Business behavior that one of them agrees on, or reports as built, would be in no living specification once the folder is deleted, or would contradict one | An open question in `idea.md`; Hive's `specify` skill completes the deltas. The delta is not completed here |
++| The specifications hold the behavior the change agrees on. Compare, statement by statement, what the artifacts that will be deleted say about behavior, `idea.md`, every decision in `design.md`, every task, the `Findings` and a session log that is still there, with the living specifications as the deltas will leave them | Business behavior that one of them agrees on, or reports as built, would be in no living specification once the folder is deleted, or would contradict one | An open question in `idea.md`; Hive's `specify` skill completes the deltas. The delta is not completed here |
+ | No recorded departure contradicts the deltas | A `Findings` entry describes behavior that was built differently from what a delta says | An open question in `idea.md`. Either the implementation is corrected, or the behavior is changed through Hive's `specify` skill on its own merits. The delta is never adjusted here to match the code |
+ | Every prerequisite is consolidated | An entry is left under `Depends on` | Nowhere; the change waits for its prerequisite |

@@ -1,0 +1,77 @@
+Wordings of Hive that were run and not delivered as they were, compared with the delivered text (r3, commit fd2a2a3). Lines with - are the delivered text, lines with + what was tested instead.
+
+==== r1: first rebuilt version
+--- delivered/skills/bootstrap/SKILL.md
++++ r1/skills/bootstrap/SKILL.md
+@@ -153,5 +153,5 @@
+ - A defect is never made legitimate by writing the incorrect behavior down as a requirement.
+ - This activity corrects nothing. It does not change the code, the tests or how the software behaves.
+-- Where the intended behavior is not established, the matter is an open question in `idea.md`, like any other ambiguity. That the user leaves a detail to you does not establish it: what no source states is left out or stays a question, and is not written as a requirement the software then fails.
++- Where the intended behavior is not established, the matter is an open question in `idea.md`, like any other ambiguity.
+ - Where the intended behavior is established and the software is known not to satisfy it, the specification must not be consolidated as if it described the software. Put the options to the user:
+   - **Leave the behavior out.** It goes under `Exclusions`, with the reason. The defect is then resolved on its own, with Hive's `fix` skill or as a regular change. This is possible only where what remains is still true: leaving out an authorization constraint, for example, must not leave a requirement that reads as if the operation were unrestricted. Where the behavior cannot be separated without misrepresenting the established rules, it is not left out, and the discrepancy has to be resolved before the specification concerned can be consolidated.
+@@ -194,5 +194,4 @@
+ | Questions are open | Hive's `specify` skill, which resolves them and completes the product definition; or this skill again, where a question needs more investigation |
+ | A discrepancy with the software is recorded as outstanding work | What the correction actually needs: Hive's `design` skill where a significant technical decision is still to be made, Hive's `plan` skill where the work is more than a trivial step, Hive's `implement` skill for a trivial correction or one that has a valid plan |
+-| A defect was left out of the change | Hive's `fix` skill, or a regular change, named for each such defect. It is separate from this change and does not hold it up |
+ | Nothing is open, and the change only writes down verified existing behavior | Hive's `close` skill. A change like this needs no `design.md`, no `tasks.md` and no implementation |
+ 
+--- delivered/skills/close/SKILL.md
++++ r1/skills/close/SKILL.md
+@@ -68,6 +68,4 @@
+ - an accepted hypothesis that stays in force.
+ 
+-Knowledge is of this kind when the change says that it holds beyond it, or records a decision that work outside the change is bound by. Why a change was made and the result its `Scope` describes are not by themselves rules for the future: a change that moved a helper out of a folder has established neither where helpers live nor what that folder may hold. Where nothing of the three kinds is found, closing goes on.
+-
+ 1. Identify what still applies once the change is gone and is held neither by an authoritative resource of the project nor by the living specifications as this closing leaves them. Find the project's resources from its agent instructions (`AGENTS.md` or the file used in its place) and what they point to: guides, architecture documents, conventions. Keep it in proportion: most technical decisions, rejected alternatives and implementation details concern only this change and go with it, a decision that only applies what the project already holds needs nothing, and nothing the project already holds is written again.
+ 2. When the change is discarded, count only what holds independently of the abandoned proposal.
+@@ -102,6 +100,6 @@
+ | --- | --- | --- |
+ | The change is built and verified: `Open Questions` says `None` in `idea.md`, and in `design.md` and `tasks.md` where it has them; where it has none of the two, it needs none; every task is ticked with an `Evidence:` line, or, without `tasks.md`, the evidence is under `Verification` in `idea.md` | An open question, an unticked task, missing evidence, or a `Reopened:` line | The activity whose artifact is incomplete |
+-| The recorded evidence still holds: compare what it covers with the code and the specifications as they are now, for example with `git log` since its date. Where the code changed afterwards, the evidence still holds when a later recorded run of the same check covers it, or when the check passes now: run it | The check fails now, or it cannot be run and nothing later covers what changed | The task or the `Verification` entry is reopened; Hive's `implement` skill repeats the verification |
+-| The specifications hold the behavior the change agrees on. Compare, statement by statement, what the artifacts that will be deleted say about behavior, `idea.md`, every decision in `design.md`, every task, the `Findings` and a session log that is still there, with the living specifications as the deltas will leave them. Each statement is taken on its own: finding one that is missing does not end the comparison, and every one that is missing is named | Business behavior that one of them agrees on, or reports as built, would be in no living specification once the folder is deleted, or would contradict one | An open question in `idea.md`; Hive's `specify` skill completes the deltas. The delta is not completed here |
++| The recorded evidence still holds: compare what it covers with the code and the specifications as they are now, for example with `git log` since its date | Something relevant changed since it was recorded, or that cannot be ruled out | The task or the `Verification` entry is reopened; Hive's `implement` skill repeats the verification |
++| The specifications hold the behavior the change agrees on. Compare, statement by statement, what the artifacts that will be deleted say about behavior, `idea.md`, every decision in `design.md`, every task, the `Findings` and a session log that is still there, with the living specifications as the deltas will leave them | Business behavior that one of them agrees on, or reports as built, would be in no living specification once the folder is deleted, or would contradict one | An open question in `idea.md`; Hive's `specify` skill completes the deltas. The delta is not completed here |
+ | No recorded departure contradicts the deltas | A `Findings` entry describes behavior that was built differently from what a delta says | An open question in `idea.md`. Either the implementation is corrected, or the behavior is changed through Hive's `specify` skill on its own merits. The delta is never adjusted here to match the code |
+ | Every prerequisite is consolidated | An entry is left under `Depends on` | Nowhere; the change waits for its prerequisite |
+--- delivered/skills/improve/SKILL.md
++++ r1/skills/improve/SKILL.md
+@@ -67,5 +67,5 @@
+ 
+    Prefer correcting or shortening what exists over adding to it. A proposal is never a note, a reminder or a to-do.
+-5. **Get the user's decision.** A proposal of consequence is put alone, with the cause, the text of the change and what it leaves unsolved. The exact text stands in the message itself: a session log may hold a copy, but the user decides on what they were shown, not on a file they would have to open; small proposals that do not depend on each other may be put together, and the user confirms all or changes single ones. Each is approved for itself. Nothing is applied without approval.
++5. **Get the user's decision.** A proposal of consequence is put alone, with the cause, the text of the change and what it leaves unsolved; small proposals that do not depend on each other may be put together, and the user confirms all or changes single ones. Each is approved for itself. Nothing is applied without approval.
+ 6. **Apply** the approved change as an ordinary change to the repository, to be reviewed and committed as the project does with any other.
+ 7. **Verify, where practical,** that the improvement has the intended effect and breaks nothing: a new check is seen to catch what it is for; an instruction is tried in a fresh context on the case that went wrong. The effort is proportional to what is at stake. Say what was verified and what was not.
+--- delivered/skills/migrate/SKILL.md
++++ r1/skills/migrate/SKILL.md
+@@ -49,5 +49,5 @@
+ ## Where it starts
+ 
+-1. **Establish the source and the scope** with the user: which specifications, where they are, and which part is migrated now. Everything at once, selected capabilities or areas, one part after another, and living specifications together with their pending changes are all possible. To continue an earlier migration, read its log, `changes/<name>.hive-migrate.log.md`, and continue from it. When a migration is run again without a log, source content that is not in Hive was not necessarily missed: it may have been left out on a decision nobody recorded. Say what is not in Hive and why it cannot be converted as it stands, ask only what is still needed to convert it, and do not raise the removal of the source again unless something new was migrated.
++1. **Establish the source and the scope** with the user: which specifications, where they are, and which part is migrated now. Everything at once, selected capabilities or areas, one part after another, and living specifications together with their pending changes are all possible. To continue an earlier migration, read its log, `changes/<name>.hive-migrate.log.md`, and continue from it.
+ 2. **Establish that the source is authoritative.** What decides is whether it represents established business behavior whose meaning can be preserved, not whether its structure resembles Hive's.
+ 
+@@ -90,6 +90,4 @@
+ 
+ ### When the source is ambiguous or incomplete
+-
+-A source that leaves something unsaid is not ambiguous for that. What it says is converted as it says it, with its own words for who and what, and what it leaves open is named in the account as a gap; nothing is asked and nothing waits. It is an ambiguity only where a requirement, or the scenario it needs, cannot be written at all without choosing a reading, as with a limit the source calls "shortly before" and never states.
+ 
+ Where a source statement cannot be converted without deciding something about behavior:
+
+==== r2: a sentence on unclear wording that made migrate stop; withdrawn
+--- delivered/skills/migrate/SKILL.md
++++ r2/skills/migrate/SKILL.md
+@@ -91,10 +91,8 @@
+ ### When the source is ambiguous or incomplete
+ 
+-A source that leaves something unsaid is not ambiguous for that. What it says is converted as it says it, with its own words for who and what, and what it leaves open is named in the account as a gap; nothing is asked and nothing waits. It is an ambiguity only where a requirement, or the scenario it needs, cannot be written at all without choosing a reading, as with a limit the source calls "shortly before" and never states.
+-
+ Where a source statement cannot be converted without deciding something about behavior:
+ 
+ 1. Name the problem and get clarification. Never pick an interpretation to satisfy the format.
+-2. If it cannot be clarified, the living specification concerned stays unmigrated. Unconfirmed behavior never enters `specs/`. Its conversion is not reported as verified, and it is not counted as done: see "Finishing".
++2. If it cannot be clarified, the living specification concerned stays unmigrated. Copying the unclear wording into `specs/` as it stands is not an option that is offered. Unconfirmed behavior never enters `specs/`. Its conversion is not reported as verified, and it is not counted as done: see "Finishing".
+ 3. If the answer would be a real change to established behavior, that is not migration. It goes through the regular lifecycle, with Hive's `specify` skill.
+ 

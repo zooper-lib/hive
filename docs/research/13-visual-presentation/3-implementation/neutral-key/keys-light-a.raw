@@ -1,0 +1,19 @@
+Claude Code's fullscreen renderer didn't finish starting last time on this machine, so this launch is using the classic renderer. It will try fullscreen again next launch; /tui classic keeps the classic renderer.
+7[r8[?25h[?25l[?2004h[?2031h[?1004h]0;Claude Code[38;2;215;119;87m ▐[48;2;0;0;0m▛███▛█[12G[39m[49m[1mClaude[19GCode[24G[22m[38;2;102;102;102mv2.1.347[39m
+[38;2;215;119;87m▝▜[48;2;0;0;0m█████[49m█▀[12G[38;2;102;102;102mOpus[17G5.5[21Gwith[26Ghigh[31Geffort[38G·[40GClaude[47GMax[39m
+[38;2;215;119;87m ▝▝[7G▝▝[12G[38;2;102;102;102m~/…/Projects/Zooper/hive-reliability-evidence/13-visual-presentation/2-design-questions/replay[39m
+
+
+[38;2;138;138;138m──────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+❯ 
+[38;2;138;138;138m──────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+[3G[38;2;150;108;30m⏵⏵[6Gauto[11Gmode[16Gon[38;2;102;102;102m (shift+tab[30Gto[33Gcycle)[40G·[42G←[44Gfor[48Gagents[93G●[95Ghigh[100G·[102G/effort[39m
+[2C[3A[?25h[>0q[?u]7501;?[c]0;✳ Claude Code[?25l[2D[3B[5A[38;2;0;0;0m▎key-text-end[107G[38;2;102;102;102m[-][1B▎key-inactive-end[39m[K[1B[38;2;175;175;175m▎key-subtle-end[1B[38;2;87;105;247m▎key-suggestion-end[39m[K[1B[38;2;138;138;138m▎key-promptBorder-end[39m[K
+[38;2;87;105;247m▎key-permission-end[39m
+[38;2;0;102;102m▎key-planMode-end[39m
+
+[38;2;138;138;138m──────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+❯ [2mTry[7G"write[14Ga[16Gtest[21Gfor[25G<filepath>"[22m
+[38;2;138;138;138m──────────────────────────────────────────────────────────────────────────────────────────────────────────────[39m
+[3G[38;2;150;108;30m⏵⏵[6Gauto[11Gmode[16Gon[38;2;102;102;102m (shift+tab[30Gto[33Gcycle)[40G·[42G←[44Gfor[48Gagents[93G●[95Ghigh[100G·[102G/effort[39m
+[2C[3A[?25h

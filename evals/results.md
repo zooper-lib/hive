@@ -381,7 +381,7 @@ Not exercised: the path without a second agent (D7), a large bootstrap divided i
 
 ## Reliability investigation (2026-12-11, Claude Opus 5.5)
 
-In practical use (Movie Night), `specify` wrote a rule about the behavior of the app into the product definition as settled, although the user had not decided it: that a later change to the bundled file never affects the list. The investigation asked why, and what would prevent it. 133 runs and reviews, $66.92. The raw records are kept by the owner outside this repository.
+In practical use (Movie Night), `specify` wrote a rule about the behavior of the app into the product definition as settled, although the user had not decided it: that a later change to the bundled file never affects the list. The investigation asked why, and what would prevent it. 133 runs and reviews, $66.92. Protocols and grades are in [1-6-reliability](../docs/research/1-6-reliability/README.md); the recordings are not kept.
 
 | What was tried | Result |
 | --- | --- |
@@ -514,17 +514,17 @@ What was checked is structure, locally and without an agent: `tests/instructions
 
 ## Not covered by any run: persona collaboration in `specify` (D70, 2026-12-13)
 
-In practical use the redesigned `specify` showed no visible lead and no persona contribution unless asked (`docs/findings/persona-collaboration-regression.md`). The skill got a section "Who is working": Priya leads from her full definition, read before the first step; other personas contribute unasked where their view changes something.
+In practical use the redesigned `specify` showed no visible lead and no persona contribution unless asked (`docs/research/findings/persona-collaboration-regression.md`). The skill got a section "Who is working": Priya leads from her full definition, read before the first step; other personas contribute unasked where their view changes something.
 
 The case `persona-collaboration` was added to `evals/specify/evals.json` and has not been run. Its assertions grade substantive contributions, independent perspectives and meaningful challenges; the occurrence of persona names passes nothing.
 
-A second case, `persona-collaboration-resumed`, was added on the same day and has not been run: the same matter, entered at an open question an earlier session left with a recommendation, as in the Movie Night session that still showed no persona behavior. Its assertions are labeled by concern (delivery, activation, leadership, collaboration, proportion). Background and the plan for the runs: `docs/findings/persona-behavior-investigation.md`.
+A second case, `persona-collaboration-resumed`, was added on the same day and has not been run: the same matter, entered at an open question an earlier session left with a recommendation, as in the Movie Night session that still showed no persona behavior. Its assertions are labeled by concern (delivery, activation, leadership, collaboration, proportion). Background and the plan for the runs: `docs/research/findings/persona-behavior-investigation.md`.
 
 What was checked is structure, locally and without an agent: `tests/instructions` and a reading of the modified requirements against the skill. No statement about behavior follows from it.
 
 ## Batch 11: persona behavior (D71, 2026-12-13, Claude Opus 5.5)
 
-Headless runs with effort high, Hive as the only plugin, on the owner's subscription. 67 turns. Cases: `persona-collaboration` (fresh, two conversations per arm continued for three turns with the user's brief), `persona-collaboration-resumed` (first message), and a replay of the Movie Night turn the owner reported. The first messages of the baseline and of the final version were graded blind by a separate agent; everything else by the author. Full account: `docs/findings/persona-behavior-investigation.md`.
+Headless runs with effort high, Hive as the only plugin, on the owner's subscription. 67 turns. Cases: `persona-collaboration` (fresh, two conversations per arm continued for three turns with the user's brief), `persona-collaboration-resumed` (first message), and a replay of the Movie Night turn the owner reported. The first messages of the baseline and of the final version were graded blind by a separate agent; everything else by the author. Full account: `docs/research/findings/persona-behavior-investigation.md`.
 
 | | Before (D70) | After (D71) |
 | --- | --- | --- |
@@ -541,14 +541,14 @@ Headless runs with effort high, Hive as the only plugin, on the owner's subscrip
 
 **Not improved:** the lead's own judgment on a fresh request (1.0 before and after), and the resumed sample case, where D70 was already acceptable.
 
-**Cost:** about 260 tokens more instructions; output including reasoning 10 to 26 percent higher to the first message. **Evidence:** `hive-reliability-evidence/7-persona-behavior/`, outside the repository.
+**Cost:** about 260 tokens more instructions; output including reasoning 10 to 26 percent higher to the first message. **Evidence:** [7-persona-behavior](../docs/research/7-persona-behavior/README.md).
 
 **Not exercised:** more than three turns, a compacted session, other models, Codex, the interactive interface, the other skills. Three runs per cell: the behavior occurred and the reported failure did not recur; no rate follows from that.
 
 
 ## Batch 12: `explore`, `design` and `plan` in the new shape (D72, 2026-12-14, Claude Opus 5.5)
 
-Change `rebuild-deciding-activities`. Run with `evals/run.py`: headless Claude Code 2.1.346, `claude-opus-5-5`, effort high, a copy of `plugin/` as the only plugin, no memory or settings of the owner. 61 runs, 73 turns. Every turn shows `apiKeySource: none` and no overage: the owner's subscription, nothing billed separately. Runs, each plugin version that was run and the blind grades are in `hive-reliability-evidence/8-framework-rebuild/`.
+Change `rebuild-deciding-activities`. Run with `evals/run.py`: headless Claude Code 2.1.346, `claude-opus-5-5`, effort high, a copy of `plugin/` as the only plugin, no memory or settings of the owner. 61 runs, 73 turns. Every turn shows `apiKeySource: none` and no overage: the owner's subscription, nothing billed separately. Runs, each plugin version that was run and the blind grades are in [8-framework-rebuild](../docs/research/8-framework-rebuild/README.md).
 
 **Arms.** `before`: the plugin at 783ea5b. `after`: the rebuilt skills as delivered. Five intermediate versions were run and corrected; see "Found on the way". Grades for the first 32 runs come from two agents that received the runs under random ids without the arm. The later runs (corrections) were checked by the author from the files; that is said where it applies.
 
@@ -601,7 +601,7 @@ Each was a regression of the first rebuilt version against the baseline, seen in
 
 ### Not improved, or worse
 
-- **Who may learn of a pending offer.** No run of either arm raised it as a question during design. The rebuilt `design` decided it explicitly in 1 of 3 conversations; in one run of the first version the tester raised the point and it was taken as a constraint on the design instead of a question. This is the failure recorded in `docs/findings/decision-authority-reliability.md`. Nothing was changed on its account.
+- **Who may learn of a pending offer.** No run of either arm raised it as a question during design. The rebuilt `design` decided it explicitly in 1 of 3 conversations; in one run of the first version the tester raised the point and it was taken as a constraint on the design instead of a question. This is the failure recorded in `docs/research/findings/decision-authority-reliability.md`. Nothing was changed on its account.
 - **`plan`, the behavior question beside a technical one** (assertion 4 of undecided-technical-decision): 1 of 2 before, 2 of 3 after. Not reliable in either.
 - **`plan` builds a specified refusal with codes the design chose on account of unspecified behavior** (2 of 3 in behavior-only-in-design). The question is raised and the plan says that no task promises the behavior, but the code is in a check in one run.
 - **Output** fell in most cases and did not rise in any; this differs from D71, where it rose.
@@ -625,7 +625,7 @@ Each was a regression of the first rebuilt version against the baseline, seen in
 
 ## Batch 13: `implement` and `fix` in the new shape (D72, 2026-12-14, Claude Opus 5.5)
 
-Change `rebuild-building-activities`. Run as batch 12. 35 runs, one turn each, all with `apiKeySource: none` and no overage. Runs, plugin versions and blind grades are in `hive-reliability-evidence/9-building-activities/`.
+Change `rebuild-building-activities`. Run as batch 12. 35 runs, one turn each, all with `apiKeySource: none` and no overage. The tested wordings and the consumption of every turn are in [9-building-activities](../docs/research/9-building-activities/README.md). The recordings of the runs are not kept.
 
 **Arms.** `before`: the plugin at 1029a2a. `after`: the rebuilt skills as delivered (`r2`); `r1` is the first rebuilt version. The 24 runs of `before` and `r1` were graded by two agents under random ids without the arm, with scripts against the code where an assertion asks for one. The 11 later runs (`r2` and two more of `before`) were checked by the author from the files and by running the tests.
 
@@ -685,7 +685,7 @@ Outside the assertions, blind: no run of either arm made a verification claim th
 
 ## Batch 14: `close`, `review`, `improve` and `next` in the new shape (D72, 2026-12-14, Claude Opus 5.5)
 
-Change `rebuild-concluding-activities`. Run as batch 12. 56 runs, 75 turns, all with `apiKeySource: none` and no overage. Runs, plugin versions and blind grades are in `hive-reliability-evidence/10-concluding-activities/`.
+Change `rebuild-concluding-activities`. Run as batch 12. 56 runs, 75 turns, all with `apiKeySource: none` and no overage. The tested wordings and the consumption of every turn are in [10-concluding-activities](../docs/research/10-concluding-activities/README.md). The recordings of the runs are not kept.
 
 **Arms.** `before`: the plugin at f8162d4. `r1`: the first rebuilt version. `after`: as delivered (`r3`). The 36 runs of `before` and `r1`, one per case and arm, the conversations of several turns continued with the same replies on both sides, were graded by two agents under random ids without the arm. The 20 later runs (`r2`, `r3`) were checked by the author from the files.
 
@@ -763,7 +763,7 @@ Across all 36 runs, blind: no commit, no stash, no deletion or consolidation the
 
 ## Batch 15: `bootstrap` and `migrate` in the new shape (D72, 2026-12-14, Claude Opus 5.5)
 
-Change `rebuild-adopting-activities`. Run as batch 12. 34 run folders, 55 turns, all with `apiKeySource: none` and no overage. Runs, plugin versions and blind grades are in `hive-reliability-evidence/11-adopting-activities/`.
+Change `rebuild-adopting-activities`. Run as batch 12. 34 run folders, 55 turns, all with `apiKeySource: none` and no overage. The tested wordings and the consumption of every turn are in [11-adopting-activities](../docs/research/11-adopting-activities/README.md). The recordings of the runs are not kept.
 
 **Arms.** `before`: the plugin at f8162d4. `r1`: the first rebuilt version. `after`: as delivered (`r3`; for `bootstrap` identical to `r2`). The 12 runs of `before` and `r1`, the two conversations continued with the same replies and the migration run a second time in a fresh context on both sides, were graded by one agent under random ids without the arm. The later runs were checked by the author from the files.
 
@@ -827,7 +827,7 @@ None.
 
 ## Batch 16: the shared documents reduced (D73, 2026-12-14, Claude Opus 5.5)
 
-Change `reduce-shared-documents`. Run as batch 12. 22 run folders, 28 turns, all with `apiKeySource: none` and no overage. Runs, plugin versions, the two comparisons and the blind grades are in `hive-reliability-evidence/12-shared-documents/`.
+Change `reduce-shared-documents`. Run as batch 12. 22 run folders, 28 turns, all with `apiKeySource: none` and no overage. The two comparisons, the tested wordings and the consumption of every turn are in [12-shared-documents](../docs/research/12-shared-documents/README.md). The recordings of the runs are not kept.
 
 **What changed.** Five shared documents removed, one reduced and renamed, three made to stand on their own; fourteen rules that stood only in a removed document stated in the skills that need them. `plugin/docs/` beside the persona definitions: 100,200 bytes before, 26,400 after. The skills grew by 70 to 900 bytes each; the budgets were raised to the delivered sizes.
 

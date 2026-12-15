@@ -1,0 +1,12 @@
+Wordings of Hive that were run and not delivered as they were, compared with the delivered text (r2, commit f77fd3c). Lines with - are the delivered text, lines with + what was tested instead.
+
+==== r1: documents removed, before the rule of migrate on a tension older than the migration
+--- delivered/skills/migrate/SKILL.md
++++ r1/skills/migrate/SKILL.md
+@@ -159,5 +159,5 @@
+ - no question is unresolved and no assumption has become invalid.
+ 
+-This checks the converted artifact. It does not repeat the activity that produced it, and it needs no new approval. A tension between the change and other knowledge of the project that the source did not raise was there before the migration and is not created by it: it is named in the account, for the user to take up, and does not make a completed artifact incomplete. It is the only case in which this skill writes `None`.
++This checks the converted artifact. It does not repeat the activity that produced it, and it needs no new approval. It is the only case in which this skill writes `None`.
+ 
+ Otherwise `None` is not written, and what is missing or uncertain is a question under `Open Questions` of the responsible artifact, for its activity to take up. An activity that was complete in the source can still need clarification when its converted artifact does not meet Hive's requirements.

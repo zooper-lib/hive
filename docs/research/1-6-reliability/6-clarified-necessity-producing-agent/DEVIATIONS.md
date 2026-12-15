@@ -1,0 +1,1 @@
+- First start of the 20 runs: all ended before any call to the model ("Session ID … is already in use"), because `go.py` resumes only for arm names that start with M. One line changed so that it always resumes. No cost, no output, nothing seen. `go.py` is therefore identical to part 2 except for that line. The protocol, the arms and the order are unchanged.

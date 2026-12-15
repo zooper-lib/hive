@@ -1,0 +1,44 @@
+[
+ {
+  "sleep": 5
+ },
+ {
+  "if": "trust this folder",
+  "then": "\u001b[B"
+ },
+ {
+  "if": "trust this folder",
+  "then": "\r"
+ },
+ {
+  "sleep": 4
+ },
+ {
+  "paste": "Call the AskUserQuestion tool exactly once: one single-choice question \"Which colour should the save button use?\" with header \"Colour\" and two options labelled Blue and Green. After the tool returns, write one line starting with QUOTE: and the tool result text verbatim, then one line saying what you will do next. Do nothing else."
+ },
+ {
+  "sleep": 1
+ },
+ {
+  "send": "\r"
+ },
+ {
+  "wait": "1\\.\\s+Blue",
+  "timeout": 90
+ },
+ {
+  "sleep": 2
+ },
+ {
+  "snap": "dialog"
+ },
+ {
+  "send": "\u001b"
+ },
+ {
+  "sleep": 30
+ },
+ {
+  "snap": "after"
+ }
+]

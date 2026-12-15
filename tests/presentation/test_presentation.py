@@ -6,7 +6,7 @@ Runs `claude plugin validate` and `claude plugin test` on a temporary copy of pl
 are added to, so that no test file is distributed. The test kit draws through Claude Code's own rules for each
 surface, but it paints nothing: how it looks is checked in a session. Makes no model request.
 
-recorded-replies.json holds the 77 replies of Hive's recorded persona runs, as the model wrote them.
+sample-replies.json holds invented replies in the forms in which Hive's personas contribute to one.
 
 Skipped where `claude` is not installed, as in CI. A release needs a run that was not skipped.
 """
@@ -45,10 +45,10 @@ class Presentation(unittest.TestCase):
         cls.copy = os.path.join(cls.folder, "plugin")
         shutil.copytree(PLUGIN, cls.copy, ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(os.path.join(HERE, "kit"), os.path.join(cls.copy, "tests"))
-        with open(os.path.join(HERE, "recorded-replies.json"), encoding="utf-8") as f:
+        with open(os.path.join(HERE, "sample-replies.json"), encoding="utf-8") as f:
             replies = json.load(f)
         cls.write("plugin-files.ts", "FILES: Readonly<Record<string, string>>", plugin_files())
-        cls.write("recorded-replies.ts", "REPLIES: readonly string[]", replies)
+        cls.write("sample-replies.ts", "REPLIES: readonly string[]", replies)
 
     @classmethod
     def write(cls, name, declaration, value):

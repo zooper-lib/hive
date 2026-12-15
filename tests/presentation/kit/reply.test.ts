@@ -3,7 +3,7 @@ import { describe, expect, test } from 'claude-code/testing'
 import { partsOf, withTargets } from '../claude-code/reply'
 import type { Persona } from '../claude-code/personas'
 import { FILES } from './plugin-files'
-import { REPLIES } from './recorded-replies'
+import { REPLIES } from './sample-replies'
 
 const KNOWN = new Map<string, Persona>()
 for (const [path, definition] of Object.entries(FILES)) {
@@ -24,25 +24,25 @@ const joined = (reply: string) => (partsOf(reply, KNOWN) ?? []).map(part => part
 // Every letter and digit, so that what Markdown uses as marks does not count.
 const words = (text: string) => text.replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 
-describe('recorded replies', () => {
+describe('whole replies', () => {
   test('the parts put back together are the reply', () => {
-    expect(REPLIES.length).toBe(77)
     const divided = REPLIES.filter(reply => partsOf(reply, KNOWN))
     for (const reply of divided) expect(joined(reply)).toBe(reply)
-    expect(divided.length).toBeGreaterThan(30)
+    // The last one holds no contribution.
+    expect(divided).toEqual(REPLIES.slice(0, -1))
   })
 
   test('an aside holds all its words but the attribution', () => {
     for (const reply of REPLIES) {
       for (const part of partsOf(reply, KNOWN) ?? []) {
-        if (part.type === 'aside') expect(words(part.source)).toBe(words(`${part.persona.name} (${part.persona.role}): ${part.body}`))
+        if (part.type === 'aside') expect(words(part.source)).toBe(words(`${part.number ?? ''} ${part.persona.name} (${part.persona.role}): ${part.body}`))
       }
     }
   })
 
   test('every attribution that opens a paragraph or a list item is found, and nothing else', () => {
     // Read without the scanner: these replies hold no code, quotes or tables.
-    const opening = /(?:^|\n\n *|\n(?=[-*] ))(?:[-*] )?(?:\*\*)?(?:Priya \(Product Owner\)|Cora \(Customer\)|Anders \(Architect\)|Diego \(Developer\)|Tilda \(Tester\))(?::|\*\*:)/g
+    const opening = /(?:^|\n\n *|\n(?=(?:[-*]|\d+\.) ))(?:(?:[-*]|\d+\.) )?(?:\*\*)?(?:Priya \(Product Owner\)|Cora \(Customer\)|Anders \(Architect\)|Diego \(Developer\)|Tilda \(Tester\))(?::|\*\*:)/g
     for (const reply of REPLIES) {
       const found = (partsOf(reply, KNOWN) ?? []).filter(part => part.type === 'aside').length
       expect(found).toBe(reply.match(opening)?.length ?? 0)

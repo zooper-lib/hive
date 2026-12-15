@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 import type { RenderSurface } from 'claude-code'
 
-import { REPLIES } from './recorded-replies'
+import { REPLIES } from './sample-replies'
 import { serveFiles } from './support'
 
 const REPLY = [
@@ -71,17 +71,17 @@ test('a reply with contributions is drawn whole, every passage once and in order
   expect(all.includes('Cora (Customer):')).toBe(false)
 })
 
-test('every recorded reply is drawn whole or left to Claude Code', async ($, on) => {
+test('every sample reply is drawn whole or left to Claude Code', async ($, on) => {
   serveFiles(on)
   const words = (text: string) => text.match(/[\p{L}\p{N}]+/gu) ?? []
   let drawn = 0
-  for (const recorded of REPLIES) {
-    const { isNative, all } = await reply($, recorded)
+  for (const sample of REPLIES) {
+    const { isNative, all } = await reply($, sample)
     if (isNative) continue
     drawn += 1
-    expect(words(all)).toEqual(words(recorded))
+    expect(words(all)).toEqual(words(sample))
   }
-  expect(drawn).toBeGreaterThan(30)
+  expect(drawn).toBe(REPLIES.length - 1)
 })
 
 test('one empty line stands between any two parts, also between two contributions', async ($, on) => {
