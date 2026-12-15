@@ -2,12 +2,13 @@
 
 usage: compare_native.py make <template.jsonl> <cwd> <config-dir>   writes replay sessions, prints their ids
        compare_native.py compare <native.txt> <hive.txt>
-The replies are the recorded ones with contributions and the cases below. Numbers of list items count as words;
+The replies are the samples of the presentation tests with contributions and the cases below. The comparison
+of 2026-12-15 used 77 recorded replies instead. Numbers of list items count as words;
 marks (bullets, bars, table lines, colons, brackets) do not.
 """
 import importlib.util, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.path.join(HERE, "../../../../tests/presentation/recorded-replies.json")
+REPO = os.path.join(HERE, "../../../../tests/presentation/sample-replies.json")
 NAMES = r"(?:Priya \(Product Owner\)|Cora \(Customer\)|Anders \(Architect\)|Diego \(Developer\)|Tilda \(Tester\))"
 CASES = [
     "Same numbers:\n\n1. One\n1. Tilda (Tester): Two\n1. Three\n\n   More of three.\n1. Four",

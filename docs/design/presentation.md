@@ -199,7 +199,7 @@ Decided in the change `add-activity-band` and kept here because later work build
 Decided in the change `add-conversation-rendering` and kept here because later work builds on it. The code is in `reply.ts` (dividing a reply) and `conversation.tsx` (drawing).
 
 - **A reply is read as Markdown blocks,** not split at empty lines, which would cut code blocks and list items. An attribution counts only at the start of a paragraph, a quote or a list item, never in code, and only with its colon: 13 paragraphs of the recorded replies open with a sentence about a persona.
-- **The parts put back together are the reply, character for character.** A test holds this for the 77 recorded replies and for more than 1,500 composed ones. Whoever changes the dividing keeps it.
+- **The parts put back together are the reply, character for character.** A test holds this for invented replies in the forms the recorded ones had and for more than 1,500 composed ones. Whoever changes the dividing keeps it.
 - **The module draws the whole reply or none of it** (D82) and never hands Claude Code a changed text.
 - **What dividing would change is restored:** items after a division keep the number they would have had, an attributed item keeps its number beside the aside, and what follows a contribution inside an item keeps its indentation. In the desktop app and VS Code, which resolve reference links, each part is given the targets its links name.
 - **One list item stays as written** where an aside would damage it: a numbered list in it would be separated from it and show other markers, the contribution stands inside a quote with more text after it, or the item's first line is itself a quote or another item.
