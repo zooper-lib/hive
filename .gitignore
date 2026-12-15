@@ -1,2 +1,6 @@
 __pycache__/
 *.pyc
+
+# Editor files Claude Code writes into a plugin it loads with --plugin-dir
+plugin/tsconfig.json
+plugin/.claude-plugin/types/

@@ -21,6 +21,7 @@ Stop at the first step that fails. Report what failed and the state the reposito
 2. `git fetch origin --tags`, then `git switch main`. If `origin/main` has commits that `main` lacks, `git merge --ff-only origin/main`; if that fails, the two have diverged: stop. Commits on `main` that are not on `origin/main` are fine; name them in the report, they will be part of the release.
 3. The last release: `git describe --tags --abbrev=0 --match 'v[0-9]*' main`, without the `v`. Before the first release there is none, and the command fails. Call it `<last>`.
 4. All checks pass on `main` as it is: `python3 -m unittest discover tests/instructions`, `tests/tooling` and `tests/distribution`. The last one holds the distribution checks and the version check. If they fail here, the fault is not the release's: stop.
+5. The presentation module was checked: `python3 -m unittest discover tests/presentation` ends with `OK` and prints how many kit tests passed. CI does not run this suite, and without `claude` it is skipped and still succeeds. `skipped` in its output means that nothing was checked: stop, as for a failure.
 
 ## 2. The version
 
@@ -76,7 +77,7 @@ Commit everything as one commit, `Release <version>`.
 
 ## 5. Checks on the branch
 
-1. The checks of step 1.4. The version check in `tests/distribution` must print `release <version>, not tagged yet`.
+1. The checks of steps 1.4 and 1.5. The version check in `tests/distribution` must print `release <version>, not tagged yet`.
 2. Tier 1 check 7 of `docs/design/distribution-verification.md`, native validation: `claude plugin validate . --strict && claude plugin validate plugin --strict`. For Codex, use the redirect described there under "Environment", with a file outside the repository that points `https://github.com/zooper-lib/hive.git` to this repository, an empty `CODEX_HOME`, and `--ref v<version>`; then `diff -r plugin <CODEX_HOME>/plugins/cache/hive/hive/<version>` prints nothing. Remove the temporary directories afterwards. If `claude` or `codex` is not installed, stop: the check is required.
 
 A failure: fix it on the branch if it is a mistake of this release (a typo in the changelog, a version you missed), and commit the fix. Any other failure: stop, and leave the branch as it is.

@@ -130,7 +130,8 @@ class Tier1(unittest.TestCase):
 
     def test_nothing_refers_to_internal_resources_or_former_names(self):
         internal = re.compile(r"docs/design|evals/|Hive-Framework-Description|\bD[0-9]{1,3}\b|DIST-")
-        former = re.compile(r"hive-[a-z]+")
+        # hive-lead is the key of the lead in a skill's metadata, not a skill's former name.
+        former = re.compile(r"hive-(?!lead: )[a-z]+")
         allowed = re.compile(r"hive-(<skill-name>|[a-z]+)\.log\.md|# Session log: hive-")
         found = []
         for path in plugin_files():
@@ -148,11 +149,20 @@ class Tier1(unittest.TestCase):
     def test_the_plugin_holds_its_runtime_resources_and_nothing_else(self):
         files = plugin_files()
         self.assertEqual(sorted(set(f.split("/")[1] for f in files)),
-                         [".claude-plugin", ".codex-plugin", "LICENSE", "docs", "scripts", "skills"])
+                         [".claude-plugin", ".codex-plugin", "LICENSE", "claude-code", "docs", "scripts", "skills"])
         self.assertEqual(len([f for f in files if re.match(r"^plugin/skills/[^/]+/SKILL\.md$", f)]), 12)
         self.assertEqual(len(set(f.split("/")[2] for f in files if f.startswith("plugin/skills/"))), 12)
         self.assertEqual([f for f in files if f.split("/")[1] in (".claude-plugin", ".codex-plugin")],
                          ["plugin/.claude-plugin/plugin.json", "plugin/.codex-plugin/plugin.json"])
+
+    def test_only_claude_code_loads_the_presentation_module(self):
+        # Codex loads hooks/hooks.json of a plugin by default, also when its manifest names no hooks.
+        self.assertFalse(os.path.exists(os.path.join(PLUGIN, "hooks")), "plugin/hooks/ would be loaded by Codex")
+        claude, codex = (json.loads(read(path)) for path in MANIFESTS)
+        self.assertEqual(claude["hooks"], "./claude-code/hooks.json")
+        self.assertNotIn("hooks", codex)
+        self.assertNotIn("claude-code", json.dumps(codex))
+        self.assertEqual([f for f in plugin_files() if f.startswith("plugin/claude-code/") and ".test." in f], [])
 
     def test_manifests_and_marketplace_name_the_plugin_directory(self):
         marketplace = json.loads(read(".claude-plugin/marketplace.json"))

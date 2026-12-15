@@ -23,6 +23,8 @@ python3 -m unittest discover tests/distribution
 
 It holds checks 1 to 6: links inside `plugin/`, no internal references, skill names, resources, manifests and license, and for check 5 the version check of D74: the manifests agree with each other, with the changelog and with the tags.
 
+It reads only files Git tracks, so a new file that was not added yet goes unchecked. To be resolved before the next release: [distribution-test-file-discovery](../../ideas/distribution-test-file-discovery/idea.md).
+
 Check 7 needs the coding agents. The `release` skill runs it on the branch `v<version>` before merging, with the redirect above:
 
 ```bash

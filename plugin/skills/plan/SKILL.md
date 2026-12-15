@@ -1,6 +1,8 @@
 ---
 name: plan
 description: Implementation planning for a change - turns the agreed behavior and technical decisions into ordered, verifiable tasks, as tasks.md. Use when a change is ready to be broken down into implementation and verification work, or to continue or reopen a change's plan.
+metadata:
+  hive-lead: Diego
 ---
 
 # Hive: plan

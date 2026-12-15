@@ -1,6 +1,8 @@
 ---
 name: implement
 description: Implementation of a change - builds the code and tests from the change's tasks, specifications and design, and verifies each task with evidence. Use when a change is ready to be built, or to continue building one.
+metadata:
+  hive-lead: Diego
 ---
 
 # Hive: implement

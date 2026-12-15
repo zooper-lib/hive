@@ -1,6 +1,8 @@
 ---
 name: bootstrap
 description: Specifications for existing software - investigates what an existing system is meant to do and writes it down as a change with delta specifications, without changing the software. Use when existing behavior has no living specification and has to be written down, for the whole project, for selected areas, or for the behavior a pending change is about to touch.
+metadata:
+  hive-lead: Priya
 ---
 
 # Hive: bootstrap

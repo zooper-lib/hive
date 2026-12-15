@@ -1,6 +1,8 @@
 ---
 name: explore
 description: Discovery of an idea - explores a thought through brainstorming, research, refinement and critical questioning until it is clear whether it is worth pursuing, kept as idea.md in ideas/. Use when exploring a new thought, continuing an idea in ideas/, or deciding whether to pursue, park or discard one.
+metadata:
+  hive-lead: Priya
 ---
 
 # Hive: explore
