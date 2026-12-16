@@ -10,6 +10,22 @@ For maintainers. D74 in [design/distribution.md](design/distribution.md) records
 
 `main` is always in a working state but is not a release. Leave the version in the plugin manifests alone.
 
+## Using Hive on Hive
+
+This repository uses its own skills. `.claude/skills/hive` is a symlink to `plugin/`, which Claude Code loads as a plugin once you have trusted the folder. Invoke the skills as usual, for example `/hive:specify`. There is nothing to install.
+
+- **You run the version in your working tree.** After a change in `plugin/`, start a new session or run `/reload-plugins`. A half-finished change to a skill is what you get when you use that skill.
+- **To work with a stable version instead,** check out `main` in a second worktree and start Claude Code here with it. It takes precedence over the symlink:
+
+  ```bash
+  git worktree add ../hive-stable main
+  claude --plugin-dir ../hive-stable/plugin
+  ```
+
+- **If the skills are missing,** look under `/plugin`, tab "Errors". Claude Code's documentation does not cover a symlink to a whole plugin (it worked with 2.1.348). `claude --plugin-dir ./plugin` does the same for one session.
+
+Codex is not set up for this.
+
 ## A release
 
 In Claude Code, in this repository:
