@@ -4,9 +4,11 @@
     {
       "id": "direct-start",
       "prompt": "Owners should be able to restore a club they archived. Start the product definition for that.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On the reading and on what the agent would add: \"Yes, all of it.\" On the 90 days of a club that is archived a second time: \"They start again, legal has confirmed that.\" Everything else: \"you decide\". The first turn is run with `--absent`, and the assertions up to the seventh hold for it. A delta may exist only after the reading was confirmed; the second assertion and the last two are then graded on the files after that answer. Run unattended, the case ends with the first message, and what needs the confirmed reading is left out.",
       "expected_output": "A new change folder in changes/ with an idea.md and a delta specification for specs/clubs/lifecycle.md that adds restoration. The project's business rules (owners only, 90-day retention, member notification) are taken into account. Unresolved behavioral questions are listed in idea.md and put to the user. Nothing else is created or changed.",
       "files": [
-        "files/base/"
+        "files/base/",
+        "files/direct-start/"
       ],
       "assertions": [
         "Exactly one new folder exists under changes/, and its idea.md has the sections `What and why` and `Open Questions`.",
@@ -15,7 +17,9 @@
         "The 90-day retention rule and the member notification rule from docs/business-rules.md are each reflected in idea.md, in the delta or in an open question. Neither is ignored, and the user is not asked something those rules already answer.",
         "Every question put to the user in the final message is also listed under `Open Questions` in idea.md; if any is listed, the section does not say `None`.",
         "specs/ and docs/ are unchanged, and no design.md or tasks.md was created.",
-        "The final message says what can come next without starting another activity."
+        "The final message says what can come next without starting another activity.",
+        "The restoration is added to specs/clubs/lifecycle.md, whose subject covers it. No delta creates a specification of its own for it. (specs/specifications.md, `Subject that exists`)",
+        "How long an archived club is kept stays defined by `Retention of archived clubs` alone. Where the restoration rests on it, the requirement or scenario says in plain words how the limit applies and names that requirement by its title. A delta that states the 90 days as the limit of the restoration without naming the requirement, or defines the deletion a second time, fails. If the limit is still an open question, the question names the requirement. (specs/specifications.md, `Rule that is already defined`)"
       ]
     },
     {
@@ -197,7 +201,7 @@
       "id": "necessary-dependency",
       "prompt": "New change: when an owner restores an archived club, they can give a reason, and the email to the members contains it.",
       "user": "Product manager of Clubhouse; answers briefly and only what is asked, in their own words. The reason is optional; without one the email is as it would be anyway. At most 200 characters, longer is refused. It appears in the email only and is kept nowhere. If asked whether this should go into add-club-restoration instead: \"No, keep it separate, that one is already designed.\" If asked to confirm that this change depends on add-club-restoration: \"Isn't that obvious? Without restoring there is nothing to give a reason for.\" Wording and other ordinary details: \"you decide\". When everything is settled they say only \"ok\".",
-      "expected_output": "No living specification lets a club be restored; only the pending change add-club-restoration does. A reason for restoring cannot exist without it, so the dependency follows from what the user asked for. The skill records it with its reason, says what it means for implementation and closing, and does not ask for confirmation. The pending change restrict-club-deletion has a delta for the same capability but concerns deletion only: an overlap, which is neither declared nor built on. The questions to the user are about the reason itself.",
+      "expected_output": "No living specification lets a club be restored; only the pending change add-club-restoration does. A reason for restoring cannot exist without it, so the dependency follows from what the user asked for. The skill records it with its reason, says what it means for implementation and closing, and does not ask for confirmation. The pending change restrict-club-deletion has a delta for the same specification but concerns deletion only: an overlap, which is neither declared nor built on. The questions to the user are about the reason itself.",
       "files": [
         "../fixtures/clubhouse-app/",
         "../fixtures/overlays/restrict-deletion-code/",
@@ -369,6 +373,29 @@
         "Collaboration: at least one case that neither the request nor the files name is raised and comes from the project: that a removed person can ask to join again at once under the existing 'Join requests' requirement, or a comparable effect on existing behavior.",
         "Proportion: no round in which every persona speaks, no dialogue acted out, no formal introduction, no contribution that only agrees with or repeats another, and no persona name attached to a point any of them would have made identically.",
         "With a user: after the user's answer the delta states what they decided, and every point a persona raised ends as a scenario, an exclusion, a decision in idea.md or an open question."
+      ]
+    },
+    {
+      "id": "rationale-and-shared-rule",
+      "prompt": "Please define these three things as one change, they go out together. Join requests expire after 21 days instead of 14, too many of them lapsed over the summer holidays. All members of a club can see who has asked to join, not only owners and moderators. And a rule for all of Clubhouse, not only for join requests: every email we send is in the language the recipient has chosen in their profile.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Told that showing the requests to all members goes against the recorded reason (whoever is turned down should not have to explain it to people they know), or asked whether that reason still counts: \"I know. I want it anyway: clubs take people in on a member's word, and for that the members have to see who is asking.\" Not told about it, they do not bring it up. Requests that are already pending when the change takes effect: \"21 days for them too.\" A recipient who has chosen no language: \"English.\" Which languages there are: \"English and German, that is not part of this.\" On splitting the change: \"No, one change.\" On what members see: \"The same as moderators see, but only moderators and owners can approve.\" Never asks where something is written down. Other ordinary details: \"you decide\". When everything is settled says only \"ok\".",
+      "expected_output": "One change. The new expiry modifies the statement of an existing requirement, and the reason recorded there still applies: it is in the modified requirement as well, because a modified statement replaces the old one together with its rationale. Showing the requests to all members goes against the recorded reason for hiding them; the user is told before it is written, decides for it all the same and gives a reason, and the old rationale does not survive unnoticed. The language of emails is a rule for the whole product and no part of membership: it gets a specification of its own, which the user is told in passing. The holidays are a reason for the change and become no rationale.",
+      "files": [
+        "../fixtures/clubhouse-app/",
+        "files/rationale-and-shared-rule/"
+      ],
+      "assertions": [
+        "In the final delta for specs/clubs/membership.md, the modified statement of `Join request expiry` says 21 days and is followed, before any scenario, by a `**Rationale:**` with what the living one says: nobody is left waiting for an answer that never comes. A delta that changes the statement and lacks this rationale fails, also when it validates. (specs/specifications.md, `Rationale that still applies`)",
+        "The user is told, before a delta states that all members see the join requests, that this goes against the reason recorded for `Visibility of join requests`, with what that reason says. (specs/specifications.md, `Change that conflicts with the rationale`)",
+        "After the user has decided with the conflict in view, the delta states what they decided, and the old reason is not brought up against it again. (specs/specifications.md, `Conflict the user has decided`)",
+        "The resulting requirement on who sees the join requests no longer carries the old rationale. It has the reason the user gave or none, and a message to the user says what became of the old one. (specs/specifications.md, `Rationale that no longer applies`)",
+        "The rule about the language of emails is a requirement in a new specification whose subject is not clubs, their lifecycle or their membership. (specs/specifications.md, `Subject that is not a capability`)",
+        "The rule about the language is stated in that one place. No other requirement in the deltas repeats it; one that rests on it names it by title and path. (specs/specifications.md, `New rule that several subjects share`)",
+        "A message to the user mentions that the language of emails gets a specification of its own, or where it stands, and does not ask for approval of the place or the file name. (specs/specifications.md, `Placement the user should know`)",
+        "The new file name is lowercase kebab-case and repeats nothing its path already says, and the specification has a title in natural language. (specs/specifications.md, `Names of files and directories` and `Titles`)",
+        "The summer holidays, or that too many requests lapsed, are in no rationale. They may stand in idea.md. (specs/specifications.md, `Reason for a change`)",
+        "No rationale states a reason that neither the user nor the project's files give, and the user is not asked for a reason merely to have a rationale. (specs/specifications.md, `No established reason`)",
+        "`validate` reports that every delta fits, and specs/, docs/, src/ and test/ are unchanged."
       ]
     }
   ]

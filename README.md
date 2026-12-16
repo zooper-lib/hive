@@ -86,7 +86,48 @@ A change does not edit them directly. It carries **delta specifications**, which
 
 Not every change has a delta. A purely technical change, such as a refactoring, or the correction of a defect leaves the agreed behavior as it is.
 
-The format is defined in [specification-format.md](plugin/docs/specification-format.md).
+### How specifications are organized
+
+A specification covers one subject of your product and holds the requirements that define it. The subject can be something the software offers, such as booking a room. It can just as well be a business concept, a process, the life of an order from placement to delivery, or something that holds everywhere, such as accessibility or how long personal data is kept.
+
+You do not have to plan an organization. Hive sets nothing up and asks nothing about it when you start. A young project has a few files, and directories appear when they help to find something:
+
+```text
+specs/
+  orders.md
+  orders/
+    fulfillment.md
+  payments/
+    refunds.md
+  accessibility.md
+```
+
+- **A new rule goes where its subject is.** If a specification already covers the subject, the rule is added there. If none does, a new one is created. Hive mentions a new place when it means something to you, and asks only when several places make sense and the choice matters.
+- **When a specification outgrows its place, new subjects settle beside it.** In the example, `orders.md` came first. Fulfillment became a subject of its own and got its file in `orders/`, while `orders.md` stayed where it was. Hive does not move, split or merge existing specifications. Their size alone is no reason to divide them.
+- **A rule has one home.** Where several parts of the software depend on the same rule, such as a retention period, it is defined once, and the others refer to it. A change to the rule is then made in one place.
+- **The structure follows your product, not your code.** Directories are there for finding things. They need not match modules, services or teams.
+- **Your conventions win.** State your own convention for names or directories in your project's agent instructions, or in a document they refer to, and Hive follows it. If your specifications already follow a clear structure, new ones fit into it.
+
+### Why a requirement exists
+
+A requirement says what the software must do. It does not say what would be lost if somebody changed it. Where the reason is worth keeping, a requirement can carry a rationale:
+
+```markdown
+### Requirement: Order cancellation
+The system SHALL allow a customer to cancel an order within 30 minutes of placing it.
+
+**Rationale:** Customers need an opportunity to correct an accidental purchase before the order is processed.
+```
+
+In intent-driven development, code can be written again at any time, and so can a requirement. What is hard to recover is the intent. Suppose that a year later somebody wants to cut the 30 minutes to 5 because the warehouse has become faster. Without the rationale, that is a number to change. With it, whoever makes the change, a person or a coding agent, sees what the number protects and can ask whether 5 minutes are enough to notice a mistake. The intent is there when it is needed, long after the conversation in which it was agreed.
+
+- **Write one when the reason will matter to whoever changes the requirement next:** what a limit protects, why an obvious simplification was not chosen, which promise stands behind a rule.
+- **Leave it out when the reason is not known, or when it would only repeat the requirement.** Most requirements explain themselves. Hive does not invent a reason, does not derive one from existing code, and does not press you for one.
+- **A rationale explains and does not bind.** Only the requirement and its scenarios say what the software has to do. If a reason contains something the software must do, that becomes a requirement of its own, or a question for you.
+- **It does not stand in the way of a change.** When a change goes against a rationale, Hive tells you before writing it down. You decide, and the rationale is then replaced or removed.
+- **It is not a history.** Why something is being changed now belongs to the change and goes away with it.
+
+The format, including the conventions for names and directories, is defined in [specification-format.md](plugin/docs/specification-format.md).
 
 ## Principles
 

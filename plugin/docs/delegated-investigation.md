@@ -19,7 +19,7 @@ Where to look:
 
 1. Start with the project's agent instructions: `AGENTS.md`, or the file the coding agent uses in its place. They say how to work in the project and where its knowledge is.
 2. Follow the references that bear on the question, and no others.
-3. Read the specifications for the behavior concerned: the living specifications in `specs/`, and the delta specifications of pending changes in `changes/` that touch the same capabilities.
+3. Read the specifications for the behavior concerned: the living specifications in `specs/`, and the delta specifications of pending changes in `changes/` that touch the same specifications.
 4. Look further where needed: other documentation, architecture records, the source code and the tests.
 
 How to weigh it:

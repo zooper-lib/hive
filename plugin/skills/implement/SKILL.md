@@ -30,7 +30,7 @@ Their help does not replace sending an undecided question back to its artifact. 
 | It is | Then |
 | --- | --- |
 | An ordinary detail that changes neither agreed behavior nor a technical decision | Settle it where it comes up. Do not ask the user |
-| Business behavior the specifications do not hold or contradict, also when `idea.md`, `design.md` or a task states it, and also when it is worded as a technical step | Not built. It goes under `Open Questions` in `idea.md`, in place of `None`, naming the capability or requirement. Tell the user and recommend Hive's `specify` skill |
+| Business behavior the specifications do not hold or contradict, also when `idea.md`, `design.md` or a task states it, and also when it is worded as a technical step | Not built. It goes under `Open Questions` in `idea.md`, in place of `None`, naming the specification or requirement. Tell the user and recommend Hive's `specify` skill |
 | A significant technical decision nothing records (one where choosing differently would make a real difference to the structure, the stored data, a contract, security, or what it costs to reverse), or one that does not hold, for example because evidence or what the user reports contradicts a hypothesis it rests on | Not made and not rewritten here, and nothing is built in its place. It goes under `Open Questions` in `design.md`, naming the decision; if the change has no `design.md`, create one that holds this question. Recommend Hive's `design` skill |
 | A question of order or prerequisites the plan leaves open | Under `Open Questions` in `tasks.md`. Recommend Hive's `plan` skill |
 

@@ -1,28 +1,76 @@
 # Specification format
 
-How Hive's behavioral specifications are written. There are two kinds:
+How Hive's specifications are written and organized. There are two kinds:
 
 - A **living specification** describes behavior that is true now. It is permanent.
 - A **delta specification** describes what one change does to that behavior. It belongs to the change and disappears with it once the change has been consolidated into the living specification.
 
-Both describe business behavior: what the system does and which business constraints apply. They do not describe classes, storage, frameworks or algorithms, unless such a constraint is itself a requirement. They carry no discussion history, no implementation rationale and no references to engineering guides.
+Both describe what the product does for the people who use it, and which business constraints and qualities hold. They do not describe classes, storage, frameworks or algorithms, unless such a constraint is itself a requirement. They carry no discussion history, no reasons for the implementation and no references to engineering guides.
 
 Neither kind has an `Open Questions` section. An unresolved question about behavior belongs under `Open Questions` in the `idea.md` of the change.
 
-## Living specifications
+## What a specification is
 
-One Markdown file per capability under `specs/`, for example `specs/clubs/lifecycle.md`. Domain folders are optional.
+A specification is a cohesive unit of product intent: organized around one meaningful subject and containing the requirements that define it. Each is one Markdown file under `specs/`.
+
+- **Subject.** A capability is one such subject. A business concept, a process, a lifecycle, rules that several areas share, and a cross-cutting or quality requirement such as accessibility or data retention are others. Behavior is not put under a capability merely to have a place.
+- **Quality.** A quality that the people using the software or the business rely on can be a requirement. How it is achieved is not part of it.
+- **Size.** There is no limit on the size of a specification, the number of its requirements and scenarios, or the depth of directories, and none of them is by itself a reason to divide behavior differently. Cohesion, a common purpose, a clear responsibility, being found and staying easy to maintain decide.
+
+## Organization
+
+The collection in `specs/` starts with single files and grows with the product. It needs no setup, no configuration and no decision about an organization when a project starts.
+
+- **Where behavior belongs.** In the existing specification whose subject covers it, and in a new one where no existing subject does. The subjects are those of the product. They follow neither the modules and services of the software nor its folders.
+- **Directories** only organize. Where specifications belong together and are found more easily as a group, a new one can be placed in a directory for them, at any depth. A directory has no definition file and no meaning of its own.
+- **Growing.** When the subject of a specification turns out to have neighbors, they are created beside it: `specs/orders/fulfillment.md` beside `specs/orders.md`. The existing file stays where it is, with its content. No activity moves, splits or merges existing specifications to make room.
+- **Names of files and directories** are lowercase kebab-case and do not repeat what the path already says: `orders/lifecycle.md`, not `orders/order-lifecycle.md`.
+- **Titles.** A specification has a meaningful title in natural language, a requirement a short descriptive one. The title of a scenario names the concrete situation.
+- **Language.** New specifications are written in the language of the existing ones.
+
+```text
+specs/
+  orders.md
+  orders/
+    fulfillment.md
+  payments/
+    refunds.md
+  accessibility.md
+```
+
+These are defaults. What a project does differently comes first, in this order:
+
+1. A convention for organizing specifications that is stated in the project's agent instructions, or in a document they refer to, applies in place of the default it overrides.
+2. Where none is stated and the existing specifications follow a coherent structure, new ones fit into it.
+3. An inconsistent structure is not a convention. New specifications follow the defaults, and the existing ones stay as they are.
+
+Conventions concern organization only. What this format or the integrity of the specifications requires, such as a scenario for every requirement, holds in every project.
+
+### One definition per rule
+
+A product rule is defined once, in the specification whose subject it is. Where other behavior rests on it, the requirement says in plain words how the rule applies and names its definition by title and path. It does not repeat the rule:
 
 ```markdown
-# <Capability>
+### Requirement: Account deletion
+The system SHALL delete the personal data of a closed account within the period that `Deleted personal data` in `specs/privacy/data-retention.md` sets.
+```
+
+A new rule that applies to several subjects is defined in the specification whose subject it is, and the others refer to it. Where an existing rule is found defined in more than one place, the user can be told; the definitions are not cleaned up on the way.
+
+## Living specifications
+
+```markdown
+# <Title>
 
 ## Purpose
-<One or two sentences on what the capability is for.>
+<One or two sentences on what the subject is and what the specification is for.>
 
 ## Requirements
 
 ### Requirement: <name>
 The system SHALL <normative statement>.
+
+**Rationale:** <the lasting reason, only where one is established>
 
 #### Scenario: <name>
 - **GIVEN** <precondition, when needed>
@@ -32,7 +80,8 @@ The system SHALL <normative statement>.
 
 - **Requirement.** The heading `### Requirement: <name>` is followed by a normative statement. The statement uses SHALL or MUST, or their negations, in capitals, with the meaning defined in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
 - **Scenario.** Every requirement has at least one scenario, under the heading `#### Scenario: <name>`. The steps are Markdown bullets that start with a keyword from the [Gherkin](https://cucumber.io/docs/gherkin/reference/) vocabulary in bold: `**GIVEN**` for a precondition, only when one is needed; `**WHEN**` for the trigger; `**THEN**` for the outcome; `**AND**` to continue the step before it.
-- **Names are the identity.** A requirement is identified by its capability and its name, a scenario by its requirement and its name. There are no IDs. A requirement name is unique within its capability, a scenario name within its requirement.
+- **Rationale.** Optional, between the statement and the first scenario; see below.
+- **Names are the identity.** A requirement is identified by its specification and its name, a scenario by its requirement and its name. There are no IDs. A requirement name is unique within its specification, a scenario name within its requirement.
 - No other section is mandatory.
 
 Example, `specs/clubs/lifecycle.md`:
@@ -59,6 +108,23 @@ The system SHALL allow an owner of a club to delete it at any time.
 - **WHEN** an owner of the club deletes it
 - **THEN** the club and its data are removed
 ```
+
+### Rationale
+
+A rationale says why a requirement exists, for whoever changes it later: it shows what a change would give up. It explains and never binds.
+
+```markdown
+### Requirement: Order cancellation
+The system SHALL allow a customer to cancel an order within 30 minutes of placing it.
+
+**Rationale:** Customers need an opportunity to correct an accidental purchase before the order is processed.
+```
+
+- **Only an established reason of lasting value.** The user or the project's knowledge states it, and it helps a later change to keep the intent. Where no reason is established, or it would only repeat the requirement, there is no rationale, and nobody is asked for one merely to fill it in.
+- **None is inferred from the implementation** when existing behavior is written down from what the code does. A reason that the source of a migration establishes is preserved.
+- **Nothing binding.** Where a reason implies something the software has to do beyond the requirement, that is written as a requirement if it is already agreed, and is otherwise an open question for the user.
+- **Not the reason for a change.** Why something is changed or removed now stays with the change, under `**Reason**` or in `idea.md`. A rationale is no history.
+- **A change that goes against a rationale** is raised with the user before it is written. Once they have decided with that in view, the rationale does not stand in its way.
 
 ## Delta specifications
 
@@ -106,9 +172,9 @@ A delta states only what changes. Every intended change to the living specificat
 <!-- /same: delta-template -->
 
 - **Existing names.** Every operation on an existing requirement or scenario names it exactly as it stands in the living specification before this delta is consolidated. This holds for `MODIFIED`, `RENAMED` and `REMOVED` at both levels, also when the same item is renamed in this delta. The order in which operations are written or carried out therefore does not matter. When the change depends on another change, the living specification meant here is the one that results once that prerequisite is consolidated: the delta may name a requirement or scenario the prerequisite adds, and uses the new name of one the prerequisite renames.
-- **Added requirement.** Written in full, like in a living specification, with its scenarios under plain `#### Scenario:` headings. Its name is not yet used in the capability.
+- **Added requirement.** Written in full, like in a living specification, with its scenarios under plain `#### Scenario:` headings. Its name is not yet used in the specification.
 - **Modified requirement.** Holds only what changes:
-  - the new statement in full, only when the statement changes;
+  - the new statement in full, only when the statement changes. The rationale belongs to the statement and is replaced with it: a rationale that still applies is repeated after the new statement, and one that no longer does is replaced by the established new reason or left out. A lost rationale is not reported when the delta is validated. Without a new statement the rationale stays as it is;
   - `#### ADDED Scenario:` with the steps of a new scenario;
   - `#### MODIFIED Scenario:` with the full new steps, which replace all steps of the existing scenario;
   - `#### RENAMED Scenario:` with the new name;
@@ -117,9 +183,9 @@ A delta states only what changes. Every intended change to the living specificat
   Every scenario heading inside a modified requirement carries one of these operations. Scenarios that are not listed stay as they are.
 - **Renamed requirement or scenario.** The heading gives the existing name, the `**To**:` line the new one. A rename changes the name only. An item that is renamed and also changed is listed under both operations, with its existing name both times.
 - **Removed requirement.** Removed together with all its scenarios. The reason says why the behavior goes away.
-- **Modified Purpose.** `## MODIFIED Purpose` holds the full new Purpose of an existing capability and replaces the old one completely. Without it the Purpose stays as it is. A plain `## Purpose` is not allowed in a delta for an existing capability.
-- **Title.** A delta does not change the title of an existing capability.
-- **New capability.** The delta starts with the title `# <Capability>` and a plain `## Purpose`, followed by `## ADDED Requirements`. The title is always written out; it is never derived from the file name or the folder.
+- **Modified Purpose.** `## MODIFIED Purpose` holds the full new Purpose of an existing specification and replaces the old one completely. Without it the Purpose stays as it is. A plain `## Purpose` is not allowed in a delta for an existing specification.
+- **Title.** A delta does not change the title of an existing specification.
+- **New specification.** The delta starts with the title `# <Title>` and a plain `## Purpose`, followed by `## ADDED Requirements`. The title is always written out; it is never derived from the file name or the folder.
 - A section without entries is left out.
 
 Example, a delta for the living specification above:
@@ -152,9 +218,9 @@ The system SHALL allow an owner of a club to delete it only while it is archived
 
 `Club archiving` is not mentioned, so it stays as it is.
 
-### Removing a capability
+### Removing a specification
 
-A whole capability is removed only by an explicit operation. Removing its last requirement without that operation is not allowed.
+A whole specification is removed only by an explicit operation. Its keyword is `## REMOVED Capability`, whatever the subject of the specification is. Removing the last requirement without that operation is not allowed.
 
 ```markdown
 ## REMOVED Capability
@@ -183,10 +249,10 @@ A delta that does not fit the living specification is reported, never silently r
 - operations that contradict each other, such as removing and modifying the same requirement;
 - a reference that could mean more than one item;
 - two items that would end up with the same name;
-- a plain `## Purpose` in a delta for an existing capability;
-- a delta that removes the last requirement of a capability without `## REMOVED Capability`.
+- a plain `## Purpose` in a delta for an existing specification;
+- a delta that removes the last requirement of a specification without `## REMOVED Capability`.
 
-A capability removal deletes the living specification file, and only after every validation and conflict check has passed. It is not carried out, and the file stays unchanged, when:
+The removal of a specification deletes its file, and only after every validation and conflict check has passed. It is not carried out, and the file stays unchanged, when:
 
 - a requirement of the living specification is not listed, or a listed one is unknown or listed twice;
 - the delta holds other operations;

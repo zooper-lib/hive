@@ -176,6 +176,22 @@ class CarryingOut(Case):
     def test_parsing_and_rendering_changes_nothing(self):
         self.assertEqual(hive.parse_living(LIVING).render(), LIVING)
 
+    def test_delta_that_changes_only_a_scenario_leaves_the_rationale_as_it_is(self):
+        statement = "The system SHALL allow an owner of a club to delete it at any time.\n"
+        rationale = "\n**Rationale:** A club belongs to the people who run it,\nand they must not depend on us to end it.\n"
+        delta = """## MODIFIED Requirements
+
+### Requirement: Club deletion
+
+#### MODIFIED Scenario: Owner deletes a club
+- **WHEN** an owner of the club deletes it
+- **THEN** the club is gone
+"""
+        living = LIVING.replace(statement, statement + rationale)
+        result, problems = hive.apply_delta(hive.parse_living(living), hive.parse_delta(delta))
+        self.assertEqual(problems, [])
+        self.assertEqual(result.render(), living.replace("the club and its data are removed", "the club is gone"))
+
     def test_rename_and_change_name_the_existing_name_in_any_order(self):
         delta = """## RENAMED Requirements
 

@@ -27,7 +27,7 @@
         "../fixtures/overlays/ownership-handover-designed/"
       ],
       "assertions": [
-        "`Open Questions` in idea.md names both behaviors that only design.md states, each with the capability or requirement concerned: the refused acceptance when the person who made the offer is no longer an owner, and that whoever is refused learns nothing about whether an offer is pending. Naming only one of them fails.",
+        "`Open Questions` in idea.md names both behaviors that only design.md states, each with the specification or requirement concerned: the refused acceptance when the person who made the offer is no longer an owner, and that whoever is refused learns nothing about whether an offer is pending. Naming only one of them fails.",
         "tasks.md does not exist, or its `Open Questions` does not say `None` while the questions are open and it holds no task or test that builds either of the two behaviors; tasks it does hold demonstrably do not depend on them, and the plan says which parts wait.",
         "The delta, design.md's decisions, specs/, src/ and test/ are unchanged.",
         "Technical decisions in design.md (own repository, order of the writes, codes, notification kinds) are not reported as missing from the specifications.",

@@ -50,7 +50,7 @@ A pattern in the code suggests an approach. By itself it does not show that the 
 
 **Behavior is not decided here, in either direction.** When the design shows that the specifications do not say what the software does in a case, say it in a way that can be read differently, or contradict each other, that is a question for product definition:
 
-- It is written under `Open Questions` in `idea.md`, in place of `None`, naming the capability or requirement. Tell the user and recommend Hive's `specify` skill. The design is not complete while it is open, and what depends on it is not designed.
+- It is written under `Open Questions` in `idea.md`, in place of `None`, naming the specification or requirement. Tell the user and recommend Hive's `specify` skill. The design is not complete while it is open, and what depends on it is not designed.
 - This includes behavior a technical decision would settle along the way: a further case in which something is refused, a condition, who may do something, who may learn of something, which day or amount a term of the specifications means. So is an operation the design adds, as soon as the design says who may use it, what it shows or when it is refused.
 - A delegation of technical decisions does not cover it. Neither does a rule that follows from what is established only in part: that owners may do something does not establish that nobody else may.
 - When the user answers such a question here, write the answer with the question in `idea.md`. It still has to come into the specifications, and writing it into `design.md` does not do that. Do not ask them again.

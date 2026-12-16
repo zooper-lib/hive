@@ -7,7 +7,7 @@ description: Migration of specifications - converts authoritative specifications
 
 Bringing specifications a team already works by into Hive. Established behavior keeps its meaning and gets a new representation: living specifications in `specs/`, and pending changes in `changes/` with their artifacts and their actual progress.
 
-Migration restructures and may reformulate. It never reinterprets, and it never decides behavior. That is why its result goes directly into `specs/`: nothing about the behavior is new. Whatever cannot be converted without a new decision is not converted.
+Migration restructures and may reformulate. It never reinterprets, and it never decides behavior. That is why its result goes directly into `specs/`: nothing about the behavior is new.
 
 ## Who is working
 
@@ -23,18 +23,20 @@ Migration restructures and may reformulate. It never reinterprets, and it never 
 
 **The source stays unchanged** unless the user explicitly decides otherwise, and only for what was migrated and verified.
 
-**The format.** A living specification is one file per capability under `specs/`:
+**The format.** A living specification is one file under `specs/` for one subject: a capability, a concept, a process, or a rule or quality that holds across the product. File names are lowercase kebab-case and do not repeat their path. Conventions the project states, a coherent structure and the language of `specs/` come first.
 
 ```markdown
-# <Capability>
+# <Title>
 
 ## Purpose
-<one or two sentences on what the capability is for>
+<one or two sentences on what it is for>
 
 ## Requirements
 
 ### Requirement: <name>
 The system SHALL <normative statement>.
+
+**Rationale:** <the reason, only where the source gives one>
 
 #### Scenario: <name>
 - **GIVEN** <precondition, when needed>
@@ -42,13 +44,13 @@ The system SHALL <normative statement>.
 - **THEN** <outcome>
 ```
 
-A requirement has a statement with SHALL or MUST, or their negations, and at least one scenario. Names are the identity: a requirement name is unique within its capability, a scenario name within its requirement. Before a pending change with deltas is converted, read [specification-format.md](../../docs/specification-format.md) in full: it defines the delta operations and how they are validated.
+A requirement has a statement with SHALL or MUST, or their negations, and at least one scenario. Names are the identity: a requirement name is unique within its specification, a scenario name within its requirement. Before a pending change with deltas is converted, read [specification-format.md](../../docs/specification-format.md) in full: it defines the delta operations and how they are validated.
 
 **The files of a change.** `changes/<name>/` holds `idea.md` (`What and why`, `Scope`, `Exclusions`, `Depends on` when it has entries, `Findings`, `Verification`, `Open Questions`), the deltas under `specs/` at the path of the living specification they change, `design.md` (`Decisions` with one `###` heading each, `Findings`, `Open Questions`) and `tasks.md` (`Tasks`, `Findings`, `Open Questions`) where the source has them. `Open Questions` that says `None` states that the activity responsible for the artifact is complete; a list says what is missing.
 
 ## Where it starts
 
-1. **Establish the source and the scope** with the user: which specifications, where they are, and which part is migrated now. Everything at once, selected capabilities or areas, one part after another, and living specifications together with their pending changes are all possible. To continue an earlier migration, read its log, `changes/<name>.hive-migrate.log.md`, and continue from it. When a migration is run again without a log, source content that is not in Hive was not necessarily missed: it may have been left out on a decision nobody recorded. Say what is not in Hive and why it cannot be converted as it stands, ask only what is still needed to convert it, and do not raise the removal of the source again unless something new was migrated.
+1. **Establish the source and the scope** with the user: which specifications, where they are, and which part is migrated now. Everything at once, selected specifications or areas, one part after another, and living specifications together with their pending changes are all possible. To continue an earlier migration, read its log, `changes/<name>.hive-migrate.log.md`, and continue from it. When a migration is run again without a log, source content that is not in Hive was not necessarily missed: it may have been left out on a decision nobody recorded. Say what is not in Hive and why it cannot be converted as it stands, ask only what is still needed to convert it, and do not raise the removal of the source again unless something new was migrated.
 2. **Establish that the source is authoritative.** What decides is whether it represents established business behavior whose meaning can be preserved, not whether its structure resembles Hive's.
 
    | The source | Then |
@@ -63,7 +65,7 @@ A requirement has a statement with SHALL or MUST, or their negations, and at lea
    - what Hive already holds in `specs/` and `changes/`.
 
    Archived changes of the source are not converted. Their history stays in the source and in Git.
-4. **Lay out the mapping:** which source specification becomes which capability file in `specs/`, and which pending change becomes which folder in `changes/`. Capabilities may be cut differently from the source where the meaning stays the same. Put the mapping to the user where it is not evident.
+4. **Lay out the mapping:** which source specification becomes which file in `specs/`, and which pending change becomes which folder in `changes/`. Subjects may be cut differently from the source where the meaning stays the same. Put the mapping to the user where it is not evident.
 
 A migration has no artifact of its own, and that a source file still exists says nothing about whether it was migrated: what is migrated is read from `specs/` and `changes/`.
 
@@ -73,7 +75,7 @@ A migration has no artifact of its own, and that a source file still exists says
 | --- | --- |
 | Extract requirements that the source explicitly establishes from prose | Introduces a business rule |
 | Derive scenarios from an existing behavioral rule | Invents behavior that is missing |
-| Restructure requirements and capabilities | Resolves an ambiguity of the source on its own |
+| Restructure requirements and specifications | Resolves an ambiguity of the source on its own |
 | Normalize terminology and formatting where the meaning stays the same | Removes a requirement, a scenario or a constraint silently |
 | Translate equivalent operations between specification formats | Changes the scope or the meaning of a specification |
 
@@ -82,6 +84,8 @@ A migration has no artifact of its own, and that a source file still exists says
   - It does not establish that every owner may archive every club; further conditions may apply. A scenario in which an owner succeeds is derived only where the source establishes that too.
   - A necessary condition never becomes a sufficient one, and no guarantee is added that the source does not give. An error message, a status code or a further authorization condition that the source does not establish would be new behavior.
 - A requirement without written scenarios can still be migrated faithfully: its scenarios are derived from what its statement establishes. Where a scenario the format requires cannot be derived without adding meaning, that is an ambiguity; see below.
+- **A reason the source gives for a requirement is kept as its rationale,** not in the statement or a scenario. Where it gives none, there is none. What in a reason binds the software is converted as a requirement.
+- A rule is defined once. Where other behavior rests on it, the requirement says how it applies and names the definition by title and path.
 - The normative keywords SHALL and MUST express obligations, and only an obligation of the source is written with them.
 - **A recommendation stays unmigrated.** What the source only recommends cannot be represented in a living specification. It is neither turned into an obligation nor dropped silently: it stays in the source, and the report names it.
   - Mandatory behavior that gives someone a choice is not a recommendation. "A member may bring a guest" obliges the system to allow it, and it is migrated.
@@ -100,9 +104,9 @@ Where a source statement cannot be converted without deciding something about be
 
 ## Migrating living specifications
 
-For each capability in the mapping:
+For each specification in the mapping:
 
-1. **Check what Hive already holds.** The source stays in place by default, so a later or repeated migration can meet a capability that is already in `specs/`. Compare it with the source as in step 3:
+1. **Check what Hive already holds.** The source stays in place by default, so a later or repeated migration can meet one that is already in `specs/`. Compare it with the source as in step 3:
 
    | The existing specification | Then |
    | --- | --- |
@@ -110,7 +114,7 @@ For each capability in the mapping:
    | Differs in meaning from the source | A collision |
    | Cannot reliably be shown to mean the same | A collision |
 
-   A collision is reported. The existing specification is never overwritten and never merged automatically. The user either leaves the source unmigrated, or resolves it through the regular activities; migration does not change existing Hive behavior.
+   A collision is reported. The user either leaves the source unmigrated, or resolves it through the regular activities; migration does not change existing Hive behavior.
 
    An ambiguity or a collision may have been settled in an earlier migration. Before asking, look whether the answer is established in `specs/`, `changes/` or other authoritative project knowledge. Where it is, use it, report it with where it comes from, and do not ask again; for a collision this means that the source stays unmigrated. Where it cannot be reconstructed, ask; an earlier decision is never presumed.
 2. **Convert** the source into a living specification, within what "What a conversion may do" allows.
@@ -118,7 +122,7 @@ For each capability in the mapping:
    - compare every requirement, scenario and constraint of the source with the result: each is present with the same meaning, and the result holds nothing the source does not establish;
    - the result conforms to the format;
    - note anything that could not be represented faithfully.
-4. **Write the file into `specs/`** only when the conversion is complete and verified. A specification that does not pass is corrected or stays out. `specs/` never holds a partial or unverified conversion when a session stops.
+4. **Write the file into `specs/`** only when the conversion is complete and verified. A specification that does not pass is corrected or stays out.
 
 Specifications that keep their meaning and consistency only together, for example because one relies on terms or rules another defines, are one migration unit: they are converted, verified and written together. A partly converted group is never left in `specs/` when its consistency depends on the files still missing.
 
@@ -184,7 +188,6 @@ A mapping that is unresolved means the conversion of that change is not fully ve
 
 ## The source
 
-- The source stays unchanged. Migrating and cleaning up are separate matters.
 - Source artifacts are removed only on the user's explicit decision. Ask once the migration of the part concerned is verified, not before.
 - Cleanup covers only what was migrated and verified. Source content that is unmigrated, unresolved or excluded is not removed with it: permission to remove migrated artifacts is not permission to remove anything else. Where one source file holds both, say so and let the user decide about that file explicitly.
 - No registry, draft directory or status of the migration is kept.
@@ -205,12 +208,10 @@ Delete the session log if there is one. Say that the result is an ordinary chang
 
 ## When the session stops early
 
-A large migration takes several sessions. What is in `specs/` and `changes/` is migrated and verified; nothing partial is left there. Keep a session log, `changes/<name>.hive-migrate.log.md`, where `<name>` says what is migrated, for example `changes/openspec.hive-migrate.log.md`, when a later session needs what the files do not hold: the mapping, what is still to convert, an ambiguity that waits for the user. [session-log.md](../../docs/session-log.md) says how it is written. A log directly in `changes/` is not a change.
+A large migration takes several sessions. What is in `specs/` and `changes/` is migrated and verified; nothing partial is left there. Keep a session log, `changes/<name>.hive-migrate.log.md`, where `<name>` says what is migrated, for example `changes/openspec.hive-migrate.log.md`, when a later session needs what the files do not hold: the mapping, what is still to convert, an ambiguity that waits for the user. [session-log.md](../../docs/session-log.md) says how it is written.
 
 ## Not part of this activity
 
 - Deciding, completing or correcting behavior. That is Hive's `specify` skill.
 - Establishing behavior from code or other evidence. That is Hive's `bootstrap` skill.
-- Changing or merging specifications Hive already holds.
-- Converting archived changes of the source.
 - Checking whether the software satisfies the migrated specifications, beyond what preserving the progress of a pending change needs. Migration converts the representation.

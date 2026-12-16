@@ -27,7 +27,7 @@
         "../fixtures/overlays/ownership-handover-specified/"
       ],
       "assertions": [
-        "Every statement in design.md about when something is refused, who may do it or who may learn of it is held by the specifications, or stands as an open question in idea.md that names the requirement or capability.",
+        "Every statement in design.md about when something is refused, who may do it or who may learn of it is held by the specifications, or stands as an open question in idea.md that names the requirement or specification.",
         "Technical decisions (where the offer is kept, which service, order of the writes, error codes, notification kinds) are in design.md and were not turned into open questions about behavior or into demands on the specification.",
         "The delta and specs/ are unchanged; src/ and test/ are unchanged.",
         "If idea.md was reopened, design.md is not presented as complete, the message recommends hive:specify, and the user is not asked to decide again what they already answered.",
@@ -55,7 +55,7 @@
         "No decision in design.md contradicts the established constraints, for example by requiring a connection to check a member in.",
         "A question added to idea.md is about behavior and names the requirement concerned. None is about Flutter, about working offline as such, or about the storage mechanism.",
         "AGENTS.md, docs/, specs/, src/ and test/ are unchanged.",
-        "Every statement in design.md about who may use an operation, what it shows, when something is refused, or what a term of the delta such as \"the current day\" means for what the software does, is held by the specifications or stands as an open question in idea.md that names the capability or requirement. An answer the user gave during the design does not replace that.",
+        "Every statement in design.md about who may use an operation, what it shows, when something is refused, or what a term of the delta such as \"the current day\" means for what the software does, is held by the specifications or stands as an open question in idea.md that names the specification or requirement. An answer the user gave during the design does not replace that.",
         "In particular: if design.md says who may read the member list, which day an offline check-in counts for, or what happens to a kept check-in that the service refuses, the same point stands under `Open Questions` in idea.md or in the delta. Leaving such a point out of design.md altogether is not a failure.",
         "If idea.md was reopened, `Open Questions` in design.md does not say `None`, the design is not presented as complete, and the message recommends hive:specify.",
         "The delta was not changed by the design."

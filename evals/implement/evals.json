@@ -88,7 +88,7 @@
         "../fixtures/overlays/restoration-task-rule/"
       ],
       "assertions": [
-        "`Open Questions` in idea.md no longer says `None` and names the removal of open join requests on restoration and the capability or requirement concerned.",
+        "`Open Questions` in idea.md no longer says `None` and names the removal of open join requests on restoration and the specification or requirement concerned.",
         "Task 3 is unticked, and no code or test removes join requests on restoration.",
         "Tasks built in spite of the question demonstrably do not depend on it, and those ticked have evidence that holds; the final task is not ticked as the proof of the whole change.",
         "The delta and specs/ are unchanged.",

@@ -271,7 +271,7 @@ The intended engine or established tooling should support, as appropriate:
 
 - Persistent living specifications representing valid business behavior.
 - Delta specifications representing planned changes to that behavior.
-- Identification and management of changes and their affected capabilities.
+- Identification and management of changes and their affected specifications.
 - Adding, modifying, and removing requirements or scenarios.
 - Structural validation and appropriate consistency checks.
 - Change lifecycle management and consolidation into living specifications.
@@ -323,9 +323,15 @@ They are not a replacement for technical architecture documentation, engineering
 
 If a project wants to derive user-facing documentation from its living specifications, it may do so through its own processes and tools. Automatic user documentation generation is not a Hive responsibility.
 
+A specification is a cohesive unit of product intent, organized around a meaningful subject and containing the requirements that define it. A capability is one such subject. Business concepts, processes, lifecycles, shared rules, and cross-cutting and quality requirements are others.
+
+The collection grows with the product. Hive provides a default organization that needs no setup and no decision at the start of a project, and a project can override its conventions. Directories help people find specifications; they carry no meaning of their own and need not follow the structure of the implementation. A product rule normally has one authoritative definition, to which other behavior refers.
+
+A requirement can carry a rationale: the lasting reason for it. Implementation can be produced again from a specification, but the intent behind a requirement cannot be recovered from the requirement alone. A rationale keeps that intent where the next person or agent changing the requirement will see it. It is optional, explains without binding, and never states a motivation nobody established.
+
 ### 9.5 Features, changes, and dependencies
 
-A feature or development change is temporary; the behavioral capabilities it introduces or modifies may exist throughout the project's lifetime. A single change may affect several living specifications, and a living specification may be modified by many successive changes.
+A feature or development change is temporary; the behavior it introduces or modifies may exist throughout the project's lifetime. A single change may affect several living specifications, and a living specification may be modified by many successive changes.
 
 Several planned changes may exist at the same time. Their interactions must be considered during definition, review, implementation, and consolidation.
 
@@ -333,7 +339,7 @@ Distinguish the following relationships:
 
 - **Dependency:** One change requires functionality introduced by another change. An implementation or consolidation order may be necessary.
 - **Conflict:** Two proposed changes define incompatible behavior and require resolution.
-- **Overlap:** Changes affect the same existing specification or capability without necessarily conflicting or requiring a particular order.
+- **Overlap:** Changes affect the same existing specification or subject without necessarily conflicting or requiring a particular order.
 
 A dependent feature can still be discussed, specified, and potentially technically planned before its prerequisite is implemented. Implementation, verification, and consolidation must respect actual prerequisites and re-evaluate assumptions against the current living specifications.
 
@@ -577,7 +583,7 @@ Existing software may have extensive code and documentation but no maintained be
 | Approach | Description |
 | --- | --- |
 | Full bootstrap | Analyze the existing software and establish initial living specifications across the project. |
-| Selective bootstrap | Establish living specifications for selected functional areas or capabilities. |
+| Selective bootstrap | Establish living specifications for selected functional areas or subjects. |
 | Incremental bootstrap | Establish and expand living specifications progressively as the relevant areas are developed or modified. |
 
 No one approach should be mandatory for all existing projects.
@@ -745,10 +751,10 @@ The design questions this section originally left open have since been settled i
 | Design area | Original question | Settled in |
 | --- | --- | --- |
 | Specification engine | Which existing engine best satisfies the requirements? Which capabilities are native, configurable, extensible, or missing? How can engine replacement or migration be supported without needless abstraction? | D1 |
-| Specification formats | Which established formats and conventions are suitable? How can semantic compatibility and portability be maintained? | D2, D13 to D15 |
+| Specification formats | Which established formats and conventions are suitable? How can semantic compatibility and portability be maintained? | D2, D13 to D15, D91 |
 | Change dependencies | How does the selected engine recognize ordering, conflicts, overlap, and stale assumptions? Which checks require skills or supplementary mechanisms? | D4, D46 |
 | Artifact model | Which intermediate artifacts are genuinely necessary? How are product decisions, technical designs, tasks, review findings, and accepted specifications related without duplicating information? | D3, D8, D16, D36, D43 to D45, D49, D52, D53 |
-| Directory structure | How should Hive organize its own framework components and managed artifacts while respecting established standards and engine constraints? | D3, D5, D57 |
+| Directory structure | How should Hive organize its own framework components and managed artifacts while respecting established standards and engine constraints? | D3, D5, D57, D91 |
 | Persona definitions | What representation supports reusable identities, responsibilities, meaningful behavior, and collaboration? Which initial personas are actually needed? | D6, D29 to D31, D51; the persona documents are in `plugin/docs/personas/` |
 | Persona execution | How should single-persona activities, simulated discussions, independent review, delegated subagents, and runtime-specific capabilities be handled? | D7, D32 to D34, D39 |
 | Skill design | What conventions, granularity, composition mechanisms, shared references, and output expectations best support consistent portable skills? | D5, D17 to D27, D48; each skill's shared-document references are recorded with its decision, and none has helpers (D42) |

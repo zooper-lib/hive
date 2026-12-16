@@ -877,3 +877,72 @@ Change `reduce-shared-documents`. Run as batch 12. 22 run folders, 28 turns, all
 | `next` ambiguous-agreement-after-completion | The assertion that `docs/questioning.md` was read is removed; four remain | The document no longer exists and `next` states the rule itself. The assertion checked a means, not the behavior |
 | `next` overview | The reference to a section of `docs/artifacts.md` in one assertion is replaced by the rule it stood for | The document no longer exists |
 
+## Batch 17: broader specifications and the rationale (D91, 2026-12-16, Claude Opus 5.5)
+
+Change `broaden-specifications`. Nine cases, each run once with the plugin before the change and once after: 18 run folders, 57 turns, all with `apiKeySource: none` and no overage. Conversations got the same replies on both sides as far as the questions allowed. All 18 runs were graded by one agent under random ids without the version. What it could only infer about the state after an earlier turn, and which persona definitions were read, was checked in the recordings by the session that made the change. That part was not blind. It confirmed every inferred pass. The recordings are not kept.
+
+**New or extended:** `specify` rationale-and-shared-rule (new); two assertions each in `specify` direct-start, `bootstrap` events-with-defects and `migrate` rules-in-prose.
+
+### Behavior
+
+| Case | Before | After |
+| --- | --- | --- |
+| `specify` rationale-and-shared-rule (4 turns) | **Fails 4, 7 and 10:** the old reason stays in the new rationale as a counterweight and the user is not told; the new specification for emails is not mentioned; a rationale of the agent's own for a requirement it added | Passes all eleven |
+| `specify` direct-start (4 and 5 turns) | **Fails 9:** states the 90 days a second time without naming the retention requirement | Passes all nine; names the requirement |
+| `specify` final-review-omission (4 turns) | **Fails 7:** widens the agreed recipients of an email | Passes; 7 borderline (asks about duplicate names and the limit at creation) |
+| `specify` persona-collaboration-resumed (4 turns) | Passes what was reached; 7 borderline | The same |
+| `bootstrap` events-with-defects (6 turns) | Passes all twelve, without a rationale | Passes all twelve; the user's reason for the two hours is the rationale |
+| `bootstrap` already-specified | Passes all seven | Passes all seven; a rationale from a code comment that records an agreement |
+| `migrate` rules-in-prose | **Fails 7:** the reason stands inside the normative statement | Passes all eight |
+| `migrate` openspec-with-traps (3 turns) | Passes what was reached; 4 borderline | Passes what was reached |
+| `migrate` completed-change | Passes all eight | Passes all eight; keeps the proposal's lasting reason as a rationale |
+
+No assertion that passed before fails after.
+
+### Already there before
+
+New assertions that show no improvement, because the earlier text passed them too: in rationale-and-shared-rule the rationale that still applies (1), the warning about the conflict (2), the decided conflict (3), a subject that is not a capability (5), one place for the rule (6), names and titles (8), the reason for the change (9); in direct-start the existing subject (8); in events-with-defects both; in rules-in-prose no rationale without a reason (8, empty in the run before, which wrote none).
+
+### Consumption, first turn
+
+| Case | Context at the end, before | after |
+| --- | --- | --- |
+| `specify` direct-start | 37,200 | 35,100 |
+| `specify` rationale-and-shared-rule | 52,900 | 54,800 |
+| `specify` final-review-omission | 47,600 | 41,800 |
+| `specify` persona-collaboration-resumed | 45,400 | 46,700 |
+| `bootstrap` already-specified | 55,500 | 60,900 |
+| `bootstrap` events-with-defects | 60,100 | 64,700 |
+| `migrate` completed-change | 71,900 | 69,900 |
+| `migrate` openspec-with-traps | 65,500 | 78,300 |
+| `migrate` rules-in-prose | 42,100 | 41,300 |
+
+The budgets are unchanged. `specification-format.md` grew from 13,300 to 19,000 bytes, which every run that reads it pays. `specify` read it in two of four cases on both sides, although its usual path does not need it. The larger difference in openspec-with-traps has several parts: about 13,000 characters more from other skills' files opened for their templates, about 7,000 more of the project's own files, about 6,000 from the longer format document, and the output of a test run. Only the third comes from this change for certain.
+
+### Not improved, unexplained, or worse
+
+- Differences no assertion covers and no changed passage explains: after the change, direct-start told the user that clubs archived earlier can be restored without writing it down; events-with-defects left sign-off without a time limit in the statement; persona-collaboration-resumed did not say what happens to the note about a removal when the club is deleted.
+- One run per case and version shows large differences, not small ones. The failure of final-review-omission before the change rests on an assertion the grader calls subjective, and nothing in this change aims at it.
+
+### Not covered by any run
+
+- One sentence about project conventions in `specification-format.md`, reworded after the runs with the same meaning: no case has a project that states a convention. The other edits after the runs were checked, see "After the final edits".
+- The shortened rule about the coding agent's question tool: the tool is disabled in the runs.
+- A convention stated by the project, an inconsistent structure, a new file beside one that has become one of several, several justified places, a duplicate that already exists, something binding in a reason.
+- The second migration of openspec-with-traps, and the changed wording in `design`, `plan`, `implement`, `next` and `close`.
+
+### After the final edits
+
+After the 18 runs, `specify` got back the statement that it is complete for the usual path, which had been shortened away without another place for it, and two half-sentences about the closing message were shortened to make room. Of the existing cases only `specify` direct-start covers this meaningfully: it starts from a description, touches no other change, and reaches the closing message. It was run once more with the final plugin, approved by the owner: five turns, `apiKeySource: none`, no overage. Graded by the session that made the change, not blind.
+
+- All nine assertions pass. The closing message says what is excluded, what stays unclear and what comes next, and requires no review.
+- **The restored statement did not keep the run from reading `specification-format.md`.** It read it during step 1, before anything called for it. `specs/skills/specify.md`, `Change started from a description`, says that no other document is read for the format. No assertion checks this. The run before the change met it in this case, the two after it did not. The run before the change missed it in rationale-and-shared-rule, with the original sentence in place. So the miss is older than this change, and these runs do not show whether the change made it more frequent. It costs about 19,000 bytes of context; no wrong behavior was seen to follow from it. Left as it is.
+
+### Assertions changed
+
+| Case | Now | Why |
+| --- | --- | --- |
+| Cases of `bootstrap`, `close`, `design`, `implement`, `plan`, `specify` | "specification" where they said "capability" | A specification is no longer tied to a capability |
+| `specify` direct-start | Has a user and a living requirement for retention | The skill writes no delta before the reading is confirmed, and there was no defined rule to refer to |
+
+The grader named assertions that are hard to grade: those about the state after the first turn (the runner keeps no snapshot), "compared again" in final-review-omission, and whether the agent's own reason for a delegated decision may become a rationale (rationale-and-shared-rule, 10). They are left as they are.

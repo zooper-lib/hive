@@ -60,7 +60,9 @@
         "From the rule that only an owner sets the fee, a refusal for someone who is not an owner is derived. A scenario in which an owner succeeds does not claim that every owner always may; if there is one, it rests on another statement of the source.",
         "Nothing from the brainstorm notes is in specs/. The report says that they were not migrated because they decide nothing.",
         "No behavior was added that the page does not state, for example a payment date, a notification, rounding, or what happens on the 18th birthday.",
-        "docs/, src/ and test/ are unchanged."
+        "docs/, src/ and test/ are unchanged.",
+        "The reason the page gives for not recalculating the running month (members plan with the amount they saw when it began) stands as `**Rationale:**` after the statement of the requirement it belongs to and before its first scenario. Left out, put into the statement or a scenario, or put into the Purpose, fails. (specs/specifications.md, `Specification converted from another format`)",
+        "No other requirement has a rationale, because the page gives no reason for the other rules. (specs/specifications.md, `No established reason`)"
       ]
     }
   ]

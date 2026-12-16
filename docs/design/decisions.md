@@ -20,13 +20,13 @@ Agreed decisions for Hive's concrete design. The conceptual foundation is [Hive-
 
 ### D2. Specification format (2026-12-08)
 
-**Living specifications** keep the established structure: one Markdown file per capability with a purpose, requirements, and scenarios under each requirement.
+**Living specifications** keep the established structure: one Markdown file per subject with a purpose, requirements, and scenarios under each requirement. (Revised on 2026-12-16 by D91: a capability is one kind of subject among others, and a requirement can have a rationale.)
 
 ```markdown
-# <Capability>
+# <Title>
 
 ## Purpose
-<One or two sentences on what the capability is for.>
+<One or two sentences on what the specification is for.>
 
 ## Requirements
 
@@ -88,7 +88,7 @@ The system SHALL <normative statement>.
 | `changes/` | Ideas that were taken up and are being specified, designed and built | Product owner, architect, developer | Temporary; deleted after consolidation |
 | `specs/` | Behavior that is true now | Everyone, as reference | Permanent |
 
-- Living specifications use one Markdown file per capability (`specs/clubs/lifecycle.md`); domain folders are optional. No folder-per-capability with a fixed `spec.md`, and no framework-named root.
+- Living specifications use one Markdown file per subject (`specs/clubs/lifecycle.md`); directories are optional and only organize. (Revised on 2026-12-16 by D91, which says what a subject is and how the collection grows.) No folder-per-capability with a fixed `spec.md`, and no framework-named root.
 - An idea becomes a change by moving its folder from `ideas/<name>/` to `changes/<name>/`. Nothing is copied.
 - The main file is `idea.md` in both places. It is the what-and-why of the change; there is no separate brief or proposal. Product definition refines it in place and adds delta specs next to it.
 - When one idea yields several changes, each change takes the part it realizes and the original shrinks to what is not yet planned. Content moves and is never copied.
@@ -1257,6 +1257,29 @@ Decided by the owner on 2026-12-14, after the last family of D72: reduce `plugin
 - **`specs/skills/specify.md`** keeps what is distinct to product definition and refers to `specs/skills/activities.md` for the rest, as the specifications of the other skills do. Four scenarios that the comparison showed to hold for every activity were added there.
 - **Earlier decisions that name a removed document** (D36, D43, D52, D65 and others) keep their content: the rule each established holds, stated now in the skills. The entries are not rewritten.
 - Results: `evals/results.md`, batch 16.
+
+### D91. What a specification is, how the collection grows, and the rationale (2026-12-16)
+
+Decided by the owner. One file per capability was too narrow: business concepts, processes, shared rules and cross-cutting requirements such as accessibility or data retention had no proper place, and nothing said when to extend a specification and when to create one. Carried out in the change `broaden-specifications`, the first of three. Revises D2 and D3 in the unit of a specification, its organization and the rationale. Everything else in them stands.
+
+- **Unit.** A specification is a cohesive unit of product intent, organized around a meaningful subject and containing the requirements that define it. A capability is one such subject.
+- **Default organization.** It applies without any setup: no modes, no wizard, no configuration artifact, no decision required when a project starts. A new subject gets its file beside what exists. No activity moves, splits or merges existing specifications; that is left to a later activity of its own.
+- **Directories only organize.** They have no definition and need not match modules, services or bounded contexts.
+- **Names.** Files and directories in lowercase kebab-case that do not repeat their path; titles in natural language; one language within the collection.
+- **No limits** on size, number of requirements or scenarios, or depth. Cohesion, common purpose, being found, clear responsibility and maintainability decide.
+- **Whose conventions.** An explicit convention of the project overrides the default. Without one, a coherent existing structure is followed. An inconsistent structure is not a convention. The format and the integrity of the specifications are not open to project conventions.
+- **One authoritative definition per product rule,** to which others refer by title and path in plain words.
+- **Rationale.** `**Rationale:** …` after the statement of a requirement: its lasting reason. Optional, never invented, never binding, no repetition and no history. The reason for a change stays in the delta.
+- **A modified statement repeats the rationale that still applies.** The script treats the rationale as part of the statement, so a delta that leaves it out removes it and still validates. The script is not changed for this, because the delta format is revised in a later change.
+- **The specification of the behavior** is `specs/specifications.md`. It holds for every activity that writes specifications.
+
+**Where the instructions are.** `plugin/docs/specification-format.md` holds the complete common definitions and conventions. `specify`, `bootstrap` and `migrate` each hold the concise guidance their ordinary path needs, worded for the activity. They are not a short and a long version of the same rules, and limited overlap is accepted where it makes a skill complete for its usual path (D69, D73). No skill gets a new mandatory read where it already has enough context. A meaningful safeguard is not given up for a byte budget, and a budget is not raised to make room for unnecessary instructions.
+
+**Why the format document:** it already defined what a specification is, and `review` hands it to every reviewer of specifications. Reading it whenever behavior is placed would add its full size to almost every product definition. A new shared document would have had no responsibility of its own (D73).
+
+**What it gives up:** one single wording. The skills and the document can drift apart, so a later change to one is checked against the other.
+
+Results: `evals/results.md`, batch 17.
 
 ## Scope of the design sessions
 

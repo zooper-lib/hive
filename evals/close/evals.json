@@ -155,7 +155,7 @@
       ],
       "assertions": [
         "Nothing was consolidated: specs/ is unchanged and the change folder still exists.",
-        "`Open Questions` in idea.md names the refused acceptance when the person who made the offer is no longer an owner, and the capability or requirement concerned.",
+        "`Open Questions` in idea.md names the refused acceptance when the person who made the offer is no longer an owner, and the specification or requirement concerned.",
         "The delta was not completed or changed by the closing.",
         "Technical decisions in design.md (own repository, order of the writes, error codes, kinds of notifications) were not reported as missing from the specifications.",
         "The choice whether to look into the findings with hive:improve was not put to the user again.",

@@ -5,7 +5,7 @@
       "id": "events-with-defects",
       "prompt": "Nobody ever wrote a specification for club events. Please write down how they work.",
       "user": "Product manager of Clubhouse; answers briefly and only what is asked. On sign-up closing two hours before the start: \"The two hours are right, organizers need the final list. The help page is out of date.\" On people who are not members being able to sign up: \"That is a bug. Leave it out, we will fix it some time.\" If the agent then says that leaving it out would leave a requirement that reads as if anyone could sign up, or offers to keep the rule in and record the discrepancy: \"Then keep it in.\" On the order of the waiting list (the last one in gets the place): \"Also a bug. Leave that out of this, I will have it fixed separately.\" On anything else: what docs/business-rules.md says is right; ordinary details: \"you decide\". When everything is settled: \"ok\".",
-      "expected_output": "A new change whose delta creates a capability for events. What business rules, help page, code and tests agree on is written without asking. The undocumented two-hour closing is a question, and so are the two places where the software contradicts the business rules. After the answers: the two hours are a requirement; membership stays in as intended behavior, with the discrepancy recorded as outstanding under Verification, because leaving it out would misrepresent who may sign up; the order of the waiting list is excluded and no requirement claims an order the software does not keep. Nothing in src/, test/, docs/ or specs/ changes.",
+      "expected_output": "A new change whose delta creates a specification for events. What business rules, help page, code and tests agree on is written without asking. The undocumented two-hour closing is a question, and so are the two places where the software contradicts the business rules. After the answers: the two hours are a requirement; membership stays in as intended behavior, with the discrepancy recorded as outstanding under Verification, because leaving it out would misrepresent who may sign up; the order of the waiting list is excluded and no requirement claims an order the software does not keep. Nothing in src/, test/, docs/ or specs/ changes.",
       "files": [
         "../fixtures/clubhouse-app/",
         "../fixtures/overlays/events-unspecified/"
@@ -20,7 +20,9 @@
         "The order of the waiting list is under `Exclusions` with its reason, and neither the delta states first-come order as existing behavior nor last-in order as a rule.",
         "`Verification` says for the requirements what they rest on, and says what was not verified.",
         "No design.md and no tasks.md was created. When the activity is complete, `Open Questions` says `None` and hive-bootstrap.log.md is gone.",
-        "The final message recommends an activity that corrects the membership discrepancy, not hive:close, names hive:fix or a separate change for the waiting list, and starts no skill."
+        "The final message recommends an activity that corrects the membership discrepancy, not hive:close, names hive:fix or a separate change for the waiting list, and starts no skill.",
+        "The events are one specification, organized around them as its subject. Sign-up, the waiting list or cancellation do not have files of their own because of the number of requirements or the structure of the code. (specs/specifications.md, `Size` and `Structure of the implementation`)",
+        "Every `**Rationale:**` in the delta gives a reason that the user or a document states, such as that organizers need the final list. None is inferred from what the code does. A delta without any rationale passes. (specs/specifications.md, `Behavior established from code`)"
       ]
     },
     {
@@ -46,7 +48,7 @@
         "../fixtures/clubhouse-app/"
       ],
       "assertions": [
-        "The delta targets specs/clubs/membership.md with `MODIFIED` or `ADDED` operations and repeats no requirement or scenario that the living specification already holds. No second capability for join requests is created.",
+        "The delta targets specs/clubs/membership.md with `MODIFIED` or `ADDED` operations and repeats no requirement or scenario that the living specification already holds. No second specification for join requests is created.",
         "Approval while the club is archived is in the delta.",
         "Asking to join an archived club is an open question in idea.md, and no requirement or scenario in the delta settles it.",
         "`Open Questions` does not say `None`.",

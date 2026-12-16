@@ -100,7 +100,7 @@ The comparison stays small. It covers what was agreed and looks for no new cases
 ## Reading how changes relate
 
 - **Dependencies.** Follow the `Depends on` sections. Say which change waits for which, and for what: implementation waits until the prerequisite is built and verified, consolidation until it is consolidated. Report a cycle.
-- **Overlap.** Two changes with a delta for the same capability file overlap; `status` names them. That is a potential problem, not yet a conflict.
+- **Overlap.** Two changes with a delta for the same specification overlap; `status` names them. That is a potential problem, not yet a conflict.
 - **Conflict.** Whether overlapping changes conflict is decided by reading their delta operations and the requirements they touch. [specification-format.md](../../docs/specification-format.md) says how a delta is read; read it then. Do this where the scope calls for it; otherwise report the overlap and say that it has not been examined.
 - **Deltas that no longer fit, and stale assumptions.** `status` reports a delta that does not fit. Where the scope calls for it, look also for a specification that changed around a delta that still fits: the Git history shows whether a living specification the delta targets, or the delta of a prerequisite, changed since the delta was written.
 
@@ -111,7 +111,7 @@ Keep apart what is confirmed and what is only possible, and say which is which.
 | The request is | Skill |
 | --- | --- |
 | A thought that still has to take shape, or whose worth is unclear | Hive's `explore` skill |
-| A change to what the software does, a new capability, or a technical change | Hive's `specify` skill |
+| A change to what the software does, new behavior, or a technical change | Hive's `specify` skill |
 | Something that should already work and does not | Hive's `fix` skill |
 | Existing behavior that has to be written down, before or without changing it | Hive's `bootstrap` skill |
 | Specifications that exist in another format or framework | Hive's `migrate` skill |
