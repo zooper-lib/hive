@@ -259,6 +259,10 @@ Found while reducing the shared documents (2026-12-14, D73). The comparison of t
 - From the runs of batch 16: `migrate` reopened a completed definition over a tension older than the change in 3 of 3 runs after 0 of 3 in batch 15 with nearly the same text, so single runs of that case say little; the sentence added against it is checked on three runs. `plan` and `implement` each wrote a free line under a task that is neither `Verify:`, `Evidence:` nor `Reopened:`. `close` and `migrate` narrate their checks at length; the sentence about Hive's own workings went only into the four conversational skills.
 - The run metadata used for blind grading misses persona definitions that are read with one command for several files, which led a grader to report definitions as unread. The collector in `blind.py` in `docs/research/12-shared-documents/` needs the same pattern as `evals/run.py`.
 
+Found while broadening the specifications (2026-12-16, batch 17):
+
+- `specify` sometimes reads `specification-format.md` (about 19,000 bytes) during its first step, before anything calls for it. Its living specification says that for a change started from a description the format comes from the templates in the skill and no other document is read for it (`specs/skills/specify.md`, `Change started from a description`). It happened with the plugin before that work as well as after it, also with the sentence in place that says the skill is complete for the usual path. Whether it became more frequent is not known, no assertion checks it, and no wrong behavior was seen to follow from it. The cause is not investigated. Details in `evals/results.md`, batch 17, "After the final edits".
+
 ## Open Questions
 
 - Which of the proposals above are accepted? The order is settled (D72); the shape of a delivered skill and the completion criteria in place of the final review are carried out for four skills, the rest is not decided.
