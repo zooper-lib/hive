@@ -57,7 +57,7 @@ Known limit, accepted with the settled decision against hashes and stored histor
 
 Decided by the owner on 2026-12-16: three changes, in this order.
 
-1. **`broaden-specifications`**: taken up, see `changes/broaden-specifications/`.
+1. **`broaden-specifications`**: what a specification is, how the collection is organized and grows, and the rationale of a requirement. Its result is in `specs/specifications.md` and `plugin/docs/specification-format.md`, its decisions in D91 (`docs/design/decisions.md`).
 2. **`identify-specification-elements`**: IDs for specifications, requirements, scenarios and delta operations; references; the new delta format with `Creates`, `Target`, `Before`, `After` and `Depends on`; explicit delta dependencies, derived change dependencies and the detection of cycles over both; operations on a rationale; conversion of everything that exists. Consolidation still happens at closing. Depends on nothing; after 1 because both edit the same passages.
 3. **`consolidate-while-implementing`**: `Applied`, consolidation of single operations and groups in `implement` and `bootstrap`, the new role of `close`, the separate `discard` skill, and what incremental consolidation changes about when a dependency is fulfilled and how it ends. Depends on 2.
 

@@ -77,7 +77,7 @@ The skill SHALL decide no behavior, and SHALL return every question about what t
 
 #### Scenario: Gap found while designing
 - **WHEN** the design shows that the specifications do not say what the software does in a case, say it in a way that can be read differently, or contradict each other
-- **THEN** the question goes under `Open Questions` in `idea.md`, naming the capability or requirement, the user is told, and the design is not complete while it is open
+- **THEN** the question goes under `Open Questions` in `idea.md`, naming the specification or requirement, the user is told, and the design is not complete while it is open
 
 #### Scenario: Behavior a technical decision would settle
 - **WHEN** a technical decision would settle along the way when something is refused, under which condition, who may do it or who may learn of it

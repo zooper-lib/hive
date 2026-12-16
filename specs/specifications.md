@@ -3,7 +3,7 @@
 ## Purpose
 What a specification in Hive is, how the collection in `specs/` is organized and grows, and what a rationale is for. It holds for every activity that writes specifications; the specification of a single skill states only what is distinct to it.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Cohesive unit of product intent
 An activity that writes specifications SHALL make each one a cohesive unit of product intent: organized around one meaningful subject and containing the requirements that define it.

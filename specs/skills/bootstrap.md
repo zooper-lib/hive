@@ -29,7 +29,7 @@ The skill SHALL write a behavior as a requirement only when it is established, a
 
 #### Scenario: Suspicious or contradictory
 - **WHEN** sources disagree, the behavior looks accidental, or only an untested path shows it
-- **THEN** it is an open question in `idea.md` that names the capability and the behavior, and it is resolved by the project's knowledge or the user, never by what the code does
+- **THEN** it is an open question in `idea.md` that names the subject and the behavior, and it is resolved by the project's knowledge or the user, never by what the code does
 
 #### Scenario: Worked on from three sides
 - **WHEN** a behavior is sorted or a question is put
