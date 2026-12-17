@@ -1,0 +1,123 @@
+## MODIFIED Purpose
+What a specification in Hive is, how the collection in `specs/` is organized and grows, how its elements are identified and refer to each other, what a change to them has to state, and what a rationale is for. It holds for every activity that writes specifications; the specification of a single skill states only what is distinct to it.
+
+## ADDED Requirements
+
+### Requirement: Permanent identity
+Every specification, requirement and scenario, and every operation of a delta, SHALL have an ID of its own that is assigned by Hive's script when the element is first written down and never changes.
+
+#### Scenario: New element
+- **WHEN** a specification, a requirement or a scenario is first written down, also in a delta of a change that is not built
+- **THEN** it gets its permanent ID then, and keeps it when the change is consolidated
+
+#### Scenario: Form
+- **WHEN** an ID is assigned
+- **THEN** it consists of `SPEC-`, `REQ-`, `SCN-` or `DELTA-` and 12 random characters in uppercase Crockford Base32, and says nothing about the name, the place or the state of the element
+
+#### Scenario: Element that is renamed, moved or reworded
+- **WHEN** the name, the place or the content of an element changes
+- **THEN** its ID stays the same
+
+#### Scenario: Element that is replaced by a different one
+- **WHEN** a change gives up a requirement or a scenario and introduces a different one in its place
+- **THEN** the old one is removed and the new one added with an ID of its own
+
+#### Scenario: Who assigns
+- **WHEN** an element needs an ID
+- **THEN** the activity writes its heading without one and lets the script assign it, and never makes one up
+
+#### Scenario: Not a statement about the state
+- **WHEN** an element has an ID
+- **THEN** that does not say that it is established, built or verified: what stands in `specs/` is established, and what only a delta introduces is planned
+
+#### Scenario: Script that cannot be run
+- **WHEN** Hive's script cannot be run
+- **THEN** the specifications can be discussed and drafted, the draft has no IDs, and the definition is not complete until the script has assigned them
+
+### Requirement: References by identity
+An activity that writes specifications SHALL refer to another specification, requirement or scenario by its ID, and SHALL make clear in the sentence around it whether the reference binds.
+
+#### Scenario: Binding reference
+- **WHEN** a requirement or a scenario incorporates a rule that is defined elsewhere
+- **THEN** its sentence says how the rule applies and names the definition as `[REQ-…]`, with the title before it where that helps the reader
+
+#### Scenario: Informative reference
+- **WHEN** another element is only worth knowing about
+- **THEN** it can stand in a list under `**References:**` or in the rationale, and nothing in it becomes part of the requirement
+
+#### Scenario: Element that was moved or renamed
+- **WHEN** an element that others refer to gets another name or place
+- **THEN** the references stay valid without being changed
+
+#### Scenario: Element that is removed
+- **WHEN** a change removes an element that others refer to
+- **THEN** the same change settles what becomes of each of them, and no reference to nothing is left in `specs/`
+
+#### Scenario: Shared rule that changes
+- **WHEN** a change alters an element that others refer to
+- **THEN** those are read for whether they still say what is meant, the user is told of an effect, and the references are not taken for a complete list of what is affected
+
+#### Scenario: Behavior that is only planned
+- **WHEN** a delta refers to an element that only another pending change introduces
+- **THEN** it depends on that change, and no living specification refers to behavior that is only planned
+
+### Requirement: A change states what it starts from
+An activity that writes a delta SHALL state for everything the delta changes, renames or removes what the specification holds now, and SHALL settle with the user what is to hold when that has changed since.
+
+#### Scenario: Starting point
+- **WHEN** a delta alters the title or the Purpose of a specification, a statement, a rationale, the steps or the name of a scenario, or the name of a requirement, or removes an element
+- **THEN** it holds the present content as `Before`, filled in by the script from the specification the change builds on as soon as the operation is written, and the intended content as `After`, or the reason for a removal
+
+#### Scenario: Only what is affected
+- **WHEN** one part of a requirement changes, such as one scenario
+- **THEN** the delta holds the present content of that part, and not of the whole requirement or specification
+
+#### Scenario: What falls away
+- **WHEN** an operation is written
+- **THEN** `Before` and `After` are compared, and something that is in the one and not in the other was agreed or is put back
+
+#### Scenario: Starting point that has changed
+- **WHEN** the specification no longer holds what `Before` says
+- **THEN** the delta is not corrected without the user, also not when both changes seem to hold together: they are told what the delta expected, what holds now and what the delta wants, and settle with the activity what is to hold
+- **AND** only then is the delta revised
+
+#### Scenario: What it does not show
+- **WHEN** `Before` matches
+- **THEN** that shows that the targeted content is what the delta was written for, and is not taken as proof that nothing was left out by mistake or that no neighboring rule has changed
+
+### Requirement: Dependency of a single operation
+An activity that writes a delta SHALL name the operation of another change that one of its operations builds on, and SHALL treat the dependency between the two changes as following from it.
+
+#### Scenario: Operation that builds on another one
+- **WHEN** an operation builds on what an operation of another pending change introduces or alters
+- **THEN** it names that operation under `Depends on`, and the change depends on the other change without an entry in `idea.md`
+
+#### Scenario: Dependency that no operation shows
+- **WHEN** a change needs another one for a reason no operation shows, such as a technical preparation
+- **THEN** it is declared in `idea.md`
+
+#### Scenario: Same element, no dependency
+- **WHEN** two changes alter the same element and neither needs the result of the other
+- **THEN** no dependency is declared for that reason alone
+
+#### Scenario: Named operation that no longer exists
+- **WHEN** the operation or the change that is depended on is not among the pending changes
+- **THEN** the dependency is not taken for fulfilled: whether the behavior it stands for is established is read from the living specifications, and where they do not show it the user decides
+
+## MODIFIED Requirements
+
+### Requirement: One authoritative definition of a rule
+
+#### MODIFIED Scenario: Rule that is already defined
+- **WHEN** new behavior rests on a rule a living specification defines
+- **THEN** the requirement says in plain words how the rule applies and refers to its definition by ID, without repeating the rule
+
+### Requirement: Changing a requirement that has a rationale
+
+#### MODIFIED Scenario: Rationale that still applies
+- **WHEN** the statement of a requirement is modified and nothing is said about its rationale
+- **THEN** the rationale stays as it is
+
+#### MODIFIED Scenario: Rationale that no longer applies
+- **WHEN** a statement is modified
+- **THEN** the activity checks whether the rationale still fits the new statement, and where it does not, the user is told and it is replaced by the established new reason or removed

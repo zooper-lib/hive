@@ -2,6 +2,8 @@
 
 Regression cases for Hive's behavior (D12 in [docs/design/decisions.md](../docs/design/decisions.md)). Nothing in this directory is distributed to a project or read during a development activity.
 
+[Testing Hive](../docs/testing.md) describes the five test layers, how to choose cases and how to judge the evidence. This page covers the case format and execution.
+
 ## Layout
 
 `evals/<skill-name>/evals.json` holds the cases of one skill, in the format of the Agent Skills evaluation guidance: `prompt`, `expected_output`, `files`, `assertions`. `evals/<skill-name>/files/` holds the input files.

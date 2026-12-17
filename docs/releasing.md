@@ -52,6 +52,8 @@ After the push, `/release verify` installs the published version in both agents,
 
 ## What CI checks
 
+[Testing Hive](testing.md) explains how these checks fit together with evaluations of agent behavior.
+
 `.github/workflows/ci.yml` runs on every pull request into `main` and every push to `main`. It only checks; it creates no version and no tag.
 
 | Suite | What it checks |

@@ -41,24 +41,24 @@ Size of the conversion: Hive's own 17 specifications with 98 requirements and 34
 
 Skill size: the tests hold each skill to a budget, and `close` (56 bytes left), `bootstrap` (67) and `migrate` (188) have no room. New rules there have to replace old ones or move into the script.
 
-## What follows for the work
+## Coverage of the handover
 
-Recommendations of this exploration, for the design of the changes to take up or drop. What the owner decided since stands under "The cut":
+For the final check of the initiative against `handover.md`. A section counts as covered only once it was compared with the result, not because a change names it.
 
-- **The script writes identities and `Before`, not the agent.** An agent writes headings with names only; one operation of the script adds missing IDs, resolves the target by name and fills in `Before` from the state the change builds on. An agent that types random IDs will sooner or later invent one, and a well-formed invented ID cannot be recognized. `Before` is filled in once and never refreshed silently.
-- **The same operation converts existing specifications.** A living specification without IDs and a delta without `Target` are the same case as a fresh draft. No second format has to be supported.
-- **An ID in inline code or a code block is text, not a reference.** Hive's own specifications and documents show example IDs.
-- **A prerequisite whose delta ID is gone** is never counted as fulfilled by itself. What can be checked is whether the living specifications hold what the operation expects: its `Before` matches, the elements it refers to exist. The script reports both facts; the activity or the user concludes.
-- **The change that introduces the format converts its own deltas as its last step** and is then closed with the new script. This tests the conversion on a real pending change.
-
-Known limit, accepted with the settled decision against hashes and stored history: `Before` protects only the element an operation modifies, renames or removes. An added requirement has no `Before`, and a neighboring rule an operation merely relies on can change unnoticed. References and the search of `related` make that easier to find. Where Git history is available, the look `implement` already takes at it remains useful, as an addition.
+| Sections | Change |
+| --- | --- |
+| 6 architecture, 8 format and rationale, 9.5 shared rules | `broaden-specifications`, closed |
+| 7 identities, 9.1 to 9.4, 9.6, 9.7 references, 10 and 11 deltas and starting state, 12.1 to 12.3 and 12.5 to 12.7 dependencies, 21 parallel development, 22 file organization, 23 delta format, 26 migration | `identify-specification-elements` |
+| 12.4 when a dependency is fulfilled, 13 development state, 14 incremental consolidation, 15 applied deltas, 16 artifact responsibilities, 17 session continuity, 18 review, 19 close, 20 discard | `consolidate-while-implementing` |
+| 24 activities, 25 tooling, 27 tests and evaluations, 28 documentation, 29.9 inconsistencies, 31 technical questions | Each change for its part, the whole in the final check |
+| 2, 5 principles, 30 settled decisions | Hold for every change |
 
 ## The cut
 
 Decided by the owner on 2026-12-16: three changes, in this order.
 
 1. **`broaden-specifications`**: what a specification is, how the collection is organized and grows, and the rationale of a requirement. Its result is in `specs/specifications.md` and `plugin/docs/specification-format.md`, its decisions in D91 (`docs/design/decisions.md`).
-2. **`identify-specification-elements`**: IDs for specifications, requirements, scenarios and delta operations; references; the new delta format with `Creates`, `Target`, `Before`, `After` and `Depends on`; explicit delta dependencies, derived change dependencies and the detection of cycles over both; operations on a rationale; conversion of everything that exists. Consolidation still happens at closing. Depends on nothing; after 1 because both edit the same passages.
+2. **`identify-specification-elements`**: taken up on 2026-12-16, see `changes/identify-specification-elements/`. Depends on nothing; after 1 because both edit the same passages. Consolidation still happens at closing.
 3. **`consolidate-while-implementing`**: `Applied`, consolidation of single operations and groups in `implement` and `bootstrap`, the new role of `close`, the separate `discard` skill, and what incremental consolidation changes about when a dependency is fulfilled and how it ends. Depends on 2.
 
 Why `discard` is not a change of its own: today's discarding assumes that nothing of the change is in the living specifications yet. From the moment `implement` consolidates, that is wrong, so both have to change together.

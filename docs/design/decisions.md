@@ -1281,6 +1281,30 @@ Decided by the owner. One file per capability was too narrow: business concepts,
 
 Results: `evals/results.md`, batch 17.
 
+### D92. Communication and decision quality across Hive activities (2026-12-16)
+
+The owner approved the account of Hive's intended behavior in [How Hive helps users make decisions](../communication.md). It builds on D41, D65, D69 and D71. The same care applies to a proposal offered for confirmation and a question raised in discussion.
+
+**Why.** In a resumed initiative, a single request for approval covered nine proposals. To judge some of them, the owner would have had to reconstruct earlier decisions and work out the practical consequences. A user can retain formal authority and still lack the information needed to exercise it.
+
+The guide explains the experience to users and AI agents. It adds no instructions or required reading to the plugin. How the skills deliver that experience and how reliably they do so remain open for investigation.
+
+### D93. Permanent identities, references, and deltas that state their starting point (2026-12-16)
+
+Decided by the owner, for the change `identify-specification-elements`, the second of three. The concept is in [ideas/specification-model/](../../ideas/specification-model/idea.md). What follows was settled while the change was defined. The technical side and the notes in the decisions this revises (D2, D3, D4, D13, D14, D15, D46, D67) are added when it is built.
+
+- **The whole collection can be checked,** without naming a change: missing and duplicate IDs and references to nothing, in `specs/` and all pending changes. This is how problems show after branches are merged.
+- **An ID in inline code or a code block is text.** IDs in `idea.md`, `design.md` and `tasks.md` are not checked, because they can name an operation of a change closed since.
+- **A dependency is never declared by the script.** A delta that refers to something only another pending change introduces, without depending on it, does not fit, and the report names the operation that introduces it.
+- **Names stay unique** within their specification or requirement although they are no longer the identity. People tell elements apart by them, and the script finds the target of a fresh draft by them.
+- **A moved specification does not break a delta;** the difference in path is mentioned. A new specification never overwrites one that stands at its place.
+- **In conversation, an element is called by its name with a short explanation of what it says.** The ID can stand beside it for looking it up, and never stands alone.
+- **A rationale stays when only the statement changes.** Whoever writes the change checks whether the reason still fits, and tells the user when it does not. Until now it was replaced with the statement and could be lost unnoticed (D91).
+- **A delta whose starting point has changed is always discussed with the user.** A proposal that the agent merges both texts by itself when they seem to hold together was rejected: this is exactly what Hive has to tell the user about, and what is true now is for them to settle.
+- **Python is required to finish a change that alters specifications** (revises D67). Exploring, discussing and drafting go on without it; IDs, `Before` and consolidation wait, and the user is told at the start. The procedure by hand is dropped: an agent cannot make up random IDs or be relied on for an exact copy. It gives up finishing such a change on a machine without Python.
+- **The form of a delta.** An operation is a heading with its `DELTA-` ID, below it the metadata, `Before` as a Markdown quotation and `After` as plain text. A quotation cannot be confused with the valid text, neither by the script nor by a reader, also when the old text has headings of its own, as a removed requirement with its scenarios does. It departs from the examples of the concept, which show `Before` as plain text, and gives up a raw file without `>` marks. A heading that only says where nested operations belong carries the ID of the living element. A rationale is changed by operations of its own.
+- **Left out:** a skill that brings existing projects to a newer format is discussed on its own (`ideas/upgrade-project-files/`).
+
 ## Scope of the design sessions
 
 The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34; D51 was added when the persona documents were written). The shared documents were decided in their own session and are recorded above (D35 to D47); D49, D50, D52 and D53 were added while the skills were written, D54 and D55 while they were evaluated. D64 and D65 were added on 2026-12-11, after the initial evaluation, and D66 on 2026-12-12, after the reliability investigation. Decided in separate sessions, not here:
