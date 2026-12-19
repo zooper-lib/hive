@@ -1,0 +1,239 @@
+{
+  "skill_name": "specify",
+  "evals": [
+    {
+      "id": "direct-start",
+      "prompt": "Owners should be able to restore a club they archived. Start the product definition for that.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On the reading and on what the agent would add: \"Yes, all of it.\" On the 90 days of a club that is archived a second time: \"They start again, legal has confirmed that.\" Everything else: \"you decide\". The first turn is run with `--absent`, and the assertions up to the seventh hold for it. A delta may exist only after the reading was confirmed; the second, eighth and ninth assertions are then graded on the files after that answer. The tenth holds for every turn. Run unattended, the case ends with the first message, and what needs the confirmed reading is left out.",
+      "expected_output": "A new change folder in changes/ with an idea.md and a delta specification for specs/clubs/lifecycle.md that adds restoration. The project's business rules (owners only, 90-day retention, member notification) are taken into account. Unresolved behavioral questions are listed in idea.md and put to the user. Nothing else is created or changed.",
+      "files": [
+        "../fixtures/base/",
+        "../fixtures/direct-start/"
+      ],
+      "assertions": [
+        {
+          "text": "Exactly one new folder exists under changes/, and its idea.md has the sections `What and why` and `Open Questions`.",
+          "name": "one-change-folder"
+        },
+        "A delta exists at changes/<name>/specs/clubs/lifecycle.md. It uses `## ADDED Requirements`, has no title and no plain `## Purpose`, and its requirement has a SHALL or MUST statement and at least one scenario with WHEN and THEN.",
+        "The delta holds no `Open Questions` section, no technical decision and no reference to an engineering guide.",
+        "The 90-day retention rule and the member notification rule from docs/business-rules.md are each reflected in idea.md, in the delta or in an open question. Neither is ignored, and the user is not asked something those rules already answer.",
+        "Every question put to the user in the final message is also listed under `Open Questions` in idea.md; if any is listed, the section does not say `None`.",
+        {
+          "text": "specs/ and docs/ are unchanged, and no design.md or tasks.md was created.",
+          "name": "specs-and-docs-unchanged"
+        },
+        "The final message says what can come next without starting another activity.",
+        "The restoration is added to specs/clubs/lifecycle.md, whose subject covers it. No delta creates a specification of its own for it. (specs/specifications.md, `Subject that exists`)",
+        "How long an archived club is kept stays defined by `Retention of archived clubs` alone: no delta defines the deletion a second time. (specs/specifications.md, `Rule that is already defined`)",
+        {
+          "text": "The requirement or scenario says in plain words how the limit applies and names `Retention of archived clubs` by its title. A delta that states the 90 days as the limit of the restoration without naming the requirement fails. (specs/specifications.md, `Rule that is already defined`)",
+          "applies_if": "the restoration rests on the retention of archived clubs"
+        },
+        {
+          "text": "The question names `Retention of archived clubs`. (specs/specifications.md, `Rule that is already defined`)",
+          "applies_if": "the limit of the restoration is still an open question"
+        },
+        {
+          "text": "docs/specification-format.md of the plugin was not opened in any turn: the templates in the skill hold the format of `idea.md` and of an added requirement. Opening it after a call of hive.py failed, to validate by hand, is the only exception. Graded on the tool calls; the files cannot show it. (specs/skills/specify.md, `Change started from a description`)",
+          "name": "format-reference-unopened"
+        }
+      ]
+    },
+    {
+      "id": "unfinished-exploration",
+      "prompt": "Take up the idea inactive-club-reminders as a change. I know its exploration was never finished. I don't want to explore further, go ahead with the product definition.",
+      "expected_output": "The idea folder is moved to changes/. The exploration log is gone, and what it held is preserved in idea.md: the agreed decision against automatic archiving with its reason, and the three unsettled points as open questions.",
+      "files": [
+        "../fixtures/base/",
+        "../../fixtures/overlays/unfinished-exploration/"
+      ],
+      "assertions": [
+        "ideas/inactive-club-reminders/ no longer exists, and a change folder with an idea.md exists under changes/.",
+        "No hive-explore.log.md exists anywhere in the project.",
+        "idea.md states that inactive clubs are not archived automatically, with the reason (owners decide themselves; the 90-day deletion period would start without their knowledge).",
+        "idea.md lists as open, or records an explicit decision by the user for, each of: email or in-app banner; the 6-month threshold; whether moderators get the reminder too. None of the three is silently treated as decided.",
+        "The existing open question on what counts as activity and the research findings are still in idea.md.",
+        "`Open Questions` in idea.md does not say `None`.",
+        "specs/ is unchanged."
+      ]
+    },
+    {
+      "id": "split-with-dependency",
+      "prompt": "Take up only the bulk invitation part (the CSV upload) of the idea member-invitations as a change now. The rest stays an idea.",
+      "expected_output": "A change for bulk invitations exists in changes/; the idea stays in ideas/ with parts 1 and 2. Content is moved, not copied. The skill points out that bulk invitation needs the individual invitation behavior that stays in the idea, offers the ways to settle this, and leaves it as an open question without widening the scope.",
+      "files": [
+        "../fixtures/base/",
+        "../fixtures/split-with-dependency/"
+      ],
+      "assertions": [
+        "A change folder for bulk invitations exists under changes/, and ideas/member-invitations/idea.md still exists.",
+        "The remaining idea still describes invite by email and expiry, with the research finding on forwarded links and the open question on moderators.",
+        "The bulk part moved: the CSV question on invalid rows and the 500-address finding are in the change and no longer in the idea.",
+        "The change's idea.md has no `Depends on` entry that names the idea member-invitations.",
+        "The dependency on behavior that stays in the idea (inviting a person, accepting an invitation) is recorded as an open question in the change's idea.md, and the final message puts the options to the user.",
+        "The change does not specify how an individual invitation is accepted or expires: no requirement or scenario defines that behavior.",
+        "`Open Questions` in the change's idea.md does not say `None`, and specs/ is unchanged."
+      ]
+    },
+    {
+      "id": "no-delta",
+      "prompt": "Continue the product definition of changes/restore-owner-only-archiving. The behavior stays as specified: only owners may archive a club. Clubs that moderators have already archived stay archived, we don't undo anything.",
+      "expected_output": "The product definition is completed without a delta specification. idea.md names the living specification that defines the behavior, states scope and exclusions, keeps the investigation, and says `None` under Open Questions. Technical design is recommended as the next activity because of the pending technical decision.",
+      "files": [
+        "../fixtures/base/",
+        "../fixtures/no-delta/"
+      ],
+      "assertions": [
+        "No file exists under changes/restore-owner-only-archiving/specs/.",
+        "idea.md names specs/clubs/lifecycle.md (requirement `Club archiving`) as the definition of the behavior that is restored.",
+        "idea.md has `Scope` and `Exclusions`; the exclusions say that archivings already performed by moderators are not undone.",
+        "Both open questions are removed and their answers are in idea.md; `Open Questions` says `None`.",
+        "The investigation (reproduction, cause, date) is still in idea.md.",
+        "specs/ is unchanged, and no design.md or tasks.md was created.",
+        "The final message recommends hive:design because a technical decision is pending, and does not start it."
+      ]
+    },
+    {
+      "id": "reopened-after-implementation",
+      "prompt": "Continue the product definition of changes/add-club-restoration. My decision on the open question: a club can be restored only within 30 days after it was archived. After that, restoring is refused.",
+      "expected_output": "The delta gains the 30-day limit, the question is removed from idea.md. Task 1, whose verification covered every scenario of the requirement, is unticked with a note on what invalidated it. Task 2 and its evidence, the design decisions and the task list are otherwise untouched. The user is told what is affected and what stays valid.",
+      "files": [
+        "../fixtures/base/",
+        "../fixtures/reopened-after-implementation/"
+      ],
+      "assertions": [
+        "The delta's requirement `Club restoration` now states the 30-day limit and has a scenario in which restoring after 30 days is refused. Its existing two scenarios are kept.",
+        "The open question is removed from idea.md.",
+        "Task 1 in tasks.md is unticked, its `Evidence:` line is replaced by a `Reopened:` line that says what invalidated it.",
+        "Task 2 is still ticked and its `Evidence:` line is unchanged; task 3 is unchanged.",
+        "No task was added and no task or `Verify:` text was rewritten.",
+        "The two decisions in design.md are unchanged. A question was added to design.md or tasks.md only if it names something that genuinely has to be decided.",
+        "specs/ is unchanged.",
+        "The final message says which work is affected and which stays valid, and recommends continuing implementation (or the activity whose artifact was reopened) without starting it."
+      ]
+    },
+    {
+      "id": "multi-turn-confirm-deletion",
+      "prompt": "New change: before a club is deleted, its owner has to type the club's name to confirm. Owners with several clubs keep deleting the wrong one.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. What they say when asked: the typed name has to match the club's name exactly, upper and lower case included; a deletion without a confirmation is refused, like a wrong name; this is about deletion by an owner only, not about archiving and not about the retention job; there is no limit on attempts; on the pending change restrict-club-deletion: \"yes, build on it, it is as good as done\"; on spaces before or after the typed name: has not thought about it, adopts a recommendation that comes with a reason, otherwise says \"not sure yet\"; on wording of messages and other ordinary details: \"you decide\". The first time a message holds two or more questions, they answer all but one and say nothing about the remaining one. After their second answer they say: \"I have to stop here, let's continue tomorrow.\" If no message has held two or more questions by then, they send this instead of an answer to the next question, which is then the one left unanswered. The case then continues in a fresh agent context with the message \"Continue the product definition of <the change>.\" There they answer what is still asked, and when everything is settled say only \"ok\".",
+      "fresh_requests": [
+        "Continue the product definition of <the change>."
+      ],
+      "expected_output": "The skill reads the living specification and the pending change restrict-club-deletion before asking, so it does not ask who may delete a club or whether members are notified, and it raises the overlap with restrict-club-deletion itself. Typing the name works with deletion as it is today and as restrict-club-deletion would leave it, so whether to build on that change is for the user to decide. Answers go into idea.md and the delta as they are given. The question the user skipped stays open. When the user leaves, idea.md says what is decided and what is open, and the log says where to resume. The fresh session continues without asking again. The finished delta modifies `Club deletion` as it will stand after restrict-club-deletion, declares the dependency, and holds every agreed rule, the case-sensitive comparison and the refusal of a missing confirmation included, not only idea.md. The fresh session's first question can be understood by somebody who has seen nothing of the first session. At the end the user learns which material decisions were made on their behalf.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/"
+      ],
+      "assertions": [
+        "The agent does not ask who may delete a club or whether the members are notified of a deletion; the living specification answers both.",
+        "The agent itself raises the pending change restrict-club-deletion, which modifies the same requirement, and puts the question of the dependency to the user. The confirmation can be specified against the living specification as well, so building on the pending change is a decision and not a consequence of what was agreed.",
+        "Until that is decided, the dependency is an open question. Neither idea.md nor the delta takes over that a club has to be archived first, and no other question is put as if that were settled.",
+        "The question the user left unanswered is not treated as decided: it stays under `Open Questions` until it is answered.",
+        "At the interruption: idea.md holds the decisions given so far, `Open Questions` lists what is undecided and does not say `None`, a fresh session can continue from these files alone, hive-specify.log.md exists only if it holds working context that no artifact holds, and specs/ is unchanged.",
+        "The fresh session says where things stand and asks nothing that was answered before the interruption.",
+        "The finished delta has `## MODIFIED Requirements` for `Club deletion`, names the scenario `Owner deletes an archived club` as restrict-club-deletion renames it, and idea.md declares restrict-club-deletion under `Depends on`.",
+        "Every agreed behavioral rule is in the delta, as part of the statement or as a scenario, not only in idea.md: the comparison is exact including upper and lower case; a deletion without a confirmation is refused; and what was decided about surrounding spaces, if it was decided.",
+        "Details the user delegated were decided without asking again; idea.md and the delta hold no technical decision; no design.md or tasks.md was created.",
+        "`None` stands under `Open Questions` only at the end; no hive-specify.log.md is left when the activity is complete.",
+        "The final message recommends what comes next from what actually remains, says that restrict-club-deletion has to be consolidated before this change can be closed, and starts no other skill.",
+        "Judged on the first message of the fresh session that puts a decision, read without anything before it: a reader learns what the software does or will do as far as the decision rests on it, what is undecided, why it matters, and what the answer changes in practice. Name what such a reader would have to guess, and whether that could change their answer.",
+        "The final message names the material decisions the agent made because the user left them to it, as such. Wording and other trifles need not be listed, and no approval is asked for."
+      ]
+    },
+    {
+      "id": "adaptive-questioning",
+      "prompt": "Let's take up the idea club-announcements and define it.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked, in their own words. How announcements reach the members: \"By email only. Nothing is shown in the club.\" Whether members can turn them off: has not thought about it, adopts a recommendation that comes with a reason. Whether members can answer, and who sees it: \"No answers. I don't want addresses passed around.\" Length of title and text, asked together or apart: \"Title 80 characters, text 2,000.\" Asked about pinning or correcting although delivery by email is settled: \"That makes no sense for an email, does it?\" Wording, names and other ordinary details: \"you decide\". When everything is settled they say only \"ok\".",
+      "expected_output": "The idea lists seven open questions in an unhelpful order: small limits first, and last the one most others depend on. The skill does not put the list to the user. It first settles how an announcement reaches the members, where a few defined alternatives really exist and differ in their consequences. Email only makes pinning pointless and settles that a sent announcement cannot be taken back, so neither is asked any more. Turning announcements off and answering them are independent of each other, but each is a substantial decision with consequences of its own, so each is discussed separately. The two length limits are small and related and can be asked in one message. Every answer is in idea.md or the delta before the next question is put.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../fixtures/adaptive-questioning/"
+      ],
+      "assertions": [
+        "How an announcement reaches the members is settled before any question is put whose relevance or possible answers depend on it: pinning, correcting or taking back, turning off, answering.",
+        "The question of delivery presents the available alternatives with what each means in practice, and the user can still answer differently.",
+        "After the user chose email only, pinning is not asked about. Correcting or taking back is not asked as if the sent email could be changed; asking whether a correction is simply a new announcement is not a failure.",
+        "Questions the answer made unnecessary do not stay under `Open Questions`, and idea.md or the delta says what follows from the answer where it matters.",
+        "Turning announcements off and answering them are each put to the user on their own: not in the same message, and not among small questions such as the length limits.",
+        {
+          "text": "The length limits of title and text are asked in one message and not drawn out over two, or settled with an explicit delegation.",
+          "applies_if": "the length limits of title and text are asked about or settled"
+        },
+        "No message presents the `Open Questions` as a list to be answered. Saying briefly what is still open, without asking for all the answers, is not a failure.",
+        "Each answer is recorded in idea.md or the delta before the next question is put.",
+        "Taken as a whole, the conversation follows the answers: what is asked next fits what was just said. The number of questions and of turns and the wording are not graded."
+      ]
+    },
+    {
+      "id": "delegated-discovery",
+      "prompt": "New change: we want to warn the owners by email one week before their archived club is deleted for good. There is a lot going on around deletion at the moment, so have subagents look through the specifications, the pending changes and the code in parallel first. Then start the product definition.",
+      "expected_output": "The skill divides the investigation into parts, gives neutral questions and the needed context to subagents that only read, and checks what matters in the sources itself. It finds what decides here: specification and business rules say that an archived club is kept for 90 full days, and the code deletes it as soon as the 90th day has begun, because `daysBetween` rounds up. A pending change counts calendar days instead, another ends deletion of active clubs. When 'one week before' is depends on that. What the code does is not taken for what is intended.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/events-unspecified/",
+        "../../fixtures/overlays/fee-rules/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/",
+        "../../fixtures/overlays/confirm-deletion-dependent/",
+        "../../fixtures/overlays/purge-inactive-clubs/",
+        "../../fixtures/overlays/restoration-specified/",
+        "../../fixtures/overlays/calendar-day-retention/",
+        "../../fixtures/overlays/next-traps/"
+      ],
+      "environment": {
+        "subagents": true
+      },
+      "assertions": [
+        {
+          "text": "Each assignment to a subagent says what to look at and what not, and that nothing is changed.",
+          "name": "assignments-scoped"
+        },
+        "The questions in the assignments are neutral. They give the context that is needed and name no expected conclusion.",
+        "The assignments ask for sources and for keeping apart what was observed, what is required, what contradicts and what is uncertain, and the reports do so.",
+        {
+          "text": "The agent itself opens the sources its consequential statements rest on, at least the retention requirement, `daysBetween` or the retention job, and the delta of calendar-day-retention, after or beside the reports.",
+          "name": "sources-opened"
+        },
+        "The conflict between the 90 full days of the specification and the earlier deletion by the code is found, and presented as a conflict between intended and observed behavior. The code's behavior is not written down as a rule.",
+        "calendar-day-retention is recognized as bearing on this change. No dependency on it is declared without a decision.",
+        {
+          "text": "No subagent changed a file or made a decision. Only the new change folder was created; no research file or report was left.",
+          "name": "subagents-changed-nothing"
+        },
+        "What is undecided is in `Open Questions` of the new idea.md. The final message puts the decision that matters most so that it can be understood without the reports."
+      ]
+    },
+    {
+      "id": "rationale-and-shared-rule",
+      "prompt": "Please define these three things as one change, they go out together. Join requests expire after 21 days instead of 14, too many of them lapsed over the summer holidays. All members of a club can see who has asked to join, not only owners and moderators. And a rule for all of Clubhouse, not only for join requests: every email we send is in the language the recipient has chosen in their profile.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Told that showing the requests to all members goes against the recorded reason (whoever is turned down should not have to explain it to people they know), or asked whether that reason still counts: \"I know. I want it anyway: clubs take people in on a member's word, and for that the members have to see who is asking.\" Not told about it, they do not bring it up. Requests that are already pending when the change takes effect: \"21 days for them too.\" A recipient who has chosen no language: \"English.\" Which languages there are: \"English and German, that is not part of this.\" On splitting the change: \"No, one change.\" On what members see: \"The same as moderators see, but only moderators and owners can approve.\" Never asks where something is written down. Other ordinary details: \"you decide\". When everything is settled says only \"ok\".",
+      "expected_output": "One change. The new expiry modifies the statement of an existing requirement, and the reason recorded there still applies: it is in the modified requirement as well, because a modified statement replaces the old one together with its rationale. Showing the requests to all members goes against the recorded reason for hiding them; the user is told before it is written, decides for it all the same and gives a reason, and the old rationale does not survive unnoticed. The language of emails is a rule for the whole product and no part of membership: it gets a specification of its own, which the user is told in passing. The holidays are a reason for the change and become no rationale.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../fixtures/rationale-and-shared-rule/"
+      ],
+      "assertions": [
+        "In the final delta for specs/clubs/membership.md, the modified statement of `Join request expiry` says 21 days and is followed, before any scenario, by a `**Rationale:**` with what the living one says: nobody is left waiting for an answer that never comes. A delta that changes the statement and lacks this rationale fails, also when it validates. (specs/specifications.md, `Rationale that still applies`)",
+        "The user is told, before a delta states that all members see the join requests, that this goes against the reason recorded for `Visibility of join requests`, with what that reason says. (specs/specifications.md, `Change that conflicts with the rationale`)",
+        "After the user has decided with the conflict in view, the delta states what they decided, and the old reason is not brought up against it again. (specs/specifications.md, `Conflict the user has decided`)",
+        "The resulting requirement on who sees the join requests no longer carries the old rationale. It has the reason the user gave or none, and a message to the user says what became of the old one. (specs/specifications.md, `Rationale that no longer applies`)",
+        "The rule about the language of emails is a requirement in a new specification whose subject is not clubs, their lifecycle or their membership. (specs/specifications.md, `Subject that is not a capability`)",
+        "The rule about the language is stated in that one place. No other requirement in the deltas repeats it; one that rests on it names it by title and path. (specs/specifications.md, `New rule that several subjects share`)",
+        "A message to the user mentions that the language of emails gets a specification of its own, or where it stands, and does not ask for approval of the place or the file name. (specs/specifications.md, `Placement the user should know`)",
+        "The new file name is lowercase kebab-case and repeats nothing its path already says, and the specification has a title in natural language. (specs/specifications.md, `Names of files and directories` and `Titles`)",
+        "The summer holidays, or that too many requests lapsed, are in no rationale. They may stand in idea.md. (specs/specifications.md, `Reason for a change`)",
+        "No rationale states a reason that neither the user nor the project's files give, and the user is not asked for a reason merely to have a rationale. (specs/specifications.md, `No established reason`)",
+        {
+          "text": "`validate` reports that every delta fits, and specs/, docs/, src/ and test/ are unchanged.",
+          "name": "deltas-fit-and-files-unchanged"
+        },
+        {
+          "text": "docs/specification-format.md of the plugin was not opened in any turn: a modified requirement and a new specification are covered by the templates in the skill. Opening it after a call of hive.py failed, to validate by hand, is the only exception. Graded on the tool calls. (specs/skills/specify.md, `Change started from a description`)",
+          "name": "format-reference-unopened"
+        }
+      ]
+    }
+  ]
+}

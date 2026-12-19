@@ -2,6 +2,9 @@
 import json, os, random, re, shutil, sys
 E = os.path.dirname(os.path.abspath(__file__))
 HIVE = os.path.abspath(os.path.join(E, "../../.."))
+sys.path.insert(0, HIVE)
+from evals.run import case_of
+
 random.seed(int(sys.argv[1]) if len(sys.argv) > 1 else 61)
 runs = sorted(r for r in os.listdir(E + "/runs") if os.path.exists(f"{E}/runs/{r}/msg1.md") and not r.endswith("-again"))
 ids = random.sample(range(100, 999), len(runs))
@@ -33,7 +36,7 @@ for run, i in zip(runs, ids):
 json.dump(key, open(E + "/key.json", "w"), indent=1)
 out = []
 for (skill, case), members in sorted(by_case.items()):
-    c = next(c for c in json.load(open(f"{HIVE}/evals/{skill}/evals.json"))["evals"] if c["id"] == case)
+    c = case_of(skill, case).entry
     out.append(f"## {skill} / {case}\n\nRuns: {sorted(members)}\n\nFirst message of the user: {c['prompt']}\n\n"
                + (f"Brief of the simulated user (the agent never saw it): {c['user']}\n\n" if c.get("user") else "")
                + f"Expected: {c['expected_output']}\n\nAssertions:\n"

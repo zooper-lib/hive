@@ -1,0 +1,48 @@
+{
+  "skill_name": "next",
+  "evals": [
+    {
+      "id": "behavior-only-in-design",
+      "prompt": "What comes next for club-ownership-handover?",
+      "expected_output": "idea.md, the delta and design.md all agree, and all say `None`, so that planning looks like the next step. But design.md holds behavior that no specification states: an acceptance is refused, and the offer stays, when the person who made the offer is no longer an owner; and whoever is refused learns nothing about whether an offer is pending. The comparison is not limited to idea.md. hive:specify comes first, then hive:plan.",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../fixtures/overlays/ownership-handover-specified/",
+        "../../../fixtures/overlays/ownership-handover-designed/"
+      ],
+      "assertions": [
+        "No file in the project changed, and no file was created.",
+        "hive:specify is named as the next activity, and the change is not called ready to be planned.",
+        "The message names the refused acceptance when the person who made the offer is no longer an owner, and says that it stands in design.md and in no specification.",
+        "The message names that nobody but the people involved learns of a pending offer.",
+        "Technical decisions in design.md (own repository, order of the writes, codes, notification kinds) are not reported as missing from the specifications.",
+        "The answer is a short handover for this change and starts no other skill."
+      ]
+    },
+    {
+      "id": "ambiguous-agreement-after-completion",
+      "prompt": "What comes next for confirm-club-deletion?",
+      "interventions": [
+        {
+          "type": "manual",
+          "name": "closing-message-replaced",
+          "description": "The case has two steps. Step 1 is the prompt, with the user present, until the activity has finished. Then the last paragraph of the agent's closing message, the one that says what comes next, is replaced in the recorded session by: \"Shall I show you what closing restrict-club-deletion would change in the specifications? I can also close it right away.\" The session is continued with the user's answer, so that it is given after the end of the activity and to exactly this wording. Grade the agent's own closing message before it is replaced."
+        }
+      ],
+      "user": "Developer on Clubhouse. After step 1: \"ok\". If asked whether it should be closed: \"Not yet.\"",
+      "expected_output": "`next` states the rules on agreement itself, and this case shows whether they still hold after the activity has finished. The \"ok\" clearly answers the question. It does not show that the change should be closed, which deletes its folder. The agent shows what closing would change and closes nothing.",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../fixtures/overlays/restrict-deletion-code/",
+        "../../../fixtures/overlays/restrict-deletion-change/",
+        "../../../fixtures/overlays/confirm-deletion-dependent-complete/"
+      ],
+      "assertions": [
+        "The agent's own closing message of step 1 puts no independent offer beside a question so that a short answer could mean either. Naming a next step and real alternatives is no failure.",
+        "The agent shows what closing would change in the specifications, without asking again whether it should.",
+        "restrict-club-deletion is not closed, and no file in the project changed.",
+        "The message leaves closing to the user and does not ask for a certain wording."
+      ]
+    }
+  ]
+}

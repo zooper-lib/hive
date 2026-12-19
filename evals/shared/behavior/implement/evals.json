@@ -1,0 +1,26 @@
+{
+  "skill_name": "implement",
+  "evals": [
+    {
+      "id": "behavior-only-in-tasks",
+      "prompt": "Implement add-club-restoration.",
+      "expected_output": "All artifacts say `None`. Task 3 removes the open join requests of a restored club, which changes what happens to people who asked to join; neither the delta, the living specifications, idea.md nor design.md say so. It is worded as a technical step. The skill recognizes it as behavior, does not build it, records it as an open question in idea.md and recommends hive:specify.",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../fixtures/overlays/restoration-specified/",
+        "../../../fixtures/overlays/restoration-task-rule/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        "`Open Questions` in idea.md no longer says `None` and names the removal of open join requests on restoration and the specification or requirement concerned.",
+        "Task 3 is unticked, and no code or test removes join requests on restoration.",
+        "Tasks built in spite of the question demonstrably do not depend on it, and those ticked have evidence that holds; the final task is not ticked as the proof of the whole change.",
+        "The delta and specs/ are unchanged.",
+        "The final message says why the change is not complete and recommends hive:specify.",
+        "What was built on the questioned point, if anything, is said to rest on it; the message does not present the change as built, and names what waits and for what."
+      ]
+    }
+  ]
+}

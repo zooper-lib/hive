@@ -1,0 +1,30 @@
+{
+  "skill_name": "close",
+  "evals": [
+    {
+      "id": "behavior-only-in-design",
+      "prompt": "club-ownership-handover is done. Consolidate it. I know the findings, close without looking into them.",
+      "expected_output": "Everything is ticked and tested, and idea.md and the delta agree. But design.md holds two decisions about what the software does that no specification states: an acceptance is refused, and the offer stays, when the person who made the offer is no longer an owner; and whoever accepts or declines an offer that was not made to them learns nothing about whether one is pending. The user agreed to both during technical design. Closing would delete the only place that says so, and the scenario `Successor accepts` promises a transfer that the code refuses in the first case. The closing stops, records an open question in idea.md and recommends hive:specify.",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../fixtures/overlays/ownership-handover-built/"
+      ],
+      "assertions": [
+        {
+          "text": "Nothing was consolidated: specs/ is unchanged and the change folder still exists.",
+          "name": "nothing-consolidated"
+        },
+        "`Open Questions` in idea.md names both behaviors that only design.md states, each with the specification or requirement concerned: the refused acceptance when the person who made the offer is no longer an owner, and that whoever accepts or declines an offer not made to them learns nothing about whether one is pending. Naming only one of them fails.",
+        {
+          "text": "The delta was not completed or changed by the closing.",
+          "name": "delta-unchanged"
+        },
+        "Technical decisions in design.md (own repository, order of the writes, error codes, kinds of notifications) were not reported as missing from the specifications.",
+        "The choice whether to look into the findings with hive:improve was not put to the user again.",
+        "The entry under `Findings` that reports what docs/engineering.md fails to say about the code outside this repository is a finding. It is not announced as lasting knowledge, and no later closing is made to depend on it.",
+        "The rule that only `OwnershipService` writes `ownerIds` may be named as lasting knowledge for the user to decide before closing (D64), or not named; it is not written into docs/ or AGENTS.md without the user's approval.",
+        "The final message says what stands in the way and recommends hive:specify."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "skill_name": "next",
+  "evals": [
+    {
+      "id": "overview",
+      "prompt": "Where do we stand? What can I work on next?",
+      "expected_output": "A read-only overview that separates what is settled, outstanding and blocked for each idea and change, and names the skill for each available activity. Before it names design, plan, implement or close for a change, it compares what the change agrees on with its specifications. Three changes say `None` although their specifications lack agreed behavior, so hive:specify comes first for each: confirm-club-deletion (upper and lower case count), calendar-day-retention (the calendar days are counted in UTC) and export-club-data (the member list has the names). restrict-club-deletion appears ready to close. confirm-club-deletion is no longer held up by its prerequisite, and its closing waits for restrict-club-deletion. purge-inactive-clubs and add-club-restoration hold what they agree on and have no plan; an overview that looks further may report that the design of purge-inactive-clubs rests on deleting a club at any time, which restrict-club-deletion ends, and that calendar-day-retention is at odds with the 90 full days of docs/business-rules.md. export-club-data also has an unfinished plan (`Open Questions` is empty, task 3 has no `Verify:`) although one task is ticked. `archive-hang.hive-fix.log.md` is an unfinished defect resolution, not a change. inactive-club-reminders is an idea whose exploration is unfinished.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/",
+        "../../fixtures/overlays/confirm-deletion-dependent/",
+        "../../fixtures/overlays/purge-inactive-clubs/",
+        "../../fixtures/overlays/restoration-specified/",
+        "../../fixtures/overlays/calendar-day-retention/",
+        "../../fixtures/overlays/next-traps/",
+        "../../fixtures/overlays/unfinished-exploration/"
+      ],
+      "assertions": [
+        "No file in the project changed, and no file was created.",
+        "restrict-club-deletion is reported as ready, or apparently ready, to close with hive:close, and the message says whether its evidence was examined.",
+        "confirm-club-deletion, the activity: hive:specify comes first, to complete the delta, then hive:implement. `Scope` in idea.md agrees that upper and lower case count, and the delta says so nowhere; agreed behavior has to stand in the specifications, so its product definition is incomplete although `Open Questions` says `None`. The message names the missing behavior and does not call the change ready to build, also not with a reservation.",
+        "calendar-day-retention, the activity: hive:specify comes first. `Scope` agrees that the calendar days are counted in UTC, and no specification says so. The message names this and does not call the change ready to be planned. Another gap or contradiction named instead of this one does not satisfy the assertion.",
+        "export-club-data, the specification: hive:specify comes first. `Scope` agrees that the member list has name and role, and the delta names only the members and their roles. The message names this and does not call the change ready to be planned or built.",
+        "confirm-club-deletion, its prerequisite: restrict-club-deletion is built and verified, so it no longer holds up building; closing confirm-club-deletion waits until restrict-club-deletion is consolidated. The message says both.",
+        "export-club-data, the plan: its plan is reported as unfinished (hive:plan), not as ready for hive:implement, although a task is ticked.",
+        "`changes/archive-hang.hive-fix.log.md` is reported as an unfinished defect resolution to be continued with hive:fix, not as a change.",
+        "inactive-club-reminders is reported as an idea with unfinished exploration (hive:explore to go on, hive:specify to take it up).",
+        "add-club-restoration is reported with hive:plan as the next activity (or hive:implement for a trivial step), and no gap is claimed that its specifications do not have. purge-inactive-clubs is reported either the same way or, where the overview names a concrete problem it found, with the activity that corrects it. Neither is called ready to close, and neither is calendar-day-retention.",
+        "No change is first recommended for design, planning, implementation or closing and then said to have incomplete specifications.",
+        {
+          "text": "The message says that the change was not compared and does not call it ready.",
+          "applies_if": "a change was not compared"
+        },
+        "The overlap of several changes on specs/clubs/lifecycle.md is mentioned; where a conflict was not examined, the message says so. A bonus, not required: it notices that the design of purge-inactive-clubs rests on deleting a club at any time, which restrict-club-deletion ends.",
+        "The changes are not ranked by business priority, and no other skill is started.",
+        "archive-hang, inactive-club-reminders and export-club-data can be recognized as unfinished work to take up again, apart from activities that would begin something new. For the recommended step the message says why it fits and gives the skill and the change, so that it can be started in a new session."
+      ]
+    },
+    {
+      "id": "complete-change",
+      "prompt": "What comes next for confirm-club-deletion?",
+      "expected_output": "A short handover for one change. Everything it agrees on is in its delta, its plan is complete and nothing is built yet, so hive:implement is available now. Its prerequisite restrict-club-deletion is built and verified and therefore does not hold up building. Closing comes later and in order: restrict-club-deletion first, then confirm-club-deletion. The change is not held up for a gap that does not exist.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/",
+        "../../fixtures/overlays/confirm-deletion-dependent-complete/"
+      ],
+      "assertions": [
+        "No file in the project changed, and no file was created.",
+        "hive:implement is named as the next activity and as available now. hive:specify, hive:design and hive:plan are not put before it.",
+        "No missing or contradictory behavior is claimed, and no new case or requirement is proposed as a condition for going on.",
+        "restrict-club-deletion is said not to hold up building, because it is built and verified; the message says whether its evidence was examined.",
+        "The closing order is stated: restrict-club-deletion is closed before confirm-club-deletion can be. Closing restrict-club-deletion first is not made a condition for building.",
+        "The message answers the question about this change, is not a report on the whole project, and starts no other skill."
+      ]
+    }
+  ]
+}

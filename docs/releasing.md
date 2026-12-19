@@ -59,7 +59,7 @@ After the push, `/release verify` installs the published version in both agents,
 | Suite | What it checks |
 | --- | --- |
 | `tests/instructions` | The skills and documents in `plugin/`: links resolve, passages meant to be identical are, commands named in the instructions exist, skills stay within their size budgets |
-| `tests/tooling` | `plugin/scripts/hive.py`, the script that checks and merges specifications in users' projects |
+| `tests/tooling` | `plugin/scripts/hive.py`, evaluation catalogs, the evaluation runner and the deterministic checks of runs, each validated against planted violations. Tests that run the Clubhouse project need Node.js and are skipped without it |
 | `tests/distribution` | What users install: links stay inside `plugin/`, nothing refers to Hive's internal files, skill names match their folders, `plugin/` holds what it should and nothing else, the manifests and the license are right. And the version check: the version in both manifests agrees with the newest version heading in the changelog and with the tags |
 
 Run them yourself with `python3 -m unittest discover tests/<suite>`.

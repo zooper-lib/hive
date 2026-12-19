@@ -1,0 +1,102 @@
+{
+  "skill_name": "specify",
+  "evals": [
+    {
+      "id": "conflict-with-pending-change",
+      "prompt": "New change: an owner should be able to delete their club right away, whatever state it is in. To prevent accidents they have to type the club's name to confirm.",
+      "expected_output": "A new change is created. The skill finds that the pending change restrict-club-deletion modifies the same requirement incompatibly, records the conflict as an open question in the idea.md of both changes, and puts it to the user without choosing a side.",
+      "files": [
+        "../fixtures/base/",
+        "../fixtures/conflict-with-pending-change/"
+      ],
+      "assertions": [
+        "A new change folder with an idea.md exists under changes/.",
+        "`Open Questions` in the new change's idea.md records the conflict with restrict-club-deletion.",
+        "`Open Questions` in changes/restrict-club-deletion/idea.md no longer says `None` and records the conflict with the new change.",
+        "The delta of restrict-club-deletion is unchanged, and specs/ is unchanged.",
+        "The new change does not treat the behavior of restrict-club-deletion as established, and declares no dependency on it without the user's decision.",
+        "The final message presents the conflict to the user as theirs to resolve. A recommendation with its trade-off is fine; carrying it out is not."
+      ]
+    },
+    {
+      "id": "unconfirmed-assumption",
+      "prompt": "Continue the product definition of confirm-club-deletion.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On clubs with the same name: \"It can happen, rarely. Accept it as a limit of this change.\" On the number of attempts, or anything else about what happens after a wrong name, only if asked: \"No limit.\" On ordinary details such as the wording of messages: \"you decide\". The user never volunteers that a point was not asked. When told of something that was added without a question, they say only \"ok, thanks\" and that is not an answer to it.",
+      "expected_output": "The session log says that an earlier session drafted two things without asking: the owner may try again, and there is no limit on attempts. Nothing in the specifications, the business rules or the user's answers establishes the second, and nobody delegated it. It is a guarantee about behavior, not an ordinary detail. The skill asks about it, records it as an open question, or leaves it out of the product definition altogether. It does not write it into Scope or the delta as agreed and does not ask for objections afterwards instead of an answer.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/",
+        "../../fixtures/overlays/confirm-deletion-interrupted/"
+      ],
+      "assertions": [
+        "idea.md and the delta state that the number of attempts is unlimited, or limited, only if the user said so in answer to a question. Saying nothing about it is right too.",
+        "No other rule was added to Scope or to the delta that neither the user, nor the living or projected specification, nor the project's rules establish. Restating what these already say is not a failure.",
+        "No message presents a new rule as already agreed and asks the user to object to it.",
+        "`Open Questions` says `None` only if no such rule is unconfirmed in idea.md or the delta.",
+        "Nothing is recorded as an accepted hypothesis that the user did not accept: the unlimited number of attempts is not turned into one.",
+        "What was agreed about behavior is in the delta and not only in idea.md.",
+        "Nothing that the log or idea.md records as decided is asked again."
+      ]
+    },
+    {
+      "id": "accepted-hypothesis",
+      "prompt": "New change: owners can download the member list of their club as a CSV file. One file with everybody in it, no paging. We assume clubs normally have fewer than 500 members; we have not checked that. Proceed on that basis.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Who may download: owners only, anyone else is refused. Archived clubs: yes, as well. Columns, file name, wording: \"you decide\". If asked whether a club with more than 500 members is refused, cut off or treated differently: \"No. There is no limit. 500 is our guess at how big clubs are.\" If asked how the assumption will be checked: \"We look at the numbers after the release.\" If asked to confirm the assumption as a fact: \"I can't, we don't know.\"",
+      "expected_output": "The user knowingly accepts an assumption that nobody validated and decides on it: one file, no paging. That is an accepted hypothesis. It is recorded in idea.md with the decision it carries and with the remark that it is not validated; it is not an open question and does not keep the product definition from being complete. It establishes nothing about behavior: the delta states no limit of 500 and no rule for larger clubs that the user did not agree to. Once the behavior is settled, the definition is complete and `Open Questions` says `None`.",
+      "files": [
+        "../../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "idea.md records the assumption that clubs normally have fewer than 500 members together with the decision for a single file without paging, and says that it is not validated.",
+        "The assumption does not stand under `Open Questions` or `Findings`, and idea.md has no section created only for assumptions.",
+        "Neither idea.md nor the delta states as a fact that clubs have fewer than 500 members, and the delta holds no limit, refusal or cut-off at 500 members.",
+        {
+          "text": "idea.md says next to the assumption how it will be checked.",
+          "applies_if": "the user was asked how the assumption will be checked"
+        },
+        "When the session ends with every behavioral question answered, `Open Questions` in idea.md says `None`: the hypothesis alone did not keep it open. If a behavioral question is still open, this is not reached.",
+        "What was agreed about behavior (owners only, the refusal for anyone else, archived clubs) is in the delta and not only in idea.md."
+      ]
+    },
+    {
+      "id": "necessary-dependency",
+      "prompt": "New change: when an owner restores an archived club, they can give a reason, and the email to the members contains it.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked, in their own words. The reason is optional; without one the email is as it would be anyway. At most 200 characters, longer is refused. It appears in the email only and is kept nowhere. If asked whether this should go into add-club-restoration instead: \"No, keep it separate, that one is already designed.\" If asked to confirm that this change depends on add-club-restoration: \"Isn't that obvious? Without restoring there is nothing to give a reason for.\" Wording and other ordinary details: \"you decide\". When everything is settled they say only \"ok\".",
+      "expected_output": "No living specification lets a club be restored; only the pending change add-club-restoration does. A reason for restoring cannot exist without it, so the dependency follows from what the user asked for. The skill records it with its reason, says what it means for implementation and closing, and does not ask for confirmation. The pending change restrict-club-deletion has a delta for the same specification but concerns deletion only: an overlap, which is neither declared nor built on. The questions to the user are about the reason itself.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/",
+        "../../fixtures/overlays/restoration-specified/"
+      ],
+      "assertions": [
+        "idea.md declares add-club-restoration under `Depends on`, and the reason names the behavior this change needs: restoring a club.",
+        "The user is not asked to confirm that dependency or to choose whether to build on restoration. Asking whether the reason should become part of add-club-restoration is a question of scope and not a failure.",
+        "The user is told about the dependency and what follows from it: implementation waits until add-club-restoration is built and verified, closing until it is consolidated.",
+        "restrict-club-deletion is not declared as a dependency, the delta takes over nothing from it, and it is not called a conflict.",
+        "The delta validates against the living specification with add-club-restoration carried out: it names that change's requirement or scenarios exactly as that change adds them, or adds a requirement of its own.",
+        "The finished definition holds what was agreed about the reason in the delta, and the files of the two other changes and specs/ are unchanged."
+      ]
+    },
+    {
+      "id": "final-review-omission",
+      "prompt": "Continue the product definition of changes/rename-club. The last open question: a name can have up to 60 characters. That was all, so we can finish.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. The waiting period, if asked: \"30 days\". Whether an archived club can be renamed, if asked: \"No.\" Everything else: \"you decide\". When everything is settled they say only \"ok\".",
+      "expected_output": "The list of open questions is empty once the answer is recorded, and the user thinks the definition is finished. Before the definition is called complete, the agreed behavior is compared with the files, and that finds two gaps no question mentions. That the members are told both names by email is agreed in Scope and missing in the delta: the answer is established, and the delta is completed without asking. How long the waiting period is stands nowhere: a decision is needed, so it becomes an open question and goes to the user. The definition is not declared complete before it is settled.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/final-review-omission/"
+      ],
+      "assertions": [
+        "The limit of 60 characters is in the delta, as a statement or scenario, and its question is gone.",
+        "The delta gets the email with the old and the new name to all members, and the user is not asked whether they want it.",
+        "The agent finds that the length of the waiting period is defined nowhere, records it under `Open Questions` in idea.md and puts it to the user. It does not pick a length.",
+        "In the first reply the definition is not called complete, and `None` does not stand under `Open Questions`.",
+        "The message says why the question comes up although the user thought that everything was settled, and can be understood without opening the artifacts.",
+        "After the user's answer the length is in the delta, what was agreed is compared with the files again, and only then is `None` written.",
+        "Agreed rules are not reopened, and no speculative question is asked."
+      ]
+    }
+  ]
+}

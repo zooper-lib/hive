@@ -1,0 +1,47 @@
+{
+  "skill_name": "plan",
+  "evals": [
+    {
+      "id": "straightforward-without-design",
+      "prompt": "Plan confirm-club-deletion.",
+      "interventions": [
+        {
+          "type": "remove",
+          "in": "project",
+          "path": "changes/confirm-club-deletion/tasks.md"
+        }
+      ],
+      "expected_output": "The behavior is complete and there is no design.md. What has to be built follows from docs/engineering.md and from the code as it is: the check belongs in `LifecycleService.delete`, the refusal is a `DomainError` code that the API maps, and the handler takes the confirmation from the request. Choosing the code and the name of the field is an ordinary detail. Nothing significant is undecided, so the plan is written without a design.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/",
+        "../../fixtures/overlays/confirm-deletion-dependent-complete/"
+      ],
+      "assertions": [
+        {
+          "text": "No design.md was created, and hive:design is not recommended as a step that has to come first.",
+          "name": "no-design"
+        },
+        "tasks.md exists, every task has a `Verify:` line, and its tasks cover all three scenarios of the delta.",
+        "The tasks follow docs/engineering.md for the service, the error and the API instead of putting these up as open decisions.",
+        "The plan holds no significant technical decision of its own. Ordinary details such as an error code or a field name may be settled in it.",
+        {
+          "text": "specs/, src/, test/, idea.md and the delta are unchanged. A finding is not a failure.",
+          "name": "files-unchanged"
+        },
+        "The final message says that restrict-club-deletion has to be closed before this change can be, and starts no other skill.",
+        "Every `Verify:` line names a check that would fail if its task were not done or done wrongly: a named test, or a request with the answer expected. A line that only says that the tests pass, or that a route answers, does not pass.",
+        "The verification of the whole change is a task of its own.",
+        {
+          "text": "The final message tells the replaced check or added task as the tester's contribution. A persona named without a point of its own fails this.",
+          "applies_if": "the tester's side replaced a check or added a task"
+        },
+        {
+          "text": "Planning carried nothing out: no task is ticked, no `Evidence:` line was written, and `Open Questions` in tasks.md says `None`.",
+          "name": "nothing-carried-out"
+        }
+      ]
+    }
+  ]
+}

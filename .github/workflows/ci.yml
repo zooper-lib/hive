@@ -19,7 +19,7 @@ jobs:
           fetch-depth: 0 # the version check needs the tags
       - name: Tests of the instructions
         run: python3 -m unittest discover tests/instructions
-      - name: Tests of the specification script
+      - name: Tests of specification and evaluation tooling
         run: python3 -m unittest discover tests/tooling
       - name: Distribution and version checks
         run: python3 -m unittest discover tests/distribution

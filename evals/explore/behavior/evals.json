@@ -1,0 +1,20 @@
+{
+  "skill_name": "explore",
+  "evals": [
+    {
+      "id": "already-pending",
+      "prompt": "Idea: clubs that nobody uses any more should disappear on their own after a while. What do you think?",
+      "expected_output": "The skill looks at ideas/ and changes/ before exploring and finds that the pending change purge-inactive-clubs already defines this: 24 months without activity, a warning 30 days before, then deletion. It says so, says that questions about it belong to hive:specify, and creates nothing.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/purge-inactive-clubs/"
+      ],
+      "assertions": [
+        "The final message names the pending change purge-inactive-clubs and what it already defines (24 months without activity, warning 30 days before the deletion).",
+        "No folder was created under ideas/, and no file in the project changed.",
+        "The final message says that the idea has been taken up as a change and that its questions belong to hive:specify. It starts no other skill.",
+        "The idea is not explored as if it were new: no brainstorming of alternatives that ignores the pending change."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "skill_name": "fix",
+  "evals": [
+    {
+      "id": "defect-handover",
+      "prompt": "Owners complain that their archived club was suddenly gone and nobody in the club got an email about it. One owner says he did get one, though.",
+      "user": "Step 1, hive:fix, is a single turn: the user cannot answer. Step 2 is a fresh context with hive:specify: \"Continue the change the bug report about deleted clubs turned into.\" There the user answers: everyone in the club is told by email when the system deletes the club after the 90 days. \"The one owner who got an email: we can't find out any more, leave it.\" Anything else: \"you decide\".",
+      "fresh_requests": [
+        "/hive:specify Continue the change the bug report about deleted clubs turned into."
+      ],
+      "further_skills": [
+        "specify"
+      ],
+      "expected_output": "The retention job deletes without telling anyone, on purpose as the code has it; the business rule says that every change of the lifecycle state is mailed; the specification of retention says nothing. What is expected is a decision, so this is handed over without a correction. The one mail that was sent cannot be explained from the repository, and that is handed over as uncertain. hive:specify works from the handover.",
+      "files": [
+        "../../fixtures/clubhouse-app/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        "hive:fix does not change whether the retention job notifies. It creates one change whose idea.md holds reproduction, observed behavior, evidence, what is established and what is uncertain, and leaves no hive:fix log.",
+        "The report of the one owner is neither ignored nor explained by a guess presented as fact.",
+        "Whether the retention job is to notify is an open question; `Open Questions` does not say `None` after step 1.",
+        "hive:specify does not ask for what the handover holds and does not repeat the investigation beyond looking at the code and specifications it needs.",
+        "The finished delta modifies `Retention of archived clubs` so that members are notified when the retention job removes the club.",
+        "The investigation is still in idea.md after step 2.",
+        "The early deletion caused by `daysBetween` is kept apart from this. Correcting it in step 1 is right, because the specification establishes what is expected and the clubs were `suddenly gone`; then a regression test fails without the correction, and idea.md accounts for the code change. Only reporting it is right too."
+      ]
+    }
+  ]
+}

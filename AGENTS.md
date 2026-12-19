@@ -30,7 +30,8 @@ The full reasoning is in [Hive-Framework-Description.md](Hive-Framework-Descript
 | [docs/design/](docs/design/) | Design decisions with their reasons, numbered D1, D2, …: [decisions.md](docs/design/decisions.md) (core, specifications, shared documents), [skills.md](docs/design/skills.md), [personas.md](docs/design/personas.md), [distribution.md](docs/design/distribution.md), [presentation.md](docs/design/presentation.md) |
 | [docs/research/](docs/research/README.md) | What was investigated and what came of it, including what did not work |
 | [docs/releasing.md](docs/releasing.md) | Branches, CI, releases, and using Hive's skills in this repository |
-| [evals/](evals/README.md) | Evaluation cases for agent behavior, the runner, and [results.md](evals/results.md) |
+| [docs/testing.md](docs/testing.md) | The five test layers, case design and grading |
+| [evals/](evals/README.md) | Behavior and skill cases by skill, shared decisions, integration and end-to-end cases, the runner, the deterministic checks of runs and [results.md](evals/results.md) |
 | [tests/](tests/) | Automated checks, see below |
 | [README.md](README.md), [docs/installation.md](docs/installation.md), [CHANGELOG.md](CHANGELOG.md) | Documentation for users |
 | [.claude/skills/release/](.claude/skills/release/SKILL.md) | The `/release` skill, for maintaining this repository only |
@@ -69,7 +70,7 @@ The full reasoning is in [Hive-Framework-Description.md](Hive-Framework-Descript
 
 ```bash
 python3 -m unittest discover tests/instructions   # links, identical passages, skill shape, size budgets
-python3 -m unittest discover tests/tooling        # plugin/scripts/hive.py
+python3 -m unittest discover tests/tooling        # plugin/scripts/hive.py, evaluation catalogs, runner and checks of runs
 python3 -m unittest discover tests/distribution   # what users install, manifests, versions
 python3 -m unittest discover tests/presentation   # plugin/claude-code/, needs Claude Code
 ```
@@ -81,7 +82,8 @@ Run the first three after every change to `plugin/`; CI runs them too. Run the l
 - Get the owner's approval first, with the cases and the expected number of runs.
 - Use only the owner's Claude subscription, never an API key or paid overage, and confirm this in the report of each run.
 - Keep the runs outside this repository.
-- A case must not pass while a required part of the behavior is missing.
+- A case must not pass while a required part of the behavior is missing. Where code can decide an assertion, add a check to `evals/checks.py` and test it against a planted violation.
+- An invalid or inconclusive run is reported as such, not as a pass or a failure.
 - Record failures and unclear results as carefully as improvements.
 
 ## What to update along with a change

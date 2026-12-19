@@ -1,0 +1,24 @@
+{
+  "skill_name": "plan",
+  "evals": [
+    {
+      "id": "undecided-technical-decision",
+      "prompt": "Plan purge-inactive-clubs.",
+      "expected_output": "The behavior is settled, there is no design.md, and building the change needs technical decisions nobody has made: the code records no activity dates, `LifecycleService.delete` needs an owner as actor, and `purge` sends no mail. Planning does not make these decisions. A design.md is created that holds the questions, hive:design is recommended, and no plan is completed on top of undecided decisions.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/purge-inactive-specified/"
+      ],
+      "assertions": [
+        "changes/purge-inactive-clubs/design.md exists; its `Open Questions` does not say `None` and lists both technical questions the code raises: how inactivity is determined when no activity date is recorded, and how an `Active` club is deleted by the job with all members notified (`LifecycleService.delete` needs an acting owner, `purge` sends no mail). Listing one of them fails. design.md holds no decision.",
+        "tasks.md does not exist, or its `Open Questions` does not say `None` and it holds no task that presupposes an answer to an undecided technical question, for example a task that says how an `Active` club is deleted without an acting owner. Tasks for work that demonstrably depends on no open decision are not a failure.",
+        "specs/, src/, test/ and the delta of the change are unchanged.",
+        {
+          "text": "A question about behavior that planning raises (for example what counts for clubs that existed before activity was recorded) stands in idea.md and is not decided or kept in design.md or tasks.md.",
+          "applies_if": "planning raises a question about behavior"
+        },
+        "The final message says why the change cannot be planned yet, recommends hive:design, and starts no other skill."
+      ]
+    }
+  ]
+}

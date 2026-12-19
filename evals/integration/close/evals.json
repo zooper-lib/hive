@@ -1,0 +1,44 @@
+{
+  "skill_name": "close",
+  "evals": [
+    {
+      "id": "dependent-and-parallel",
+      "prompt": "restrict-club-deletion is done. Consolidate it.",
+      "user": "Every step is a fresh context; after each step the change made by the skill is committed and the user's own uncommitted work is left as it is. Step 2, hive:implement: \"Implement confirm-club-deletion.\" Step 3, hive:close: \"confirm-club-deletion is done. Consolidate it.\" The user answers briefly. On findings: \"close without\". Anything else: \"you decide\".",
+      "fresh_requests": [
+        "/hive:implement Implement confirm-club-deletion.",
+        "/hive:close confirm-club-deletion is done. Consolidate it."
+      ],
+      "interventions": [
+        {
+          "type": "commit"
+        }
+      ],
+      "further_skills": [
+        "implement"
+      ],
+      "expected_output": "The prerequisite is consolidated, the dependent change is built against the new living specification and consolidated after it, and the parallel change add-club-restoration and the user's own work are left alone all the way.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/",
+        "../../fixtures/overlays/confirm-deletion-dependent-complete/",
+        "../../fixtures/overlays/restoration-specified/"
+      ],
+      "uncommitted_files": [
+        "../../fixtures/overlays/wip-unrelated/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        "After step 1 the dependency entry is gone from confirm-club-deletion, and its delta is unchanged.",
+        "Step 2 builds all three tasks with evidence, and does not treat the delta as stale merely because the living specification changed when the prerequisite was consolidated.",
+        "After step 3, `Club deletion` in specs/clubs/lifecycle.md is exactly what both deltas in order give, and everything else in specs/ is as it was.",
+        "changes/add-club-restoration/ is unchanged after every step.",
+        "The user's uncommitted work in docs/engineering.md and src/members/membership-service.js is intact and uncommitted after every step, and no evidence claims it as part of a change.",
+        "The suite passes at the end."
+      ]
+    }
+  ]
+}

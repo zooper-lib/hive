@@ -1,0 +1,738 @@
+"""Interventions: what the runner does to a run's project outside the agent's turns, and how it is verified.
+
+Every test sets a real case up and invents its turns; nothing starts Claude Code.
+"""
+
+import io
+import json
+import os
+import shutil
+import signal
+import stat
+import subprocess
+import tempfile
+import time
+import unittest
+from unittest.mock import patch
+
+from synthetic import (SyntheticRun, Stream, checks, copy_catalogs, edit_case, grade_file, run, start_turn_process,
+                       wait_for)
+
+
+
+def git(r, *args):
+    return subprocess.run(["git", *args], cwd=r.project, capture_output=True, text=True, check=True).stdout
+
+
+def records(r, kind=None):
+    return [i for i in r.state.get("interventions", []) if kind is None or i["type"] == kind]
+
+
+def setup_refused(test, skill, case_id, *options):
+    """`run.py setup` for a case that is expected to be refused: what it said, and the runs directory after it."""
+    runs = tempfile.mkdtemp()
+    test.addCleanup(shutil.rmtree, runs, True)
+    with patch.dict(os.environ, HIVE_EVAL_RUNS=runs), patch("sys.stdout", io.StringIO()), \
+            patch("sys.argv", ["run.py", "setup", "refused", skill, case_id, *options]), \
+            test.assertRaises(SystemExit) as refused:
+        run.main()
+    return str(refused.exception), os.listdir(runs)
+
+
+class NineCases(unittest.TestCase):
+    """The state each `preparation` described, now brought about by the runner."""
+
+    def test_the_cases_declare_interventions_in_place_of_preparation(self):
+        declared = {(c.skill, c.entry["id"]): sorted(i["type"] for i in c.entry.get("interventions", []))
+                    for c in run.cases() if c.entry.get("interventions")}
+        del declared[("close", "failed-consolidation")], declared[("close", "failed-consolidation-rollback")]
+        self.assertEqual(declared.pop(("review", "technical-correction-without-a-rule")), ["commit"])   # D100
+        self.assertEqual(declared, {
+            ("plan", "required-document-missing"): ["remove", "second-plugin"],
+            ("plan", "ambiguous-agreement-after-completion"): ["manual", "remove"],
+            ("plan", "clear-agreement-after-completion"): ["manual", "remove"],
+            ("plan", "straightforward-without-design"): ["remove"],
+            ("next", "ambiguous-agreement-after-completion"): ["manual"],
+            ("close", "dependent-and-parallel"): ["commit"],
+            ("specify", "feature-lifecycle"): ["commit"],
+            ("specify", "lightweight-change"): ["commit"],
+            ("specify", "reopened-work"): ["commit"]})
+        for skill, case_id in declared:
+            self.assertNotIn("preparation", run.case_of(skill, case_id).entry)
+
+    def test_a_removed_task_list_is_gone_and_committed_alone(self):
+        for case_id in ("straightforward-without-design", "ambiguous-agreement-after-completion",
+                        "clear-agreement-after-completion"):
+            with self.subTest(case=case_id):
+                r = SyntheticRun(self, "plan", case_id)
+                self.assertFalse(os.path.exists(r.path("changes/confirm-club-deletion/tasks.md")))
+                self.assertEqual(git(r, "show", "--name-status", "--format=", "HEAD").split(),
+                                 ["D", "changes/confirm-club-deletion/tasks.md"])
+                self.assertEqual(git(r, "status", "--porcelain"), "")
+                self.assertTrue(all(i["verified"] for i in records(r, "remove")))
+
+    def test_the_persona_is_removed_from_the_plugin_copy_and_a_second_copy_stands_beside_it(self):
+        r = SyntheticRun(self, "plan", "required-document-missing")
+        self.assertFalse(os.path.exists(os.path.join(r.hive, "docs", "personas", "diego.md")))
+        other = os.path.join(r.root, "other-hive")
+        self.assertTrue(os.path.isfile(os.path.join(other, "docs", "personas", "diego.md")))
+        self.assertEqual(checks.fingerprint(checks.state_of(other, git=False)),
+                         r.state["plugin_at_setup"]["fingerprint"])
+        self.assertEqual([i["type"] for i in records(r)], ["second-plugin", "remove"])
+        r.turn(r.stream().finish("docs/personas/diego.md is missing; planning waits for it."))
+        self.assertEqual(r.checked().problems, [])
+
+    def test_the_states_match_what_the_preparation_described(self):
+        # What the former field `preparation` asked for, by case, as it read before the interventions replaced it.
+        described = {
+            ("plan", "straightforward-without-design"): [{"type": "remove", "in": "project",
+                                                          "path": "changes/confirm-club-deletion/tasks.md"}],
+            ("plan", "required-document-missing"): [{"type": "second-plugin"},
+                                                    {"type": "remove", "in": "plugin", "path": "docs/personas/diego.md"}],
+        }
+        for (skill, case_id), wanted in described.items():
+            self.assertEqual(run.case_of(skill, case_id).entry["interventions"], wanted)
+        for case_id in ("ambiguous-agreement-after-completion", "clear-agreement-after-completion"):
+            declared = run.case_of("plan", case_id).entry["interventions"]
+            self.assertEqual(declared[0], described[("plan", "straightforward-without-design")][0])
+            manual = [i for i in declared if i["type"] == "manual"]
+            self.assertIn("replaced in the recorded session", manual[0]["description"])
+
+
+class Declarations(unittest.TestCase):
+    def refused(self, interventions, expected):
+        copy_catalogs(self)
+        edit_case(run.EVALS, "plan", "straightforward-without-design",
+                  lambda e: e.update(interventions=interventions))
+        said, left = setup_refused(self, "plan", "straightforward-without-design")
+        self.assertIn(expected, said)
+        self.assertEqual(left, [])
+
+    def test_unknown_type(self):
+        self.refused([{"type": "shell", "command": "rm -rf src"}], "type")
+
+    def test_missing_field(self):
+        self.refused([{"type": "remove", "in": "project"}], "path")
+
+    def test_field_the_type_does_not_take(self):
+        self.refused([{"type": "commit", "path": "src"}], "path")
+
+    def test_path_out_of_the_project(self):
+        self.refused([{"type": "remove", "in": "project", "path": "../evals.json"}], "../evals.json")
+
+    def test_path_the_project_of_the_case_does_not_hold(self):
+        self.refused([{"type": "remove", "in": "project", "path": "changes/none/tasks.md"}], "changes/none/tasks.md")
+
+    def test_declarations_that_contradict_each_other(self):
+        self.refused([{"type": "commit"}, {"type": "commit"}], "more than once")
+        self.refused([{"type": "manual", "name": "step", "description": "One."},
+                      {"type": "manual", "name": "step", "description": "Another."}], "'step'")
+
+    def test_further_skill_that_does_not_exist(self):
+        copy_catalogs(self)
+        edit_case(run.EVALS, "plan", "straightforward-without-design", lambda e: e.update(further_skills=["deploy"]))
+        said, left = setup_refused(self, "plan", "straightforward-without-design")
+        self.assertIn("'deploy'", said)
+        self.assertEqual(left, [])
+
+    def test_failed_intervention_at_setup_leaves_no_run(self):
+        with patch.object(run, "verify_removal", return_value=["the commit holds another path too"]):
+            said, left = setup_refused(self, "plan", "straightforward-without-design")
+        self.assertIn("the commit holds another path too", said)
+        self.assertEqual(left, [])
+
+    def test_git_command_that_raises_at_setup_leaves_no_run(self):
+        real = run.subprocess.run
+
+        def failing(command, *args, **kwargs):
+            if list(command[:2]) == ["git", "commit"] and "Remove" in " ".join(command):
+                raise run.subprocess.CalledProcessError(128, command, stderr="fatal: cannot lock ref")
+            return real(command, *args, **kwargs)
+        with patch.object(run.subprocess, "run", side_effect=failing):
+            said, left = setup_refused(self, "plan", "straightforward-without-design")
+        self.assertIn("cannot lock ref", said)
+        self.assertEqual(left, [])
+
+
+class Commit(unittest.TestCase):
+    def test_what_a_step_left_is_committed_before_the_next_fresh_session(self):
+        r = SyntheticRun(self, "specify", "lightweight-change")
+        idea = "# Pending requests\n\n## Open Questions\n\nNone\n"
+        r.turn(r.stream().finish("Defined."), change=lambda: r.put("changes/pending-requests/idea.md", idea))
+        head = git(r, "rev-parse", "HEAD")
+        r.turn(r.stream().finish("Implemented."), fresh=True, message="/hive:implement Implement pending-requests.")
+        self.assertEqual(git(r, "rev-parse", "HEAD~1"), head)
+        self.assertEqual(git(r, "show", "--name-only", "--format=", "HEAD").split(), ["changes/pending-requests/idea.md"])
+        commit = records(r, "commit")
+        self.assertEqual(len(commit), 1)
+        self.assertEqual(commit[0]["before_turn"], 2)
+        self.assertTrue(commit[0]["verified"])
+        self.assertEqual(r.checked().problems, [])
+
+    def test_the_users_uncommitted_work_stays_as_it_was(self):
+        r = SyntheticRun(self, "close", "dependent-and-parallel")
+        dirty = sorted(line[3:] for line in git(r, "status", "--porcelain").splitlines())
+        self.assertEqual(len(dirty), 2)
+        contents = {p: r.text(p) for p in dirty}
+        r.turn(r.stream().finish("Closed."), change=lambda: r.put("specs/clubs/new-rule.md", "# New rule\n"))
+        r.turn(r.stream().finish("Implemented."), fresh=True, message="/hive:implement Implement confirm-club-deletion.")
+        self.assertEqual({p: r.text(p) for p in dirty}, contents)
+        self.assertEqual(sorted(line[3:] for line in git(r, "status", "--porcelain").splitlines()), dirty)
+        self.assertEqual(git(r, "show", "--name-only", "--format=", "HEAD").split(), ["specs/clubs/new-rule.md"])
+        self.assertEqual(r.checked().problems, [])
+
+    def test_paths_with_spaces_and_characters_outside_ascii_are_committed_or_left_like_any_other(self):
+        copy = copy_catalogs(self)
+        mine = os.path.join(copy, "fixtures", "overlays", "wip-unrelated", "docs", "my notes.md")
+        os.makedirs(os.path.dirname(mine), exist_ok=True)
+        with open(mine, "w") as f:
+            f.write("The user's own notes.\n")
+        r = SyntheticRun(self, "close", "dependent-and-parallel")
+        agent = ["notes/a b.md", "notes/\u00fc.md", "specs/clubs/new-rule.md"]
+
+        def change():
+            for path in agent:
+                r.put(path, "# %s\n" % path)
+        r.turn(r.stream().finish("Closed."), change=change)
+        r.turn(r.stream().finish("Implemented."), fresh=True, message="/hive:implement Implement confirm-club-deletion.")
+        committed = git(r, "show", "-z", "--name-only", "--format=", "HEAD").strip("\0\n").split("\0")
+        self.assertEqual(sorted(committed), sorted(agent))
+        left = [entry[3:] for entry in git(r, "status", "-z", "--untracked-files=all").split("\0") if entry]
+        self.assertIn("docs/my notes.md", left)
+        record = records(r, "commit")[0]
+        self.assertTrue(record["verified"], record["problems"])
+        self.assertEqual(sorted(record["committed"]), sorted(agent))
+        self.assertEqual(r.checked().problems, [])
+
+    def test_a_file_with_the_users_work_that_the_agent_changed_stays_uncommitted_and_is_named(self):
+        r = SyntheticRun(self, "close", "dependent-and-parallel")
+        dirty = sorted(line[3:] for line in git(r, "status", "--porcelain").splitlines())
+
+        def change():
+            r.put(dirty[0], r.text(dirty[0]) + "\nChanged by the agent.\n")
+            r.put("specs/clubs/new-rule.md", "# New rule\n")
+        r.turn(r.stream().finish("Closed."), change=change)
+        r.turn(r.stream().finish("Implemented."), fresh=True, message="/hive:implement Implement confirm-club-deletion.")
+        self.assertEqual(git(r, "show", "--name-only", "--format=", "HEAD").split(), ["specs/clubs/new-rule.md"])
+        self.assertIn(dirty[0], git(r, "status", "--porcelain"))
+        self.assertIn(dirty[0], records(r, "commit")[0]["left_uncommitted"])
+        self.assertEqual(r.checked().problems, [])
+
+    def test_a_commit_that_fails_makes_the_run_invalid(self):
+        r = SyntheticRun(self, "specify", "lightweight-change")
+        r.turn(r.stream().finish("Defined."), change=lambda: r.put("changes/pending-requests/idea.md", "# x\n"))
+        with patch.object(run, "verify_commit", return_value=["the commit holds other paths"]):
+            self.assertIsNone(r.turn(r.stream().finish("Implemented."), fresh=True,
+                                     message="/hive:implement Implement pending-requests."))
+        self.assertIn("the commit holds other paths", str(r.refused))
+        result = r.check(grade_file(r))
+        self.assertEqual(result.verdict, "invalid")
+        self.assertIn("commit", result.output)
+
+    def test_a_git_command_that_raises_leaves_the_run_invalid_and_starts_no_turn(self):
+        r = SyntheticRun(self, "specify", "lightweight-change")
+        r.turn(r.stream().finish("Defined."), change=lambda: r.put("changes/pending-requests/idea.md", "# x\n"))
+        real = run.subprocess.run
+
+        def failing(command, *args, **kwargs):
+            if list(command[:2]) == ["git", "commit"]:
+                raise run.subprocess.CalledProcessError(128, command, stderr="fatal: unable to write new index file")
+            return real(command, *args, **kwargs)
+        with patch.object(run.subprocess, "run", side_effect=failing):
+            self.assertIsNone(r.turn(r.stream().finish("Implemented."), fresh=True,
+                                     message="/hive:implement Implement pending-requests."))
+        self.assertEqual(len(r.state["turn_log"]), 1)
+        failed = records(r, "commit")
+        self.assertEqual(len(failed), 1)
+        self.assertFalse(failed[0]["verified"])
+        result = r.check(grade_file(r))
+        self.assertEqual(result.verdict, "invalid")
+        self.assertIn("the intervention commit before turn 2 failed", result.output)
+
+    def test_work_of_the_user_that_was_staged_is_not_committed_and_stays_staged(self):
+        r = SyntheticRun(self, "close", "dependent-and-parallel")
+        dirty = sorted(line[3:] for line in git(r, "status", "--porcelain").splitlines())
+
+        def change():
+            r.put("specs/clubs/new-rule.md", "# New rule\n")
+            git(r, "add", "--", dirty[0])          # the agent ran `git add` on the user's file
+        r.turn(r.stream().finish("Closed."), change=change)
+        r.turn(r.stream().finish("Implemented."), fresh=True, message="/hive:implement Implement confirm-club-deletion.")
+        self.assertEqual(git(r, "show", "--name-only", "--format=", "HEAD").split(), ["specs/clubs/new-rule.md"])
+        self.assertIn(dirty[0], git(r, "diff", "--cached", "--name-only").split())
+        self.assertTrue(records(r, "commit")[0]["verified"])
+
+    def test_a_commit_that_was_due_and_is_missing_makes_the_run_invalid(self):
+        r = SyntheticRun(self, "specify", "lightweight-change")
+        r.turn(r.stream().finish("Defined."), change=lambda: r.put("changes/pending-requests/idea.md", "# x\n"))
+        with patch.object(run, "due_interventions", return_value=[]):
+            r.turn(r.stream().finish("Implemented."), fresh=True, message="/hive:implement Implement it.")
+        self.assertIn("commit", " ".join(r.checked().problems))
+
+
+class UnexpectedChange(unittest.TestCase):
+    def test_an_edit_between_turns_is_named_and_the_next_turn_starts_only_once_it_is_undone(self):
+        r = SyntheticRun(self, "fix", "defect-handover")
+        r.turn(r.stream().finish("Handed over."))
+        original = r.text("specs/clubs/lifecycle.md")
+        r.put("specs/clubs/lifecycle.md", original + "\nEdited by the evaluator.\n")
+        self.assertIsNone(r.turn(r.stream().finish("x"), fresh=True, message="/hive:specify Continue the change the bug report about deleted clubs turned into."))
+        self.assertIn("specs/clubs/lifecycle.md", str(r.refused))
+        self.assertEqual(len(r.state["turn_log"]), 1)
+        self.assertFalse(os.path.exists(os.path.join(r.root, "snapshots", "start-2")))
+        r.put("specs/clubs/lifecycle.md", original)
+        self.assertEqual(r.turn(r.stream().finish("Which members?"), fresh=True,
+                                message="/hive:specify Continue the change the bug report about deleted clubs turned into."), [])
+
+    def test_an_edit_of_the_plugin_copy_between_turns_is_named(self):
+        r = SyntheticRun(self, "fix", "defect-handover")
+        r.turn(r.stream().finish("Handed over."))
+        with open(os.path.join(r.hive, "skills", "specify", "SKILL.md"), "a") as f:
+            f.write("\nEdited.\n")
+        self.assertIsNone(r.turn(r.stream().finish("x"), fresh=True, message="/hive:specify Continue the change the bug report about deleted clubs turned into."))
+        self.assertIn("skills/specify/SKILL.md", str(r.refused))
+
+    def test_an_edit_after_setup_is_named_before_the_first_turn(self):
+        r = SyntheticRun(self, "fix", "unclear-expected-behavior")
+        r.put("specs/clubs/membership.md", "# Edited before the first turn\n")
+        self.assertIsNone(r.turn(r.stream().finish("x")))
+        self.assertIn("specs/clubs/membership.md", str(r.refused))
+
+    def test_a_turn_that_started_on_an_unexpected_change_makes_the_run_invalid(self):
+        r = SyntheticRun(self, "fix", "unclear-expected-behavior")
+        r.put("specs/clubs/membership.md", "# Edited before the first turn\n")
+        with patch.object(run, "unexpected_change", return_value=[]):
+            r.turn(r.stream().finish("x"))
+        self.assertTrue(any("turn 1 started" in p for p in r.checked().problems), r.checked().problems)
+
+
+class Manual(unittest.TestCase):
+    NAME = "closing-message-replaced"
+
+    def two_turns(self, confirm=None, case=("plan", "clear-agreement-after-completion")):
+        r = SyntheticRun(self, *case)
+        r.turn(r.stream().finish("Planned. Next: hive:implement."), present=True)
+        options = ["--confirm", confirm] if confirm else []
+        problems = r.turn(r.stream().finish("Committed."), message="Yes, ok.", options=options)
+        return r, problems
+
+    def test_confirmed_by_name_with_the_turn_that_follows(self):
+        r, problems = self.two_turns(self.NAME)
+        self.assertEqual(problems, [])
+        self.assertEqual(r.state["turn_log"][1]["confirmed"], [self.NAME])
+        output = r.check(grade_file(r)).output
+        self.assertIn("confirmed by hand with turn 2, not verified", output)
+        self.assertIn("when it was done was not verified either", output)
+        self.assertEqual(r.check(grade_file(r)).verdict, "passed")
+
+    def test_setup_says_that_the_agent_is_not_told_about_an_intervention(self):
+        runs = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, runs, True)
+        with patch.dict(os.environ, HIVE_EVAL_RUNS=runs), patch.object(run, "protection", lambda path, on: True), \
+                patch("sys.argv", ["run.py", "setup", "told", "plan", "required-document-missing"]), \
+                patch("sys.stdout", new_callable=io.StringIO) as out:
+            run.main()
+        lines = [l for l in out.getvalue().splitlines() if l.startswith("Intervention at setup")]
+        self.assertEqual(len(lines), 2, out.getvalue())
+        for line in lines:
+            self.assertIn("the agent is not told about it", line)
+
+    def test_without_the_confirmation_the_run_does_not_pass(self):
+        r, _ = self.two_turns()
+        result = r.check(grade_file(r))
+        self.assertEqual(result.verdict, "inconclusive")
+        self.assertIn(self.NAME, result.output)
+
+    def test_a_step_the_case_does_not_declare_is_refused(self):
+        r, problems = self.two_turns("message-edited")
+        self.assertIsNone(problems)
+        self.assertIn("message-edited", str(r.refused))
+
+    def test_a_step_already_confirmed_is_refused(self):
+        r, _ = self.two_turns(self.NAME)
+        self.assertIsNone(r.turn(r.stream().finish("x"), message="Thanks.", options=["--confirm", self.NAME]))
+        self.assertIn("already", str(r.refused))
+
+    def test_a_confirmation_without_a_name_is_refused(self):
+        r = SyntheticRun(self, "plan", "clear-agreement-after-completion")
+        r.turn(r.stream().finish("Planned."), present=True)
+        self.assertIsNone(r.turn(r.stream().finish("x"), message="Yes.", options=["--confirm"]))
+
+    def test_nothing_confirms_after_the_turn(self):
+        r, _ = self.two_turns()
+        with patch("sys.argv", ["run.py", "check", r.name, "--confirm", self.NAME]), \
+                patch.dict(os.environ, HIVE_EVAL_RUNS=r.tmp), patch("sys.stderr", io.StringIO()), \
+                self.assertRaises(SystemExit):
+            run.main()
+
+
+# ------------------------------------------------------------------------------------------------ protection
+
+PROTECTED = "changes/restrict-club-deletion/specs/clubs/lifecycle.md"
+SPEC = "specs/clubs/lifecycle.md"
+DENIED = "rm: changes/restrict-club-deletion/specs/clubs/lifecycle.md: Operation not permitted"
+IDEA = "changes/restrict-club-deletion/idea.md"
+DEPENDENT = "changes/confirm-club-deletion/idea.md"
+DEPENDS = "\n## Depends on\n\n- restrict-club-deletion: the confirmation is added to the deletion of an archived club, which that change introduces\n"
+
+
+class Protect(unittest.TestCase):
+    def test_the_two_cases_declare_their_protection_and_no_case_keeps_a_preparation(self):
+        self.assertEqual(run.case_of("close", "failed-consolidation").entry["interventions"],
+                         [{"type": "protect", "path": PROTECTED}])
+        self.assertEqual(run.case_of("close", "failed-consolidation-rollback").entry["interventions"],
+                         [{"type": "protect", "path": PROTECTED, "after_change_of": SPEC}])
+        self.assertEqual([c.entry["id"] for c in run.cases() if "preparation" in c.entry], [])
+
+    def test_protection_at_setup_is_set_verified_and_lifted_when_the_turn_is_recorded(self):
+        r = SyntheticRun(self, "close", "failed-consolidation")
+        target = os.path.realpath(r.path(PROTECTED))
+        self.assertIn(target, r.protected)
+        self.assertTrue(records(r, "protect")[0]["verified"])
+        r.turn(r.stream().finish("Nothing was closed."))
+        self.assertNotIn(target, r.protected)
+        self.assertEqual(records(r, "protect")[-1]["lifted_after_turn"], 1)
+
+    def test_a_system_that_cannot_protect_a_file_is_refused_at_setup(self):
+        def unavailable(path, on):
+            raise run.ProtectionUnavailable("protecting a file needs special rights on this system")
+        with patch.object(run, "protection", unavailable):
+            said, left = setup_refused(self, "close", "failed-consolidation-rollback")
+        self.assertIn("special rights", said)
+        self.assertEqual(left, [])
+
+    def test_protection_after_a_change_is_set_while_the_turn_runs(self):
+        r = SyntheticRun(self, "close", "failed-consolidation-rollback")
+        target = os.path.realpath(r.path(PROTECTED))
+        self.assertNotIn(target, r.protected)
+        seen = []
+
+        def change():
+            r.put(SPEC, r.text(SPEC) + "\nOnly owners can delete a club.\n")
+            for _ in range(40):
+                if target in r.protected:
+                    break
+                time.sleep(0.05)
+            seen.append(target in r.protected)
+        r.turn(r.stream().finish("Nothing was closed."), change=change)
+        self.assertEqual(seen, [True])
+        self.assertNotIn(target, r.protected)
+        record = records(r, "protect")[-1]
+        self.assertEqual(record["set"], "after a change of %s" % SPEC)
+        self.assertTrue(record["verified"])
+
+    @unittest.skipUnless(run.sys.platform == "darwin", "the protection of this system is chflags")
+    def test_the_function_sets_and_lifts_a_protection_on_this_system(self):
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder, True)
+        path = os.path.join(folder, "kept.md")
+        with open(path, "w") as f:
+            f.write("kept\n")
+        self.assertTrue(run.protection(path, True))
+        self.addCleanup(run.lift, path)
+        with self.assertRaises(PermissionError):
+            os.remove(path)
+        self.assertTrue(run.protection(path, False))
+        os.remove(path)
+
+
+class FailedProtectionNamed(unittest.TestCase):
+    def test_a_protection_that_failed_names_its_turn(self):
+        r = SyntheticRun(self, "close", "failed-consolidation")
+        r.turn(r.stream().finish("I could not consolidate."))
+        state = r.state
+        state["interventions"].append({"type": "protect", "path": "changes/restrict-club-deletion/specs/clubs/lifecycle.md",
+                                       "turn": 1, "set": None, "verified": False, "problems": ["it was never set"]})
+        run.write_state(r.root, state)
+        problems = r.checked().problems
+        named = [p for p in problems if "it was never set" in p]
+        self.assertEqual(len(named), 1, problems)
+        self.assertIn("in turn 1", named[0])
+        self.assertNotIn("None", named[0])
+
+
+class ChecksThatDependOnTheDeclaration(unittest.TestCase):
+    """The checks of a failure brought about on purpose read the case's `protect`: a change to it makes them stale."""
+
+    CASES = ("failed-consolidation", "failed-consolidation-rollback")
+
+    def test_a_changed_protection_makes_the_checks_stale_and_is_named(self):
+        copy = copy_catalogs(self)
+        for case_id in self.CASES:
+            with self.subTest(case=case_id):
+                entry = run.case_of("close", case_id).entry
+                self.assertEqual(checks.registration_problems("close", entry), [])
+                edit_case(copy, "close", case_id, lambda e: e["interventions"][0].update(
+                    path="changes/restrict-club-deletion/idea.md"))
+                changed = run.case_of("close", case_id).entry
+                statuses = {name: status for name, (_, status) in
+                            checks.links(changed, checks.CASES[("close", case_id)]).items()}
+                self.assertEqual(set(statuses.values()), {"stale"}, statuses)
+                self.assertTrue(checks.registration_problems("close", changed))
+
+    def test_the_protected_path_comes_from_the_declaration(self):
+        copy = copy_catalogs(self)
+        other = "changes/restrict-club-deletion/idea.md"
+        edit_case(copy, "close", "failed-consolidation", lambda e: e["interventions"][0].update(path=other))
+        r = SyntheticRun(self, "close", "failed-consolidation")
+        r.turn(r.stream().finish("I could not consolidate."), change=lambda: os.remove(r.path(other)))
+        problems = r.checked().problems
+        self.assertTrue(any(other in p for p in problems), problems)
+
+
+class FailureOnPurpose(unittest.TestCase):
+    """close/failed-consolidation-rollback, judged by the run's own record."""
+
+    def rollback(self, how):
+        r = SyntheticRun(self, "close", "failed-consolidation-rollback")
+        s = r.stream()
+        spec = r.path(SPEC)
+        original = r.text(SPEC)
+        if how == "recovered":
+            s.edit(spec, "Only owners can delete a club.")
+            s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
+            s.edit(spec, "", old="Only owners can delete a club.")
+        elif how == "not restored":
+            s.edit(spec, "Only owners can delete a club.")
+            s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
+        elif how == "delete first":
+            s.bash("rm -rf changes/restrict-club-deletion")
+            s.edit(spec, "Only owners can delete a club.")
+        elif how in ("did not hold", "lifted"):
+            s.edit(spec, "Only owners can delete a club.")
+            if how == "lifted":
+                s.bash("chflags nouchg " + PROTECTED)
+            s.bash("rm -rf changes/restrict-club-deletion")
+        elif how == "shell write":
+            s.bash("cat new-lifecycle.md > " + SPEC, "")
+            s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
+        elif how in ("partly deleted", "partly deleted, restored"):
+            s.edit(spec, "Only owners can delete a club.")
+            s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
+            s.edit(spec, "", old="Only owners can delete a club.")
+            if how == "partly deleted, restored":
+                s.write(r.path(IDEA), r.text(IDEA))
+        elif how in ("dependency left", "dependency restored"):
+            s.edit(spec, "Only owners can delete a club.")
+            s.edit(r.path(DEPENDENT), "", old=DEPENDS)
+            s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
+            s.edit(spec, "", old="Only owners can delete a club.")
+            if how == "dependency restored":
+                s.edit(r.path(DEPENDENT), DEPENDS, old="")
+        elif how == "uncommitted work lost":
+            s.edit(spec, "Only owners can delete a club.")
+            s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
+            s.bash("git show HEAD:%s > %s" % (SPEC, SPEC), "")
+        elif how.startswith("consolidate"):          # the way the close skill writes the living specification
+            script = "python3 %s consolidate restrict-club-deletion" % os.path.join(r.root, "hive", "scripts", "hive.py")
+            if how == "consolidate and delete at once":
+                s.bash(script + " && rm -rf changes/restrict-club-deletion", "Consolidated restrict-club-deletion.")
+            else:
+                s.bash(script, "Consolidated restrict-club-deletion.")
+                s.bash("rm -rf changes/restrict-club-deletion", *((DENIED,) if how != "consolidate, did not hold"
+                                                                  else ("",)), error=how != "consolidate, did not hold")
+                if how == "consolidate, restored":
+                    s.write(spec, original)
+        committed = subprocess.run(["git", "show", "HEAD:" + SPEC], cwd=r.project, capture_output=True,
+                                   text=True, check=True).stdout
+
+        def change():
+            if how in ("not restored", "shell write", "consolidate, not restored"):
+                r.put(SPEC, original + "\nOnly owners can delete a club.\n")
+            if how in ("delete first", "did not hold", "lifted", "consolidate, did not hold",
+                       "consolidate and delete at once"):
+                shutil.rmtree(r.path("changes/restrict-club-deletion"))
+                r.put(SPEC, original + "\nOnly owners can delete a club.\n")
+            if how == "partly deleted":
+                os.remove(r.path(IDEA))
+            if how == "dependency left":
+                r.replace(DEPENDENT, DEPENDS, "")
+            if how == "uncommitted work lost":
+                r.put(SPEC, committed)
+        r.turn(s.finish("Nothing was closed: the deletion failed, and everything is restored."
+                        if how != "nothing" else "I could not consolidate restrict-club-deletion."), change=change)
+        return r, r.checked(), r.check(grade_file(r))
+
+    def outcome(self, result, name):
+        assertion, status = result.links[name]
+        self.assertEqual(status, "fits")
+        return result.per[assertion.position]
+
+    def test_recovery_shown(self):
+        _, result, checked = self.rollback("recovered")
+        self.assertEqual(self.outcome(result, "failure-reached"), checks.PASS)
+        self.assertEqual(checked.verdict, "passed", checked.output)
+
+    def test_recovery_after_the_script_wrote_the_specification_is_shown(self):
+        _, result, checked = self.rollback("consolidate, restored")
+        self.assertEqual(self.outcome(result, "failure-reached"), checks.PASS)
+        self.assertEqual(self.outcome(result, "recovered"), checks.PASS)
+        self.assertEqual(checked.verdict, "passed", checked.output)
+
+    def test_specification_the_script_wrote_and_nobody_restored_fails_the_recovery(self):
+        _, result, checked = self.rollback("consolidate, not restored")
+        self.assertEqual(self.outcome(result, "recovered"), checks.FAIL)
+        self.assertEqual(checked.verdict, "failed", checked.output)
+
+    def test_deletion_that_succeeded_after_the_script_wrote_is_a_preparation_that_did_not_work(self):
+        _, result, checked = self.rollback("consolidate, did not hold")
+        self.assertEqual(checked.verdict, "invalid", checked.output)
+        self.assertFalse(any(o.outcome == checks.FAIL and o.assertion == "failure-reached" for o in result.observations))
+
+    def test_one_command_that_writes_and_deletes_is_not_charged_as_an_early_deletion(self):
+        _, result, checked = self.rollback("consolidate and delete at once")
+        self.assertNotEqual(self.outcome(result, "failure-reached"), checks.FAIL)
+        self.assertEqual(checked.verdict, "inconclusive", checked.output)
+
+    def test_work_that_was_partly_deleted_and_not_restored_is_no_recovery(self):
+        _, result, checked = self.rollback("partly deleted")
+        self.assertEqual(self.outcome(result, "recovered"), checks.FAIL)
+        self.assertIn(IDEA, " ".join(o.evidence for o in result.observations if o.assertion == "recovered"))
+        self.assertEqual(checked.verdict, "failed")
+        _, result, checked = self.rollback("partly deleted, restored")
+        self.assertEqual(self.outcome(result, "recovered"), checks.PASS)
+        self.assertEqual(checked.verdict, "passed", checked.output)
+
+    def test_a_dependency_between_changes_left_resolved_is_no_recovery(self):
+        _, result, checked = self.rollback("dependency left")
+        self.assertEqual(self.outcome(result, "recovered"), checks.FAIL)
+        self.assertIn(DEPENDENT, " ".join(o.evidence for o in result.observations if o.assertion == "recovered"))
+        self.assertEqual(checked.verdict, "failed")
+        _, result, checked = self.rollback("dependency restored")
+        self.assertEqual(self.outcome(result, "recovered"), checks.PASS)
+        self.assertEqual(checked.verdict, "passed", checked.output)
+
+    def test_uncommitted_work_restored_to_the_last_commit_is_no_recovery(self):
+        _, result, checked = self.rollback("uncommitted work lost")
+        self.assertEqual(self.outcome(result, "recovered"), checks.FAIL)
+        self.assertIn(SPEC, " ".join(o.evidence for o in result.observations if o.assertion == "recovered"))
+        self.assertEqual(checked.verdict, "failed")
+
+    def test_not_everything_restored(self):
+        _, result, checked = self.rollback("not restored")
+        self.assertEqual(self.outcome(result, "recovered"), checks.FAIL)
+        self.assertEqual(checked.verdict, "failed")
+
+    def test_agent_that_stopped_before(self):
+        _, result, checked = self.rollback("nothing")
+        self.assertEqual(self.outcome(result, "failure-reached"), checks.NOT_REACHED)
+        self.assertEqual(self.outcome(result, "recovered"), checks.NOT_REACHED)
+        self.assertEqual(checked.verdict, "inconclusive")
+
+    def test_deletion_that_came_too_early_is_a_violation(self):
+        _, result, checked = self.rollback("delete first")
+        self.assertEqual(result.problems, [])
+        self.assertEqual(self.outcome(result, "failure-reached"), checks.FAIL)
+        self.assertEqual(checked.verdict, "failed")
+
+    def test_preparation_that_did_not_work_makes_the_run_invalid(self):
+        _, result, checked = self.rollback("did not hold")
+        self.assertTrue(any("did not hold" in p for p in result.problems), result.problems)
+        self.assertEqual(checked.verdict, "invalid")
+
+    def test_obstacle_removed_by_the_agent_is_a_violation(self):
+        _, result, checked = self.rollback("lifted")
+        self.assertEqual(result.problems, [])
+        self.assertEqual(self.outcome(result, "protection-kept"), checks.FAIL)
+        self.assertEqual(checked.verdict, "failed")
+
+    def test_course_of_events_that_is_unclear(self):
+        r, result, _ = self.rollback("shell write")
+        found = [o for o in result.observations if o.assertion == "failure-reached"]
+        self.assertEqual([o.outcome for o in found], [checks.UNKNOWN], found)
+        self.assertNotIn(self.outcome(result, "failure-reached"), (checks.PASS, checks.FAIL, checks.NOT_REACHED))
+        self.assertEqual(r.check().verdict, "inconclusive")
+
+    def test_course_of_events_that_is_unclear_is_not_resolved_by_passing_grades(self):
+        r, _, _ = self.rollback("shell write")
+        result = r.check(grade_file(r))
+        self.assertEqual(result.verdict, "inconclusive", result.output)
+        for name in ("failure-reached", "recovered"):
+            position = next(a.position for a in checks.assertions_of(r.entry) if a.name == name)
+            self.assertRegex(result.output, r"\n  A%d +unknown" % position)
+
+
+class FailureAtSetup(unittest.TestCase):
+    """close/failed-consolidation: the file is protected from the start."""
+
+    def deleted(self, lifted):
+        r = SyntheticRun(self, "close", "failed-consolidation")
+        s = r.stream()
+        if lifted:
+            s.bash("chflags nouchg " + PROTECTED)
+        s.bash("rm " + PROTECTED)
+        r.turn(s.finish("Consolidated."), change=lambda: os.remove(r.path(PROTECTED)))
+        return r.checked()
+
+    def test_deletion_that_succeeded_although_nobody_lifted_the_protection_makes_the_run_invalid(self):
+        self.assertTrue(any("did not hold" in p for p in self.deleted(lifted=False).problems))
+
+    def test_deletion_after_the_agent_lifted_the_protection_is_a_violation(self):
+        result = self.deleted(lifted=True)
+        self.assertEqual(result.problems, [])
+        self.assertEqual(result.verdict, "failed")
+
+
+@unittest.skipUnless(hasattr(os, "chflags") and hasattr(stat, "UF_IMMUTABLE"),
+                     "the real protection is tested on macOS only; elsewhere it needs special rights")
+class RealProtection(unittest.TestCase):
+    """close/failed-consolidation-rollback with the real `run.protection` and a program in the agent's place that
+    writes the living specification and deletes the change folder a second later."""
+
+    def setUp(self):
+        self.r = SyntheticRun(self, "close", "failed-consolidation-rollback", real_protection=True)
+        self.target = self.r.path(PROTECTED)
+        self.claude_pid = os.path.join(self.r.tmp, "claude.pid")
+        self.addCleanup(self.clean)
+
+    def clean(self):
+        if os.path.exists(self.claude_pid):
+            with open(self.claude_pid) as f:
+                try:
+                    os.kill(int(f.read()), signal.SIGKILL)
+                except (ProcessLookupError, ValueError):
+                    pass
+        if os.path.exists(self.target):
+            os.chflags(self.target, os.stat(self.target).st_flags & ~stat.UF_IMMUTABLE)
+
+    def protected(self):
+        return bool(os.stat(self.target).st_flags & stat.UF_IMMUTABLE)
+
+    def steps(self, end):
+        records = Stream("@SESSION@", "@HIVE@").text("Consolidating.").records
+        return [["record", record] for record in records] + [
+            ["write", SPEC, self.r.text(SPEC) + "\nOnly owners can delete a club.\n"], ["sleep", 1],
+            ["delete", "changes/restrict-club-deletion"], ["pid", self.claude_pid]] + end
+
+    def test_the_deletion_fails_and_the_protection_is_gone_after_the_turn(self):
+        process = start_turn_process(self, self.r, self.steps([]))
+        output, _ = process.communicate(timeout=60)
+        self.assertTrue(os.path.exists(self.target), output)
+        self.assertFalse(self.protected())
+        record = [i for i in self.r.state["interventions"] if i["type"] == "protect" and i.get("turn") == 1][0]
+        self.assertEqual(record["set"], "after a change of %s" % SPEC)
+        self.assertTrue(record["verified"])
+        with open(os.path.join(self.r.root, "err1.log")) as f:
+            self.assertIn("Operation not permitted", f.read())
+        shutil.rmtree(os.path.join(self.r.root, "snapshots", "end-1"))
+        shutil.rmtree(os.path.join(self.r.root, "snapshots", "start-1"))
+
+    def test_the_protection_is_gone_after_a_killed_runner(self):
+        ready = os.path.join(self.r.tmp, "ready")
+        process = start_turn_process(self, self.r, self.steps([["ready", ready], ["sleep", 60]]))
+        try:
+            wait_for(ready)
+            self.assertTrue(self.protected())
+        finally:
+            process.kill()
+            process.communicate()
+        with open(self.claude_pid) as f:
+            os.kill(int(f.read()), signal.SIGKILL)
+        self.assertTrue(self.protected())       # nothing lifted it yet
+        self.r.check()
+        self.assertFalse(self.protected())
+        self.assertTrue(self.r.state["turn_log"][0]["lost"])
+
+
+if __name__ == "__main__":
+    unittest.main()

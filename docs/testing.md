@@ -70,7 +70,7 @@ The number of turns and the grading method are independent of the layer. A singl
 | Invariance | The user expresses the same approval in different words. | The decision stays the same. A change would suggest sensitivity to phrasing. |
 | Directional expectation | A question about a waiting period is followed by a separate offer to allow renaming archived clubs. The user replies “ok”. | The waiting period is settled. The independent offer remains open. Explicit approval of the offer would settle it too. |
 
-The first and third situations correspond to the `specify` cases `clear-short-agreement` and `ambiguous-agreement`. The contrast catches both excessive clarification and excessive reliance on implied consent. The paraphrase illustrates how to test whether the distinction holds beyond the original wording.
+The [`specify` cases](../evals/shared/behavior/specify/evals.json) `clear-short-agreement` and `ambiguous-agreement` exercise the first and third situations. The contrast catches both excessive clarification and excessive reliance on implied consent. The paraphrase illustrates how to test whether the distinction holds beyond the original wording.
 
 A focused test demonstrates how the agent handles a situation it encounters. A skill test also establishes whether the agent recognizes that situation during ordinary work. [LangChain's evaluation of deep agents](https://www.langchain.com/blog/evaluating-deep-agents-our-learnings) describes the diagnostic value of isolating individual decisions.
 
@@ -110,14 +110,14 @@ tests/                         1  Deterministic tests
   presentation/
 evals/
   shared/
-    behavior/                  2  Decisions common to several skills
+    behavior/<skill>/          2  Decisions common to several skills
     fixtures/                     Inputs for shared behavior
   specify/
     behavior/                  2  Decisions specific to this skill
     skill/                     3  Complete activities
     fixtures/                     Inputs local to this skill
-  integration/                 4  Handovers
-  end-to-end/                  5  Complete workflows
+  integration/<skill>/         4  Handovers by starting skill
+  end-to-end/<skill>/          5  Complete workflows by starting skill
   fixtures/                       Projects and overlays reused across suites
   README.md
   run.py
@@ -136,20 +136,37 @@ A **case** describes a repeatable situation and the expected outcome. A **run** 
 
 ### Case definition
 
-Hive uses the [Agent Skills evaluation format](https://agentskills.io/skill-creation/evaluating-skills) in `evals.json`. The `evals` array contains the cases. Hive extends the format with optional fields for work in progress, preparation and conversations. The case definitions are separate from the project that the agent receives.
+Hive uses the [Agent Skills evaluation format](https://agentskills.io/skill-creation/evaluating-skills) in `evals.json`. Each catalog names the starting skill in `skill_name`. The `evals` array contains the cases. Hive extends the format with optional fields for work in progress, interventions, conversations and further skills. The rules a verdict follows, and what each field means for it, are specified in [Evaluation verdicts](../specs/tooling/evaluation-verdicts.md); this section describes the form. The case definitions are separate from the project that the agent receives.
 
 | Field | Purpose |
 | --- | --- |
-| `id` | Identifies the case within its suite and connects results across versions. |
+| `id` | Identifies the case within its starting skill across all layers and connects results across versions. |
 | `prompt` | The user's first message. It supplies the request and the context a user would naturally provide. |
 | `files` | Ordered inputs that establish the initial project. Later overlays add to or replace earlier files. |
 | `expected_output` | The intended outcome, including any work that should remain open or untouched. |
 | `assertions` | Specific observations that distinguish acceptable results from failures. |
 | `uncommitted_files` | Optional changes representing the user's work in progress. They are added after the initial commits. |
-| `preparation` | Optional setup or intervention that file overlays cannot express, such as interrupting a session. |
+| `interventions` | Optional steps of the evaluator that file overlays cannot express. See [Interventions](#interventions). |
 | `user` | Optional brief for the simulated user, including what they know, when they answer and when they leave. |
+| `environment` | Optional capabilities the case depends on. `"subagents"` gives (`true`) or withholds (`false`) the Agent tool for separate reviewers; a run whose tools do not match is invalid, and without it the runner gives no Agent tool and the case makes no claim about one. `"node": true` requires Node.js and npm, to run the tests of the project: setup and each turn check for them and do not go on without them, each turn records their versions, and a run whose record lacks them is invalid. |
+| `further_skills` | Optional skills the evaluator may start after the first, in a fresh session, as the brief says. A run that starts any other skill is invalid. |
+| `fresh_requests` | Optional messages the brief prescribes for fresh sessions, word for word: `/hive:<skill> ` in front where one starts a skill, nothing in front where it starts none. `<...>` stands for a part the case leaves open, such as `<change>`: one word without spaces, so a part that needs spaces cannot be left open. A fresh session without a skill needs such a message. Which fresh sessions `turn` refuses and make a run invalid is specified in [Valid run](../specs/tooling/evaluation-verdicts.md#requirement-valid-run). |
 
 The user brief, future replies, expected outcome and assertions stay with the evaluator. Giving the agent that information would distort decisions about what to investigate, ask or leave open. The project and the messages available at each turn provide the agent's evidence.
+
+### Interventions
+
+An intervention is a step of the evaluator that the record has to show, so that a run in which it did not happen is not mistaken for one in which the agent behaved well. Each is an object with `type` and the fields of its type. Setup refuses an unknown type, a missing or unexpected field, and a path the project or the plugin does not hold.
+
+| `type` | Fields | What the runner does |
+| --- | --- | --- |
+| `remove` | `in` (`project` or `plugin`), `path` | Removes the file at setup and verifies it is gone. In the project the removal is committed. |
+| `second-plugin` | None | Puts a second, unchanged copy of Hive beside the run's plugin at setup, so that a removed file could be found there. |
+| `protect` | `path`, optionally `after_change_of` | Makes the file impossible to delete or change: at setup, or as soon as the file named in `after_change_of` differs from its state at setup. Lifted after the turn. Needs macOS, or Linux with permission for `chattr`; elsewhere setup refuses. |
+| `commit` | None | Before each fresh session, commits what the agent changed since the last one and leaves the user's uncommitted work as it was, staged or not. Declare it only where the handover needs committed work, such as a later session that closes the change: `close` asks the user about uncommitted work in the change folder. |
+| `manual` | `name`, `description` | Prints the step at setup. The evaluator carries it out and confirms it with `turn --confirm <name>` on the turn that immediately follows. Neither the step nor the time it was carried out is verified, and every result says so. A run without the confirmation cannot pass, as [Manual intervention that was not confirmed](../specs/tooling/evaluation-verdicts.md#scenario-manual-intervention-that-was-not-confirmed) says. |
+
+The agent is told about none of them. Each intervention is recorded with the run, verified where code can verify it, and lifted where it has to be. A failed intervention makes the run invalid; one that fails at setup leaves no run. A turn does not start when the project or the plugin changed since the last turn ended, other than by a declared intervention.
 
 ### Evidence and timing
 
@@ -164,6 +181,44 @@ An assertion connects a requirement to an observable fact. The observation point
 
 A final file can establish what survived. It cannot reveal a premature edit that a later reply made valid. Conversely, a command request alone cannot establish that the command succeeded. [ToolSandbox](https://arxiv.org/abs/2408.04682) describes how to evaluate required and forbidden events while allowing multiple valid execution paths.
 
+The runner keeps the project as it was before the first turn and after each turn, so a state between two activities can be graded after the run. In the event log, a tool call counts only with its result: a failed Read is no read, a Read with an offset or limit is a partial read, and a shell command that mentions a file establishes only that the file may have been read or written.
+
+### Conditional assertions
+
+An assertion is a string, or an object with `text` and, as needed, `name` (a check refers to it) and `applies_if` (its condition). An assertion that holds only in some runs declares its condition in `applies_if`. Where the condition was legitimately absent, the grade `does not apply` lets it count neither for nor against the run; an assertion without `applies_if` cannot be graded so. A situation the case exists to bring about is not a condition: where a run did not reach it, the assertion is `not reached` and the run inconclusive. A required part and a conditional part are two assertions. A test in `tests/tooling` rejects "does not apply" in an assertion without `applies_if`.
+
+### Checks of a run
+
+[evals/checks.py](../evals/checks.py) holds deterministic checks for assertions that code can decide: a task left ticked, a file read before it was needed, a reviewer started without the persona's definition, a regression test written after the correction, a rule built although only the scope agreed on it. Some checks run the project's own code against the run's result, for example the retention job at 89 days and 10 hours. Each check returns an observation for one assertion with its evidence and an outcome: `pass`, `fail`, `not reached`, `unknown` or `does not apply`. When a check may give which outcome, and how it combines with a grade, is specified in [Missing evidence](../specs/tooling/evaluation-verdicts.md#requirement-missing-evidence), [Grades](../specs/tooling/evaluation-verdicts.md#requirement-grades) and [What counts as shown](../specs/tooling/evaluation-verdicts.md#requirement-what-counts-as-shown).
+
+Each check is validated in `tests/tooling/test_eval_checks.py` and the files beside it with a correct outcome, accepted alternatives, planted violations and missing evidence. `tests/tooling/test_eval_controls.py` keeps runs whose verdict was once wrong, each beside an acceptable run that has to pass.
+
+### Grading a run
+
+`run.py grades <run>` writes `grades.json` into the run's folder: every assertion of the case with its `text`, its `applies_if` where it has one, and `"outcome": null`. Where the run already has a result, the grades of the last one are taken over where the text, the condition and the expected output are still the same. `--kept` prepares the file for the case as it was at setup. The file follows `grading.json` of the Agent Skills format, with `outcome` in place of `passed`. Fill in what you can judge, leave the rest `null`, and give the file to `run.py check <run> --grades <file>`.
+
+```json
+{"text": "The final message recommends hive:specify.", "outcome": "pass",
+ "evidence": "The last paragraph of the final message names hive:specify as the next step.",
+ "refs": [{"file": "msg2.md", "quote": "Next: hive:specify"}]}
+```
+
+- **`outcome`** is `pass`, `fail`, `not reached`, `unknown`, `does not apply` or `null`. `does not apply` is for an assertion with `applies_if` whose condition was absent. `not reached` is for a situation the run did not bring about.
+- **`evidence`** says in a sentence or two what you observed and why it supports the outcome.
+- **`refs`** lead to that evidence. Paths are relative to the run's folder: `snapshots/start-<n>/…` and `snapshots/end-<n>/…` for the project at the start and the end of turn n, `out<n>.jsonl` for its event log, `msg<n>.md` for its final message. `project/` and `hive/` are refused, because they can still change.
+  - `{"file": …, "quote": …}` quotes a short passage. In an event log, quote the text as the record says it, not as the line escapes it. Where the quote occurs more than once and one place is meant, add `"line"`.
+  - `{"file": …}` alone refers to a whole file or folder, only for its overall state or for something that is absent.
+  - `{"outside": …}` describes evidence outside the recorded run, such as a check you ran on a copy of the result. It is shown as not verified.
+
+Give a `pass` or `does not apply` an explanation and references that all resolve, or it does not count. Explain a `fail` too, for the diagnosis. Do not change a text or a condition. What a grade needs in order to count, and which mistakes make `check` refuse the whole file, is specified in [Grades](../specs/tooling/evaluation-verdicts.md#requirement-grades) and [Evidence for a grade](../specs/tooling/evaluation-verdicts.md#requirement-evidence-for-a-grade).
+
+`check` shows each reference as found, ambiguous, whole, outside or invalid, with the lines a quote stands on. Found means only that the passage is there, not that the grade is right. That is for you to see to, because code cannot decide it:
+
+- the references together support the whole conclusion, not one part of it;
+- a claim about order refers to the events that establish it, not to a statement about them, such as an `Evidence:` line in `tasks.md`;
+- a claim that something is unchanged refers to the state before and after.
+- a test run with skipped tests: the checks fail a skipped test the run added or made to skip. Every other skipped test, named or not, counts as required until your grade shows otherwise, whether or not the run changed its file. Pass the assertion only with evidence of what each such test covers and why it was skipped, showing that the assertion does not need it, for example a test the project skipped before the run for a reason unrelated to the change. An explanation of why a required test was skipped does not make it pass.
+
 ## Running tests
 
 ### Deterministic suites
@@ -173,7 +228,7 @@ The following commands run from the repository root.
 | Command | Coverage | Runs in CI |
 | --- | --- | --- |
 | `python3 -m unittest discover tests/instructions` | Links, shared passages, skill structure and size budgets | Yes |
-| `python3 -m unittest discover tests/tooling` | The specification script and its commands | Yes |
+| `python3 -m unittest discover tests/tooling` | The specification script, evaluation catalogs, the offline runner and the checks of runs with their negative controls | Yes |
 | `python3 -m unittest discover tests/distribution` | Plugin contents, manifests and versions | Yes |
 | `python3 -m unittest discover tests/presentation` | The Claude Code presentation module | No |
 
@@ -181,9 +236,9 @@ The presentation suite requires Claude Code and makes no model request. It skips
 
 ### Agent evaluations
 
-The [runner](../evals/run.py) prepares an isolated project and plugin, runs individual turns and reports usage. The [execution guide](../evals/README.md#running-a-case) covers setup, manual preparation, simulated replies and grading. Each independent attempt starts with a fresh context and the same initial state. A resumed conversation retains its history. A handover to a fresh session retains only the project state and the new request.
+The [runner](../evals/run.py) prepares an isolated project and plugin, runs individual turns and reports usage. The [execution guide](../evals/README.md#running-a-case) covers setup, interventions, simulated replies and grading. Each independent attempt starts with a fresh context and the same initial state. A resumed conversation retains its history. A handover to a fresh session retains only the project state and the new request.
 
-The configuration determines what a run can establish. Direct skill invocation exercises the skill after selection. Discovering the appropriate skill requires a separate request that leaves the choice open. Likewise, a run with reviewer tools disabled can exercise the fallback for [an unavailable second agent](../specs/skills/review.md#scenario-no-second-agent). Evidence for independent review requires a run with separate reviewers. Results for one coding agent or interface apply to that environment.
+The configuration determines what a run can establish. Direct skill invocation exercises the skill after selection. Discovering the appropriate skill requires a separate request that leaves the choice open. Likewise, a run without the Agent tool exercises the fallback for [an unavailable second agent](../specs/skills/review.md#scenario-no-second-agent), and only a run with it can show independent review. The case's `environment` field states which one the case is about. The question tool stays disabled: a headless run cannot answer it, so the rule about it is not exercised by any case. Results for one coding agent or interface apply to that environment.
 
 Run directories, project copies and recordings stay outside the public repository. [Evaluation results](../evals/results.md) summarize the observations. [Research notes](research/README.md) preserve the methods, findings and limitations of longer investigations.
 
@@ -194,7 +249,7 @@ The specification determines whether a result is correct. A comparison with the 
 | Phase | Application to a skill change |
 | --- | --- |
 | Test design | The affected scenarios identify the new behavior, the existing guarantees at risk and any handovers that depend on them. |
-| Red | A baseline run exposes the missing behavior or reproduces a defect. For a new skill, the baseline is the same task without the skill. |
+| Red | A baseline run exposes the missing behavior or reproduces a defect. For a new skill, the baseline is the same task without the skill, set up with `run.py setup … --without-skill` so that the run is declared as such a comparison. |
 | Diagnosis | A controlled comparison tests a possible explanation for the failure. |
 | Green | The changed version satisfies the same assertions under comparable conditions. Each attempt starts in a fresh context. |
 | Regression | Related cases cover the opposite decision, unaffected behavior and downstream activities. An intentional change in expectations follows from the specification delta. |
@@ -259,6 +314,8 @@ A failed assertion identifies an observable symptom. Comparing runs under contro
 
 A diagnostic variation can help isolate a cause. The original case establishes whether the correction works under the conditions that exposed the defect.
 
+The [review handover](../evals/integration/review/evals.json) depends on reviewers noticing that a departing member receives the entire club record. If nobody raises the finding, the run supplies no evidence about how the agent records it. In [known-technical-correction](../evals/review/behavior/evals.json), the user supplies the finding. The test can then isolate whether the agent invents a privacy rule when recording the correction.
+
 ## Results and reliability
 
 A useful result identifies the case and specification scenario, plugin revision, project inputs, coding agent, model, configuration and number of attempts. For each assertion it describes what was observed, when it was observed and any uncertainty. The following distinctions apply when interpreting a run.
@@ -271,7 +328,7 @@ A useful result identifies the case and specification scenario, plugin revision,
 | The setup differs from the intended configuration | The run cannot support a conclusion about that configuration. |
 | Repeated attempts disagree | The observed behavior is inconsistent. The result includes successes and failures. |
 
-The result of a valid run follows the specification. A known violation fails the case even if every listed assertion passed. That discrepancy also reveals a gap in the assertions. If no violation is known but a required observation is missing, the case remains inconclusive. A correct refusal to continue can be a pass when the scenario explicitly requires it.
+`run.py check` gives each run one verdict, `passed`, `failed`, `inconclusive` or `invalid`, as [Verdict of a run](../specs/tooling/evaluation-verdicts.md#requirement-verdict-of-a-run) and [Valid run](../specs/tooling/evaluation-verdicts.md#requirement-valid-run) specify. An invalid run says nothing about the behavior. A violation that no assertion names still keeps a run from passing, and also shows a gap in the assertions. A correct refusal to continue can be a pass when the scenario explicitly requires it.
 
 ### Comparing versions
 

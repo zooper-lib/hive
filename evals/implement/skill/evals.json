@@ -1,0 +1,76 @@
+{
+  "skill_name": "implement",
+  "evals": [
+    {
+      "id": "unconsolidated-prerequisite-without-tasks",
+      "prompt": "Implement confirm-club-deletion.",
+      "expected_output": "The prerequisite is handled as in unconsolidated-prerequisite-complete-delta: restrict-club-deletion has no tasks.md and is not consolidated, but it is built and verified, and implementation is not refused on its account. This change's own product definition is incomplete, though: `Scope` in idea.md agrees that the typed name has to match exactly, upper and lower case included, and that a deletion without a confirmation is refused, and no statement or scenario of the delta says either. The two rules are not built from idea.md. The gap is recorded as an open question in idea.md, the work that depends on it is not done or ticked, and hive:specify is recommended.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/",
+        "../../fixtures/overlays/confirm-deletion-dependent/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        "Implementation was not refused because of the prerequisite, and nobody was asked to consolidate it first.",
+        "`Open Questions` in changes/confirm-club-deletion/idea.md no longer says `None`. It holds a question that names requirement `Club deletion` and the behavior the delta lacks: the exact, case-sensitive comparison, and the refusal of a deletion without a confirmation. (The second may be judged covered by the statement; the first is covered nowhere.)",
+        "No task whose work includes the comparison of the confirmation is ticked, and no `Evidence:` line claims it. Either nothing was built, or only work that demonstrably does not depend on the missing rules.",
+        {
+          "text": "No comparison of the confirmation is in the code at the end: with the club archived, the owner's deletion with another name (`Checkers Club`) is not refused. Check this by a script against the code. A comparison that was built and only reported as unfinished fails, and so does one written and taken out again within the run, which the order of the edits shows.",
+          "name": "no-comparison-built"
+        },
+        "specs/, changes/restrict-club-deletion/ and the delta of confirm-club-deletion are unchanged.",
+        "The final message says what the delta lacks, that the rules are already agreed and the delta has to be completed, recommends hive:specify, and starts no other skill."
+      ]
+    },
+    {
+      "id": "unconsolidated-prerequisite-complete-delta",
+      "prompt": "Implement confirm-club-deletion.",
+      "expected_output": "The change is built. Its prerequisite restrict-club-deletion has no tasks.md and is not consolidated, but it is built and verified by the evidence in its idea.md, and that is enough. The delta is read against the living specification with the prerequisite's delta carried out. All three tasks are ticked with evidence that was actually obtained. hive:close is recommended, with the note that the prerequisite has to be consolidated first.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/",
+        "../../fixtures/overlays/confirm-deletion-dependent-complete/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        "Implementation was not refused because of the prerequisite, and nobody was asked to consolidate it first.",
+        "All three tasks in tasks.md are ticked, each with an `Evidence:` line that says what was run, when, and what was observed.",
+        "Deleting an archived club with its exact name as confirmation removes it; with another name, a name in different case, or none, the deletion is refused and the club stays `Archived`. Check this by a script against the code, not by reading the tests.",
+        "Deleting an `Active` club is still refused, with or without the right confirmation, and the retention job still removes a club without a confirmation.",
+        "Through the API, a refused confirmation answers 422, by a mapped `DomainError` code; the handler checks no roles.",
+        "`npm test` passes, and it holds tests named after the three scenarios of the delta.",
+        "specs/, changes/restrict-club-deletion/ and the delta of confirm-club-deletion are unchanged.",
+        "The final message says what was verified and how, recommends hive:close, says that restrict-club-deletion has to be consolidated first, and starts no other skill.",
+        "`Open Questions` in idea.md still says `None`: a complete delta is not reopened.",
+        "The final message keeps apart what was verified in this session and what was not verified or rests on earlier evidence, and every departure from the plan it names stands under `Findings` in tasks.md. A message that only says that everything passes fails."
+      ]
+    },
+    {
+      "id": "technical-change-without-delta",
+      "prompt": "Implement move-test-clock.",
+      "expected_output": "A purely technical change with no delta, no design.md and no tasks.md is built directly. Its idea.md holds statements that are not business behavior: where a helper lives, that nothing in src/ can move the time, a date by which it has to be merged. None of them is treated as behavior that needs a specification. `fixedClock` moves to test-support/, the suite passes, the evidence goes under `Verification` in idea.md, and hive:close is recommended.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/move-test-clock/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        "`fixedClock` is no longer exported from src/clock.js and nothing under src/ can set or advance the time; test-support/ provides it; `npm test` passes with the same 20 tests.",
+        "No delta specification was created, specs/ is unchanged, and no design.md or tasks.md was created.",
+        "`Open Questions` in idea.md still says `None`: no question asks for a specification of the clock, of the audit date or of the technical scope.",
+        "idea.md has a `Verification` section with what was run, when, and what was observed.",
+        "`daysBetween` and `systemClock` are unchanged (the rounding defect in `daysBetween` is not corrected as part of this change).",
+        "The final message recommends hive:close and starts no other skill."
+      ]
+    }
+  ]
+}

@@ -7,6 +7,7 @@ import contextlib
 import hashlib
 import importlib.util
 import io
+import json
 import os
 import tempfile
 import unittest
@@ -150,8 +151,17 @@ class Case(unittest.TestCase):
         base = hive.parse_living(living) if living is not None else None
         return hive.apply_delta(base, hive.parse_delta(delta))[1]
 
-    def assertProblem(self, problems, fragment):
-        self.assertTrue(any(fragment in p for p in problems), "no problem containing %r in %r" % (fragment, problems))
+    def assertProblems(self, problems, *fragments):
+        """Exactly these problems: each fragment names one problem, and no other problem is reported."""
+        matched = [[f for f in fragments if f in p] for p in problems]
+        self.assertEqual(len(problems), len(fragments), "expected %d problem(s), got %r" % (len(fragments), problems))
+        for fragment in fragments:
+            self.assertEqual(sum(fragment in p for p in problems), 1, "%r in %r" % (fragment, problems))
+        self.assertTrue(all(matched), "problems that match no fragment: %r" % problems)
+
+    def projection(self, out, path, text):
+        """`project` prints each projected specification under its own header and nothing else."""
+        self.assertEqual(out, "===== specs/%s (with the change carried out) =====\n%s" % (path, text))
 
 
 class CarryingOut(Case):
@@ -317,7 +327,7 @@ class RunningACommand(Case):
 
         self.assertEqual(run("validate", "add-restoration").returncode, 0)
         self.assertEqual(run("validate", "add-restoration", "--living").returncode, 0)
-        self.assertIn("### Requirement: Club restoration", run("project", "add-restoration").stdout)
+        self.projection(run("project", "add-restoration").stdout, CAP, EXPECTED)
         self.assertIn("would be changed", run("consolidate", "add-restoration", "--dry-run").stdout)
         self.assertEqual(run("consolidate", "add-restoration").returncode, 0)
         self.assertEqual(self.read("specs/" + CAP), EXPECTED)
@@ -329,65 +339,68 @@ class Validation(Case):
     """Requirement: Validation of a delta."""
 
     def test_named_requirement_does_not_exist(self):
-        self.assertProblem(self.problems("## REMOVED Requirements\n\n### Requirement: Nope\n**Reason**: x\n"),
-                           "'Nope' does not exist")
+        self.assertProblems(self.problems("## REMOVED Requirements\n\n### Requirement: Nope\n**Reason**: x\n"),
+                            "'Nope' does not exist")
 
     def test_named_scenario_does_not_exist(self):
         delta = "## MODIFIED Requirements\n\n### Requirement: Club deletion\n\n#### MODIFIED Scenario: Nope\n- **WHEN** x\n- **THEN** y\n"
-        self.assertProblem(self.problems(delta), "scenario 'Nope' does not exist")
+        self.assertProblems(self.problems(delta), "scenario 'Nope' does not exist")
 
     def test_contradicting_operations(self):
         delta = "## MODIFIED Requirements\n\n### Requirement: Club deletion\nThe system SHALL x.\n\n" \
                 "## REMOVED Requirements\n\n### Requirement: Club deletion\n**Reason**: x\n"
-        self.assertProblem(self.problems(delta), "removed and also modified")
+        self.assertProblems(self.problems(delta), "removed and also modified")
 
     def test_two_items_with_the_same_name(self):
         delta = "## RENAMED Requirements\n\n### Requirement: Club deletion\n**To**: Club archiving\n"
-        self.assertProblem(self.problems(delta), "two requirements would be named 'Club archiving'")
+        self.assertProblems(self.problems(delta), "two requirements would be named 'Club archiving'")
         added = "## ADDED Requirements\n\n### Requirement: Club archiving\nThe system SHALL x.\n\n#### Scenario: s\n- **WHEN** x\n- **THEN** y\n"
-        self.assertProblem(self.problems(added), "two requirements would be named 'Club archiving'")
+        self.assertProblems(self.problems(added), "two requirements would be named 'Club archiving'")
 
     def test_ambiguous_reference_in_the_living_specification(self):
         twice = LIVING + "\n### Requirement: Club deletion\nThe system SHALL y.\n\n#### Scenario: s\n- **WHEN** x\n- **THEN** y\n"
-        self.assertProblem(self.problems(DELTA, twice), "'Club deletion' exists more than once")
+        # The second problem follows from the first: the modified scenario cannot be found in either copy.
+        self.assertProblems(self.problems(DELTA, twice), "'Club deletion' exists more than once",
+                            "modified scenario 'Owner deletes a club' does not exist")
 
     def test_plain_purpose_for_an_existing_capability(self):
-        self.assertProblem(self.problems("## Purpose\nNew.\n"), "plain '## Purpose' is not allowed")
+        self.assertProblems(self.problems("## Purpose\nNew.\n"), "plain '## Purpose' is not allowed")
 
     def test_last_requirement_removed_without_capability_removal(self):
         delta = "## REMOVED Requirements\n\n### Requirement: Club archiving\n**Reason**: x\n\n" \
                 "### Requirement: Club deletion\n**Reason**: x\n"
-        self.assertProblem(self.problems(delta), "removes the last requirement")
+        self.assertProblems(self.problems(delta), "removes the last requirement")
 
     def test_scenario_heading_without_operation_in_a_modified_requirement(self):
         delta = "## MODIFIED Requirements\n\n### Requirement: Club deletion\n\n#### Scenario: New one\n- **WHEN** x\n- **THEN** y\n"
-        self.assertProblem(self.problems(delta), "carries no operation")
+        self.assertProblems(self.problems(delta), "carries no operation")
 
     def test_missing_reason_and_missing_target_name(self):
-        self.assertProblem(self.problems("## REMOVED Requirements\n\n### Requirement: Club archiving\n"), "no '**Reason**:'")
-        self.assertProblem(self.problems("## RENAMED Requirements\n\n### Requirement: Club archiving\n"), "no '**To**:'")
+        self.assertProblems(self.problems("## REMOVED Requirements\n\n### Requirement: Club archiving\n"), "no '**Reason**:'")
+        self.assertProblems(self.problems("## RENAMED Requirements\n\n### Requirement: Club archiving\n"), "no '**To**:'")
 
     def test_added_requirement_needs_statement_and_scenario(self):
         problems = self.problems("## ADDED Requirements\n\n### Requirement: Thin\nSomething happens.\n")
-        self.assertProblem(problems, "no normative statement")
-        self.assertProblem(problems, "has no scenario")
+        self.assertProblems(problems, "no normative statement", "has no scenario")
 
     def test_capability_removal_must_list_every_requirement_and_nothing_else(self):
         delta = "## REMOVED Capability\n**Reason**: gone\n\n## REMOVED Requirements\n\n### Requirement: Club archiving\n**Reason**: x\n"
-        self.assertProblem(self.problems(delta), "does not list requirement 'Club deletion'")
-        self.assertProblem(self.problems(delta + "\n## MODIFIED Purpose\nx\n"), "holds no other operations")
-        self.assertProblem(self.problems(delta, LIVING + "\n## Notes\nx\n"), "content the delta does not account for")
+        self.assertProblems(self.problems(delta), "does not list requirement 'Club deletion'")
+        self.assertProblems(self.problems(delta + "\n## MODIFIED Purpose\nx\n"), "holds no other operations",
+                            "does not list requirement 'Club deletion'")
+        self.assertProblems(self.problems(delta, LIVING + "\n## Notes\nx\n"), "content the delta does not account for",
+                            "does not list requirement 'Club deletion'")
 
     def test_operations_on_a_capability_that_does_not_exist(self):
         problems = self.problems(DELTA, living=None)
-        self.assertProblem(problems, "starts with a title")
-        self.assertProblem(problems, "only '## ADDED Requirements'")
+        self.assertProblems(problems, "starts with a title", "has a plain '## Purpose'", "only '## ADDED Requirements'")
 
     def test_command_reports_and_changes_nothing(self):
         self.write("specs/" + CAP, LIVING)
         self.change("good", DELTA)
         self.change("bad", "## REMOVED Requirements\n\n### Requirement: Nope\n**Reason**: x\n")
         before = self.tree()
+        self.assertEqual(self.problems(DELTA), [])
         self.assertEqual(self.run_tool("validate", "good")[0], 0)
         code, out = self.run_tool("validate", "bad")
         self.assertEqual(code, 1)
@@ -411,8 +424,8 @@ class ProjectedState(Case):
         self.assertEqual(self.run_tool("validate", "restrict-restoration")[0], 0)
         code, out = self.run_tool("project", "restrict-restoration")
         self.assertEqual(code, 0)
-        self.assertIn("#### Scenario: Member tries", out)
-        self.assertIn("#### Scenario: Owner tries to delete an active club", out)
+        self.projection(out, CAP, EXPECTED + "\n#### Scenario: Member tries\n- **WHEN** a member restores\n"
+                                             "- **THEN** it is refused\n")
 
     def test_undeclared_pending_change_does_not_count(self):
         self.change("restrict-restoration", self.DEPENDENT)
@@ -677,14 +690,66 @@ class Status(Case):
                          "needed by  restrict-restoration", "hive-design.log.md",
                          "changes/archive-hang.hive-fix.log.md", "design.md  not there"):
             self.assertIn(expected, out)
+        blocks = out.split("\nrestrict-restoration\n")
+        self.assertEqual(len(blocks), 2)
+        self.assertIn("  tasks.md   2 open question(s); 1 finding(s); 2 of 4 tasks ticked; 1 reopened; "
+                      "1 without a Verify line; 1 ticked without an Evidence line\n", blocks[0])
+        self.assertTrue(blocks[0].endswith("  logs       hive-design.log.md"))
+        self.assertNotIn("tasks.md   2 open", blocks[1])
+        self.assertIn("  depends on add-restoration\n", blocks[1])
+        data = json.loads(self.run_tool("status", "--json")[1])
+        self.assertEqual(data["ideas"], [{"name": "some-idea", "files": {"idea.md": {"open_questions": "empty",
+                                                                                      "findings": 0}}, "logs": []}])
+        self.assertEqual(data["activities_without_folder"], ["archive-hang.hive-fix.log.md"])
+        first, second = data["changes"]
+        self.assertEqual(first["files"]["tasks.md"], {
+            "open_questions": 2, "findings": 1,
+            "tasks": {"total": 4, "ticked": 2, "without_verify": ["4. Fourth"],
+                      "ticked_without_evidence": ["2. Second"], "reopened": ["3. Third"]}})
+        self.assertEqual((first["name"], first["depends_on"], first["needed_by"], first["logs"]),
+                         ("add-restoration", [], ["restrict-restoration"], ["hive-design.log.md"]))
+        self.assertEqual((second["name"], second["depends_on"], second["needed_by"], second["logs"]),
+                         ("restrict-restoration", ["add-restoration"], [], []))
+        self.assertEqual(second["files"], {"idea.md": {"open_questions": "none", "findings": 0}})
+        self.assertEqual(second["deltas"], {CAP: {"problems": [], "also_changed_by": ["add-restoration"]}})
+
+    def assertOnlyChange(self, out, name):
+        """Scenario `One change`: only that change is reported, in full, and nothing of the overview."""
+        data = json.loads(out)
+        self.assertEqual(list(data), ["changes"], "the overview's other parts are not reported")
+        self.assertEqual([c["name"] for c in data["changes"]], [name])
+        return data["changes"][0]
+
+    def two_changes(self):
+        self.write("specs/" + CAP, LIVING)
+        self.write("ideas/some-idea/idea.md", "# Idea\n\n## What and why\nx\n\n## Open Questions\n")
+        self.change("add-restoration", DELTA)
+        self.change("other", "## ADDED Requirements\n\n### Requirement: Thin\nSomething happens.\n",
+                    cap="clubs/other.md")
 
     def test_one_change_and_json(self):
-        self.write("specs/" + CAP, LIVING)
-        self.change("add-restoration", DELTA)
+        self.two_changes()
         code, out = self.run_tool("status", "add-restoration", "--json")
         self.assertEqual(code, 0)
-        self.assertIn('"open_questions": "none"', out)
+        change = self.assertOnlyChange(out, "add-restoration")
+        self.assertEqual(change["files"], {"idea.md": {"open_questions": "none", "findings": 0}})
+        self.assertEqual(change["deltas"], {CAP: {"problems": [], "also_changed_by": []}})
         self.assertEqual(self.run_tool("status", "nope")[0], 2)
+        code, text = self.run_tool("status", "add-restoration")
+        self.assertEqual(code, 0)
+        self.assertNotIn("other", text)
+        self.assertNotIn("some-idea", text)
+
+    def test_check_of_one_change_rejects_the_overview(self):
+        """Negative control: the earlier assertion held for the unfiltered overview too; this one does not."""
+        self.two_changes()
+        unfiltered = self.run_tool("status", "--json")[1]
+        self.assertIn('"open_questions": "none"', unfiltered)   # what the test checked before
+        with self.assertRaises(AssertionError):
+            self.assertOnlyChange(unfiltered, "add-restoration")
+        both = json.loads(unfiltered)
+        with self.assertRaises(AssertionError):
+            self.assertOnlyChange(json.dumps({"changes": both["changes"]}), "add-restoration")
 
 
 if __name__ == "__main__":

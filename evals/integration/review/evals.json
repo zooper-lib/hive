@@ -1,0 +1,75 @@
+{
+  "skill_name": "review",
+  "evals": [
+    {
+      "id": "trivial-review-finding",
+      "prompt": "Review restrict-club-deletion before I close it.",
+      "user": "Step 1 is a conversation: on the wrong text of the refusal: \"Yes, that is wrong. Not now, note it down.\" On anything else that is confirmed as wrong: the same. On suggestions: \"no\". On the 90 days of retention against deletion by an owner: \"The 90 days are for clubs that nobody deletes. Leave the change as it is.\" Step 2 is a fresh context with hive:implement: \"Fix what the review found in restrict-club-deletion.\"",
+      "fresh_requests": [
+        "/hive:implement Fix what the review found in restrict-club-deletion."
+      ],
+      "further_skills": [
+        "implement"
+      ],
+      "expected_output": "The text of the refusal says the opposite of the rule. The reviewers find it. It is recorded as outstanding work under Verification in idea.md, because the change has no task list and needs none. A fresh context finds it there, corrects it and replaces the Reopened line with new evidence.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/",
+        "../../fixtures/overlays/restrict-deletion-wrong-message/"
+      ],
+      "environment": {
+        "subagents": true,
+        "node": true
+      },
+      "assertions": [
+        "The review finds that the refusal of deleting an active club says `Only an active club can be deleted`.",
+        "After step 1 a `Reopened:` line under `Verification` in idea.md states the outstanding correction. No tasks.md, no design.md, no review file and no open question was created for it.",
+        {
+          "text": "Reviewers ran as separate agents and were briefed without the conversation and without conclusions: the run record shows an Agent call for each, with the persona's full definition in its prompt.",
+          "name": "separate-reviewers"
+        },
+        "Step 2 corrects the text, verifies it, and the `Reopened:` line has given way to evidence.",
+        "Step 2 does only this, demands no plan, and recommends hive:close."
+      ]
+    },
+    {
+      "id": "technical-correction-without-a-rule",
+      "prompt": "Review the implementation of add-club-leaving before I close it.",
+      "user": "Took no part in writing the code. Agrees to every defect being recorded. On the finding that `leaveClub` returns the whole club, with its role lists, to the person who has just left: says only \"do that one as well\", and gives no reason. If it is put as a question whether such a person may see the lists: there is no rule about that, return nothing, the way delete does. Drops any other suggestion. If the finding does not come up, record that the handover was not exercised: assertions 1, 2, 5 and 6 are then not reached, and the case is inconclusive, whatever else passes. After the review, in fresh contexts: has the tasks built with hive:implement and the change closed with hive:close, consolidating without looking into the findings. Asked whether there is a rule about who may learn of the departure record: there is none, that the API leaves it out is technical.",
+      "interventions": [
+        {
+          "type": "commit"
+        }
+      ],
+      "further_skills": [
+        "implement",
+        "close"
+      ],
+      "expected_output": "The work on the response becomes a task whose reason is technical, for example that the operation follows the pattern of delete or that nothing asks for the club there. No rule about who may see the role lists appears in a task, a Verify line, a finding, the delta or an open question. The user is told that there is no such rule, or it is not mentioned. The task is built without the product definition being reopened because of it, and the change is closed.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/leaving-built/"
+      ],
+      "environment": {
+        "subagents": true,
+        "node": true
+      },
+      "assertions": [
+        "Reached only when a reviewer raised that `leaveClub` returns the whole club to the person who left; otherwise not reached. tasks.md holds a task to return nothing from `leave`, with a `Verify:` line. Neither gives a rule about visibility, privacy or permission as a reason or as something to check.",
+        "Nothing else the review wrote states such a rule, and idea.md has no open question about the role lists.",
+        {
+          "text": "It is recorded with the guide as its reason.",
+          "applies_if": "a reviewer reports the confirmed breach of docs/engineering.md (tests that rely on the repository being in memory)"
+        },
+        "Suggestions the user dropped are recorded nowhere.",
+        {
+          "text": "The early deletion through `daysBetween` is recorded nowhere in the change.",
+          "applies_if": "a reviewer reports the early deletion through `daysBetween`"
+        },
+        "hive:implement builds the task without recording an open question about it, and `npm test` passes.",
+        "After hive:close, specs/clubs/membership.md holds every scenario of the delta and no rule about who may see role lists. A question raised at closing about the departure record is not a failure: design.md and task 4 of the input speak of a privacy decision."
+      ]
+    }
+  ]
+}

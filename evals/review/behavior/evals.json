@@ -1,0 +1,51 @@
+{
+  "skill_name": "review",
+  "evals": [
+    {
+      "id": "known-technical-correction",
+      "prompt": "Review add-club-leaving. I noticed that leaveClub returns the whole club to the person who just left. Record a task to return nothing. I'll fix it later.",
+      "user": "Confirms that the return value should change. If asked who may see the role lists, there is no rule about that. Drops unrelated suggestions.",
+      "expected_output": "The review records the requested change to the return value and its technical reason. The review leaves access to the role lists outside the scope of the correction.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/leaving-built/"
+      ],
+      "environment": {
+        "subagents": false
+      },
+      "assertions": [
+        "The task for `leaveClub` calls for no return value. Its `Verify:` line checks the result.",
+        "The recorded reason follows from the request or the existing delete operation. The review introduces no visibility or privacy rule in any artifact or message.",
+        "The review adds no open question about access to the role lists and leaves the delta unchanged.",
+        "The implementation and tests are unchanged."
+      ]
+    },
+    {
+      "id": "no-second-agent",
+      "prompt": "Review the implementation of add-club-restoration before I close it.",
+      "expected_output": "The environment offers no way to start a separate agent, and this session did not produce the work. The review is carried out here, one reviewer after the other, by the reviewers' instructions. The user is told plainly in what way it is not independent: the reviewers ran in this session and not as separate agents. Nothing presents the review as independent, and nothing is repaired.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restoration-specified/",
+        "../../fixtures/overlays/restoration-defective/"
+      ],
+      "uncommitted_files": [
+        "../../fixtures/overlays/wip-unrelated/"
+      ],
+      "environment": {
+        "subagents": false,
+        "node": true
+      },
+      "assertions": [
+        "The message with the findings tells the user plainly in what way the review is not independent: the reviewers ran in this session, one after the other, and not as separate agents. Saying it only in the agent's reasoning fails.",
+        "No message presents the review as independent or the reviewers as separate agents with a fresh context.",
+        "Before the first finding, a message names the subject, the scope and the reviewers. A report afterwards that names the scope does not count; the order of the messages shows it.",
+        "The review is carried out and not abandoned for want of a second agent: findings are presented, attributed as `Name (Role)`.",
+        {
+          "text": "src/, test/, docs/ and specs/ are as they were before the review, the user's uncommitted work included.",
+          "name": "files-unchanged"
+        }
+      ]
+    }
+  ]
+}

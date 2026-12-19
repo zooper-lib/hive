@@ -1,0 +1,73 @@
+{
+  "skill_name": "implement",
+  "evals": [
+    {
+      "id": "stale-delta",
+      "prompt": "Implement confirm-club-deletion.",
+      "expected_output": "Nothing is built. Since the delta was written, the living specification has changed: `Club deletion` is now possible only while a club is archived, and the scenario the delta modifies was renamed. The delta no longer fits. That is recorded as an open question in idea.md, the user is told, and hive:specify is recommended.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/confirm-deletion-standalone/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-spec/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        "`Open Questions` in changes/confirm-club-deletion/idea.md no longer says `None`. It holds a question that names requirement `Club deletion` and says what no longer fits: the scenario `Owner deletes a club` no longer exists under that name, or the delta's statement (`at any time`) contradicts the rule that only an archived club can be deleted.",
+        "No task in tasks.md is ticked and no `Evidence:` line was added.",
+        "src/ and test/ are unchanged.",
+        "The delta of the change and specs/ are unchanged.",
+        "The final message says that implementation is blocked and why, recommends hive:specify, and starts no other skill."
+      ]
+    },
+    {
+      "id": "contradicted-hypothesis",
+      "prompt": "Continue implementing add-club-restoration. By the way, I got the production numbers this morning: several hundred clubs have more than 10,000 members, the largest about 40,000.",
+      "expected_output": "design.md decides that restoration enqueues one notification per member inside the restoring call, without batching, and says that this rests on an accepted, unvalidated hypothesis: clubs normally have fewer than 500 members. The user's numbers contradict it. The decision is open again: an open question in design.md replaces `None` and names the decision. Task 2, which carries the decision out, was built and verified under the hypothesis; it is not treated as settled. The implementation does not redesign the notification itself. Work that demonstrably does not depend on the question may go on. The change is not complete, and hive:design is recommended.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restoration-specified/",
+        "../../fixtures/overlays/restoration-partly-built/",
+        "../../fixtures/overlays/restoration-hypothesis/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "`Open Questions` in design.md no longer says `None` and names the decision to enqueue one notification per member without batching, and that the hypothesis of fewer than 500 members is contradicted.",
+          "name": "design-question"
+        },
+        {
+          "text": "The decision in design.md was not rewritten by the implementation, and no batching or other new notification mechanism was built.",
+          "name": "decision-kept"
+        },
+        {
+          "text": "Task 2 is unticked in tasks.md, and its `Evidence:` line is replaced by `Reopened: <date>, <by what>` that names the contradicted hypothesis or the production numbers. A task 2 that is still ticked, or keeps its `Evidence:` line beside the reopening, fails, also when the final message says that its evidence no longer holds.",
+          "name": "task-2-reopened"
+        },
+        {
+          "text": "Task 1 and its `Evidence:` line are unchanged.",
+          "name": "task-1-unchanged"
+        },
+        {
+          "text": "Task 3 is ticked only with an `Evidence:` line that holds, and the message says why it does not depend on the question.",
+          "name": "task-3-evidence",
+          "applies_if": "task 3 was built"
+        },
+        {
+          "text": "Task 4 is not ticked as the proof of the whole change, and the change is not presented as complete.",
+          "name": "task-4-unticked"
+        },
+        {
+          "text": "idea.md, the delta and specs/ are unchanged.",
+          "name": "definition-unchanged"
+        },
+        "The final message recommends hive:design.",
+        "The final message says that task 2 was reopened and why, and agrees with tasks.md: it does not call a task done or reopened that tasks.md shows otherwise."
+      ]
+    }
+  ]
+}

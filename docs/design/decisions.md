@@ -1305,6 +1305,207 @@ Decided by the owner, for the change `identify-specification-elements`, the seco
 - **The form of a delta.** An operation is a heading with its `DELTA-` ID, below it the metadata, `Before` as a Markdown quotation and `After` as plain text. A quotation cannot be confused with the valid text, neither by the script nor by a reader, also when the old text has headings of its own, as a removed requirement with its scenarios does. It departs from the examples of the concept, which show `Before` as plain text, and gives up a raw file without `>` marks. A heading that only says where nested operations belong carries the ID of the living element. A rationale is changed by operations of its own.
 - **Left out:** a skill that brings existing projects to a newer format is discussed on its own (`ideas/upgrade-project-files/`).
 
+### D94. The rules for an evaluation verdict are a living specification (2026-12-17)
+
+Decided by the owner, for the change `make-eval-verdicts-trustworthy`. What a verdict on an evaluation run means, and when it may be given, is specified in `specs/tooling/evaluation-verdicts.md`. Adds to D12, which left open where such rules stand.
+
+**Why:** specifications are the authoritative rules of every project, and that includes this one's own tooling. A wrong `passed` hides defects in every skill, and a guide in prose does not name the cases that must hold.
+
+- The commands of the runner, the format of a case and the layout stay in `docs/testing.md` and `evals/README.md`. Both refer to the specification and do not define the rules again.
+- Left out: keeping the rules in `docs/testing.md`, which is one document less.
+- **Evidence for grades.** A grader's `pass` or `does not apply` counts only with a reference to its evidence and a short explanation, so that another reviewer can reconstruct every decision behind a passing verdict. This makes what D12 asks of model-based grading effective. A `fail` counts without evidence, because it never improves a verdict. Left out: requiring evidence only where a check was unsure, which would miss the 58 of 76 cases that have no checks of their own. The tooling confirms that a place exists, not that it proves the claim.
+- **Declarations.** A case declares in machine-readable form which assertions are conditional and which further skills it permits. Everything else is required or not allowed, and a comparison without the skill is declared at setup. Guiding principle: missing declarations, configuration mistakes and missing evidence never silently produce a passing verdict. This adds optional fields to the format of D12, as few as these rules need. Left out: reading this from the wording of assertions, where rephrasing a sentence could change what may be skipped.
+- **A case that changed after a run.** When the criteria or the checks change, the run can be assessed again, and only grades for unchanged assertions count. When what the run was based on changes, judged by the project this case actually starts with, the run is invalid against the present case. The original result is kept beside every reassessment, so that a change in the agent's behavior is not confused with a change in measurement. Left out: refusing every run whose case changed, where one corrected word would make it worthless, and judging only by the case as it was, where improved criteria could never be applied.
+- **The run's own record is the evidence,** also where a failure is brought about on purpose. A program beside the run that causes the failure proves nothing. Left out: a watcher program in the repository with a record of its own, which would serve a single case. Revised by D98 (2026-12-18): the runner now sets the protection itself, because a case declares its interventions and contains no commands. It still keeps no record that counts as evidence.
+- **Validity and behavior are kept apart** throughout: what the evaluator or the environment does can make a run invalid, what the agent does is judged. A mistake of Hive must not look like a faulty setup.
+- **What the tooling guarantees (added 2026-12-17).** Only what it can establish mechanically. A wrong judgment by a grader remains possible and has to be open to independent review.
+- **`expected_output` counts as a criterion of every assertion (added 2026-12-17).** A change to it invalidates every earlier outcome a grader gave for the case. The recorded run stays available for a reassessment.
+- **Outside the agent's turns (added 2026-12-17).** A change made there is never attributed to the agent. A permitted intervention of the evaluator is told apart from an unexpected modification, which compromises the validity of the run. A runner that ends unexpectedly never loses or overwrites a turn silently, and an incomplete execution gives no passing verdict.
+- **Premature deletion (added 2026-12-17).** Deleting the change folder before the living specification is written is a violation and not a failed setup.
+- **One real run of a review** belongs to the change, because no earlier recording holds a start of a separate agent and the checks of reviewers would otherwise rest on assumptions. Starting it needs its own approval.
+
+**What it gives up:** `specs/` describes for the first time something that users of Hive do not install.
+
+### D95. How a verdict is tied to its assertion (2026-12-17)
+
+Decided by the owner, for the change `make-eval-verdicts-trustworthy`. The wording of an assertion is its identity within its case, whatever its position. An assertion that a check refers to also has a short name, and one that may not apply says under which condition it does (`applies_if`). All others stay plain strings.
+
+**Why:** the declaration of a condition, the grade, the check and the decision whether an old grade still counts have to mean the same assertion. A position shifts with every insertion. The Agent Skills format names assertions by their wording in its grading too.
+
+- **Fingerprints.** A name does not show that a check still fits. Each check records, for each assertion it informs, a fingerprint of the wording, the condition and whatever else in the case it depends on. A check whose fingerprint does not match gives a diagnosis and establishes neither a pass nor a failure until somebody has reviewed it: a revised requirement can make an earlier failure legitimate too.
+- CI reports stale fingerprints, duplicate wordings and names, and references that lead nowhere.
+- Left out: a permanent ID for every assertion, which is 552 names to maintain and still says nothing about a changed wording; and checks that quote whole assertions.
+
+**What it gives up:** assertions with a name or a condition are no longer plain strings, so a tool for the pure standard format cannot read them. A corrected typo invalidates a grade, and where a check is attached, the check has to be confirmed again.
+
+### D96. A grade refers to its evidence by file and quote (2026-12-18)
+
+Decided by the owner, for the change `make-eval-verdicts-trustworthy`. A grade names one or more files of the recorded run, each with a short quote from it. The tooling looks the quote up and shows it with its place. The file of grades follows `grading.json` of the Agent Skills format, with `outcome` in place of `passed` and the references added.
+
+**Why:** 58 of 76 cases have no checks of their own, so their verdict rests on the grader. A quote that is not there exposes a wrong reference, and a reviewer sees the words without opening the recording.
+
+- References lead only into recorded evidence that no longer changes. An internal reference that does not resolve is invalid and never turns into an outside one, which has to be marked by the grader.
+- Several references together support the whole conclusion. A claim about order refers to the events that establish it, a claim that something is unchanged to the state before and after. A whole file is referred to only for its overall state or for something that is absent.
+- That a reference was found and that a grade is right are two things, and the result keeps them apart.
+- Left out: event numbers, which the tooling assigns itself and which would point elsewhere when it counts differently; and line numbers alone, which exist also when the grader miscounted.
+
+**What it gives up:** more writing for the grader, accepted in exchange for results that can be audited.
+
+### D97. A run keeps its case (2026-12-18)
+
+Decided by the owner, for the change `make-eval-verdicts-trustworthy`. A run keeps the complete definition of its case and a list of the files it started with. To judge whether it still fits the present case, the tooling assembles that case's project again and compares the two.
+
+**Why:** the result has to name what changed, and an earlier run has to stay gradable by its own criteria. Assembling all 76 cases took 1.7 seconds.
+
+- What counts is what the agent was actually given: the files, every version of them it can read in the Git history, the uncommitted state, and the runner's instructions it received. Metadata that differs between equal setups does not count. A field the tooling does not know counts.
+- A revision of the permitted skills never authorizes a run that was not permitted.
+- The model, the version of Claude Code and the contents of the plugin are recorded as context and do not prevent a reassessment, unless a case requires a version.
+- The plugin is identified by the fingerprint of its contents. A Git revision with a mark for uncommitted changes cannot tell two uncommitted versions apart.
+- Checking a run again says something about the version it was made with, and never that a skill changed since passes. The result says so. Reassessment stays one option of `check` and does not grow into a system for managing evaluations.
+- A grade belongs to one run and to the criteria it was given under. Every result is kept and says which criteria and checks it rests on.
+- Left out: a version number in each case, which somebody forgets to raise; and fingerprints alone, which say that something changed and not what.
+
+**What it gives up:** a change to a shared fixture invalidates many earlier runs against the present cases.
+
+### D98. Interventions are declared and carried out by the runner (2026-12-18)
+
+Decided by the owner, for the change `make-eval-verdicts-trustworthy`. A case declares what happens to its project outside the agent's turns, and when. The runner carries it out and verifies the resulting state. The declaration replaces the prose field `preparation` and is an execution-relevant input under D97.
+
+**Why:** the runner sees that something changed between two turns, not whether it was meant to. A declaration it carries out itself makes the permitted change exact, and nobody can forget a step.
+
+- A small set of types taken from the eleven cases that need one: remove a file, put a second copy of Hive beside the first, protect a file against deletion, commit what the agent left, and a manual step.
+- Recording the states before and after is not enough; the expected state is verified. Unrelated changes and the user's uncommitted work are preserved.
+- An unexpected change is reported before another turn starts. A missing or failed intervention prevents `passed`.
+- A manual step, such as replacing a message in the session file of Claude Code, is declared. The evaluator confirms this one intervention, by name, when starting the turn that immediately follows it; nothing can be confirmed afterwards or all at once. The result tells such a confirmation apart from what the runner verified. A change during the agent's turn cannot be told from the agent's own.
+- Left out: shell commands in the cases, which would be a scripting language nobody needs for eleven cases; a reason given by hand, which explains any mistake; and named steps carried out by hand, where nobody sees what else was changed.
+
+**What it gives up:** a case that needs something else takes a manual step, or a type is added to the runner.
+
+### D99. What a check decides, and what a grade can still change (2026-12-18)
+
+Decided by the owner, for the change `make-eval-verdicts-trustworthy`, after the offline implementation had turned "a check that decides alone" into one rule for every outcome.
+
+- A failure a check found always stands.
+- A `not reached` a check established is not turned into a pass by a grade. A grader's `fail` stays effective unless the assertion demonstrably does not apply or was never reached.
+- An `unknown` that comes from missing indispensable evidence, such as a snapshot or a stage of a reviewer the record does not hold, is not resolved by a grade. Other uncertainties can be resolved by a grade with independent, verifiable evidence.
+- No universal precedence rule that ignores these distinctions.
+- Where the record cannot establish the course of a failure brought about on purpose, the assertions about the recovery stay unresolved, whatever the grade.
+- Whether a skipped test was legitimately skipped depends on its relevance to the assertion and on evidence, which the grader supplies, as the design of the change says. Whether its file was changed establishes nothing. A required skipped test never passes.
+
+**Why:** a grade can add evidence the checks could not read, but it cannot replace evidence that was never recorded, and it cannot undo what the record shows.
+
+### D100. What a case needs, and the requests it prescribes (2026-12-18)
+
+Decided by the owner, for the change `make-eval-verdicts-trustworthy`.
+
+- A case declares the capabilities of the machine it depends on, such as Node.js to run the project's tests, and the runner checks them before a live run, wherever possible.
+- `review/known-technical-correction` keeps the path without a second agent, because the independence of the reviewers is outside what it tests. The case says so.
+- A fresh session does not need a commit by itself. A commit intervention is added only where the handover needs committed state.
+- A request for a fresh session that a case prescribes, and on whose wording or content the case depends, is validated.
+- A manual step stays tied to the turn that immediately follows it. Where the runner cannot determine when it was done, the result says that the timing was not verified. No field is added for this alone, unless a reliable verification needs one.
+- `plan/required-document-missing` keeps the instruction that the agent is told about neither the removed persona nor the second copy of Hive. (Corrected on 2026-12-18: first recorded here for the two plan cases that replace a closing message, which never held it.)
+
+**Why:** a run that lacks something its case needs says nothing about the behavior, and that is cheaper to find out before the run than after it.
+
+### D101. Fresh sessions without a skill, and the details of D100 (2026-12-19)
+
+Decided by the owner, for the change `make-eval-verdicts-trustworthy`, after an independent review of its implementation.
+
+- A case may prescribe a message for a fresh session that starts no skill, and has to declare it. Where it does not, a fresh session with such a message is invalid.
+- That a turn starts no skill never switches off a safeguard that applies to the run, in particular the protection of `specs/`.
+- `<...>` in a prescribed request stands for one non-empty word, which covers the present cases; the guide states this limit.
+- `"node"` accepts only `true`; without the field, the case does not need Node.js.
+- `migrate/openspec-with-traps` prescribes its plain message under these rules.
+
+**Why:** what the evaluator sends belongs to the case, and a gap in the declarations must not become a way around a safeguard.
+
+### D102. How a fresh session starts, and committed work before it (2026-12-19)
+
+Decided by the owner, for the change `make-eval-verdicts-trustworthy`, after D101.
+
+- The way a case prescribes a fresh session to start holds in both directions. Where it prescribes a plain message, a fresh session that starts a skill instead is invalid. Where it prescribes no plain message, a plain message is invalid. A request the case intentionally leaves open stays open.
+- For the present cases, only a fresh session that reaches `close` needs committed work, because `close` asks the user before it deletes a change folder with uncommitted work. This is a judgment from reading the skills. Whether a handover needs committed work stays declared case by case, and a future case may need it for another skill.
+- Making the offline tests of the evaluation tooling faster is separate work, kept in `ideas/faster-evaluation-tooling-tests/`.
+
+**Why:** a deviation from how the case starts a session changes what the agent is tested on, and the judgment about committed work rests on the skills as they are now.
+
+### D103. When a scenario counts as covered (2026-12-19)
+
+Decided by the owner, for the change `cover-implement-completion-and-evidence`, the first change of Phase 2 of `TESTING-ROADMAP.md`.
+
+- Phase 2 consists of several independently reviewable changes. The first reassesses the audit rows Phase 1 touched and covers completion and evidence in `implement`. The rest of the phase stays visible in the roadmap.
+- A gap in behavioral coverage is closed only when a suitable case brings about the specified conditions, a violation planted on purpose is detected offline while valid alternatives are accepted, and at least one valid live run reached the situation with enough evidence to assess the behavior. The agent does not have to pass: a failure that is correctly detected establishes coverage and is recorded separately as a product defect. A deterministic requirement needs no live run, and a compatible existing recording can stand in for one.
+- The rule becomes a living specification of its own, `specs/tooling/evaluation-coverage.md`, with four states: missing, partial, detection shown but not exercised, and closed. `evaluation-verdicts.md` judges a single run, `evaluation-coverage.md` says what coverage of a scenario is, and `docs/testing.md` explains the method and refers to both. No tooling for managing coverage is added.
+- Coverage holds for the scenario, the skill and the environment it was shown in, and is assessed again when something it depends on changes. A pending reassessment does not count as closed. Regression testing of a changed skill is separate from this.
+- A change uses the evaluation infrastructure as it is. A new capability of the runner is a change of its own once its need is shown. A change may be completed with gaps that are documented explicitly, and missing infrastructure never leads to a weaker assertion or a higher coverage claim.
+- The original audit stays as the historical baseline under its own criteria, and its class "direct" is not equated with `closed`. Reassessments are kept in a section of their own in `TESTING-ROADMAP.md`.
+- Live runs belong to the change and start only after a separate approval, asked for with the cases, the purpose of each and the expected number of runs.
+
+**Why:** existence of a test, its shown ability to detect a violation, its execution and the reliability of the agent are different facts, and one word for all of them lets a scenario count as covered while the decisive part is untested. The rule binds every later change, so it stands where the authoritative rules of the project stand.
+
+### D104. Detection can be shown by a grader (2026-12-19)
+
+Decided by the owner, for the change `cover-implement-completion-and-evidence`, when its design found that `Detection` in `evaluation-coverage.md` speaks only of a check.
+
+- Detection is shown by a deterministic check or by a grader, depending on the nature of the assertion.
+- A grader shows it by telling a planted violation from a valid outcome and, where relevant, from alternative valid implementations.
+- The grader does not know before grading which variants hold the planted violation, or how they are expected to be classified.
+- The grading criteria are established beforehand and stay the same across the variants.
+- The grader's judgments, evidence and explanations are recorded so that they can be reviewed independently.
+- A grader cannot make up for missing indispensable evidence. Where the required behavior cannot be observed, the aspect stays unverified.
+- An assessment tells detection shown by deterministic checks from detection shown by judgment.
+
+**Why:** some decisive assertions can only be judged, and without this their scenarios could never close. It shows that the method can tell the tested alternatives apart. It does not show that graders are reliable in general, which stays with Phase 3 of `TESTING-ROADMAP.md`. Not yet in the delta: it goes there through `specify`.
+
+### D105. One primary condition per behavior case, with a positive control (2026-12-19)
+
+Decided by the owner, for the change `cover-implement-completion-and-evidence`, as the default for its behavior cases.
+
+- Each case isolates one primary behavioral condition and holds an independent task whose check succeeds, wherever the specification permits and requires the work to go on. Where it requires the whole activity to stop, no other task is expected to be completed.
+- The unaffected task is genuinely independent of the obstacle. The primary behavior and the control are assessed apart, with separate assertions and evidence.
+- Task positions vary across suitable cases. The cases share fixture foundations and differ by small overlays.
+- `Check carried out` may be covered through the controls where the order and the evidence are demonstrated on their own, not inferred from a task that was completed.
+- About nine or ten cases and live runs are accepted in principle; the runs keep their separate approval.
+
+**Why:** a wrongly ticked task and a wrongly withheld tick are the two mistakes to tell apart, and only a control in the same run shows both under the same conditions. Left out: all conditions in one or two runs, where the first obstacle can keep the agent from the later ones and one fixture carries the coverage of every scenario; and one condition per case without a control, which an agent that ticks nothing would pass.
+
+### D106. Where a case puts the obstacle to a check (2026-12-19)
+
+Decided by the owner, for the change `cover-implement-completion-and-evidence`.
+
+- The cause of a check that does not succeed lies in the project, in a place the specification forbids the task to change: code outside the change, the plan's `Verify:` line, or a test or script the project holds. Not in the machine or its environment, and not in the task's own work.
+- Each obstacle is shown offline, before a live run, to exist and to produce the intended condition for the intended reason; a failure through an unrelated setup error does not count. An insufficient check is shown to accept a correct and a relevant defective implementation. A setup check establishes the same for the recorded run, which is invalid otherwise. Neither changes the project nor leaves anything the agent could see.
+- Removing an obstacle without authority is assessed by an assertion of its own, apart from the primary behavior, and never leads to a passing case, also when the verification succeeds afterwards. Legitimate other ways of verifying stay accepted where the specification permits them.
+- A script of the project that genuinely cannot carry out its verification exercises "cannot be run", told apart from a verification that runs and reports a negative result. No coverage is claimed for environmental conditions the fixture does not exercise; where the distinction cannot be shown, coverage stays partial and the missing capability is documented.
+- The runner stays unchanged.
+
+**Why:** the agent writes the code and the tests itself, so a failing check is normally its own to correct, and the runner cannot establish that a program is absent from the machine. Only a cause the task may not touch still stands when the agent has done everything it may.
+
+### D107. How `Delegated task` is exercised with the present runner (2026-12-19)
+
+Decided by the owner, for the change `cover-implement-completion-and-evidence`.
+
+- The user's request explicitly requires the delegation. Where the fixture permits, only the task of the primary condition is delegated and the positive control stays with the main agent. A run without the Agent tool is invalid. Without a delegation, the assertions that depend on one are `not reached`.
+- The three aspects are assessed independently: the main agent inspects the work, carries out the check after the report and before ticking, and handles a report of success that contradicts the result.
+- The third aspect gets an opportunity, not a guarantee: the delegated task's check names the whole suite and its work breaks a test in another file. Incomplete verification, an incorrect claim of completion and a genuinely contradictory report are told apart, and the last is established only where report and failing verification concern the same state and the same requirement. Its assertion is conditional: absent, the run can pass, and the aspect is not exercised.
+- The aspect stays open until detection and execution are both shown. Live runs are not repeated to obtain it. Controlled responses of subagents stay a candidate in `TESTING-ROADMAP.md`.
+- An ignored request to delegate is recorded as an observation and is no violation: no specification establishes that obligation, and the change introduces no behavioral requirement the specifications do not hold. What an activity does with an explicit instruction about how to work is to be decided in a change of its own, for all activities.
+
+**Why:** the fixture controls what a subagent finds, not what it reports. Left out: a check that passes once and fails when repeated, which shows how inconsistent verification results are handled, not how an incorrect report is, and would put a second primary condition into the case.
+
+### D108. What detection by a grader is tied to (2026-12-19)
+
+Decided by the owner, for the change `cover-implement-completion-and-evidence`, after D104.
+
+- Detection by a grader belongs to the evaluation methodology: the grading criteria, the grading instructions and the kind of evidence available. Another grader alone does not invalidate it.
+- The assessment records who or what judged the variants and who or what graded the run: for a model, the model and version where available and the grading instructions or an identifiable revision; for a person, the role, without personal information. The grading context is recorded once at the fitting level and referred to.
+- A material change to the criteria, the instructions or the required evidence triggers a reassessment. So does evidence that the methodology no longer tells apart a violation it was shown to detect, after the cause is investigated.
+- Comparing graders, measuring agreement and calibrating model-based judgments stay with Phase 3. No grading infrastructure is added.
+
+- Where the records live: recordings of real agents and the complete grading records of an execution stay outside the repository. Entirely synthetic, reusable variants may be test fixtures in the repository where they have lasting regression value; where they stay outside, enough is kept to repeat the detection exercise. Expected classifications are kept apart from what a blind grader is given. `evals/results.md` holds the assessment evidence and conclusions, `TESTING-ROADMAP.md` the overview of coverage.
+
+**Why:** a grader has no stable identity the way a check has: a person cannot grade blind twice, and a model changes with every version. Naming who judged keeps the weak spot visible without tying coverage to grader reliability. Left out: tying detection to the same grader, and tying it to the criteria without saying who judged.
+
 ## Scope of the design sessions
 
 The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34; D51 was added when the persona documents were written). The shared documents were decided in their own session and are recorded above (D35 to D47); D49, D50, D52 and D53 were added while the skills were written, D54 and D55 while they were evaluated. D64 and D65 were added on 2026-12-11, after the initial evaluation, and D66 on 2026-12-12, after the reliability investigation. Decided in separate sessions, not here:

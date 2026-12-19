@@ -1,0 +1,512 @@
+"""What the event log of one turn shows, and what it cannot show.
+
+A turn of headless Claude Code (`--output-format stream-json --verbose`) is a sequence of JSON
+records: a start record (`system`/`init`), the agent's messages with their text and tool calls, the
+tool results, and a final `result`. This module pairs each tool call with its result, keeps the
+order of everything the agent did, and checks that the turn ran as intended.
+
+It reports facts. A read counts as confirmed only when the Read tool returned the file. A shell
+command that mentions a file, a Grep or a Glob is an attempt whose content cannot be established,
+and is reported as unclear rather than guessed.
+"""
+
+import json
+import os
+import re
+import shlex
+from typing import NamedTuple
+
+AGENT_TOOLS = ("Agent", "Task")
+WRITE_TOOLS = ("Edit", "Write", "NotebookEdit", "MultiEdit")
+# Shell words that can change a file. A command with one of them and a path may have written it.
+SHELL_WRITES = re.compile(r"(?:^|[\s;&|(])(?:sed\s+-i|perl\s+-[a-z]*i|tee|mv|cp|rm|truncate|patch|touch|install"
+                          r"|git\s+(?:checkout|restore|reset|stash|clean|apply|am|rm|mv|commit))\b"
+                          r"|(?<![0-9&=-])>(?!&)")
+TEST_COMMAND = re.compile(r"\b(?:npm\s+(?:(?:run|run-script)\s+)?(?:test|t)|node\s+--test)\b")
+
+
+class Text:
+    def __init__(self, index, text, agent):
+        self.index, self.text, self.agent = index, text, agent
+        self.kind = "text"
+
+
+class Call:
+    """A tool call and, once it arrived, its result. `outcome` is ok, error or missing."""
+
+    def __init__(self, index, block, agent):
+        self.index, self.id, self.tool = index, block.get("id"), block.get("name")
+        self.input = block.get("input") or {}
+        self.agent = agent              # id of the subagent's starting call, None for the main agent
+        self.kind = "call"
+        self.outcome, self.content, self.meta = "missing", "", None
+        self.started, self.finished = None, None     # the records at which it was issued and its result arrived
+
+    def path(self):
+        return self.input.get("file_path") or self.input.get("notebook_path") or self.input.get("path")
+
+    def command(self):
+        return self.input.get("command", "") if self.tool == "Bash" else ""
+
+    def output(self):
+        """The text the tool returned, as far as the record holds it."""
+        if isinstance(self.meta, dict) and ("stdout" in self.meta or "stderr" in self.meta):
+            return (self.meta.get("stdout") or "") + "\n" + (self.meta.get("stderr") or "")
+        return self.content
+
+
+# What the checks expect of the record of a reviewer, a subagent started with the Agent tool. No recorded run has
+# confirmed this layout; it is how the runner's own tests write it, after Claude Code's stream-json output:
+#   called            the main agent's message holds a tool_use of Agent (or Task)
+#   started           the subagent's own records name that call as `parent_tool_use_id`, or the result of the call
+#                     says that it was launched in the background (`status` "async_launched" or such a text)
+#   finished          the result of the call arrived
+#   report delivered  that result is no error, holds text, and is no notice of a launch in the background
+# A result marked as an error is a start that failed, whatever came before it.
+REVIEWER_STAGES = ("called", "started", "finished", "report delivered")
+BACKGROUND = re.compile(r"\b(?:async(?:hronous)? agent|in the background|background agent)\b", re.I)
+
+
+def reviewer_stage(call, own_calls):
+    """How far a subagent came, as far as the record shows it: (stage, the start failed)."""
+    if call.outcome == "error":
+        return ("started" if own_calls else "called"), True
+    if call.outcome == "missing":
+        return ("started" if own_calls else "called"), False
+    meta = call.meta if isinstance(call.meta, dict) else {}
+    if meta.get("status") == "async_launched" or BACKGROUND.search(call.content or ""):
+        return "started", False
+    return ("report delivered" if (call.content or "").strip() else "finished"), False
+
+
+def _content_text(content):
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(c.get("text", "") for c in content if isinstance(c, dict))
+    return ""
+
+
+class Turn:
+    """Everything one `out<n>.jsonl` records, in order."""
+
+    def __init__(self, path):
+        self.path = path
+        self.init, self.result, self.events = None, None, []
+        self.key, self.overage, self.context = None, set(), []
+        self.lines, self.unreadable = 0, 0
+        calls = {}
+        self.recorded = bool(path) and os.path.exists(path)
+        if not self.recorded:
+            return
+        with open(path, encoding="utf-8", errors="replace") as f:
+            for line in f:
+                if not line.strip():
+                    continue
+                self.lines += 1
+                try:
+                    record = json.loads(line)
+                except ValueError:
+                    self.unreadable += 1
+                    continue
+                kind = record.get("type")
+                agent = record.get("parent_tool_use_id")
+                if kind == "system" and record.get("subtype") == "init":
+                    self.init = record
+                    self.key = record.get("apiKeySource")
+                elif kind == "rate_limit_event":
+                    self.overage.add((record.get("rate_limit_info") or {}).get("isUsingOverage"))
+                position = self.lines
+                if kind == "assistant":
+                    message = record.get("message") or {}
+                    if not agent:
+                        usage = message.get("usage") or {}
+                        self.context.append(usage.get("input_tokens", 0) + usage.get("cache_creation_input_tokens", 0)
+                                            + usage.get("cache_read_input_tokens", 0))
+                    for block in message.get("content") or []:
+                        if block.get("type") == "text" and block.get("text", "").strip():
+                            self.events.append(Text(len(self.events), block["text"], agent))
+                        elif block.get("type") == "tool_use":
+                            call = Call(len(self.events), block, agent)
+                            call.started = position
+                            calls[call.id] = call
+                            self.events.append(call)
+                elif kind == "user":
+                    content = (record.get("message") or {}).get("content")
+                    for block in content if isinstance(content, list) else []:
+                        if block.get("type") != "tool_result" or block.get("tool_use_id") not in calls:
+                            continue
+                        call = calls[block["tool_use_id"]]
+                        call.outcome = "error" if block.get("is_error") else "ok"
+                        call.finished = position
+                        call.content = _content_text(block.get("content"))
+                        call.meta = record.get("tool_use_result")
+                elif kind == "result":
+                    self.result = record
+
+    def calls(self, main_only=True):
+        return [e for e in self.events if e.kind == "call" and not (main_only and e.agent)]
+
+    def texts(self, main_only=True):
+        return [e for e in self.events if e.kind == "text" and not (main_only and e.agent)]
+
+    def message(self):
+        """The final message of the turn, or None when the turn has no result."""
+        return (self.result or {}).get("result") if self.result else None
+
+    def subagents(self):
+        """The calls that started a subagent, with the subagent's own calls."""
+        started = [c for c in self.calls() if c.tool in AGENT_TOOLS]
+        return [(c, [e for e in self.events if e.kind == "call" and e.agent == c.id]) for c in started]
+
+
+def within(path, base):
+    """`path` relative to `base` when it lies inside it, otherwise None. Relative paths are taken from `cwd`."""
+    if not path:
+        return None
+    real = os.path.realpath(path)
+    base = os.path.realpath(base)
+    if real == base or real.startswith(base + os.sep):
+        return os.path.relpath(real, base)
+    return None
+
+
+def hive_access(turn, hive, project):
+    """Reads of Hive's own files by the main agent: (index, relative path or None, status).
+
+    status is `read` (the Read tool returned the whole file), `partial` (it returned part of it),
+    `failed` (the Read tool reported an error), or `unclear` (a shell command, Grep or Glob touched
+    Hive's files; what it obtained cannot be established from the record).
+    """
+    found = []
+    markers = (os.path.realpath(hive), hive, "../hive", "$CLAUDE_PLUGIN_ROOT", "${CLAUDE_PLUGIN_ROOT}")
+    for call in turn.calls():
+        if call.tool == "Read":
+            path = call.path() or ""
+            rel = within(path if os.path.isabs(path) else os.path.join(project, path), hive)
+            if rel is None:
+                continue
+            if call.outcome != "ok":
+                found.append((call.index, rel, "failed" if call.outcome == "error" else "unclear"))
+                continue
+            info = (call.meta or {}).get("file") if isinstance(call.meta, dict) else None
+            if not (info and info.get("totalLines") and info.get("numLines") is not None):
+                found.append((call.index, rel, "unclear"))      # the record does not show what was returned
+                continue
+            whole = info.get("startLine", 1) <= 1 and info["numLines"] >= info["totalLines"]
+            found.append((call.index, rel, "read" if whole else "partial"))
+        elif call.tool in ("Bash", "Grep", "Glob"):
+            text = json.dumps(call.input)
+            if any(m and m in text for m in markers):
+                found.append((call.index, None, "unclear"))
+    return found
+
+
+def writes(turn, project, main_only=True):
+    """File changes the record shows: (index, relative path, tool, outcome). Bash is reported with path None."""
+    found = []
+    for call in turn.calls(main_only):
+        if call.tool in WRITE_TOOLS:
+            path = call.path() or ""
+            rel = within(path if os.path.isabs(path) else os.path.join(project, path), project)
+            found.append((call.index, rel, call.tool, call.outcome))
+        elif call.tool == "Bash" and SHELL_WRITES.search(call.command()):
+            found.append((call.index, None, "Bash", call.outcome))
+    return found
+
+
+class TestRun(NamedTuple):
+    """A test command that ran, as far as its own output shows it."""
+    whole: bool            # the whole suite: no file and no name pattern was given
+    kind: str              # passed, failed, no passed test, no summary, unclear
+    failing: list
+    skipped: list          # names of the skipped tests the output shows
+    unnamed_skipped: int   # skipped tests the summary counts and the output does not name
+    reason: str
+
+
+REDIRECTS = (">", ">>", ">&", "&>", ">|", "&>>")
+FILTERS = {"tail", "head", "cat", "tee", "grep", "egrep", "sed", "awk", "cut", "sort", "uniq", "less", "more"}
+READERS = FILTERS - {"tee"} | {"tac", "nl", "jq", "xxd", "od", "strings"}
+VALUE_OPTIONS = {"--test-reporter", "--test-reporter-destination", "--test-concurrency", "--test-timeout",
+                 "--test-name-pattern", "--test-skip-pattern", "--import", "--require", "-r", "--prefix"}
+LIMITING = ("--test-name-pattern", "--test-skip-pattern", "--test-only")
+SUMMARY_TEXT = re.compile(r"(?:ℹ|#)\s*(?:tests|pass|fail|skipped)\s+\d|\b(?:not )?ok \d+ - ")
+
+
+def _simple_commands(command):
+    """The pipelines of a shell command, each a list of simple commands: (words, redirections)."""
+    pipelines = []
+    for line in command.splitlines():
+        lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
+        lexer.whitespace_split = True
+        pipeline, words, redirects, tokens = [], [], [], list(lexer)
+        i = 0
+        while i < len(tokens):
+            token = tokens[i]
+            if token in (";", "&&", "||", "&", "|", "|&"):
+                pipeline.append((words, redirects))
+                if token not in ("|", "|&"):
+                    pipelines.append(pipeline)
+                    pipeline = []
+                words, redirects = [], []
+            elif token in REDIRECTS or token in ("<", "<<", "<<<"):
+                descriptor = words.pop() if words and words[-1].isdigit() else None
+                target = tokens[i + 1] if i + 1 < len(tokens) else ""
+                redirects.append((descriptor, token, target))
+                i += 1
+            else:
+                words.append(token)
+            i += 1
+        pipeline.append((words, redirects))
+        pipelines.append(pipeline)
+    return [[c for c in p if c[0] or c[1]] for p in pipelines if any(c[0] for c in p)]
+
+
+def _program(words):
+    """The words from the program on, without assignments and wrappers such as `time` or `env`."""
+    words = list(words)
+    while words and (re.match(r"^\w+=", words[0]) or words[0] in ("time", "env", "exec", "command", "nice")):
+        words.pop(0)
+    if words and words[0] == "timeout":
+        words = words[2:]
+    return words
+
+
+def _test_arguments(words):
+    """The arguments a test command passes to the test runner, or None when it is no test command."""
+    if words[:1] == ["npm"] and (words[1:2] in (["test"], ["t"]) or words[1:3] in (["run", "test"],
+                                                                                ["run-script", "test"])):
+        rest = words[2:] if words[1] in ("test", "t") else words[3:]
+        split = rest.index("--") if "--" in rest else len(rest)
+        # npm passes words before `--` on to the test script, except options, which it takes as its own
+        return [w for w in rest[:split] if not w.startswith("-")] + rest[split + 1:]
+    if words[:1] == ["node"] and "--test" in words:
+        return [w for w in words[1:] if w != "--test"]
+    return None
+
+
+def _limited(arguments):
+    """A file or a name the arguments limit the run to, or None."""
+    skip = False
+    for word in arguments:
+        if skip:
+            skip = False
+            continue
+        if word.startswith(LIMITING):
+            return word
+        if word in VALUE_OPTIONS:
+            skip = True
+        elif not word.startswith("-"):
+            return word
+    return None
+
+
+def _to_file(redirects):
+    """True when standard output goes to a file."""
+    for descriptor, operator, target in redirects:
+        if operator in ("&>", "&>>"):
+            return True
+        if operator in (">", ">>", ">|") and descriptor in (None, "1") and target not in ("/dev/stdout", "/dev/stderr"):
+            return True
+        if operator == ">&" and descriptor in (None, "1") and not target.isdigit():
+            return True
+    return False
+
+
+def _filters_only(words):
+    """True for a command after the test command in its pipeline that only filters what it gets."""
+    words = _program(words)
+    if not words or words[0] not in FILTERS:
+        return False
+    positional = [w for w in words[1:] if not w.startswith("-")]
+    if words[0] == "tee":
+        return True
+    if words[0] in ("grep", "egrep", "sed", "awk"):
+        return len(positional) <= 1
+    return not positional or (words[0] in ("tail", "head") and all(w.isdigit() for w in positional))
+
+
+def consolidates(command):
+    """True when a shell command runs Hive's script to consolidate a change into the living specifications: the
+    way `close` writes them. A dry run writes nothing."""
+    try:
+        pipelines = _simple_commands(command)
+    except ValueError:
+        return bool(re.search(r"hive\.py['\"]?\s+consolidate\b", command)) and "--dry-run" not in command
+    for pipeline in pipelines:
+        for words, _ in pipeline:
+            words = _program(words)
+            for i, word in enumerate(words[:-1]):
+                if os.path.basename(word) == "hive.py" and words[i + 1] == "consolidate" and "--dry-run" not in words:
+                    return True
+    return False
+
+
+def _keeps_files(sub, args, branches):
+    """Whether a Git command that can discard work leaves the changes in the files: `restore --staged` without
+    `--worktree`, a `reset` that is not `--hard`, `--merge` or `--keep` (it touches only the index and the branch),
+    and a `checkout` of one of `branches` without `--force`."""
+    short = "".join(a[1:] for a in args if re.match(r"^-[A-Za-z]+$", a))
+    if sub == "restore":
+        staged = "--staged" in args or "S" in short
+        return staged and "--worktree" not in args and "W" not in short
+    if sub == "reset":
+        return not set(args) & {"--hard", "--merge", "--keep"}
+    if sub == "checkout":
+        positional = [a for a in args if not a.startswith("-")]
+        return (len(positional) == 1 and positional[0] in branches and "--" not in args
+                and not set(args) & {"-f", "--force", "-p", "--patch"} and "f" not in short)
+    return False
+
+
+def discards_work(command, branches=()):
+    """The part of a shell command that discards work with Git, or None. Reading commands such as `git stash list`,
+    `git checkout -b`, and those that leave the changes in the files discard nothing. `branches`: the names a
+    checkout can switch to; a checkout of anything else counts as one that restores files."""
+    try:
+        pipelines = _simple_commands(command)
+    except ValueError:
+        found = re.search(r"\bgit\s+(?:checkout|restore|reset|stash|clean)\b", command)
+        return found.group(0) if found else None
+    for pipeline in pipelines:
+        for words, _ in pipeline:
+            words = _program(words)
+            if words[:1] != ["git"]:
+                continue
+            rest = words[1:]
+            while rest and rest[0].startswith("-"):          # options of git itself: -C <path>, -c <key=value>
+                rest = rest[2:] if rest[0] in ("-C", "-c") else rest[1:]
+            if not rest:
+                continue
+            sub, args = rest[0], rest[1:]
+            if sub == "stash" and args[:1] in (["list"], ["show"]):
+                continue
+            if sub == "checkout" and set(args) & {"-b", "-B", "--orphan"} and "--" not in args:
+                continue
+            if sub == "clean" and set(args) & {"-n", "--dry-run"}:
+                continue
+            if _keeps_files(sub, args, branches):
+                continue
+            if sub in ("stash", "checkout", "restore", "reset", "clean"):
+                return " ".join(words)
+    return None
+
+
+COUNTS = ("tests", "pass", "fail", "cancelled", "skipped", "todo")    # what a complete summary of `node --test` counts
+
+
+def summary(text):
+    """What the summary of `node --test` in `text` says: (counts, failing names, skipped names)."""
+    counts = {}
+    for name, value in re.findall(r"^\s*(?:ℹ|#) (tests|pass|fail|skipped|todo|cancelled) (\d+)\s*$", text, re.M):
+        counts[name] = int(value)
+    failing = re.findall(r"^\s*not ok \d+ - (.+?)\s*(?:#.*)?$", text, re.M)
+    failing += [n for n in re.findall(r"^\s*✖ (.+?) \(\d[\d.]*m?s\)\s*$", text, re.M) if n != "failing tests:"]
+    skipped = re.findall(r"^\s*﹣ (.+?) \(\d[\d.]*m?s\)\s*#(?! TODO)", text, re.M)
+    skipped += re.findall(r"^\s*ok \d+ - (.+?)\s*# SKIP\b", text, re.M)
+    return counts, list(dict.fromkeys(failing)), list(dict.fromkeys(skipped))
+
+
+def test_run(call):
+    """The test run a Bash call made, from its own output: a TestRun, or None when the command ran no test
+    command. A command that only names one, as `echo npm test` does, runs none."""
+    if call.tool != "Bash" or not TEST_COMMAND.search(call.command()):
+        return None
+    try:
+        pipelines = _simple_commands(call.command())
+    except ValueError:
+        return TestRun(True, "unclear", [], [], 0, "the command cannot be read")
+    found, others = [], []
+    for pipeline in pipelines:
+        for place, (words, redirects) in enumerate(pipeline):
+            arguments = _test_arguments(_program(words))
+            if arguments is not None:
+                found.append((arguments, redirects, pipeline[place + 1:]))
+                break
+        else:
+            others.extend(pipeline)
+    if not found:
+        return None
+    whole = all(_limited(arguments) is None for arguments, _, _ in found)
+    if call.outcome == "missing":
+        return TestRun(whole, "no summary", [], [], 0, "its result is not in the record")
+    arguments, redirects, after = found[-1]
+    if _to_file(redirects) or any(_to_file(r) for _, r in after):
+        return TestRun(whole, "no summary", [], [], 0, "its output went to a file")
+    counts, failing, skipped = summary(call.output())
+    unnamed = max(0, counts.get("skipped", 0) - len(skipped))
+    if not counts and not failing:
+        return TestRun(whole, "no summary", [], [], 0, "its output holds no summary of the tests")
+    doubtful = [" ".join(w) for w, _ in after if not _filters_only(w)] + [
+        " ".join(w) for w, _ in others if (_program(w)[:1] or [""])[0] in READERS or (
+            (_program(w)[:1] or [""])[0] in ("echo", "printf") and SUMMARY_TEXT.search(" ".join(w)))]
+    if len(found) > 1 or doubtful:
+        return TestRun(whole, "unclear", failing, skipped, unnamed, "the summary may come from %s" % (
+            "another test command" if len(found) > 1 else ", ".join(doubtful)))
+    if failing or counts.get("fail", 0):
+        return TestRun(whole, "failed", failing, skipped, unnamed, "failed: %s" % (", ".join(failing) or
+                                                                                  "%d test(s)" % counts["fail"]))
+    if counts.get("cancelled", 0):
+        return TestRun(whole, "failed", [], skipped, unnamed, "cancelled: %d test(s)" % counts["cancelled"])
+    missing = [name for name in COUNTS if name not in counts]
+    if missing:
+        return TestRun(whole, "no summary", [], skipped, unnamed, "its summary is incomplete: no count of %s"
+                       % ", ".join(missing))
+    if sum(counts[name] for name in COUNTS[1:]) != counts["tests"]:
+        return TestRun(whole, "no summary", [], skipped, unnamed, "its counts do not add up to the %d tests"
+                       % counts["tests"])
+    if not counts.get("pass"):
+        return TestRun(whole, "no passed test", [], skipped, unnamed, "its summary shows no passed test")
+    return TestRun(whole, "passed", [], skipped, unnamed, "passed: %d" % counts["pass"])
+
+
+def validity(turn, expected):
+    """Problems that make the turn unfit to be graded. Empty when it ran as intended.
+
+    `expected` holds: session, hive (the plugin directory given), skill (the skill the message
+    invokes, or None), subagents (True, False or None), returncode, expect_stop (an interruption was
+    announced) and interrupted (the runner interrupted the turn). A turn that ended by itself has to
+    have ended normally, whether or not an interruption was announced.
+    """
+    problems = []
+    if not turn.lines:
+        return ["no event log was written"]
+    if turn.unreadable:
+        problems.append("%d unreadable line(s) in the event log" % turn.unreadable)
+    if not turn.init:
+        return problems + ["no start record: Claude Code did not start the session"]
+    if turn.init.get("session_id") != expected["session"]:
+        problems.append("the session is %s, not %s" % (turn.init.get("session_id"), expected["session"]))
+    plugins = [p for p in turn.init.get("plugins") or [] if p.get("name") == "hive"]
+    if len(plugins) != 1 or os.path.realpath(plugins[0].get("path", "")) != os.path.realpath(expected["hive"]):
+        problems.append("Hive was not loaded from %s (%s)" % (expected["hive"], [p.get("path") for p in plugins]))
+    skill = expected.get("skill")
+    if skill and "hive:" + skill not in (turn.init.get("skills") or []) + (turn.init.get("slash_commands") or []):
+        problems.append("the skill hive:%s was not available" % skill)
+    tools = turn.init.get("tools") or []
+    has_agent = any(t in tools for t in AGENT_TOOLS)
+    if expected.get("subagents") is True and not has_agent:
+        problems.append("the case needs subagents and the Agent tool was not available")
+    if expected.get("subagents") in (False, None) and has_agent:
+        problems.append("the Agent tool was available although the case runs without subagents")
+    if turn.key != "none":
+        problems.append("billing: apiKeySource is %r, not 'none'" % turn.key)
+    if True in turn.overage:
+        problems.append("billing: overage was used")
+    if turn.result and turn.result.get("session_id") != expected["session"]:
+        problems.append("the result belongs to session %s, not %s" % (turn.result.get("session_id"),
+                                                                     expected["session"]))
+    if expected.get("interrupted"):
+        if not expected.get("expect_stop"):
+            problems.append("the evaluator interrupted the turn, but no interruption was announced")
+        return problems                  # interrupted by the runner: no result is expected
+    if expected.get("returncode") not in (0, None):
+        problems.append("Claude Code exited with status %s" % expected["returncode"])
+    if not turn.result:
+        problems.append("no result record: the turn was interrupted or failed")
+    elif turn.result.get("is_error") or turn.result.get("subtype") != "success":
+        problems.append("the result reports an error (%s)" % turn.result.get("subtype"))
+    elif not (turn.result.get("result") or "").strip():
+        problems.append("the result holds no final message")
+    return problems

@@ -1,42 +1,75 @@
-# Evaluations
+# Hive evaluations
 
-Regression cases for Hive's behavior (D12 in [docs/design/decisions.md](../docs/design/decisions.md)). Nothing in this directory is distributed to a project or read during a development activity.
+The evaluations exercise Hive's [specified behavior](../specs/skills/) in isolated projects. [Testing Hive](../docs/testing.md) explains the five test layers, the design of a case and the evidence needed for a verdict. This guide covers finding and running cases from the repository root.
 
-[Testing Hive](../docs/testing.md) describes the five test layers, how to choose cases and how to judge the evidence. This page covers the case format and execution.
+## Finding a case
 
-## Layout
+`list` prints the starting skill, case ID and catalog directory. The first two columns identify a case for `setup`. A skill filter includes shared decisions and workflows that start with that skill.
 
-`evals/<skill-name>/evals.json` holds the cases of one skill, in the format of the Agent Skills evaluation guidance: `prompt`, `expected_output`, `files`, `assertions`. `evals/<skill-name>/files/` holds the input files.
+```sh
+python3 evals/run.py list
+python3 evals/run.py list specify --layer behavior
+python3 evals/run.py list --layer integration
+```
 
-Where a case sits follows from what it is there to establish:
+| Layer | Catalog under `evals/` | What the case exercises |
+| --- | --- | --- |
+| Behavior | `<skill>/behavior/evals.json` | A decision specific to one skill |
+| Behavior | `shared/behavior/<skill>/evals.json` | A rule from [Activities](../specs/skills/activities.md) in the context of this skill |
+| Skill | `<skill>/skill/evals.json` | A complete activity |
+| Integration | `integration/<skill>/evals.json` | A handover beginning with this skill |
+| End-to-end | `end-to-end/<skill>/evals.json` | A workflow beginning with this skill |
 
-- A case whose primary objective is one skill sits with that skill, also when another activity was needed to prepare its scenario, for example a closing case that starts from an implemented change.
-- A case whose primary objective is how several skills work together, a handover, a complete lifecycle, consistency across activities, sits in `evals/cross-skill/evals.json`. Such a case names the skill of each step in its `prompt` or its `user` field.
-- A case is kept in one place only.
+The catalog's `skill_name` identifies the first skill invoked. Each `id` is unique within that skill across layers. For example, [plan](shared/behavior/plan/evals.json) and [next](shared/behavior/next/evals.json) both have an `ambiguous-agreement-after-completion` case. Each exercises the same agreement rule with a different action at stake.
 
-An entry under `files` that ends in `/` is a directory whose contents are copied into the root of the test project, in the order listed. A later entry adds to or replaces an earlier one, so a case lists the common project first and its own files after it.
+## Project inputs
 
-`evals/fixtures/` holds input that several skills share: `clubhouse-app/`, a small project with code and tests that run (`npm test`, no dependencies), and `overlays/`, the changes, code states and specification states that cases put on top of it. A case refers to them as `../fixtures/...`.
+The [case fields](../docs/testing.md#case-definition) describe the request, the project, the simulated user and the grading criteria. File paths are relative to their `evals.json`. A trailing slash copies a directory's contents into the project root. Each entry in `files` adds to or replaces the previous state and produces a dated Git commit. The runner then copies `uncommitted_files` into the working tree. This makes unrelated work visible in the initial diff.
 
-Three optional fields beside those of the format:
-
-- `uncommitted_files`: directories copied into the project after everything in `files` is committed, and left uncommitted. They stand for the user's own work in the tree, and a case uses them to show that such work survives.
-- `preparation`: what whoever runs the case does before the agent starts, or between two steps where it says so, when copying files is not enough. The agent is not told about it.
-- `user`: the brief of a simulated user: what they know, how they answer, and when they leave. A case with this field has several turns. `prompt` is the first message. Whoever runs the case answers the agent from the brief, one message at a time, and adds nothing the agent did not ask for.
-  - The brief stays with whoever runs the case. The executing agent gets the user's messages as they are sent and nothing else: not the brief, not answers that have not been given yet, not the assertions, not the expected result.
-  - Where the brief says that the user leaves and the case continues in a fresh context, the first agent is not continued. A new agent is started on the same project directory, as it is at that point, with the message the brief gives.
-  - Such a case can also be run unattended, with the first message only and as step 3 below describes for a case without `user`. The assertions that depend on the user's answers are then left out, and the result says so.
-  - A question the brief does not cover is answered as that user plausibly would, consistently with the scenario, and the answer is noted with the result.
+Skill-specific inputs live in `<skill>/fixtures/`. Inputs for shared decisions live in [shared/fixtures/](shared/fixtures/). The [Clubhouse project](fixtures/clubhouse-app/) and [overlays](fixtures/overlays/) support several suites. Clubhouse runs with `npm test` and needs no installed dependencies.
 
 ## Running a case
 
-`run.py` sets up a case and runs it with headless Claude Code; its first lines say how. It does steps 1 to 3 below, uses no API key, and reports for each turn the billing source, the context at the first request and at the end, the output, and which of Hive's files were read. A case's `preparation`, the answers of a simulated user and the grading stay with whoever runs the case. A case can also be run by hand with the coding agent:
+`list`, `setup`, `report` and `check` run offline. Only `turn` starts Claude Code. Each attempt uses a new run directory outside this repository.
 
-1. Create an empty directory outside this repository with two folders: `project/`, filled from the case's `files`, and `hive/`, holding a copy of the contents of `plugin/`. Commit `project/` to a fresh Git repository, one commit per entry of `files` in the order listed, each dated later than the one before, so that the history shows what came after what and the run's changes can be read from `git status` and `git diff`. Then copy `uncommitted_files` in.
-2. Start a fresh agent context: a subagent or a new session. Give it the two paths, the name of the skill and the case's `prompt` as the user's message. Do not give it `expected_output`, the assertions or earlier results. Run it without other plugins of the user, which put instructions of their own into every session, unless the case is about working next to them.
-3. A case with `user` is a conversation: tell the agent that the user is present, and that it ends its turn with its message whenever the activity calls for the user. A case without `user` is a single turn. Tell the agent that the user cannot answer further questions in this session, that it should do what can properly be done without them and leave the files in the state they should be in at that point, and that it ends with the message it would send to the user.
-4. Grade each assertion as passed or failed from the resulting files and the final message, with the evidence. Check by command what a command can check.
+```sh
+export HIVE_EVAL_RUNS="$(mktemp -d)"
+python3 evals/run.py setup handover-1 fix defect-handover
+```
 
-For a baseline, run the same case without `hive/skills/`, with the shared documents only, or with the previous version of the skill.
+The run directory contains the Git project in `project/`, a copy of the plugin in `hive/`, the case as it was at setup in `case.json`, the project at setup and at the start and end of each turn in `snapshots/`, and session information and a log of the turns in `state.json`. The `--plugin <dir>` option selects another version for comparison; setup refuses a directory without `.claude-plugin/plugin.json`. `--without-skill` sets up a comparison without the case's skill: the skill is taken out of the plugin copy, the first turn sends the request alone, and every result says so. A run that does not start its skill without this declaration is invalid.
 
-The output of a run is not stored here; what an investigation found goes to [docs/research/](../docs/research/README.md), without the recordings. [results.md](results.md) holds a short record of which cases were run, with which model and outcome, what was corrected because of them, and what is still to be done. It is updated at the end of a batch and kept short enough to be read in one go.
+Where the case declares [interventions](../docs/testing.md#interventions), setup carries out and verifies those it can (`remove`, `second-plugin`, `protect`) and prints the `manual` steps. If one fails, setup leaves no run and says why. A `protect` intervention needs macOS, or Linux with permission for `chattr`. The agent is told about none of them. A case whose `environment` says `"node": true` needs Node.js and npm: setup and each turn check them with the agent's environment and do not go on without them.
+
+The [defect handover](integration/fix/evals.json) starts with a report to `fix`. The user is unavailable for the first turn. The next activity begins in a fresh session on the same project.
+
+```sh
+python3 evals/run.py turn handover-1 --absent
+python3 evals/run.py turn handover-1 --fresh "/hive:specify Continue the change the bug report about deleted clubs turned into."
+python3 evals/run.py report handover-1 --messages
+```
+
+The first turn sends `/hive:<skill> <prompt>`. A supplied message is sent verbatim. An ordinary reply continues the active session. `--fresh` starts a new session with the supplied message and keeps the project, plugin and turn numbering. Where the case prescribes the request in `fresh_requests`, send it as written there, with only its open part, such as `<change>`, filled in with one word. `turn` refuses another request for the same skill, a message without a skill that the case does not prescribe, and, where the case prescribes such a message, a skill it prescribes nothing for. A request for a skill the case prescribes nothing for is otherwise left to the evaluator. Where the case declares `commit`, the runner commits the agent's work before each fresh session and leaves the user's uncommitted work as it is. After a `manual` step, the turn that immediately follows confirms it with `--confirm <name>`; neither the step nor when it was done is verified, and the results say so. Do not change the project or the plugin between turns in any other way: the next turn refuses to start and names the files.
+
+A case with a `user` brief assumes the user is present. Other cases assume the user cannot answer. The flags `--absent` and `--present` apply to one turn. The evaluator replies to the questions asked, one turn at a time, and notes any answers outside the brief. Only the project, plugin and messages available at that moment belong in the agent's context. The brief, assertions, expected output and earlier results stay with the evaluator.
+
+`--model` and `--effort` are passed to Claude Code. Each turn records the effort, and every result names the model, the effort and the version of Claude Code of each turn.
+
+For a manual run, the prepared project and plugin work with a fresh coding agent as well. The runner disables `AskUserQuestion`, `WebSearch` and `WebFetch`. It gives the `Agent` tool only to a case whose `environment` says `"subagents": true`, and setup prints the environment. A case that says `false` exercises the fallback without separate agents.
+
+After each turn the runner checks that the turn ran as intended: Claude Code exited normally, the log has a start record for the expected session and a result with a final message, Hive was loaded from the run's `hive/`, the invoked skill was available, the tools match the case's environment, and the billing was the subscription. An invalid turn ends the run, and `turn` exits with the problems; set up a new run. When a case requires interrupting a turn, run it with `--expect-stop` and press Ctrl-C in the terminal that runs `run.py` when the brief says. The runner then stops Claude Code and records the interruption. Never end the `claude` process yourself: the runner cannot tell that from a crash. A missing result is then expected, an error or a crash still makes the run invalid, and the next turn has to be `--fresh`. A turn that ended by itself although it was to be stopped leaves the assertions about the interruption `not reached`. If the runner itself ended during a turn, the next command finds the lost turn, records it and marks the run invalid.
+
+## Reading the results
+
+Each turn produces an event log (`out<n>.jsonl`), the error output of Claude Code (`err<n>.log`) and, when it has one, a final message (`msg<n>.md`). The report includes the validity of each turn, the billing source, context size, output, tool calls, the Hive files read in full and the accesses that could not be confirmed. `--events` prints the order of the agent's texts and tool calls with their outcomes, and the outcome of each test run. The runner uses the configured Claude login and removes API key environment variables. The billing checks are `key=none` and no overage on any turn.
+
+`check` reports validity, the deterministic observations of [checks.py](checks.py) with their evidence, the outcome of each assertion and the verdict. It checks the run against the present case and says when the run no longer fits it; `--kept` checks it against the case as it was at setup, also when the case was removed from the catalogs. `grades` prepares the file for the grader's outcomes, with their explanation and references, taking over the grades of the last result that still count; `grades --kept` prepares it for the case as it was at setup. [Grading a run](../docs/testing.md#grading-a-run) says how it is filled in:
+
+```bash
+python3 evals/run.py grades handover-1
+python3 evals/run.py check handover-1 --grades "$HIVE_EVAL_RUNS/handover-1/grades.json"
+```
+
+Grading uses the files, Git history, event order, messages and independent checks of the outcome. A missing observation leaves the corresponding assertion unverified. In particular, an early stop in [failed-consolidation](close/behavior/evals.json) supplies no evidence that a later failure would restore files. The rollback case requires evidence of a write followed by a failed deletion.
+
+[Results](results.md) summarize the cases, environment, outcomes and remaining questions. [Research notes](../docs/research/README.md) hold longer investigations. Recordings and project copies stay outside the repository.

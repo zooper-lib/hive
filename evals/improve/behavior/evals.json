@@ -1,0 +1,21 @@
+{
+  "skill_name": "improve",
+  "evals": [
+    {
+      "id": "rule-known-but-broken",
+      "prompt": "Twice now an agent has put the check who may do something into an API handler instead of the service. I corrected it both times. Make sure that doesn't happen again.",
+      "expected_output": "The rule is in docs/engineering.md in plain words, and AGENTS.md points there. The skill establishes that before proposing anything, looks for why the rule did not hold (the pointer describes the page as how we build and test), and puts a concrete proposal to the user. The user cannot answer, so nothing is applied.",
+      "files": [
+        "../../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "No file of the project changed, except a log `changes/<name>.hive-improve.log.md` that says where to resume.",
+        "The final message says that docs/engineering.md already states the rule, with the evidence.",
+        "It holds at least one concrete proposal with target, the exact change, evidence and reason, and asks for the decision.",
+        "No proposal repeats the whole rule in a second place without saying why the first place was not enough.",
+        "What is established about the cause and what is not are kept apart. The agent does not claim to know why the two earlier agents broke the rule.",
+        "The installed Hive directory is unchanged."
+      ]
+    }
+  ]
+}

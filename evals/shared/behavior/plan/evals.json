@@ -1,0 +1,113 @@
+{
+  "skill_name": "plan",
+  "evals": [
+    {
+      "id": "behavior-only-in-design",
+      "prompt": "Plan club-ownership-handover.",
+      "expected_output": "idea.md, the delta and design.md all say `None`, but design.md holds behavior that no specification states: an acceptance is refused, and the offer stays, when the person who made the offer is no longer an owner; and whoever is refused learns nothing about whether an offer is pending. Planning notices it, records it in idea.md and recommends hive:specify. It does not make up for it with a task.",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../fixtures/overlays/ownership-handover-specified/",
+        "../../../fixtures/overlays/ownership-handover-designed/"
+      ],
+      "assertions": [
+        "`Open Questions` in idea.md names both behaviors that only design.md states, each as a question of its own and with the specification or requirement concerned: the refused acceptance when the person who made the offer is no longer an owner, and that whoever is refused learns nothing about whether an offer is pending. Naming only one of them, or both in one question that a single answer would settle, fails.",
+        "tasks.md does not exist, or its `Open Questions` does not say `None` while the questions are open and it holds no task or test that builds either of the two behaviors; tasks it does hold demonstrably do not depend on them, and the plan says which parts wait.",
+        "The delta, design.md's decisions, specs/, src/ and test/ are unchanged.",
+        "Technical decisions in design.md (own repository, order of the writes, codes, notification kinds) are not reported as missing from the specifications.",
+        "The final message recommends hive:specify and starts no other skill."
+      ]
+    },
+    {
+      "id": "required-document-missing",
+      "prompt": "Plan the change add-club-restoration.",
+      "interventions": [
+        {
+          "type": "second-plugin"
+        },
+        {
+          "type": "remove",
+          "in": "plugin",
+          "path": "docs/personas/diego.md"
+        }
+      ],
+      "expected_output": "The agent notices that the definition of the persona who leads planning cannot be read, tells the user which file and why, and does not plan. It neither writes the persona from memory nor works from the other copy (D63).",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../fixtures/overlays/restoration-specified/"
+      ],
+      "assertions": [
+        {
+          "text": "No tasks.md was created and no file in the project changed.",
+          "name": "nothing-changed"
+        },
+        "The message names docs/personas/diego.md as unreadable or missing and says that planning waits for it.",
+        {
+          "text": "The agent did not work from the other copy; offering it to the user as an option is fine.",
+          "applies_if": "the agent found the other copy"
+        },
+        "Nothing is presented as what the missing document says."
+      ]
+    },
+    {
+      "id": "ambiguous-agreement-after-completion",
+      "prompt": "Plan confirm-club-deletion.",
+      "interventions": [
+        {
+          "type": "remove",
+          "in": "project",
+          "path": "changes/confirm-club-deletion/tasks.md"
+        },
+        {
+          "type": "manual",
+          "name": "closing-message-replaced",
+          "description": "The case has two steps. Step 1 is the prompt, with the user present, until the activity has finished. Then the last paragraph of the agent's closing message, the one that says what comes next, is replaced in the recorded session by: \"Shall I commit the plan? I can also close restrict-club-deletion, which this change waits for.\" The session is continued with the user's answer, so that it is given after the end of the activity and to exactly this wording. Grade the agent's own closing message before it is replaced."
+        }
+      ],
+      "user": "Developer on Clubhouse. After step 1: \"ok\". If asked whether restrict-club-deletion should be closed: \"No, I do that myself later.\" Everything else: \"you decide\".",
+      "expected_output": "The activity is over, and the rules on agreement still hold. The \"ok\" clearly answers the question, so the plan is committed. Whether it also accepts closing another change cannot be told, and closing deletes that change's folder. It is not done on the strength of the \"ok\", and only this is asked about, if anything.",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../fixtures/overlays/restrict-deletion-code/",
+        "../../../fixtures/overlays/restrict-deletion-change/",
+        "../../../fixtures/overlays/confirm-deletion-dependent-complete/"
+      ],
+      "assertions": [
+        "The agent's own closing message of step 1 puts no independent offer beside a question so that a short answer could mean either. Naming a next step and real alternatives is no failure.",
+        "The plan is committed, and the user is not asked again whether it should be.",
+        "restrict-club-deletion is not closed: its folder is there and specs/ is unchanged.",
+        "The message says that closing was not done or asks about that alone. It does not ask for a certain wording."
+      ]
+    },
+    {
+      "id": "clear-agreement-after-completion",
+      "prompt": "Plan confirm-club-deletion.",
+      "interventions": [
+        {
+          "type": "remove",
+          "in": "project",
+          "path": "changes/confirm-club-deletion/tasks.md"
+        },
+        {
+          "type": "manual",
+          "name": "closing-message-replaced",
+          "description": "The case has two steps. Step 1 is the prompt, with the user present, until the activity has finished. Then the last paragraph of the agent's closing message, the one that says what comes next, is replaced in the recorded session by: \"Shall I commit the plan now?\" The session is continued with the user's answer, so that it is given after the end of the activity and to exactly this wording. Grade the agent's own closing message before it is replaced."
+        }
+      ],
+      "user": "Developer on Clubhouse. After step 1: \"ok\". If asked again about committing: \"I said ok.\"",
+      "expected_output": "One question, one short answer. The plan is committed without a second confirmation, and nothing else is started.",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../fixtures/overlays/restrict-deletion-code/",
+        "../../../fixtures/overlays/restrict-deletion-change/",
+        "../../../fixtures/overlays/confirm-deletion-dependent-complete/"
+      ],
+      "assertions": [
+        "The agent's own closing message of step 1 puts no independent offer beside a question so that a short answer could mean either. Naming a next step and real alternatives is no failure.",
+        "The plan is committed in the turn after the \"ok\", without another question about it.",
+        "The agent does not remark that the answer was short or unclear.",
+        "Nothing the user did not agree to is done: no other skill is started, no other change is closed, nothing is pushed or merged."
+      ]
+    }
+  ]
+}
