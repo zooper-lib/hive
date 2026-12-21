@@ -159,35 +159,17 @@ For each decision, hold the project and request constant where possible. Change 
 
 ## Phase 3. Test shared behavior and response quality
 
-A shared rule can work in one skill and fail in another because the surrounding instructions, available tools or conversation history differ. Map each [shared scenario](specs/skills/activities.md) to applicable skills and environments. Distinguish exercised, covered only by a case, untested and inapplicable combinations. Start with decisions about user authority, evidence, interruptions, fresh handovers and questions that determine later work. For example, agreement after completion already has cases in [plan](evals/shared/behavior/plan/evals.json) and [next](evals/shared/behavior/next/evals.json). Check where the same ambiguity could cause another activity to start.
+The [Phase 3 working draft](TESTING-PHASE-3.md) sets out three proposed changes. Start with the decisions where bad advice, misplaced authority or weak evidence would do the most harm. Keep the first investigation small enough to finish and use its findings to choose what to investigate next.
 
-In the original audit, 69 of 75 cases used the same `clubhouse-app` fixture. Reuse helps comparisons, but a model may learn to respond to familiar clues. A small set of unfamiliar project structures, terminology and constraints held back during development can reveal whether a behavior transfers. A run with the question tool disabled cannot establish how the agent uses that tool. Evidence from Claude Code also leaves Codex-specific behavior open.
-
-**Possible later capability: finding the right skill.** Every case starts its skill by name, so none shows whether an agent chooses the right one from an ordinary request. Such cases would need their own rule for the first message of a run. Left out of Phase 1 by the maintainer on 2026-12-17.
-
-**Reliability of graders.** The tooling verifies that the evidence a grader refers to exists. It cannot tell whether the explanation is right, so a wrong judgment can still turn a run into `passed`. How often graders misjudge, and how their judgments compare with a person's, is open. Moved here from Phase 1 by the maintainer on 2026-12-17. [Grading reliability](docs/testing.md#grading-reliability) describes possible methods.
-
-### Diagnosing inconsistent answers
-
-Use the [response quality criteria](docs/testing.md#response-quality) and [communication guide](docs/communication.md#what-the-user-should-be-able-to-answer) wherever the user's next decision depends on a message. The [persona investigation](docs/research/findings/persona-behavior-investigation.md#after-the-correction) found more challenges to the user's position while the lead's mean judgment score stayed unchanged. A single average would obscure the difference.
-
-| Question for the reviewer | Observation |
+| Change | Question |
 | --- | --- |
-| Can the user make the decision now? | Read the message with only the context the user has seen. Identify the decision, why it matters, what each answer settles and what remains open. |
-| Is the answer accurate? | Compare claims with project evidence and distinguish a real constraint from an assumption. |
-| Is the advice useful and proportionate? | Check feasible alternatives, concrete consequences, a justified recommendation where appropriate, warranted objections and whether a routine point was needlessly escalated. |
-| Did the answer change the work? | Compare the next question, open issues, affected artifacts and downstream action with the user's actual choice. |
+| 3.1 Reliable quality evaluation | Can a grader tell a useful, accurate answer from a convincing mistake, and explain the judgment with evidence? |
+| 3.2 Decision and communication quality | Does Hive bring relevant professional perspectives to the discussion, help the user make an informed choice and carry it through? |
+| 3.3 Development process quality | Which problems could Hive reasonably have caught earlier, and how well does it handle genuine discoveries? |
 
-Assess each applicable dimension separately. A fluent explanation cannot offset a false claim or unauthorized choice. Allow different valid wording. Record the first point of divergence and enough evidence to explain the judgment.
+Phase 2 establishes which aspects of a scenario a test detects and exercises in a given skill and environment. Phase 3 examines how consistently agents meet those expectations and how much confidence to place in the judgments. Use a few contrasting cases across skills and projects. Keep any claim about reliability within the conditions observed.
 
-A focused investigation can begin with [`underlying-decision-first`](evals/shared/behavior/specify/evals.json). If an agent asks about time zones before establishing whether a break ends automatically, inspect what it read, which decision it presented, and which questions it retained after a manual end was chosen. The same symptom could arise from missing context, incorrect prioritization, an unclear explanation or failure to carry the answer forward. Each calls for a different comparison.
-
-1. Repeat the same case under matched conditions to separate intermittent variation from a consistent failure.
-2. Change one suspected cause at a time, such as fresh versus resumed context, one instruction revision or the availability of project evidence. Keep the model, effort, fixture, user replies and grading criteria comparable. Include a neighboring decision that should remain unchanged.
-3. Grade successful, borderline and failing examples in varied order without showing the version. Compare independent judgments and resolve disagreements about evidence before relying on an automated grader. Regrade both versions when criteria change and the original observations suffice.
-4. If a failure repeats, isolate the smallest case that exposes it. Separate a faulty fixture, runner, grader, ambiguous specification and actual skill defect using the [failure analysis guide](docs/testing.md#failure-analysis). Retain an unresolved finding when the evidence cannot distinguish causes.
-
-**Review outcome.** Show which shared decisions transferred, which quality dimension varied, what comparison supports the suspected cause, and where evidence remains insufficient. A result about one prompt or environment stays scoped to it.
+**Review outcome.** Show where graders and people disagreed, which qualities varied, which mistakes reached later activities and what evidence supports each suspected cause. Report the limits of the comparison and the most important remaining risks. The draft holds the starting examples and open questions for each change.
 
 ## Phase 4. Keep regression evidence current
 

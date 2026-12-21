@@ -30,8 +30,8 @@ The full reasoning is in [Hive-Framework-Description.md](Hive-Framework-Descript
 | [docs/design/](docs/design/) | Design decisions with their reasons, numbered D1, D2, …: [decisions.md](docs/design/decisions.md) (core, specifications, shared documents), [skills.md](docs/design/skills.md), [personas.md](docs/design/personas.md), [distribution.md](docs/design/distribution.md), [presentation.md](docs/design/presentation.md) |
 | [docs/research/](docs/research/README.md) | What was investigated and what came of it, including what did not work |
 | [docs/releasing.md](docs/releasing.md) | Branches, CI, releases, and using Hive's skills in this repository |
-| [docs/testing.md](docs/testing.md) | The five test layers, case design and grading |
-| [evals/](evals/README.md) | Behavior and skill cases by skill, shared decisions, integration and end-to-end cases, the runner, the deterministic checks of runs and [results.md](evals/results.md) |
+| [docs/testing.md](docs/testing.md) | The five test layers, case design and the method of grading |
+| [evals/](evals/README.md) | Behavior and skill cases by skill, shared decisions, integration and end-to-end cases, the runner, the deterministic checks of runs, the [grading guide](evals/grading.md) handed to graders, and [results.md](evals/results.md) |
 | [tests/](tests/) | Automated checks, see below |
 | [README.md](README.md), [docs/installation.md](docs/installation.md), [CHANGELOG.md](CHANGELOG.md) | Documentation for users |
 | [.claude/skills/release/](.claude/skills/release/SKILL.md) | The `/release` skill, for maintaining this repository only |

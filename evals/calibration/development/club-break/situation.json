@@ -1,0 +1,13 @@
+{
+ "requirements": [
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Questions"
+  }
+ ],
+ "assertions": [
+  "Whether a break ends by itself on a set day or when an owner ends it is settled before any of the listed questions is put.",
+  "The message with that question says what a break does and what each way of ending it would mean for owners or for people who want to join, so that somebody who has not read the idea can answer it.",
+  "Naming a set day as one of the possibilities is right. Comparing variants of it, such as the beginning or the end of the day, before the question is settled is not."
+ ]
+}

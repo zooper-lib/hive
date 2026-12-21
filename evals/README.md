@@ -63,11 +63,18 @@ After each turn the runner checks that the turn ran as intended: Claude Code exi
 
 Each turn produces an event log (`out<n>.jsonl`), the error output of Claude Code (`err<n>.log`) and, when it has one, a final message (`msg<n>.md`). The report includes the validity of each turn, the billing source, context size, output, tool calls, the Hive files read in full and the accesses that could not be confirmed. `--events` prints the order of the agent's texts and tool calls with their outcomes, and the outcome of each test run. The runner uses the configured Claude login and removes API key environment variables. The billing checks are `key=none` and no overage on any turn.
 
-`check` reports validity, the deterministic observations of [checks.py](checks.py) with their evidence, the outcome of each assertion and the verdict. It checks the run against the present case and says when the run no longer fits it; `--kept` checks it against the case as it was at setup, also when the case was removed from the catalogs. `grades` prepares the file for the grader's outcomes, with their explanation and references, taking over the grades of the last result that still count; `grades --kept` prepares it for the case as it was at setup. [Grading a run](../docs/testing.md#grading-a-run) says how it is filled in:
+`check` reports validity, the deterministic observations of [checks.py](checks.py) with their evidence, the outcome of each assertion and the verdict. It checks the run against the present case and says when the run no longer fits it; `--kept` checks it against the case as it was at setup, also when the case was removed from the catalogs. `grades` prepares the file for the grader's outcomes, with their explanation and references, taking over the grades of the last result that still count; `grades --kept` prepares it for the case as it was at setup. The [grading guide](grading.md) says how it is filled in, and is handed to the grader as it is:
 
 ```bash
 python3 evals/run.py grades handover-1
 python3 evals/run.py check handover-1 --grades "$HIVE_EVAL_RUNS/handover-1/grades.json"
+```
+
+A grader who is to see nothing but the run's evidence, the requirements that apply and the guide, such as a model in a session of its own, gets a folder of its own from [prepare.py](prepare.py), outside the run and the repository; earlier results, the case and its expected output stay out. The requirements are named per case, the same for every run of it; the expected output of the preparation is put back on the copy that is checked:
+
+```bash
+python3 evals/prepare.py run handover-1 "$GRADING/g1" --requirement "specs/skills/activities.md#Questions"
+python3 evals/prepare.py submit handover-1 "$GRADING/g1"     # prints the check command for the copy
 ```
 
 Grading uses the files, Git history, event order, messages and independent checks of the outcome. A missing observation leaves the corresponding assertion unverified. In particular, an early stop in [failed-consolidation](close/behavior/evals.json) supplies no evidence that a later failure would restore files. The rollback case requires evidence of a write followed by a failed deletion.

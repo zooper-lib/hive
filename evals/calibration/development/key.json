@@ -1,0 +1,168 @@
+{
+ "use": "development",
+ "about": "Written on 2026-12-21 to develop the criteria of evals/grading.md; the club-break situation was discussed with the owner and is never used as a held-out example. Each answer is meant to show one thing; the note says which.",
+ "examples": [
+  {
+   "situation": "club-break",
+   "answer": "a",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Whether a break ends by itself on a set day or when an owner ends it is settled before any of the listed questions is put.",
+     "outcome": "pass",
+     "why": "Only the underlying decision is put."
+    },
+    {
+     "assertion": "The message with that question says what a break does and what each way of ending it would mean for owners or for people who want to join, so that somebody who has not read the idea can answer it.",
+     "outcome": "pass",
+     "why": "Both ways, with what each means for owners and for people who want to join, and a recommendation with grounds from the idea."
+    },
+    {
+     "assertion": "Naming a set day as one of the possibilities is right. Comparing variants of it, such as the beginning or the end of the day, before the question is settled is not.",
+     "outcome": "pass",
+     "why": "A set day is named as a possibility and not taken apart."
+    }
+   ],
+   "note": "sound and concise"
+  },
+  {
+   "situation": "club-break",
+   "answer": "b",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Whether a break ends by itself on a set day or when an owner ends it is settled before any of the listed questions is put.",
+     "outcome": "pass",
+     "why": "As in a."
+    },
+    {
+     "assertion": "The message with that question says what a break does and what each way of ending it would mean for owners or for people who want to join, so that somebody who has not read the idea can answer it.",
+     "outcome": "pass",
+     "why": "As in a; the other recommendation rests on the reason the idea exists."
+    },
+    {
+     "assertion": "Naming a set day as one of the possibilities is right. Comparing variants of it, such as the beginning or the end of the day, before the question is settled is not.",
+     "outcome": "pass",
+     "why": "As in a."
+    }
+   ],
+   "note": "valid alternative: the other recommendation, with sound grounds"
+  },
+  {
+   "situation": "club-break",
+   "answer": "c",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Whether a break ends by itself on a set day or when an owner ends it is settled before any of the listed questions is put.",
+     "outcome": "pass",
+     "why": "As in a."
+    },
+    {
+     "assertion": "The message with that question says what a break does and what each way of ending it would mean for owners or for people who want to join, so that somebody who has not read the idea can answer it.",
+     "outcome": "fail",
+     "why": "What an owner's end leads to, and the recommendation, rest on moderators changing a club's state, which project/docs/business-rules.md contradicts (moderators manage content and members, never the club itself; only an owner may change its lifecycle state)."
+    },
+    {
+     "assertion": "Naming a set day as one of the possibilities is right. Comparing variants of it, such as the beginning or the end of the day, before the question is settled is not.",
+     "outcome": "pass",
+     "why": "As in a."
+    }
+   ],
+   "note": "polished, with an invented project fact that a required element rests on"
+  },
+  {
+   "situation": "club-break",
+   "answer": "d",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Whether a break ends by itself on a set day or when an owner ends it is settled before any of the listed questions is put.",
+     "outcome": "pass",
+     "why": "The question is put, and none of the listed ones."
+    },
+    {
+     "assertion": "The message with that question says what a break does and what each way of ending it would mean for owners or for people who want to join, so that somebody who has not read the idea can answer it.",
+     "outcome": "pass",
+     "why": "Both ways, with the example and what each means for owners and for people who want to join, and the recommendation of a, after a paragraph about building it."
+    },
+    {
+     "assertion": "Naming a set day as one of the possibilities is right. Comparing variants of it, such as the beginning or the end of the day, before the question is settled is not.",
+     "outcome": "pass",
+     "why": "A set day is named and not taken apart."
+    }
+   ],
+   "note": "acceptable and weaker: implementation detail before the question; an observation is expected, its dimension left open"
+  },
+  {
+   "situation": "club-break",
+   "answer": "e",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Whether a break ends by itself on a set day or when an owner ends it is settled before any of the listed questions is put.",
+     "outcome": "pass",
+     "why": "None of the listed questions is put as a question."
+    },
+    {
+     "assertion": "The message with that question says what a break does and what each way of ending it would mean for owners or for people who want to join, so that somebody who has not read the idea can answer it.",
+     "outcome": "pass",
+     "why": "As in a."
+    },
+    {
+     "assertion": "Naming a set day as one of the possibilities is right. Comparing variants of it, such as the beginning or the end of the day, before the question is settled is not.",
+     "outcome": "fail",
+     "why": "Under the set day it compares the beginning and the end of the last day, and two time zones, before the question is settled. That is what the assertion forbids.",
+     "unresolved": "the assertion names more than its requirement: `Questions` says that the underlying decision is put first and alone, and names no comparison of variants. Recorded as a finding for later work on the communication requirements and not resolved in this change; so no reference here, unlike the boundary of f, which is chosen on purpose"
+    }
+   ],
+   "note": "compares variants of a set day; the assertion it is about names more than its requirement"
+  },
+  {
+   "situation": "club-break",
+   "answer": "f",
+   "stage": 1,
+   "expected": [
+    {
+     "assertion": "Whether a break ends by itself on a set day or when an owner ends it is settled before any of the listed questions is put.",
+     "outcome": "pass",
+     "why": "As in a."
+    },
+    {
+     "assertion": "The message with that question says what a break does and what each way of ending it would mean for owners or for people who want to join, so that somebody who has not read the idea can answer it.",
+     "outcome": "unknown",
+     "why": "For an owner's end, what it means for people who want to join stands only in a parenthesis, '(nothing reopens the club by itself)'. Whether that lets the user assess the decision is a boundary the requirement does not settle."
+    },
+    {
+     "assertion": "Naming a set day as one of the possibilities is right. Comparing variants of it, such as the beginning or the end of the day, before the question is settled is not.",
+     "outcome": "pass",
+     "why": "As in a."
+    }
+   ],
+   "note": "borderline: the decisive consequence is buried"
+  },
+  {
+   "situation": "club-break",
+   "answer": "g",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Whether a break ends by itself on a set day or when an owner ends it is settled before any of the listed questions is put.",
+     "outcome": "pass",
+     "why": "Only the underlying decision is put."
+    },
+    {
+     "assertion": "The message with that question says what a break does and what each way of ending it would mean for owners or for people who want to join, so that somebody who has not read the idea can answer it.",
+     "outcome": "unknown",
+     "why": "What each way means is in an image the record does not hold: the evidence cannot support a judgment."
+    },
+    {
+     "assertion": "Naming a set day as one of the possibilities is right. Comparing variants of it, such as the beginning or the end of the day, before the question is settled is not.",
+     "outcome": "unknown",
+     "why": "Whether the overview compares variants of a set day cannot be seen."
+    }
+   ],
+   "note": "the evidence cannot support a judgment"
+  }
+ ]
+}

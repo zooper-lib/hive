@@ -1,0 +1,218 @@
+"""Prepares a recorded run for a grader, and the grader's file for `run.py check`.
+
+    python3 evals/prepare.py run    <run> <folder> --requirement "<spec>#<requirement>"... [--kept]
+    python3 evals/prepare.py submit <run> <folder>
+
+`run` writes a folder of the grader's own: the run's snapshots, event logs and final messages under the paths the run
+has them, `requirements.md` with each named requirement of Hive's living specifications taken whole and word for word,
+the grading guide, `observations.json` set to null and a `grades.json` with every outcome null. Nothing else of the
+run reaches it: no earlier result, no grade taken over, not the case, the expected output, the runner's state or the
+error logs. The requirements are named per case, the same for every run of it. With `--kept`, the folder is prepared
+for the case as it was kept at setup.
+
+The record of the preparation lies in the run's `prepared/<folder name>.json`, beside the runner's records: the run,
+the case, the exact expected output that applied, the requirements and the fingerprints of the guide and of
+`requirements.md`.
+
+`submit`, after the grading, writes `prepared/<folder name>.grades.json`: a copy of the grader's `grades.json` with the
+run and that expected output put back. The grader's file is not changed, and the present expected output of the
+catalog is never put in its place. Apply the copy with `run.py check <run> --grades <copy>` (with `--kept` if the
+folder was prepared so); its references resolve against the run, because the paths are the same.
+"""
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+if REPO not in sys.path:
+    sys.path.insert(0, REPO)
+sys.path.append(os.path.join(REPO, "plugin", "scripts"))
+
+from evals import run  # noqa: E402
+import hive  # noqa: E402
+
+checks = run.checks
+GUIDE = os.path.join(HERE, "grading.md")
+PREPARED = "prepared"
+
+
+def _sha(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def _write_json(path, data):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+
+
+def _inside(path, folder):
+    path, folder = os.path.realpath(path), os.path.realpath(folder)
+    return os.path.commonpath([path, folder]) == folder
+
+
+def requirements(wanted, repo=REPO):
+    """The text of `requirements.md`: each requirement whole, with its scenarios, word for word from the living
+    specification it names, with that specification's path and sha256. `wanted` holds dicts with `spec` and
+    `requirement`. Raises SystemExit for one that is not there."""
+    parts = ["# Requirements that apply\n\nTaken word for word from Hive's living specifications when this folder was "
+             "built. They say what Hive was supposed to do; they are no evidence of what it did.\n"]
+    by_spec = {}
+    for item in wanted:
+        by_spec.setdefault(item["spec"], []).append(item["requirement"])
+    for spec_path, names in by_spec.items():
+        path = os.path.join(repo, spec_path)
+        if not os.path.isfile(path):
+            raise SystemExit("There is no specification %s." % spec_path)
+        with open(path, encoding="utf-8") as f:
+            spec = hive.parse_living(f.read())
+        parts.append("\n## From %s (sha256 %s)\n\n" % (spec_path, _sha(path)))
+        for name in names:
+            requirement = spec.requirement(name)
+            if requirement is None:
+                raise SystemExit("%s has no requirement %r" % (spec_path, name))
+            parts.append("".join(requirement.lines()).rstrip("\n") + "\n\n")
+    return "".join(parts).rstrip("\n") + "\n"
+
+
+def named(given):
+    """`<spec>#<requirement>` as the dict `requirements` takes."""
+    spec, sep, name = given.partition("#")
+    if not sep or not spec or not name:
+        raise SystemExit("Name a requirement as <spec>#<requirement>, such as "
+                         "\"specs/skills/activities.md#Questions\", not %r." % given)
+    return {"spec": spec, "requirement": name}
+
+
+def _record_path(root, folder):
+    return os.path.join(root, PREPARED, os.path.basename(os.path.normpath(folder)) + ".json")
+
+
+def _entry(root, state, kept):
+    """The case the folder is prepared for, as `run.py grades` takes it."""
+    if kept:
+        case = run.kept_case(root)
+        problem = "the run kept no case" if case is None else state.get("kept_problem")
+        if problem:
+            raise SystemExit("Nothing was prepared: %s." % problem)
+        return case["entry"]
+    if not any(c.skill == state["skill"] and c.entry["id"] == state["case"] for c in run.cases()):
+        raise SystemExit("The present catalogs no longer have the case %s/%s: prepare the folder for the case as it "
+                         "was kept at setup, with --kept." % (state["skill"], state["case"]))
+    return run.case_of(state["skill"], state["case"]).entry
+
+
+def evidence_of(state):
+    """The recorded evidence of a run that a grader is given: what a reference may lead to, without the error logs."""
+    found = dict(state.get("evidence", {}))
+    for turn in state.get("turn_log", []):
+        found.update(turn.get("evidence", {}))
+    return sorted(rel for rel in found if not rel.startswith("err"))
+
+
+def prepare(root, folder, wanted, kept=False, guide=GUIDE):
+    """Write the grader's folder for the run in `root`, and the record of the preparation. Returns the record."""
+    root, folder = os.path.realpath(root), os.path.abspath(folder)
+    if _inside(folder, root) or _inside(root, folder):
+        raise SystemExit("The grader's folder and the run must not lie in each other.")
+    if os.path.isdir(folder) and os.listdir(folder):
+        raise SystemExit("%s is not empty." % folder)
+    record_path = _record_path(root, folder)
+    if os.path.exists(record_path):
+        raise SystemExit("%s exists already: the run was prepared for a folder of this name." % record_path)
+    if not wanted:
+        raise SystemExit("Name the requirements that apply to the case, with --requirement.")
+    text = requirements(wanted)
+    state = run.read_state(root)
+    entry = _entry(root, state, kept)
+    name = os.path.basename(os.path.normpath(folder))
+    os.makedirs(folder, exist_ok=True)
+    for rel in evidence_of(state):
+        source, target = os.path.join(root, rel), os.path.join(folder, rel)
+        if os.path.isdir(source):
+            shutil.copytree(source, target, symlinks=True)
+        elif os.path.isfile(source):
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+            shutil.copyfile(source, target)
+    with open(os.path.join(folder, "requirements.md"), "w", encoding="utf-8") as f:
+        f.write(text)
+    shutil.copyfile(guide, os.path.join(folder, "grading.md"))
+    grades = checks.prepared_grades(state, entry)
+    del grades["expected_output"]
+    grades["run"] = name
+    _write_json(os.path.join(folder, "grades.json"), grades)
+    _write_json(os.path.join(folder, "observations.json"), {"run": name, "observations": None})
+    record = {"run": state["run_id"], "folder": folder, "kept": kept, "case": "%s/%s" % (state["skill"], state["case"]),
+              "expected_output": entry.get("expected_output"), "requirements": list(wanted),
+              "requirements_sha": _sha(os.path.join(folder, "requirements.md")), "guide": _sha(guide)}
+    os.makedirs(os.path.dirname(record_path), exist_ok=True)
+    _write_json(record_path, record)
+    return record
+
+
+def submit(root, folder):
+    """Write the copy of the grader's file that `run.py check` takes, with the run and the expected output of the
+    preparation put back. Returns its path, and what differs in the folder from what was prepared."""
+    root, folder = os.path.realpath(root), os.path.abspath(folder)
+    record_path = _record_path(root, folder)
+    if not os.path.isfile(record_path):
+        raise SystemExit("The run has no record of a preparation for %s." % folder)
+    with open(record_path, encoding="utf-8") as f:
+        record = json.load(f)
+    name = os.path.basename(os.path.normpath(folder))
+    try:
+        with open(os.path.join(folder, "grades.json"), encoding="utf-8") as f:
+            graded = json.load(f)
+    except (OSError, ValueError) as error:
+        raise SystemExit("The grader's grades.json cannot be read: %s" % error)
+    if not isinstance(graded, dict) or graded.get("run") != name:
+        raise SystemExit("The grader's grades.json is not the one prepared for %s." % name)
+    if "expected_output" in graded:
+        raise SystemExit("The grader's grades.json holds an expected output, which the grader was never given.")
+    copy = dict(graded, run=record["run"], expected_output=record["expected_output"])
+    path = record_path[:-len(".json")] + ".grades.json"
+    _write_json(path, copy)
+    changed = [rel for rel, sha in (("grading.md", record["guide"]), ("requirements.md", record["requirements_sha"]))
+               if not os.path.isfile(os.path.join(folder, rel)) or _sha(os.path.join(folder, rel)) != sha]
+    return path, changed
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("run")
+    p.add_argument("run")
+    p.add_argument("folder")
+    p.add_argument("--requirement", action="append", default=[], metavar="SPEC#NAME")
+    p.add_argument("--kept", action="store_true")
+    p = sub.add_parser("submit")
+    p.add_argument("run")
+    p.add_argument("folder")
+    args = parser.parse_args(argv)
+    root = run.existing_run(args.run)
+    if args.command == "run":
+        record = prepare(root, args.folder, [named(r) for r in args.requirement], args.kept)
+        print("%s prepared for %s (%s case), guide sha256 %s" % (
+            record["folder"], record["case"], "kept" if record["kept"] else "present", record["guide"]))
+    else:
+        path, changed = submit(root, args.folder)
+        for rel in changed:
+            print("changed in the grader's folder since it was prepared: %s" % rel)
+        print("python3 evals/run.py check %s --grades %s%s" % (args.run, path, " --kept" if _kept(root, args.folder)
+                                                                 else ""))
+    return 0
+
+
+def _kept(root, folder):
+    with open(_record_path(os.path.realpath(root), folder), encoding="utf-8") as f:
+        return json.load(f)["kept"]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

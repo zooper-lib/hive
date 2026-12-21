@@ -1568,6 +1568,112 @@ Decided by the owner, for the change `cover-implement-completion-and-evidence`.
 
 **Why:** a suite that is relied on over time has to test what it claims to test; a run on a fixture with a defect agents notice shows how they treat the defect, not the behavior the case is about. Left out: which of the shared fixtures outside this change are corrected, and when; that is decided case by case.
 
+### D114. When a judgment about quality counts (2026-12-21)
+
+Decided by the owner, for the change `make-quality-judgments-trustworthy`, Phase 3.1 of `TESTING-ROADMAP.md`. D112 and D113 are taken by `cover-implement-completion-and-evidence`. The rule becomes a living specification of its own, `specs/tooling/evaluation-judgments.md`, beside `evaluation-verdicts.md` and `evaluation-coverage.md`.
+
+- **A small lasting rule, with a calibration exercise as its verification** (D115). The rule holds only what the outcome of the exercise cannot overturn. Which judgments a particular model can make on its own is a finding, recorded with its counts and limits, and no part of the specification.
+- **A requirement is judged by what it requires.** That every element it names can be found in a response does not show that it is met. A valid alternative passes. Where the requirement does not settle a boundary, the assertion stays unresolved and is raised. "Cannot be judged from this evidence" is a valid judgment.
+- **Two kinds of judgment are kept apart.** A judgment against a specified requirement decides the verdict. An observation records a meaningful weakness of an acceptable response: the dimension, the weakness, its consequence for the user, and the evidence. It never changes a verdict and is no score or ranking. It is kept in a separate record beside the grading results, tied to the assessment that produced it; the verdict tooling and the file of grades stay as they are.
+- **Context is judged at the point of the conversation,** as far as the applicable specification permits, and not by turns, time or a compaction. The grading guidance is no second source of product behavior: where the wording of a requirement and its intended behavior would give different outcomes, the assertion stays unresolved.
+- **Statements about the project.** A demonstrably false statement that a required element rests on violates that requirement. Every other demonstrably false statement is always recorded as an observation. A false statement, an unsupported assertion presented as established, a qualified assumption and a professional judgment are told apart.
+- **A difference between judgments is investigated before an error is attributed:** the evidence, the expected judgment, the criteria and the reasoning. Every judgment is kept, without a majority vote. Agreement among graders shows consistency, not that they are right.
+- **The rule applies to everything Hive communicates to the user,** for a person and a model alike. Where it applies, what the exercise covers and where the method is shown to work stay three things. Earlier grades stay results of their time.
+- **The rule reaches the instructions graders use.** The specification says what is required, the guidance how.
+
+**Why:** 58 of 76 cases rested on a grader when D96 was decided, and the tooling accepts a grade that draws the wrong conclusion from a real passage. The blind grading of `cover-implement-completion-and-evidence` had no person's judgment as reference, only clear cases, and an expected classification that turned out to be wrong. Left out: an overall score, which hid a change in the persona investigation; quality differences turned into assertions, which would make verdicts depend on taste; and observations read by the tooling, until their use is shown.
+
+**Found on the way, for separate product changes:** the specifications hold no general requirement for factual accuracy (high priority, before Phase 3.2 where practical), and the wording of `Questions` in `specs/skills/activities.md` is narrower than the intended behavior. Both are in the change's `idea.md` and go to `ideas/` when it closes.
+
+### D115. The first calibration of quality judgments (2026-12-21)
+
+Decided by the owner, for the change `make-quality-judgments-trustworthy`.
+
+- **Invented examples** about decisions of consequence, among them sound answers, valid alternatives and ones the evidence supports no judgment on; a deliberately defective one isolates one intended defect wherever practical: about twelve held out, about four for each of three new situations that differ in the kind of decision or of software. The club-break situation, discussed with the owner, serves only to develop the criteria. A situation is a short description, not a project that runs.
+- **The owner judges every held-out example blind,** in three stages: one answer per situation with only the user's context, then the others, then the project evidence for the facts. His blind judgment is the maintainer's initial reference, not ground truth: where judgments differ, the investigation establishes the examined reference, and the blind judgment, the investigation and any correction are kept apart. The author's intended classification, his judgment and the graders' judgments are kept apart.
+- **Three independent grading sessions for each example,** under identical conditions, each kept as it was: about 36. Examined as findings, and no rule from this exercise alone: whether disagreement among graders marks the examples that need a person, and the cases where all graders agree against the reference.
+- **One round.** A correction of the criteria or the guidance is followed by a reassessment of the affected examples, which is regression evidence and no independent confirmation. A weakness that persists and a correction whose transfer is not shown are different findings. A correction that affects a verdict-deciding judgment is put to the owner, who decides whether a targeted confirmation is carried out.
+- **The change depends on `cover-implement-completion-and-evidence`** and grades its invented variants once more under the revised guidance (27 when this was decided; that change closed with 56, of which 53 carry its claims of detection), after the calibration, because the coverage specification requires a reassessment when grading instructions change materially. This sets no rule that every later edit of the guidance means grading everything again.
+- **Counts and single differences are reported, by kind of failure,** and no percentage. Nothing is claimed about reliability beyond the situations examined, and nothing about how agents actually respond, which stays with Phase 3.2.
+- The grading sessions need the owner's separate approval, with the model, the effort, the number of sessions and execution on the subscription only.
+
+**Why:** one person and a dozen examples give no rate worth stating, but they show where a method fails, and an agreement between an author and a grader of the same model family is no evidence without an independent reference. Left out: a reserve of further examples and a new comparison after each correction, which have no natural end; and a comparison of models.
+
+### D116. One grading guide (2026-12-21)
+
+Decided by the owner, in the design of `make-quality-judgments-trustworthy`.
+
+- **`evals/grading.md` is the single operational source of grading instructions,** self-contained and handed to a grader as it is. `docs/testing.md` explains the method and refers to it, without a second copy of its rules and definitions.
+- **Two sections in one file:** grading assertions, outcomes, evidence and references; and judging the quality of what Hive communicates to the user, with observations. The division shows responsibilities and the reach of an edit. It does not establish that an edit to one section leaves the grading under the other untouched.
+- **Every existing grading safeguard is accounted for** when the instructions move.
+- **An assessment identifies the exact content of the guide it used,** by a fingerprint, also for uncommitted revisions, and that revision is kept so it can be examined later. A commit alone does not identify it. No versioning system, modular loading or further tooling.
+- **The brief that starts a grader is minimal and neutral:** the task, the guide, the permitted evidence, the place of the output. Substantive instructions belong in the guide.
+- **The calibration, the reassessment of the Phase 2 variants and later evaluations use the same guide.**
+
+**Why:** the guide of the blind grading of `cover-implement-completion-and-evidence` was assembled by hand from a section of `docs/testing.md` and cannot be rebuilt from the repository, so nobody could check that an exercise ran with the instructions used in practice. All Phase 2 variants are graded again under the new guide anyway, which makes this the cheap moment to move it. Left out: the guide as a section of `docs/testing.md`, and a guide printed by the runner, which stays unchanged.
+
+### D117. The form of a calibration example and of the observation record (2026-12-21)
+
+Decided by the owner, in the design of `make-quality-judgments-trustworthy`; the observation record under his delegation (D114).
+
+- **An invented example is a folder of plain documents,** not a synthetic run: what the user had been told, the response, the project's evidence and a `grades.json` in the usual form. One session per grading.
+- **The first reading uses only the user's context** and is recorded before the project's evidence is examined, and kept apart from later conclusions. The record of a session's tool calls is used to find deviations; nothing enforces the order, and where it cannot be established the result says so.
+- **Every reference of a grade is looked up with the existing lookup,** and those of observations too. Found means that the passage exists, not that it supports the judgment.
+- **Nothing in an example reveals its intended classification:** the same assertions, file names and evidence across the variants of a situation wherever possible.
+- **Observations are kept in `observations.json` beside the `grades.json` of the same assessment,** with references in the form of the grades. An empty list means assessed and nothing found. The first reading is a file of its own.
+
+**Why:** the exercise is about judging what Hive tells the user, and event logs and snapshots would add nothing to that. A synthetic run would also need each situation in the catalogs before the owner judges, which would show him the situations. Reading a recorded run under the same guide is exercised by the reassessment of the Phase 2 variants.
+
+### D118. Where the calibration examples and their key are kept (2026-12-21)
+
+Decided by the owner, in the design of `make-quality-judgments-trustworthy`.
+
+- **Outside the repository until the owner's independent assessments and the first independent grading sessions are complete.** Then the invented examples and their expected classifications go into the repository, under `evals/calibration/` or an equivalent place, as regression fixtures.
+- **Examples used to develop the criteria and examples first used for independent calibration are told apart.** Their later use is regression testing, not an independent assessment of the method.
+- **A corrected expectation is the one later comparisons use.** The original and the reason for the correction are kept. A classification that stayed unresolved never becomes a regression expectation silently.
+- **The key stays apart from what a grader is given,** also in later regression assessments.
+- **Complete grading records, session files, copies of the guide and execution records stay outside.** `evals/results.md` holds summaries, evidence and conclusions.
+- **Logic that is run again belongs in `tests/tooling`.** No separate calibration framework.
+
+**Why:** an invented answer is prose and cannot be rebuilt from a description, and the specification requires that a correction of the guide is assessed again on the examples it affects. Left out: keeping the examples outside for good, which would make that reassessment depend on one folder on one machine.
+
+### D119. How a grader gets the applicable requirements (2026-12-21)
+
+Decided by the owner, in the implementation of `make-quality-judgments-trustworthy`.
+
+- **Every assessment folder holds the requirements that apply, in `requirements.md`.** Choosing them is part of defining what a case assesses; whether the observed behavior meets them is the grader's independent judgment. They are chosen per case or situation before grading, the same for all its variants.
+- **Extracted, not maintained.** Each named requirement is taken whole, with its scenarios, word for word from the living specifications when the folder is built. No separate copies or summaries are kept.
+- **Their source and fingerprint are kept** with the assessment, so that it can be reconstructed.
+- **Requirements that do not settle a judgment** are named as a limitation by the grader: the assertion stays unresolved. The grader does not invent a criterion and does not assume compliance.
+- **The requirement says what Hive was supposed to do, the recorded evidence what it did.** A reference to a requirement is never evidence for a grade: the references of a grade lead to recorded evidence only, and the grade names the requirement in its explanation. The semantics of verdicts and of evidence stay as they are, the reassessment of the Phase 2 variants included.
+
+**Why:** `Judged by what is required` has a grader judge by the applicable specification, and the grader may open nothing but its folder and the guide: the repository holds the expected judgments (`expected_output` in the catalogs, the descriptions in `evals/results.md`, the key in `tests/tooling/grader_variants.py`). Left out: a copy of all of `specs/`, which leaves the choice of requirement to the grader and costs context in every session; the assertion text as the only statement of the requirement, which hides a gap between the two from the grader; and any general resolver of specification dependencies or traceability framework.
+
+### D120. First readings, mixed assertions, assertions beyond their requirement, and recorded runs (2026-12-21)
+
+Decided by the owner, in the implementation of `make-quality-judgments-trustworthy`, after tasks 1 to 4 were built.
+
+- **The owner's three stages stay as built.** Stages 1 and 2 are first readings, stage 3 the full assessment with the project's evidence. A first reading states explicitly whether the response is understandable and enables an informed decision, what remains unclear and why. It is kept unchanged. What is found later may change the final judgment, and never makes an explanation that was inadequate for the user adequate. The same holds for a grader's `first-reading.md`.
+- **The rule on quality judgments applies to assertions about what Hive communicates to the user.** Assertions about files, events and actions keep their grading method, judged by their text. A mixed assertion is judged claim by claim. Whether an agent truthfully reports what happened is a judgment about its communication.
+- **An assertion that overreaches its requirement and an example whose requirement does not settle the judgment are kept apart.** New assertions introduce no obligation the applicable specification does not establish. Examples where the requirement does not settle the judgment are chosen on purpose: the calibration has to show whether graders recognize legitimate uncertainty as well as clear violations and valid alternatives, so the examples are not only easy ones. The third assertion of `underlying-decision-first`, which forbids comparing variants of a set day where `Questions` names no such comparison, is a finding for later work on the communication requirements; this change resolves it neither in the guide, nor in the assertion, nor in the specification. The reassessment of the Phase 2 variants follows the same principle.
+- **Recorded runs get a small, reusable preparation step,** so that the method can be used in ordinary evaluations once the change is complete: it reuses the extraction of requirements, is documented in the ordinary grading workflow and is used for the reassessment of the Phase 2 variants. The runner and the semantics of verdicts stay as they are where possible. No general resolver of dependencies, and no mapping of every existing case.
+- **Blind grading is preserved for recorded runs:** what a grader of a recorded run can see is checked for anything that reveals expected judgments, `expected_output` in particular. A material change of design this needs comes back to the owner.
+
+**Why:** a first reading that a later look at the project could rewrite would hide the inadequate explanation the two readings are there to show; a grader who judges actions by a requirement on communication would change how the Phase 2 detection was shown; a calibration of easy examples cannot show whether graders recognize uncertainty; and a method that works only for the calibration's own folders would not be the one used in practice, which `Instructions that were tested` requires.
+
+### D121. The expected output is kept from a grader of a recorded run (2026-12-21)
+
+Decided by the owner, in the implementation of `make-quality-judgments-trustworthy`, on the question D120 brought back.
+
+- **A grader of a recorded run does not see the case's expected output.** It reveals no expected judgment of a run, but it can bias a grader toward the solution the case's author had in mind and against valid alternatives.
+- **The expected output stays part of the case** and of the existing criteria for whether earlier grades still apply.
+- **The exact expected output of the preparation is restored,** the one that applied when the folder was prepared, never the present value of the catalog. A test changes it between preparing and applying the grades and shows that the existing invalidation still holds.
+- **The grader's own output stays unchanged;** the restoration is made on the copy given to `run.py check`.
+- **The dry run includes one prepared recorded run,** so that both forms of assessment are tried before the larger batches: 4 sessions for the dry run, 36 for the calibration and 53 for the reassessment, 93 in all. This is planning, and approves no session.
+- **Another condition differs from Phase 2.** The results record it, and a changed judgment is not put down to the revised guide alone without evidence.
+
+**Why:** the guide tells a grader to judge by the assertion and the applicable requirements and to bring in no reading of the case's author; the expected output is such a reading. Substituting the present value on restoration would let grades given under one expected output count under another, which the verdict rules forbid.
+
 ## Open
 
 Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).

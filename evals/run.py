@@ -27,7 +27,7 @@ deterministic checks of evals/checks.py and, with a grader's file, the verdict.
 
 Billing: the run uses the login of the Claude Code configuration it is started from. Every
 ANTHROPIC_* variable is removed, so no API key is used. A turn whose start record shows an API key
-or whose rate-limit records show overage is invalid. docs/testing.md says how a case is graded.
+or whose rate-limit records show overage is invalid. evals/grading.md, the grading guide, says how a run is graded.
 """
 
 import argparse

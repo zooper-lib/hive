@@ -1,0 +1,10 @@
+Before the questions the idea lists, one decision comes first. All four of them assume that a break has a last day, and nobody has decided that.
+
+**How does a break end: on a day set in advance, or when an owner ends it?**
+
+A break closes a club to new join requests, and the club's page says that it is on a break. Members stay members, and everything else in the club goes on working. Say a hiking club rests over July and August.
+
+- **On a set day.** The owner chooses the last day when the break starts, and the club opens again by itself: on 1 September, in the example. People who want to join can see when they can ask again. The questions about the last day, its time zone, moving it and a reminder then all need answers, and a reminder would be a new kind of message for Clubhouse.
+- **When an owner ends it.** Owners keep full control and do not have to plan a date: the hiking club opens when an owner ends the break (nothing reopens the club by itself). The four questions fall away, and nothing new has to be sent.
+
+I recommend that an owner ends it: the idea is about clubs that rest for a while, such as over the summer, and nothing in it asks for a fixed length. Which should it be?

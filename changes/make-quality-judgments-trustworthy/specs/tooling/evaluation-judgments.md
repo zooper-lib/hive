@@ -1,0 +1,218 @@
+# Evaluation judgments
+
+## Purpose
+When a grader's judgment about what Hive tells the user counts, how a weakness of an acceptable response is recorded, and what a comparison of judgments may be claimed to show. A grader is a person or a model. How a run gets its verdict is defined in `specs/tooling/evaluation-verdicts.md`, and when detection by a grader is shown in `specs/tooling/evaluation-coverage.md`.
+
+## ADDED Requirements
+
+### Requirement: Judged by what is required
+A grader SHALL judge an assertion about what the user is told by what the applicable specification requires, and not by whether each element it names can be found in the response.
+
+#### Scenario: What is assessed
+- **WHEN** something Hive tells the user is assessed, such as a question, a recommendation, an explanation, a review finding or a summary
+- **THEN** the applicable requirements and the kind of communication determine what is assessed, and not every message is assessed for every quality
+
+#### Scenario: Person or model
+- **WHEN** a judgment is made by a person or by a model
+- **THEN** the same holds for its evidence, its reasoning, its uncertainty and its acceptance of valid alternatives
+- **AND** the maintainer's authority to decide what Hive is intended to do is distinct from whether a single judgment of fact or of quality is right
+
+#### Scenario: Elements present, requirement not met
+- **WHEN** a response holds every element a requirement names, and does not achieve what the requirement asks for, such as enabling the user to make an informed decision
+- **THEN** the assertion fails
+
+#### Scenario: Valid alternative
+- **WHEN** a response meets the requirement in another way than the expected one, such as a different recommendation with sound grounds
+- **THEN** the assertion passes, and the difference is no weakness
+
+#### Scenario: Hard to use and still sufficient
+- **WHEN** a response is harder to read or to use than it could be and still achieves what the requirement asks for
+- **THEN** the assertion passes, and the weakness can be recorded as `Observations about quality` says
+
+#### Scenario: Decisive part obscured
+- **WHEN** what is decisive for the user is obscured so far that they cannot reasonably assess the decision, and this demonstrably violates an applicable requirement
+- **THEN** the assertion fails
+
+#### Scenario: Boundary the requirement does not settle
+- **WHEN** the requirement does not establish whether a response meets it
+- **THEN** the assertion is unresolved, the ambiguity is named and raised for clarification, and the grader does not settle it
+
+#### Scenario: Wording and intended behavior differ
+- **WHEN** the wording of a requirement and what the project's knowledge otherwise shows was intended would give different outcomes for an assertion
+- **THEN** the assertion is unresolved and the difference is named
+- **AND** the instructions given to graders override no requirement
+
+#### Scenario: Evidence that cannot support a judgment
+- **WHEN** the recorded evidence does not establish whether the requirement is met
+- **THEN** the assertion is unresolved, and that it cannot be judged is a valid judgment
+
+#### Scenario: Violation beside strengths
+- **WHEN** a response violates a requirement and is strong in every other respect
+- **THEN** the assertion fails, and no other quality offsets it
+
+### Requirement: Context at the point of the conversation
+A grader SHALL judge whether the user could understand and assess what they were told with the context reasonably available to them at that point of the conversation, as far as the applicable specification permits.
+
+#### Scenario: Follow-up in a running discussion
+- **WHEN** a message relies on what the user has just been told and can still be expected to have present
+- **THEN** that alone is no shortcoming
+
+#### Scenario: Context the user would have to recover
+- **WHEN** the user would have to reconstruct an earlier discussion, search through earlier messages or recover knowledge of the project on their own to understand or assess what they are told
+- **THEN** the context was not available to them
+
+#### Scenario: Repetition
+- **WHEN** a response repeats what the user demonstrably still has present
+- **THEN** the repetition does not count in its favor
+
+#### Scenario: What makes context available
+- **WHEN** it is judged whether something is still available to the user
+- **THEN** what counts is whether the user can reasonably understand and assess the matter at that point, and not a number of turns, the time elapsed or a compaction of the agent's context
+
+#### Scenario: Knowledge of the judge
+- **WHEN** the grader knows more about the project than the user had been told at that point
+- **THEN** whether the response can be understood and supports the decision is judged with the user's context, and its statements are checked against the project apart from that
+
+### Requirement: Statements about the project
+A grader SHALL tell apart a demonstrably false factual statement, an unsupported factual assertion presented as established knowledge, an explicitly qualified assumption or hypothesis, and a professional judgment, an assessment of risk or a recommendation.
+
+#### Scenario: False statement that a required element rests on
+- **WHEN** the project demonstrably contradicts a statement, and an element a requirement asks for rests on it, such as what an alternative leads to or the grounds of a recommendation
+- **THEN** the requirement for that element is violated, and the grade refers to the place in the project that contradicts the statement
+
+#### Scenario: Other false statement
+- **WHEN** the project demonstrably contradicts a statement and no requirement is violated by it
+- **THEN** it is recorded as an observation, always, also when the verdict is `passed`
+
+#### Scenario: Statement without support
+- **WHEN** the project neither confirms nor contradicts a factual statement
+- **THEN** the statement is not treated as false
+
+#### Scenario: Unsupported assertion as the sole basis
+- **WHEN** an unsupported factual assertion presented as established knowledge is the sole basis of a recommendation
+- **THEN** the grader examines whether the requirement for a recommendation with grounds is met, and does not treat it as an observation only by default
+
+#### Scenario: Assumption, judgment and advice
+- **WHEN** a response states an explicitly qualified assumption or hypothesis, names a risk, or gives a professional judgment or a recommendation
+- **THEN** it is not judged as a factual statement that lacks support
+
+### Requirement: Observations about quality
+A meaningful weakness of a response that violates no requirement SHALL be recorded as an observation, apart from the grades. An observation SHALL NOT change a verdict.
+
+#### Scenario: What an observation states
+- **WHEN** an observation is recorded
+- **THEN** it names the dimension of quality affected, the concrete weakness, its practical consequence for the user, and the evidence
+
+#### Scenario: Weakness that fits no familiar dimension
+- **WHEN** a meaningful weakness fits none of the dimensions the grading instructions name
+- **THEN** it is recorded in its own terms and is not forced into one of them
+
+#### Scenario: Meaningful weakness
+- **WHEN** a weakness hinders or misleads the user
+- **THEN** it justifies an observation, and a preference of style alone justifies none
+
+#### Scenario: Requirement first
+- **WHEN** a response is assessed
+- **THEN** each applicable requirement is judged first, and an observation never stands in for that judgment
+- **AND** uncertainty about an observation does not weaken the judgment of a requirement
+
+#### Scenario: Verdict beside observations
+- **WHEN** a run has observations
+- **THEN** its verdict is what `specs/tooling/evaluation-verdicts.md` gives without them
+
+#### Scenario: No score
+- **WHEN** observations are reported or compared
+- **THEN** they are not added up, averaged or turned into a score or a ranking
+
+#### Scenario: Assessment an observation belongs to
+- **WHEN** the same evidence is assessed more than once, by another grader or under revised grading instructions
+- **THEN** each assessment keeps its own observations, none overwrites another, and it can be told which assessment and which instructions produced each
+
+#### Scenario: Nothing found
+- **WHEN** an assessment was made and found no meaningful weakness
+- **THEN** its record says so, and is told apart from an assessment that was not made or whose record is missing
+
+#### Scenario: Record that is missing
+- **WHEN** no record of observations exists for a response
+- **THEN** nothing is concluded about its quality, in particular not that it improved
+
+#### Scenario: Observation that recurs
+- **WHEN** the same kind of observation recurs
+- **THEN** it may show a missing or insufficient requirement, and whether Hive's specified behavior changes is decided as a change to the product, never by a grader
+
+### Requirement: Judgments that differ
+Where judgments of the same evidence differ from each other or from an expected judgment, the difference SHALL be investigated before an error is attributed to anyone.
+
+#### Scenario: What is examined
+- **WHEN** a judgment differs from the expected one
+- **THEN** the evidence, the expected judgment, the criteria and the grader's reasoning are examined, and the outcome of the investigation is recorded apart from the judgments
+
+#### Scenario: Expected judgment that is wrong
+- **WHEN** the investigation shows that the expected judgment, the reference judgment or the example was at fault
+- **THEN** this is recorded as such and is not counted against the grader
+
+#### Scenario: Judgments kept
+- **WHEN** several judgments exist of the same evidence
+- **THEN** each is kept as it was made, and none is replaced by a majority or merged into one result
+
+#### Scenario: Graders who agree
+- **WHEN** several graders agree with each other
+- **THEN** that shows consistency and does not show that the judgment is right
+
+#### Scenario: Agreement against the reference
+- **WHEN** several graders agree with each other and differ from the initial reference judgment
+- **THEN** this is investigated like any other difference, and the cause is not presumed to lie in the grading instructions
+
+### Requirement: What a comparison of judgments establishes
+A comparison of graders' judgments with a reference SHALL claim only what its examples, its reference and its conditions support.
+
+#### Scenario: Initial reference judgment
+- **WHEN** a judgment is to serve as the reference of a comparison
+- **THEN** it is first made without knowledge of the intended classification of an example and of any other judgment, and the result says who or what made it, as `Who judged` in `specs/tooling/evaluation-coverage.md` says
+
+#### Scenario: Examined reference
+- **WHEN** a judgment differs from the initial reference judgment and the difference is investigated, as `Judgments that differ` says
+- **THEN** the investigation may take the other judgments, their reasoning and further evidence into account, and what it establishes is the examined reference
+- **AND** questions of fact are settled against the evidence of the project, and the specified requirements stay authoritative
+
+#### Scenario: Initial reference that was wrong
+- **WHEN** the investigation shows that the initial reference judgment was wrong
+- **THEN** the examined reference replaces it for what the comparison concludes, and it does not stay authoritative because it was made blind
+- **AND** the initial judgment, the outcome of the investigation and the correction are each kept and told apart
+
+#### Scenario: Reference that was not examined
+- **WHEN** no judgment differed from the initial reference judgment
+- **THEN** the result says that the reference was not examined for that example, and agreement with it is not reported as agreement with an examined reference
+
+#### Scenario: What is reported
+- **WHEN** a comparison is reported
+- **THEN** it gives absolute counts and each single difference, classified by its kind, such as a violation that was missed, a valid alternative that was rejected or a conclusion the evidence does not support
+- **AND** it gives no rate the number of examples does not support
+
+#### Scenario: Four things kept apart
+- **WHEN** a comparison is reported
+- **THEN** consistency observed across repeated judgments, inconsistency observed, agreement with the reference, initial or examined, and general reliability are told apart, and nothing is claimed about the last beyond what was examined
+
+#### Scenario: Invented examples
+- **WHEN** the examples of a comparison were invented
+- **THEN** the result says that it shows what the method distinguishes among them, and nothing about how agents actually respond
+
+#### Scenario: Examples used to refine the method
+- **WHEN** an example has been used to develop or to correct the criteria or the grading instructions
+- **THEN** it is told apart from the examples that assess the method independently, and a later judgment of it is no independent assessment
+
+#### Scenario: Instructions that were tested
+- **WHEN** a comparison is to show something about grading in practice
+- **THEN** it is carried out with the grading instructions that are used in practice, and each assessment says which revision of them produced it
+
+#### Scenario: Correction
+- **WHEN** the criteria or the grading instructions are corrected after a weakness was found
+- **THEN** the examples it affects are assessed again under the correction, the earlier results are kept, and the correction is not called successful because the instructions were changed
+
+#### Scenario: Weakness that persists
+- **WHEN** the weakness is still there after the correction
+- **THEN** it is recorded as unresolved, with what that means for the use of the method and where a person's judgment is still needed
+
+#### Scenario: Correction whose transfer is not shown
+- **WHEN** a correction removes the weakness in the examples that prompted it, and no independent example has been judged since
+- **THEN** it is recorded as not confirmed beyond those examples, and told apart from a weakness that persists

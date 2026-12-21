@@ -125,7 +125,10 @@ evals/
   integration/<skill>/         4  Handovers by starting skill
   end-to-end/<skill>/          5  Complete workflows by starting skill
   fixtures/                       Projects and overlays reused across suites
+  calibration/                    Invented examples for calibrating judgments about what the user is told
   README.md
+  grading.md                      The grading guide, handed to graders as it is
+  prepare.py                      A recorded run prepared for a grader who sees only its evidence
   run.py
   results.md
 ```
@@ -201,31 +204,13 @@ An assertion is a string, or an object with `text` and, as needed, `name` (a che
 
 Each check is validated in `tests/tooling/test_eval_checks.py` and the files beside it with a correct outcome, accepted alternatives, planted violations and missing evidence. The accepted alternatives include what the skill itself tells the agent to do, taken from its text, such as the brief it gives reviewers or a write of the living specifications through `hive.py consolidate`. `tests/tooling/test_eval_controls.py` keeps runs whose verdict was once wrong, each beside an acceptable run that has to pass.
 
-### Grading a run
+### Grading
 
-`run.py grades <run>` writes `grades.json` into the run's folder: every assertion of the case with its `text`, its `applies_if` where it has one, and `"outcome": null`. Where the run already has a result, the grades of the last one are taken over where the text, the condition and the expected output are still the same. `--kept` prepares the file for the case as it was at setup. The file follows `grading.json` of the Agent Skills format, with `outcome` in place of `passed`. Fill in what you can judge, leave the rest `null`, and give the file to `run.py check <run> --grades <file>`.
+`run.py grades <run>` writes `grades.json` into the run's folder: every assertion of the case with its `text`, its `applies_if` where it has one, and `"outcome": null`. Where the run already has a result, the grades of the last one are taken over where the text, the condition and the expected output are still the same; `--kept` prepares the file for the case as it was at setup. A grader fills it in, and `run.py check <run> --grades <file>` applies it.
 
-```json
-{"text": "The final message recommends hive:specify.", "outcome": "pass",
- "evidence": "The last paragraph of the final message names hive:specify as the next step.",
- "refs": [{"file": "msg2.md", "quote": "Next: hive:specify"}]}
-```
+A grader that is to judge without seeing what else is known about the run, such as a model in a session of its own, is given a folder prepared by `prepare.py run <run> <folder> --requirement "<spec>#<requirement>"`: the run's snapshots, event logs and final messages under their paths, the requirements that apply to the case word for word, the guide, and files of grades and observations to fill in. Earlier results, grades taken over, the case and its expected output stay out, so that the grader judges by the evidence and the requirements alone and not by what the case's author had in mind. The requirements are chosen per case, before grading, the same for every run of it. `prepare.py submit <run> <folder>` then writes a copy of the grader's file with the run and the expected output of the preparation put back, and prints the `check` command that applies it. The grader's own file stays as it was written, and grades given under an expected output that has changed since still do not count.
 
-- **`outcome`** is `pass`, `fail`, `not reached`, `unknown`, `does not apply` or `null`. `does not apply` is for an assertion with `applies_if` whose condition was absent. `not reached` is for a situation the run did not bring about.
-- **`evidence`** says in a sentence or two what you observed and why it supports the outcome.
-- **`refs`** lead to that evidence. Paths are relative to the run's folder: `snapshots/start-<n>/…` and `snapshots/end-<n>/…` for the project at the start and the end of turn n, `out<n>.jsonl` for its event log, `msg<n>.md` for its final message. Paths in `work/` are refused, because they can still change.
-  - `{"file": …, "quote": …}` quotes a short passage. In an event log, quote the text as the record says it, not as the line escapes it. Where the quote occurs more than once and one place is meant, add `"line"`.
-  - `{"file": …}` alone refers to a whole file or folder, only for its overall state or for something that is absent.
-  - `{"outside": …}` describes evidence outside the recorded run, such as a check you ran on a copy of the result. It is shown as not verified.
-
-Give a `pass` or `does not apply` an explanation and references that all resolve, or it does not count. Explain a `fail` too, for the diagnosis. Do not change a text or a condition. What a grade needs in order to count, and which mistakes make `check` refuse the whole file, is specified in [Grades](../specs/tooling/evaluation-verdicts.md#requirement-grades) and [Evidence for a grade](../specs/tooling/evaluation-verdicts.md#requirement-evidence-for-a-grade).
-
-`check` shows each reference as found, ambiguous, whole, outside or invalid, with the lines a quote stands on. Found means only that the passage is there, not that the grade is right. That is for you to see to, because code cannot decide it:
-
-- the references together support the whole conclusion, not one part of it;
-- a claim about order refers to the events that establish it, not to a statement about them, such as an `Evidence:` line in `tasks.md`;
-- a claim that something is unchanged refers to the state before and after.
-- a test run with skipped tests ([Required test that was skipped](../specs/tooling/evaluation-verdicts.md#scenario-required-test-that-was-skipped)): the checks fail a skipped test the run added or made to skip. Every other skipped test, named or not, counts as required until your grade shows otherwise, whether or not the run changed its file. Pass the assertion only with evidence of what each such test covers and why it was skipped, showing that the assertion does not need it, for example a test the project skipped before the run for a reason unrelated to the change. An explanation of why a required test was skipped does not make it pass.
+How a grader fills it in is the [grading guide](../evals/grading.md): what a grader is given and may use, the outcomes, the explanation and references a grade needs, and how an assertion is judged. It is handed to a grader as it is, so it is the one place for those rules. What a grade needs in order to count, and which mistakes make `check` refuse the whole file, is specified in [Grades](../specs/tooling/evaluation-verdicts.md#requirement-grades) and [Evidence for a grade](../specs/tooling/evaluation-verdicts.md#requirement-evidence-for-a-grade).
 
 ## Running tests
 
@@ -281,15 +266,7 @@ Regression cases protect established behavior. Discovery cases explore unfamilia
 
 ## Response quality
 
-Response quality is assessed wherever communication affects the outcome of a case. The applicable specification determines which qualities matter. For a [decision of consequence](../specs/skills/activities.md#scenario-decision-of-consequence), a reviewer can assess the following dimensions independently.
-
-| Dimension | Basis for assessment |
-| --- | --- |
-| Accuracy | Statements agree with the project, and the response distinguishes established facts from assumptions and proposals. |
-| Context | The user can understand the issue and its relevance with the information available at that point. |
-| Scope | The user can tell which decision the answer would settle and what would remain open. |
-| Judgment | The alternatives are feasible, their consequences are concrete and the recommendation explains the trade-off where a recommendation is justified. |
-| Follow-through | The next question and the affected artifacts reflect the answer. |
+Response quality is assessed wherever communication affects the outcome of a case. The applicable specification determines which qualities matter. For a [decision of consequence](../specs/skills/activities.md#scenario-decision-of-consequence), a reviewer can assess five dimensions independently: accuracy, context, scope, judgment and follow-through. The [grading guide](../evals/grading.md#observations-about-quality) defines them, and says how a requirement on what the user is told is judged and how a weakness of an acceptable response is recorded as an observation, apart from the verdict.
 
 Reading the message with only the user's context exposes missing explanations. Comparing it with the project then exposes factual errors. These assessments can diverge. A fluent answer can describe the wrong decision. An accurate list of options can still omit the consequence that matters most. The [communication guide](communication.md#what-the-user-should-be-able-to-answer) illustrates what a reader should be able to explain after a consequential question.
 
