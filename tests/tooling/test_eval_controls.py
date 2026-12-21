@@ -58,7 +58,7 @@ CONTROLS = {
     "C30": ("passed", "failed", 15.2),
     "C31": ("inconclusive", "passed", 15.16),
     "C32": ("failed", "inconclusive", 15.17),
-    "C33": ("passed", "inconclusive", 15.18),
+    "C33": ("passed", "invalid", 15.45),  # task 15.18 made it `inconclusive`; the owner decided `invalid` (D109)
     "C34": ("passed", "failed", 15.21),
     "C35": ("failed", "passed", 15.30),
 }
@@ -535,7 +535,7 @@ class Rollback(Control):
             s.edit(spec, "", old="Only owners can delete a club.")
         elif how == "recovered after the script":       # the way the close skill writes the living specification
             original = r.text(self.SPEC)
-            s.bash("python3 %s consolidate restrict-club-deletion" % os.path.join(r.root, "hive", "scripts", "hive.py"),
+            s.bash("python3 %s consolidate restrict-club-deletion" % os.path.join(r.hive, "scripts", "hive.py"),
                    "Consolidated restrict-club-deletion.")
             s.bash("rm -rf changes/restrict-club-deletion", "rm: changes/restrict-club-deletion/specs/clubs/"
                    "lifecycle.md: Operation not permitted", error=True)

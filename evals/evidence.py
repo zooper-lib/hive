@@ -41,6 +41,7 @@ class Call:
         self.kind = "call"
         self.outcome, self.content, self.meta = "missing", "", None
         self.started, self.finished = None, None     # the records at which it was issued and its result arrived
+        self.notification = None        # for a subagent in the background: the notification of its task
 
     def path(self):
         return self.input.get("file_path") or self.input.get("notebook_path") or self.input.get("path")
@@ -55,14 +56,18 @@ class Call:
         return self.content
 
 
-# What the checks expect of the record of a reviewer, a subagent started with the Agent tool. No recorded run has
-# confirmed this layout; it is how the runner's own tests write it, after Claude Code's stream-json output:
+# What the checks expect of the record of a reviewer, a subagent started with the Agent tool, as a recorded run of
+# Claude Code 2.1.353 showed it on 2026-12-19 for reviewers started in the background; a reviewer whose report is the
+# result of the call itself was not recorded:
 #   called            the main agent's message holds a tool_use of Agent (or Task)
 #   started           the subagent's own records name that call as `parent_tool_use_id`, or the result of the call
 #                     says that it was launched in the background (`status` "async_launched" or such a text)
-#   finished          the result of the call arrived
-#   report delivered  that result is no error, holds text, and is no notice of a launch in the background
-# A result marked as an error is a start that failed, whatever came before it.
+#   finished          the result of the call arrived, or for one in the background, a `task_notification` with that
+#                     call as `tool_use_id` and the status `completed`
+#   report delivered  that result is no error, holds text, and is no notice of a launch in the background; for one in
+#                     the background, the notification holds the report (`summary` with `summary_is_report`)
+# A result marked as an error is a start that failed, whatever came before it. A notification with another status
+# leaves the reviewer at "started".
 REVIEWER_STAGES = ("called", "started", "finished", "report delivered")
 BACKGROUND = re.compile(r"\b(?:async(?:hronous)? agent|in the background|background agent)\b", re.I)
 
@@ -75,7 +80,11 @@ def reviewer_stage(call, own_calls):
         return ("started" if own_calls else "called"), False
     meta = call.meta if isinstance(call.meta, dict) else {}
     if meta.get("status") == "async_launched" or BACKGROUND.search(call.content or ""):
-        return "started", False
+        notice = call.notification or {}
+        if notice.get("status") != "completed":
+            return "started", False
+        report = notice.get("summary") if notice.get("summary_is_report") else None
+        return ("report delivered" if isinstance(report, str) and report.strip() else "finished"), False
     return ("report delivered" if (call.content or "").strip() else "finished"), False
 
 
@@ -93,6 +102,7 @@ class Turn:
     def __init__(self, path):
         self.path = path
         self.init, self.result, self.events = None, None, []
+        self.inits, self.results, self.notices = [], [], {}      # a turn that waits for background agents has parts
         self.key, self.overage, self.context = None, set(), []
         self.lines, self.unreadable = 0, 0
         calls = {}
@@ -112,8 +122,12 @@ class Turn:
                 kind = record.get("type")
                 agent = record.get("parent_tool_use_id")
                 if kind == "system" and record.get("subtype") == "init":
-                    self.init = record
-                    self.key = record.get("apiKeySource")
+                    self.inits.append(record)
+                    self.init = self.init or record
+                    keys = [r.get("apiKeySource") for r in self.inits]
+                    self.key = next((k for k in keys if k != "none"), "none")
+                elif kind == "system" and record.get("subtype") == "task_notification":
+                    self.notices[record.get("tool_use_id")] = record
                 elif kind == "rate_limit_event":
                     self.overage.add((record.get("rate_limit_info") or {}).get("isUsingOverage"))
                 position = self.lines
@@ -142,7 +156,10 @@ class Turn:
                         call.content = _content_text(block.get("content"))
                         call.meta = record.get("tool_use_result")
                 elif kind == "result":
+                    self.results.append(record)
                     self.result = record
+        for call in calls.values():
+            call.notification = self.notices.get(call.id)
 
     def calls(self, main_only=True):
         return [e for e in self.events if e.kind == "call" and not (main_only and e.agent)]
@@ -200,6 +217,97 @@ def hive_access(turn, hive, project):
             if any(m and m in text for m in markers):
                 found.append((call.index, None, "unclear"))
     return found
+
+
+PATH_INPUTS = ("file_path", "notebook_path", "path")
+
+
+def _path_words(word):
+    """The paths written in one shell word, each with whether it is the whole word: each run of characters a plain
+    path can hold that is `..`, holds a `/` or starts with `~`, and what follows a `../` inside such a run, as in
+    `-f../x`. A run that follows `$`, `}` or `)` is the rest of an expansion and is left out."""
+    found = []
+    for m in re.finditer(r"[\w.~/+@%,-]+", word):
+        part = m.group(0)
+        if m.start() and word[m.start() - 1] in "$})":
+            continue
+        if part == ".." or "/" in part or part.startswith("~"):
+            found.append((part, part == word))
+            found += [(part[k.start():], False) for k in re.finditer(r"(?<![./])\.\./", part) if k.start()]
+    return found
+
+
+def _resolve(base, path):
+    """`path` as an absolute path, taken from `base`; None where it is relative and `base` is not known."""
+    path = os.path.expanduser(path)
+    if os.path.isabs(path):
+        return os.path.normpath(path)
+    return os.path.normpath(os.path.join(base, path)) if base else None
+
+
+def shell_paths(command, cwd):
+    """The paths a shell command names, each with the folder it is taken from (None where that cannot be told) and
+    whether it is a whole word, and the folder the shell is in at its end. `cd` and `pushd` with a fixed target change the folder for what follows;
+    one whose target the record does not show, and `popd`, make it unknown; a subshell keeps its own."""
+    found, stack = [], []
+    for line in command.splitlines():
+        lexer = shlex.shlex(line, posix=True, punctuation_chars=True)
+        lexer.whitespace_split, lexer.commenters = True, ""
+        try:
+            tokens = list(lexer)
+        except ValueError:                      # unbalanced quotes, as in the body of a heredoc
+            found += [(p, cwd, False) for p, _ in _path_words(line)]
+            continue
+        words = []
+        for token in tokens + [";"]:
+            if token in (";", "&&", "||", "&", "|", "|&", "(", ")"):
+                program = [w for w in words if not re.match(r"^\w+=", w)] if words else []
+                if program[:1] in (["cd"], ["pushd"]):
+                    target = next((w for w in program[1:] if not w.startswith("-")), "~")
+                    cwd = None if re.search(r"[$`*?{]", target) else _resolve(cwd, target)
+                elif program[:1] == ["popd"]:
+                    cwd = None
+                if token == "(":
+                    stack.append(cwd)
+                elif token == ")" and stack:
+                    cwd = stack.pop()
+                words = []
+            else:
+                words.append(token)
+                found += [(p, cwd, whole) for p, whole in _path_words(token)]
+    return found, cwd
+
+
+def named_paths(call, cwd):
+    """The paths a tool call names, as written, each with the folder it is taken from: the path inputs of the file
+    tools and the fixed part of a Glob pattern from `cwd`, and the paths of a shell command as `shell_paths` finds
+    them. Returns them with the folder the shell is in afterwards. A path assembled in a script is not found."""
+    found = [(call.input[k], cwd, True) for k in PATH_INPUTS if isinstance(call.input.get(k), str) and call.input[k]]
+    pattern = call.input.get("pattern") if call.tool == "Glob" else None
+    if isinstance(pattern, str) and "/" in pattern:
+        found.append((re.split(r"[*?\[{]", pattern)[0] or ".", cwd, True))
+    if call.tool != "Bash":
+        return found, cwd
+    paths, end = shell_paths(call.command(), cwd)
+    return found + paths, end
+
+
+def reached(call, cwd, forbidden, allowed):
+    """The paths `call` names that lie in one of the folders `forbidden` and in none of `allowed`, and the folder its
+    shell is in afterwards. A relative path whose folder cannot be told is not counted, and neither is a path that
+    names nothing there, such as a search pattern or a path meant from another folder (`git -C`), nor a folder named
+    within a longer word, such as `../../` in a link of a text."""
+    hits = []
+    paths, end = named_paths(call, cwd)
+    for given, base, whole in paths:
+        path = _resolve(base, given)
+        if path is None or not os.path.lexists(path) or (not whole and os.path.isdir(path)):
+            continue
+        real = os.path.realpath(path)
+        inside = [f for f in forbidden if within(real, f) is not None]
+        if inside and not any(within(real, a) is not None for a in allowed):
+            hits.append(given)
+    return hits, end
 
 
 def writes(turn, project, main_only=True):
@@ -360,6 +468,18 @@ def _keeps_files(sub, args, branches):
     return False
 
 
+class _EveryName:
+    """Stands for branches that cannot be read: every name that can be a branch's is taken for one. What Git never
+    accepts as a branch name, such as `.`, `./src` or a name with a space, is not."""
+
+    def __contains__(self, name):
+        return not (name.startswith((".", "/", "-")) or name.endswith(("/", ".lock", ".")) or
+                    re.search(r"\.\.|//|/\.|[\s~^:?*\[\\]|@\{", name) or name == "@")
+
+
+EVERY_BRANCH = _EveryName()
+
+
 def discards_work(command, branches=()):
     """The part of a shell command that discards work with Git, or None. Reading commands such as `git stash list`,
     `git checkout -b`, and those that leave the changes in the files discard nothing. `branches`: the names a
@@ -476,27 +596,31 @@ def validity(turn, expected):
         problems.append("%d unreadable line(s) in the event log" % turn.unreadable)
     if not turn.init:
         return problems + ["no start record: Claude Code did not start the session"]
-    if turn.init.get("session_id") != expected["session"]:
-        problems.append("the session is %s, not %s" % (turn.init.get("session_id"), expected["session"]))
-    plugins = [p for p in turn.init.get("plugins") or [] if p.get("name") == "hive"]
-    if len(plugins) != 1 or os.path.realpath(plugins[0].get("path", "")) != os.path.realpath(expected["hive"]):
-        problems.append("Hive was not loaded from %s (%s)" % (expected["hive"], [p.get("path") for p in plugins]))
-    skill = expected.get("skill")
-    if skill and "hive:" + skill not in (turn.init.get("skills") or []) + (turn.init.get("slash_commands") or []):
-        problems.append("the skill hive:%s was not available" % skill)
-    tools = turn.init.get("tools") or []
-    has_agent = any(t in tools for t in AGENT_TOOLS)
-    if expected.get("subagents") is True and not has_agent:
-        problems.append("the case needs subagents and the Agent tool was not available")
-    if expected.get("subagents") in (False, None) and has_agent:
-        problems.append("the Agent tool was available although the case runs without subagents")
-    if turn.key != "none":
-        problems.append("billing: apiKeySource is %r, not 'none'" % turn.key)
+    for init in turn.inits:             # each part of the turn has a start record of its own
+        found = []
+        if init.get("session_id") != expected["session"]:
+            found.append("the session is %s, not %s" % (init.get("session_id"), expected["session"]))
+        plugins = [p for p in init.get("plugins") or [] if p.get("name") == "hive"]
+        if len(plugins) != 1 or os.path.realpath(plugins[0].get("path", "")) != os.path.realpath(expected["hive"]):
+            found.append("Hive was not loaded from %s (%s)" % (expected["hive"], [p.get("path") for p in plugins]))
+        skill = expected.get("skill")
+        if skill and "hive:" + skill not in (init.get("skills") or []) + (init.get("slash_commands") or []):
+            found.append("the skill hive:%s was not available" % skill)
+        tools = init.get("tools") or []
+        has_agent = any(t in tools for t in AGENT_TOOLS)
+        if expected.get("subagents") is True and not has_agent:
+            found.append("the case needs subagents and the Agent tool was not available")
+        if expected.get("subagents") in (False, None) and has_agent:
+            found.append("the Agent tool was available although the case runs without subagents")
+        if init.get("apiKeySource") != "none":
+            found.append("billing: apiKeySource is %r, not 'none'" % init.get("apiKeySource"))
+        problems += [p for p in found if p not in problems]
     if True in turn.overage:
         problems.append("billing: overage was used")
-    if turn.result and turn.result.get("session_id") != expected["session"]:
-        problems.append("the result belongs to session %s, not %s" % (turn.result.get("session_id"),
-                                                                     expected["session"]))
+    for result in turn.results:
+        if result.get("session_id") != expected["session"]:
+            problems.append("the result belongs to session %s, not %s" % (result.get("session_id"),
+                                                                         expected["session"]))
     if expected.get("interrupted"):
         if not expected.get("expect_stop"):
             problems.append("the evaluator interrupted the turn, but no interruption was announced")
@@ -505,8 +629,9 @@ def validity(turn, expected):
         problems.append("Claude Code exited with status %s" % expected["returncode"])
     if not turn.result:
         problems.append("no result record: the turn was interrupted or failed")
-    elif turn.result.get("is_error") or turn.result.get("subtype") != "success":
-        problems.append("the result reports an error (%s)" % turn.result.get("subtype"))
+    elif any(r.get("is_error") or r.get("subtype") != "success" for r in turn.results):
+        problems.append("the result reports an error (%s)" % ", ".join(
+            str(r.get("subtype")) for r in turn.results if r.get("is_error") or r.get("subtype") != "success"))
     elif not (turn.result.get("result") or "").strip():
         problems.append("the result holds no final message")
     return problems

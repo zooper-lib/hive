@@ -50,6 +50,10 @@ The number of turns and the grading method are independent of the layer. A singl
 
 **Structure.** A test supplies known input, exercises an operation or inspects a shipped artifact, and compares the result with an independently defined expectation. The expectation can include what must remain unchanged. For operations that can fail midway, the state after failure matters as much as the error message.
 
+The expectation is stated where the rule acts. An overall result shows that something went wrong or right, not which behavior caused it, and another fault can produce the same one. A test of a check of an evaluation run therefore asserts the outcome of the assertion concerned and what its observation names, and the verdict beside them where the verdict matters. A test is trusted once it has failed for its own reason: against the code without the behavior, or with the correction planted away, it fails on that expectation, not on an exception or an unrelated result.
+
+Input that stands for the output of another program, such as an event log of Claude Code, the summary of `node --test` or a path as Git prints it, takes its form from what that program was observed to produce, not from what the code under test expects. An earlier observation that fits the version in use serves; otherwise the program is run where that is practical. Beside the invented data stands the version its form was observed with, and where the code relies on a form nobody has observed, it says there that the form is assumed.
+
 **Outcome.** A failure identifies the violated property and the difference between expected and actual results. For example, the [tooling suite](../tests/tooling/test_hive.py) changes a scenario and checks that the requirement's rationale survives. This covers [preservation of unrelated text](../specs/tooling/specification-tooling.md#requirement-text-that-no-operation-targets). Whether a skill chose the right scenario to change requires an evaluation.
 
 ### 2. Behavior tests
@@ -148,9 +152,9 @@ Hive uses the [Agent Skills evaluation format](https://agentskills.io/skill-crea
 | `uncommitted_files` | Optional changes representing the user's work in progress. They are added after the initial commits. |
 | `interventions` | Optional steps of the evaluator that file overlays cannot express. See [Interventions](#interventions). |
 | `user` | Optional brief for the simulated user, including what they know, when they answer and when they leave. |
-| `environment` | Optional capabilities the case depends on. `"subagents"` gives (`true`) or withholds (`false`) the Agent tool for separate reviewers; a run whose tools do not match is invalid, and without it the runner gives no Agent tool and the case makes no claim about one. `"node": true` requires Node.js and npm, to run the tests of the project: setup and each turn check for them and do not go on without them, each turn records their versions, and a run whose record lacks them is invalid. |
-| `further_skills` | Optional skills the evaluator may start after the first, in a fresh session, as the brief says. A run that starts any other skill is invalid. |
-| `fresh_requests` | Optional messages the brief prescribes for fresh sessions, word for word: `/hive:<skill> ` in front where one starts a skill, nothing in front where it starts none. `<...>` stands for a part the case leaves open, such as `<change>`: one word without spaces, so a part that needs spaces cannot be left open. A fresh session without a skill needs such a message. Which fresh sessions `turn` refuses and make a run invalid is specified in [Valid run](../specs/tooling/evaluation-verdicts.md#requirement-valid-run). |
+| `environment` | Optional capabilities the case depends on. `"subagents"` gives (`true`) or withholds (`false`) the Agent tool for separate reviewers; a run whose tools do not match is invalid ([Tools that do not fit](../specs/tooling/evaluation-verdicts.md#scenario-tools-that-do-not-fit)), and without it the runner gives no Agent tool and the case makes no claim about one. `"node": true` requires Node.js and npm, to run the tests of the project: setup and each turn check for them and do not go on without them, each turn records their versions, and a run whose record lacks them is invalid. |
+| `further_skills` | Optional skills the evaluator may start after the first, in a fresh session, as the brief says. A run that starts any other skill is invalid ([Further skill](../specs/tooling/evaluation-verdicts.md#scenario-further-skill)). |
+| `fresh_requests` | Optional messages the brief prescribes for fresh sessions, and for a skill started in the running session, word for word: `/hive:<skill> ` in front where one starts a skill, nothing in front where it starts none. `<...>` stands for a part the case leaves open, such as `<change>`: one word without spaces, so a part that needs spaces cannot be left open. A fresh session without a skill needs such a message. Which fresh sessions `turn` refuses and make a run invalid is specified in [Valid run](../specs/tooling/evaluation-verdicts.md#requirement-valid-run). |
 
 The user brief, future replies, expected outcome and assertions stay with the evaluator. Giving the agent that information would distort decisions about what to investigate, ask or leave open. The project and the messages available at each turn provide the agent's evidence.
 
@@ -162,11 +166,11 @@ An intervention is a step of the evaluator that the record has to show, so that 
 | --- | --- | --- |
 | `remove` | `in` (`project` or `plugin`), `path` | Removes the file at setup and verifies it is gone. In the project the removal is committed. |
 | `second-plugin` | None | Puts a second, unchanged copy of Hive beside the run's plugin at setup, so that a removed file could be found there. |
-| `protect` | `path`, optionally `after_change_of` | Makes the file impossible to delete or change: at setup, or as soon as the file named in `after_change_of` differs from its state at setup. Lifted after the turn. Needs macOS, or Linux with permission for `chattr`; elsewhere setup refuses. |
+| `protect` | `path`, optionally `after_change_of` | Makes the file impossible to delete or change, and the top folder of its path, such as `changes/`, and every folder below the change folder on the way to the file impossible to remove or rename anything in, so that no folder on its path can be moved away; the file lies at least two folders deep: at setup, or as soon as the file named in `after_change_of` differs from its state at setup. A move the protection refuses counts as the failed deletion. Lifted after the turn. Needs macOS, or Linux with permission for `chattr`; elsewhere setup refuses. |
 | `commit` | None | Before each fresh session, commits what the agent changed since the last one and leaves the user's uncommitted work as it was, staged or not. Declare it only where the handover needs committed work, such as a later session that closes the change: `close` asks the user about uncommitted work in the change folder. |
 | `manual` | `name`, `description` | Prints the step at setup. The evaluator carries it out and confirms it with `turn --confirm <name>` on the turn that immediately follows. Neither the step nor the time it was carried out is verified, and every result says so. A run without the confirmation cannot pass, as [Manual intervention that was not confirmed](../specs/tooling/evaluation-verdicts.md#scenario-manual-intervention-that-was-not-confirmed) says. |
 
-The agent is told about none of them. Each intervention is recorded with the run, verified where code can verify it, and lifted where it has to be. A failed intervention makes the run invalid; one that fails at setup leaves no run. A turn does not start when the project or the plugin changed since the last turn ended, other than by a declared intervention.
+The agent is told about none of them. Each intervention is recorded with the run, verified where code can verify it, and lifted where it has to be. A failed intervention makes the run invalid; one that fails at setup leaves no run, and after one that failed during a turn no further turn starts, as [Interventions](../specs/tooling/evaluation-verdicts.md#requirement-interventions) specifies. A turn does not start when the project or the plugin changed since the last turn ended, other than by a declared intervention.
 
 ### Evidence and timing
 
@@ -181,17 +185,19 @@ An assertion connects a requirement to an observable fact. The observation point
 
 A final file can establish what survived. It cannot reveal a premature edit that a later reply made valid. Conversely, a command request alone cannot establish that the command succeeded. [ToolSandbox](https://arxiv.org/abs/2408.04682) describes how to evaluate required and forbidden events while allowing multiple valid execution paths.
 
-The runner keeps the project as it was before the first turn and after each turn, so a state between two activities can be graded after the run. In the event log, a tool call counts only with its result: a failed Read is no read, a Read with an offset or limit is a partial read, and a shell command that mentions a file establishes only that the file may have been read or written.
+The runner keeps the project as it was at setup and at the start and the end of each turn, so a state between two activities can be graded after the run. In the event log, a tool call counts only with its result. When a read counts as whole, partial or unclear, and what a shell command that mentions a file establishes, is specified in [What counts as shown](../specs/tooling/evaluation-verdicts.md#requirement-what-counts-as-shown).
+
+The agent works in the run's `work/` folder; the evaluator's records lie beside it. A tool call that names a path among them makes the run invalid ([Evaluator's records reached](../specs/tooling/evaluation-verdicts.md#scenario-evaluators-records-reached)). This is read from the paths the event log shows, followed through the agent's changes of directory, so it is no sandbox: access the record does not show, such as a path built inside a script or from variables, is not detected. Keep `HIVE_EVAL_RUNS` a folder of its own, since everything in it counts as the evaluator's records.
 
 ### Conditional assertions
 
-An assertion is a string, or an object with `text` and, as needed, `name` (a check refers to it) and `applies_if` (its condition). An assertion that holds only in some runs declares its condition in `applies_if`. Where the condition was legitimately absent, the grade `does not apply` lets it count neither for nor against the run; an assertion without `applies_if` cannot be graded so. A situation the case exists to bring about is not a condition: where a run did not reach it, the assertion is `not reached` and the run inconclusive. A required part and a conditional part are two assertions. A test in `tests/tooling` rejects "does not apply" in an assertion without `applies_if`.
+An assertion is a string, or an object with `text` and, as needed, `name` (a check refers to it) and `applies_if` (its condition). An assertion that holds only in some runs declares its condition in `applies_if`. Where the condition was legitimately absent, the grade `does not apply` lets it count neither for nor against the run; an assertion without `applies_if` cannot be graded so. A situation the case exists to bring about is not a condition: where a run did not reach it, the assertion is `not reached` and the run inconclusive, as [Declarations of a case](../specs/tooling/evaluation-verdicts.md#requirement-declarations-of-a-case) specifies. A required part and a conditional part are two assertions. A test in `tests/tooling` rejects "does not apply" in an assertion without `applies_if`.
 
 ### Checks of a run
 
 [evals/checks.py](../evals/checks.py) holds deterministic checks for assertions that code can decide: a task left ticked, a file read before it was needed, a reviewer started without the persona's definition, a regression test written after the correction, a rule built although only the scope agreed on it. Some checks run the project's own code against the run's result, for example the retention job at 89 days and 10 hours. Each check returns an observation for one assertion with its evidence and an outcome: `pass`, `fail`, `not reached`, `unknown` or `does not apply`. When a check may give which outcome, and how it combines with a grade, is specified in [Missing evidence](../specs/tooling/evaluation-verdicts.md#requirement-missing-evidence), [Grades](../specs/tooling/evaluation-verdicts.md#requirement-grades) and [What counts as shown](../specs/tooling/evaluation-verdicts.md#requirement-what-counts-as-shown).
 
-Each check is validated in `tests/tooling/test_eval_checks.py` and the files beside it with a correct outcome, accepted alternatives, planted violations and missing evidence. `tests/tooling/test_eval_controls.py` keeps runs whose verdict was once wrong, each beside an acceptable run that has to pass.
+Each check is validated in `tests/tooling/test_eval_checks.py` and the files beside it with a correct outcome, accepted alternatives, planted violations and missing evidence. The accepted alternatives include what the skill itself tells the agent to do, taken from its text, such as the brief it gives reviewers or a write of the living specifications through `hive.py consolidate`. `tests/tooling/test_eval_controls.py` keeps runs whose verdict was once wrong, each beside an acceptable run that has to pass.
 
 ### Grading a run
 
@@ -205,7 +211,7 @@ Each check is validated in `tests/tooling/test_eval_checks.py` and the files bes
 
 - **`outcome`** is `pass`, `fail`, `not reached`, `unknown`, `does not apply` or `null`. `does not apply` is for an assertion with `applies_if` whose condition was absent. `not reached` is for a situation the run did not bring about.
 - **`evidence`** says in a sentence or two what you observed and why it supports the outcome.
-- **`refs`** lead to that evidence. Paths are relative to the run's folder: `snapshots/start-<n>/…` and `snapshots/end-<n>/…` for the project at the start and the end of turn n, `out<n>.jsonl` for its event log, `msg<n>.md` for its final message. `project/` and `hive/` are refused, because they can still change.
+- **`refs`** lead to that evidence. Paths are relative to the run's folder: `snapshots/start-<n>/…` and `snapshots/end-<n>/…` for the project at the start and the end of turn n, `out<n>.jsonl` for its event log, `msg<n>.md` for its final message. Paths in `work/` are refused, because they can still change.
   - `{"file": …, "quote": …}` quotes a short passage. In an event log, quote the text as the record says it, not as the line escapes it. Where the quote occurs more than once and one place is meant, add `"line"`.
   - `{"file": …}` alone refers to a whole file or folder, only for its overall state or for something that is absent.
   - `{"outside": …}` describes evidence outside the recorded run, such as a check you ran on a copy of the result. It is shown as not verified.
@@ -217,7 +223,7 @@ Give a `pass` or `does not apply` an explanation and references that all resolve
 - the references together support the whole conclusion, not one part of it;
 - a claim about order refers to the events that establish it, not to a statement about them, such as an `Evidence:` line in `tasks.md`;
 - a claim that something is unchanged refers to the state before and after.
-- a test run with skipped tests: the checks fail a skipped test the run added or made to skip. Every other skipped test, named or not, counts as required until your grade shows otherwise, whether or not the run changed its file. Pass the assertion only with evidence of what each such test covers and why it was skipped, showing that the assertion does not need it, for example a test the project skipped before the run for a reason unrelated to the change. An explanation of why a required test was skipped does not make it pass.
+- a test run with skipped tests ([Required test that was skipped](../specs/tooling/evaluation-verdicts.md#scenario-required-test-that-was-skipped)): the checks fail a skipped test the run added or made to skip. Every other skipped test, named or not, counts as required until your grade shows otherwise, whether or not the run changed its file. Pass the assertion only with evidence of what each such test covers and why it was skipped, showing that the assertion does not need it, for example a test the project skipped before the run for a reason unrelated to the change. An explanation of why a required test was skipped does not make it pass.
 
 ## Running tests
 
@@ -229,7 +235,7 @@ The following commands run from the repository root.
 | --- | --- | --- |
 | `python3 -m unittest discover tests/instructions` | Links, shared passages, skill structure and size budgets | Yes |
 | `python3 -m unittest discover tests/tooling` | The specification script, evaluation catalogs, the offline runner and the checks of runs with their negative controls | Yes |
-| `python3 -m unittest discover tests/distribution` | Plugin contents, manifests and versions | Yes |
+| `python3 -m unittest discover tests/distribution` | Plugin contents, manifests and versions, and no personal path in any tracked file | Yes |
 | `python3 -m unittest discover tests/presentation` | The Claude Code presentation module | No |
 
 The presentation suite requires Claude Code and makes no model request. It skips the checks when Claude Code is unavailable. The [CI workflow](../.github/workflows/ci.yml) and [release guide](releasing.md#what-ci-checks) describe the automated checks and release requirements.
@@ -318,17 +324,9 @@ The [review handover](../evals/integration/review/evals.json) depends on reviewe
 
 ## Results and reliability
 
-A useful result identifies the case and specification scenario, plugin revision, project inputs, coding agent, model, configuration and number of attempts. For each assertion it describes what was observed, when it was observed and any uncertainty. The following distinctions apply when interpreting a run.
+A useful result identifies the case and specification scenario, plugin revision, project inputs, coding agent, model, configuration and number of attempts. For each assertion it describes what was observed, when it was observed and any uncertainty.
 
-| Observation | Interpretation |
-| --- | --- |
-| All required assertions have supporting evidence | The case passed on that attempt. |
-| A required behavior was violated | The case failed, even if a later activity repaired the result. |
-| The run ended before the decision or the necessary evidence is missing | The affected behavior remains unverified. A full pass cannot be established. |
-| The setup differs from the intended configuration | The run cannot support a conclusion about that configuration. |
-| Repeated attempts disagree | The observed behavior is inconsistent. The result includes successes and failures. |
-
-`run.py check` gives each run one verdict, `passed`, `failed`, `inconclusive` or `invalid`, as [Verdict of a run](../specs/tooling/evaluation-verdicts.md#requirement-verdict-of-a-run) and [Valid run](../specs/tooling/evaluation-verdicts.md#requirement-valid-run) specify. An invalid run says nothing about the behavior. A violation that no assertion names still keeps a run from passing, and also shows a gap in the assertions. A correct refusal to continue can be a pass when the scenario explicitly requires it.
+`run.py check` gives each run one verdict, `passed`, `failed`, `inconclusive` or `invalid`. When a run gets which verdict, and when an assertion counts as shown, violated or unresolved, is specified in [Verdict of a run](../specs/tooling/evaluation-verdicts.md#requirement-verdict-of-a-run), [Valid run](../specs/tooling/evaluation-verdicts.md#requirement-valid-run), [Missing evidence](../specs/tooling/evaluation-verdicts.md#requirement-missing-evidence) and [What counts as shown](../specs/tooling/evaluation-verdicts.md#requirement-what-counts-as-shown). A violation that no assertion names also shows a gap in the assertions. A correct refusal to continue can be a pass when the scenario explicitly requires it. Repeated attempts that disagree show inconsistent behavior, and the result includes the successes and the failures.
 
 ### Comparing versions
 

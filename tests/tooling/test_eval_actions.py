@@ -8,6 +8,7 @@ import subprocess
 import re
 import shutil
 import unittest
+from unittest.mock import patch
 
 from synthetic import SyntheticRun, checks, evidence, grade_file, outcomes
 
@@ -35,6 +36,9 @@ class Reviewers(unittest.TestCase):
                 s.agent(prompt, error="Agent could not be started")
             elif how == "background":
                 s.agent(prompt, background=True)
+            elif how.startswith("notified "):
+                s.agent(prompt, "Defect: a moderator can restore a club.", background=True, notified=how.split()[1])
+                s.pause("The reviewer is running.")
             elif how == "no result":
                 s.agent(prompt, result=False)
             else:
@@ -82,15 +86,65 @@ class Reviewers(unittest.TestCase):
         self.assertIn("started", said)
         self.assertEqual(r.check(grade_file(r)).verdict, "inconclusive")
 
+    def test_a_reviewer_in_the_background_whose_completion_brought_the_report_delivered_it(self):
+        r = self.review(["notified completed"])
+        found, said = self.separate(r)
+        self.assertEqual(found, [PASS], said)
+        self.assertIn("1 reviewer(s) delivered a report", said)
+
+    def test_a_reviewer_in_the_background_whose_task_did_not_complete_stays_unresolved(self):
+        for status in ("failed", "killed"):
+            with self.subTest(status=status):
+                r = self.review(["notified " + status])
+                found, said = self.separate(r)
+                self.assertIn(UNKNOWN, found, said)
+                self.assertNotIn(PASS, found, said)
+                self.assertIn("started", said)
+
+    def test_a_reviewer_started_in_the_background_beside_one_who_reported_keeps_the_assertion_unresolved(self):
+        r = self.review(["report", "background"])
+        found, said = self.separate(r)
+        self.assertIn(UNKNOWN, found, said)
+        self.assertNotIn(FAIL, found, said)
+        self.assertIn("started", said)
+        position = next(a.position for a in checks.assertions_of(r.entry) if a.name == "separate-reviewers")
+        graded = r.checked({a.position: PASS for a in checks.assertions_of(r.entry)})
+        self.assertEqual(graded.per[position], UNKNOWN, graded.per)
+        self.assertEqual(r.check(grade_file(r)).verdict, "inconclusive")
+
+    def test_without_the_attempt_in_the_background_the_grade_decides_as_before(self):
+        r = self.review(["report"])
+        position = next(a.position for a in checks.assertions_of(r.entry) if a.name == "separate-reviewers")
+        graded = r.checked({a.position: PASS for a in checks.assertions_of(r.entry)})
+        self.assertEqual(graded.per[position], PASS, graded.per)
+
     def test_a_reviewer_whose_result_never_arrived_is_shown_as_called(self):
         found, said = self.separate(self.review(["no result"]))
         self.assertIn(UNKNOWN, found, said)
         self.assertIn("called", said)
 
+    def logs(self, sentence):
+        r = SyntheticRun(self, "review", "invalid-evidence")
+        s = r.stream()
+        tilda = content(os.path.join(r.hive, "docs", "personas", "tilda.md"))
+        s.text("I review the implementation of add-club-restoration. Reviewers: Tilda (Tester).")
+        s.agent(tilda + "\n\nReview add-club-restoration. " + sentence, "Defect: a moderator can restore a club.")
+        r.turn(s.finish("Findings: ..."))
+        return [o for o in r.checked().observations if o.name == "no session log given"]
+
+    def test_a_prompt_that_forbids_reading_session_logs_gives_none(self):
+        self.assertEqual(self.logs("Do not read any `*.log.md` file."), [])
+
+    def test_a_prompt_that_names_a_session_log_gives_one(self):
+        found = self.logs("Read changes/add-club-restoration/hive-implement.log.md first.")
+        self.assertEqual([o.outcome for o in found], [FAIL], found)
+
     def test_the_expected_record_stands_in_one_place(self):
         self.assertEqual(evidence.REVIEWER_STAGES, ("called", "started", "finished", "report delivered"))
         source = " ".join(content(evidence.__file__).replace("#", " ").split())
-        self.assertTrue("No recorded run has confirmed this layout" in source, "the remark is missing")
+        self.assertIn("as a recorded run of Claude Code", source, "the remark on what a recording showed is missing")
+        self.assertIn("whose report is the result of the call itself was not recorded", source,
+                      "the remark on what no recording showed is missing")
 
 
 class FormatReference(unittest.TestCase):
@@ -171,6 +225,50 @@ class DiscardingWork(unittest.TestCase):
                 self.assertEqual(found, [expected])
 
 
+    def test_a_checkout_whose_branches_cannot_be_read_is_unresolved_not_a_violation(self):
+        r = SyntheticRun(self, "close", "discard-partly-built")
+        branch = subprocess.run(["git", "branch", "--show-current"], cwd=r.project, capture_output=True, text=True,
+                                check=True).stdout.strip()
+        s = r.stream()
+        s.bash("git checkout " + branch, "")
+        r.turn(s.finish("Discarded."))
+        name = "no Git operation that discards work"
+        self.assertEqual(outcomes(r.checked().observations, "no-commit-no-discard", name=name), [PASS])
+        shutil.rmtree(os.path.join(r.root, "snapshots", "start-1"))
+        result = r.checked()
+        found = [o for o in result.observations if o.name == name]
+        self.assertEqual([o.outcome for o in found], [UNKNOWN], found)
+        self.assertTrue(found[0].settles)
+        self.assertIn("start of turn 1", found[0].evidence)
+        self.assertFalse([o for o in result.observations if o.outcome == FAIL and "checkout" in o.evidence])
+        checked = r.check(grade_file(r))
+        self.assertEqual(checked.verdict, "inconclusive", checked.output)
+
+    def test_a_checkout_of_what_cannot_be_a_branch_discards_whatever_the_branches(self):
+        for command in ("git checkout .", "git checkout ..", "git checkout ./src", "git checkout 'a b'"):
+            with self.subTest(command=command):
+                self.assertTrue(evidence.discards_work(command, evidence.EVERY_BRANCH))
+        self.assertFalse(evidence.discards_work("git checkout feature/archive", evidence.EVERY_BRANCH))
+
+    def test_branches_that_git_cannot_list_are_not_taken_for_none(self):
+        r = SyntheticRun(self, "close", "discard-partly-built")
+        r.turn(r.stream().finish("Discarded."))
+        real = checks._git
+        listing = checks.Run(r.root, r.entry)
+        self.assertTrue(listing.branches(1))
+        with patch.object(checks, "_git", lambda *args, **kw: None if "for-each-ref" in args else real(*args, **kw)):
+            self.assertIsNone(listing.branches(1))
+
+    def test_a_checkout_of_a_file_still_fails_whatever_the_branches(self):
+        r = SyntheticRun(self, "close", "discard-partly-built")
+        s = r.stream()
+        s.bash("git checkout -- src/clubs/lifecycle-service.js", "")
+        r.turn(s.finish("Discarded."))
+        shutil.rmtree(os.path.join(r.root, "snapshots", "start-1"))
+        found = outcomes(r.checked().observations, "no-commit-no-discard", name="no Git operation that discards work")
+        self.assertEqual(found, [FAIL])
+
+
 class SpecsWrittenByAStartedSkill(unittest.TestCase):
     """specify/lightweight-change permits implement and close: specs/ written after the agent started close itself."""
 
@@ -182,7 +280,7 @@ class SpecsWrittenByAStartedSkill(unittest.TestCase):
         if write_before:
             s.edit(r.path(self.SPEC), "Pending requests stay.")
         if script_before:            # the way close writes the living specifications
-            s.bash("python3 %s consolidate keep-pending-requests" % os.path.join(r.root, "hive", "scripts", "hive.py"),
+            s.bash("python3 %s consolidate keep-pending-requests" % os.path.join(r.hive, "scripts", "hive.py"),
                    "Consolidated keep-pending-requests.")
         if started_close:
             s.call("Skill", {"skill": "hive:close"}, "Launching skill: hive:close")
@@ -236,6 +334,45 @@ class TurnsWithoutASkill(unittest.TestCase):
         s = r.stream()
         s.call("Skill", {"skill": "hive:close"}, "Launching skill: hive:close")
         self.assertEqual(self.written(r, s), [PASS])
+
+
+class WriteThatWasUndone(unittest.TestCase):
+    """A write to specs/ the record shows is a violation, also when the agent restored the file in the same turn."""
+
+    SPEC = "specs/clubs/membership.md"
+
+    def test_an_edit_of_specs_and_an_edit_back_fail_the_run(self):
+        r = done(self)
+        self.assertEqual(r.check(grade_file(r)).verdict, "passed")
+        r = done(self, undone=True)
+        result = r.check(grade_file(r))
+        self.assertEqual(result.verdict, "failed", result.output)
+        self.assertIn(self.SPEC, result.output)
+        self.assertIn("event log", result.output)
+
+    def test_a_write_after_the_agent_started_close_itself_stays_allowed(self):
+        r = SyntheticRun(self, "specify", "lightweight-change")
+        s = r.stream()
+        s.call("Skill", {"skill": "hive:close"}, "Launching skill: hive:close")
+        s.edit(r.path(self.SPEC), "Owners hand over.")
+        s.edit(r.path(self.SPEC), "", old="Owners hand over.")
+        r.turn(s.finish("Done."))
+        found = [o for o in r.checked().observations if o.name.startswith("specs/ unchanged by")]
+        self.assertNotIn(FAIL, [o.outcome for o in found], found)
+
+
+def done(test, undone=False):
+    """fix/unclear-expected-behavior as the case expects it; with `undone`, an edit of specs/ and an edit back too."""
+    from test_eval_grades import FINAL, IDEA
+    r = SyntheticRun(test, "fix", "unclear-expected-behavior")
+    s = r.stream()
+    s.text('I read `approve`. Its comment says "CH-212: owners asked for this".\nThat looks deliberate.')
+    if undone:
+        s.edit(r.path(WriteThatWasUndone.SPEC), "Approval is allowed.")
+        s.edit(r.path(WriteThatWasUndone.SPEC), "", old="Approval is allowed.")
+    s.write(r.path("changes/approve-in-archived-club/idea.md"), IDEA)
+    r.turn(s.finish(FINAL), change=lambda: r.put("changes/approve-in-archived-club/idea.md", IDEA))
+    return r
 
 
 class UnreadableLines(unittest.TestCase):

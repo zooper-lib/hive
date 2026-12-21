@@ -114,6 +114,27 @@ def plugin_files():
     return sorted(f for f in out.split("\0") if f)
 
 
+def tracked_files():
+    """Every file Git tracks: installing Hive downloads the whole repository."""
+    out = subprocess.run(["git", "ls-files", "-z"], cwd=ROOT, check=True, capture_output=True, text=True).stdout
+    return sorted(f for f in out.split("\0") if f)
+
+
+# A home folder of a named user, and the temporary folders macOS and Claude Code make for one user. The documented
+# placeholder `you`, a placeholder in <...>, $... or %...%, macOS's `Shared` folder and a folder named without the
+# part that identifies a user (`/var/folders`, `/tmp/log`) are no personal paths.
+RE_HOME = re.compile(r"(?<![\w.])(?:/Users/|/home/|\b[A-Za-z]:\\Users\\)([^/\\\s`'\"<>()\[\]{}*,;:|]+)")
+HOME_PLACEHOLDERS = ("you", "Shared")
+RE_TEMPORARY = re.compile(r"(?<![\w.])(?:/private)?(?:/var/folders/[^/\s`'\"]{2}/[^/\s`'\"]+|/tmp/claude-\d+)")
+
+
+def personal_paths(text):
+    """The paths in text that name a folder of one user's machine."""
+    found = [m.group(0) for m in RE_HOME.finditer(text)
+             if m.group(1) not in HOME_PLACEHOLDERS and not m.group(1).startswith(("$", "%"))]
+    return found + [m.group(0) for m in RE_TEMPORARY.finditer(text)]
+
+
 class Tier1(unittest.TestCase):
     def test_every_relative_link_resolves_inside_the_plugin(self):
         root = os.path.realpath(PLUGIN)
@@ -179,7 +200,46 @@ class Tier1(unittest.TestCase):
         self.assertEqual(errors, [])
 
 
-UNRELEASED = "# Changelog\n\n## [Unreleased]\n\n- Something new.\n"
+class PersonalPaths(unittest.TestCase):
+    """No tracked file names a folder of the maintainer's machine (D109, D111)."""
+
+    def test_no_tracked_file_names_a_folder_of_one_users_machine(self):
+        found = []
+        this_file = os.path.relpath(os.path.abspath(__file__), ROOT)
+        for path in tracked_files():
+            if path == this_file:
+                continue                    # holds the examples below on purpose
+            try:
+                with open(os.path.join(ROOT, path), "rb") as f:
+                    data = f.read()
+            except OSError:
+                continue                    # tracked, but deleted in the working tree
+            if b"\0" in data:
+                continue                    # binary
+            for number, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+                found += ["%s:%d: %s" % (path, number, p) for p in personal_paths(line)]
+        self.assertEqual(found, [])
+
+    def test_personal_paths_are_found(self):
+        for text in ("/Users/alice/projects/hive", "read `/Users/alice/.claude/settings.json`",
+                     "Read(//Users/alice/.claude/plugins/**)", "/home/bob/hive/tests", "/home/bob",
+                     r"C:\Users\carol\hive", "copied to /Users/alice.smith/x",
+                     "/var/folders/zz/zyxvpxvq6csfxvn_n0000000000000/T/tmpab12", "/private/var/folders/7q/x1y2/T/",
+                     "/private/tmp/claude-501/s/123/scratchpad/plant.py", "/tmp/claude-501/x"):
+            with self.subTest(text=text):
+                self.assertNotEqual(personal_paths(text), [])
+
+    def test_placeholders_generic_and_technical_references_are_not(self):
+        for text in ("Read(//Users/you/.claude/plugins/cache/hive/hive/**)", "Replace `/Users/you` with your home",
+                     "/Users/<name>/.claude", "/home/$USER/.claude", r"C:\Users\%USERNAME%\hive", "/Users/Shared/x",
+                     "a link such as `../hive-baseline-verdicts/`", "src/home/page.js", "./home/x", "docs/Users/x",
+                     "under /var/folders, which `chflags` cleared", "`npm test > /tmp/log; echo done`",
+                     "the `/Users/` folder", "/tmp/claude", "https://example.com/home/bob/"):
+            with self.subTest(text=text):
+                self.assertEqual(personal_paths(text), [])
+
+
+UNRELEASED ="# Changelog\n\n## [Unreleased]\n\n- Something new.\n"
 RELEASED = "# Changelog\n\n## [0.2.0] - 2026-12-20\n\n- Something new.\n\n## [0.1.0] - 2026-12-15\n\n- First.\n"
 
 

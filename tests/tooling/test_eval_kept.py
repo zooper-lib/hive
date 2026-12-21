@@ -61,12 +61,49 @@ class KeptAtSetup(unittest.TestCase):
         self.assertEqual(kept["commits"], ["Step %d" % n for n in range(1, len(r.entry["files"]) + 1)])
 
     def test_run_without_a_kept_case_is_inconclusive(self):
+        """A run from before setup kept the case: no case.json and no fingerprint of it, and the declarations in
+        state.json, as setup wrote them then."""
         r = done(self)
         self.assertEqual(r.check(grade_file(r)).verdict, "passed")
         os.remove(os.path.join(r.root, "case.json"))
+        path = os.path.join(r.root, "state.json")
+        with open(path) as f:
+            state = json.load(f)
+        del state["case_fingerprint"]
+        state.update(prompt=r.entry["prompt"], request="/hive:fix " + r.entry["prompt"], multi_turn=False,
+                     environment={}, further_skills=[], fresh_requests=[], declared=[])
+        with open(path, "w") as f:
+            json.dump(state, f)
         result = r.check(grade_file(r))
-        self.assertEqual(result.verdict, "inconclusive")
+        self.assertEqual(result.verdict, "inconclusive", result.output)
         self.assertIn("was not kept", result.output)
+
+    def test_a_run_from_before_keeps_its_declarations_when_a_lost_turn_is_recorded(self):
+        r = done(self)
+        os.remove(os.path.join(r.root, "case.json"))
+        path = os.path.join(r.root, "state.json")
+        with open(path) as f:
+            state = json.load(f)
+        del state["case_fingerprint"]
+        del state["turn_log"][-1]["end"]           # the runner ended during the turn
+        declared = dict(prompt=r.entry["prompt"], request="/hive:fix " + r.entry["prompt"], multi_turn=False,
+                        environment={}, further_skills=[], fresh_requests=[], declared=[])
+        state.update(declared)
+        with open(path, "w") as f:
+            json.dump(state, f)
+        result = r.check(grade_file(r))
+        self.assertIn("never completed", result.output)
+        with open(path) as f:
+            kept = json.load(f)
+        self.assertTrue(kept["turn_log"][-1]["lost"])
+        self.assertEqual({k: kept.get(k) for k in declared}, declared)
+
+    def test_a_kept_case_removed_afterwards_makes_the_run_invalid(self):
+        r = done(self)
+        os.remove(os.path.join(r.root, "case.json"))
+        result = r.check(grade_file(r))
+        self.assertEqual(result.verdict, "invalid", result.output)
+        self.assertIn("case.json is missing", result.output)
 
 
     def edit_kept(self, r, change):
@@ -87,8 +124,80 @@ class KeptAtSetup(unittest.TestCase):
         for kept in (False, True):
             with self.subTest(kept=kept):
                 result = r.check(grades, kept=kept)
-                self.assertEqual(result.verdict, "inconclusive", result.output)
+                self.assertEqual(result.verdict, "invalid", result.output)
+                self.assertIn("case.json differs from what setup recorded", result.output)
+
+    def test_an_altered_kept_case_makes_even_an_otherwise_passing_run_invalid(self):
+        r = done(self)
+        grades = grade_file(r)
+        self.assertEqual(r.check(grades).verdict, "passed")
+        self.edit_kept(r, lambda kept: kept.update(commits=kept["commits"]))      # the same content, written anew
+        self.assertEqual(r.check(grades).verdict, "passed")
+        self.edit_kept(r, lambda kept: kept["entry"].update(id=kept["entry"]["id"]))
+        path = os.path.join(r.root, "case.json")
+        with open(path, "a") as f:
+            f.write("\n")
+        for kept in (False, True):
+            with self.subTest(kept=kept):
+                result = r.check(grades, kept=kept)
+                self.assertEqual(result.verdict, "invalid", result.output)
                 self.assertIn("case.json", result.output)
+
+
+class DeclarationsOfTheRun(unittest.TestCase):
+    """What a run is executed by is read from the case kept at setup, whose fingerprint is recorded; copies in
+    state.json, which every turn rewrites, decide nothing."""
+
+    def edit_state(self, r, change):
+        path = os.path.join(r.root, "state.json")
+        with open(path) as f:
+            state = json.load(f)
+        change(state)
+        with open(path, "w") as f:
+            json.dump(state, f, indent=1)
+
+    def first_turn(self):
+        r = SyntheticRun(self, "specify", "lightweight-change")
+        s = r.stream()
+        s.write(r.path("changes/x/idea.md"), "# X\n")
+        r.turn(s.finish("Done."), change=lambda: r.put("changes/x/idea.md", "# X\n"))
+        return r
+
+    def loosen(self, state):
+        state.update(further_skills=["implement", "close", "fix"], fresh_requests=["/hive:implement <x>"],
+                     environment={"subagents": True}, declared=[])
+
+    def test_declarations_edited_in_state_json_change_nothing_turn_does(self):
+        r = self.first_turn()
+        self.edit_state(r, self.loosen)
+        self.assertIsNone(r.turn(r.stream().finish("Done."), message="/hive:fix Something else.", fresh=True))
+        self.assertIn("does not permit", str(r.refused))
+        self.assertIsNone(r.turn(r.stream().finish("Done."), message="/hive:implement x", fresh=True))
+        self.assertIn("prescribes", str(r.refused))
+        r.turn(r.stream().finish("Done."), message="/hive:implement Implement x.", fresh=True)
+        state = r.state
+        self.assertEqual([i["type"] for i in state["interventions"]], ["commit"])
+        self.assertNotIn("Agent", state["turn_log"][-1]["given"]["allowed"])
+
+    def test_declarations_edited_in_state_json_change_nothing_check_does(self):
+        r = self.first_turn()
+        r.turn(r.stream().finish("Done."), message="/hive:implement Implement x.", fresh=True)
+        before = r.check(grade_file(r))
+        def wrong(state):
+            self.loosen(state)
+            state["turn_log"][1]["message"] = "/hive:implement x"
+        self.edit_state(r, wrong)
+        after = r.check(grade_file(r))
+        self.assertEqual(after.verdict, "invalid", after.output)
+        self.assertIn("prescribes", after.output)
+        self.assertNotEqual(before.verdict, "invalid", before.output)
+
+    def test_turn_starts_nothing_while_the_kept_case_is_altered(self):
+        r = self.first_turn()
+        with open(os.path.join(r.root, "case.json"), "a") as f:
+            f.write("\n")
+        self.assertIsNone(r.turn(r.stream().finish("Done."), message="/hive:implement Implement x.", fresh=True))
+        self.assertIn("case.json", str(r.refused))
 
 
 class ChangedCase(unittest.TestCase):

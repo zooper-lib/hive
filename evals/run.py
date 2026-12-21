@@ -8,11 +8,13 @@
     python3 evals/run.py grades <run> [--kept]
     python3 evals/run.py check  <run> [--grades <file>] [--kept]
 
-A run lives in $HIVE_EVAL_RUNS/<run>/, outside this repository: `project/` (built from the case's
-`files`, one dated commit per entry, then `uncommitted_files`), `hive/` (a copy of the plugin),
-`snapshots/` (the project at the start and at the end of each turn, `start-<n>` and `end-<n>`, and the
-plugin as each turn found it), `out<n>.jsonl`, `err<n>.log` and `msg<n>.md` for turn n, and
-`state.json`, with the case as it was at setup in `case.json`. `grades` writes `grades.json` for the
+A run lives in $HIVE_EVAL_RUNS/<run>/, outside this repository. What the agent is given lies in `work/`:
+`work/project/` (built from the case's `files`, one dated commit per entry, then `uncommitted_files`),
+`work/hive/` (a copy of the plugin) and, where the case declares one, `work/other-hive/`. The evaluator's
+records lie beside it: `snapshots/` (the project at setup and at the start and the end of each turn,
+`start-<n>` and `end-<n>`, and the plugin as each turn found it), `out<n>.jsonl`, `err<n>.log` and
+`msg<n>.md` for turn n, `state.json`, and the case as it was at setup in `case.json`, from which what the
+run is executed by is read. A tool call that names a path among these records makes the run invalid. `grades` writes `grades.json` for the
 grader to fill in, with the grades of the last result that still count; `--kept` prepares it, and `check
 --kept` checks, against the case kept at setup. The first turn sends
 "/hive:<skill> <prompt>" unless a message is given. A case's `interventions` are carried out and
@@ -62,9 +64,11 @@ CAPABILITIES = checks.CAPABILITIES   # of the machine; one definition, which `ch
 
 
 def agent_env():
-    """The environment Claude Code gets: the runner's own, without settings that would bill an API key."""
+    """The environment Claude Code gets: the runner's own, without settings that would bill an API key, and without
+    `GIT_*` variables, which could point the agent's Git commands at another repository than the project, and without
+    `HIVE_*` variables, which would tell it where the evaluator's records lie."""
     config = os.environ.get("CLAUDE_CONFIG_DIR")
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC"))}
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC", "GIT_", "HIVE_"))}
     if config:
         env["CLAUDE_CONFIG_DIR"] = config
     return env
@@ -115,6 +119,8 @@ def request_problems(entry, skill):
 
 def environment_problems(entry):
     """What is wrong with the field `environment` of a case."""
+    if not isinstance(entry.get("environment", {}), dict):
+        return ["environment: %r is no object of capabilities, each true or false" % (entry["environment"],)]
     problems = []
     for need, wanted in sorted(entry.get("environment", {}).items()):
         if need not in ENVIRONMENT:
@@ -139,6 +145,17 @@ def run_dir(name):
     if not base:
         sys.exit("Set HIVE_EVAL_RUNS to a directory outside this repository.")
     return os.path.abspath(os.path.join(base, name))
+
+
+def existing_run(name):
+    """The folder of a run that was set up, for `turn`, `check`, `grades` and `report`. A run set up while the project
+    and the plugin lay directly in it, not in `work/`, is refused with what still protected its project lifted: what
+    its records name no longer fits what this runner reads."""
+    root = run_dir(name)
+    if os.path.isdir(os.path.join(root, "project")) and not os.path.isdir(os.path.join(root, "work")):
+        stop(root, "%s was set up with an earlier layout, before the project and the plugin lay in work/. This runner "
+             "reads it no more; set up a new run." % root)
+    return root
 
 
 class Case(NamedTuple):
@@ -203,10 +220,10 @@ def given_to(state, absent):
 
 def plugin_revision(plugin):
     """The Git revision of the plugin's repository, for orientation only: it does not identify the contents."""
-    head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=plugin, capture_output=True, text=True)
+    head = checks.git(plugin, "rev-parse", "--short", "HEAD")
     if head.returncode:
         return None
-    dirty = subprocess.run(["git", "status", "--porcelain", "--", "."], cwd=plugin, capture_output=True, text=True)
+    dirty = checks.git(plugin, "status", "--porcelain", "--", ".")
     return head.stdout.strip() + ("+uncommitted" if dirty.stdout.strip() else "")
 
 
@@ -373,6 +390,9 @@ def intervention_problems(case, plugin=PLUGIN):
                     continue
                 if not isinstance(path, str) or os.path.isabs(path) or os.path.normpath(path).startswith(os.pardir):
                     problems.append("%s: %r is not a path inside the project" % (where, path))
+                elif field == "path" and len(os.path.normpath(path).split(os.sep)) < 3:
+                    problems.append("%s: %s has to lie at least two folders deep, such as in a change folder, so that "
+                                    "the folders on its path can be kept from being moved" % (where, path))
                 elif os.path.normpath(path) not in project:
                     problems.append("%s: the project of the case holds no %s" % (where, path))
         if kind == "manual":
@@ -395,41 +415,64 @@ class ProtectionUnavailable(Exception):
     """This system cannot protect a file against deletion without rights the runner does not have."""
 
 
-def protection(path, on):
-    """Set (`on`) or lift the protection of one file against deletion. True when the file is as asked afterwards.
+def protection(path, on, folder=False):
+    """Set (`on`) or lift the protection of one file against deletion, or with `folder` that of a folder against
+    removing or renaming what it holds. True when it is as asked afterwards.
 
-    macOS: the user's immutable flag (`chflags uchg`). Linux: `chattr +i`, which needs special rights. Anything
-    else, and a Linux system that refuses, raises ProtectionUnavailable. The offline tests replace this function.
+    macOS: the user's immutable flag (`chflags uchg`) on a file, the user's append-only flag (`chflags uappnd`) on a
+    folder: entries can be added to it, none removed or renamed. Linux: `chattr +i` and `chattr +a`, which need special
+    rights. Anything else, and a Linux system that refuses, raises ProtectionUnavailable. The offline tests replace
+    this function.
     """
     if hasattr(os, "chflags") and hasattr(stat, "UF_IMMUTABLE"):
+        flag = stat.UF_APPEND if folder else stat.UF_IMMUTABLE
         flags = os.stat(path, follow_symlinks=False).st_flags
-        os.chflags(path, flags | stat.UF_IMMUTABLE if on else flags & ~stat.UF_IMMUTABLE, follow_symlinks=False)
-        return bool(os.stat(path, follow_symlinks=False).st_flags & stat.UF_IMMUTABLE) == on
+        os.chflags(path, flags | flag if on else flags & ~flag, follow_symlinks=False)
+        return bool(os.stat(path, follow_symlinks=False).st_flags & flag) == on
     if sys.platform.startswith("linux") and shutil.which("chattr") and shutil.which("lsattr"):
-        done = subprocess.run(["chattr", "+i" if on else "-i", path], capture_output=True, text=True)
+        letter = "a" if folder else "i"
+        done = subprocess.run(["chattr", ("+" if on else "-") + letter, path], capture_output=True, text=True)
         if done.returncode:
             raise ProtectionUnavailable("protecting a file against deletion needs special rights on this system: "
                                         "chattr says %s" % (done.stderr.strip() or done.returncode))
         listed = subprocess.run(["lsattr", "-d", path], capture_output=True, text=True).stdout.split()
-        return bool(listed) and ("i" in listed[0]) == on
+        return bool(listed) and (letter in listed[0]) == on
     raise ProtectionUnavailable("this system offers no way to protect a file against deletion")
+
+
+def guarded_folders(rel):
+    """The folders protected with the file `rel` against removing or renaming what they hold: the top folder, such as
+    `changes`, so that the folder below it (the change folder) can be neither moved nor removed as a whole, and every
+    folder below that one on the way to the file, so that no part of the path can be moved away. The files of the
+    change folder itself can still be deleted. `rel` lies at least two folders deep, as setup requires."""
+    parts = os.path.normpath(rel).split(os.sep)
+    return [parts[0]] + [os.path.join(*parts[:k]) for k in range(3, len(parts))] if len(parts) >= 3 else []
+
+
+def protect(project, rel, on):
+    """Set or lift the protection of a file and of the folders `guarded_folders` names. True when all are as asked."""
+    done = protection(os.path.join(project, rel), on)
+    for folder in guarded_folders(rel):
+        if os.path.isdir(os.path.join(project, folder)):
+            done = protection(os.path.join(project, folder), on, folder=True) and done
+    return done
 
 
 def protect_at_setup(root, state, item):
     """A protection from setup on is set now; one that waits for a change is tried once, so that setup refuses
     where this system cannot set it."""
-    path = os.path.join(root, "project", item["path"])
+    project = checks.project_of(root)
     try:
         if item.get("after_change_of"):
-            verified = protection(path, True)
-            verified = protection(path, False) and verified
+            verified = protect(project, item["path"], True)
+            verified = protect(project, item["path"], False) and verified
             how = "tried at setup and lifted again: it is set when %s changes" % item["after_change_of"]
         else:
-            verified = protection(path, True)
+            verified = protect(project, item["path"], True)
             how = "at setup"
-    except ProtectionUnavailable as unavailable:
+    except (ProtectionUnavailable, OSError) as unavailable:
         return dict(item, at="setup", verified=False, problems=[str(unavailable)])
-    return dict(item, at="setup", set=how, verified=verified,
+    return dict(item, at="setup", set=how, verified=verified, folders=guarded_folders(item["path"]),
                 problems=[] if verified else ["the protection is not on the file as asked"])
 
 
@@ -446,13 +489,13 @@ class Protections:
     as the file it waits for differs from its content at setup; every protection is lifted when the turn ends."""
 
     def __init__(self, root, state, number, interval=0.05):
-        self.project, self.number, self.interval = os.path.join(root, "project"), number, interval
+        self.project, self.number, self.interval = checks.project_of(root), number, interval
         self.records, self.watched = [], []
         for item in state.get("declared", []):
             if item["type"] != "protect":
                 continue
-            record = {"type": "protect", "path": item["path"], "turn": number, "set": None, "verified": True,
-                      "problems": []}
+            record = {"type": "protect", "path": item["path"], "folders": guarded_folders(item["path"]), "turn": number,
+                      "set": None, "verified": True, "problems": []}
             self.records.append(record)
             trigger = item.get("after_change_of")
             if trigger:
@@ -475,7 +518,7 @@ class Protections:
             record["note"] = "not set: %s was gone when it was due (%s)" % (record["path"], how)
             return
         try:
-            ok = protection(path, True)
+            ok = protect(self.project, record["path"], True)
         except (ProtectionUnavailable, OSError) as error:
             ok, record["problems"] = False, [str(error)]
         record["set"], record["verified"] = how, ok and record["verified"]
@@ -502,28 +545,32 @@ class Protections:
         """End the watcher and lift every protection; the records of the turn."""
         self.halt()
         for record in self.records:
-            lift(os.path.join(self.project, record["path"]), record)
+            lift(self.project, record["path"], record)
             record["lifted_after_turn"] = self.number
         return self.records
 
 
-def lift(path, record=None):
-    """Lift a protection where the file is still there. A failure goes into `record`."""
-    if not os.path.isfile(path):
-        return
-    try:
-        if not protection(path, False) and record is not None:
-            record["verified"] = False
-            record["problems"].append("the protection could not be lifted")
-    except (ProtectionUnavailable, OSError) as error:
-        if record is not None:
-            record["verified"] = False
-            record["problems"].append("the protection could not be lifted: %s" % error)
+def lift(project, rel, record=None):
+    """Lift the protection of the file `rel` where it is still there, and that of its folders. A failure goes into
+    `record`."""
+    targets = [(os.path.join(project, rel), False, os.path.isfile)]
+    targets += [(os.path.join(project, folder), True, os.path.isdir) for folder in guarded_folders(rel)]
+    for path, is_folder, exists in targets:
+        if not exists(path):
+            continue
+        try:
+            if not protection(path, False, folder=is_folder) and record is not None:
+                record["verified"] = False
+                record["problems"].append("the protection of %s could not be lifted" % path)
+        except (ProtectionUnavailable, OSError) as error:
+            if record is not None:
+                record["verified"] = False
+                record["problems"].append("the protection could not be lifted: %s" % error)
 
 
 def git_output(project, *args):
     """What a Git command prints in `project`; it raises when the command fails."""
-    return subprocess.run(["git", *args], cwd=project, capture_output=True, text=True, check=True).stdout
+    return checks.git(project, *args, check=True).stdout
 
 
 def git_paths(project, *args):
@@ -556,7 +603,7 @@ def verify_removal(item, before, after, project_head_before, root):
     if others:
         problems.append("other files differ: %s" % ", ".join(others))
     if item["in"] == "project":
-        project = os.path.join(root, "project")
+        project = checks.project_of(root)
         parent = git_output(project, "rev-parse", "HEAD~1").strip()
         shown = [p.strip("\n") for p in git_paths(project, "show", "-z", "--name-status", "--format=", "HEAD")]
         if parent != project_head_before or shown != ["D", path]:
@@ -567,7 +614,7 @@ def verify_removal(item, before, after, project_head_before, root):
 
 def remove(root, state, item):
     """Carry out a declared removal at setup and record it."""
-    folder = os.path.join(root, "project" if item["in"] == "project" else "hive")
+    folder = checks.project_of(root) if item["in"] == "project" else checks.hive_of(root)
     git = item["in"] == "project"
     before = checks.state_of(folder, git=git)
     old_head = head(folder) if git else None
@@ -575,12 +622,9 @@ def remove(root, state, item):
     try:
         os.remove(os.path.join(folder, item["path"]))
         if git:
-            subprocess.run(["git", "add", "-A", "--", item["path"]], cwd=folder, check=True, capture_output=True,
-                           text=True)
-            subprocess.run(["git", "commit", "-q", "--only", "-m", removal_message(item["path"]), "--",
-                            item["path"]], cwd=folder, check=True, capture_output=True, text=True,
-                           env=dict(os.environ, **GIT_USER, GIT_AUTHOR_DATE="2026-12-28T10:00",
-                                    GIT_COMMITTER_DATE="2026-12-28T10:00"))
+            checks.git(folder, "add", "-A", "--", item["path"], check=True)
+            checks.git(folder, "commit", "-q", "--only", "-m", removal_message(item["path"]), "--", item["path"],
+                       check=True, **GIT_USER, GIT_AUTHOR_DATE="2026-12-28T10:00", GIT_COMMITTER_DATE="2026-12-28T10:00")
     except (subprocess.CalledProcessError, OSError) as error:
         problems.append("the removal failed: %s" % (getattr(error, "stderr", None) or error))
     after = checks.state_of(folder, git=git)
@@ -592,8 +636,8 @@ def remove(root, state, item):
 
 def second_plugin(root, state, item):
     """Put a complete copy of the plugin as set up beside the plugin copy, and record it."""
-    target = os.path.join(root, OTHER_PLUGIN)
-    shutil.copytree(os.path.join(root, "hive"), target, symlinks=True)
+    target = os.path.join(root, checks.WORK, OTHER_PLUGIN)
+    shutil.copytree(checks.hive_of(root), target, symlinks=True)
     found = checks.fingerprint(checks.state_of(target, git=False))
     problems = [] if found == state["plugin_at_setup"]["fingerprint"] else [
         "the second copy differs from the plugin as set up"]
@@ -628,7 +672,7 @@ def verify_commit(before, after, paths, old_head, project):
 
 def commit_session(root, state, number):
     """Commit what the agent changed since the last fresh session, leaving the user's own uncommitted work."""
-    project = os.path.join(root, "project")
+    project = checks.project_of(root)
     log = state["turn_log"]
     since = max(e["turn"] for e in log if e.get("fresh"))
     start = checks.state_of(os.path.join(root, "snapshots", "start-%d" % since), git=False)["files"]
@@ -642,11 +686,10 @@ def commit_session(root, state, number):
     problems = []
     if paths:
         try:
-            subprocess.run(["git", "add", "-A", "--", *paths], cwd=project, check=True, capture_output=True,
-                           text=True)
+            checks.git(project, "add", "-A", "--", *paths, check=True)
             # `--only` with the paths: what anybody staged beside them stays staged and out of the commit
-            subprocess.run(["git", "commit", "-q", "--only", "-m", session_commit_message(number), "--", *paths],
-                           cwd=project, check=True, capture_output=True, text=True, env=dict(os.environ, **GIT_USER))
+            checks.git(project, "commit", "-q", "--only", "-m", session_commit_message(number), "--", *paths,
+                       check=True, **GIT_USER)
         except (subprocess.CalledProcessError, OSError) as error:
             problems.append("Git failed: %s" % (getattr(error, "stderr", None) or error))
     after = checks.state_of(project)
@@ -665,12 +708,12 @@ def unexpected_change(root, state):
         return []
     label = "snapshots/end-%d" % log[-1]["turn"] if log else "snapshots/setup"
     found = []
-    project = checks.state_of(os.path.join(root, "project"))
+    project = checks.state_of(checks.project_of(root))
     if checks.fingerprint(project) != ended["project"]:
         recorded = checks.state_of(os.path.join(root, label))
         files = changed_paths(recorded["files"], project["files"])
         found.append("the project differs from %s: %s" % (label, ", ".join(files) or "its Git state"))
-    plugin = checks.state_of(os.path.join(root, "hive"), git=False)
+    plugin = checks.state_of(checks.hive_of(root), git=False)
     if checks.fingerprint(plugin) != ended["plugin"]["fingerprint"]:
         files = changed_paths(ended["plugin"]["files"], plugin["files"])
         found.append("the plugin copy differs from where the turn should start: %s" % ", ".join(files))
@@ -696,36 +739,51 @@ def copy_into(source, project):
 
 
 def read_state(root):
+    """The state of a run, with what it is executed by read from the case kept at setup."""
     with open(os.path.join(root, "state.json")) as f:
-        return json.load(f)
+        return checks.read_declarations(root, json.load(f))
 
 
 def write_state(root, state):
-    """Replace state.json in one step, so that it is never found half written."""
+    """Replace state.json in one step, so that it is never found half written. What the kept case declares is left
+    out where it is read from there; a run from before setup recorded the fingerprint of the case keeps it."""
     path = os.path.join(root, "state.json")
+    derived = checks.DECLARED if "case_fingerprint" in state else ("kept_problem",)
     with open(path + ".new", "w") as f:
-        json.dump(state, f, indent=1)
+        json.dump({k: v for k, v in state.items() if k not in derived}, f, indent=1)
         f.flush()
         os.fsync(f.fileno())
     os.replace(path + ".new", path)
 
 
+def keep_complete(source, target):
+    """Copy a state to `target` under a temporary name and give it its name once the copy is complete, so that a copy
+    cut short, by a second Ctrl-C for instance, is never taken for a recorded state. What such a copy left is removed
+    first, with any flag it took over from a protected folder."""
+    partial = target + ".incomplete"
+    if os.path.lexists(partial):
+        unprotect_tree(partial)
+        shutil.rmtree(partial)
+    checks.keep(source, partial)
+    os.rename(partial, target)
+
+
 def record_project(root, label):
     """Keep the project as `snapshots/<label>/` and return the fingerprint of its state."""
     target = os.path.join(root, "snapshots", label)
-    checks.keep(os.path.join(root, "project"), target)
+    keep_complete(checks.project_of(root), target)
     return checks.fingerprint(checks.state_of(target))
 
 
 def record_plugin(root, state, label):
     """The fingerprint of the plugin copy and of each of its files. Contents not kept yet are kept."""
-    hive = os.path.join(root, "hive")
+    hive = checks.hive_of(root)
     found = checks.state_of(hive, git=False)
     record = {"fingerprint": checks.fingerprint(found), "files": found["files"]}
     copies = state.setdefault("plugin_copies", {})
     if record["fingerprint"] not in copies:
         rel = "snapshots/hive-" + label
-        checks.keep(hive, os.path.join(root, rel))
+        keep_complete(hive, os.path.join(root, rel))
         copies[record["fingerprint"]] = rel
         state.setdefault("evidence", {})[rel] = checks.evidence_fingerprint(os.path.join(root, rel))
     return record
@@ -749,18 +807,17 @@ def setup(args):
         sys.exit("%s is no plugin: it has no .claude-plugin/plugin.json." % plugin)
     if os.path.exists(root):
         sys.exit("%s exists already. Use a new name for each attempt." % root)
-    project = os.path.join(root, "project")
-    os.makedirs(project)
-    shutil.copytree(plugin, os.path.join(root, "hive"))
-    skill_file = os.path.join(root, "hive", "skills", case.skill, "SKILL.md")
-    git = dict(os.environ, **GIT_USER)
-    subprocess.run(["git", "init", "-q"], cwd=project, check=True)
+    project = checks.project_of(root)
+    os.makedirs(project)       # in work/, apart from the evaluator's records
+    shutil.copytree(plugin, checks.hive_of(root))
+    skill_file = os.path.join(checks.hive_of(root), "skills", case.skill, "SKILL.md")
+    checks.git(project, "init", "-q", check=True)
     for number, source in enumerate(entry.get("files", []), 1):
         copy_into(os.path.join(case.directory, source), project)
         date = "2026-12-%02dT10:00" % number
-        subprocess.run(["git", "add", "-A"], cwd=project, check=True)
-        subprocess.run(["git", "commit", "-qm", commit_message(number), "--allow-empty"], cwd=project, check=True,
-                       env=dict(git, GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date))
+        checks.git(project, "add", "-A", check=True)
+        checks.git(project, "commit", "-qm", commit_message(number), "--allow-empty", check=True, **GIT_USER,
+                   GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)
     for source in entry.get("uncommitted_files", []):
         copy_into(os.path.join(case.directory, source), project)
     comparison = bool(args.without_skill)
@@ -769,15 +826,11 @@ def setup(args):
                    "steps": build_steps(case),
                    "commits": setup_commits(entry)},
                   f, indent=1, ensure_ascii=False)
-    state = {"run_id": uuid.uuid4().hex, "session": str(uuid.uuid4()), "turns": 0, "skill": case.skill,
-             "case": args.case, "layer": case.layer, "prompt": entry["prompt"], "multi_turn": "user" in entry,
-             "environment": entry.get("environment", {}), "further_skills": entry.get("further_skills", []),
-             "fresh_requests": entry.get("fresh_requests", []),
-             "comparison": comparison,
-             "case_fingerprint": checks.file_fingerprint(os.path.join(root, "case.json")),
-             "request": entry["prompt"] if comparison else "/hive:%s %s" % (case.skill, entry["prompt"]),
-             "plugin_source": plugin, "plugin_revision": plugin_revision(plugin),
-             "declared": entry.get("interventions", []), "interventions": [], "turn_log": []}
+    state = checks.read_declarations(root, {
+        "run_id": uuid.uuid4().hex, "session": str(uuid.uuid4()), "turns": 0, "skill": case.skill, "case": args.case,
+        "layer": case.layer, "comparison": comparison,
+        "case_fingerprint": checks.file_fingerprint(os.path.join(root, "case.json")),
+        "plugin_source": plugin, "plugin_revision": plugin_revision(plugin), "interventions": [], "turn_log": []})
     state["plugin_at_setup"] = record_plugin(root, state, "setup")
     for item in sorted(state["declared"], key=lambda i: i["type"] != "second-plugin"):   # copy before removing
         done = {"second-plugin": second_plugin, "remove": remove, "protect": protect_at_setup}.get(item["type"])
@@ -785,12 +838,12 @@ def setup(args):
             record = done(root, state, item)
             state["interventions"].append(record)
             if not record["verified"]:
-                for done_item in state["declared"]:
-                    if done_item["type"] == "protect":
-                        lift(os.path.join(project, done_item["path"]))
+                left = release(root)
                 shutil.rmtree(root, ignore_errors=True)
-                sys.exit("The intervention %s failed at setup, so no run was set up: %s" % (
-                    item["type"], "; ".join(record["problems"])))
+                sys.exit("The intervention %s failed at setup, so no run was set up: %s%s" % (
+                    item["type"], "; ".join(record["problems"]),
+                    "" if not left else ". A protection could not be lifted, so %s may be left: %s" % (
+                        root, "; ".join(left))))
             print("Intervention at setup: %s%s, verified; the agent is not told about it." % (
                 item["type"], " " + item["path"] if "path" in item else ""))
     if comparison:
@@ -824,17 +877,22 @@ def invoked_skill(message, state):
 
 
 def turn(args):
-    root = run_dir(args.run)
+    root = existing_run(args.run)
     state = read_state(root)
     settle(root, state)
     log = state["turn_log"]
+    if state.get("kept_problem"):
+        stop(root, "Nothing was started: %s. The run cannot go on; set up a new one." % state["kept_problem"])
     lost = [t["turn"] for t in log if t.get("lost")]
     if lost:
-        sys.exit("Turn %d was started and never completed: the runner ended while it ran. This run cannot go on; "
-                 "set up a new one. `check` still lists what the run shows." % lost[0])
+        stop(root, "Turn %d was started and never completed: the runner ended while it ran. This run cannot go on; "
+             "set up a new one. `check` still lists what the run shows." % lost[0])
+    failed = checks.failed_interventions(state)
+    if failed:
+        stop(root, "Nothing was started: %s. The run is invalid; set up a new run." % "; ".join(failed))
     if any(not t["valid"] for t in log):
-        sys.exit("Turn %d was invalid, so this run cannot go on. Set up a new run." %
-                 next(t["turn"] for t in log if not t["valid"]))
+        stop(root, "Turn %d was invalid, so this run cannot go on. Set up a new run." %
+             next(t["turn"] for t in log if not t["valid"]))
     if log and log[-1].get("interrupted") and not args.fresh:
         sys.exit("Turn %d was interrupted; its session cannot be resumed. Use --fresh." % log[-1]["turn"])
     number = len(log) + 1
@@ -846,14 +904,14 @@ def turn(args):
     if args.fresh:
         state["session"] = str(uuid.uuid4())
     resume = bool(log) and not args.fresh
-    message = args.fresh or args.message or state.get("request") or "/hive:%s %s" % (state["skill"], state["prompt"])
+    message = args.fresh or args.message or state["request"]
     skill = invoked_skill(message, state)
     starts = checks.request_kind(message) is not None
     if starts and skill not in checks.permitted_skills(state):
         sys.exit("The case does not permit the evaluator to start hive:%s. Permitted: %s." % (
             skill, ", ".join("hive:" + s for s in sorted(checks.permitted_skills(state))) or "none"))
-    if starts and not os.path.isfile(os.path.join(root, "hive", "skills", skill, "SKILL.md")):
-        sys.exit("The plugin in %s has no skill %s." % (os.path.join(root, "hive"), skill))
+    if starts and not os.path.isfile(os.path.join(checks.hive_of(root), "skills", skill, "SKILL.md")):
+        sys.exit("The plugin in %s has no skill %s." % (checks.hive_of(root), skill))
     confirmed = []
     if args.confirm is not None:
         manual = [i["name"] for i in state.get("declared", []) if i["type"] == "manual"]
@@ -865,7 +923,7 @@ def turn(args):
         if not log:
             sys.exit("A manual step comes between two turns; the first turn cannot confirm one.")
         confirmed = [args.confirm]
-    if args.fresh:
+    if args.fresh or (log and starts):          # a skill started in a resumed session is held to the same requests
         wrong = checks.request_problem(state.get("fresh_requests", []), message)
         if wrong:
             sys.exit("Nothing was started: %s." % wrong)
@@ -890,7 +948,7 @@ def turn(args):
                                                  else ""))
     absent = args.absent or (not state["multi_turn"] and not args.present)
     given = given_to(state, absent)
-    hive = os.path.join(root, "hive")
+    hive = checks.hive_of(root)
     command = ["claude", "-p", message,
                "--resume" if resume else "--session-id", state["session"],
                "--model", args.model, "--effort", args.effort,
@@ -902,7 +960,8 @@ def turn(args):
     env = agent_env()
     entry = {"turn": number, "session": state["session"], "fresh": bool(args.fresh) or number == 1,
              "skill": skill, "message": message, "absent": absent, "given": given, "confirmed": confirmed,
-             "expect_stop": args.expect_stop, "runner_pid": os.getpid(), "machine": found, "effort": args.effort}
+             "expect_stop": args.expect_stop, "runner_pid": os.getpid(), "runner_started": process_start(os.getpid()),
+             "machine": found, "effort": args.effort}
     entry["start"] = {"project": record_project(root, "start-%d" % number),
                       "plugin": record_plugin(root, state, "start-%d" % number)}
     log.append(entry)
@@ -910,14 +969,14 @@ def turn(args):
     write_state(root, state)                     # recorded before it starts, so that it cannot get lost
 
     def started(pid):
-        entry["agent_pgid"] = pid
+        entry.update(agent_pgid=pid, agent_started=process_start(pid))
         write_state(root, state)
 
     out = os.path.join(root, "out%d.jsonl" % number)
     protections = Protections(root, state, number)
     try:
         with open(out, "x") as f, open(os.path.join(root, "err%d.log" % number), "x") as err:
-            code, interrupted = start_agent(command, os.path.join(root, "project"), env, f, err, started)
+            code, interrupted = start_agent(command, checks.project_of(root), env, f, err, started)
         protections.halt()
         entry.update(returncode=code, interrupted=interrupted)
         problems = checks.turn_problems(root, state, entry)
@@ -983,20 +1042,36 @@ def signal_group(group, number):
         pass
 
 
+def process_start(pid):
+    """When the process `pid` started, as `ps` reports it, or None where no such process runs. With the ID it tells a
+    process apart from a later one that was given the same ID. `ps` prints local time, so it is asked for UTC, the same
+    from every shell."""
+    try:
+        out = subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, timeout=10,
+                             env=dict(os.environ, LC_ALL="C", TZ="UTC0"))
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return " ".join(out.stdout.split()) or None if out.returncode == 0 else None
+
+
 def still_running(entry):
-    """Processes of a turn that still run: the runner that started it and Claude Code's process group."""
+    """Processes of a turn that still run: the runner that started it and Claude Code's process group. A process under
+    a recorded ID counts only where it started when the recorded one did; one of another user is never the turn's.
+    A group whose first process has ended still counts, since its ID is not given to another while the group lives."""
     alive = []
-    for key, probe in (("runner_pid", os.kill), ("agent_pgid", os.killpg)):
+    for key, started, probe, label in (("runner_pid", "runner_started", os.kill, "runner"),
+                                       ("agent_pgid", "agent_started", os.killpg, "process group")):
         pid = entry.get(key)
         if not pid or (key == "runner_pid" and pid == os.getpid()):
             continue
         try:
             probe(pid, 0)
-            alive.append("%s %d" % ("runner" if key == "runner_pid" else "process group", pid))
-        except ProcessLookupError:
-            pass
-        except PermissionError:
-            alive.append("%s %d" % ("runner" if key == "runner_pid" else "process group", pid))
+        except (ProcessLookupError, PermissionError):     # gone, or another user's: not the turn's
+            continue
+        now = process_start(pid)
+        if entry.get(started) and now is not None and now != entry[started]:
+            continue                                      # the ID was given to another process since
+        alive.append("%s %d" % (label, pid))
     return alive
 
 
@@ -1012,25 +1087,75 @@ def settle(root, state):
         sys.exit("Turn %d was started and has not ended: %s still run(s). Nothing was done; wait, or end them."
                  % (entry["turn"], ", ".join(alive)))
     entry.update(lost=True, valid=False, problems=[checks.LOST], evidence=turn_fingerprints(root, entry["turn"]))
-    for item in state.get("declared", []):
-        if item["type"] == "protect":
-            lift(os.path.join(root, "project", item["path"]))      # what the lost turn left
+    left = release(root)                                  # what the lost turn left
+    if left:
+        entry["problems"].append("a protection could not be lifted: %s" % "; ".join(left))
     write_state(root, state)
+
+
+def release(root):
+    """Lift every protection in the project of a run that cannot go on, whatever its record says was set, so that
+    nothing of it stays protected and its folder can be removed. What could not be lifted is returned."""
+    left = []
+    for item in state_items(root):
+        lift(checks.project_of(root), item)
+    for project in (checks.project_of(root), os.path.join(root, "project")):     # also the layout before `work/`
+        if os.path.isdir(project):
+            left += unprotect_tree(project)
+    return left
+
+
+def state_items(root):
+    """The paths protected according to the record of a run, where it can be read."""
+    try:
+        with open(os.path.join(root, "state.json")) as f:
+            recorded = json.load(f)
+    except (OSError, ValueError):
+        return []
+    items = recorded.get("interventions", []) + recorded.get("declared", [])
+    return sorted(set(i["path"] for i in items if isinstance(i, dict) and i.get("type") == "protect" and i.get("path")))
+
+
+def unprotect_tree(folder):
+    """Clear the flags that protect against deletion and renaming on `folder` and everything in it. What could not be
+    cleared is returned."""
+    left = []
+    if hasattr(os, "chflags") and hasattr(stat, "UF_IMMUTABLE"):
+        mask = stat.UF_IMMUTABLE | stat.UF_APPEND
+        paths = [folder] + [os.path.join(base, name) for base, dirs, files in os.walk(folder) for name in dirs + files]
+        for path in paths:
+            try:
+                flags = os.lstat(path).st_flags
+                if flags & mask:
+                    os.chflags(path, flags & ~mask, follow_symlinks=False)
+            except OSError as error:
+                left.append("%s: %s" % (path, error))
+    elif sys.platform.startswith("linux") and shutil.which("chattr"):
+        done = subprocess.run(["chattr", "-R", "-f", "-i", "-a", folder], capture_output=True, text=True)
+        if done.returncode and done.stderr.strip():
+            left.append("%s: %s" % (folder, done.stderr.strip()))
+    return left
+
+
+def stop(root, message):
+    """End a command for a run that cannot go on: lift what still protects its project, and say so."""
+    left = release(root)
+    sys.exit(message + ("" if not left else " A protection could not be lifted: %s." % "; ".join(left)))
 
 
 def report(args):
     for name in args.runs:
-        root = run_dir(name)
+        root = existing_run(name)
         state = read_state(root)
         log = {t["turn"]: t for t in state.get("turn_log", [])}
         for out in sorted(glob.glob(os.path.join(root, "out*.jsonl")), key=lambda p: int(os.path.basename(p)[3:-6])):
             number = int(os.path.basename(out)[3:-6])
             t = evidence.Turn(out)
             result = t.result or {}
-            access = evidence.hive_access(t, os.path.join(root, "hive"), os.path.join(root, "project"))
+            access = evidence.hive_access(t, checks.hive_of(root), checks.project_of(root))
             read = sorted(set(rel for _, rel, s in access if s == "read"))
-            size = sum(os.path.getsize(os.path.join(root, "hive", p)) for p in read
-                       if os.path.exists(os.path.join(root, "hive", p)))
+            size = sum(os.path.getsize(os.path.join(checks.hive_of(root), p)) for p in read
+                       if os.path.exists(os.path.join(checks.hive_of(root), p)))
             entry = log.get(number, {})
             status = "valid" if entry.get("valid") else "INVALID" if entry else "unrecorded"
             print("%s out%d %s key=%s overage=%s first_request=%s context_end=%s output=%s tool_calls=%d "
@@ -1038,7 +1163,7 @@ def report(args):
                       name, number, status, t.key, sorted(map(str, t.overage)),
                       t.context[0] if t.context else None, t.context[-1] if t.context else None,
                       (result.get("usage") or {}).get("output_tokens"), len(t.calls()), len(read), size,
-                      sum(1 for _, _, s in access if s == "unclear"), round(result.get("duration_ms", 0) / 1000)))
+                      sum(1 for _, _, s in access if s == "unclear"), round(sum(r.get("duration_ms", 0) for r in t.results) / 1000)))
             for problem in entry.get("problems", []):
                 print("    invalid: " + problem)
             if args.messages:
@@ -1053,14 +1178,14 @@ def report(args):
 
 def print_events(t, root):
     """The order of what the agent wrote and did, for grading what final files cannot show."""
-    project = os.path.join(root, "project")
+    project = checks.project_of(root)
     for event in t.events:
         who = "  sub" if event.agent else "    "
         if event.kind == "text":
             print("%s %4d text  %s" % (who, event.index, " ".join(event.text.split())[:160]))
             continue
         target = event.path() or event.command() or json.dumps(event.input)
-        target = evidence.within(target, project) or evidence.within(target, os.path.join(root, "hive")) or target
+        target = evidence.within(target, project) or evidence.within(target, checks.hive_of(root)) or target
         tests = evidence.test_run(event)
         extra = ""
         if tests:
@@ -1077,17 +1202,8 @@ def kept_case(root):
         return json.load(f)
 
 
-def kept_case_problem(root, state):
-    """Why the case kept with the run cannot be relied on, or None: it differs from what setup recorded."""
-    if state.get("case_fingerprint") is None:
-        return "setup recorded no fingerprint of case.json, so the case as it was kept is not established"
-    if checks.evidence_fingerprint(os.path.join(root, "case.json")) != state["case_fingerprint"]:
-        return "case.json differs from what setup recorded, so the case as it was kept is not established"
-    return None
-
-
 def check(args):
-    root = run_dir(args.run)
+    root = existing_run(args.run)
     state = read_state(root)
     settle(root, state)
     kept = kept_case(root)
@@ -1101,9 +1217,13 @@ def check(args):
     else:
         present = case_of(state["skill"], state["case"])
     entry = kept["entry"] if args.kept else present.entry
-    altered = kept_case_problem(root, state) if kept is not None else None
+    altered = state.get("kept_problem")
     if altered:
-        invalid, uncertain = [], [altered]
+        release(root)                             # a run whose kept case is unusable cannot go on
+    if altered and "case_fingerprint" in state:
+        invalid, uncertain = [altered], []        # the run's own record was altered
+    elif altered and kept is not None:
+        invalid, uncertain = [], [altered]        # a run from before setup recorded the fingerprint
     else:
         invalid, uncertain = ([], []) if args.kept else compatibility(state, kept, present)
     earlier = [] if args.kept or kept is None else [a.text for a in checks.assertions_of(kept["entry"])]
@@ -1157,7 +1277,7 @@ def check(args):
               "observations": [o._asdict() for o in result.observations],
               "assertions": {str(n): {"outcome": o, "source": result.sources.get(n), "reason": result.reasons.get(n)}
                              for n, o in result.per.items()},
-              "verdict": result.verdict, "report": lines}
+              "verdict": result.verdict, "errors": result.errors, "report": lines}
     number, written = keep_result(root, record)
     lines.insert(len(lines) - 1, ("result %d written" if written else "the same as result %d; nothing written")
                  % number)
@@ -1180,11 +1300,11 @@ def last_grades(root):
 def grades(args):
     """Write the file of grades for the grader to fill in, beside the run's records: for the present case, or with
     `--kept` for the case as it was kept at setup, taking over the grades of the last result that still count."""
-    root = run_dir(args.run)
+    root = existing_run(args.run)
     state = read_state(root)
     if args.kept:
         kept = kept_case(root)
-        problem = "the run kept no case" if kept is None else kept_case_problem(root, state)
+        problem = "the run kept no case" if kept is None else state.get("kept_problem")
         if problem:
             sys.exit("No grades were prepared: %s." % problem)
         entry = kept["entry"]

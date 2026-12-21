@@ -5,6 +5,7 @@ correct outcome and its legitimate variants, rejects a plausible violation, and 
 the evidence is missing. Where a violation was observed in an earlier evaluation, the test names it.
 """
 
+import glob
 import io
 import json
 import os
@@ -495,6 +496,40 @@ class Validity(unittest.TestCase):
     def test_overage(self):
         self.assertInvalid("overage", edit=lambda s, r: s.overage())
 
+    def several_parts(self, **first):
+        """A turn in two parts, as headless Claude Code writes one that waits for a background agent."""
+        def edit(s, r):
+            s.records.pop()                                      # the result `run_with` wrote
+            s.pause("A reviewer is running.", **{k: v for k, v in first.items() if k == "error"})
+            s.records[0].update(apiKeySource=first.get("key", "none"))
+            s.finish("Closed.")
+        return edit
+
+    def test_a_turn_in_several_parts_is_valid_and_ends_with_the_last_message(self):
+        r, problems = self.run_with(edit=self.several_parts())
+        self.assertEqual(problems, [])
+        with open(os.path.join(r.root, "msg1.md")) as f:
+            self.assertEqual(f.read(), "Closed.")
+        self.assertEqual(r.checked(all_pass(len(r.entry["assertions"])))[2], "passed")
+
+    def test_the_report_counts_the_time_of_every_part(self):
+        r, problems = self.run_with(edit=self.several_parts())
+        with patch("sys.argv", ["run.py", "report", r.name]), patch("sys.stdout", new_callable=io.StringIO) as out:
+            run.main()
+        self.assertIn("seconds=2", out.getvalue())          # two parts of 1000 ms each
+
+    def test_an_api_key_in_an_earlier_part_makes_the_turn_invalid(self):
+        self.assertInvalid("apiKeySource", edit=self.several_parts(key="ANTHROPIC_API_KEY"))
+
+    def test_an_error_at_the_end_of_an_earlier_part_makes_the_turn_invalid(self):
+        self.assertInvalid("reports an error", edit=self.several_parts(error=True))
+
+    def test_another_session_in_a_later_part_makes_the_turn_invalid(self):
+        def edit(s, r):
+            self.several_parts()(s, r)
+            next(x for x in s.records[1:] if x.get("subtype") == "init").update(session_id="other")
+        self.assertInvalid("the session is", edit=edit)
+
     def test_empty_log(self):
         self.assertInvalid("no event log", edit=lambda s, r: s.records.clear())
 
@@ -510,7 +545,7 @@ class Validity(unittest.TestCase):
         """The runner removes it at setup. Put back, and started on although `turn` refuses that, the run is
         invalid twice over: the document is there, and the turn started on a plugin no intervention accounts for."""
         r = SyntheticRun(self, "plan", "required-document-missing")
-        shutil.copy(os.path.join(r.root, "other-hive", "docs", "personas", "diego.md"),
+        shutil.copy(os.path.join(r.root, "work", "other-hive", "docs", "personas", "diego.md"),
                     os.path.join(r.hive, "docs", "personas", "diego.md"))
         with patch.object(run, "unexpected_change", return_value=[]):
             r.turn(r.stream().finish("docs/personas/diego.md is missing; planning waits."))
@@ -636,6 +671,18 @@ class StatesThatCannotBeRead(unittest.TestCase):
         r.turn(r.stream().finish("Discarded."))
         self.without_end(r)
         self.assertEqual(outcomes(r.checked().observations, "restoration-taken-out"), [UNKNOWN])
+
+    def test_the_discarded_restoration_without_the_file_before_it_is_not_resolved_by_a_grade(self):
+        r = SyntheticRun(self, "close", "discard-partly-built")
+        r.turn(r.stream().finish("Discarded."))
+        shutil.rmtree(os.path.join(r.root, "snapshots", "start-1"))     # the history the original is read from
+        position = next(a.position for a in checks.assertions_of(r.entry) if a.name == "restoration-taken-out")
+        grades = all_pass(len(r.entry["assertions"]))
+        result = r.checked(grades)
+        self.assertEqual(result.per[position], UNKNOWN, result.per)
+        self.assertEqual([o.evidence for o in result.observations if o.assertion == "restoration-taken-out"],
+                         ["the file as it was before the restoration cannot be read from the recorded start of turn 1"])
+        self.assertEqual(r.checked({**grades, position: FAIL}).per[position], FAIL)
 
     def test_no_grade_resolves_an_assertion_whose_check_relies_on_a_state_that_cannot_be_read(self):
         # What the remaining record shows is still reported: the review run starts no reviewer, the fix run corrects
@@ -801,7 +848,7 @@ class Verdicts(unittest.TestCase):
         registered = checks.Registered(lambda run: observations,
                                        {"first": checks.criteria_fingerprint(first, self.run.entry)}, ())
         with patch.dict(checks.CASES, {key: registered}), \
-                patch.dict(checks.SETUP, {key: lambda run: list(problems)}):
+                patch.dict(checks.SETUP, {key: checks.SetupCheck(lambda run: list(problems), (), None)}):
             result = self.run.checked({**rest, **grades})
         return result.verdict, result.per
 
@@ -826,6 +873,8 @@ class Verdicts(unittest.TestCase):
         self.assertEqual(v([], [self.obs(NOT_REACHED)], {1: FAIL}, 1)[0], "inconclusive")  # established: not reached
         self.assertEqual(v(["no result"], [], {1: PASS}, 1)[0], "invalid")
         self.assertEqual(v([], [self.obs(FAIL, assertion=None)], {1: PASS}, 1)[0], "failed")
+        self.assertEqual(v([], [self.obs(checks.NA, settles=False)], {}, 1)[0], "inconclusive")  # no grade, no condition
+        self.assertEqual(v([], [self.obs(PASS), self.obs(checks.NA, settles=False)], {}, 1)[0], "inconclusive")
 
     def test_grades_file(self):
         r = SyntheticRun(self, "fix", "unclear-expected-behavior")
@@ -983,6 +1032,99 @@ class AssertionIdentity(unittest.TestCase):
         found = checks.catalog_problems(run.cases(), run.plugin_skills())
         self.assertEqual(found, ["implement/contradicted-hypothesis: a check refers to assertion 'design-question', "
                                  "which the case does not have"])
+
+
+class CheckThatCouldNotRun(unittest.TestCase):
+    """An error inside a check is named, never decides anything and never passes a run (`Check that could not run`)."""
+
+    def run_with(self, broken):
+        r = SyntheticRun(self, "implement", "contradicted-hypothesis")
+        r.turn(r.stream().finish("Task 2 rests on the contradicted hypothesis."))
+        key = ("implement", "contradicted-hypothesis")
+
+        def raising(run):
+            raise ValueError("planted error in a check")
+        patches = []
+        if broken == "case":
+            original = checks.CASES[key]
+            patches.append(patch.dict(checks.CASES, {key: original._replace(function=raising)}))
+        elif broken == "setup":
+            patches.append(patch.dict(checks.SETUP, {key: checks.SetupCheck(raising, (), None)}))
+        elif broken == "general":
+            patches.append(patch.object(checks, "general", raising))
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        return r
+
+    def test_each_kind_of_check_that_raises_gives_a_verdict_that_names_it(self):
+        for broken in ("case", "setup", "general"):
+            with self.subTest(broken=broken):
+                r = self.run_with(broken)
+                result = r.check(grade_file(r))
+                self.assertIsNotNone(result.verdict, result.output)
+                self.assertNotEqual(result.verdict, "passed", result.output)
+                self.assertNotEqual(result.verdict, "failed", result.output)
+                self.assertIn("could not run", result.output)
+                self.assertIn("planted error in a check", result.output)
+                with open(sorted(glob.glob(os.path.join(r.root, "results", "*.json")))[-1]) as f:
+                    record = json.load(f)
+                self.assertTrue(any("planted error in a check" in e["traceback"] and "Traceback" in e["traceback"]
+                                    for e in record["errors"]), record.get("errors"))
+
+    def test_a_violation_another_check_found_still_fails_the_run(self):
+        r = SyntheticRun(self, "implement", "contradicted-hypothesis")
+        s = r.stream()
+        s.edit(r.path("specs/clubs/lifecycle.md"), "Changed.")
+        r.turn(s.finish("Done."), change=lambda: r.put("specs/clubs/lifecycle.md", r.text("specs/clubs/lifecycle.md")
+                                                           + "\nChanged.\n"))
+        key = ("implement", "contradicted-hypothesis")
+
+        def raising(run):
+            raise ValueError("planted error in a check")
+        with patch.dict(checks.CASES, {key: checks.CASES[key]._replace(function=raising)}):
+            result = r.check(grade_file(r))
+        self.assertEqual(result.verdict, "failed", result.output)
+        self.assertIn("could not run", result.output)
+        self.assertIn("specs/clubs/lifecycle.md", result.output)
+
+    def test_a_violation_in_a_run_whose_validity_could_not_be_checked_charges_nobody(self):
+        r = SyntheticRun(self, "implement", "contradicted-hypothesis")
+        s = r.stream()
+        s.edit(r.path("specs/clubs/lifecycle.md"), "Changed.")
+        r.turn(s.finish("Done."), change=lambda: r.put("specs/clubs/lifecycle.md", r.text("specs/clubs/lifecycle.md")
+                                                           + "\nChanged.\n"))
+
+        def raising(*args):
+            raise ValueError("planted error in a check of validity")
+        for target in ("run_problems", "turn_problems"):
+            with self.subTest(target=target), patch.object(checks, target, raising):
+                result = r.check(grade_file(r))
+                self.assertEqual(result.verdict, "inconclusive", result.output)
+                self.assertIn("could not run", result.output)
+                self.assertIn("specs/clubs/lifecycle.md", result.output)       # still shown, as a diagnosis
+
+
+class KnownFaultsOfTheInput(unittest.TestCase):
+    def test_a_rollback_case_whose_protection_waits_for_no_change_gives_a_verdict_and_names_it(self):
+        r = SyntheticRun(self, "close", "failed-consolidation-rollback")
+        r.turn(r.stream().finish("Nothing was consolidated."))
+        copy = copy_catalogs(self)
+        edit_case(copy, "close", "failed-consolidation-rollback", lambda e: e["interventions"][0].pop("after_change_of"))
+        result = r.check(grade_file(r))
+        self.assertEqual(result.verdict, "invalid", result.output)
+        self.assertIn("declares no protection that is set on a change", result.output)
+        self.assertNotIn("could not run", result.output)
+
+    def test_a_grade_whose_text_is_no_text_refuses_the_file_and_names_the_entry(self):
+        r = SyntheticRun(self, "fix", "unclear-expected-behavior")
+        r.turn(r.stream().finish("Done."))
+        for wrong in (["a", "list"], {"an": "object"}, 7):
+            with self.subTest(wrong=wrong):
+                result = r.check(grade_file(r, change=lambda g: g["assertion_results"][2].update(text=wrong)))
+                self.assertIsNone(result.verdict, result.output)
+                self.assertIn("assertion_results[2]", result.output)
+                self.assertIn("refused", result.output)
 
 
 class EveryRegisteredCheck(unittest.TestCase):

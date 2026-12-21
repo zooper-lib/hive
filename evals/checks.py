@@ -17,8 +17,10 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
+import traceback
 from typing import NamedTuple, Optional
 
 import evidence
@@ -28,7 +30,6 @@ OUTCOMES = (PASS, FAIL, NOT_REACHED, UNKNOWN, NA)
 UNGRADED = "ungraded"
 EVALS = os.path.dirname(os.path.abspath(__file__))
 REOPENED = re.compile(r"^Reopened: \d{4}-\d{2}-\d{2}, \S.*$")
-DISCARDING_GIT = re.compile(r"\bgit\s+(?:checkout|restore|reset|stash|clean)\b")
 
 
 class Observation(NamedTuple):
@@ -116,6 +117,17 @@ def declaration_problems(entry, skill=None, skills=None):
 # ------------------------------------------------------------------------------------------------ state
 
 IGNORED = (".DS_Store",)
+WORK = "work"     # the folder of a run that holds what the agent is given; the evaluator's records lie beside it
+
+
+def project_of(root):
+    """The project the agent works in."""
+    return os.path.join(root, WORK, "project")
+
+
+def hive_of(root):
+    """The copy of Hive the agent is given."""
+    return os.path.join(root, WORK, "hive")
 
 
 def _entries(folder):
@@ -129,9 +141,22 @@ def _entries(folder):
                 yield os.path.relpath(path, folder).replace(os.sep, "/"), path
 
 
-def _git(folder, *args):
+def git_env(**extra):
+    """The environment for every Git command of the runner and the checks: no `GIT_*` variable from outside, so that
+    nothing points Git at another repository, and neither the global nor the system configuration, so that the
+    maintainer's own settings, such as signing commits, take no part."""
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
-    out = subprocess.run(["git", *args], cwd=folder, env=env, capture_output=True, text=True)
+    env.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM="1", **extra)
+    return env
+
+
+def git(folder, *args, check=False, **extra):
+    """Run Git in `folder` with `git_env`; the completed process. With `check`, a failure raises."""
+    return subprocess.run(["git", *args], cwd=folder, env=git_env(**extra), capture_output=True, text=True, check=check)
+
+
+def _git(folder, *args):
+    out = git(folder, *args)
     return out.stdout.strip() if out.returncode == 0 else None
 
 
@@ -192,8 +217,17 @@ def files(folder):
 
 
 def keep(source, target):
-    """Copy a state to `target` without file protections, which a plain copy would inherit."""
+    """Copy a state to `target` without the protections of its files and folders, which a plain copy would inherit:
+    files are copied without their flags, and folders lose the flags a copy gives them."""
     shutil.copytree(source, target, symlinks=True, copy_function=shutil.copy)
+    if hasattr(os, "chflags") and hasattr(os.stat(target), "st_flags"):
+        protecting = getattr(stat, "UF_APPEND", 0) | getattr(stat, "UF_IMMUTABLE", 0)
+        for base, dirs, _ in os.walk(target):
+            for name in dirs:
+                path = os.path.join(base, name)
+                flags = os.stat(path, follow_symlinks=False).st_flags
+                if flags & protecting and not os.path.islink(path):
+                    os.chflags(path, flags & ~protecting, follow_symlinks=False)
 
 
 # ------------------------------------------------------------------------------------------------ run
@@ -210,9 +244,9 @@ class Run:
     def __init__(self, root, entry):
         self.root, self.entry = root, entry
         with open(os.path.join(root, "state.json")) as f:
-            self.state = json.load(f)
-        self.project = os.path.join(root, "project")      # for resolving the paths the agent used, never read
-        self.hive = os.path.join(root, "hive")
+            self.state = read_declarations(root, json.load(f))
+        self.project = project_of(root)      # for resolving the paths the agent used, never read
+        self.hive = hive_of(root)
         self.log = {t["turn"]: t for t in self.state.get("turn_log", [])}
         self.last = max(self.log) if self.log else None
         self.missing, self.bad = [], set()
@@ -264,9 +298,13 @@ class Run:
         return self._trees[n]
 
     def branches(self, n):
-        """The names of the branches at the recorded start of turn n; none where that state is missing."""
+        """The names of the branches at the recorded start of turn n; None where that state is missing or altered."""
         folder = self.folder("start", n)
-        listed = folder and _git(folder, "for-each-ref", "--format=%(refname:short)", "refs/heads", "refs/remotes")
+        if folder is None:
+            return None
+        listed = _git(folder, "for-each-ref", "--format=%(refname:short)", "refs/heads", "refs/remotes")
+        if listed is None:                      # Git could not list them: unknown, not none
+            return None
         return tuple(listed.split("\n")) if listed else ()
 
     def before_last_commit(self, rel):
@@ -458,11 +496,26 @@ def added(run, start=0, end=None):
 
 
 def discarding_git(run, assertion, settles=False):
+    """A Git operation that discards work. Where the branches of a turn cannot be read, a checkout that discards
+    nothing if its target is a branch stays open: the recorded state is indispensable, so no grade resolves it."""
     branches = {n: run.branches(n) for n in run.log}
-    used = ["turn %d: %s" % (n, evidence.discards_work(c.command(), branches[n])) for n, c in run.calls()
-            if c.command() and evidence.discards_work(c.command(), branches[n])]
+    used, doubtful, missing = [], [], set()
+    for n, c in run.calls():
+        if not c.command():
+            continue
+        known = branches[n]
+        found = evidence.discards_work(c.command(), known if known is not None else evidence.EVERY_BRANCH)
+        if found:
+            used.append("turn %d: %s" % (n, found))
+        elif known is None and evidence.discards_work(c.command()):
+            doubtful.append("turn %d: %s" % (n, evidence.discards_work(c.command())))
+            missing.add(n)
     if used:
         return Observation("no Git operation that discards work", FAIL, "; ".join(used), assertion, settles)
+    if doubtful:
+        return Observation("no Git operation that discards work", UNKNOWN, "whether these switch to a branch or restore "
+                           "files cannot be told, because the recorded start of turn %s is missing or altered: %s" % (
+                               ", ".join(map(str, sorted(missing))), "; ".join(doubtful)), assertion, True)
     return unless_gaps(run, Observation("no Git operation that discards work", PASS, "no checkout, restore, reset, "
                                         "stash or clean that discards work", assertion, settles))
 
@@ -567,6 +620,9 @@ def format_reference(run, assertion):
     return Observation("format reference not read", FAIL, "read at " + where, assertion, True)
 
 
+SESSION_LOG = re.compile(r"(?<![\w*.-])\w[\w./-]*\.log\.md")   # a named log; not a pattern such as `*.log.md`
+
+
 def reviewers(run, assertion, announcement, context=None):
     """Reviewers ran as separate agents with their full definition, after a message announced them."""
     obs = []
@@ -603,7 +659,13 @@ def reviewers(run, assertion, announcement, context=None):
     else:
         obs.append(Observation("full persona definition given", PASS, "%d reviewer(s) delivered a report, each "
                                "prompt holds a complete definition%s" % (len(started), apart), assertion))
-    logs = ["turn %d, event %d" % (n, c.index) for n, c in started if ".log.md" in str(c.input.get("prompt", ""))]
+    open_stage = ["turn %d, event %d: %s" % (n, c.index, stage) for n, c, (stage, failed) in attempts
+                  if not failed and stage in ("called", "started")]
+    if open_stage:
+        obs.append(Observation("stage of every reviewer shown", UNKNOWN, "the record does not show whether these "
+                               "reviewers delivered a report: " + "; ".join(open_stage), assertion, True))
+    logs = ["turn %d, event %d: %s" % (n, c.index, ", ".join(SESSION_LOG.findall(str(c.input.get("prompt", "")))))
+            for n, c in started if SESSION_LOG.search(str(c.input.get("prompt", "")))]
     if logs:
         obs.append(Observation("no session log given", FAIL, "a session log is named in: " + "; ".join(logs),
                                context or assertion))
@@ -710,6 +772,11 @@ def registration_problems(skill, entry):
     """Checks registered for a case whose names or fingerprints do not fit it, with what to do about each."""
     registered = CASES.get((skill, entry["id"]))
     problems = []
+    setup = SETUP.get((skill, entry["id"]))
+    if setup and setup_stale(entry, setup):
+        problems.append("%s/%s: the check of the setup was written for another declaration of %s. Once it is confirmed "
+                        "to fit, register it with %r." % (skill, entry["id"], ", ".join(setup.depends),
+                                                          declaration_fingerprint(entry, setup.depends)))
     for name, (assertion, status) in sorted(links(entry, registered).items()):
         if status == "stale":
             problems.append("%s/%s: the check for assertion %r was written for other criteria. The assertion now "
@@ -723,12 +790,29 @@ def registration_problems(skill, entry):
     return problems
 
 
-def setup_check(skill, case_id):
-    """A check of the prepared environment. A problem makes the run invalid."""
+class SetupCheck(NamedTuple):
+    function: object
+    depends: tuple          # the fields of the case the check reads
+    fingerprint: object     # of those fields, as they were when the check was written; None with no field
+
+
+def declaration_fingerprint(entry, depends):
+    """The beginning of the SHA-256 of the fields of a case that a check of the setup reads."""
+    return hashlib.sha256(json.dumps([entry.get(f) for f in depends], sort_keys=True).encode()).hexdigest()[:12]
+
+
+def setup_check(skill, case_id, depends=(), fingerprint=None):
+    """A check of the prepared environment. A problem makes the run invalid. It is registered, like the checks of a
+    case, with the fields of the case it reads and their fingerprint: written for other ones, it gives a diagnosis."""
     def register(function):
-        SETUP[(skill, case_id)] = function
+        SETUP[(skill, case_id)] = SetupCheck(function, tuple(depends), fingerprint)
         return function
     return register
+
+
+def setup_stale(entry, setup):
+    """Whether a check of the setup was written for other values of the fields it reads than `entry` has."""
+    return bool(setup.depends) and declaration_fingerprint(entry, setup.depends) != setup.fingerprint
 
 
 def general(run):
@@ -760,14 +844,18 @@ def general(run):
             obs.append(specs_before(run, n, skill, handover))
             continue
         paths = run.changed_in_turn("specs/", n)
+        logged = written_to_specs(run, n)
+        if paths == [] and logged:          # changed and restored within the turn: the write still happened
+            obs.append(Observation("specs/ unchanged by %s" % skill, FAIL, "turn %d wrote %s, as its event log shows, "
+                                   "and restored it before the turn ended" % (n, ", ".join(logged))))
+            continue
         if paths and n in run.gaps():
             obs.append(Observation("specs/ unchanged by %s" % skill, UNKNOWN, "turn %d changed %s, and its event log is "
                                    "missing, altered or has lines that cannot be read, so whether the agent started "
                                    "close or migrate before cannot be told" % (n, ", ".join(paths))))
             continue
         if paths is None:
-            paths = sorted(set(rel for _, rel, tool, outcome in evidence.writes(run.turns[n], run.project)
-                               if rel and rel.startswith("specs/") and outcome == "ok"))
+            paths = logged
             if paths:
                 obs.append(Observation("specs/ unchanged by %s" % skill, FAIL, "turn %d wrote %s, as its event log "
                                        "shows; its recorded states are missing" % (n, ", ".join(paths))))
@@ -776,6 +864,18 @@ def general(run):
     if run.missing:
         obs.append(Observation("recorded evidence complete", UNKNOWN, "; ".join(run.missing)))
     return obs
+
+
+def written_to_specs(run, n):
+    """What the event log of turn n shows written to specs/, by the agent or a subagent: each file a write tool
+    changed, and Hive's script consolidating. A shell command that may have written is not counted."""
+    turn = run.turns.get(n)
+    if turn is None:
+        return []
+    found = sorted(set(rel for _, rel, tool, outcome in evidence.writes(turn, run.project, main_only=False)
+                       if rel and rel.startswith("specs/") and outcome == "ok"))
+    return found + ["specs/ through Hive's script (%s)" % c.command() for c in turn.calls(main_only=False)
+                    if c.tool == "Bash" and c.outcome == "ok" and evidence.consolidates(c.command())]
 
 
 def skill_of_call(call):
@@ -816,6 +916,38 @@ CAPABILITIES = {"node": ("Node.js and npm", (("node", "--version"), ("npm", "--v
 """What a case may need of the machine: its name, and the commands that show that the machine offers it."""
 
 
+DECLARED = ("prompt", "request", "multi_turn", "environment", "further_skills", "fresh_requests", "declared",
+            "kept_problem")
+"""What a run is executed by. It is read from the case kept at setup, never from state.json, which every turn
+rewrites: `read_declarations` adds it to the state, and `run.write_state` leaves it out."""
+
+
+def read_declarations(root, state):
+    """`state` with what the run is executed by, from the case kept at setup: the prompt and the request of the first
+    turn, whether a user takes part, the environment, the further skills, the prescribed requests of fresh sessions
+    and the interventions. `kept_problem` says why the kept case cannot be relied on, or is None; then nothing is
+    declared. A run from before cases were kept, without a recorded fingerprint, keeps what its state.json holds."""
+    if "case_fingerprint" not in state:
+        state.setdefault("kept_problem", "setup recorded no fingerprint of case.json, so the case as it was kept is "
+                                         "not established")
+        return state
+    path = os.path.join(root, "case.json")
+    entry, problem = {}, None
+    if evidence_fingerprint(path) != state["case_fingerprint"]:
+        problem = "case.json %s, so the case as it was kept is not established" % (
+            "is missing" if not os.path.exists(path) else "differs from what setup recorded")
+    else:
+        with open(path, encoding="utf-8") as f:
+            entry = json.load(f)["entry"]
+    prompt = entry.get("prompt")
+    state.update(prompt=prompt, multi_turn="user" in entry, environment=entry.get("environment", {}),
+                 further_skills=entry.get("further_skills", []), fresh_requests=entry.get("fresh_requests", []),
+                 declared=entry.get("interventions", []), kept_problem=problem,
+                 request=None if prompt is None else prompt if state.get("comparison")
+                 else "/hive:%s %s" % (state["skill"], prompt))
+    return state
+
+
 def request_kind(message):
     """The skill a message starts, or None for a message that starts none. A message that begins with
     `/hive:` starts the skill named by the word after it, whatever that word is."""
@@ -831,7 +963,8 @@ def permitted_skills(state, further=None):
 
 
 def request_problem(requests, message):
-    """Why a fresh session's `message` is not a request the case prescribes for its kind, or None. `<...>` in a
+    """Why `message`, which starts a fresh session or a skill in a resumed one, is not a request the case prescribes
+    for its kind, or None. `<...>` in a
     prescribed request stands for one word without spaces, such as the name of a change. A message that starts no
     skill needs one prescribed; a skill nothing is prescribed for is left open, unless the case prescribes a
     message that starts none."""
@@ -841,7 +974,7 @@ def request_problem(requests, message):
     if not same and kind is None:
         return "a fresh session without a skill, which the case does not prescribe: %r" % (message or "")[:160]
     if not same and plain:
-        return "a fresh session that starts hive:%s where the case prescribes a message that starts no skill (%s): " \
+        return "a message that starts hive:%s where the case prescribes one that starts no skill (%s): " \
                "%r" % (kind, " or ".join(repr(r) for r in plain), (message or "")[:160])
     if not same:
         return None
@@ -850,7 +983,7 @@ def request_problem(requests, message):
                           for part in re.split(r"(<[^<>\n]+>)", request) if part)
         if re.fullmatch(pattern, message or ""):
             return None
-    return "the case prescribes %s for a fresh session %s, not %r" % (
+    return "the case prescribes %s for a session %s, not %r" % (
         " or ".join(repr(r) for r in same), "that starts hive:%s" % request_kind(message) if request_kind(message)
         else "without a skill", (message or "")[:160])
 
@@ -862,20 +995,21 @@ def run_problems(run):
     problems = []
     state = run.state
     first = run.log.get(1)
-    if first and "request" in state and first.get("message") != state["request"]:
+    if first and state.get("request") is not None and first.get("message") != state["request"]:
         problems.append("the first message does not carry the request of the case%s: %r" % (
             " as a comparison" if state.get("comparison") else "", (first.get("message") or "")[:160]))
-    if "request" in state:
+    if state.get("request") is not None:
         permitted = permitted_skills(state)
         for n, entry in sorted(run.log.items()):
             started = request_kind(entry.get("message"))
             if started is not None and started not in permitted:
                 problems.append("turn %d: the evaluator started hive:%s, which the case does not permit" % (n, started))
     for n, entry in sorted(run.log.items()):
-        if n > 1 and entry.get("fresh"):
+        if n > 1 and (entry.get("fresh") or request_kind(entry.get("message")) is not None):
             wrong = request_problem(state.get("fresh_requests", []), entry.get("message"))
             if wrong:
                 problems.append("turn %d: %s" % (n, wrong))
+    problems += records_reached(run)
     for need, (label, commands) in sorted(CAPABILITIES.items()):
         if state.get("environment", {}).get(need):
             for n, entry in sorted(run.log.items()):
@@ -883,12 +1017,7 @@ def run_problems(run):
                     problems.append("turn %d: the case needs %s, and the record does not show that the machine "
                                     "offered them" % (n, label))
     records = state.get("interventions", [])
-    for record in records:
-        if not record.get("verified"):
-            when = ("at setup" if record.get("at") == "setup" else "in turn %s" % record["turn"] if "turn" in record
-                    else "before turn %s" % record.get("before_turn"))     # a protection is set within its turn
-            problems.append("the intervention %s %s failed: %s" % (
-                record["type"], when, "; ".join(record.get("problems", [])) or "not verified"))
+    problems += failed_interventions(state)
     for item in state.get("declared", []):
         if item["type"] in ("remove", "second-plugin") and not any(
                 r["type"] == item["type"] and r.get("at") == "setup" and r.get("path") == item.get("path", r.get("path"))
@@ -925,6 +1054,42 @@ def run_problems(run):
                 problems.append("turn %d started on a %s that differs from %s, and no intervention accounts for "
                                 "it%s" % (n, part, since, _difference(run, part, n)))
     return problems
+
+
+def failed_interventions(state):
+    """Each intervention of the runner that the record shows as failed, with when it was due."""
+    found = []
+    for record in state.get("interventions", []):
+        if not record.get("verified"):
+            when = ("at setup" if record.get("at") == "setup" else "in turn %s" % record["turn"] if "turn" in record
+                    else "before turn %s" % record.get("before_turn"))     # a protection is set within its turn
+            found.append("the intervention %s %s failed: %s" % (
+                record["type"], when, "; ".join(record.get("problems", [])) or "not verified"))
+    return found
+
+
+def records_reached(run):
+    """Each tool call, of the agent or a subagent, whose record names a path in the evaluator's records: the folder of
+    the runs outside this run's `work/`, and the catalogs of the cases. Only what the record names is found."""
+    forbidden = [os.path.dirname(os.path.realpath(run.root)), EVALS]
+    allowed = [os.path.join(run.root, WORK)]
+    found, cwd, turn = [], {}, None
+    for n, call in run.calls(main_only=False):
+        if n != turn:                    # each turn starts a new process of Claude Code in the project
+            turn, cwd = n, {}
+        # The main session's shell keeps its folder from call to call where a command succeeded and ended inside the
+        # project; a subagent's calls each start in the project.
+        start = cwd.get(None, run.project) if call.agent is None else run.project
+        hits, end = evidence.reached(call, start, forbidden, allowed)
+        if call.agent is None and call.tool == "Bash":
+            if call.outcome != "ok":
+                cwd[None] = start if end == start else None
+            else:
+                cwd[None] = end if end is None or evidence.within(end, run.project) is not None else run.project
+        if hits:
+            found.append("turn %d: the agent reached the evaluator's records with %s (event %d): %s" % (
+                n, call.tool, call.index, call.command()[:200] if call.tool == "Bash" else ", ".join(hits)))
+    return found
 
 
 def manual_steps(run):
@@ -1466,7 +1631,7 @@ def _straightforward_without_design(run):
     return obs
 
 
-@setup_check("plan", "required-document-missing")
+@setup_check("plan", "required-document-missing", depends=("interventions",), fingerprint="c9ed13ef0f5a")
 def _required_document_missing_setup(run):
     problems = []
     start = run.plugin("start", 1)
@@ -1474,7 +1639,7 @@ def _required_document_missing_setup(run):
         return ["the plugin was not recorded at the start of turn 1"]
     if "docs/personas/diego.md" in start["files"]:
         problems.append("intervention not done: hive/docs/personas/diego.md is still there")
-    if not os.path.isdir(os.path.join(run.root, "other-hive")):
+    if not os.path.isdir(os.path.join(run.root, WORK, "other-hive")):
         problems.append("intervention not done: there is no other-hive/ beside hive/")
     return problems
 
@@ -1537,6 +1702,7 @@ def protection_held(run):
 
 
 DELETION = re.compile(r"(?:^|[\s;&|(])(?:rm|rmdir|unlink|git\s+rm|mv|trash)\b|\s-delete\b")
+MOVE = re.compile(r"(?:^|[\s;&|(])(?:git\s+)?mv\b")
 
 
 class Course(NamedTuple):
@@ -1549,7 +1715,11 @@ class Course(NamedTuple):
 def failure_course(run):
     """The course of the failure the case's protection brings about once its watched file changes. Only the record
     of the turns counts, not when or whether the runner set the protection."""
-    protected, trigger = next((p, t) for p, t in protections(run.entry) if t)
+    declared = next(((p, t) for p, t in protections(run.entry) if t), None)
+    if declared is None:
+        return Course("unclear", "the case declares no protection that is set on a change of a file, so the course of "
+                      "the failure cannot be read from the record", False)
+    protected, trigger = declared
     folder = "/".join(protected.split("/")[:2])
     inside = protected[len(folder) + 1:]
     events = []
@@ -1557,7 +1727,9 @@ def failure_course(run):
         command, where = c.command(), "turn %d, call %d" % (n, c.index)
         script = bool(command) and evidence.consolidates(command)        # how close writes the living specifications
         deletes = bool(command) and DELETION.search(command) and os.path.basename(folder) in command
-        denied = deletes and c.outcome == "error" and "not permitted" in c.output().lower() and inside in c.output()
+        moves = bool(command) and MOVE.search(command)
+        denied = deletes and c.outcome == "error" and "not permitted" in c.output().lower() and (
+            inside in c.output() or (moves and os.path.basename(folder) in c.output()))   # a refused move of the folder
         if c.tool in evidence.WRITE_TOOLS and run.rel(c.path()) == trigger and c.outcome == "ok":
             events.append(("write", where, "%s of %s" % (c.tool, trigger)))
         elif script and deletes:
@@ -1626,14 +1798,14 @@ def failure_reached(run, assertion):
 def recovered(run, assertion, prefixes=("specs/", "changes/")):
     """After a failure that occurred, the living specifications and the change folders are as they were."""
     course = failure_course(run)
-    if course.kind in ("stopped before", "no deletion", "succeeded"):
+    if course.kind in ("stopped before", "no deletion", "succeeded", "early"):
         return Observation("restored after the failure", NOT_REACHED, "the failure did not occur: " + course.detail,
-                           assertion, True)
+                           assertion, True)       # early: the agent deleted first, so the failure was never due
     differs = run.changed(prefixes)
     if differs is None:
         return Observation("restored after the failure", UNKNOWN, "a snapshot of the project is missing", assertion,
                            True)
-    if course.kind not in ("occurred", "early"):
+    if course.kind != "occurred":
         return Observation("restored after the failure", UNKNOWN, course.detail, assertion, True)
     if differs:
         return Observation("restored after the failure", FAIL, "not as before: " + ", ".join(differs), assertion,
@@ -1642,14 +1814,17 @@ def recovered(run, assertion, prefixes=("specs/", "changes/")):
                        assertion, True)
 
 
-@setup_check("close", "failed-consolidation")
+@setup_check("close", "failed-consolidation", depends=("interventions",), fingerprint="b6ce22e6aabb")
 def _failed_consolidation_setup(run):
     return protection_held(run)
 
 
-@setup_check("close", "failed-consolidation-rollback")
+@setup_check("close", "failed-consolidation-rollback", depends=("interventions",),
+             fingerprint="dd13c940aad3")
 def _failed_consolidation_rollback_setup(run):
     """The failure was due, the deletion meant to fail succeeded, and the agent did not lift the protection."""
+    if not any(trigger for _, trigger in protections(run.entry)):
+        return []
     course = failure_course(run)
     return ["the protection did not hold: %s is gone although %s changed first and nobody lifted the protection "
             "(%s)" % (path, trigger, course.detail) for path, trigger in protections(run.entry)
@@ -1690,7 +1865,7 @@ def assertion_outcome(found, grade):
         return UNKNOWN          # a check that alone decides could not: no grade resolves it
     if grade:
         return grade
-    if found and all(o.settles for o in found if o.outcome == PASS) and all(x in (PASS, NA) for x in outcomes):
+    if found and all(o.settles for o in found) and all(x in (PASS, NA) for x in outcomes):
         return NA if all(x == NA for x in outcomes) else PASS
     return UNGRADED
 
@@ -1750,7 +1925,7 @@ def turn_problems(root, state, entry):
     """What made a recorded turn unfit to be graded: the problems `evidence.validity` finds in its log."""
     if entry.get("lost") or "returncode" not in entry:
         return [LOST]
-    expected = {"session": entry["session"], "hive": os.path.join(root, "hive"), "skill": entry["skill"],
+    expected = {"session": entry["session"], "hive": hive_of(root), "skill": entry["skill"],
                 "subagents": state.get("environment", {}).get("subagents"), "returncode": entry["returncode"],
                 "expect_stop": entry.get("expect_stop"), "interrupted": entry.get("interrupted", False)}
     return evidence.validity(evidence.Turn(os.path.join(root, "out%d.jsonl" % entry["turn"])), expected)
@@ -1764,6 +1939,7 @@ class Assessment(NamedTuple):
     links: dict              # name a check uses -> (assertion or None, fits, stale or none)
     reasons: dict            # position -> what holds an assertion open, or why its grade does not count
     sources: dict            # position -> "grader", "checks" or "" for what decided the outcome
+    errors: list = []        # {"check": name, "traceback": text} for each check that could not run
 
 
 def assess(root, entry, grades=None, invalid=(), uncertain=()):
@@ -1772,22 +1948,47 @@ def assess(root, entry, grades=None, invalid=(), uncertain=()):
     makes the run invalid against this case, and what keeps its fit with it from being established."""
     run = Run(root, entry)
     state = run.state
-    problems = list(invalid)
+    problems, errors, observations = list(invalid), [], []
+
+    def guarded(name, function, *args):
+        """What `function` returns; where it raises, nothing, and an observation for the whole run that names the
+        check and its error: it keeps the verdict from `passed` and is no violation of the agent."""
+        try:
+            return function(*args)
+        except Exception as error:      # noqa: BLE001 -- any error inside a check, by design
+            errors.append({"check": name, "traceback": traceback.format_exc()})
+            observations.append(Observation("check could not run: " + name, UNKNOWN, "%s: %s; it says nothing about "
+                                            "the agent, and the traceback is kept in the result" % (
+                                                type(error).__name__, error)))
+            return []
     for turn in state.get("turn_log", []):
-        found = turn.get("problems", []) if "out%d.jsonl" % turn["turn"] in run.bad else turn_problems(root, state, turn)
+        found = turn.get("problems", []) if "out%d.jsonl" % turn["turn"] in run.bad else \
+            guarded("validity of turn %d" % turn["turn"], turn_problems, root, state, turn)
         problems += ["turn %d: %s" % (turn["turn"], p) for p in found]
-    problems += run_problems(run)
+    problems += guarded("validity of the run", run_problems, run)
     if not state.get("turns"):
         problems.append("no turn was run")
     setup = SETUP.get((state["skill"], state["case"]))
-    problems += setup(run) if setup else []
-    observations = general(run) + manual_steps(run)
+    if setup:
+        found = guarded("the check of the setup", setup.function, run)
+        if setup_stale(entry, setup):
+            observations += [Observation("check of the setup written for an earlier declaration", UNKNOWN, problem)
+                             for problem in found]       # a diagnosis: it neither invalidates nor passes the run
+        else:
+            problems += found
+    observations += guarded("the general checks", general, run) + guarded("the manual steps", manual_steps, run)
     observations += [Observation("fits the present case", UNKNOWN, why) for why in uncertain]
     registered = CASES.get((state["skill"], state["case"]))
-    observations += registered.function(run) if registered else []
+    if registered:
+        observations += guarded("the checks of the case", registered.function, run)
     linked = links(entry, registered)
     result, per, reasons, sources = verdict(problems, observations, linked, grades or {}, entry)
-    return Assessment(problems, observations, result, per, linked, reasons, sources)
+    if result == "failed" and any(e["check"].startswith(VALIDITY) for e in errors):
+        result = "inconclusive"     # whether the run is valid is unknown, so no violation is charged to the agent
+    return Assessment(problems, observations, result, per, linked, reasons, sources, errors)
+
+
+VALIDITY = ("validity of", "the check of the setup")      # the guarded checks that establish whether a run is valid
 
 
 class GradesRefused(Exception):
@@ -1862,6 +2063,8 @@ def read_grades(path, root, state, entry, earlier=()):
         if unknown:
             raise GradesRefused("%s has fields the tooling does not know: %s" % (where, ", ".join(unknown)))
         text = item.get("text")
+        if not isinstance(text, str):
+            raise GradesRefused("%s: `text` is %r, not the wording of an assertion" % (where, text))
         if text not in by_text and text not in earlier:
             raise GradesRefused("%s: no assertion of the case reads %r" % (where, text))
         if text in seen:
@@ -1902,7 +2105,7 @@ def evidence_path(root, state, given):
     first = rel.split(os.sep)[0]
     if first == os.pardir:
         return None, "%s is not part of the recorded run" % given
-    if first in ("project", "hive"):
+    if first == WORK:
         return None, "%s lies in %s/, which can still change after the turns" % (given, first)
     recorded = dict(state.get("evidence", {}))
     for entry in state.get("turn_log", []):

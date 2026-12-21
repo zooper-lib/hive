@@ -1506,6 +1506,44 @@ Decided by the owner, for the change `cover-implement-completion-and-evidence`, 
 
 **Why:** a grader has no stable identity the way a check has: a person cannot grade blind twice, and a model changes with every version. Naming who judged keeps the weak spot visible without tying coverage to grader reliability. Left out: tying detection to the same grader, and tying it to the criteria without saying who judged.
 
+### D109. The evaluator's records, and what the second review left open about verdicts (2026-12-19)
+
+Decided by the owner, for the change `make-eval-verdicts-trustworthy`, after its second independent review.
+
+- The evaluator's records are kept apart from where the agent works, and a run whose record shows that the agent reached them is invalid. What the record does not show is not detected, and the documents say so. A complete sandbox is outside this change.
+- D99 stands as it is: a grader's `fail` stays effective, and a favorable grade never makes up for missing indispensable evidence. The scenarios are worded to say both.
+- A request the case prescribes for a skill is enforced in a resumed session as in a fresh one.
+- A write to `specs/` that the run shows and that was not allowed is a violation, also when the agent undoes it within the same turn.
+- A run whose kept case was altered afterwards is invalid, and the result names the alteration.
+- `Passed` also requires that no violation is known and that nothing missing concerns the whole run.
+- Taken up from the review's suggestions: protection against moving the protected folder, recovery after a premature deletion judged as not reached, evidence that names the checks carried out, the execution-relevant declarations read from the kept case and not from `state.json`, consistent and isolated Git environments, safe identification of the processes of a turn, requirement statements that match their scenarios, and outdated documents, unused code and personal paths corrected. Refactorings, merging duplicated helpers, a new division into modules and faster tests are separate work.
+- Verification scripts that protect ongoing correctness are kept in the repository beside the tests. A one-time comparison with a historical baseline may stay outside. No permanent test depends on a personal path.
+
+**Why:** missing declarations, mistakes in the configuration and missing evidence must never silently produce a passing verdict, and Phase 1 is to be completed without growing further.
+
+### D110. Where the evaluator's records lie, and errors inside a check (2026-12-19)
+
+Delegated by the owner to the technical design of `make-eval-verdicts-trustworthy` (D109).
+
+- **The agent works in `work/` of the run folder:** `work/project/` and `work/hive/`, and a second copy of Hive where a case declares one. Everything else of the run (the kept case, `state.json`, snapshots, event logs, grades and results) lies beside `work/`, so the parent of the agent's working directory holds only what the agent is given.
+- **Access is detected from paths in the tool calls:** a path that resolves, from the folder the shell is in, into the folder of the runs outside this run's `work/`, or into the catalogs of the cases, makes the run invalid and is named. Only a path that names something there counts, and a folder only as a whole word, so that a link in a text is no access. A path assembled in a script or from variables, a relative path after a change of directory that cannot be followed, and a search of the whole disk are not detected. The folder of the runs is one of its own.
+- **An error inside a check never decides anything.** Every check runs on its own. An exception becomes an observation for the whole run with the check's name and the error, which keeps the verdict from `passed`, is never a violation of the agent, and leaves the other checks and their violations standing. Where it was a check of the run's validity, a violation still shown gives `inconclusive`, not `failed`, since whether the run counts is unknown. Known faults of the input are handled where they occur, with their own message.
+
+**Why:** a path one level up is a natural step for an agent that looks for Hive's script, so keeping the records two levels away avoids losing runs to it; a sandbox would need means the runner does not have. Guarding each check is cheaper than knowing every way a future check can fail, and an unknown never improves a verdict.
+
+### D111. How a test shows its reason, where its invented input comes from, and personal paths (2026-12-19)
+
+Decided by the owner, after `improve` looked into how `make-eval-verdicts-trustworthy` was developed and verified. Stated in `docs/testing.md` ("1. Deterministic tests", "Checks of a run") and `AGENTS.md` ("Checks").
+
+- A test states its expectation where the rule acts and is trusted only once it has failed for its own reason. An overall verdict and the specific behavior that produced it are two things, and a test of one behavior shows that behavior.
+- Invented input that stands for another program's output takes its form from independently observed output wherever practical. The version it was observed with is recorded, a form nobody observed is named as assumed, and an earlier observation that still fits is reused rather than repeated. The accepted alternatives of a check include what the skill itself prescribes.
+- A test in `tests/distribution` refuses a path that names a folder of one user's machine in any tracked file. Placeholders, generic examples and technical references stay allowed, with narrow exceptions, each shown by a test.
+- D109's rule on verification scripts stands in `AGENTS.md`, where agents read it. Evidence refers to things outside the repository in a way that can be followed again, never by a personal path.
+- A guard against tests that leave state behind is deferred to separate work, which first looks at what `unittest` and better isolation practice already offer (`ideas/tooling-test-isolation/`).
+- Claims that something holds everywhere, made without naming the search they rest on, are kept as an idea for Hive itself (`ideas/exhaustive-verification-claims/`). They are taken up through `specify` once reproduced.
+
+**Why:** in that change, tests passed for reasons other than the behavior they were about, and code and tests shared wrong guesses about npm, Node, Git, Claude Code and Hive's own skills. Personal paths reached evidence and a test twice, and verification scripts were lost with a scratchpad. Left out: a check of personal paths by written rule alone, which already existed and was missed twice; and trials with fresh agents for these texts, not authorized now, so their effect on agents is not shown.
+
 ## Scope of the design sessions
 
 The owner limited the first sessions to the core of the framework (D1 to D16). The skill roster was decided in its own session and is recorded in [skills.md](skills.md) (D17 to D28). The personas were decided in their own session and are recorded in [personas.md](personas.md) (D29 to D34; D51 was added when the persona documents were written). The shared documents were decided in their own session and are recorded above (D35 to D47); D49, D50, D52 and D53 were added while the skills were written, D54 and D55 while they were evaluated. D64 and D65 were added on 2026-12-11, after the initial evaluation, and D66 on 2026-12-12, after the reliability investigation. Decided in separate sessions, not here:

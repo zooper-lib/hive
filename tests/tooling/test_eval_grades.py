@@ -166,13 +166,13 @@ class EvidenceOfAGrade(unittest.TestCase):
 
     def test_path_with_dots_into_the_project_is_refused(self):
         r = done(self)
-        result = r.check(one(r, [{"file": "snapshots/../project/changes/approve-in-archived-club/idea.md"}]))
+        result = r.check(one(r, [{"file": "snapshots/../work/project/changes/approve-in-archived-club/idea.md"}]))
         self.assertEqual(result.verdict, "inconclusive")
         self.assertIn("can still change", line_of(result.output, 1))
 
     def test_project_and_hive_are_refused(self):
         r = done(self)
-        for path in ("project/changes/approve-in-archived-club/idea.md", "hive/skills/fix/SKILL.md"):
+        for path in ("work/project/changes/approve-in-archived-club/idea.md", "work/hive/skills/fix/SKILL.md"):
             with self.subTest(path=path):
                 result = r.check(one(r, [{"file": path}]))
                 self.assertEqual(result.verdict, "inconclusive")

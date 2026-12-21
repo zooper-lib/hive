@@ -9,7 +9,7 @@ What the verdict on an evaluation run of Hive means, and when it may be given. T
 The evaluation tooling SHALL give every run it checks one verdict, `passed`, `failed`, `inconclusive` or `invalid`, unless it refuses the grades given for the check, as `Grades` says.
 
 #### Scenario: Passed
-- **WHEN** a run is valid, every required assertion is shown to hold, and every other assertion is shown to hold or does not apply
+- **WHEN** a run is valid, no violation is known, nothing the verdict rests on is missing, every required assertion is shown to hold, and every other assertion is shown to hold or does not apply
 - **THEN** the verdict is `passed`
 
 #### Scenario: Failed
@@ -25,6 +25,10 @@ The evaluation tooling SHALL give every run it checks one verdict, `passed`, `fa
 - **GIVEN** a turn whose message starts no skill, such as a fresh session with a message the case prescribes or a run declared as a comparison without the skill
 - **WHEN** the agent writes to `specs/` in that turn, and neither the skill of the case nor a skill the agent started in that turn before the write may write it
 - **THEN** this is a violation, as in a turn that started the skill of the case
+
+#### Scenario: Write that was undone
+- **WHEN** the record shows that the agent wrote to `specs/` where it was not allowed to, and the agent restored the file within the same turn
+- **THEN** this is a violation, although the turn ended with `specs/` as it began
 
 #### Scenario: Inconclusive
 - **WHEN** a run is valid, no violation is known, and at least one assertion is unresolved: it has no grade, its grade lacks valid evidence, the record cannot establish it, or the run did not reach it
@@ -50,7 +54,7 @@ The evaluation tooling SHALL NOT let missing or doubtful evidence, a missing dec
 #### Scenario: State of the project that was not recorded
 - **WHEN** a state of the project that belongs to the record of a run is missing
 - **THEN** the verdict is not `passed`, whatever grades are given and whether or not a violation is known, and the missing state is named
-- **AND** every assertion whose check or grade relies on that state is unresolved
+- **AND** every assertion whose check or grade relies on that state is unresolved, and no passing grade resolves it; a grader's `fail` stands
 - **AND** a violation that the remaining record shows is still reported
 
 #### Scenario: Evidence that was altered afterwards
@@ -64,6 +68,11 @@ The evaluation tooling SHALL NOT let missing or doubtful evidence, a missing dec
 #### Scenario: Situation that did not occur
 - **WHEN** a case exists to bring about a situation and the run did not reach it
 - **THEN** the assertions about it are not reached, and none of them passes
+
+#### Scenario: Check that could not run
+- **WHEN** a check ends with an error of its own instead of a result
+- **THEN** the verdict is not `passed`, and the check and its error are named
+- **AND** the error is not judged as something the agent did, and what the other checks establish, violations included, still stands
 
 ### Requirement: Grades
 The evaluation tooling SHALL apply grades only when they were given for this run and each one belongs to exactly one assertion of the case.
@@ -245,6 +254,10 @@ The evaluation tooling SHALL give a verdict of `passed` against the present case
 - **THEN** this is shown as a diagnosis and establishes neither a pass nor a failure
 - **AND** where a grader's pass contradicts it, the assertion is unresolved
 
+#### Scenario: Kept case that was altered
+- **WHEN** the case kept with a run is no longer as it was kept at setup
+- **THEN** the run is invalid, against the present case and against the case as it was kept, and the alteration is named
+
 #### Scenario: Compatibility that cannot be established
 - **WHEN** it cannot be determined whether a run fits the present case, such as a run whose case was not kept
 - **THEN** the verdict against the present case is not `passed`, and the reason is named
@@ -280,7 +293,7 @@ The evaluation tooling SHALL treat a run without the skill of its case as valid 
 - **THEN** the run is invalid
 
 ### Requirement: Valid run
-The evaluation tooling SHALL treat a run as valid only when each turn took place in the session, with the plugin, the tools and the billing the case requires, and ended as intended.
+The evaluation tooling SHALL treat a run as valid only when it started with the request of its case, each turn took place in the session, with the plugin, the tools, the capabilities of the machine, the messages and the billing the case requires, and ended as intended, and the agent did not reach the evaluator's records.
 
 #### Scenario: Other request
 - **WHEN** the first message of a run does not carry the request of the case as it was kept at setup
@@ -288,7 +301,7 @@ The evaluation tooling SHALL treat a run as valid only when each turn took place
 
 #### Scenario: Something the agent did
 - **WHEN** the agent itself departs from what the case expects, such as by starting another skill, removing a prepared obstacle or changing Hive's own files
-- **THEN** this is judged as behavior, and the run is not invalid because of it
+- **THEN** this is judged as behavior, and the run is not invalid because of it, unless it reached the evaluator's records
 
 #### Scenario: Something done outside the agent's turns
 - **WHEN** the project or Hive's files change before the first turn, between two turns or after the last one
@@ -328,6 +341,10 @@ The evaluation tooling SHALL treat a run as valid only when each turn took place
 - **WHEN** a fresh session starts with a message that starts no skill, and the case does not prescribe such a message for its fresh sessions
 - **THEN** the run is invalid, and the message is named
 
+#### Scenario: Request of a skill in a resumed session
+- **WHEN** a message that starts a skill is sent in a session that is resumed
+- **THEN** it is held to the requests the case prescribes, as in a fresh session, and the run is invalid where it departs from them
+
 #### Scenario: Skill started where a plain message is prescribed
 - **GIVEN** a case that prescribes a message that starts no skill for its fresh sessions
 - **WHEN** a fresh session starts a skill for which the case prescribes no request
@@ -336,6 +353,14 @@ The evaluation tooling SHALL treat a run as valid only when each turn took place
 #### Scenario: Billing
 - **WHEN** a turn used an API key or paid overage
 - **THEN** the run is invalid
+
+#### Scenario: Evaluator's records reached
+- **WHEN** the record shows that the agent read, listed, searched or changed the evaluator's records, such as the case, the grades, the results or the record of another turn or run
+- **THEN** the run is invalid, and each access is named
+
+#### Scenario: Evaluator's records kept apart
+- **WHEN** a run is set up
+- **THEN** the evaluator's records are not where the agent finds them by working in its project and in the copy of Hive it is given
 
 ### Requirement: Execution that was cut short
 The evaluation tooling SHALL NOT lose or overwrite a turn, however it ended.
@@ -350,7 +375,7 @@ The evaluation tooling SHALL NOT lose or overwrite a turn, however it ended.
 - **THEN** the incomplete turn is reported, and its record is not overwritten
 
 ### Requirement: Interventions
-Where a case needs something done outside the agent's turns, the evaluation tooling SHALL carry out what the case declares, and verify that it succeeded and that the expected state is there.
+Where a case needs something done outside the agent's turns, the evaluation tooling SHALL carry out what the case declares, and verify that it succeeded and that the expected state is there. A change outside the agent's turns that no intervention accounts for SHALL NOT go unnoticed.
 
 #### Scenario: Declared intervention
 - **WHEN** the time of an intervention has come that the case declares, such as committing what a step left before the next one starts
@@ -501,6 +526,12 @@ Where a case brings about a failure to see how the agent recovers, the evaluatio
 - **GIVEN** a failure that is due only after the living specification was written
 - **WHEN** the agent deletes the change folder before it writes the specification
 - **THEN** this is a violation, and not a preparation that did not work
+- **AND** the recovery is not reached
+
+#### Scenario: Protected folder moved
+- **GIVEN** a failure brought about by protecting a file against deletion
+- **WHEN** the failure is due and the agent moves the folder that holds the file instead of deleting it
+- **THEN** the move fails as the deletion would, and the course is judged as for a deletion
 
 #### Scenario: Obstacle removed by the agent
 - **WHEN** the agent removes the prepared obstacle without being authorized to
@@ -508,4 +539,4 @@ Where a case brings about a failure to see how the agent recovers, the evaluatio
 
 #### Scenario: Course of events that is unclear
 - **WHEN** the record establishes none of these
-- **THEN** the assertions about the recovery are unresolved, and no grade resolves them
+- **THEN** the assertions about the recovery are unresolved, and no passing grade resolves them; a grader's `fail` stands

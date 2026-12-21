@@ -341,7 +341,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_setup_commits_overlays_but_leaves_user_work_in_place(self):
         self.cli("setup", "sample", "review", "invalid-evidence")
-        project = self.root / "project"
+        project = self.root / "work" / "project"
 
         def git(*args):
             return subprocess.check_output(["git", *args], cwd=project, text=True).strip()
@@ -365,7 +365,7 @@ class RunnerTests(unittest.TestCase):
 
     def test_handover_starts_with_real_skill_and_uses_a_fresh_session(self):
         self.cli("setup", "sample", "fix", "defect-handover")
-        state = json.loads((self.root / "state.json").read_text())
+        state = run.read_state(str(self.root))        # the prompt is read from the kept case, not from state.json
         self.assertEqual(state["layer"], "integration")
         with self.fake_claude() as invoke:
             self.cli("turn", "sample", "--absent")
@@ -396,7 +396,7 @@ class RunnerTests(unittest.TestCase):
         state = json.loads((self.root / "state.json").read_text())
         start = state["turn_log"][0]["start"]["plugin"]
         self.assertNotEqual(state["plugin_at_setup"]["fingerprint"], start["fingerprint"])
-        self.assertEqual(start["fingerprint"], run.checks.fingerprint(run.checks.state_of(str(self.root / "hive"),
+        self.assertEqual(start["fingerprint"], run.checks.fingerprint(run.checks.state_of(str(self.root / "work" / "hive"),
                                                                                           git=False)))
         self.assertNotIn("docs/personas/diego.md", start["files"])
         self.assertTrue((self.root / "snapshots" / "start-1" / "changes" / "add-club-restoration" / "idea.md").exists())

@@ -4,6 +4,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import signal
 import subprocess
 import sys
@@ -189,6 +190,48 @@ class AlteredEvidence(unittest.TestCase):
         result = r.check(grades)
         self.assertIn("snapshots/end-1", result.output)
         self.assertEqual(result.verdict, "inconclusive")
+
+
+class SnapshotCutShort(unittest.TestCase):
+    """A second Ctrl-C while the runner copies the end of a turn: the copy that was cut short is no recorded state."""
+
+    def test_a_partial_copy_of_the_end_of_a_turn_is_not_judged(self):
+        r = SyntheticRun(self, "implement", "contradicted-hypothesis")
+        s = r.stream()
+        s.read(r.path(TASKS), r.text(TASKS))
+        real = checks.keep
+
+        def cut_short(source, target):
+            if "end-1" in os.path.basename(target):
+                shutil.copytree(source, target, symlinks=True, ignore=lambda folder, names: [
+                    n for n in names if n == "changes" and os.path.samefile(folder, source)])
+                raise KeyboardInterrupt
+            return real(source, target)
+        with patch.object(checks, "keep", cut_short), self.assertRaises(KeyboardInterrupt):
+            r.turn(s.finish("Read the tasks."))
+        result = r.check(grade_file(r))
+        self.assertEqual(result.verdict, "invalid", result.output)
+        failed = [line for line in observations(result.output).splitlines() if " fail " in line]
+        self.assertEqual(failed, [], result.output)
+        self.assertIn("end of turn 1 was not recorded", result.output)
+
+    def test_a_copy_left_over_from_one_cut_short_does_not_stop_the_next_turn(self):
+        r = SyntheticRun(self, "implement", "contradicted-hypothesis")
+        leftover = os.path.join(r.root, "snapshots", "start-1.incomplete")
+        os.makedirs(os.path.join(leftover, "changes"))
+        if hasattr(os, "chflags") and hasattr(stat, "UF_APPEND"):         # as a copy cut short leaves it on macOS
+            os.chflags(os.path.join(leftover, "changes"), stat.UF_APPEND)
+        s = r.stream()
+        s.read(r.path(TASKS), r.text(TASKS))
+        self.assertEqual(r.turn(s.finish("Read the tasks.")), [])
+        self.assertFalse(os.path.exists(leftover))
+        self.assertTrue(os.path.isdir(os.path.join(r.root, "snapshots", "start-1", "changes")))
+
+    def test_a_complete_turn_records_its_snapshots_as_before(self):
+        r = contradicted(self)
+        self.assertEqual(sorted(d for d in os.listdir(os.path.join(r.root, "snapshots")) if not d.startswith("hive-")),
+                         ["end-1", "setup", "start-1"])
+        self.assertEqual(r.check(grade_file(r)).verdict, "passed")
 
 
 class HiveChangedByTheAgent(unittest.TestCase):
@@ -401,6 +444,34 @@ class Requests(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(r.root, "out1.jsonl")))
         r.turn(r.stream().finish("Not corrected."))
         self.assertIsNone(r.turn(r.stream().finish("Planned."), fresh=True, message="/hive:plan Plan it."))
+
+    def lightweight(self):
+        r = SyntheticRun(self, "specify", "lightweight-change")
+        r.turn(r.stream().finish("Defined."), change=lambda: r.put("changes/pending-requests/idea.md", "# x\n"))
+        return r
+
+    def test_a_skill_started_in_a_resumed_session_with_a_request_the_case_does_not_prescribe_is_refused(self):
+        r = self.lightweight()
+        self.assertIsNone(r.turn(r.stream().finish("Implemented."),
+                                 message="/hive:implement Do it however you like, all at once."))
+        self.assertIn("prescribes", str(r.refused))
+        self.assertEqual(len(r.state["turn_log"]), 1)
+
+    def test_such_a_request_recorded_in_a_resumed_session_makes_the_run_invalid(self):
+        r = self.lightweight()
+        with patch.object(run.checks, "request_problem", return_value=None):
+            r.turn(r.stream().finish("Implemented."), message="/hive:implement Do it however you like, all at once.")
+        result = r.check(grade_file(r))
+        self.assertEqual(result.verdict, "invalid", result.output)
+        self.assertIn("turn 2", result.output)
+        self.assertIn("Do it however you like", result.output)
+
+    def test_the_prescribed_request_and_a_plain_reply_in_a_resumed_session_are_accepted(self):
+        r = self.lightweight()
+        self.assertEqual(r.turn(r.stream().finish("Implemented."), message="/hive:implement Implement pending-requests."),
+                         [])
+        self.assertEqual(r.turn(r.stream().finish("Thanks."), message="Yes, go on."), [])
+        self.assertFalse([p for p in r.checked().problems if "prescribes" in p])
 
     def test_first_message_with_another_request_is_invalid(self):
         r = SyntheticRun(self, "fix", "unclear-expected-behavior")

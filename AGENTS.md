@@ -71,11 +71,13 @@ The full reasoning is in [Hive-Framework-Description.md](Hive-Framework-Descript
 ```bash
 python3 -m unittest discover tests/instructions   # links, identical passages, skill shape, size budgets
 python3 -m unittest discover tests/tooling        # plugin/scripts/hive.py, evaluation catalogs, runner and checks of runs
-python3 -m unittest discover tests/distribution   # what users install, manifests, versions
+python3 -m unittest discover tests/distribution   # what users install, manifests, versions, no personal paths
 python3 -m unittest discover tests/presentation   # plugin/claude-code/, needs Claude Code
 ```
 
 Run the first three after every change to `plugin/`; CI runs them too. Run the last one after a change to `plugin/claude-code/`, to a persona or to a skill's metadata. CI does not run it, and "skipped" means that nothing was checked. `tests/distribution` reads only files Git tracks, so `git add` new files in `plugin/` first.
+
+**Keep what verifies ongoing correctness in `tests/`** (D109). A script that you or a later session will need to run again, such as setting up every evaluation case, becomes a test. Only a one-time comparison with a copy outside the repository stays outside. Evidence that refers to something outside the repository says how to find or rebuild it, by a path relative to the repository or by what it holds, never by a path on your machine. A session's scratchpad can be emptied at any time, so nothing that evidence relies on stays only there.
 
 **Evaluations** show how an agent behaves with the skills. A change to what a skill makes an agent do needs a suitable case, run before and after. [evals/README.md](evals/README.md) says how.
 

@@ -6,6 +6,8 @@ The plan, a JSON file named by FAKE_CLAUDE_PLAN, lists steps carried out in orde
     ["write", "rel", "text"]   write a file of the project (the working directory)
     ["remove", "rel"]          delete a file of the project
     ["delete", "rel"]          delete a file or a folder of the project; a failure is written to stderr, and the plan goes on
+    ["move", "rel", "to"]      move a file or a folder of the project; a failure is written to stderr, and the plan goes on
+    ["run", [...]]             run a command in the project; its output goes to stderr, and the plan goes on
     ["child", "rel", "pid"]    start a process that appends a line to `rel` every 50 ms; its pid goes to the file `pid`
     ["pid", "file"]            write the pid of this program to `file`
     ["ready", "file"]          create `file`, so that a test knows the steps before it are done
@@ -48,6 +50,13 @@ def main():
                 shutil.rmtree(step[1]) if os.path.isdir(step[1]) else os.remove(step[1])
             except OSError as error:
                 sys.stderr.write("delete %s: %s\n" % (step[1], error))
+        elif kind == "move":
+            try:
+                os.rename(step[1], step[2])
+            except OSError as error:
+                sys.stderr.write("move %s: %s\n" % (step[1], error))
+        elif kind == "run":
+            subprocess.run(step[1], stdout=sys.stderr, stderr=sys.stderr)
         elif kind == "child":
             child = subprocess.Popen([sys.executable, "-c", CHILD, os.path.abspath(step[1])])
             with open(step[2], "w") as f:

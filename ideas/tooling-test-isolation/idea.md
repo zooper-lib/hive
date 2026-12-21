@@ -1,0 +1,28 @@
+# Tests of the evaluation tooling that leave state behind
+
+## What and why
+
+During the change `make-eval-verdicts-trustworthy`, tests in `tests/tooling` twice left state behind for the tests after them. Each time, tests in other modules failed, and only in a full serial run, far from the cause. A leaked replacement of a function can also make a later test pass that should fail. Each leak was corrected where it occurred, but nothing catches the next one. Deferred to separate work by the owner on 2026-12-19 (D111).
+
+## What was found
+
+- **Cleanups that never ran (task 12, 2026-12-18).** `AssertionIdentity.contradicted` built its run through an object made by hand, whose cleanups were never registered with a test. Its run folder, its environment and the replacement of the protection stayed in place for the later tests, and the tests with the real protection failed only in the whole suite. Its cleanups now run with the test that uses it.
+- **Patches restored in the wrong order (task 15.49, 2026-12-19).** A test set `GIT_DIR`, `GIT_INDEX_FILE` and `GIT_WORK_TREE` in a `with` block and built its run inside it. The run's own `patch.dict(os.environ, ...)` captured the environment with these variables, and stopping it at cleanup, after the `with` had ended, put them back. Nine tests of other modules failed in the full run. The variables are now lifted after that patch.
+- **Protection flags left on disk.** Tests with the real protection that failed during development left `uchg` and `uappnd` flags in temporary folders, which `chflags -R nouchg,nouappnd` had to clear. `shutil.rmtree(..., True)` in the cleanups hides a folder it could not remove. The new tests lift the flags through `run.release` in their cleanup.
+
+## Approach proposed, not decided
+
+Let `tests/tooling/synthetic.py` provide `setUpModule` and `tearDownModule`, imported by every module that sets up runs. They would compare the environment variables, the working directory and the functions of `run`, `checks` and `evidence` at the start and end of each module, and fail the module that leaves something behind, naming it. It would be shown to work by putting back the two leaks above.
+
+## Directions, not decided
+
+The owner asked to look first at established mechanisms and practice before a guard that inspects the internals of modules:
+
+- `patch` as a decorator or context manager instead of `start` and `stop` in cleanups, so that patches are undone in the reverse order of being made.
+- `addCleanup` registered at the moment each patch or folder is made, and `TestCase.enterContext` where the supported Python versions have it (3.11 and later).
+- Cleanups that fail loudly where a folder cannot be removed, instead of `ignore_errors`.
+- Running each module in its own process, which keeps a leak from reaching other modules but also hides it.
+
+## Open Questions
+
+- Do these practices remove the causes found, or is a guard still needed, and at what cost to the suite's time?

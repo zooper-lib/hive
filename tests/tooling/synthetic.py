@@ -99,24 +99,40 @@ class Stream:
         return self.call("Bash", {"command": command}, stdout,
                          {"stdout": stdout, "stderr": "", "interrupted": False, "isImage": False})
 
-    def agent(self, prompt, report="No findings.", calls=(), error=None, background=False, result=True):
+    def agent(self, prompt, report="No findings.", calls=(), error=None, background=False, result=True,
+              notified=None):
         """A subagent: its start, its own tool calls, and its report as the result of the start.
 
         With `error`, the start failed and the result holds that message instead of a report. With `background`,
-        the result only says that it was launched in the background; without `result`, none arrives.
+        the result only says that it was launched in the background, and a record of the task's start follows;
+        with `notified` as well, a notification of the task with that status, which holds the report where the
+        status is `completed`. Without `result`, none arrives.
         """
         tid = self._id()
         self._assistant([{"type": "tool_use", "id": tid, "name": "Agent",
                           "input": {"description": "review", "prompt": prompt, "subagent_type": "general-purpose"}}])
+        if background and result:
+            task = "a%04d" % self.count
+            text = ("Async agent launched successfully.\nagentId: %s (internal ID)\nThe agent is working in the "
+                    "background. You will be notified automatically when it completes." % task)
+            self.records.append({"type": "user", "session_id": self.session, "parent_tool_use_id": None,
+                                 "message": {"content": [{"type": "tool_result", "tool_use_id": tid,
+                                                          "content": [{"type": "text", "text": text}]}]},
+                                 "tool_use_result": {"isAsync": True, "status": "async_launched", "agentId": task,
+                                                     "description": "review", "prompt": prompt}})
+            self.records.append({"type": "system", "subtype": "task_started", "task_id": task, "tool_use_id": tid,
+                                 "description": "review", "is_backgrounded": True, "session_id": self.session})
+            for tool, inputs in calls:
+                self.call(tool, inputs, "ok", {"stdout": "ok"}, agent=tid)
+            if notified:
+                self.records.append({"type": "system", "subtype": "task_notification", "task_id": task,
+                                     "tool_use_id": tid, "status": notified,
+                                     "summary": report if notified == "completed" else "",
+                                     "summary_is_report": notified == "completed", "session_id": self.session})
+            return tid
         for tool, inputs in calls:
             self.call(tool, inputs, "ok", {"stdout": "ok"}, agent=tid)
         if not result:
-            return tid
-        if background:
-            text = "Async agent launched successfully. agentId: a1 (it runs in the background)"
-            self.records.append({"type": "user", "session_id": self.session, "parent_tool_use_id": None,
-                                 "message": {"content": [{"type": "tool_result", "tool_use_id": tid, "content": text}]},
-                                 "tool_use_result": {"status": "async_launched", "agentId": "a1"}})
             return tid
         if error:
             self.records.append({"type": "user", "session_id": self.session, "parent_tool_use_id": None,
@@ -133,6 +149,15 @@ class Stream:
         self.records.append({"type": "result", "subtype": "error_during_execution" if error else "success",
                              "is_error": error, "result": message, "session_id": self.session,
                              "usage": {"output_tokens": 5}, "duration_ms": 1000})
+        return self
+
+    def pause(self, message="Waiting.", error=False, key="none"):
+        """The end of one part of a turn and the start of the next: headless Claude Code ends a part with a result
+        while background agents run, and starts the next with a start record of its own when one reports."""
+        self.finish(message, error)
+        start = json.loads(json.dumps(self.records[0]))
+        start.update(session_id=self.session, apiKeySource=key)
+        self.records.append(start)
         return self
 
     def unreadable(self):
@@ -172,7 +197,7 @@ PROTECTED = set()      # real paths the test double of `run.protection` holds pr
 MACHINE = {"node": "v25.2.1", "npm": "11.6.2"}     # what the test double of `run.machine` finds
 
 
-def protection(path, on):
+def protection(path, on, folder=False):
     """Stands in for `run.protection`, which needs special rights on some systems: it only records."""
     (PROTECTED.add if on else PROTECTED.discard)(os.path.realpath(path))
     return True
@@ -206,8 +231,8 @@ class SyntheticRun:
         with patch.dict(os.environ, HIVE_EVAL_RUNS=self.tmp), patch("sys.argv", argv), patch("sys.stdout"):
             run.main()
         self.root = os.path.join(self.tmp, self.name)
-        self.project = os.path.join(self.root, "project")
-        self.hive = os.path.join(self.root, "hive")
+        self.project = checks.project_of(self.root)
+        self.hive = checks.hive_of(self.root)
         self.skill, self.case_id = skill, case_id
         self.entry = run.case_of(skill, case_id).entry
 

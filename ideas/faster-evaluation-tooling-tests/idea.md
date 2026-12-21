@@ -18,6 +18,8 @@ Measured on 2026-12-19 on macOS with Node v25.2.1, with the working tree of that
 
 Nothing was measured on Linux.
 
+**Two tests are sensitive to load** (2026-12-19, during the second round of corrections). `TurnProcess.test_a_interrupted_as_announced` and `test_b_interrupted_without_announcement` in `tests/tooling/test_eval_record.py` time out after 30 s in `communicate` when the modules run in five parallel processes; they did so 3 times of 3 on an untouched copy of the commit before that round, and pass alone and in a serial run. Running the modules in parallel, as suggested below, needs this solved first.
+
 ## Directions, not decided
 
 - Compute a state's fingerprint once per `check` instead of once per use, or read the Git state with fewer commands.

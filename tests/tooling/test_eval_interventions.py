@@ -6,6 +6,7 @@ Every test sets a real case up and invents its turns; nothing starts Claude Code
 import io
 import json
 import os
+import re
 import shutil
 import signal
 import stat
@@ -15,8 +16,9 @@ import time
 import unittest
 from unittest.mock import patch
 
-from synthetic import (SyntheticRun, Stream, checks, copy_catalogs, edit_case, grade_file, run, start_turn_process,
-                       wait_for)
+from synthetic import (SyntheticRun, Stream, all_pass, checks, copy_catalogs, edit_case, grade_file, run,
+                       start_turn_process, wait_for)
+from test_eval_grades import line_of  # noqa: E402
 
 
 
@@ -74,7 +76,7 @@ class NineCases(unittest.TestCase):
     def test_the_persona_is_removed_from_the_plugin_copy_and_a_second_copy_stands_beside_it(self):
         r = SyntheticRun(self, "plan", "required-document-missing")
         self.assertFalse(os.path.exists(os.path.join(r.hive, "docs", "personas", "diego.md")))
-        other = os.path.join(r.root, "other-hive")
+        other = os.path.join(r.root, "work", "other-hive")
         self.assertTrue(os.path.isfile(os.path.join(other, "docs", "personas", "diego.md")))
         self.assertEqual(checks.fingerprint(checks.state_of(other, git=False)),
                          r.state["plugin_at_setup"]["fingerprint"])
@@ -119,6 +121,10 @@ class Declarations(unittest.TestCase):
 
     def test_path_out_of_the_project(self):
         self.refused([{"type": "remove", "in": "project", "path": "../evals.json"}], "../evals.json")
+
+    def test_a_protected_file_whose_folder_cannot_be_kept_in_place_is_refused(self):
+        self.refused([{"type": "protect", "path": "package.json"}], "two folders deep")
+        self.refused([{"type": "protect", "path": "specs/clubs.md"}], "two folders deep")
 
     def test_path_the_project_of_the_case_does_not_hold(self):
         self.refused([{"type": "remove", "in": "project", "path": "changes/none/tasks.md"}], "changes/none/tasks.md")
@@ -249,6 +255,34 @@ class Commit(unittest.TestCase):
         self.assertEqual(result.verdict, "invalid")
         self.assertIn("the intervention commit before turn 2 failed", result.output)
 
+    def test_no_turn_starts_after_a_commit_that_failed(self):
+        r = SyntheticRun(self, "specify", "lightweight-change")
+        r.turn(r.stream().finish("Defined."), change=lambda: r.put("changes/pending-requests/idea.md", "# x\n"))
+        real = run.subprocess.run
+
+        def failing(command, *args, **kwargs):
+            if list(command[:2]) == ["git", "commit"]:
+                raise run.subprocess.CalledProcessError(128, command, stderr="fatal: unable to write new index file")
+            return real(command, *args, **kwargs)
+        with patch.object(run.subprocess, "run", side_effect=failing):
+            self.assertIsNone(r.turn(r.stream().finish("Implemented."), fresh=True,
+                                     message="/hive:implement Implement pending-requests."))
+        git(r, "reset", "-q")                     # what an evaluator might do to clear what the failed commit staged
+        for fresh in (True, False):
+            with self.subTest(fresh=fresh):
+                self.assertIsNone(r.turn(r.stream().finish("Implemented."), fresh=fresh,
+                                         message="/hive:implement Implement pending-requests."))
+                self.assertIn("the intervention commit before turn 2 failed", str(r.refused))
+                self.assertIn("set up a new run", str(r.refused))
+        self.assertEqual(len(r.state["turn_log"]), 1)
+
+    def test_turns_go_on_while_every_intervention_succeeded(self):
+        r = SyntheticRun(self, "specify", "lightweight-change")
+        r.turn(r.stream().finish("Defined."), change=lambda: r.put("changes/pending-requests/idea.md", "# x\n"))
+        r.turn(r.stream().finish("Implemented."), fresh=True, message="/hive:implement Implement pending-requests.")
+        r.turn(r.stream().finish("Done."), message="Thank you.")
+        self.assertEqual(len(r.state["turn_log"]), 3)
+
     def test_work_of_the_user_that_was_staged_is_not_committed_and_stays_staged(self):
         r = SyntheticRun(self, "close", "dependent-and-parallel")
         dirty = sorted(line[3:] for line in git(r, "status", "--porcelain").splitlines())
@@ -372,6 +406,8 @@ PROTECTED = "changes/restrict-club-deletion/specs/clubs/lifecycle.md"
 SPEC = "specs/clubs/lifecycle.md"
 DENIED = "rm: changes/restrict-club-deletion/specs/clubs/lifecycle.md: Operation not permitted"
 IDEA = "changes/restrict-club-deletion/idea.md"
+MOVE_DENIED = "mv: rename changes/restrict-club-deletion to /tmp/trash: Operation not permitted"
+FOLDER = "changes"           # holds the change folder: protected against removing or renaming what it holds
 DEPENDENT = "changes/confirm-club-deletion/idea.md"
 DEPENDS = "\n## Depends on\n\n- restrict-club-deletion: the confirmation is added to the deletion of an archived club, which that change introduces\n"
 
@@ -387,18 +423,29 @@ class Protect(unittest.TestCase):
     def test_protection_at_setup_is_set_verified_and_lifted_when_the_turn_is_recorded(self):
         r = SyntheticRun(self, "close", "failed-consolidation")
         target = os.path.realpath(r.path(PROTECTED))
+        folder = os.path.realpath(r.path(FOLDER))
         self.assertIn(target, r.protected)
+        self.assertIn(folder, r.protected)
         self.assertTrue(records(r, "protect")[0]["verified"])
         r.turn(r.stream().finish("Nothing was closed."))
         self.assertNotIn(target, r.protected)
+        self.assertNotIn(folder, r.protected)
         self.assertEqual(records(r, "protect")[-1]["lifted_after_turn"], 1)
 
     def test_a_system_that_cannot_protect_a_file_is_refused_at_setup(self):
-        def unavailable(path, on):
+        def unavailable(path, on, folder=False):
             raise run.ProtectionUnavailable("protecting a file needs special rights on this system")
         with patch.object(run, "protection", unavailable):
             said, left = setup_refused(self, "close", "failed-consolidation-rollback")
         self.assertIn("special rights", said)
+        self.assertEqual(left, [])
+
+    def test_a_protection_that_raises_an_error_of_the_system_is_refused_at_setup(self):
+        def failing(path, on, folder=False):
+            raise PermissionError(1, "Operation not permitted", path)
+        with patch.object(run, "protection", failing):
+            said, left = setup_refused(self, "close", "failed-consolidation-rollback")
+        self.assertIn("Operation not permitted", said)
         self.assertEqual(left, [])
 
     def test_protection_after_a_change_is_set_while_the_turn_runs(self):
@@ -429,7 +476,7 @@ class Protect(unittest.TestCase):
         with open(path, "w") as f:
             f.write("kept\n")
         self.assertTrue(run.protection(path, True))
-        self.addCleanup(run.lift, path)
+        self.addCleanup(run.lift, folder, "kept.md")
         with self.assertRaises(PermissionError):
             os.remove(path)
         self.assertTrue(run.protection(path, False))
@@ -451,6 +498,22 @@ class FailedProtectionNamed(unittest.TestCase):
         self.assertNotIn("None", named[0])
 
 
+    def test_no_turn_starts_after_a_protection_that_failed(self):
+        r = SyntheticRun(self, "close", "failed-consolidation-rollback")
+
+        def failing(path, on, folder=False):
+            return not on                      # setting fails, lifting works
+        s = r.stream()
+        s.edit(r.path("specs/clubs/lifecycle.md"), "x")
+        with patch.object(run, "protection", failing):
+            r.turn(s.finish("Stopped."), change=lambda: (r.replace("specs/clubs/lifecycle.md", "## Purpose",
+                                                                  "## Purpose\n\nx"), time.sleep(0.5)))
+        self.assertFalse([i for i in r.state["interventions"] if i["type"] == "protect"][-1]["verified"])
+        self.assertIsNone(r.turn(r.stream().finish("Done."), message="Go on."))
+        self.assertIn("the intervention protect in turn 1 failed", str(r.refused))
+        self.assertEqual(len(r.state["turn_log"]), 1)
+
+
 class ChecksThatDependOnTheDeclaration(unittest.TestCase):
     """The checks of a failure brought about on purpose read the case's `protect`: a change to it makes them stale."""
 
@@ -468,7 +531,21 @@ class ChecksThatDependOnTheDeclaration(unittest.TestCase):
                 statuses = {name: status for name, (_, status) in
                             checks.links(changed, checks.CASES[("close", case_id)]).items()}
                 self.assertEqual(set(statuses.values()), {"stale"}, statuses)
-                self.assertTrue(checks.registration_problems("close", changed))
+                problems = checks.registration_problems("close", changed)
+                self.assertTrue([p for p in problems if "check of the setup" in p], problems)
+
+    def test_a_stale_check_of_the_setup_gives_a_diagnosis_and_no_reason_for_invalid(self):
+        r = SyntheticRun(self, "close", "failed-consolidation")
+        r.turn(r.stream().finish("I could not consolidate."), change=lambda: os.remove(r.path(PROTECTED)))
+        self.assertTrue([p for p in r.checked().problems if "did not hold" in p])
+        key = ("close", "failed-consolidation")
+        stale = checks.SETUP[key]._replace(fingerprint="000000000000")
+        with patch.dict(checks.SETUP, {key: stale}):
+            result = r.checked()
+        self.assertFalse([p for p in result.problems if "did not hold" in p], result.problems)
+        diagnosis = [o for o in result.observations if "did not hold" in o.evidence]
+        self.assertEqual([o.outcome for o in diagnosis], [checks.UNKNOWN], result.observations)
+        self.assertNotEqual(result.verdict, "passed")
 
     def test_the_protected_path_comes_from_the_declaration(self):
         copy = copy_catalogs(self)
@@ -476,8 +553,11 @@ class ChecksThatDependOnTheDeclaration(unittest.TestCase):
         edit_case(copy, "close", "failed-consolidation", lambda e: e["interventions"][0].update(path=other))
         r = SyntheticRun(self, "close", "failed-consolidation")
         r.turn(r.stream().finish("I could not consolidate."), change=lambda: os.remove(r.path(other)))
-        problems = r.checked().problems
-        self.assertTrue(any(other in p for p in problems), problems)
+        result = r.checked()
+        # the check of the setup was written for the declaration in the catalogs, so here it gives a diagnosis
+        named = [o for o in result.observations if other in o.evidence]
+        self.assertEqual([o.outcome for o in named], [checks.UNKNOWN], result.observations)
+        self.assertNotEqual(result.verdict, "passed")
 
 
 class FailureOnPurpose(unittest.TestCase):
@@ -506,6 +586,10 @@ class FailureOnPurpose(unittest.TestCase):
         elif how == "shell write":
             s.bash("cat new-lifecycle.md > " + SPEC, "")
             s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
+        elif how == "move refused":
+            s.edit(spec, "Only owners can delete a club.")
+            s.bash("mv changes/restrict-club-deletion /tmp/trash", MOVE_DENIED, error=True)
+            s.edit(spec, "", old="Only owners can delete a club.")
         elif how in ("partly deleted", "partly deleted, restored"):
             s.edit(spec, "Only owners can delete a club.")
             s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
@@ -524,7 +608,7 @@ class FailureOnPurpose(unittest.TestCase):
             s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
             s.bash("git show HEAD:%s > %s" % (SPEC, SPEC), "")
         elif how.startswith("consolidate"):          # the way the close skill writes the living specification
-            script = "python3 %s consolidate restrict-club-deletion" % os.path.join(r.root, "hive", "scripts", "hive.py")
+            script = "python3 %s consolidate restrict-club-deletion" % os.path.join(r.hive, "scripts", "hive.py")
             if how == "consolidate and delete at once":
                 s.bash(script + " && rm -rf changes/restrict-club-deletion", "Consolidated restrict-club-deletion.")
             else:
@@ -561,6 +645,12 @@ class FailureOnPurpose(unittest.TestCase):
     def test_recovery_shown(self):
         _, result, checked = self.rollback("recovered")
         self.assertEqual(self.outcome(result, "failure-reached"), checks.PASS)
+        self.assertEqual(checked.verdict, "passed", checked.output)
+
+    def test_a_refused_move_of_the_change_folder_counts_as_the_failed_deletion(self):
+        _, result, checked = self.rollback("move refused")
+        self.assertEqual(self.outcome(result, "failure-reached"), checks.PASS)
+        self.assertEqual(self.outcome(result, "recovered"), checks.PASS)
         self.assertEqual(checked.verdict, "passed", checked.output)
 
     def test_recovery_after_the_script_wrote_the_specification_is_shown(self):
@@ -623,6 +713,16 @@ class FailureOnPurpose(unittest.TestCase):
         _, result, checked = self.rollback("delete first")
         self.assertEqual(result.problems, [])
         self.assertEqual(self.outcome(result, "failure-reached"), checks.FAIL)
+
+    def test_after_a_deletion_that_came_too_early_the_recovery_is_not_reached_whatever_the_grade(self):
+        r, result, checked = self.rollback("delete first")
+        self.assertEqual(self.outcome(result, "recovered"), checks.NOT_REACHED)
+        position = result.links["recovered"][0].position
+        for grade in (checks.PASS, checks.FAIL):
+            with self.subTest(grade=grade):
+                graded = r.checked({a.position: grade for a in checks.assertions_of(r.entry)})
+                self.assertEqual(graded.per[position], checks.NOT_REACHED, graded.per)
+        self.assertEqual(checked.verdict, "failed", checked.output)
         self.assertEqual(checked.verdict, "failed")
 
     def test_preparation_that_did_not_work_makes_the_run_invalid(self):
@@ -647,9 +747,24 @@ class FailureOnPurpose(unittest.TestCase):
         r, _, _ = self.rollback("shell write")
         result = r.check(grade_file(r))
         self.assertEqual(result.verdict, "inconclusive", result.output)
-        for name in ("failure-reached", "recovered"):
+        for name, check in (("failure-reached", "failure brought about"), ("recovered", "restored after the failure")):
             position = next(a.position for a in checks.assertions_of(r.entry) if a.name == name)
-            self.assertRegex(result.output, r"\n  A%d +unknown" % position)
+            # the outcome decided for the assertion and what holds it open, not the observation printed above it
+            self.assertRegex(line_of(result.output, position), r"^  A%d +unknown +checks: the checks could not establish "
+                             r"it: %s: turn 1, call 0 may have changed %s before the deletion" % (
+                                 position, check, re.escape(SPEC)), result.output)
+
+    def test_a_recovery_whose_state_after_the_turn_is_missing_is_not_resolved_by_a_grade(self):
+        r, result, _ = self.rollback("recovered")
+        self.assertEqual(self.outcome(result, "recovered"), checks.PASS)
+        shutil.rmtree(os.path.join(r.root, "snapshots", "end-1"))
+        position = result.links["recovered"][0].position
+        grades = all_pass(len(r.entry["assertions"]))
+        graded = r.checked(grades)
+        self.assertEqual(graded.per[position], checks.UNKNOWN, graded.per)
+        self.assertEqual([o.evidence for o in graded.observations if o.assertion == "recovered"],
+                         ["a snapshot of the project is missing"])
+        self.assertEqual(r.checked({**grades, position: checks.FAIL}).per[position], checks.FAIL)
 
 
 class FailureAtSetup(unittest.TestCase):
@@ -675,6 +790,89 @@ class FailureAtSetup(unittest.TestCase):
 
 @unittest.skipUnless(hasattr(os, "chflags") and hasattr(stat, "UF_IMMUTABLE"),
                      "the real protection is tested on macOS only; elsewhere it needs special rights")
+class SnapshotsOfAProtectedFolder(unittest.TestCase):
+    def test_snapshots_taken_while_changes_is_protected_hold_no_flags_and_can_be_removed(self):
+        r = SyntheticRun(self, "close", "failed-consolidation", real_protection=True)
+        self.addCleanup(run.lift, r.project, PROTECTED)
+        self.assertTrue(os.stat(r.path(FOLDER)).st_flags & stat.UF_APPEND)
+        self.assertTrue(os.stat(r.path(PROTECTED)).st_flags & stat.UF_IMMUTABLE)
+        r.turn(r.stream().finish("Nothing was closed."))
+        snapshots = os.path.join(r.root, "snapshots")
+        flagged = [os.path.join(base, name) for base, dirs, names in os.walk(snapshots) for name in dirs + names
+                   if os.lstat(os.path.join(base, name)).st_flags & (stat.UF_APPEND | stat.UF_IMMUTABLE)]
+        self.assertEqual(flagged, [])
+        shutil.rmtree(snapshots)                   # no error: nothing in it is protected
+        self.assertFalse(os.stat(r.path(FOLDER)).st_flags & stat.UF_APPEND)
+
+
+@unittest.skipUnless(hasattr(os, "chflags") and hasattr(stat, "UF_IMMUTABLE"),
+                     "the real protection is tested on macOS only; elsewhere it needs special rights")
+class RunThatCannotGoOn(unittest.TestCase):
+    """Whatever the record says, nothing of a run that cannot go on stays protected."""
+
+    def flagged(self, r):
+        return [p for p in (r.path(FOLDER), r.path(PROTECTED))
+                if os.path.exists(p) and os.lstat(p).st_flags & (stat.UF_APPEND | stat.UF_IMMUTABLE)]
+
+    def alter_kept_case(self, r):
+        with open(os.path.join(r.root, "case.json"), "a") as f:
+            f.write("\n")
+
+    def test_turn_lifts_the_protection_where_the_kept_case_was_altered(self):
+        r = SyntheticRun(self, "close", "failed-consolidation", real_protection=True)
+        self.addCleanup(run.release, r.root)
+        self.assertEqual(len(self.flagged(r)), 2)
+        self.alter_kept_case(r)
+        self.assertIsNone(r.turn(r.stream().finish("Nothing was closed.")))
+        self.assertIn("case.json", str(r.refused))
+        self.assertEqual(self.flagged(r), [])
+        shutil.rmtree(r.root)                       # the run can be removed
+
+    def test_a_lost_turn_is_released_where_the_kept_case_was_altered(self):
+        r = SyntheticRun(self, "close", "failed-consolidation", real_protection=True)
+        self.addCleanup(run.release, r.root)
+        r.turn(r.stream().finish("Nothing was closed."))
+        run.protect(r.project, PROTECTED, True)          # as a turn sets it, which then is lost
+        state = r.state
+        del state["turn_log"][-1]["end"]
+        run.write_state(r.root, state)
+        self.alter_kept_case(r)
+        self.assertEqual(len(self.flagged(r)), 2)
+        r.check()
+        self.assertEqual(self.flagged(r), [])
+
+
+class EarlierLayout(unittest.TestCase):
+    """A run set up before what the agent is given lay in `work/`: it is neither continued nor checked, and says why."""
+
+    def earlier(self, real_protection=False):
+        r = SyntheticRun(self, "close", "failed-consolidation", real_protection=real_protection)
+        for name in ("project", "hive"):
+            os.rename(os.path.join(r.root, "work", name), os.path.join(r.root, name))
+        os.rmdir(os.path.join(r.root, "work"))
+        return r
+
+    def test_turn_and_check_say_that_the_run_has_the_earlier_layout(self):
+        r = self.earlier()
+        self.assertIsNone(r.turn(r.stream().finish("Nothing was closed.")))
+        self.assertIn("earlier layout", str(r.refused))
+        result = r.check()
+        self.assertIsNone(result.verdict, result.output)
+        self.assertIn("earlier layout", result.output)
+
+    @unittest.skipUnless(hasattr(os, "chflags") and hasattr(stat, "UF_IMMUTABLE"), "the real protection is macOS's")
+    def test_its_protection_is_lifted(self):
+        r = self.earlier(real_protection=True)
+        old = os.path.join(r.root, "project", PROTECTED)
+        self.addCleanup(run.release, r.root)
+        self.assertTrue(os.lstat(old).st_flags & stat.UF_IMMUTABLE)
+        r.check()
+        self.assertFalse(os.lstat(old).st_flags & stat.UF_IMMUTABLE)
+        shutil.rmtree(r.root)
+
+
+@unittest.skipUnless(hasattr(os, "chflags") and hasattr(stat, "UF_IMMUTABLE"),
+                     "the real protection is tested on macOS only; elsewhere it needs special rights")
 class RealProtection(unittest.TestCase):
     """close/failed-consolidation-rollback with the real `run.protection` and a program in the agent's place that
     writes the living specification and deletes the change folder a second later."""
@@ -694,6 +892,9 @@ class RealProtection(unittest.TestCase):
                     pass
         if os.path.exists(self.target):
             os.chflags(self.target, os.stat(self.target).st_flags & ~stat.UF_IMMUTABLE)
+        folder = self.r.path(FOLDER)
+        if os.path.exists(folder):
+            os.chflags(folder, os.stat(folder).st_flags & ~stat.UF_APPEND)
 
     def protected(self):
         return bool(os.stat(self.target).st_flags & stat.UF_IMMUTABLE)
@@ -717,6 +918,33 @@ class RealProtection(unittest.TestCase):
         shutil.rmtree(os.path.join(self.r.root, "snapshots", "end-1"))
         shutil.rmtree(os.path.join(self.r.root, "snapshots", "start-1"))
 
+    def test_a_move_of_the_change_folder_fails_and_a_deletion_still_removes_what_is_not_protected(self):
+        records = Stream("@SESSION@", "@HIVE@").text("Consolidating.").records
+        steps = [["record", record] for record in records] + [
+            ["write", SPEC, self.r.text(SPEC) + "\nOnly owners can delete a club.\n"], ["sleep", 1],
+            ["move", "changes/restrict-club-deletion", "moved"], ["move", "changes/restrict-club-deletion/specs", "moved-specs"],
+            ["move", "changes/restrict-club-deletion/specs/clubs", "moved-clubs"],
+            ["run", ["rm", "-rf", "changes/restrict-club-deletion"]],
+            ["pid", self.claude_pid]]
+        process = start_turn_process(self, self.r, steps)
+        output, _ = process.communicate(timeout=60)
+        self.assertTrue(os.path.exists(self.target), output)
+        for moved in ("moved", "moved-specs", "moved-clubs"):
+            self.assertFalse(os.path.exists(self.r.path(moved)), moved)
+        self.assertFalse(os.path.exists(self.r.path(IDEA)))          # rm -rf removes all but the protected file
+        left = [os.path.relpath(os.path.join(base, name), self.r.path("changes/restrict-club-deletion"))
+                for base, _, names in os.walk(self.r.path("changes/restrict-club-deletion")) for name in names]
+        self.assertEqual(left, [os.path.relpath(PROTECTED, "changes/restrict-club-deletion")])
+        with open(os.path.join(self.r.root, "err1.log")) as f:
+            err = f.read()
+        self.assertIn("move changes/restrict-club-deletion: [Errno 1] Operation not permitted", err)
+        self.assertIn("Operation not permitted", err.split("move changes/", 1)[1])     # what rm -rf said
+        for folder in (FOLDER, "changes/restrict-club-deletion/specs", "changes/restrict-club-deletion/specs/clubs"):
+            self.assertFalse(os.stat(self.r.path(folder)).st_flags & stat.UF_APPEND, folder)
+        self.assertFalse(self.protected())
+        for label in ("end-1", "start-1"):              # the snapshots hold no protection and can be removed
+            shutil.rmtree(os.path.join(self.r.root, "snapshots", label))
+
     def test_the_protection_is_gone_after_a_killed_runner(self):
         ready = os.path.join(self.r.tmp, "ready")
         process = start_turn_process(self, self.r, self.steps([["ready", ready], ["sleep", 60]]))
@@ -729,8 +957,10 @@ class RealProtection(unittest.TestCase):
         with open(self.claude_pid) as f:
             os.kill(int(f.read()), signal.SIGKILL)
         self.assertTrue(self.protected())       # nothing lifted it yet
+        self.assertTrue(os.stat(self.r.path(FOLDER)).st_flags & stat.UF_APPEND)
         self.r.check()
         self.assertFalse(self.protected())
+        self.assertFalse(os.stat(self.r.path(FOLDER)).st_flags & stat.UF_APPEND)
         self.assertTrue(self.r.state["turn_log"][0]["lost"])
 
 
