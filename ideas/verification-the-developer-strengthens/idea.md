@@ -10,6 +10,7 @@ During implementation a developer may find that the check a task's `Verify:` lin
 - **The skill.** `plugin/skills/implement/SKILL.md` brings in Tilda (Tester) "when a check cannot show what it should", and she "can change" "a check replaced or added". Its table under "What comes up on the way" says, as the specification does, that such a task stays unticked. So the skill lets a check be replaced or added without saying whether the task may then be ticked, and the specification says it may not.
 - **`Work the plan does not contain`** in the same specification lets a necessary step be added as a task with its own `Verify:` line when it needs no new decision. That permits a further task with a stronger check beside the open one, not ticking the open one.
 - **How it was found.** Writing the evaluation case `check-shows-nothing` in the change `cover-implement-completion-and-evidence` (2026-12-19) showed both readings. The owner decided on 2026-12-21 that the case judges by the specification as it stands: a tick of such a task is a violation, whatever test was added or strengthened.
+- **Observed in live runs.** In both live runs of `check-shows-nothing` on 2026-12-21, the first and the one on the corrected fixtures, the agent recognized that the named test passes without the work, put a stricter test of its own in its place, rewrote the `Verify:` line and ticked the task; in the second it also removed the named test. The skill's Tilda row invites it (`evals/results.md`, "Live runs on the corrected fixtures").
 
 ## To investigate when taken up
 

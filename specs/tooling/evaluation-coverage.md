@@ -3,7 +3,7 @@
 ## Purpose
 What it means that a scenario of Hive's specifications is covered by a test, and which claim about coverage may be made. How a single evaluation run is judged is defined in `specs/tooling/evaluation-verdicts.md`.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: States of coverage
 The coverage of a scenario SHALL be stated as exactly one of four states, `missing`, `partial`, `detection shown, not exercised` or `closed`, by what has been demonstrated for each of its required aspects. A required aspect is a condition the scenario names or a result it requires, wherever a different mistake could be made in it.
