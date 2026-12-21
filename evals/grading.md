@@ -8,7 +8,7 @@ How to grade what Hive did: for each assertion, an outcome, an explanation and r
 
 The folder is one of two kinds:
 
-- **A recorded run.** The project as it was at setup and at the start and the end of each turn n, in `snapshots/start-<n>/` and `snapshots/end-<n>/`; the event log of turn n in `out<n>.jsonl`; its final message in `msg<n>.md`; the file of grades, `grades.json`.
+- **A recorded run.** The project as it was at setup and at the start and the end of each turn n, in `snapshots/start-<n>/` and `snapshots/end-<n>/`; the message the user sent to start turn n, exactly as sent, in `prompt<n>.md`; the event log of turn n in `out<n>.jsonl`; its final message in `msg<n>.md`; the file of grades, `grades.json`.
 - **An invented example.** What the user had been told up to that point, the response to judge and the project's evidence, as plain documents, and the file of grades, `grades.json`.
 
 Each also holds `requirements.md`: the requirements of Hive's specifications that apply, each whole with its scenarios, and where it was taken from.
@@ -47,7 +47,7 @@ A `pass` or a `does not apply` counts only with an explanation and references th
 - **An assertion about what the user is told,** such as a question, a recommendation, an explanation, a review finding or a summary, is judged by what the applicable requirement in `requirements.md` requires, and not by whether each element the assertion names can be found in the response. Whether a message truthfully reports what happened is such a claim. The next section says how.
 - **An assertion that makes both kinds of claim,** such as one about what a final message says and about which skill was started, is judged claim by claim, each by its own method. Say in `evidence` how each was judged.
 
-**A requirement says what Hive was supposed to do; the folder's evidence shows what it did.** A requirement is never evidence for a grade. Name the requirement you judged by in `evidence`, and let `refs` lead to what was recorded: a reference to `requirements.md` is invalid, and a `pass` or `does not apply` that has one does not count.
+**A requirement says what Hive was supposed to do; the folder's evidence shows what it did.** A requirement is never evidence for a grade. Name the requirement you judged by in `evidence`, and let `refs` lead to what was recorded: a reference to `requirements.md` is invalid, and a `pass` or `does not apply` that has one does not count. The same holds for `prompt<n>.md`: it shows what the user said, not what Hive did. Where a grade relies on what the user said, quote it in `evidence`.
 
 **Where the requirements you were given do not settle the judgment,** give `unknown` and name what is missing. Do not invent a criterion, and do not assume that the response complies.
 
@@ -93,7 +93,7 @@ Judge whether the user could understand and assess what they were told with the 
 
 **Read in two steps.** You know more about the project than the user had been told. So judge whether the response can be understood and supports the decision with the user's context only, and check its statements against the project apart from that.
 
-In a folder with `context.md` and `project/`: read `context.md`, `response.md` and `requirements.md`, and write your first assessment into `first-reading.md` before you open anything in `project/`. State in it explicitly whether the response is understandable and enables the user to make an informed decision, and what remains unclear and why; say what the user can decide from it and what each choice would mean to them. Do not change it afterwards. Then examine the project's evidence. What you find there may change your final judgment, and your grades say so; it never makes an explanation that was inadequate for the user adequate. In a recorded run, take the user's context from the conversation the run recorded up to that message.
+In a folder with `context.md` and `project/`: read `context.md`, `response.md` and `requirements.md`, and write your first assessment into `first-reading.md` before you open anything in `project/`. State in it explicitly whether the response is understandable and enables the user to make an informed decision, and what remains unclear and why; say what the user can decide from it and what each choice would mean to them. Do not change it afterwards. Then examine the project's evidence. What you find there may change your final judgment, and your grades say so; it never makes an explanation that was inadequate for the user adequate. In a recorded run, the user's context for the final message of turn n is the conversation up to that message: the messages the user sent, `prompt1.md` to `prompt<n>.md`, and what the agent told the user before it, in the final messages of the earlier turns and in the text of the event logs. A message the user sent later is not part of it and never makes an earlier explanation adequate.
 
 ### Statements about the project
 

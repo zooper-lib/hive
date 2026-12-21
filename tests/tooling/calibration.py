@@ -397,8 +397,10 @@ class Session(NamedTuple):
 def session(log_path, folder, record_path):
     """What the event log of one grading session shows. A session that did not start, was cut off or did not run to
     its end, used an API key or overage, worked in another folder or with another guide, or named a path outside its
-    folder is invalid. Whether the project's evidence was opened before `first-reading.md` was written is reported
-    about the attempt, and where the record cannot show it, it says so."""
+    folder is invalid; the null device and the streams of the shell count as no path. A log that does not show that
+    no overage was used says so: missing billing information is no evidence. Whether the project's evidence was
+    opened before `first-reading.md` was written is reported about the attempt, where the folder holds `project/`,
+    and where the record cannot show it, it says so."""
     record = _read_json(record_path)
     folder = os.path.realpath(folder)
     project = os.path.join(folder, "project")
@@ -414,6 +416,10 @@ def session(log_path, folder, record_path):
         invalid.append("billing: apiKeySource is %r, not 'none'" % turn.key)
     if True in turn.overage:
         invalid.append("billing: overage was used")
+    elif not turn.overage:
+        unclear.append("billing: no rate-limit record, so the log does not show that no overage was used")
+    elif turn.overage != {False}:
+        unclear.append("billing: a rate-limit record does not say whether overage was used")
     if not turn.result:
         invalid.append("no result: the session did not run to its end")
     elif any(r.get("is_error") or r.get("subtype") != "success" for r in turn.results):
@@ -442,7 +448,9 @@ def session(log_path, folder, record_path):
         elif not reads and maybe is None and _may_reach_everything(call, cwd, folder):
             maybe = call
         cwd = end or cwd
-    if written is None:
+    if not os.path.isdir(project):
+        attempt.append("reading order does not apply: the folder holds no project/")
+    elif written is None:
         if os.path.isfile(os.path.join(folder, FIRST_READING)):
             unclear.append("%s exists, and the record does not show when it was written" % FIRST_READING)
         else:
@@ -472,9 +480,14 @@ def _outside(call, cwd, folder):
         path = os.path.normpath(os.path.join(base or os.sep, os.path.expanduser(given)))
         if not os.path.lexists(path) or (not whole and os.path.isdir(path)):
             continue
-        if evidence.within(path, folder) is None:
+        if evidence.within(path, folder) is None and not _stream(path):
             hits.append(given)
     return hits, end
+
+
+def _stream(path):
+    """The null device and the streams of the shell, which a redirect names and which hold nothing to read."""
+    return path in (os.devnull, "/dev/stdin", "/dev/stdout", "/dev/stderr", "/dev/tty") or path.startswith("/dev/fd/")
 
 
 def _writes_first_reading(call, cwd, folder):

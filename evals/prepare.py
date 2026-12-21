@@ -4,15 +4,17 @@
     python3 evals/prepare.py submit <run> <folder>
 
 `run` writes a folder of the grader's own: the run's snapshots, event logs and final messages under the paths the run
-has them, `requirements.md` with each named requirement of Hive's living specifications taken whole and word for word,
+has them, the message the user sent to start each turn n, word for word as the runner recorded it, as `prompt<n>.md`,
+`requirements.md` with each named requirement of Hive's living specifications taken whole and word for word,
 the grading guide, `observations.json` set to null and a `grades.json` with every outcome null. Nothing else of the
-run reaches it: no earlier result, no grade taken over, not the case, the expected output, the runner's state or the
-error logs. The requirements are named per case, the same for every run of it. With `--kept`, the folder is prepared
+run reaches it: no earlier result, no grade taken over, not the case, the expected output, the brief of the simulated
+user, the runner's state or the error logs. A user's message is no evidence a reference may lead to: the lookup of
+references does not hold it, as it does not hold `requirements.md`. The requirements are named per case, the same for every run of it. With `--kept`, the folder is prepared
 for the case as it was kept at setup.
 
 The record of the preparation lies in the run's `prepared/<folder name>.json`, beside the runner's records: the run,
-the case, the exact expected output that applied, the requirements and the fingerprints of the guide and of
-`requirements.md`.
+the case, the exact expected output that applied, the requirements and the fingerprints of the guide, of
+`requirements.md` and of each `prompt<n>.md`.
 
 `submit`, after the grading, writes `prepared/<folder name>.grades.json`: a copy of the grader's `grades.json` with the
 run and that expected output put back. The grader's file is not changed, and the present expected output of the
@@ -140,6 +142,12 @@ def prepare(root, folder, wanted, kept=False, guide=GUIDE):
         elif os.path.isfile(source):
             os.makedirs(os.path.dirname(target), exist_ok=True)
             shutil.copyfile(source, target)
+    prompts = {}
+    for turn in state.get("turn_log", []):
+        rel = "prompt%d.md" % turn["turn"]
+        with open(os.path.join(folder, rel), "w", encoding="utf-8") as f:
+            f.write(turn["message"])
+        prompts[rel] = _sha(os.path.join(folder, rel))
     with open(os.path.join(folder, "requirements.md"), "w", encoding="utf-8") as f:
         f.write(text)
     shutil.copyfile(guide, os.path.join(folder, "grading.md"))
@@ -150,7 +158,8 @@ def prepare(root, folder, wanted, kept=False, guide=GUIDE):
     _write_json(os.path.join(folder, "observations.json"), {"run": name, "observations": None})
     record = {"run": state["run_id"], "folder": folder, "kept": kept, "case": "%s/%s" % (state["skill"], state["case"]),
               "expected_output": entry.get("expected_output"), "requirements": list(wanted),
-              "requirements_sha": _sha(os.path.join(folder, "requirements.md")), "guide": _sha(guide)}
+              "requirements_sha": _sha(os.path.join(folder, "requirements.md")), "guide": _sha(guide),
+              "prompts": prompts}
     os.makedirs(os.path.dirname(record_path), exist_ok=True)
     _write_json(record_path, record)
     return record
@@ -178,7 +187,9 @@ def submit(root, folder):
     copy = dict(graded, run=record["run"], expected_output=record["expected_output"])
     path = record_path[:-len(".json")] + ".grades.json"
     _write_json(path, copy)
-    changed = [rel for rel, sha in (("grading.md", record["guide"]), ("requirements.md", record["requirements_sha"]))
+    given = [("grading.md", record["guide"]), ("requirements.md", record["requirements_sha"])]
+    given += sorted(record.get("prompts", {}).items())
+    changed = [rel for rel, sha in given
                if not os.path.isfile(os.path.join(folder, rel)) or _sha(os.path.join(folder, rel)) != sha]
     return path, changed
 

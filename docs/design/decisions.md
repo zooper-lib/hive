@@ -1674,6 +1674,18 @@ Decided by the owner, in the implementation of `make-quality-judgments-trustwort
 
 **Why:** the guide tells a grader to judge by the assertion and the applicable requirements and to bring in no reading of the case's author; the expected output is such a reading. Substituting the present value on restoration would let grades given under one expected output count under another, which the verdict rules forbid.
 
+### D122. A grader of a recorded run gets the user's messages (2026-12-21)
+
+Decided by the owner, in the implementation of `make-quality-judgments-trustworthy`, on a gap the dry run found. The event logs of headless Claude Code hold no record of the message a turn was started with, so a grader could not take the user's context from the conversation, as the guide tells it to.
+
+- **The preparation writes the message of each turn n, as `prompt<n>.md`,** word for word from the runner's record of the turn (`turn_log` in `state.json`): what was actually sent to the agent. The brief of the simulated user, the expected output and the rest of the case stay out, as D121 says.
+- **The guide lists the files for a recorded run.** The user's context for the final message of turn n is the conversation up to that message: the user's messages up to `prompt<n>.md`, and what the agent told the user before it. A later message is not part of it and never makes an earlier explanation adequate.
+- **A user's message is no evidence a reference may lead to,** like `requirements.md` (D119). The lookup of references does not hold it, and the guide says so. A grade that relies on what the user said quotes it in `evidence`, and a reference to the file makes a `pass` or `does not apply` not count. Evidence, references and verdicts keep their meaning, and the runner and `checks.py` are unchanged.
+- **Each message's fingerprint is kept in the record of the preparation,** and `submit` reports a message that was changed in the grader's folder, as it does for the guide and the requirements.
+- **Verified by automated tests only,** a conversation of two turns among them. No grading session was approved for this correction.
+
+**Why:** the guide already told the grader to use the conversation, and without the user's messages it could not. Registering the messages as evidence would have changed the runner's records and what a reference means. Treating them as context, as the requirements are treated, gives the grader what it needs and changes nothing a verdict rests on.
+
 ## Open
 
 Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).

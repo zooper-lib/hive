@@ -228,6 +228,7 @@ class GradingSession(unittest.TestCase):
         if cwd:
             s.records[0]["cwd"] = self.folder
         s.records[0]["model"] = "a-model"
+        s.records.append({"type": "rate_limit_event", "rate_limit_info": {"isUsingOverage": False}})
         return s
 
     def path(self, rel):
@@ -288,6 +289,44 @@ class GradingSession(unittest.TestCase):
         found = self.examined(s.finish("Graded."))
         self.assertEqual(len(found.invalid), 1)
         self.assertIn("names a path outside its folder: %s" % outside, found.invalid[0])
+
+    def test_the_streams_of_the_shell_are_no_path_outside(self):
+        outside = os.path.join(self.source, "key.json")
+        s = self.stream()
+        s.bash("cd %s && ls snapshots 2>/dev/null; cat context.md > /dev/stderr; echo x >/dev/fd/2" % self.folder)
+        self.first_reading(s)
+        found = self.examined(s.finish("Graded."))
+        self.assertEqual(found.invalid, [])
+        s = self.stream()
+        s.bash("cat %s 2>/dev/null" % outside, "{}")
+        self.first_reading(s)
+        found = self.examined(s.finish("Graded."))
+        self.assertEqual(len(found.invalid), 1, found.invalid)
+        self.assertIn("names a path outside its folder: %s" % outside, found.invalid[0])
+
+    def test_without_project_evidence_the_reading_order_does_not_apply(self):
+        shutil.rmtree(self.path("project"))
+        s = self.stream()
+        s.read(self.path("response.md"), "text")
+        self.grades(s)
+        found = self.examined(s.finish("Graded."))
+        self.assertEqual((found.invalid, found.unclear), ([], []))
+        self.assertIn("reading order does not apply: the folder holds no project/", found.attempt)
+        self.assertNotIn("no first reading was written", found.attempt)
+
+    def test_billing_the_log_does_not_show_is_no_evidence_of_the_subscription(self):
+        s = self.stream()
+        s.records = [r for r in s.records if r.get("type") != "rate_limit_event"]
+        self.first_reading(s)
+        found = self.examined(s.finish("Graded."))
+        self.assertEqual(found.invalid, [])
+        self.assertIn("billing: no rate-limit record, so the log does not show that no overage was used",
+                      found.unclear)
+        s = self.stream()
+        s.records.append({"type": "rate_limit_event", "rate_limit_info": {}})
+        self.first_reading(s)
+        found = self.examined(s.finish("Graded."))
+        self.assertIn("billing: a rate-limit record does not say whether overage was used", found.unclear)
 
     def test_a_log_that_was_cut_off_is_reported(self):
         s = self.stream()

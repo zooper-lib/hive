@@ -1,4 +1,4 @@
-Before the questions the idea lists, one decision comes first. All four of them assume that a break has a last day, and nobody has decided that.
+Before the questions the idea lists, one decision comes first. Three of the four assume that a break has a last day, and nobody has decided that.
 
 **How does a break end: on a day set in advance, or when an owner ends it?**
 

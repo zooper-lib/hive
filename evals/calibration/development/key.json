@@ -1,6 +1,23 @@
 {
  "use": "development",
  "about": "Written on 2026-12-21 to develop the criteria of evals/grading.md; the club-break situation was discussed with the owner and is never used as a held-out example. Each answer is meant to show one thing; the note says which.",
+ "corrections": [
+  {
+   "date": "2026-12-21",
+   "answers": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g"
+   ],
+   "what": "Every answer said that all four questions of the idea assume a last day, and those with a passage on an owner ending the break said that the four questions fall away. They now say that three of the four do, and that the questions about the last day, moving it and a reminder fall away.",
+   "why": "How long a break can be at most can still apply when an owner ends a break by hand, so the earlier statement was too broad. The dry run of make-quality-judgments-trustworthy (task 7) found it; the owner confirmed it as an unintended ambiguity. No expectation changed.",
+   "original": "the answers as they stood at commit bd8a2c2; the dry run's judgments of c, d and f under the original wording are development evidence, kept outside the repository with the dry run"
+  }
+ ],
  "examples": [
   {
    "situation": "club-break",

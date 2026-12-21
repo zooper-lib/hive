@@ -13,7 +13,7 @@ from unittest.mock import patch
 
 import calibration as cal
 from evals import prepare
-from synthetic import Stream, copy_catalogs, edit_case, grade_file
+from synthetic import Stream, SyntheticRun, copy_catalogs, edit_case, grade_file
 from test_eval_grades import done
 
 REQUIREMENT = {"spec": "specs/skills/fix.md", "requirement": "A defect is corrected only against established behavior"}
@@ -73,7 +73,7 @@ class PreparedRun(unittest.TestCase):
         self.assertTrue(os.path.isdir(os.path.join(r.root, "results")))
         prepare.prepare(r.root, self.folder, [REQUIREMENT])
         self.assertEqual(sorted(os.listdir(self.folder)), ["grades.json", "grading.md", "msg1.md", "observations.json",
-                                                           "out1.jsonl", "requirements.md", "snapshots"])
+                                                           "out1.jsonl", "prompt1.md", "requirements.md", "snapshots"])
         grades = json.loads(read(os.path.join(self.folder, "grades.json")))
         self.assertEqual(set(grades), {"run", "assertion_results"})
         self.assertEqual(grades["run"], "g1")
@@ -144,6 +144,49 @@ class PreparedRun(unittest.TestCase):
         with open(os.path.join(self.folder, "requirements.md"), "a", encoding="utf-8") as f:
             f.write("A requirement of the grader's own.\n")
         self.assertEqual(prepare.submit(r.root, self.folder)[1], ["requirements.md"])
+
+    def test_the_user_message_of_each_turn_is_given_word_for_word(self):
+        """A conversation of two turns, in a case with a brief for the simulated user that the grader never gets."""
+        r = SyntheticRun(self, "specify", "unconfirmed-assumption")
+        r.turn(r.stream().finish("Which of the two do you mean?"))
+        r.turn(r.stream().finish("Recorded."), message="The second one, and keep it small.")
+        self.assertEqual(len(r.state["turn_log"]), 2)
+        record = prepare.prepare(r.root, self.folder, [REQUIREMENT])
+        sent = [t["message"] for t in r.state["turn_log"]]
+        self.assertEqual(sent[1], "The second one, and keep it small.")
+        self.assertIn(r.entry["prompt"], sent[0])
+        for number, message in enumerate(sent, 1):
+            self.assertEqual(read(os.path.join(self.folder, "prompt%d.md" % number)), message)
+        self.assertEqual(sorted(record["prompts"]), ["prompt1.md", "prompt2.md"])
+        self.assertTrue(r.entry.get("user"), "the case has a brief for the simulated user")
+        for base, _, names in os.walk(self.folder):
+            for name in names:
+                text = read(os.path.join(base, name))
+                for hidden in (r.entry["user"], r.entry["expected_output"]):
+                    self.assertNotIn(hidden, text, os.path.join(base, name))
+
+    def test_a_changed_user_message_is_reported_on_submission(self):
+        r = done(self)
+        prepare.prepare(r.root, self.folder, [REQUIREMENT])
+        with open(os.path.join(self.folder, "prompt1.md"), "a", encoding="utf-8") as f:
+            f.write(" And explain it to me.")
+        self.assertEqual(prepare.submit(r.root, self.folder)[1], ["prompt1.md"])
+
+    def test_a_user_message_is_no_evidence_a_reference_may_lead_to(self):
+        r = done(self)
+        prepare.prepare(r.root, self.folder, [REQUIREMENT])
+        path = os.path.join(self.folder, "grades.json")
+        self.grade(r)
+        data = json.loads(read(path))
+        first = data["assertion_results"][0]
+        first["refs"] = first["refs"] + [{"file": "prompt1.md", "quote": read(os.path.join(self.folder,
+                                                                                            "prompt1.md"))[:20]}]
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        copy, _ = prepare.submit(r.root, self.folder)
+        result = r.check(copy)
+        self.assertNotEqual(result.verdict, "passed", result.output)
+        self.assertIn("prompt1.md", result.output)
 
     def test_the_session_examination_works_on_the_folder(self):
         r = done(self)
