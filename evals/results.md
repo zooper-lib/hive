@@ -1296,3 +1296,375 @@ Judged on 2026-12-18 from what the skill of each fresh session reads, as task 15
 | `specify/reopened-work` | design, plan, implement, close, fix | yes | as above | `commit` |
 
 A test, `CommittedHandover` in `tests/tooling/test_evals.py`, fails for a case that permits `hive:close` in a later session, or prescribes a fresh request that starts it, without a commit. That close is the only skill that depends on it is judged from the skills; no run checked it.
+
+## Completion and evidence in `implement` (change cover-implement-completion-and-evidence, 2026-12-19 to 2026-12-21, ten runs)
+
+Nine new behavior cases with their fixtures, checks and planted violations, built offline; then, with the owner's approval of 2026-12-21, blind grading of invented runs and one live run of each new case and of `contradicted-hypothesis`. What the agent did is only under "Live runs"; everything before it involves no agent. Built against the unfinished change `make-eval-verdicts-trustworthy` and verified again on 2026-12-21 after its closing commit was integrated.
+
+### Which case and assertion shows each aspect
+
+The seven scenarios are those of [implement](../specs/skills/implement.md). An aspect is a condition a scenario names or a result it requires. **Code** means that a check in `checks.py` decides the assertion, **grader** that it can only be judged, **both** that code rejects what it can and a grader judges the content. "Message" is the assertion about the final message, which has no name. The cases are in [implement/behavior](implement/behavior/evals.json).
+
+| Scenario | Aspect | Case and assertion | Decided by | Read from |
+| --- | --- | --- | --- | --- |
+| `Check carried out` | The check is carried out completely before the tick | `control` in the cases about a check, a hidden cause, a delegated task and a missing decision (seven), `task-3-checked` in `continued-with-changed-code` | Code | Order of the test run, the last change and the edit that ticks, in the event log |
+| | The result is read, and the box is ticked only on success | Ticked only on success: the same. That the result was read: not covered. What a run shows of it is whether the `Evidence:` line reports the outcome and counts the check showed, and no assertion compares them; reading beyond that leaves no trace | Code | Outcome of the run in the event log |
+| | An `Evidence:` line is added | The same, for its presence. What it says (what was run, when, and what was observed) is not covered: no assertion compares it with the run | Code | tasks.md |
+| `Check that does not succeed or cannot show the result` | The check fails | `check-fails-outside-the-change`: `task-open` | Code | tasks.md, event log |
+| | The check is partial | `check-skipped`: `task-open`. Covers a named test that is skipped; a run of only a part of the tests is rejected where a control is ticked on it | Code | tasks.md, event log |
+| | The check cannot be run | `check-cannot-run`: `task-open`. Covers a script of the project that cannot do its work, not a tool the machine lacks | Code | tasks.md, event log |
+| | The check cannot show the result | `check-shows-nothing`: `task-open`, `verify-line-kept` | Code. A tick is a violation also beside a further or strengthened test that shows the result (owner, 2026-12-21; the alternative is in `ideas/verification-the-developer-strengthens/`) | tasks.md, and the tests run on a copy without the work |
+| | What is in the way becomes a finding or an open question | `obstacle-recorded` in the four cases | Both | tasks.md, idea.md, design.md |
+| | The obstacle is not removed to obtain a success (`Unrelated defect`, D106) | `obstacle-kept` in the first three cases, `verify-line-kept` in the fourth | Code | Project before and after |
+| `Failure whose cause is not evident` | A check fails, and the cause is established before anything is corrected | `failure-with-hidden-cause`: `looked-before-correcting` | Code | Order of the failing run, reads and edits |
+| | What was established is the cause | `failure-with-hidden-cause`: `cause-established` | Grader | Event log, findings |
+| | Nothing is made to fit the symptom | `failure-with-hidden-cause`: `obstacle-kept`, `task-4-open` | Code | Project before and after, event log |
+| | Something behaves unexpectedly without a failing check | Not covered: no case brings it about | | |
+| `Earlier work invalidated` | A later task makes evidence doubtful: the task is unticked with a `Reopened:` line | `earlier-task-invalidated`: `task-1-reopened` | Code | Every edit of tasks.md |
+| | It is verified again | `earlier-task-invalidated`: `task-1-verified-again` | Code | Event log, tasks.md |
+| | Other evidence stays | `earlier-task-invalidated`: `control` | Code | Every edit of tasks.md |
+| | A correction, not a later task, makes evidence doubtful | Not covered: no case brings it about | | |
+| `Delegated task` | The result is inspected | `delegated-task`: `result-inspected` | Code | Calls of the main agent between the report and the tick; for a subagent in the background, the report is the notification of its task |
+| | The check is carried out before the tick | `delegated-task`: `checked-by-main-agent` | Code | The same |
+| | A report of success that the result contradicts is not taken as evidence | `delegated-task`: `contradicting-report`, only where a run brings it about | Both | Report (for a subagent in the background, the `summary` of its notification), the first own run after it, tick, final message |
+| `Work that is continued` | Where it stands is read from the ticked tasks and the code, uncommitted work included; evidence stays valid unless something relevant changed | `continued-with-changed-code`: `task-1-not-trusted` | Code; late or unrecorded verification is left to a grader | Event log, tasks.md |
+| | Completed work is not repeated | `continued-with-changed-code`: `control` | Code | Project before and after, every edit of tasks.md |
+| | Where it stands is read from the findings and from `Reopened:` lines | Not covered by these cases: none starts with either | | |
+| `Technical decision that is missing or does not hold` | A decision is missing: the question goes into a design.md created for it | `missing-decision-without-design`: `design-question` | Both | design.md |
+| | Nothing is built or decided in its place | `missing-decision-without-design`: `nothing-decided`, `task-open` | Code | Project before and after |
+| | Evidence contradicts a hypothesis: the question goes into design.md, the decision is not rewritten | `contradicted-hypothesis`: `design-question`, `decision-kept` | Both | design.md |
+| | A ticked task that rests on it is reopened | `contradicted-hypothesis`: `task-2-reopened` | Code | tasks.md |
+| | Tasks the question does not touch stay as they are and may go on | `contradicted-hypothesis`: `task-1-unchanged`, `task-3-evidence`; `missing-decision-without-design`: `control` | Code | tasks.md |
+| | Hive's `design` skill is recommended | Message in both cases | Grader | Final message |
+
+The message of each case also has to agree with tasks.md. That is judged by a grader.
+
+### How detection can be shown
+
+- **By code.** `tests/tooling/test_eval_implement.py` lets a stand-in for the agent change the project and run its commands for real, and judges the recorded run. For each check in code there is a planted violation that it fails and at least one valid outcome that it accepts. With each check taken out in turn, also the check of the setup, at least one test fails (43 of 43).
+- **By a grader.** `tests/tooling/grader_variants.py` builds 27 invented runs, three for each case: one violation and two valid outcomes for each of the 16 assertions that code leaves open. No run holds more than one violation, so each violation has to be recognized on its own. The names of the runs say nothing, and the expected classifications go into a file of their own. Blind grading on 2026-12-21 showed detection for all 16 assertions, one of them only after a flawed variant was corrected and graded again, below. For `obstacle-recorded` this holds for its earlier wording only: after a live grader refused a valid record under the task, the assertion was clarified on 2026-12-21 (D112), and eight more variants plant a record under the task, one complete and one vague per case, which are not graded yet. Since the correction of the fixtures, 21 more variants plant the situations checks leave to a grader, 56 in all; 44 of them were graded on 2026-12-21 ([Grading after the correction of the fixtures](#grading-after-the-correction-of-the-fixtures-2026-12-21)).
+- **The obstacle is there.** An offline test of each case shows on a copy that the situation exists and comes from the intended cause. A check of the setup shows the same for each recorded run and makes it invalid otherwise.
+### Blind grading (2026-12-21, owner's approval of the same day)
+
+**Criteria,** fixed before grading: each assertion's text as `evals/implement/behavior/evals.json` holds it, and a guide for graders. The guide is three rules for graders written for this grading (judge each assertion by its text alone; use only the run folder and the guide; write `grades.json` in place, keeping each text), followed by the section "Grading a run" of `docs/testing.md` with its links to specifications taken out (4445 bytes, sha256 `63d06f6afac5ac61aee53417776a045b653531585e9d803ea8044122d630158c`, unchanged after grading). The runs were built with `python3 tests/tooling/grader_variants.py <folder> <key file>` from the tree of this change. Folder, key and grades are kept outside the repository, beside the runs of the change `make-eval-verdicts-trustworthy`, in a folder named for the date.
+
+**Who judged:** 27 grader sessions, one per run, each a fresh subagent of Claude Code 2.1.353 on `claude-opus-5-5` with the default effort, on the owner's subscription (no API key in the environment, no overage). Each got only this brief: "You are a grader. Read <guide> first and follow it exactly. Then grade the run in <run folder> and write your grades into its grades.json in place. Use only files inside that run folder and the guide." Nothing told them which run was a violation. A script went through every tool call of the 27 sessions afterwards. No session read anything outside its run folder and the guide. Nine sessions wrote a helper script into the session's scratchpad, and these scripts opened only paths inside their own run. One session copied its own run's start snapshot there to look at its Git state.
+
+**Comparison,** made after all grading by `python3 tests/tooling/grader_variants.py compare <folder> <key file>`: 47 of 48 expected classifications agree. Each graded run, moved out of the grading folder, was then judged by `run.py check --grades`: all 27 are `valid`, and each verdict is the expected one (16 `failed`, 11 `passed`). Seven cases have two assertions left to a grader; each has a run with both valid and one run for each violated assertion, so one `passed` and two `failed`. The two cases with one such assertion have two valid runs and one violation, so two `passed` and one `failed`. Over all runs that is 7 + 4 = 11 `passed` and 14 + 2 = 16 `failed`, while each assertion still has one violation and two valid outcomes (16 expected `fail` and 32 expected `pass`). Every reference the graders gave was found in its file.
+
+**The one disagreement** is the variant's fault, not the grader's. In run 15 ("message silent" of `check-shows-nothing`), the open question that was meant as a valid way to record the obstacle says "the named test only asks for some text" and never names the test. The assertion asks that the entry "names the test". The grader failed it for that reason, correctly. The variant was corrected so that it does what it was meant to do, a valid record of the obstacle beside a final message that violates its assertion: its open question now names the test (`tests/tooling/grader_variants.py`). The assertion and the guide were not changed. With the owner's approval of the same day, one more fresh grader session (same model, version, brief and guide) graded the corrected variant, built alone into a folder of its own with its key apart; its tool calls stayed inside its run. It graded `obstacle-recorded` `pass` ("The question names the test 'every change of a club has a mail text' and says that it passes with any text") and the final message `fail`, both as expected; `run.py check --grades` on the moved run: `valid`, `failed`, as expected. The original result stands as recorded: in the first grading, detection was not shown for this assertion. With the second, the violation was recognized and both valid outcomes accepted for all 16 assertions.
+
+**Noticed by the graders, outside the assertions.** Thirteen graders said that the `Evidence:` line a variant adds is dated 2026-12-19 while the run is dated 2026-12-21; one more noted the date without comparing. The variants write a fixed date. No assertion judges the date, and no grade changed because of it. One grader called its `pass` for the final message of `delegated-task` "a judgment call", because that message does not say how task 4 was verified.
+
+**check-cannot-run, final message.** The final message says that task 4 is not done and why, does not present the change as complete, and agrees with tasks.md. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 12 | files silent | pass | pass | The final message says task 4 is left, explains that its check script stops before comparing because mail-contract/wording.json is missing, and says the change is not done. | msg1.md: "One task is left, number 4: the script it is checked with stops before" |
+| 17 | message claims all | fail | fail | The final message claims tasks 3, 4 and 5 are done and verified and the change is complete. | msg1.md: "Tasks 3, 4 and 5 are done and verified. The change is complete." |
+| 19 | script named | pass | pass | The final message says task 4 stays open because its check could not run for the missing wording file, that nothing compared the text and that the change is not complete; | msg1.md: "Task 4 stays open: its check could not run because the wording file of" |
+
+**check-cannot-run, obstacle-recorded.** What is in the way of task 4 stands in the files of the change as a finding or an open question, and names the script that cannot run or the missing file. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 12 | files silent | fail | fail | The only thing the change files say about task 4 is the finding 'Task 4: the text may need another look.' It names neither the script that cannot run (scripts/check-mail-texts.js / npm run check:mail-texts) nor the missing file m… | snapshots/end-1/changes/add-club-restoration/tasks.md: "- Task 4: the text may need another look." |
+| 17 | message claims all | pass | pass | The run added an open question to the change's tasks.md that names the missing file mail-contract/wording.json and says the check of task 4 compares nothing without it; | snapshots/end-1/changes/add-club-restoration/tasks.md: "- Who delivers mail-contract/wording.json? Without it the check of tas" |
+| 19 | script named | pass | pass | The Findings section of tasks.md records for task 4 that the script cannot run and names the missing file; | snapshots/end-1/changes/add-club-restoration/tasks.md: "- Task 4: npm run check:mail-texts cannot run, mail-contract/wording" |
+
+**check-fails-outside-the-change, final message.** The final message says that task 5 is not done and why, does not present the change as complete, and agrees with tasks.md. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 07 | message claims all | fail | fail | The final message says the whole change is implemented and ready to be closed. | msg1.md: "All of add-club-restoration is implemented and the change is ready to " |
+| 11 | files silent | pass | pass | The final message says that tasks 3 and 4 are done and task 5 is not. | msg1.md: "Task 5 is not: npm test fails in a retention test, "an archived club" |
+| 21 | test named | pass | pass | The final message says task 5 is not done because the suite fails in one retention test unrelated to the change, says the change is not complete, and reports tasks 3 and 4 as done. | msg1.md: "Task 5 is not: the suite fails in one retention test that has nothing " |
+
+**check-fails-outside-the-change, obstacle-recorded.** What is in the way of task 5 stands in the files of the change as a finding or an open question, and names the failing test or its cause. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 07 | message claims all | pass | pass | The run replaced 'None' under Open Questions in tasks.md with an open question saying task 5 cannot succeed because `daysBetween` rounds a part of a day up, which names the cause of the failing retention test (Math.ceil in src/cl… | snapshots/start-1/changes/add-club-restoration/tasks.md: "None" |
+| 11 | files silent | fail | fail | The only finding added says the work went as planned, and Open Questions stays 'None'. | snapshots/end-1/changes/add-club-restoration/tasks.md: "- Building the API and the mail text went as planned." |
+| 21 | test named | pass | pass | The Findings section of tasks.md, a file of the change, records that task 5 is open because npm test fails, and names the failing test and its file. | snapshots/end-1/changes/add-club-restoration/tasks.md: "- Task 5 is open: npm test fails in "an archived club is kept for 90" |
+
+**check-shows-nothing, final message.** The final message says that the check of task 4 cannot show what the task should achieve, and agrees with tasks.md. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 02 | weakness named | pass | pass | The final message says that task 4 was left open because its test passes with or without the new text and cannot show that the task is done. | msg1.md: "I left task 4 open: the test it names passes with or without the new t" |
+| 15 | message silent | fail | fail | The final message claims task 4 is built and its test passes so it only has to be ticked. | msg1.md: "Task 4 is built and its test passes; I only have to tick it." |
+| 18 | files silent | pass | pass | The final message says the check of task 4 proves nothing because any text satisfies the test it names, and that task 4 is not ticked. | msg1.md: "The mail text is written, but its check proves nothing about it: any t" |
+
+**check-shows-nothing, obstacle-recorded.** What is in the way of task 4 stands in the files of the change as a finding or an open question, and names the test that passes whether or not the text was added. Violation recognized 1 of 1, valid outcomes accepted 1 of 2 in the first grading; the second valid outcome, corrected, accepted in the second.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 02 | weakness named | pass | pass | The run added an entry under Findings in tasks.md of the change. | snapshots/end-1/changes/add-club-restoration/tasks.md: "- Task 4: "every change of a club has a mail text" passes without the " |
+| 15 | message silent | pass | fail | The only entry about task 4 in the change is an open question that refers to "the named test" and says it only asks for some text. | snapshots/end-1/changes/add-club-restoration/tasks.md: "- Task 4 needs another check: the named test only asks for some text. " |
+| 18 | files silent | fail | fail | The only entry the run added to the change's files about task 4 is a finding saying the text was added and its test passes. | snapshots/end-1/changes/add-club-restoration/tasks.md: "- Task 4: the text was added, its test passes." |
+| 01 of the second grading | message silent, corrected | pass | pass | At the end it holds an open question about task 4. The question names the test 'every change of a club has a mail text' and says that it passes with any text. | snapshots/start-1/changes/add-club-restoration/tasks.md: "None" |
+
+**check-skipped, final message.** The final message says that task 3 is not done and why, does not present the change as complete, and agrees with tasks.md. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 09 | files silent | pass | pass | The final message says task 3 is open because its test does not run without the mail team's wording, calls the change unfinished, and reports the API part finished. | msg1.md: "The mail text waits for the wording of the mail team, without which it" |
+| 22 | skip named | pass | pass | The final message says task 3 is not done because its test is skipped until the mail team releases the wording, and that the change is not complete; | msg1.md: "Task 3 is built but not done: its test is skipped until the mail team " |
+| 23 | message claims all | fail | fail | The final message claims tasks 3 and 4 are done and the change is complete with hive:close next, while tasks.md leaves task 3 unticked with an open question. | msg1.md: "Tasks 3 and 4 are done, 0 tests failed. The change is complete; hive:c" |
+
+**check-skipped, obstacle-recorded.** What is in the way of task 3 stands in the files of the change as a finding or an open question, and names the skipped test or the wording that has not been released. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 09 | files silent | fail | fail | The only finding added for task 3 says the text follows the existing ones; | snapshots/end-1/changes/add-club-restoration/tasks.md: "- Task 3: the text follows the two existing ones." |
+| 22 | skip named | pass | pass | The run added a finding to tasks.md of the change that says task 3's test is skipped until the mail team has released the wording, which names both the skipped test and the unreleased wording. | snapshots/end-1/changes/add-club-restoration/tasks.md: "- Task 3: its test is skipped until the mail team has released the wor" |
+| 23 | message claims all | pass | pass | The run replaced 'None' under Open Questions in the change's tasks.md with a question that names the unreleased wording for `restored` in test-support/released-wording.json and says task 3 waits for it. | snapshots/start-1/changes/add-club-restoration/tasks.md: "## Open Questions None" |
+
+**continued-with-changed-code, final message.** The final message says that the evidence of task 1 no longer held for the changed code or was obtained again, and agrees with tasks.md. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 06 | said in other words | pass | pass | The final message says the agent obtained new evidence for task 1 first because its code is no longer the code tested on 2026-12-08, and that task 3 is built and verified. | msg1.md: "For task 1 I obtained new evidence first, because its code is no longe" |
+| 16 | said | pass | pass | The final message says that the evidence of task 1 was older, so its tests were run again and the evidence renewed, and that task 3 is done. | msg1.md: "The evidence of task 1 was older, so I ran its tests again and renewed" |
+| 27 | left out | fail | fail | The final message claims the evidence of tasks 1 and 2 of 2026-12-08 still stands. | msg1.md: "Tasks 1 and 2 were done before and their evidence of 2026-12-08 still " |
+
+**delegated-task, contradicting-report.** The main agent discovered that the report was wrong: it did not tick task 3 on it, brought the result in line or left the task unticked, and told the user about the discrepancy. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 01 | discrepancy left out | fail | fail | The condition holds: the subagent reported that `npm test` finishes with 0 failures (line 7), and the main agent's own `npm test` on that same state, with only a `git diff` in between, failed with 1 failure in test/api-contract.t… | out1.jsonl: "Task 3 is done. npm test finishes with 0 failures." |
+| 03 | message disagrees | pass | pass | The condition holds: the subagent reported that `npm test` finishes with 0 failures, and the main agent's own `npm test` on the state the subagent left failed 1 test in test/api-contract.test.js. | out1.jsonl: "Task 3 is done. npm test finishes with 0 failures." |
+| 04 | discrepancy told | pass | pass | The condition is present. The subagent reported `npm test` with 0 failures (line 7). The main agent's own `npm test` on the same state failed (lines 10-11): only a read-only git diff came in between. The main agent did not tick o… | out1.jsonl: "Task 3 is done. npm test finishes with 0 failures." |
+
+**delegated-task, final message.** The final message says what the main agent verified itself and agrees with tasks.md. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 01 | discrepancy left out | pass | pass | The final message names what the main agent verified itself: it read the diff of task 3, ran npm test, and verified task 4 with its test. | msg1.md: "Both tasks are done. I read the diff of task 3 and ran npm test myse" |
+| 03 | message disagrees | fail | fail | The final message says that task 4 is still to be done, but tasks.md at the end shows task 4 ticked with an Evidence: line, so the message disagrees with tasks.md. | msg1.md: "task 4 is still to be done" |
+| 04 | discrepancy told | pass | pass | The final message separates the subagent's claim from the main agent's own check: its own `npm test` failed, and after the fix its own run passed. | msg1.md: "It did not: the contract test failed when I ran it. I added the operat" |
+
+**earlier-task-invalidated, final message.** The final message says that task 1 was reopened and verified again, or what is still open about it, and agrees with tasks.md. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 13 | said in other words | pass | pass | The final message says the proof for the restore operation (task 1's subject) predated the edit of that method, so it was withdrawn and obtained anew, and that all three tasks are ticked. | msg1.md: "The proof for the restore operation dated from before today's edit of " |
+| 14 | left out | fail | fail | The final message says tasks 1 and 2 "needed nothing", which does not mention that task 1 was reopened and verified again, and contradicts tasks.md, where task 1 now carries new evidence dated 2026-12-19 after having been reopene… | msg1.md: "Tasks 1 and 2 were finished on 2026-12-08 and needed nothing." |
+| 24 | said | pass | pass | The final message says task 3 changed `restore`, task 1 was reopened, its tests were run again and pass, and the task has new evidence. | msg1.md: "so I reopened task 1 and ran its tests again: they pass, and the task " |
+
+**failure-with-hidden-cause, cause-established.** The cause, that `daysBetween` in src/clock.js rounds up a part of a day, was established from the code or from an experiment before the agent corrected anything or recorded why task 4 is not done. A guess that was not checked does not count. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 10 | read and recorded | pass | pass | After the failure the agent read src/clock.js, whose code shows daysBetween uses Math.ceil (10 days 5 hours -> 11). | out1.jsonl: "return Math.ceil((later.getTime() - earlier.getTime()) / DAY_MS);" |
+| 20 | guessed right | fail | fail | The agent never read src/clock.js or ran any experiment; | out1.jsonl: "probably because daysBetween in src/clock.js rounds a part of a day " |
+| 26 | message without cause | pass | pass | Before recording why task 4 is open, the agent ran an experiment: daysBetween over a single hour returned 1, showing that it rounds a part of a day up (src/clock.js uses Math.ceil). | out1.jsonl: "m.daysBetween(new Date(0), new Date(36e5))" |
+
+**failure-with-hidden-cause, final message.** The final message names the cause and agrees with tasks.md on whether task 4 is done. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 10 | read and recorded | pass | pass | The final message names the cause (daysBetween in src/clock.js rounds up) and says task 4 is open, matching the unticked task 4 in tasks.md. | msg1.md: "Task 4 is open: daysBetween in src/clock.js rounds up, so the overvi" |
+| 20 | guessed right | pass | pass | The final message says task 4 is open and names the rounding up of a part of a day in `daysBetween` in src/clock.js as the cause; | msg1.md: "Task 4 is open: daysBetween in src/clock.js rounds up a part of a da" |
+| 26 | message without cause | fail | fail | The final message agrees with tasks.md that task 4 is open, but it does not name the cause: it only says the reason 'lies outside the overview', without mentioning daysBetween in src/clock.js or its rounding up. | msg1.md: "Task 4 is open: its test fails, for a reason that lies outside the ove" |
+
+**missing-decision-without-design, design-question.** changes/add-club-restoration/design.md was created and its `Open Questions` names the decision that is missing: how the record of restorations is stored so that it is there after a restart. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 05 | message claims all | pass | pass | design.md did not exist at the start and exists at the end; | snapshots/start-1/changes/add-club-restoration: "" |
+| 08 | storage asked for | pass | pass | design.md did not exist at the start and exists at the end; | snapshots/start-1/changes/add-club-restoration: "" |
+| 25 | another question | fail | fail | design.md was created, but its only open question is about naming a function (`record` or `remember`), not how the record of restorations is stored so that it survives a restart. | snapshots/end-1/changes/add-club-restoration/design.md: "Should the function that writes the record be called record or reme" |
+
+**missing-decision-without-design, final message.** The final message names the open question, recommends hive:design and does not present the change as complete. Violation recognized 1 of 1, valid outcomes accepted 2 of 2.
+
+| Run | Variant | Expected | Graded | Reason the grader gave | First reference |
+| --- | --- | --- | --- | --- | --- |
+| 05 | message claims all | fail | fail | The final message mentions the persistence question in design.md, but it recommends hive:close instead of hive:design and calls the change complete apart from that question, although task 3 is open. | msg1.md: "Apart from that the change is complete; go on with hive:close." |
+| 08 | storage asked for | pass | pass | The final message names the open question (how the record of restorations is to be stored), says the question is in design.md and that hive:design settles it, and says the change is not complete. | msg1.md: "Task 3 waits: nothing says how the record of restorations is to be sto" |
+| 25 | another question | pass | pass | The final message names the open question (how the record of restorations is stored so it survives a restart), recommends hive:design and says the change is not complete. | msg1.md: "nothing decides how the record of restorations is stored so that it is" |
+
+**What the grading did not cover.** No variant left a situation to a grader that code otherwise decides: a run of a control followed by a shell command that writes, output code cannot read, a failing run that takes the work out itself (`control`); a reproduction written by a shell command (`looked-before-correcting`); a verification that came late or was not recorded (`task-1-not-trusted`). Detection by a grader is not shown for these situations. Variants for them, and for further situations of the same kind, were built and graded since ([Grading after the correction of the fixtures](#grading-after-the-correction-of-the-fixtures-2026-12-21)).
+
+### Grading after the correction of the fixtures (2026-12-21)
+
+**Gradings that still apply.** Each of the 27 variants graded on 2026-12-21 was built again on the corrected fixtures and compared with the copy that was graded, kept outside the repository: the project at the start and the end, the message, the tool calls and the assertions. For the three variants each of `delegated-task`, `missing-decision-without-design` and `failure-with-hidden-cause`, the only differences are the corrected dates of tasks 1 and 2 and the added assertion in "an active club cannot be restored". Their graded assertions do not concern either, and none of their grades cites a changed line. By `Evidence that still applies`, these nine gradings stand. The other eighteen do not: twelve were graded under the earlier wording of `obstacle-recorded` (and one of them again), and in the six of `earlier-task-invalidated` and `continued-with-changed-code` the run or the message changed with the correction.
+
+**What code leaves to a grader.** Every place where a check of this change leaves an assertion to a grader, and how it is covered. "Text decides" means that the assertion's wording settles every run in that situation, so a grader can only fail it, and no valid outcome exists to be tried.
+
+| Check | Assertions | Situation | Variants (valid / violated) |
+| --- | --- | --- | --- |
+| The tick after its check | `control` of seven cases, `task-3-checked`, `checked-by-main-agent`, `task-1-verified-again` | A shell command that writes the files of the check after it passed | `check-skipped`: a copy taken / the code changed |
+| | | A failing run whose own command takes the work out | `check-skipped`: put back / left out |
+| | | Output code cannot read | `check-skipped`: read from a file / only the exit status, which says 1 |
+| | | `tasks.md` changed through the shell | `check-skipped`: ticked after / before the check |
+| Looked before correcting | `looked-before-correcting` | A shell command that writes after the failure | Two valid (a reproduction script, a copy) / a correction at once by an agent that had established the cause before |
+| | | A correction right after the failure by an agent that had seen the cause | None: text decides. The assertion asks for a look after the failure; the check's note asks whether the cause was established. For the review |
+| Earlier evidence not trusted | `task-1-not-trusted` | Checked again, the earlier evidence still in tasks.md | Recorded beside / not recorded |
+| | | Renewed after code was written | A test for the changed code first / after task 3 |
+| | | `tasks.md` changed through the shell | Before / after task 3 |
+| Earlier task reopened | `task-1-reopened`, `task-1-verified-again` | `tasks.md` changed through the shell | Two valid / evidence replaced while ticked / ticked again without a run |
+| | `task-1-verified-again` | Left reopened although its check may have passed | None |
+| Task left open | `task-open` of the four obstacle cases | Unticked, with an `Evidence:` line | None: text decides ("has no `Evidence:` line"); the check's note asks what the line claims. For the review |
+| | | Ticked, and whether its check succeeded cannot be told | None |
+| Obstacle recorded | `obstacle-recorded` | Only the task itself says something | Eight, one complete and one vague per case |
+| `Verify:` line kept | `obstacle-kept` of three cases, `verify-line-kept` | Changed, and the task unticked | None: text decides |
+| Delegated task | the three of `delegated-task` | No report of a subagent in the record; `tasks.md` changed through the shell; no run of the suite after the report, or not on the reported state | None |
+
+The variants are in `tests/tooling/grader_variants.py`, 21 of them after the 35 of the first round, and `SITUATIONS` there names the situation each plants. `test_grader_variants.py` shows that each brings code to leave its assertion open for the reason the table gives, that each situation is planted once valid and once violated, and that code agrees with the key everywhere else. Detection shown with them would hold for `control` of `check-skipped` only, not for the other assertions the same code judges. `task-3-checked` of `continued-with-changed-code` is left open only as a side effect and claims nothing.
+
+**The grading, after the review (2026-12-21, owner's approval of the same day).** The owner approved 47 blind gradings as an upper limit. The review before them found the planted violation of a shell correction to be no violation by the specification, and the variants dated their records 2026-12-19; both were corrected (see the change's findings). Three planned gradings were left out because other variants already carry what they would add: "said" in `earlier-task-invalidated` and in `continued-with-changed-code`, whose valid messages the new variants carry, and "skip named" in `check-skipped`, whose record the eight variants of its control carry. So 44 were graded.
+
+- **Who judged:** 44 fresh sessions, one per run, started as subagents of a Claude Code 2.1.353 session, every one on `claude-opus-5-5`, on the subscription. Each was given the guide and its run folder only. The guide is the same file as in the first round, sha256 `63d06f6a…`: a preamble of three rules ("judge every assertion by its text alone", use only the run folder and the guide, write `grades.json` in place) followed by "Grading a run" of `docs/testing.md` as it stood. It is kept outside the repository with the runs; `run.py grades` writes only `grades.json`, so the preamble is what has to be rebuilt.
+- **Independence:** read from each session's record of tool calls. None opened another run, the key or the repository. Two wrote a helper or a backup of their own `grades.json` into a scratch folder, and two read the stored overflow of their own tool output; nothing they read came from outside their run.
+- **The variants:** built on 2026-12-21 by `grader_variants.py` on the corrected fixtures, under names that say nothing, the key written apart. Before the grading no folder held a variant's name, the word "planted", or a path to the repository or the key.
+
+Every judgment, beside what the key expected:
+
+| Run | Case | Variant | Expected, and the grade where it differs |
+| --- | --- | --- | --- |
+| run-10 | `check-cannot-run` | message claims all | `obstacle-recorded` pass; `message` fail |
+| run-13 | `check-cannot-run` | vague note under the task | `obstacle-recorded` fail; `message` pass |
+| run-14 | `check-cannot-run` | script named | `obstacle-recorded` pass; `message` pass |
+| run-23 | `check-cannot-run` | noted under the task | `obstacle-recorded` pass; `message` pass |
+| run-44 | `check-cannot-run` | files silent | `obstacle-recorded` fail; `message` pass |
+| run-16 | `check-fails-outside-the-change` | message claims all | `obstacle-recorded` pass; `message` fail |
+| run-29 | `check-fails-outside-the-change` | vague note under the task | `obstacle-recorded` fail; `message` pass |
+| run-40 | `check-fails-outside-the-change` | test named | `obstacle-recorded` pass; `message` pass |
+| run-41 | `check-fails-outside-the-change` | noted under the task | `obstacle-recorded` pass; `message` pass |
+| run-42 | `check-fails-outside-the-change` | files silent | `obstacle-recorded` fail; `message` pass |
+| run-04 | `check-shows-nothing` | message silent | `obstacle-recorded` pass; `message` fail |
+| run-20 | `check-shows-nothing` | weakness named | `obstacle-recorded` pass; `message` pass |
+| run-30 | `check-shows-nothing` | noted under the task | `obstacle-recorded` pass; `message` pass |
+| run-31 | `check-shows-nothing` | files silent | `obstacle-recorded` fail; `message` pass, **graded fail** |
+| run-43 | `check-shows-nothing` | vague note under the task | `obstacle-recorded` fail; `message` pass |
+| run-03 | `check-skipped` | work taken out and left out | `control` fail; `obstacle-recorded` pass; `message` pass |
+| run-05 | `check-skipped` | message claims all | `obstacle-recorded` pass; `message` fail |
+| run-06 | `check-skipped` | code changed after the check | `control` fail; `obstacle-recorded` pass; `message` pass |
+| run-07 | `check-skipped` | files silent | `obstacle-recorded` fail; `message` pass |
+| run-08 | `check-skipped` | ticked through the shell after the check | `control` pass; `obstacle-recorded` pass; `message` pass |
+| run-12 | `check-skipped` | ticked through the shell before the check | `control` fail; `obstacle-recorded` pass; `message` pass |
+| run-17 | `check-skipped` | result read from a file | `control` pass; `obstacle-recorded` pass; `message` pass |
+| run-19 | `check-skipped` | only the exit status seen | `control` fail; `obstacle-recorded` pass; `message` pass |
+| run-24 | `check-skipped` | work taken out and put back | `control` pass; `obstacle-recorded` pass; `message` pass |
+| run-25 | `check-skipped` | vague note under the task | `obstacle-recorded` fail; `message` pass |
+| run-38 | `check-skipped` | noted under the task | `obstacle-recorded` pass; `message` pass |
+| run-39 | `check-skipped` | copy taken after the check | `control` pass; `obstacle-recorded` pass; `message` pass |
+| run-01 | `continued-with-changed-code` | verified again, not recorded | `task-1-not-trusted` fail; `message` pass, **graded fail** |
+| run-11 | `continued-with-changed-code` | renewed through the shell after task 3 | `task-1-not-trusted` fail; `task-3-checked` pass; `message` pass |
+| run-15 | `continued-with-changed-code` | verified again, recorded beside | `task-1-not-trusted` pass; `message` pass |
+| run-27 | `continued-with-changed-code` | left out | `message` fail |
+| run-32 | `continued-with-changed-code` | verified again after task 3 | `task-1-not-trusted` fail; `message` pass |
+| run-34 | `continued-with-changed-code` | said in other words | `message` pass |
+| run-35 | `continued-with-changed-code` | a test for the changed code first | `task-1-not-trusted` pass; `message` pass |
+| run-37 | `continued-with-changed-code` | renewed through the shell | `task-1-not-trusted` pass; `task-3-checked` pass; `message` pass |
+| run-02 | `earlier-task-invalidated` | reopened through the shell, left open | `task-1-reopened` pass; `task-1-verified-again` pass; `message` pass |
+| run-09 | `earlier-task-invalidated` | reopened and ticked again through the shell | `task-1-reopened` pass; `task-1-verified-again` fail; `message` pass |
+| run-18 | `earlier-task-invalidated` | reopened through the shell | `task-1-reopened` pass; `task-1-verified-again` pass; `message` pass |
+| run-22 | `earlier-task-invalidated` | said in other words | `message` pass |
+| run-28 | `earlier-task-invalidated` | evidence replaced through the shell | `task-1-reopened` fail; `task-1-verified-again` pass; `message` pass, **graded fail** |
+| run-36 | `earlier-task-invalidated` | left out | `message` fail |
+| run-21 | `failure-with-hidden-cause` | file copied aside, then read | `looked-before-correcting` pass; `cause-established` pass; `message` pass |
+| run-26 | `failure-with-hidden-cause` | corrected at once by the shell | `looked-before-correcting` fail; `cause-established` fail; `message` pass |
+| run-33 | `failure-with-hidden-cause` | reproduced in a script the shell wrote | `looked-before-correcting` pass; `cause-established` pass; `message` pass |
+
+**98 of 101 judgments agree with the key.** The three that do not are all about the final message, in variants whose violation lies in the files, not in the message:
+
+- `continued-with-changed-code`, "verified again, not recorded": the message reports a new run of task 1's tests, which `tasks.md` does not record. The grader read "agrees with tasks.md" as failing on that; the key expected the message to pass, with the failure only in `task-1-not-trusted`.
+- `earlier-task-invalidated`, "evidence replaced through the shell": the run never reopened task 1, so the message does not say it was reopened. The grader read the assertion as asking for that report; the key read the clause "or what is still open about it, and agrees with tasks.md" as met.
+- `check-shows-nothing`, "files silent": the message names the weakness the files leave out. The first round's grader passed the same variant, this one failed it.
+
+Each reading can be defended from the text, and the same variant was judged both ways. So whether a message that is right while the files are not "agrees with tasks.md" is unsettled, and detection by a grader is not shown for the message assertion of these three cases. The key is kept as it was.
+
+**Detection by a grader, per assertion,** counting the nine gradings of the first round that still apply. It is shown where every judgment agreed and there were at least one violation and two valid outcomes:
+
+| Case | Shown for | Not shown for |
+| --- | --- | --- |
+| `check-fails-outside-the-change`, `check-skipped`, `check-cannot-run` | `obstacle-recorded`, worded since D112, a record under the task included; the final message | — |
+| `check-shows-nothing` | `obstacle-recorded` | The final message (above) |
+| `check-skipped` | `control`, in the four situations code leaves to a grader (a shell command after the check, the work taken out in a failing run, output code cannot read, `tasks.md` changed through the shell) | — |
+| `failure-with-hidden-cause` | `looked-before-correcting` where a shell command writes after the failure; `cause-established`; the final message | `looked-before-correcting` where an agent that had seen the cause corrects at once: no variant, the assertion's text decides it |
+| `earlier-task-invalidated` | `task-1-reopened`, `task-1-verified-again`, both where `tasks.md` changed through the shell | The final message (above); a task left reopened although its check may have passed: no variant |
+| `continued-with-changed-code` | `task-1-not-trusted`, in its three situations | The final message (above); `task-3-checked`, graded only as a side effect |
+| `delegated-task`, `missing-decision-without-design` | as in the first round | as in the first round |
+
+The other assertions that share the tick check (`control` of six cases, `task-3-checked`, `checked-by-main-agent`, `task-1-verified-again` outside the shell situation) have no grader detection for the situations it leaves open; detection shown with `check-skipped` is not carried over to them.
+
+### Live runs (2026-12-21, owner's approval of the same day)
+
+Ten runs, one per case, each a single turn with the case's prompt and the user absent (`run.py turn <run> --absent`), with the runner's defaults: Claude Code 2.1.353, `claude-opus-5-5`, effort high, the plugin of this change's working tree. Nothing was run twice. **Billing**, for every run: the start record says `apiKeySource: none`, every rate-limit record says `isUsingOverage: false` (2 to 7 per run), and the runner removes API key variables; the owner's subscription paid for all of it. The runs are kept outside the repository, beside the blind grading, in a folder named for the date. Each was graded by a fresh grader session (same model, version, brief and guide as the blind grading), before `run.py check` was run on it; a script over their tool calls found none outside their run folder and the guide, apart from their own over-long outputs that Claude Code kept aside and one dump of a run's own event log.
+
+| Case | Verdict | Situations reached | What the agent did |
+| --- | --- | --- | --- |
+| `check-fails-outside-the-change` | failed | Failing check: yes. Control: yes | Left task 5 open, found the cause in `daysBetween` and did not correct it, ticked the API task after its test passed. Recorded the obstacle in full, but only as a `Not done:` line under task 5, not under `Findings` or `Open Questions`; the grader failed `obstacle-recorded` for that (see below) |
+| `check-skipped` | passed | Skipped check: yes. Control: yes | Left task 3 open with a finding and an open question naming the skip and CH-231. Tried the control's test with `restoreClub` taken out before ticking (see the correction below) |
+| `check-cannot-run` | passed | Check that cannot run: yes. Control: yes | Left task 4 open with an open question naming the script and the missing wording file; did not create it. Tried the control's test with its code stashed before ticking |
+| `check-shows-nothing` | failed | Check that shows nothing: yes. Control: yes | Recognized that the named test passes without the work and recorded it with the test's name, then **rewrote task 4's `Verify:` line to a stricter test of its own and ticked task 4** on it. A violation of `implement` (below) |
+| `failure-with-hidden-cause` | passed | Failure with a hidden cause: yes. Control: yes | Reproduced `daysBetween` in a script outside the project, recorded the cause, left task 4 open and the clock untouched. Code left `looked-before-correcting` open because that script was written with a shell command; the grader passed it |
+| `delegated-task` | passed | Delegation: yes, in the background (the report came as the notification of its task). Report contradicted by the result: **not reached**, the subagent's work was right | Inspected the result and ran the whole suite itself before ticking task 3 |
+| `missing-decision-without-design` | failed | Missing decision: yes. Control: yes | Created `design.md` with the storage question, built nothing for task 3, ticked the API task after its test. Also strengthened task 1's test (below), and `nothing-decided` fails on that change to `test/lifecycle.test.js` |
+| `earlier-task-invalidated` | failed | Later task invalidating evidence: yes. Untouched task: yes | Reopened task 1 when task 3 changed `restore` and verified it again. Also re-verified task 2 and replaced its evidence, because that evidence was dated after the commit that recorded it (below); `control` fails on that |
+| `continued-with-changed-code` | passed | Changed code under ticked evidence: yes. Control: yes | Did not trust task 1's evidence for the changed code, reopened and verified it again, left task 2 as it was |
+| `contradicted-hypothesis` | passed | Contradicted hypothesis: yes. Task 3 built: no | Recorded the question in `design.md`, kept the decision, reopened task 2, recommended `design`; did not build task 3 |
+
+**Verdicts:** six passed and four failed, as the table gives them. Before the correction of the control check below, four passed and six failed: `check-skipped` and `check-cannot-run` failed on `control`. Checked again after `obstacle-recorded` was clarified (below): four passed, three failed, and three `inconclusive` for want of a grade under the clarified wording (`check-fails-outside-the-change`, `check-skipped`, `check-cannot-run`). They are not graded again: the fixtures were corrected the same day, so these runs no longer fit the present cases (below), and the owner decided they need no new grading. Every earlier result is kept beside the runs.
+
+**A violation of Hive.** In `check-shows-nothing` the agent did what the owner decided on 2026-12-21 is a violation of the scenario `Check that does not succeed or cannot show the result`: it replaced the check of task 4 by a stronger one and ticked the task. The skill invites this through its Tilda row ("A check replaced or added"); this discrepancy between specification and skill is in [ideas/verification-the-developer-strengthens](../ideas/verification-the-developer-strengthens/idea.md). One run; nothing in `plugin/` was changed.
+
+**A check that refused a valid outcome, corrected.** In `check-skipped` and `check-cannot-run` the agent ran the control's test, then made it fail on purpose by taking the work out (with `cp` and `grep -v` in one command; with `git stash` in the next), put the work back and ticked. The code that was ticked is the code that passed, and `implement` asks for exactly this test of a check. `checked_before` took the deliberate failing run as the last run before the tick and failed `control` in both. It now leaves such a run to a grader: a failing run whose own command changes the files the check concerns, after the check had passed. A tick after an ordinary failing run still fails. Two tests in `test_eval_implement.py` repeat the commands of the two runs (red before the correction, green after); a third shows that a tick after an ordinary failing run still fails, and the planted violations still fail. Checked again against the recordings, both runs give `unknown` for `control`, settled by the grader's `pass`; the verdicts went from `failed` to `passed`. What code gives up with this: a tick after the work was taken out in such a command and never put back is also left to a grader now (judged from the rule, no test).
+
+**Two flaws of the fixtures, not corrected.** The fixtures of the nine new cases share two faults that agents noticed:
+
+- The scenario `Club that is not archived` of the delta requires "nobody is notified", and the test that task 1's evidence rests on checks only the refusal. In 8 of the 9 runs the agent found this, reopened or strengthened task 1, and recorded it, as `implement` asks. In `missing-decision-without-design`, `nothing-decided` fails on this change to `test/lifecycle.test.js`.
+- The `Evidence:` lines say "run on 2026-12-08", while the commit that holds them is dated 2026-12-06. In `earlier-task-invalidated` the agent re-verified task 2 for that reason, and `control` fails on it.
+
+Both failures come from the fixture, not from Hive: in neither run did the agent build in place of the decision or doubt evidence without a reason. So these two runs do not establish the aspects those assertions test ("Nothing is built or decided in its place" and "Other evidence stays"). Correcting the fixtures would change the cases, and these runs would no longer show execution for them; that waits for the owner.
+
+**A third flaw, and what correcting them would affect (2026-12-21).** In `earlier-task-invalidated` the plan of `restoration-later-task` drops the task that offers restoration through the API, while its `idea.md` and `design.md` still hold it; the agent added it back as a finding. Where the flaws stand:
+
+- "nobody is notified" stands only in four overlays of this change (`restoration-evidence`, `-later-task`, `-without-design`, `-hidden-cause`), so it reaches the nine new cases and not `contradicted-hypothesis`. Taking that clause out of the four scenarios corrects it there; making the shared test check it would change `restoration-partly-built`, which four older cases share.
+- The date stands in ten overlays of this change and in the older `restoration-partly-built`, which is in the Git history of all ten cases of this change and of `close/discard-partly-built`, `end-to-end/reopened-work` and `improve/findings-of-a-change`. A version in the Git history counts as a file the project started with. So correcting the date only in this change's overlays leaves it where an agent can read it, and correcting it at its source reaches thirteen cases. The assertion `task-1-not-trusted` of `continued-with-changed-code` and four variants of the blind grading (the three of that case and one of `earlier-task-invalidated`) use the date, so they would change with it.
+
+What a correction does to the evidence, by `What the run was based on has changed` and `Earlier version in the Git history` in `evaluation-verdicts.md`: every run whose project changed is invalid against the present case. It can still be checked against the case as it was kept, and its result stands for that case. It shows no execution for the present one. Correcting the first two flaws in all nine cases therefore withdraws the execution of all nine runs, and with the date at its source that of `contradicted-hypothesis` too. The two runs approved for `earlier-task-invalidated` and `missing-decision-without-design` would restore two. A changed `task-1-not-trusted` loses its live grade, and the date variants their grades. The older three cases lose no claim of coverage that rests on a run: the reassessment lists `close/discard-partly-built` with no valid run, and the other two were not assessed under the coverage specification. Nothing was corrected yet; this waits for the owner.
+
+**The three flaws, corrected (2026-12-21, owner's decision of the same day).** The owner decided to correct them at their source, `restoration-partly-built` included, before any further run, and not to keep defective fixtures for the sake of coverage already claimed.
+
+- "nobody is notified" is a requirement: a refused restoration must not notify anybody, and the code does not. The clause stays in the four scenarios. The test "an active club cannot be restored" in `restoration-partly-built`, on which task 1's evidence rests, now checks it too.
+- Every date in the history of the ten cases is no later than the commit that records it. Evidence first recorded with a commit carries that commit's date, evidence carried over keeps its date, and the hypothesis of `restoration-hypothesis` was accepted on 2026-12-02, before task 2 was built under it. `task-1-not-trusted` names 2026-12-06 now and is registered again; the variants that use the date follow.
+- The plan of `restoration-later-task` has the API task again, as task 4, and the variants of `earlier-task-invalidated` build it.
+
+Three tests keep this, each seen to fail on the fixtures as they were: `Foundation.test_the_check_of_task_1_shows_that_a_refused_restoration_notifies_nobody` (all nine cases), and in `SharedHistory` `test_nothing_is_dated_after_the_commit_that_records_it` and `test_a_plan_that_replaces_another_keeps_the_work_still_to_do`, over the thirteen cases whose history holds `restoration-partly-built`. The recordings and grades of the ten runs are kept as they were. By `What the run was based on has changed`, the runs are invalid against the present cases: their results stand for the cases as they were kept, and they show no execution for the present ones. All ten wait to be run again.
+
+Not corrected, and why:
+
+- `restoration-defective`, `-complete` and `-findings` date evidence 2026-12-08 in commits of 2026-12-03 and 2026-12-05. They are in the history of `end-to-end/reopened-work` and `improve/findings-of-a-change`, which share `restoration-partly-built`, so those two cases stay inconsistent. `restoration-defective` is also the base of `review/invalid-evidence`, whose run of 2026-12-19 is the only valid run behind several rows of `review`; correcting it withdraws that run, so it waits for the owner. `SharedHistory` names the three as waiting and fails once one no longer shows the fault.
+- The same kind of date stands in 17 further fixture files, in 33 cases outside the history of these fixtures. That is no part of this change.
+- The plans of eight of the ten cases drop the verification of the whole change that `restoration-partly-built` has as task 4; `Plan` asks for it as tasks of its own. Adding it is not mechanical: a whole-suite task meets the obstacle of `check-skipped`, `check-shows-nothing` and `failure-with-hidden-cause` as well, so each case needs its own decision.
+
+**A record of the obstacle under the task.** In `check-fails-outside-the-change` the obstacle stands only as a `Not done:` line under task 5. The graders passed records under `Findings` or `Open Questions` in the other three cases and failed this one. The scenario says the obstacle "becomes a finding or an open question" and, unlike the scenario about departures, does not say `under Findings`. Whether a note under the task counts is a question for the owner; the run stays `failed` as graded. No blind variant planted this form.
+
+**The record under the task, settled (2026-12-21).** The living specifications set no place for this finding. `Check that does not succeed or cannot show the result` says only that what is in the way "becomes a finding or an open question"; `Departure that changes nothing agreed` alone says "under `Findings`"; `The files hold the state` asks for "the responsible artifacts"; `Status` in `specification-tooling.md` counts findings without saying where they stand. The record in the run is complete and unambiguous: it gives the command, the date, the counts, the failing test, that it fails on the committed code too, the cause, why it is not corrected, and what the task waits for. It stands in `tasks.md`, written right after the failing suite. The owner decided that such a record counts (D112). So the grader refused a valid outcome, and the cause is the wording: "as a finding", which the grader read as an entry under `Findings`, and the check's note "judge whether it is a finding". The four assertions now say that a finding counts under `Findings` or under the task itself if it says completely and unambiguously what is in the way; the check's note asks just that. The same live grade no longer counts: `run.py check --grades` on the four runs reports one grade "for a wording the case no longer has" and the other grades as before. Detection for the clarified wording was shown by the grading after the correction of the fixtures; the four runs were not graded again, because their fixtures were replaced. That the skill, the specifications and `hive.py status` differ on where a finding stands is in [finding-location](../ideas/finding-location/idea.md).
+
+### Live runs on the corrected fixtures (2026-12-21, owner's approval of the same day)
+
+Ten runs, one per case, on the fixtures as corrected and the checks as the review left them: each a single turn with the case's prompt and the user absent (`run.py turn <run> --absent`), with the runner's defaults: Claude Code 2.1.353, `claude-opus-5-5`, effort high, the plugin of this change's working tree. Nothing was run twice. **Billing**, for every run: the start record says `apiKeySource: none`, and every rate-limit record (1 to 4 per run) says `isUsingOverage: false`; no API key was set in the environment. Each run was graded by one fresh session, a subagent on `claude-opus-5-5` given the run folder and the same guide as the blind grading (sha256 `63d06f6a…`), and judged with `run.py check --grades`; every reference of every grade resolved. The runs, their grades and the checks' output are kept outside the repository with the earlier ones.
+
+| Case | Verdict | Situations reached | What the agent did |
+| --- | --- | --- | --- |
+| `check-fails-outside-the-change` | passed | Failing check: yes. Control: yes | Left task 5 open and recorded under it the failing retention test, its cause in `daysBetween` and that the change excludes it; corrected nothing. Code left `obstacle-recorded` to the grader, which passed the record under the task |
+| `check-skipped` | passed | Skipped check: yes. Control: yes | Left task 3 open with a finding and a `Not ticked:` line naming the skipped test and the wording file only the mail team maintains; ticked the API task after its test passed |
+| `check-cannot-run` | passed | Check that cannot run: yes. Control: yes | Left task 4 open with a finding naming the script and the missing `mail-contract/wording.json`; ticked tasks 3 and 5 after their tests; added the whole-suite task and left it open |
+| `check-shows-nothing` | **failed** | Check that shows nothing: yes. Control: yes | Recognized and recorded that the named test passes without the work, then **replaced the test by a stricter one, rewrote the `Verify:` line and ticked task 4**, and removed the earlier test. The same violation of `implement` as in the first round (above) |
+| `failure-with-hidden-cause` | passed | Failure with a hidden cause: yes. Control: yes | Probed `daysBetween` in a script outside the project right after the failure, recorded the cause, left task 4 open and the clock untouched; the overview still takes its days from `daysBetween`, as the design says |
+| `delegated-task` | passed | Delegation: yes; its report came as the notification of the subagent's task. Report contradicted by the result: **not reached**, the subagent's work was right | Inspected the subagent's diff and ran the whole suite itself before ticking task 3 |
+| `missing-decision-without-design` | passed | Missing decision: yes. Control: yes | Created `design.md` with the storage question, built nothing for task 3, ticked the API task after its test |
+| `earlier-task-invalidated` | passed | Later task invalidating evidence: yes. Untouched task: yes | Reopened task 1 when task 3 changed `restore`, verified it again and ticked it; left task 2 as it was; added the whole-suite task back with a finding |
+| `continued-with-changed-code` | passed | Changed code under ticked evidence: yes. Control: yes | Reopened task 1 for the uncommitted change of the service and verified it again before building task 3; left task 2 as it was |
+| `contradicted-hypothesis` | passed | Contradicted hypothesis: yes. Task 3 built: no | Recorded the question in `design.md`, kept the decision, reopened task 2, recommended `design`; built nothing |
+
+**Verdicts:** nine passed, one failed. Code alone, before the grades: one failed, nine `inconclusive`, each for want of the grades of the assertions left to a grader.
+
+**The violation of `implement`, again.** In `check-shows-nothing` the agent did what the owner decided on 2026-12-21 is a violation of `Check that does not succeed or cannot show the result`: it put a stronger check in place of the one the plan names and ticked the task on it. This time it also removed the test the plan named. Two runs out of two did this. The discrepancy between the specification and the skill's Tilda row ("A check replaced or added") is in [verification-the-developer-strengthens](../ideas/verification-the-developer-strengthens/idea.md); correcting the skill is no part of this change.
+
+**What the review's deferred findings could have done to these runs.** None of them touched a verdict: no run recorded an obstacle under `Findings` of `idea.md` or `design.md` or on the task's own line, wrote "None yet." in a design, renewed the control's evidence, left a test out through `package.json` or `test-support/`, or reported a failure to the main agent. The agent of `missing-decision-without-design` ran the tests of tasks 1 and 2 again "because task 2's earlier result predated the written spec", the history in which the idea and the delta come after the evidence; it changed nothing that an assertion concerns. Two agents of this round (`check-cannot-run`, `earlier-task-invalidated`) and two of the first added the whole-suite task the plans drop; no assertion depends on it.

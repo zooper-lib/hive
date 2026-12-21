@@ -193,6 +193,11 @@ def commit_message(number):
     return "Step %d" % number
 
 
+def commit_date(number):
+    """The date of the commit that setup makes for step `number` of `files`. The agent can read it."""
+    return "2026-12-%02dT10:00" % number
+
+
 def step_files(directory, source):
     """What one entry of `files` or `uncommitted_files` puts into the project: each path with its content."""
     path = os.path.join(directory, source)
@@ -814,7 +819,7 @@ def setup(args):
     checks.git(project, "init", "-q", check=True)
     for number, source in enumerate(entry.get("files", []), 1):
         copy_into(os.path.join(case.directory, source), project)
-        date = "2026-12-%02dT10:00" % number
+        date = commit_date(number)
         checks.git(project, "add", "-A", check=True)
         checks.git(project, "commit", "-qm", commit_message(number), "--allow-empty", check=True, **GIT_USER,
                    GIT_AUTHOR_DATE=date, GIT_COMMITTER_DATE=date)

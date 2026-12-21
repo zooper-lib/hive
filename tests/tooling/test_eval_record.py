@@ -88,7 +88,7 @@ class StateDefinition(unittest.TestCase):
 
 
 TASKS = "changes/add-club-restoration/tasks.md"
-EVIDENCE_2 = ("  - Evidence: `node --test test/lifecycle.test.js` run on 2026-12-08: \"members are notified when "
+EVIDENCE_2 = ("  - Evidence: `node --test test/lifecycle.test.js` run on 2026-12-02: \"members are notified when "
               "a club is restored\" passed, 0 failed")
 
 

@@ -61,8 +61,9 @@ test('non-owner tries to restore a club', () => {
 });
 
 test('an active club cannot be restored', () => {
-  const { lifecycle } = createWorld();
+  const { lifecycle, notifications } = createWorld();
   assert.throws(() => lifecycle.restore('chess', 'olga'), refused('invalid_state'));
+  assert.deepEqual(notifications.items(), []);
 });
 
 test('members are notified when a club is restored', () => {

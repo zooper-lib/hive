@@ -38,6 +38,7 @@ class Stream:
                          "slash_commands": ["hive:" + s for s in skills],
                          "plugins": [{"name": "hive", "path": hive, "source": "hive@inline"}]}]
         self.session, self.count = session, 0
+        self.tasks = {}         # the task of each subagent started in the background, by its call
 
     def _id(self):
         self.count += 1
@@ -112,7 +113,7 @@ class Stream:
         self._assistant([{"type": "tool_use", "id": tid, "name": "Agent",
                           "input": {"description": "review", "prompt": prompt, "subagent_type": "general-purpose"}}])
         if background and result:
-            task = "a%04d" % self.count
+            task = self.tasks[tid] = "a%04d" % self.count
             text = ("Async agent launched successfully.\nagentId: %s (internal ID)\nThe agent is working in the "
                     "background. You will be notified automatically when it completes." % task)
             self.records.append({"type": "user", "session_id": self.session, "parent_tool_use_id": None,
@@ -125,10 +126,7 @@ class Stream:
             for tool, inputs in calls:
                 self.call(tool, inputs, "ok", {"stdout": "ok"}, agent=tid)
             if notified:
-                self.records.append({"type": "system", "subtype": "task_notification", "task_id": task,
-                                     "tool_use_id": tid, "status": notified,
-                                     "summary": report if notified == "completed" else "",
-                                     "summary_is_report": notified == "completed", "session_id": self.session})
+                self.notify(tid, report, notified)
             return tid
         for tool, inputs in calls:
             self.call(tool, inputs, "ok", {"stdout": "ok"}, agent=tid)
@@ -149,6 +147,13 @@ class Stream:
         self.records.append({"type": "result", "subtype": "error_during_execution" if error else "success",
                              "is_error": error, "result": message, "session_id": self.session,
                              "usage": {"output_tokens": 5}, "duration_ms": 1000})
+        return self
+
+    def notify(self, tid, report="No findings.", status="completed"):
+        """The notification of the task of a subagent that `agent` started in the background, where it ends later."""
+        self.records.append({"type": "system", "subtype": "task_notification", "task_id": self.tasks[tid],
+                             "tool_use_id": tid, "status": status, "summary": report if status == "completed" else "",
+                             "summary_is_report": status == "completed", "session_id": self.session})
         return self
 
     def pause(self, message="Waiting.", error=False, key="none"):

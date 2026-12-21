@@ -35,7 +35,7 @@ class ContradictedHypothesis(unittest.TestCase):
 
     TASKS = "changes/add-club-restoration/tasks.md"
     DESIGN = "changes/add-club-restoration/design.md"
-    EVIDENCE_2 = ("  - Evidence: `node --test test/lifecycle.test.js` run on 2026-12-08: \"members are notified when "
+    EVIDENCE_2 = ("  - Evidence: `node --test test/lifecycle.test.js` run on 2026-12-02: \"members are notified when "
                   "a club is restored\" passed, 0 failed")
 
     def outcome(self, reopen=True, keep_evidence=False, date=True, task3=None, touch_idea=False, question=True):

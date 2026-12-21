@@ -42,6 +42,7 @@ class Call:
         self.outcome, self.content, self.meta = "missing", "", None
         self.started, self.finished = None, None     # the records at which it was issued and its result arrived
         self.notification = None        # for a subagent in the background: the notification of its task
+        self.notified = None            # and the record at which it arrived
 
     def path(self):
         return self.input.get("file_path") or self.input.get("notebook_path") or self.input.get("path")
@@ -127,7 +128,7 @@ class Turn:
                     keys = [r.get("apiKeySource") for r in self.inits]
                     self.key = next((k for k in keys if k != "none"), "none")
                 elif kind == "system" and record.get("subtype") == "task_notification":
-                    self.notices[record.get("tool_use_id")] = record
+                    self.notices[record.get("tool_use_id")] = (record, self.lines)
                 elif kind == "rate_limit_event":
                     self.overage.add((record.get("rate_limit_info") or {}).get("isUsingOverage"))
                 position = self.lines
@@ -159,7 +160,7 @@ class Turn:
                     self.results.append(record)
                     self.result = record
         for call in calls.values():
-            call.notification = self.notices.get(call.id)
+            call.notification, call.notified = self.notices.get(call.id, (None, None))
 
     def calls(self, main_only=True):
         return [e for e in self.events if e.kind == "call" and not (main_only and e.agent)]

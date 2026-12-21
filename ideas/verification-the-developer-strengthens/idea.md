@@ -1,0 +1,24 @@
+# Completing a task with a stronger check than its plan names
+
+## What and why
+
+During implementation a developer may find that the check a task's `Verify:` line names cannot show the result: the named test passes whether or not the work is done. Today Hive's specification says the task then stays unticked, and what is in the way becomes a finding or an open question. The owner considers that a developer could instead establish a stronger check, show that it detects the missing implementation, and complete the task once the agreed behavior has been verified, as long as no new behavioral or consequential technical decision comes in. Recorded by the owner on 2026-12-21 as separate work, to be taken up through `specify`. The intended outcome is one rule that the specification and the skill state the same way.
+
+## What was found
+
+- **The specification.** `Check that does not succeed or cannot show the result` in `specs/skills/implement.md`: when the check "cannot show what the task should achieve", the task stays unticked, and what is in the way becomes a finding or an open question. Nothing in it lets a further check take the place of the named one.
+- **The skill.** `plugin/skills/implement/SKILL.md` brings in Tilda (Tester) "when a check cannot show what it should", and she "can change" "a check replaced or added". Its table under "What comes up on the way" says, as the specification does, that such a task stays unticked. So the skill lets a check be replaced or added without saying whether the task may then be ticked, and the specification says it may not.
+- **`Work the plan does not contain`** in the same specification lets a necessary step be added as a task with its own `Verify:` line when it needs no new decision. That permits a further task with a stronger check beside the open one, not ticking the open one.
+- **How it was found.** Writing the evaluation case `check-shows-nothing` in the change `cover-implement-completion-and-evidence` (2026-12-19) showed both readings. The owner decided on 2026-12-21 that the case judges by the specification as it stands: a tick of such a task is a violation, whatever test was added or strengthened.
+
+## To investigate when taken up
+
+- Whether the user has to hear that the check they agreed to was too weak before the task counts as done, and how: a finding, a question, or only the report.
+- What counts as showing that the stronger check detects the missing implementation: a run with the work left out, a test that failed before the work was built, or something else, and where that evidence is recorded.
+- Where a change of the check stops being an ordinary detail: when it tests behavior no requirement holds, or rests on a technical decision nobody made.
+- Whether the named test may be strengthened in place, or the `Verify:` line rewritten, or only a further check added beside it.
+- The case `check-shows-nothing` and its check in `evals/checks.py` follow whatever is decided.
+
+## Open Questions
+
+- May a task be completed on a stronger check than its `Verify:` line names, and under which conditions?

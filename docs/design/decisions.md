@@ -1550,6 +1550,24 @@ The owner limited the first sessions to the core of the framework (D1 to D16). T
 
 - The writing of each skill, including which shared documents it reads and whether it needs scripts, helpers or examples. The conventions for this are D48 in [skills.md](skills.md).
 
+### D112. Two readings of `implement` that its cases had to settle (2026-12-21)
+
+Decided by the owner, for the change `cover-implement-completion-and-evidence`.
+
+- **A tick on a stronger check than the plan names is a violation.** When a task's `Verify:` line cannot show the result, the task stays unticked and what is in the way becomes a finding or an open question, as `Check that does not succeed or cannot show the result` says. Ticking it on another check the developer chose, with the `Verify:` line rewritten or not, fails the case. Whether the specification should allow it instead is explored in [verification-the-developer-strengthens](../../ideas/verification-the-developer-strengthens/idea.md).
+- **A finding about what blocks a task has no required place.** The specifications say that what is in the way "becomes a finding or an open question" and name no section for it; only a departure is to be recorded under `Findings`. So a record under the task itself counts, provided it says completely and unambiguously what is in the way and stands in the files of the change. The assertions about it say so, and a grader decides it. That the skill, the specifications and `hive.py status`, which counts only entries under `Findings`, differ here is left for clarification in [finding-location](../../ideas/finding-location/idea.md).
+
+**Why:** the cases judge by the living specification, not by the reading that closes a gap or the one the skill suggests. Left out: changing either specification within this change, which only covers behavior.
+
+### D113. A defective fixture is corrected at its source (2026-12-21)
+
+Decided by the owner, for the change `cover-implement-completion-and-evidence`.
+
+- **A confirmed defect of a fixture is corrected where it stands,** also in a fixture other cases share, before further runs are made with it. Defective fixtures are not kept so that coverage already claimed keeps standing.
+- **Runs whose project changed with the correction are not graded again.** They are invalid against the present case, their results stand for the case as it was kept, and the case is run again.
+
+**Why:** a suite that is relied on over time has to test what it claims to test; a run on a fixture with a defect agents notice shows how they treat the defect, not the behavior the case is about. Left out: which of the shared fixtures outside this change are corrected, and when; that is decided case by case.
+
 ## Open
 
 Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).

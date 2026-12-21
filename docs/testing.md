@@ -28,6 +28,8 @@ A case can cover several scenarios. A shared requirement can also need separate 
 | Would the check detect a wrong result? | An assertion that distinguishes a correct outcome from a plausible violation | A mistaken decision could still pass. |
 | Did the run exercise the behavior? | An observation at the relevant moment in the intended environment | The case exists, but this run supplies no verdict on the behavior. |
 
+The three questions are a method for finding gaps. What counts as covered is specified in [Evaluation coverage](../specs/tooling/evaluation-coverage.md): the [states of coverage](../specs/tooling/evaluation-coverage.md#requirement-states-of-coverage), and when [detection](../specs/tooling/evaluation-coverage.md#requirement-detection) and [execution](../specs/tooling/evaluation-coverage.md#requirement-execution) count as shown. An assessment of coverage states what [What an assessment states](../specs/tooling/evaluation-coverage.md#requirement-what-an-assessment-states) lists; the assessments made so far are in [TESTING-ROADMAP.md](../TESTING-ROADMAP.md#reassessed-coverage).
+
 ## Test layers
 
 Deterministic tests check files, code and command results directly. Agent evaluations exercise Hive in a prepared project and assess the agent's actions, responses and changes to that project.

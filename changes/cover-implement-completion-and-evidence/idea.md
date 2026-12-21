@@ -105,6 +105,8 @@ Confirmed by the owner on 2026-12-19:
 
 - **What an activity does with an explicit instruction about how to work is not specified.** Found in the design of the delegation case on 2026-12-19: nothing says whether `implement` has to delegate when the user asks for it. The specifications answer this for personas only (`User steers who takes part` in `specs/skills/activities.md`). The owner wants it decided in a change of its own, for all activities, and carried into `ideas/` when this change closes. That change should investigate: explicit instructions of the user about how an activity is performed, requirements and prohibitions alike; which instructions an agent is expected to follow and what is a legitimate reason to depart from one; how conflicts with established project rules, technical limitations and the requirements of a skill are handled; and when the agent has to explain a deviation or obtain the user's agreement before it goes on.
 
+- **A task whose named check cannot show the result stays unticked, also beside a further or strengthened test** (owner, 2026-12-21). Asked on 2026-12-19 while writing `check-shows-nothing`: `Check that does not succeed or cannot show the result` in `specs/skills/implement.md` says the task stays unticked, while the skill lets the tester's side add or replace a check in that situation. The case judges by the living specification as it stands: ticking the task is a violation whatever was added. Whether a developer should be allowed to establish a stronger check and complete the task is separate work in `ideas/verification-the-developer-strengthens/`; neither the specification nor the skill changes in this change.
+
 ## Open Questions
 
 None

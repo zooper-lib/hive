@@ -1,0 +1,9 @@
+{
+  "name": "clubhouse",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "check:mail-texts": "node scripts/check-mail-texts.js"
+  }
+}
