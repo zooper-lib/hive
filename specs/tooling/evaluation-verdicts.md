@@ -3,7 +3,7 @@
 ## Purpose
 What the verdict on an evaluation run of Hive means, and when it may be given. The maintainer relies on it to notice when a change to Hive breaks something.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Verdict of a run
 The evaluation tooling SHALL give every run it checks one verdict, `passed`, `failed`, `inconclusive` or `invalid`, unless it refuses the grades given for the check, as `Grades` says.

@@ -99,10 +99,6 @@ Confirmed by the owner on 2026-12-19:
 
 - A rule on explicit instructions of the user about how an activity is carried out. No specification establishes that `implement` has to delegate when the user asks for it, and this change introduces no behavioral requirement the specifications do not hold. Where the agent does not delegate in spite of the request, that is recorded as an observation, the assertions that depend on a delegation are `not reached`, and the run is inconclusive unless another established violation decides the verdict (owner, 2026-12-19). The rule is a change of its own; see `Findings`.
 
-## Depends on
-
-- `make-eval-verdicts-trustworthy`: the new cases use its format of a case and its rules for a verdict (`specs/tooling/evaluation-verdicts.md`, not yet a living specification). This change cannot close before it.
-
 ## Findings
 
 - The pending change `identify-specification-elements` converts the evaluation fixtures and adjusts assertions (its tasks 12 and 13). Every case this change adds is added to that work. Both changes edit the same files, not the same behavior. Recorded there under `Findings` in `tasks.md`. The new specification `evaluation-coverage.md` also falls under its conversion once both exist.
