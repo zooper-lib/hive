@@ -529,7 +529,7 @@ Migration is its own skill, distinct from bootstrapping. Bootstrapping establish
 
 - Source artifacts stay unchanged by default and are removed only on the user's explicit decision. Migration and source cleanup are separate concerns within the activity.
 - The continued existence of a source artifact is not evidence that it has not been migrated; keeping the original may be intentional.
-- No permanent migration registry, draft directory or status mechanism is introduced.
+- No permanent migration registry, draft directory or status mechanism is introduced. Revised by D132 (2026-12-22): a converted specification is staged in a temporary directory and written into `specs/` by the script. There is still no registry and no status.
 - Archived changes of the source are not converted. Their history stays in the source or in Git.
 
 **Scope**

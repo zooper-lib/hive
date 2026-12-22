@@ -26,6 +26,10 @@ Every specification, requirement and scenario, and every operation of a delta, S
 - **WHEN** an element needs an ID
 - **THEN** the activity writes its heading without one and lets the script assign it, and never makes one up
 
+#### Scenario: ID that is damaged
+- **WHEN** an element carries an ID that is malformed or of the wrong kind
+- **THEN** the user is told, and the activity neither replaces it nor guesses which ID was meant: the original one may be referred to elsewhere
+
 #### Scenario: Not a statement about the state
 - **WHEN** an element has an ID
 - **THEN** that does not say that it is established, built or verified: what stands in `specs/` is established, and what only a delta introduces is planned
@@ -43,7 +47,21 @@ An activity that writes specifications SHALL refer to another specification, req
 
 #### Scenario: Informative reference
 - **WHEN** another element is only worth knowing about
-- **THEN** it can stand in a list under `**References:**` or in the rationale, and nothing in it becomes part of the requirement
+- **THEN** it can stand in a list under `**References:**` or as a single reference in the sentences of the rationale, and nothing in it becomes part of the requirement
+
+#### Scenario: Place of the list
+- **WHEN** a requirement has a `**References:**` list
+- **THEN** the order is the statement, the list, the rationale where there is one, and then the scenarios
+- **AND** a scenario and the Purpose have no such list, and can hold single references in their sentences
+- **AND** a list found in another place is reported to the user and is not moved on the way
+
+#### Scenario: ID inside a starting point
+- **WHEN** the `Before` of an operation holds the ID of another element
+- **THEN** it shows what the operation started from and is not a reference: nothing depends on it, and it does not have to lead anywhere
+
+#### Scenario: Reason of a removal
+- **WHEN** the reason of a removal names another element by its ID
+- **THEN** it can name what the change removes, what the change builds on and what replaces it, and a replacement that only another pending change introduces makes the change depend on that one
 
 #### Scenario: Element that was moved or renamed
 - **WHEN** an element that others refer to gets another name or place
@@ -81,9 +99,23 @@ An activity that writes a delta SHALL state for everything the delta changes, re
 - **THEN** the delta is not corrected without the user, also not when both changes seem to hold together: they are told what the delta expected, what holds now and what the delta wants, and settle with the activity what is to hold
 - **AND** only then is the delta revised
 
+#### Scenario: Specification or delta in an earlier format
+- **WHEN** the script reports a specification without IDs, or a delta in the earlier format that modifies, renames or removes something
+- **THEN** the user is told, and the activity converts neither on the way: it does not rewrite such a delta in the present format, and writes no starting point for it from what the specification holds now
+
+#### Scenario: Living specifications that have to be converted first
+- **WHEN** any living specification lacks IDs
+- **THEN** a change to specifications can be discussed and drafted, and is not completed until the specifications were converted on an explicit request
+- **AND** the user is told so at the start, also when the change does not concern the specification that lacks them
+
+#### Scenario: Draft
+- **WHEN** a delta is written or extended
+- **THEN** it is completed by asking the script for exactly that, and no other step is relied on to complete it
+
 #### Scenario: What it does not show
 - **WHEN** `Before` matches
 - **THEN** that shows that the targeted content is what the delta was written for, and is not taken as proof that nothing was left out by mistake or that no neighboring rule has changed
+- **AND** it shows that the two texts as they are now are equal, and not that `Before` is unchanged since it was written: an editor that removes the same spaces at the ends of lines from the specification and from `Before` leaves two equal texts
 
 ### Requirement: Dependency of a single operation
 An activity that writes a delta SHALL name the operation of another change that one of its operations builds on, and SHALL treat the dependency between the two changes as following from it.

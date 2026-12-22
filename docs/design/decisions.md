@@ -1750,6 +1750,269 @@ Decided by the owner, on the findings of the reassessment in `make-quality-judgm
 
 **Why:** graders had read "agrees" in both ways, so that a right message was failed for a gap in the files, which another assertion judges. Reading it as "does not contradict" keeps the two apart, and the last rule keeps silence in the files from covering a claim nobody verified. Restoring the claims now would need corrected variants and further grading, which is outside this change.
 
+### D128. Starting points, earlier formats and the place of a references list (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It settles the four questions that planning found between the design and the deltas, and adds to D93 without changing anything else in it.
+
+- **An ID inside `Before` is not a reference.** `Before` is the starting state an operation expects. An ID in it takes part in the comparison of the text. It is left out of the check of references, of the lists of what an element refers to and what refers to it, and of finding dependencies. References in the specification that results are checked as agreed.
+- **Nothing in an earlier format is converted without being asked.** A specification without IDs is reported. So is a delta that is recognizably in the earlier format and modifies, renames or removes something, and no starting point is made for it from what the specification holds now. A delta that only adds and has the form of a draft is accepted as a draft, with the usual checks of identity, unique names and collisions.
+- **Only `assign` completes a draft.** Validation, projection and consolidation do not complete one silently.
+- **`Before` is compared exactly.** Only the difference between LF and CRLF line endings and blank lines at the beginning and the end of the block do not count. Spaces at the end of a line, indentation, blank lines inside and line wrapping count. This revises the design proposal of the change, which ignored spaces at the end of a line.
+- **The order in a requirement is statement, optional `**References:**` list, optional rationale, scenarios.** A list in another place is reported, in living specifications and in deltas. A delta that would produce one is rejected. Nothing is moved automatically. A single reference inside a rationale stays valid.
+- **The upgrade skill stays a change of its own and is taken up directly after this one** (`ideas/upgrade-project-files/`). It is neither designed nor built in `identify-specification-elements`.
+
+**Why:** a change that removes a rule and the reference to it still shows the removed ID in `Before`; counted as a reference, that change could never fit, in no wording. An earlier delta says nothing about what its author started from, so today's text as its `Before` would make an outdated delta look current, which is the fault this change exists to stop; an addition has no starting point and carries no such risk. A draft completed on the way by a command that only checks or consolidates would get its starting point without anybody having asked for it. Spaces at the end of a line can carry meaning in Markdown, so the comparison does not ignore them. A list after the rationale would be read as part of the rationale, and moving it is a change to a specification nobody decided.
+
+**Open when this was recorded:** whether `assign` completes the other deltas of a change when one is refused, whether a specification without IDs holds up a change that does not target it, and four details, all in the change's `idea.md`; and how `migrate` gets IDs, in its `design.md`.
+
+### D129. Atomic assignment, one specification format in regular operation, and details of D128 (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It settles what D128 left open, except how `migrate` gets IDs, which is for the design.
+
+- **Completing the deltas of a change is atomic for the whole change.** If any delta cannot be completed, no file is changed, and all problems that can be identified are reported. Whether a delta only adds is judged for the file as a whole: an earlier modification, rename or removal among additions makes that whole delta ineligible for automatic completion. Putting every file back when writing fails stays.
+- **Regular operation supports one specification format.** While any living specification lacks the IDs it needs, a change to specifications cannot be completed, validated, projected or consolidated, also when it does not target that specification, and also not with `assign <change>`. Exploring, discussing, reading, drafting, the status and the diagnostics of the whole collection stay available. A change without delta specifications is treated as before. The explicit conversion stays available.
+- **A blank line at a boundary of `Before`** includes a line of only spaces or tabs, as in CommonMark. Blank lines inside and what they hold count.
+- **A difference that would be invisible** is reported with its kind and its place.
+- **`related <change>` stays a search of text** and can find text inside `Before`. A match establishes no reference and no dependency, unlike `related <ID>`.
+- **A `**References:**` list inside a scenario or the Purpose is misplaced as well.** Single inline references stay permitted.
+- **Activities do not get around the explicit conversion.** They neither rewrite earlier deltas themselves nor make a starting point from the present text.
+- **A misplaced list that was already there, in content a change does not touch, does not block the change.** The check of the whole collection still reports it.
+- **A reference in a `Reason` is checked like any other, for now.** Whether a reason may name by ID what the change removes was still to be examined when this was recorded.
+
+**Why:** a change left half completed would be in two formats without anybody having asked for it. A specification that seems unrelated can hold references by title and path, as the earlier format wrote them, and a check by ID cannot reliably show that such a specification is unaffected; the conversion once is accepted in exchange for one format, simpler tooling and reliable integrity checks. A text shown twice with a difference nobody can see does not tell the user what to correct. An agent that rewrites an earlier delta and lets the script fill in today's text does implicitly what D128 rules out.
+
+**Also follows for the upgrade** (`ideas/upgrade-project-files/`): adding IDs alone may not complete a conversion. References by title and path, pending changes and ambiguous mappings have to be considered. Nothing of the skill is designed here.
+
+### D130. A reference in the reason of a removal (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`, after the case D129 left to be examined: as the rules stood, a reason that named by ID what the change removes kept the change from fitting.
+
+- **A reference in the `Reason` of a removal may resolve to an element in the applicable starting state, declared prerequisites included, or in the resulting projected state.** This allows a removal that refers to its own target, two related elements removed together, and a replacement introduced by the same change or by a declared prerequisite.
+- **The safeguards for dependencies stay.** A reference to an element that only an undeclared pending change introduces is reported, and the script never declares a dependency. An unknown ID is reported. A reference that remains in the resulting specification and points to a removed element is reported as before.
+- **`Before` stays excluded from the validation of references entirely** (D128).
+- **The checks establish identity and existence.** They do not establish that the explanation is right.
+- **An ambiguous ID is not accepted** as what an operation assigns, targets, refers to or depends on, also when the conflicting definition stands in a specification the change does not otherwise concern. This adds no restriction on the project as a whole: a duplicate that no operation of the change uses is reported by the check of the whole collection.
+- **Accepted as derived from D129:** while a living specification lacks IDs, the status says so in place of whether the deltas fit, the check of the whole collection reports the pending changes with deltas as waiting, and the activity tells the user at the start.
+
+**Why:** `Before` records an existing state mechanically, while a reason is written by its author and can express a relationship to a replacement, including one another pending change introduces. Treating a reason as plain text was considered and rejected: it would give up finding unknown IDs and missing dependencies. Checking it only against the result was the earlier rule: it reported a true sentence as a fault.
+
+**Open when this was recorded:** whether a living element with a malformed ID counts as lacking its ID, in the change's `idea.md`.
+
+### D131. A missing ID and a damaged ID (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It completes D129 and keeps D130.
+
+- **A missing ID keeps the restriction on the whole project** agreed in D129.
+- **A malformed ID, or one of the wrong kind, is a local defect.** The validation of the whole collection reports it. It does not keep unrelated changes from proceeding.
+- **An invalid identity is never accepted** where an operation assigns, targets, refers to or depends on it. Existence alone is not enough: an ID also has to be well-formed, of the appropriate kind and unambiguous. This holds for references in a `Reason` as well.
+- **`assign --living` does not treat a malformed ID as a missing one,** and never silently replaces it with a newly generated identity. The defect is reported, the content is preserved, and the intended identity is not guessed.
+- How a malformed ID is recognized technically is left to the design.
+
+**Why:** the restriction of D129 exists because a specification in the earlier format can hold references by title and path that a check by ID cannot see. A damaged ID in a converted specification is a fault in one element, and it is found where an operation uses it. The original identity may already be referred to elsewhere, so replacing it would break those references without anybody noticing.
+
+### D132. Migrated specifications are staged, completed and consolidated by the script (2026-12-22)
+
+Decided by the owner in principle, for the change `identify-specification-elements`. It settles what D128 and D129 left to the design, and revises D27.
+
+- **A converted specification no longer goes into `specs/` by hand.** `migrate` writes it as a draft of a new specification into a temporary directory, the script's `assign` gives it its IDs there, it is verified against the source, and the script's `consolidate` writes it into `specs/`. No new operation of the script is added for this.
+- **Existing Hive specifications that lack IDs are converted first.** Until then a migration can take stock and lay out its mapping, and writes nothing.
+- **Migrating established behavior stays apart from proposing new behavior.** The temporary directory is not a pending change: `next`, the status and the other activities do not treat it as one, and a migration gets no product definition, plan or closing.
+- **A migration that is taken up again verifies what is staged against the source again** before it is consolidated.
+- **The directory is removed only when it is established that it belongs to the migration and holds no work that is not accounted for.**
+- **Revises D27,** which introduced no draft directory and had the specifications created directly in `specs/`. What D27 meant stays: nothing a team already works by becomes a proposal, and there is no separate approval.
+
+**Why:** an ID is assigned only by the script, and a reference between two converted specifications can be written only once the ID it names exists. Written into `specs/` first, a specification would stand there without IDs or without its references until a second step, which is the partial conversion `migrate` promises never to leave, and without IDs it would stop every change of the project (D129). Limiting `assign --living` to named files, and a new operation for a file outside `changes/`, were considered and left out: the first keeps that gap, the second is new code beside `consolidate` without its checks.
+
+**The temporary directory (owner, 2026-12-22, later the same day):**
+
+- It is `changes/.<name>.hive-migrate/`, beside the session log `changes/<name>.hive-migrate.log.md`. A folder whose name begins with a dot is outside the lifecycle of changes and is not found as a pending change.
+- The log is mandatory while anything is staged. It is written before the directory is created and kept until what is staged is safely accounted for.
+- One migration unit is staged at a time.
+- The IDs of staged drafts count as in use when a new ID is generated.
+- **Two situations are told apart when a migration is taken up again.** An unfinished conversion, of which nothing stands in `specs/`, is verified against the authoritative source again before it is consolidated. A cleanup that is still outstanding after a successful consolidation needs no new verification, and needs proof that nothing would be lost.
+- **The directory is removed automatically only when three things are established:** its name is the one the log names; it holds nothing but the deltas of the unit; and every staged delta is accounted for by content, which means that the living specification is exactly what carrying out that delta gives. The same IDs standing in `specs/` do not establish this: a staged delta edited after the consolidation keeps its file name and its IDs. Where any of the three cannot be established, the directory and the log stay and the user is told.
+
+**Why:** the first proposal accepted the directory as accounted for once the script reported its specifications as established, which is a statement about identities. Work added to a staged file after the consolidation would have been deleted with it.
+
+**Open when this was recorded:** what holds when the script is cut off while it writes, which headings count as holding an ID, and whether `Before` can survive an editor that removes spaces at the end of a line; all in the change's `design.md`. The rules above still have to come into the specifications.
+
+### D133. What writing several files guarantees, and what it does not (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It keeps D132.
+
+- **The one function through which `assign` and `consolidate` write is improved in three ways:** every temporary file is prepared before the first resulting file is put in place; an ordinary failure, Ctrl-C and a termination signal that can be caught all lead to a controlled putting back; and the temporary files are removed on every path that is handled.
+- **No journal, no separate transaction mechanism and no consolidation that can generally be run again** are introduced in this change.
+- **The guarantees are told apart and none is claimed beyond what can be shown.** A stopped session of the agent, an ordinary failure of a write, an interruption that can be caught, a process that is killed, and a failure of the machine or the power are five situations. Hive does not claim that several files are written atomically without condition, that anything is recovered for certain after a loss of power, or that nothing can ever be lost.
+- **An interrupted migration establishes its actual state** from what is staged, the session log and the comparison of content, wherever that evidence is still there. A result that is incomplete or inconsistent is reported, the evidence is kept, and nothing is repaired or discarded automatically.
+- **Only a migration has that evidence.** An ordinary consolidation or assignment has the change folder and no record of what a run that was cut off had intended.
+
+**Why:** tried on 2026-12-22 with the script as it was: with the second of three files failing with an ordinary error, everything was put back and a temporary file stayed; with an interrupt in the same place, the first file stayed and nothing was put back. A killed process cannot put anything back, whatever the code does. What then remains is a short moment, the files are found in a state that can be established, and the source and the staged drafts are untouched, so a journal is not shown to be needed. Consolidation that can be run again touches what the change `consolidate-while-implementing` will define.
+
+**Open when this was recorded:** how other activities are kept from relying on a migration unit that stands in `specs/` only in part. Settled by D134.
+
+### D134. A migration unit that stands only in part holds up what touches it, and nothing else (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It settles what D133 left open.
+
+- **An incomplete or inconsistent migration unit is reported** in the status, for the whole project and for one change, and in the check of the whole collection.
+- **A change that targets or refers to a specification or an element of that unit waits.** The whole unit counts, with the paths of the specifications that are not written yet: no other change may take such a path while the migration is unresolved.
+- **Independent changes go on.** There is no restriction on the project as a whole. The rules for a prerequisite whose deltas do not fit stay as they are.
+- **Activities may read and investigate the affected specifications,** and do not rely on the unit being complete.
+- **The evidence is what is staged and the migration log.** No further state is kept.
+
+**Why:** a killed process can leave a part of a unit in `specs/` (D133), and until the migration is taken up again only the status of the whole project showed its log; an activity started directly for a change would have built on half a unit. Stopping every change, as D129 does for missing IDs, was left out: here the specifications that are written have IDs, so it can be shown which changes touch the unit. Reporting alone was left out because it stops nothing.
+
+### D135. Which headings hold an ID or the remains of one (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It carries out what D131 left to the design, and replaces a proposal that reserved every bracket at the end of a heading.
+
+- **A known prefix in the last word** of a heading marks an ID or the remains of one, also in a damaged form and without its brackets.
+- **A complete body of 12 ID characters inside brackets at the end** marks a possible damaged identity, also where the prefix is missing or malformed.
+- **An ordinary word without brackets is never a damaged ID** only because it holds 12 such characters: `PAYMENTSTATE` and `202612221430` can be parts of names.
+- **Ordinary bracketed endings of names stay:** `[EU]`, `[2024]`, `[HTTP-503]`, `[B2B]`.
+- **Accepted:** a bracketed ending that cannot be told from an ID which lost its prefix, such as `[PAYMENTSTATE]`, is taken for a possible damaged identity. Preserving an identity that may be damaged comes first.
+- **The rules stay small, deterministic and documented.** Not every way an ID can be corrupted is reconstructed. The plan holds representative cases that are recognized and cases that are not.
+
+**Why:** reserving every bracket would have made a user rename headings such as `Supported payment methods [EU]`, in an existing project before its conversion, where the name is still the identity and every earlier delta and reference uses it. Recognizing the prefix alone would have read an ID without its prefix as a missing one, which D131 rules out.
+
+### D136. `Before` stays a plain quotation, and what its comparison shows (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It keeps the form of D93 and the comparison of D128.
+
+- **The quotation stays as it is.** No encoding, no further metadata, no checksum, and Hive neither inspects nor changes the settings of an editor.
+- **A difference in spaces at the end of a line is reported** with its kind and its place, like any other. The format document says that these spaces count and that an editor which removes them changes the starting point.
+- **What the comparison shows is stated accurately.** It establishes that the two texts as they are now are equal by the agreed rules. It does not establish that `Before` is still what it was when it was written: an editor that removes the same spaces from the living specification and from `Before` leaves two equal texts although the original text has changed. Accepted as a limitation, without a further mechanism.
+- **Renewing a starting point stays explicit and follows the user's decision.** A difference in whitespace never renews one automatically.
+
+**Why:** every form that holds the spaces literally loses them to such an editor, and a form that survives writes them as something else, so that `Before` would no longer be the text of the specification and an encoding would have to be defined. A proposal said that removing spaces cannot hide a real change. That was too strong and is corrected here.
+
+### D137. What `assign --living` reports, where the marks of an ID are specified, and how a staged unit is reported (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It keeps D132 to D136.
+
+- **`assign --living` reports every heading it gives an ID to,** grouped by file, with the name of the element and the ID. No further report and no registry is kept.
+- **The two marks of D135 stand in the tooling specification** with the agreed cases. The format document says the same. How they are recognized in code, such as by regular expressions, is for the design.
+- **The comparison of content is reported when the staging directory is validated by name.** The report tells apart a unit that can be consolidated, a unit that stands completely and awaits its cleanup, a unit written in part, and a unit with content that differs. A unit that stands completely is never presented as needing another consolidation.
+- **The comparison is byte for byte** against what consolidating would write. The tooling delta said character for character and the design byte for byte; the stricter one holds.
+- **The narrowed statements of `Consolidation` and of `Only verified conversions enter the specifications`** agree with D133.
+
+**Why:** the list of headings is the only place where an ID added beside unrecognized remains shows without the Git history, and a long report on a first conversion is accepted for that. The marks decide whether an identity is assigned or preserved, which is behavior. A difference that cannot be seen, such as in line endings, has to keep the directory, because the cleanup must not remove content that is not accounted for.
+
+### D138. A migration unit written only in part is finished or withdrawn on the user's decision (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It settles what D133 and D134 left open for the user.
+
+- **`migrate` offers both, and begins neither without the user's explicit decision.** Finishing is recommended where what is staged can still be verified against the authoritative source.
+- **Finishing** verifies what is staged against the source again, establishes that the whole unit is consistent, and completes the unit only when the verification that applies holds.
+- **Withdrawing** removes only the written part that demonstrably belongs to the interrupted migration, with the comparison byte for byte of D132 and D137. Unrelated work and the source are untouched. What is staged and the log stay for a later attempt.
+- **Without a decision** the state stays, with the restrictions of D134.
+- **Limited to an interrupted unit.** It is no general rollback and no way to reverse a completed migration.
+- **The technical procedure is for the design,** and does not need the Git history.
+
+**Why:** `migrate` promises that a unit stands together or not at all, and a killed process can break that (D133). Finishing alone cannot restore it when the source was corrected in between and what is staged no longer passes the comparison. Reporting alone would leave the user to repair `specs/` by hand.
+
+**Open when this was recorded:** whether a staged unit of which nothing stands can be given up, since one unit is staged at a time, and what happens to a specification that stands and differs from what is staged.
+
+### D139. A staged migration unit can be given up (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It keeps D132 and D138.
+
+- **On the user's explicit decision, a staged unit is given up** when the script establishes that none of its specifications stands in `specs/`. The user is told before what is discarded.
+- **The decision covers the staged conversion and nothing else.** The safeguards for the directory stay: which directory it is, and that it holds nothing but the deltas of the unit. It does not authorize deleting unrelated files or work that is not accounted for.
+- **The unit is reported as unmigrated with the reason,** and the next unit can be staged.
+- **Withdrawing and giving up are distinct:** withdrawing keeps what is staged, giving up discards it. No further staging directory, parked state or lifecycle.
+
+**Why:** one unit is staged at a time (D132), and the directory was removed only after a unit was written. A unit that was withdrawn, or never written, would have kept every later unit from being staged for as long as its directory existed.
+
+### D140. Content that differs from what is staged is resolved by the user, with Hive explaining (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It keeps D27, D132, D137 and D138.
+
+- **`migrate` changes neither text.** It shows and explains the differences, also those that cannot be seen, such as line endings and spaces at the end of a line; keeps established facts apart from possible causes; explains the ways to resolve the difference and recommends one where justified; keeps both versions while it is unresolved; and assesses the unit again once it is resolved.
+- **No general conflict resolution, merging or choosing of a version.** A proposal let the user decide which text holds and took a living text into the staged conversion. Left out: the comparison byte for byte would then have matched, and withdrawing could have removed work that did not come from the migration. Resolving a difference must not produce the evidence that authorizes a deletion.
+- **Where it is established that a unit was written completely and only the cleanup remains,** the living specifications stay, and the user can explicitly discard the staged conversion after seeing the differences. That every expected file is there does not establish it.
+
+**Open when this was recorded:** what does establish that a unit was written completely, and what `migrate` recommends when the user wants to keep a difference in a unit written only in part, since a change that would carry it waits (D134).
+
+### D141. Keeping a wanted correction, and what establishes that a unit was written before (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It settles what D140 left open and keeps D9, D132 and D134.
+
+- **A correction in `specs/` the user wants to keep, in a unit written only in part:** `migrate` recommends that the user keeps it aside and restores the migrated text themselves, that the migration is completed and verified, and that the correction then goes through an ordinary change. It explains the consequences and the additional work. It does not restore the text itself, and no general conflict resolution is added.
+- **Previous completion, for the case of content that differs,** is established by an entry in the session log of the migration that the script reported this unit as written, made directly after that report and before the cleanup, together with every expected specification standing in `specs/` with its IDs. Without that evidence the difference stays unresolved.
+- **The automatic cleanup of D132 does not need the entry:** when everything matches byte for byte and the other safeguards hold, the directory is removed as agreed.
+- **How this stands with D9 and the conventions of the session log.** The entry is the result of a verification that has reached no artifact, which a log already holds, and a migration has no artifact folder to hold it instead. Only the same activity, taken up again, reads it; no other activity depends on it. A missing entry shows nothing, as a missing log shows nothing. `specs/` can be understood and checked without it. The log stays temporary and is deleted as before. No registry, journal, further status file or lifecycle state is introduced.
+
+**Why:** a change that would carry the correction waits while the unit stands in part (D134), and taking the text into what is staged was ruled out (D140), so the user needed an order of steps that works within both. With the user restoring migration content, a match can only show what the migration wrote. For a complete unit with a difference, the files alone cannot tell a finished run from an interrupted one, and an entry written by the session errs on the safe side when it is missing.
+
+### D142. Documentation for users in the repository (2026-12-22)
+
+Decided by the owner.
+
+- **Hive gets dedicated documentation for users, as Markdown files in the repository.** It explains what is available, how to use it, which choices a user has and what they lead to.
+- **The living specifications stay authoritative.** The documentation for users is kept apart from the plugin's instructions, the specifications and the design records.
+- **The change `identify-specification-elements` includes a guide to migration,** provisionally `docs/user-guide/skills/migrate.md`, and is not widened into an overhaul of the documentation.
+- **The broader direction is follow-up work,** recorded in `ideas/user-documentation/`: the structure, the other skills and concepts, navigation from the README, maintenance instructions in `AGENTS.md`, and noticing changes to the documentation at a release.
+- **No generated documentation and no documentation skill.**
+
+**Why:** finishing, withdrawing and giving up a migration unit, and content that differs, are choices with consequences that a user has to understand before deciding, and neither the skill nor the specification is written for that reader.
+
+### D143. The script withdraws an interrupted migration unit (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It carries out what D138 left to the design and revises D132 in one point: D132 added no operation of the script for a migration.
+
+- **A dedicated, narrow command of the script withdraws the unit.** The skill explains the situation, presents the options and obtains the user's explicit decision. The script makes the deterministic checks and changes the files. Deleting a specification from `specs/` is a modification of the living specifications and belongs to the script.
+- **It works only on a staged migration unit that is demonstrably written in part.** It establishes which specifications belong to the unit, compares each with the staged conversion byte for byte in the same run, and refuses the whole withdrawal when any content differs or the evidence does not suffice.
+- **It removes only the written part that was verified.** The staging directory, the migration log, the source and unrelated work stay.
+- **It writes through the shared function** of `assign` and `consolidate`, with the guarantees and the limits of D133.
+- **It never becomes a general rollback.** It does not work on an ordinary change and does not reverse a completed migration. No further recovery framework is introduced.
+- **The migration log names the expected path of every specification of the unit.**
+
+**Why:** done by the skill, the comparison and the deletion would be two steps, with an agent deleting from `specs/` by hand on a report it read before, and nothing could test that only matching files are removed. D132 took writing into `specs/` away from the skill for the same reason. Without the paths in the log, "the directory holds nothing but the deltas of the unit" has nothing to be compared with.
+
+**Made precise on the same day (D144):** the script does not read the migration log (D141). That a unit is written in part, and that nothing of the written part differs, the script establishes from the files in the run that deletes. That the unit was never written completely before, that the directory is the one the log names and that it holds what the log lists, the skill establishes before it calls the command.
+
+### D144. Finishing a unit through `consolidate`, and a unit that was written and has lost a specification (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It carries out what D138 left to the design and keeps D133, D141 and D143.
+
+- **`consolidate` on a staged migration unit writes only the missing specifications** and leaves every specification that stands byte for byte untouched. The whole resulting unit is validated before anything is written.
+- **Where a specification differs, it is refused and nothing is changed. Where the whole unit stands, it reports that nothing remains to be consolidated.**
+- **A failure that is handled leaves the state as it was directly before the attempt,** within the guarantees and limits of D133.
+- **Only for a staged migration unit.** An ordinary change is consolidated as before. Finishing does not withdraw first.
+- **A unit the log records as written completely, of which a specification is missing now, is not an interrupted unit.** Withdrawing is not offered. The situation is explained and the missing files are named. The specification may have been removed on purpose: putting it back needs the user's explicit decision and a new verification, and a removal that was intended is preserved and kept apart from recovering an interrupted migration.
+- **After an intended removal, the user may explicitly discard the staged conversion,** told before what is missing and what is discarded. The safeguards for the directory and for unrelated work hold as for giving a unit up (D139).
+- **The restrictions of D134 hold while the script reports the unit as incomplete or inconsistent.** Independent changes go on.
+- **A missing entry still shows nothing (D141):** it does not show that the migration was never completed.
+- **Which safeguards are whose.** The script establishes what the files show. What needs the log or the user, the skill establishes. No further persistent state is introduced, and this is no general recovery or management of versions.
+
+**Made precise on the same day:** validating the whole unit includes the references of the specifications that already stand, against the complete resulting state. That a specification is byte for byte what was staged does not show that what it refers to outside the unit still exists. Specifications that are no part of the unit are judged in the usual scope.
+
+**Why:** writing a file that is already identical changes nothing, so leaving it out is not the consolidation that can generally be run again which D133 left out. Withdrawing first would take finishing through a state with less in `specs/` than before, and a failure of the second step would leave the unit withdrawn although the user asked to finish it. From the files alone, a unit that was written and has lost a specification looks like an interrupted one; only the entry in the log tells them apart. Without the entry nothing is concluded; what withdrawing then removes is still byte for byte what the migration wrote, and what is staged stays.
+
+### D145. No exception for reading the format document when the script cannot be run (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`, on a question planning found.
+
+- **The exception is removed.** Opening `specification-format.md` after a call of the script failed was allowed for validating by hand, which D93 removed. That the script cannot be run does not by itself justify opening the format document.
+- **Reading it where a skill asks for it stays legitimate:** for a format operation outside the usual templates.
+- **The `specify` cases `direct-start` and `rationale-and-shared-rule` need only the templates.** Their assertions and the check `format_reference` lose the exception. The check still keeps a definite violation apart from an action that cannot be established from the evidence.
+- **The general rule stays** that a tool which could not run is kept apart from one that ran and reported a problem. Its example of validating by hand is removed without a replacement, by a delta for `specs/tooling/evaluation-verdicts.md`, and the rule keeps regression coverage of its own.
+- **The coverage has a real consumer** (made precise on the same day): the check of the evaluation case in which Python cannot be run tells a script that could not be started from one that ran and reported a problem. No function is kept that only its own tests call.
+
+**Why:** the exception existed for a procedure that is gone. Kept, it would have excused reading a document the templates make unnecessary, in exactly the cases that measure whether the templates are enough.
+
+### D146. A killed process is tested with a separate process (2026-12-22)
+
+Decided by the owner, for the change `identify-specification-elements`. It corrects the statement in D133 and in the design that a killed process cannot be brought about in a test.
+
+- **A regression test kills a separate process with SIGKILL** while it consolidates a migration unit, after the first file of the unit was put in place and before the others. `tests/tooling/test_eval_interventions.py` already kills processes this way.
+- **A fresh process then has to detect and report the incomplete unit,** with the agreed restrictions, from what is staged.
+- **No mechanism that exists only for testing goes into the script.**
+- **A failure of the power stays distinct** and is reported as not checked.
+
+**Why:** the state after a killed process is the one the staging, the comparison of content and the restrictions of D134 were designed for. Left untested, that whole path would rest on reasoning.
+
 ## Open
 
 Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).

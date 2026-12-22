@@ -15,6 +15,11 @@
 
 ### Requirement: Specification integrity
 
+#### ADDED Scenario: Migration unit that stands only in part
+- **WHEN** the script reports a migration unit of which only a part stands in `specs/`
+- **THEN** the user is told, and the specifications concerned can be read and investigated
+- **AND** nothing is built on the unit being complete: a change that targets or refers to it waits until the migration is settled, and other changes go on
+
 #### MODIFIED Scenario: Who writes specifications
 - **WHEN** an activity other than product definition finds that a delta has to change
 - **THEN** it does not change what the delta says about behavior, and the living specifications in `specs/` are changed only when a change is closed
