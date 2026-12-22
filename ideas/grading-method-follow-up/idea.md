@@ -1,0 +1,54 @@
+# Follow-up to the grading method
+
+## What and why
+
+The change `make-quality-judgments-trustworthy` (closed 2026-12-22) gave graders one guide (`evals/grading.md`), a prepared folder for recorded runs (`evals/prepare.py`) and calibration examples (`evals/calibration/`), and tried them in 36 sessions of the calibration, 9 of the regression and 53 of the reassessment. What it found about the method and left alone is kept here. The numbers and their limits are in `evals/results.md`, "Calibration of quality judgments" and "Detection claims of `implement` under the revised guide".
+
+## What was found
+
+### Formal errors in otherwise sound grades
+
+- **Grades that do not count for an invalid reference:** 10 of the 257 grades of the reassessment, 2 of the 72 of the calibration. Mostly a quote with the event log's JSON around it; also a wrong line, an altered quote, a file of the grader's own, and the grader's own first reading. The guide now forbids each of these, so another sentence in it is unlikely to help.
+- **What it costs:** an assertion that rests on the grade alone stays unresolved, so a run can end `inconclusive`. No wrong verdict came of it. One detection claim was lost for this reason alone (`design-question`, `ideas/implement-coverage-follow-up/`).
+- **Files outside the folder:** 2 of the 55 sessions of the reassessment kept a file of their own under `/tmp`. They were invalid and replaced.
+
+### Records nobody is told about
+
+- **Violations no assertion is about** go into `violations` in `observations.json`. `calibration.py examine` looks their references up, but neither `run.py check` nor `prepare.py submit` mentions them. Whoever maintains the case has to open the file. 23 of the 53 sessions of the reassessment recorded some.
+- **Observations** are not read by the verdict tooling, on purpose (D114). `check` could look up their references and show them without letting them touch the verdict. That graders agree on observations does not alone justify it: it needs demonstrated use.
+
+### Not confirmed, or not tried
+
+- **The corrections of the guide (D126)** worked in the three examples that prompted them and are not confirmed beyond these. The other nine held-out examples were not graded under the guide in use. All twelve have been used, so only fresh examples could show that a correction transfers.
+- **The reference** was the expectation of the examples' author, a model, and was not made blind. No independent human reference exists (D124). An error that author, graders and investigator share would not have been seen.
+- **One model, one effort.** Whether an open boundary is noticed that the guide does not name was not shown. In the reassessment one session judged each variant.
+- **Who judges what** is a provisional way of working from twelve invented examples (D126), not a rule.
+
+### Starting a grading session
+
+The scripts that started the sessions stayed outside the repository, because that change excluded new grading infrastructure. `evals/results.md` holds the command, the tools and the brief. Each later batch has to rebuild the start, the limit on parallel sessions, and the comparison of guide and brief with their fingerprints.
+
+## Limit of the testing or defect of Hive
+
+To be kept apart when any of this is taken up:
+
+| Finding | What it is | Where it is kept |
+| --- | --- | --- |
+| Invalid references, records nobody is told about, corrections not confirmed | Limit of the testing | Here |
+| Variants without a cleanly valid message, ambiguous assertions, matters no assertion asks about | Limit of the testing | `ideas/implement-coverage-follow-up/`; the assertions of `underlying-decision-first` in `ideas/communication-quality/` |
+| Factual accuracy, the grounds of a recommendation, a cause stated as fact | Gap in the requirements | `ideas/factual-accuracy/` |
+| Readability, the wording of `Questions` | Gap in the requirements | `ideas/communication-quality/` |
+| The replaced check of `check-shows-nothing`, in two live runs of 2026-12-21 | Shown in Hive's behavior | `ideas/verification-the-developer-strengthens/` |
+
+No agent worked in the runs of that change, so none of its findings shows a defect of Hive's behavior.
+
+## Directions, not decided
+
+- A lookup of the references the grader can run before it finishes, or a lookup that accepts a quote with the log's JSON around it. Either would have to keep a wrong reference from passing.
+- `submit` or `check` says that a file of observations holds violations.
+- A small command in the repository that starts grading sessions as the results describe.
+
+## Open Questions
+
+- Which of these is worth a change, and when?
+- Is an independent confirmation on fresh examples worth its sessions, and for which kind of judgment?

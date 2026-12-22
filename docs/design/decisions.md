@@ -1583,7 +1583,7 @@ Decided by the owner, for the change `make-quality-judgments-trustworthy`, Phase
 
 **Why:** 58 of 76 cases rested on a grader when D96 was decided, and the tooling accepts a grade that draws the wrong conclusion from a real passage. The blind grading of `cover-implement-completion-and-evidence` had no person's judgment as reference, only clear cases, and an expected classification that turned out to be wrong. Left out: an overall score, which hid a change in the persona investigation; quality differences turned into assertions, which would make verdicts depend on taste; and observations read by the tooling, until their use is shown.
 
-**Found on the way, for separate product changes:** the specifications hold no general requirement for factual accuracy (high priority, before Phase 3.2 where practical), and the wording of `Questions` in `specs/skills/activities.md` is narrower than the intended behavior. Both are in the change's `idea.md` and go to `ideas/` when it closes.
+**Found on the way, for separate product changes:** the specifications hold no general requirement for factual accuracy (high priority, before Phase 3.2 where practical), and the wording of `Questions` in `specs/skills/activities.md` is narrower than the intended behavior. Since the change closed (2026-12-22) they are in `ideas/factual-accuracy/` and `ideas/communication-quality/`.
 
 ### D115. The first calibration of quality judgments (2026-12-21)
 

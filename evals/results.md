@@ -1756,7 +1756,7 @@ A provisional way of working from twelve invented examples, no rule (D126):
 
 ### Limits
 
-Twelve invented examples about decisions of consequence, one model, one effort. Nothing was shown about reviews, summaries or other kinds of communication, whole conversations, other graders, or real responses. The examples have been used, so a later judgment of them is regression evidence. The sessions' folders, logs, investigations and copies of both guides lie outside the repository, in the folders whose names begin with `hive-calibration-` and the date.
+Twelve invented examples about decisions of consequence, one model, one effort. Nothing was shown about reviews, summaries or other kinds of communication, whole conversations, other graders, or real responses. The examples have been used, so a later judgment of them is regression evidence. The sessions' folders, logs, investigations and copies of both guides lie outside the repository, in the folders whose names begin with `hive-calibration-` and the date, and those of the dry run in `hive-dry-run-2026-12-21`.
 
 ## Detection claims of `implement` under the revised guide (change make-quality-judgments-trustworthy, 2026-12-22)
 

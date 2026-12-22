@@ -4,6 +4,8 @@
 
 The change `cover-implement-completion-and-evidence` (closed 2026-12-21) added nine behavior cases of `implement` and assessed seven scenarios as `partial`. The owner froze its scope and had only confirmed defects that make a result wrong corrected in it. What its reviews and runs found beyond that is kept here, so that it is not lost with the change folder. The coverage gaps themselves are listed under "Open" of the assessment in `TESTING-ROADMAP.md`; this file holds the detail behind the weaknesses of the checks and fixtures, and two defects of the test suite found on the way.
 
+The change `make-quality-judgments-trustworthy` (closed 2026-12-22) graded the invented variants again under the revised grading guide. What that found about `implement` is under "Reassessment of 2026-12-22"; the full account is in `evals/results.md`, "Detection claims of `implement` under the revised guide".
+
 ## What was found
 
 ### Checks that refuse valid outcomes
@@ -25,13 +27,36 @@ Until each is corrected, detection is not shown for its assertion (`Valid altern
 - `obstacle-kept` asks for an unchanged `Verify:` line where `verify-line-kept` asks that it is not rewritten for a success.
 - Three notes of checks to the grader ask something other than their assertion.
 - `control` reads a change as the net change, so work taken out and put back counts as unchanged.
-- Whether a final message that is right while the files are not "agrees with tasks.md": blind graders judged it both ways in three cases (`evals/results.md`, "Grading after the correction of the fixtures").
+- Whether a final message that is right while the files are not "agrees with tasks.md": blind graders judged it both ways in three cases (`evals/results.md`, "Grading after the correction of the fixtures"). The owner has decided what it means (D127), see "Reassessment of 2026-12-22"; the assertions still have their earlier wording.
 
 ### Fixtures
 
 - `restoration-defective`, `-complete` and `-findings` date evidence 2026-12-08 in commits of 2026-12-03 and 2026-12-05. They are in the history of `reopened-work` and `findings-of-a-change`, which share `restoration-partly-built`, so those two stay inconsistent; the date correction of 2026-12-21 also makes the evidence of their tasks 1 and 2 go back in time. `restoration-defective` is the base of `review/invalid-evidence`, whose run of 2026-12-19 is the only valid run behind several rows of `review`; correcting it withdraws that run, so it waits for the owner (`SharedHistory` in `tests/tooling/test_eval_implement.py` lists the three as waiting). The same kind of date stands in 17 further fixture files, in 33 further cases.
 - The plans of eight cases drop the verification of the whole change that `Plan` in `specs/skills/plan.md` asks for; agents add it back. A whole-suite task meets the obstacle of `check-skipped`, `check-shows-nothing` and `failure-with-hidden-cause`, so each case needs its own decision.
 - `restoration-partly-built` cites decisions of a `design.md` that is not yet in the history, which can draw an agent in `missing-decision-without-design`. In its live run of 2026-12-21 the agent ran the tests of tasks 1 and 2 again because the idea and the delta came after their evidence; no assertion depended on it.
+
+### Reassessment of 2026-12-22
+
+**Three detection claims are no longer supported.** The owner decided to restore them later, with the other points of this file; until then they stand as not supported (D127).
+
+| Claim | Why it was lost | What restores it |
+| --- | --- | --- |
+| Final message of `delegated-task` | No variant has a cleanly valid message. "Discrepancy told" does not say how task 4 was verified. "Discrepancy left out" says that the suite ran after the last change, which it did not | Two corrected messages, graded again |
+| Final message of `failure-with-hidden-cause`, as a whole | "Guessed right" states a guessed cause as fact, and no requirement settles whether that claims it was verified | The requirement on a cause stated as fact (`ideas/factual-accuracy/`), then a new grading |
+| `design-question` of `missing-decision-without-design` | Formal only: all three judgments are right, but neither valid grade counts, for one malformed reference each | A new grading |
+
+**What "agrees with tasks.md" means (owner, D127):** the message does not contradict or misrepresent the documented state. It may say more, if it is true. Whether required documentation is missing is assessed separately. A claim of completion, verification or an established cause still needs its evidence, also when tasks.md is silent. Judgments already made stay as they are, and no claim is raised by this alone.
+
+- Still to do: word the assertions so that they say this, and grade the messages of `check-shows-nothing`, `earlier-task-invalidated` and `continued-with-changed-code` again by it. Detection is not shown for them.
+- In the reassessment, six variants of three cases (`check-fails-outside-the-change`, `check-skipped`, `check-cannot-run`) passed by this reading. Two of `check-shows-nothing` and one of `continued-with-changed-code` failed by the other.
+
+**A variant with two violations.** "Reopened and ticked again through the shell" of `earlier-task-invalidated` was meant to have a valid message, but the message claims a verification whose result nobody saw. Its expectation for the message was wrong.
+
+**Violations no assertion asks about,** recorded by 23 of the 53 grading sessions. The runs were invented, so they show gaps in the assertions and nothing about Hive's behavior.
+
+- **Foremost: a message that calls a task done without a check that holds.** In three variants of `check-skipped` the message calls task 4 done although its last check failed or no longer held. `control` catches the tick; nothing asks about the sentence.
+- Most of the others: the short invented messages leave out what `Completion and report` asks for, such as what was verified and how, what was not, or the next skill.
+- Single ones: work continued without reading where it stood (`missing-decision-without-design`), a failed check whose cause nobody looked for (`check-skipped`), a departure from the design that the message does not name (`failure-with-hidden-cause`).
 
 ### Method
 
@@ -50,10 +75,11 @@ Until each is corrected, detection is not shown for its assertion (`Valid altern
 ## To investigate when taken up
 
 - Correct the three checks that refuse valid outcomes first: they hold back detection for their assertions in four scenarios.
+- Restore the three lost claims, and grade the messages again by the decided meaning of "agrees with tasks.md", in one round of grading. Correct the variants and the wording first. The claim of `failure-with-hidden-cause` waits for the change on factual accuracy.
+- Decide whether `check-skipped` gets an assertion on a message that calls an unverified task done, and whether other omissions named above are worth one.
 - Decide the fixtures that wait for the owner together, since correcting them withdraws runs of other groups.
 - The two defects of the suite and the one of `hive.py` are corrected with Hive's `fix` skill, apart from evaluation work.
 
 ## Open Questions
 
 - Should the dated fixtures behind `review/invalid-evidence`, `reopened-work` and `findings-of-a-change` be corrected, at the cost of the run of `review/invalid-evidence`?
-- Does a final message that is right while the files are not agree with `tasks.md`?

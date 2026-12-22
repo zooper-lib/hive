@@ -3,7 +3,7 @@
 ## Purpose
 When a grader's judgment about what Hive tells the user counts, how a weakness of an acceptable response is recorded, and what a comparison of judgments may be claimed to show. A grader is a person or a model. How a run gets its verdict is defined in `specs/tooling/evaluation-verdicts.md`, and when detection by a grader is shown in `specs/tooling/evaluation-coverage.md`.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Judged by what is required
 A grader SHALL judge an assertion about what the user is told by what the applicable specification requires, and not by whether each element it names can be found in the response.
