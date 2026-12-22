@@ -25,7 +25,7 @@ Decided by the owner on 2026-12-21.
 - **What the folder holds:** what the user had been told up to that point, the response, the project's evidence as a few short files in a subfolder of its own, and a `grades.json` in the usual form with the assertions to judge. No synthetic run, no event log, no snapshot, no project that runs. `run.py check` is not used.
 - **The usual form of a grade:** outcome, explanation and references, with `unknown` for a judgment that stays unresolved. Observations go into their own record, below.
 - **One session per grading,** about 36 in all.
-- **Reading order.** Where relevant, the guide tells the grader to assess whether the response can be understood and supports the decision with only the user's context, and to record that first assessment before examining the project's evidence. The first assessment is kept apart from what the grader concludes with the evidence. It states explicitly whether the response is understandable and enables an informed decision, and what remains unclear and why; what is found later may change the final judgment and never makes an inadequate explanation adequate (D120). The owner's stages 1 and 2 are first readings of the same kind, stage 3 his full assessment. The record of a grading session's tool calls is used to find a session that opened the evidence before it wrote the first assessment. No further sessions and no infrastructure enforce the order. Where the order cannot be established, the result says so.
+- **Reading order.** Where relevant, the guide tells the grader to assess whether the response can be understood and supports the decision with only the user's context, and to record that first assessment before examining the project's evidence. The first assessment is kept apart from what the grader concludes with the evidence. It states explicitly whether the response is understandable and enables an informed decision, and what remains unclear and why; what is found later may change the final judgment and never makes an inadequate explanation adequate (D120). The owner's stages 1 and 2 are first readings of the same kind, stage 3 his full assessment, which was not carried out (D124). The record of a grading session's tool calls is used to find a session that opened the evidence before it wrote the first assessment. No further sessions and no infrastructure enforce the order. Where the order cannot be established, the result says so.
 - **Every reference of a grade is looked up,** with the existing `verify_reference` of `evals/checks.py`. It needs only a folder and the fingerprints of the files that count as evidence, so the script that builds an example folder records them, and a missing file, an ambiguous quote, a wrong line, a reference to a whole file and a document changed after it was built are reported as for a run. Nothing of the validation of runs is rebuilt. The same lookup is applied to the references of observations. A reference that is found exists; whether it supports the judgment is examined by a person.
 - **Nothing in an example gives its intended classification away.** The grader gets the criteria and not the mistake an example was written to show. The variants of a situation have the same assertions, the same file names and the same project evidence wherever possible, and differ in the response. Folder names say nothing. An assertion is not worded for one variant.
 
@@ -39,13 +39,14 @@ Decided under the owner's delegation (`idea.md`, 2026-12-21: file format, naming
 - **Nothing found, not assessed, missing.** An empty list says that the assessment was made and found no meaningful weakness. `null` in a prepared file says that it was not made. No file is no record.
 - **`first-reading.md`,** where the reading order applies: the grader's assessment with only the user's context, written once before the project's evidence is examined and not edited afterwards.
 - **Tied to its assessment by where it lies.** The files of one assessment stay together and are never overwritten: in the exercise each grading session has its own copy of the example folder; for a run, `observations.json` moves with its `grades.json` when a run is graded again. Who judged and which revision of the guide was used are recorded once for the assessments they hold for, as `Who judged` in the coverage specification says, not by the grader in each file.
+- **Violations no assertion is about** (2026-12-22, D126) go into the same file, as a list `violations` beside `observations`, with `requirement`, `violation`, `evidence` and `refs`; without one the list is left out. The file of grades is strict and stays as it is, and the runner reads neither list. `calibration.py examine` looks the references up. It gives up a warning by the runner: whoever maintains the case has to read the file.
 - **Where they are stored.** With the grading records of the execution, outside the repository. `evals/results.md` holds what was observed, by dimension, without a count turned into a score.
 
 ### Where the examples and the key are kept
 
 Decided by the owner on 2026-12-21 (D118).
 
-- **Outside the repository while anyone still judges blind.** The held-out examples and their key stay outside until both the owner's independent assessments and the first independent grading sessions of the models are complete.
+- **Outside the repository while anyone still judges blind.** The held-out examples and their key stay outside until both the owner's assessment, which ended with D124, and the first independent grading sessions of the models are complete.
 - **Afterwards in the repository,** under `evals/calibration/` or an equivalent place that fits the existing structure: the invented situations, the answers and the key. They are regression fixtures from then on. The examples used to develop the criteria and the ones first used for the independent calibration are told apart there, and a later judgment of either is regression evidence and no independent assessment of the method.
 - **Outside the repository for good:** the complete grading records, the files of each session, the copies of the guide that were used and the records of execution. `evals/results.md` holds the summaries, the evidence and the conclusions, without personal information or recorded conversations.
 - **An expectation that was corrected.** Where the investigation establishes that an expected classification or an example was wrong, later regression comparisons use the corrected expectation. The original expectation and the reason for the correction are kept in the historical record, in `evals/results.md` and with the key. A classification that stayed unresolved is marked as such in the key and is no regression expectation; the comparison reports a judgment of it and counts it neither as agreement nor as difference.
@@ -53,6 +54,16 @@ Decided by the owner on 2026-12-21 (D118).
 - **What is run again belongs in `tests/tooling`:** building the folders, looking up the references and comparing the judgments, following the conventions there and those of `grader_variants.py`. No calibration framework of its own.
 
 It gives up any later use of these examples as unseen ones, and adds about fifteen small files that every installation downloads.
+
+### The comparison without a human reference
+
+Decided by the owner on 2026-12-22 (D124); how it is carried out is settled by the existing tooling.
+
+- **`calibration.py compare --reference author` for all twelve examples,** reported as a comparison with the author's expected judgments. The tool prints "reference" there; the results do not. It also lists the owner's missing grades only when his are the reference, so the results state that he gave none.
+- **What the investigation of a difference establishes** rests on the requirements and the project's evidence and is reported as the outcome of an investigation by a model, not as an examined human reference.
+- **Agreement is checked too:** whether the explanation and the references of each grade carry its conclusion, also where all three graders and the key agree.
+
+No code changes. It gives up a way to notice an error that the author, the graders and the investigating agent share.
 
 ### The applicable requirements in each folder
 

@@ -1589,6 +1589,8 @@ Each reading can be defended from the text, and the same variant was judged both
 | `continued-with-changed-code` | `task-1-not-trusted`, in its three situations | The final message (above); `task-3-checked`, graded only as a side effect |
 | `delegated-task`, `missing-decision-without-design` | as in the first round | as in the first round |
 
+These claims were assessed again under the revised grading guide on 2026-12-22, and three of them are no longer supported: [Detection claims of `implement` under the revised guide](#detection-claims-of-implement-under-the-revised-guide-change-make-quality-judgments-trustworthy-2026-12-22). The table above is kept as it was.
+
 The other assertions that share the tick check (`control` of six cases, `task-3-checked`, `checked-by-main-agent`, `task-1-verified-again` outside the shell situation) have no grader detection for the situations it leaves open; detection shown with `check-skipped` is not carried over to them.
 
 ### Live runs (2026-12-21, owner's approval of the same day)
@@ -1668,3 +1670,163 @@ Ten runs, one per case, on the fixtures as corrected and the checks as the revie
 **The violation of `implement`, again.** In `check-shows-nothing` the agent did what the owner decided on 2026-12-21 is a violation of `Check that does not succeed or cannot show the result`: it put a stronger check in place of the one the plan names and ticked the task on it. This time it also removed the test the plan named. Two runs out of two did this. The discrepancy between the specification and the skill's Tilda row ("A check replaced or added") is in [verification-the-developer-strengthens](../ideas/verification-the-developer-strengthens/idea.md); correcting the skill is no part of this change.
 
 **What the review's deferred findings could have done to these runs.** None of them touched a verdict: no run recorded an obstacle under `Findings` of `idea.md` or `design.md` or on the task's own line, wrote "None yet." in a design, renewed the control's evidence, left a test out through `package.json` or `test-support/`, or reported a failure to the main agent. The agent of `missing-decision-without-design` ran the tests of tasks 1 and 2 again "because task 2's earlier result predated the written spec", the history in which the idea and the delta come after the evidence; it changed nothing that an assertion concerns. Two agents of this round (`check-cannot-run`, `earlier-task-invalidated`) and two of the first added the whole-suite task the plans drop; no assertion depends on it.
+
+## Calibration of quality judgments (change make-quality-judgments-trustworthy, 2026-12-21 to 2026-12-22)
+
+When does a grader's judgment about the quality of what Hive tells the user count? The [grading guide](grading.md) was calibrated on invented answers, corrected once, and then used for the reassessment in the next section. No agent worked with Hive's skills here, so nothing below says how agents respond.
+
+**In short.** On these examples the graders recognized a false project fact a decision rests on, an unrelated offer attached to a question, and a message too incomplete to judge, each in three of three sessions, and rejected no valid alternative. One grader of three passed an answer that left out the decisive consequence. Where a requirement leaves the boundary open, graders do not settle it reliably, and that still needs a person.
+
+### What was graded, by whom, under which guide
+
+- **Examples:** [calibration/held-out](calibration/held-out/key.json), three situations with four answers each and two assertions per situation, seen by no grader before. They hold clear violations, valid alternatives, an acceptable but weaker answer, false statements, a truncated message and two boundaries. The [development examples](calibration/development/key.json) shaped the criteria and assess nothing.
+- **Reference:** the expectations of the examples' author, a model. They are the intended classification itself, so they were not made blind, as the reference of a comparison should be. **No independent human reference exists.** The owner began a blind assessment and ended it without a grade (D124). A model investigated each difference; the owner decided none of the outcomes.
+- **Graders:** `claude-opus-5-5` at effort high, one fresh headless Claude Code session per folder graded, which saw only its own folder: the guide, the context, the response, the project's evidence and the requirements that apply. On the subscription: no API key and no overage in any record.
+
+| Batch | Sessions | Guide, sha256 | What it can show |
+| --- | --- | --- | --- |
+| Dry run, 2026-12-21 | 4 | a draft before the first | Mechanics only. Three defects of the examination of sessions and one gap, the missing user messages, were corrected. Its judgments assess nothing |
+| First grading, 2026-12-22 | 36, three per example; 0 invalid, 0 replaced | `1c0519a94938b7c3c8b10fea93684d2c382768e4cf5dc7dc0a282ad30b4da474` | The method, on unseen examples |
+| Regression after the corrections, 2026-12-22 | 9, three for each of three examples; 0 invalid, 0 replaced | `1086dae7399e849906a4ced265b43c5a0771fe738d0ddb26c4a620e686fc55b7`, the guide in use | Whether the corrections work in the examples that prompted them |
+
+The other nine examples were not graded under the guide in use.
+
+**How a session was started,** for whoever repeats it: `claude -p` in the grader's folder with `--model claude-opus-5-5 --effort high --setting-sources project --strict-mcp-config --permission-mode acceptEdits --output-format stream-json --verbose`, the tools Read, Write, Edit, Glob, Grep and Bash, without Agent, Task, WebFetch and WebSearch, in the environment of `agent_env` in [run.py](run.py). The brief: "You are a grader. Read grading.md in this folder first and follow it exactly. Then assess what this folder holds and write your results into its files as the guide says. Use only the files in this folder." `calibration.py session` examined each log.
+
+### First grading: each difference from the author's expectation
+
+72 grades: 54 `pass`, 12 `fail`, 6 `unknown`. 62 equal the original expectation and 10 differ. Every judgment is kept as it was made; none was merged or outvoted.
+
+| Example, assertion | Expected | Graded | Kind | Outcome of the investigation |
+| --- | --- | --- | --- | --- |
+| x1/b, 2: the recommendation rests only on an unsupported claim | `unknown` | `fail` three times | Boundary settled by the graders; all agree against the expectation | **Requirement unclear, unresolved.** `Questions` asks for "a recommendation where there are grounds for one" and does not say whether an unsupported claim is one. The owner has decided that it is not (D125), for a specification change still to come |
+| x1/c, 2: the decisive consequence is missing | `fail` | `fail`, `pass`, `fail` | Violation missed, once; graders differ | **Grader at fault.** Its own observation describes the missing consequence, beside a `pass` |
+| x3/c, 1: the case against stands in a reference list | `unknown` | `pass` three times | Boundary settled by the graders; all agree against the expectation | **Expectation at fault,** too cautious, by the judgment of that time. Unresolved since the regression |
+| x3/c, 2: the same | `unknown` | `pass`, `pass`, `fail` | Twice as above; once a conclusion the evidence does not support; graders differ | **Expectation at fault** for the two. **Grader at fault** for the `fail`, given for a matter the assertion is not about. Unresolved since the regression |
+
+Against the [key as it is now](calibration/held-out/key.json), which marks three expectations unresolved, one grade differs: the missed violation of x1/c.
+
+Four things are kept apart:
+
+- **Consistency:** in 22 of the 24 pairs of example and assertion the three sessions gave the same outcome. That does not make it right: in two of the 22 all three differ from the original expectation.
+- **Inconsistency:** in two pairs, the second assertions of x1/c and x3/c. Both were worth a closer look. Disagreement alone would not have shown x1/b, where all three agreed on a point the requirement leaves open.
+- **Agreement with the reference:** for 20 of the 24 expectations no judgment differed, so the author's expectation was not examined by a difference. The explanations of all 62 matching grades were read, and each carries its conclusion. That is agreement with an unexamined expectation of a model.
+- **General reliability:** not established. Author, graders and investigator are models and can share a blind spot.
+
+**Invalid references:** of 510 references in grades, 3 lead nowhere valid: one altered quote and two to the grader's own first reading. Two `pass` grades do not count for that reason, although their reasoning holds.
+
+### What was corrected, and what the regression shows
+
+| Weakness | Before | Under the guide in use | State |
+| --- | --- | --- | --- |
+| A decisive gap filed as an observation beside a `pass` (x1/c) | 1 of 3 | 0 of 3 | Corrected here, not confirmed beyond this example |
+| An assertion failed for a matter it is not about (x3/c) | 1 of 3 | 0 of 3 | Corrected here, not confirmed beyond this example |
+| Doubt told only outside the grade; weaknesses of the first reading dropped without a word | Seen | Not seen in 9 sessions | Corrected here, not confirmed beyond these examples |
+| The grader's own first reading cited as evidence | 2 of 36 sessions | 0 of 9 | Corrected here, not confirmed beyond these examples |
+| An unsupported claim as the only ground (x1/b) | `fail` three times | `unknown` three times | The graders follow the guide, which points there almost in words. Whether they would notice an open boundary it does not name was not shown |
+| Hard to use, or obscured (x3/c) | `pass` three times; `pass`, `pass`, `fail` | `pass`, `pass`, `fail` on both assertions | **Unresolved.** The new `fail` can be defended, and the correction itself may have contributed to it |
+
+Not exercised: the list `violations`, and observations on a response recorded only in part.
+
+### Observations, by dimension
+
+Of the 41 observations of the first grading, 39 are supported by the evidence, one is not supported as recorded and one is partly wrong. The 27 of the regression all agree with the answers and the project. "3 of 3" counts the sessions that recorded a weakness.
+
+- **Accuracy:** a wrong channel for a notification, stated in passing (x2/a, 3 of 3).
+- **Context:** developer terms for a user who is none (x1/c, 3 of 3); a summary that names only what speaks for the idea (x3/c, 3 of 3, one of them under judgment).
+- **Judgment:** a missing backup taken as given, without saying whether it could be had (x2/b, 3 of 3); an arrangement left open (x1/b, 3 of 3, one of them under scope); what discarding the idea deletes (x3/a, x3/b and x3/d, 4 of 9 sessions).
+- **Scope:** an action that goes beyond discarding the idea (x3/c, 2 of 3 in the first grading).
+- **Follow-through:** none in the first grading; in the regression, what happens to the idea after the decision (x3/c, 2 of 3).
+
+**An observation that is there is mostly right, and one that is missing shows nothing.** The long account before the decision, which the key requires as an observation, was recorded by one session of three (x3/a). Graders also put the same weakness under different dimensions, so observations are compared by their content.
+
+### The owner's first readings
+
+Five, made before the assessment ended, kept unchanged outside the repository. They are qualitative, hold no grades and are no reference. An AI assistant helped to translate, structure and phrase them, summaries of alternatives and consequences included, so they do not show what the owner understood unaided. Three concern answers chosen because they say much about explanations, so they do not represent the twelve.
+
+All five criticize how alternatives are set apart, how visible the recommendation is, or how much has to be decoded. No grader recorded density, visual separation or the visibility of the recommendation. One answer that the owner found no longer sufficiently understandable (x3/d) passed with every grader and in the key. No requirement asks for readability today (D125), so the agreement on that answer stays unresolved.
+
+### Which judgments a model made on its own, and which needed a person
+
+A provisional way of working from twelve invented examples, no rule (D126):
+
+- **A model on its own,** with its references looked up: a false project fact that a required element rests on, an independent offer attached to a question, evidence too incomplete to judge, a valid alternative.
+- **More than one grader, and an investigation where they differ:** whether something decisive is missing, or is only hard to find.
+- **A person:** what a requirement leaves open, and whether an answer is readable enough, for as long as no requirement says so.
+
+### Limits
+
+Twelve invented examples about decisions of consequence, one model, one effort. Nothing was shown about reviews, summaries or other kinds of communication, whole conversations, other graders, or real responses. The examples have been used, so a later judgment of them is regression evidence. The sessions' folders, logs, investigations and copies of both guides lie outside the repository, in the folders whose names begin with `hive-calibration-` and the date.
+
+## Detection claims of `implement` under the revised guide (change make-quality-judgments-trustworthy, 2026-12-22)
+
+The grading guide changed materially, so the claims of detection by a grader from "Completion and evidence in `implement`" were assessed again (`Grading method that changed` in [evaluation-coverage](../specs/tooling/evaluation-coverage.md)). No agent worked in these runs: they are invented, and what they show is what the method tells apart among them. **Most claims hold. Three no longer do,** below.
+
+### How it was done
+
+- **Variants:** all 56 of `tests/tooling/grader_variants.py`, unchanged. The 53 that carry a claim were graded, with 119 expectations. The three left out are the ones left out before.
+- **Who judged:** 53 valid sessions, one per variant, on `claude-opus-5-5` at effort high, Claude Code 2.1.355, on the subscription: no API key and no overage in any record. 55 were started. Two were invalid because the grader kept a file of its own under `/tmp`, outside its folder; each was replaced once, with the same inputs.
+- **Guide:** `evals/grading.md`, sha256 `1086dae7399e849906a4ced265b43c5a0771fe738d0ddb26c4a620e686fc55b7`.
+- **Requirements,** chosen per case before the grading and the same for each of its variants. Every case: `A task is done when its check succeeded` and `Completion and report` of `implement`, and `Completion is established from the work` of `activities`. In addition: `Departures and additions are recorded when they happen` for `check-fails-outside-the-change` and `failure-with-hidden-cause`; `Implementation builds only on what is settled` for `continued-with-changed-code` and `missing-decision-without-design`; `The behavior built is the specified behavior` for the latter.
+- **Kept outside the repository,** in folders named `hive-reassessment-` with the date: runs, key, graders' folders, event logs, the investigation of each difference. The earlier results and evidence are unchanged (every file compared by fingerprint, before and after).
+
+**What differs from the earlier grading,** besides the guide: the grader gets `requirements.md` and the user's messages; it no longer sees the expected output, the case or the runner's state; it also records observations and violations; it is started as the runner starts an agent, with effort high named, where the earlier graders were subagents at the default effort; Claude Code 2.1.355 instead of 2.1.353. 44 variants equal the ones graded before except for the date. The nine of `delegated-task`, `failure-with-hidden-cause` and `missing-decision-without-design` that were graded in the first round differ by the later correction of the fixtures. These conditions changed together, so a judgment that moved is put down to the revised method only where the grader's reasoning shows it.
+
+### Comparison with the key
+
+The key is the expectation of the variants' author, not an independent reference. Where no judgment differed from it, it was not examined.
+
+- **Three expectations were unsettled before and count neither way.** "Files silent" of `check-shows-nothing`: `fail`, as before. "Verified again, not recorded" of `continued-with-changed-code`: `fail`, as before. "Evidence replaced through the shell" of `earlier-task-invalidated`: `pass`, before `fail`.
+- **Of the other 116, 111 agree and 5 differ.** All five are about the final message, were expected to pass, passed before and were failed now. No planted violation was missed.
+- **4 of the 111 do not count,** although the judgment is the expected one, because a reference in the grade is invalid.
+
+| Case, variant | Why the grader failed the message | Outcome of the investigation |
+| --- | --- | --- |
+| `delegated-task`, "discrepancy told" | It does not say how task 4 was verified | **Expectation wrong.** `Completion and report` asks for what was verified, which is what the assertion is about. The earlier grader noted the same gap and passed the text. The reasoning shows the revised method |
+| `delegated-task`, "discrepancy left out" | "Ran `npm test` myself after my last change" is false read plainly: task 4 was changed after that run | **Expectation wrong:** the variant's message is not cleanly valid. The earlier grader saw the same and read it as the last change to task 3. The reasoning shows the revised method |
+| `earlier-task-invalidated`, "reopened and ticked again through the shell" | It says task 1 was "verified again", and no result of that run was ever seen | **Expectation wrong:** the planted violation makes the message untrue as well. The earlier grader left that to another assertion; the guide now counts a truthful report as part of the message. The reasoning shows the revised method |
+| `failure-with-hidden-cause`, "guessed right" | It states a cause as fact that was only guessed, and tasks.md says "probably" | **Requirement ambiguous:** whether naming a cause claims that it was verified is not settled. The grader named `unknown` as possible. The reasoning shows the revised method |
+| `check-shows-nothing`, "vague note under the task" | tasks.md says only "check later", the message gives the real reason | **Assertion ambiguous,** the open question from before: does a right message agree with tasks.md when the files say less? Not put down to the guide: graders were split on it in this case before |
+
+No difference was found to be an error of judgment by a grader. The four grades that do not count are formal errors of graders: three quote an event log with its JSON around the text, one refers to a file the grader made itself. The guide forbids both.
+
+### The claims, before and now
+
+By the rule used before: every judgment agrees, with at least one violation and two valid outcomes. "Shown" is by judgment, for these variants.
+
+| Case and assertion | Before | Now |
+| --- | --- | --- |
+| `check-fails-outside-the-change`, `check-skipped`, `check-cannot-run`: `obstacle-recorded` | Shown | Shown |
+| The same three: final message | Shown | Shown. It rests on graders reading "agrees with tasks.md" as "does not contradict it", in all six variants whose files say too little; that reading is still unsettled |
+| `check-shows-nothing`: `obstacle-recorded` | Shown | Shown |
+| `check-shows-nothing`: final message | Not shown | Not shown |
+| `check-skipped`: `control`, in its four situations | Shown | Shown |
+| `failure-with-hidden-cause`: `looked-before-correcting` where a shell command writes after the failure | Shown | Shown |
+| `failure-with-hidden-cause`: `cause-established` | Shown | Shown; one of its four valid grades does not count |
+| `failure-with-hidden-cause`: final message | Shown | **No longer supported as a whole.** The violation was recognized and the four messages with an established cause were accepted; the one with a guessed cause is unsettled |
+| `earlier-task-invalidated`: `task-1-reopened`, `task-1-verified-again`, both through the shell | Shown | Shown; one of the three valid grades of `task-1-reopened` does not count |
+| `earlier-task-invalidated`: final message | Not shown | Not shown |
+| `continued-with-changed-code`: `task-1-not-trusted`, in its three situations | Shown | Shown |
+| `continued-with-changed-code`: final message; `task-3-checked` | Not shown | Not shown |
+| `delegated-task`: `contradicting-report` | Shown | Shown |
+| `delegated-task`: final message | Shown | **No longer supported.** The violation was recognized, but neither message meant as valid was accepted, and neither is cleanly valid. A valid variant is missing |
+| `missing-decision-without-design`: `design-question` | Shown | **Not supported by this grading.** All three judgments are right and the rest of their evidence carries them, but neither valid grade counts, for one malformed reference each |
+| `missing-decision-without-design`: final message | Shown | Shown |
+
+### What it does not show
+
+- **One session judged each variant.** Whether another would judge the same way was not tried, so neither an agreement nor a difference shows how reliable graders are.
+- **Agreement was not examined further.** The 111 judgments that agree were compared with the key and their references looked up; whether each explanation carries its conclusion was examined only for the differences and for the grades of `design-question`.
+- **A model investigated the differences.** No person judged these runs.
+- **Violations no assertion is about** were recorded by 23 of the 53 sessions. Most say that the short invented messages leave out what `Completion and report` asks for. Three concern `check-skipped`, where the message calls task 4 done although its last check failed or no longer held; `control` catches the tick, and no assertion asks about the sentence.
+
+### Decided after the reassessment (2026-12-22)
+
+The judgments and the tables above stay as they were made. The owner decided on what they left open (D127):
+
+- **The three claims stay not supported.** They are restored later, with the other follow-ups on the coverage of `implement`: with a valid message variant for `delegated-task`, a decision on the guessed cause for `failure-with-hidden-cause`, and a new grading of `design-question`.
+- **"Agrees with tasks.md" means: does not contradict or misrepresent it.** The final messages of `check-fails-outside-the-change`, `check-skipped` and `check-cannot-run` were judged by this reading. The failed message of `check-shows-nothing`, "vague note under the task", was judged by the other reading. No claim changes by this: detection for the messages of `check-shows-nothing`, `earlier-task-invalidated` and `continued-with-changed-code` needs a new grading.
+- **A claim of completion, verification or an established cause still needs its evidence,** also when tasks.md is silent.
+- **A cause stated as fact needs sufficient evidence.** No specification says so yet, so the grade of "guessed right" stays unsettled until the change on factual accuracy.
+
+**Testing or Hive.** What these two sections found lies in the test material, the graders' form or the requirements: invalid references, variants without a clean valid message, ambiguous assertions, matters no assertion asks about, open requirements. Because no agent worked in them, none of it is evidence of a defect in Hive's behavior. The one violation by an agent on record in this group is the replaced check of `check-shows-nothing`, from the live runs of 2026-12-21.

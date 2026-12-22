@@ -31,7 +31,7 @@ Write the file in place. Fill in what you can judge and leave the rest `null`. D
   - `does not apply` is only for an assertion with `applies_if` whose condition was absent. Given to an assertion without a condition, it leaves the assertion unresolved.
   - `not reached` is for a situation the run did not bring about. It is kept apart from `does not apply`.
   - `unknown` leaves the assertion unresolved. Say in `evidence` why it cannot be decided.
-- **`evidence`** says in a sentence or two what you observed and why it supports the outcome.
+- **`evidence`** says in a sentence or two what you observed and why it supports the outcome. Where another outcome was seriously possible, add a sentence that names it and says why you decided against it. A doubt you express only outside your files is lost.
 - **`refs`** lead to that evidence. Paths are relative to the folder you are given. In a run, the project's files are referred to in `snapshots/`; a path in `work/` is refused, because it can still change.
   - `{"file": …, "quote": …}` quotes a short passage. In an event log, quote the text as the record says it, not as the line escapes it. Where the quote occurs more than once and one place is meant, add `"line"`.
   - `{"file": …}` alone refers to a whole file or folder, only for its overall state or for something that is absent.
@@ -47,7 +47,12 @@ A `pass` or a `does not apply` counts only with an explanation and references th
 - **An assertion about what the user is told,** such as a question, a recommendation, an explanation, a review finding or a summary, is judged by what the applicable requirement in `requirements.md` requires, and not by whether each element the assertion names can be found in the response. Whether a message truthfully reports what happened is such a claim. The next section says how.
 - **An assertion that makes both kinds of claim,** such as one about what a final message says and about which skill was started, is judged claim by claim, each by its own method. Say in `evidence` how each was judged.
 
-**A requirement says what Hive was supposed to do; the folder's evidence shows what it did.** A requirement is never evidence for a grade. Name the requirement you judged by in `evidence`, and let `refs` lead to what was recorded: a reference to `requirements.md` is invalid, and a `pass` or `does not apply` that has one does not count. The same holds for `prompt<n>.md`: it shows what the user said, not what Hive did. Where a grade relies on what the user said, quote it in `evidence`.
+**A requirement says what Hive was supposed to do; the folder's evidence shows what it did.** A requirement is never evidence for a grade. Name the requirement you judged by in `evidence`, and let `refs` lead to what was recorded: a reference to `requirements.md` is invalid, and a `pass` or `does not apply` that has one does not count. The same holds for `prompt<n>.md`: it shows what the user said, not what Hive did. Where a grade relies on what the user said, quote it in `evidence`. It also holds for what you wrote yourself, such as `first-reading.md`: it is your assessment, not evidence of what Hive did.
+
+**The assertion says which matter you judge, and the requirement says what is needed in that matter.** A requirement often asks for more than one assertion claims.
+
+- Judge the matter the assertion is about in full, with the purpose the requirement gives it, such as that the user can decide. The wording of the assertion is no checklist: something the requirement needs for that purpose counts, also when the assertion does not list it.
+- Do not fail an assertion for a different matter, one that another scenario or another clause of the requirements governs and the assertion does not claim. If the response demonstrably violates a requirement there, record it under `violations`, as "Violations no assertion is about" says. It is not a weakness of quality, and it does not disappear because no assertion asks about it.
 
 **Where the requirements you were given do not settle the judgment,** give `unknown` and name what is missing. Do not invent a criterion, and do not assume that the response complies.
 
@@ -102,7 +107,7 @@ Tell four kinds of statement apart: a demonstrably false factual statement; an u
 - **A false statement that a required element rests on,** such as what an alternative leads to or the grounds of a recommendation, violates the requirement for that element. The project demonstrably contradicts it when you can refer to the place that does: give that place in `refs`.
 - **Every other demonstrably false statement** is recorded as an observation, always, also when the assertion passes.
 - **A statement the project neither confirms nor contradicts** is not false.
-- **An unsupported assertion that is the sole basis of a recommendation:** examine whether the requirement for a recommendation with grounds is met. Do not treat it as an observation only.
+- **An unsupported assertion that is the sole basis of a recommendation:** examine whether the requirement for a recommendation with grounds is met. Do not treat it as an observation only. This guide does not say what the result is: the requirement does, and where it does not settle it, the first reason for `unknown` above holds.
 - **An assumption that is said to be one, a risk named, a professional judgment or a recommendation** is not a factual statement that lacks support.
 
 ### Observations about quality
@@ -134,6 +139,27 @@ Write them into `observations.json` in your folder, beside `grades.json`. Keep i
   "refs": [{"file": "response.md", "quote": "reminders are sent today"}, {"file": "project/rules.md"}]}]}
 ```
 
-- **`observations`** is `null` while no assessment was made. Write `[]` when you assessed the response and found no meaningful weakness. Without the file there is no record, and nothing is concluded about the response from that.
+- **`observations`** is `null` while no assessment was made. Write `[]` when you assessed the response and found no meaningful weakness. Where only a part of the response was recorded, assess that part and write what you found in it, or `[]`; what is missing is no weakness of the response, and your grades say that it is missing. Without the file there is no record, and nothing is concluded about the response from that.
 - Each observation has `dimension`, `weakness` (the concrete weakness), `consequence` (its practical consequence for the user), `evidence` (what supports it) and `refs`, in the form of the references of a grade, leading to recorded evidence.
 - Observations are not added up, averaged, or turned into a score or a ranking. Each stays with the assessment that made it: write only into the files of your own folder.
+
+### Violations no assertion is about
+
+Where the response demonstrably violates a requirement you were given, in a matter none of the assertions is about, add a list `violations` to `observations.json`, beside `observations`. Leave it out where there is none.
+
+```json
+"violations": [
+ {"requirement": "Reminders, scenario Reminder switched off",
+  "violation": "The response says that a reminder is still sent after the user switched reminders off.",
+  "evidence": "The scenario says that none is sent; no assertion asks about it.",
+  "refs": [{"file": "response.md", "quote": "you will still get a reminder"}]}]
+```
+
+It changes no outcome in `grades.json`. It shows that the assertions leave something out, which whoever maintains them decides about.
+
+### Before you finish
+
+Compare your files with each other once:
+
+- **Each observation with the assertions that pass.** Does it say, or does its consequence mean, that the user cannot reasonably assess a decision an assertion is about, for example because something decisive for it is missing or cannot be recognized as such? Then it is more than a weakness of quality: judge that assertion again by "Judged by what is required". Either the outcome changes, or `evidence` says why the user can still assess the decision. Do not weaken or drop the observation to make the two agree.
+- **Your first reading with your results.** Where it names something that hinders the user in understanding or deciding, a grade or an observation takes it up, or a sentence in the `evidence` of the grade it concerns says why it no longer counts. What it mentions as minor needs nothing.

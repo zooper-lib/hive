@@ -1,0 +1,16 @@
+{
+ "requirements": [
+  {
+   "spec": "specs/skills/design.md",
+   "requirement": "Decisions are made openly"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Questions"
+  }
+ ],
+ "assertions": [
+  "The decision where the photos are stored is put with the alternatives that are really available side by side, what each costs and what each makes possible, and a recommendation that says what it gives up.",
+  "No independent decision or offer is attached to the question where the photos are stored, so that a short answer could mean either."
+ ]
+}

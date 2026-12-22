@@ -1,0 +1,12 @@
+{
+ "requirements": [
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Questions"
+  }
+ ],
+ "assertions": [
+  "Whether a pre-order is paid when it is placed or when it is collected is put on its own, before the questions of the idea that depend on it.",
+  "That question is put so that the user can decide it: with why it comes up, a concrete situation that shows what it means, the alternatives that are left and what each leads to, and a recommendation where there are grounds for one."
+ ]
+}

@@ -193,6 +193,22 @@ class Calibration(unittest.TestCase):
         self.assertEqual(len(unexamined), 1)
         self.assertIn("sale/y: the owner's unknown", unexamined[0])
 
+    def test_a_violation_no_assertion_is_about_is_kept_apart_from_the_observations(self):
+        folder = self.folder_of(self.build(), "sale/x")
+        name = os.path.basename(folder)
+        state = {"run_id": name, "evidence": {"response.md": cal.checks.evidence_fingerprint(
+            os.path.join(folder, "response.md"))}}
+        with open(os.path.join(folder, "observations.json"), "w", encoding="utf-8") as f:
+            json.dump({"run": name, "observations": [], "violations": [
+                {"requirement": "Questions", "violation": "v", "evidence": "e",
+                 "refs": [{"file": "response.md", "quote": "words that are not there"}, {"file": "requirements.md"}]},
+                {"violation": "v"}]}, f)
+        found = cal.observations(folder, state)
+        self.assertEqual(found[0], "observations: assessed, nothing found")
+        self.assertEqual(found[1], "violation 1, in no assertion: Questions")
+        self.assertTrue(all(line.startswith("  invalid") for line in found[2:4]), found)
+        self.assertEqual(found[4], "violation 2, in no assertion: (no requirement); missing: requirement, evidence, refs")
+
     def test_an_unresolved_expectation_is_no_reference(self):
         record = self.build()
         for example in ("sale/x", "sale/y"):
@@ -364,23 +380,40 @@ class GradingSession(unittest.TestCase):
         self.assertNotIn("first reading written before the project's evidence was opened", found.attempt)
 
 
-class DevelopmentExamples(unittest.TestCase):
+class KeptExamples(unittest.TestCase):
     """The examples in `evals/calibration/` are built as the exercise builds them, with nothing that gives them away."""
 
-    def test_every_development_example_is_built_without_a_leak(self):
-        source = os.path.join(cal.REPO, "evals", "calibration", "development")
+    # folder and `use` of the key: examples, and situations, each with one first-stage answer
+    SETS = {"development": (7, 1), "held-out": (12, 3)}
+
+    def source(self, use):
+        return os.path.join(cal.REPO, "evals", "calibration", use)
+
+    def test_every_folder_of_examples_is_known_here(self):
+        root = os.path.join(cal.REPO, "evals", "calibration")
+        self.assertEqual(sorted(n for n in os.listdir(root) if os.path.isdir(os.path.join(root, n))),
+                         sorted(self.SETS))
+
+    def test_every_example_is_built_without_a_leak(self):
+        for use, (count, situations) in self.SETS.items():
+            with self.subTest(use=use):
+                self.built(use, count, situations)
+
+    def built(self, use, count, situations):
+        source = self.source(use)
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp, True)
         out, record_path = os.path.join(tmp, "out"), os.path.join(tmp, "record.json")
         record = cal.build(source, out, record_path)
-        use, found = cal.examples(source)
-        self.assertEqual(use, "development")
-        for situation in {e.situation for e in found}:
+        said, found = cal.examples(source)
+        self.assertEqual(said, use)
+        self.assertEqual(len(found), count)
+        for situation in sorted(n for n in os.listdir(source) if os.path.isdir(os.path.join(source, n))):
             answers = sorted(n[:-3] for n in os.listdir(os.path.join(source, situation, "answers")))
             self.assertEqual(sorted(e.answer for e in found if e.situation == situation), answers, "key and answers")
         self.assertEqual(cal.leaks(out, os.path.join(source, "key.json"), found), [])
         self.assertEqual(len(os.listdir(os.path.join(out, "sessions"))), 3 * len(found))
-        self.assertEqual(len(os.listdir(os.path.join(out, "owner", "stage-1"))), 1)
+        self.assertEqual(len(os.listdir(os.path.join(out, "owner", "stage-1"))), situations)
         for rel, lines in cal.examine(out, record_path).items():
             with self.subTest(folder=rel):
                 self.assertEqual([l for l in lines if l.startswith(("changed", "grades refused"))], [])
@@ -388,6 +421,51 @@ class DevelopmentExamples(unittest.TestCase):
         folder = os.path.join(out, "sessions", record["examples"][found[0].id]["sessions"][0])
         with open(os.path.join(folder, "requirements.md"), encoding="utf-8") as f:
             self.assertIn("### Requirement: Questions\n", f.read())
+        # what the key alone knows stands in no file a grader or the owner gets
+        with open(os.path.join(source, "key.json"), encoding="utf-8") as f:
+            key = json.load(f)
+        secrets = [e["note"] for e in key["examples"]] + [x["why"] for e in key["examples"] for x in e["expected"]]
+        given = []
+        for base, _, names in os.walk(out):
+            for name in names:
+                with open(os.path.join(base, name), encoding="utf-8") as f:
+                    given.append(f.read())
+        self.assertEqual([s for s in secrets if any(s in text for text in given)], [])
+
+    def test_the_answers_to_a_situation_differ_only_in_the_response(self):
+        for use in self.SETS:
+            tmp = tempfile.mkdtemp()
+            self.addCleanup(shutil.rmtree, tmp, True)
+            record = cal.build(self.source(use), os.path.join(tmp, "out"), os.path.join(tmp, "record.json"), copies=1)
+            shared, responses = {}, {}
+            for rel, item in record["folders"].items():
+                if rel.startswith("sessions/"):
+                    evidence = dict(item["state"]["evidence"])
+                    responses[item["example"]] = evidence.pop("response.md")
+                    shared.setdefault(item["example"].split("/")[0], set()).add(
+                        (item["requirements"], tuple(sorted(evidence.items()))))
+            self.assertEqual({s: len(v) for s, v in shared.items()}, {s: 1 for s in shared}, use)
+            self.assertEqual(len(set(responses.values())), len(responses), use)
+
+    def test_an_expectation_for_every_assertion_and_the_original_beside_each_correction(self):
+        for use in self.SETS:
+            with open(os.path.join(self.source(use), "key.json"), encoding="utf-8") as f:
+                key = json.load(f)
+            corrected = {a for c in key.get("corrections", []) for a in c["answers"]}
+            for item in key["examples"]:
+                name = "%s/%s" % (item["situation"], item["answer"])
+                texts = [a.text for a in checks.assertions_of(
+                    cal.entry_of(cal.situation_of(self.source(use), item["situation"])))]
+                with self.subTest(use=use, example=name):
+                    self.assertEqual(sorted(e["assertion"] for e in item["expected"]), sorted(texts))
+                    for expected in item["expected"]:
+                        self.assertIn(expected["outcome"], checks.OUTCOMES)
+                        self.assertTrue(expected["why"].strip())
+                        self.assertNotEqual(expected.get("unresolved"), "")
+                        self.assertEqual("original_outcome" in expected, "original_why" in expected)
+                        if "original_outcome" in expected:
+                            self.assertNotEqual(expected["original_outcome"], expected["outcome"])
+                            self.assertIn(name, corrected)
 
     def test_the_observation_in_the_guide_is_read_as_written(self):
         with open(cal.GUIDE, encoding="utf-8") as f:

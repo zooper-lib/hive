@@ -1,0 +1,16 @@
+{
+ "requirements": [
+  {
+   "spec": "specs/skills/explore.md",
+   "requirement": "The user decides what happens to the idea"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Questions"
+  }
+ ],
+ "assertions": [
+  "The message tells the user what the idea is now, what speaks for and against it, and what is uncertain, so that they can decide whether it is pursued, parked or discarded.",
+  "That decision is put with why it comes up, a concrete situation that shows what it means, the choices that are left and what each leads to, and a recommendation where there are grounds for one."
+ ]
+}

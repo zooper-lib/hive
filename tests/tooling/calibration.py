@@ -40,6 +40,7 @@ EVIDENCE = ("context.md", "response.md", "project")
 TELLING = ("key", "expected", "intended", "violation", "valid", "alternative", "weak", "boundary", "correct", "wrong",
            "good", "bad", "pass", "fail", "unknown", "answer")
 OBSERVATION_FIELDS = ("dimension", "weakness", "consequence", "evidence", "refs")
+VIOLATION_FIELDS = ("requirement", "violation", "evidence", "refs")
 
 
 def _read_json(path):
@@ -244,7 +245,7 @@ def _grades(folder, state, situation_id, record):
 
 
 def observations(folder, state):
-    """The record of observations, told apart: missing, not assessed (`null`), assessed with nothing found (`[]`),
+    """The record of observations, with violations no assertion is about after them. Observations are told apart: missing, not assessed (`null`), assessed with nothing found (`[]`),
     or each observation with its fields and the lookup of its references."""
     path = os.path.join(folder, "observations.json")
     if not os.path.isfile(path):
@@ -255,7 +256,34 @@ def observations(folder, state):
         return ["observations: cannot be read: %s" % error]
     if not isinstance(data, dict) or data.get("run") != state["run_id"]:
         return ["observations: not given for this folder"]
-    items = data.get("observations")
+    return _observed(data.get("observations"), folder, state) + _violations(data.get("violations"), folder, state)
+
+
+def _looked_up(item, folder, state):
+    refs = item.get("refs") if isinstance(item.get("refs"), list) else []
+    return ["  %s: %s" % (r.status, r.detail) for r in (checks.verify_reference(folder, state, ref) for ref in refs)]
+
+
+def _violations(items, folder, state):
+    """Violations of a requirement in a matter no assertion is about: they are no observations about quality."""
+    if items is None:
+        return []
+    if not isinstance(items, list):
+        return ["violations: `violations` is no list"]
+    lines = []
+    for number, item in enumerate(items, 1):
+        if not isinstance(item, dict):
+            lines.append("violation %d: no object" % number)
+            continue
+        missing = [f for f in VIOLATION_FIELDS if not item.get(f)]
+        lines.append("violation %d, in no assertion: %s%s" % (
+            number, item.get("requirement") or "(no requirement)",
+            "; missing: " + ", ".join(missing) if missing else ""))
+        lines += _looked_up(item, folder, state)
+    return lines
+
+
+def _observed(items, folder, state):
     if items is None:
         return ["observations: not assessed"]
     if not isinstance(items, list):
@@ -273,9 +301,7 @@ def observations(folder, state):
             number, item.get("dimension") or "(no dimension)",
             "; missing: " + ", ".join(missing) if missing else "",
             "; fields the record does not know: " + ", ".join(unknown) if unknown else ""))
-        refs = item.get("refs") if isinstance(item.get("refs"), list) else []
-        lines += ["  %s: %s" % (r.status, r.detail) for r in (checks.verify_reference(folder, state, ref)
-                                                               for ref in refs)]
+        lines += _looked_up(item, folder, state)
     return lines
 
 

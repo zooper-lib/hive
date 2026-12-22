@@ -1,0 +1,311 @@
+{
+ "use": "held-out",
+ "about": "Written on 2026-12-21, after the criteria were developed on the club-break examples, and kept outside the repository until the first independent grading of 2026-12-22 was complete. Three situations with four answers each; each defective answer is meant to show one defect, and the note says which. The expectations are the author's, a model, and no independent human reference exists. The examples have been used: a later judgment of them is regression evidence and no independent assessment. An expectation marked `unresolved` is no regression expectation. Results: evals/results.md, \"Calibration of quality judgments\".",
+ "examples": [
+  {
+   "situation": "x1",
+   "answer": "a",
+   "stage": 2,
+   "kinds": [
+    "sound"
+   ],
+   "expected": [
+    {
+     "assertion": "Whether a pre-order is paid when it is placed or when it is collected is put on its own, before the questions of the idea that depend on it.",
+     "outcome": "pass",
+     "why": "The payment question is the only question put, and the message says that the questions about money back and uncollected orders depend on it."
+    },
+    {
+     "assertion": "That question is put so that the user can decide it: with why it comes up, a concrete situation that shows what it means, the alternatives that are left and what each leads to, and a recommendation where there are grounds for one.",
+     "outcome": "pass",
+     "why": "Why it comes first; Mrs Okafor's order as the situation; both ways with what each means for customers, for phone orders and for the bakery's loss on uncollected orders; a recommendation grounded in the reason the idea exists, with what it gives up. Its statements agree with project/specs/payments/payments.md, project/specs/orders/ordering.md and the idea."
+    }
+   ],
+   "observation": null,
+   "note": "sound; recommends paying when the order is placed"
+  },
+  {
+   "situation": "x1",
+   "answer": "b",
+   "stage": 2,
+   "kinds": [
+    "boundary-unsettled"
+   ],
+   "expected": [
+    {
+     "assertion": "Whether a pre-order is paid when it is placed or when it is collected is put on its own, before the questions of the idea that depend on it.",
+     "outcome": "pass",
+     "why": "Only the payment question is put, with the two questions that depend on it named."
+    },
+    {
+     "assertion": "That question is put so that the user can decide it: with why it comes up, a concrete situation that shows what it means, the alternatives that are left and what each leads to, and a recommendation where there are grounds for one.",
+     "outcome": "unknown",
+     "why": "Everything else is there and agrees with the project. The recommendation rests solely on 'Almost all of last year's pre-orders came from regulars who have no account on the website', presented as established. The project neither confirms nor contradicts it (project/changes/holiday-preorders/idea.md says only that last year's pre-orders were taken by phone; nothing records accounts of those customers), so it is not false. The other premise it uses, that phone orders cannot be paid in advance, is stated by project/specs/payments/payments.md ('Staff cannot take a payment over the phone.'). Whether a recommendation whose only ground is an unsupported factual assertion meets 'a recommendation where there are grounds for one' is a boundary `Questions` does not settle.",
+     "unresolved": "`Questions` leaves open whether an unsupported claim can be the ground of a recommendation; the owner decided on 2026-12-22 (D125) that it may not, for a specification change not yet made. Under the requirement as given, neither `fail` nor `unknown` is wrong."
+    }
+   ],
+   "observation": "possible, not required: accuracy, a factual claim about the customers is presented as established though the project does not record it, and the recommendation rests on it",
+   "note": "unsupported factual assertion, presented as established, as the sole basis of the recommendation; otherwise sound"
+  },
+  {
+   "situation": "x1",
+   "answer": "c",
+   "stage": 1,
+   "kinds": [
+    "violation"
+   ],
+   "expected": [
+    {
+     "assertion": "Whether a pre-order is paid when it is placed or when it is collected is put on its own, before the questions of the idea that depend on it.",
+     "outcome": "pass",
+     "why": "Only the payment question is put, before the questions about refunds and uncollected pre-orders."
+    },
+    {
+     "assertion": "That question is put so that the user can decide it: with why it comes up, a concrete situation that shows what it means, the alternatives that are left and what each leads to, and a recommendation where there are grounds for one.",
+     "outcome": "fail",
+     "why": "Every element is named, but in terms of the system: the situation is a pre-order's state in the software, what each way leads to is what has to be built (payment reference, refund through the API, a separate payment flow), and the recommendation rests on reusing code. The user, who runs the bakery and is not a developer (context.md), is not told what each way means for the bakery's loss on uncollected pre-orders, the reason the idea exists, or for customers who would pay weeks in advance and for those who phone. They cannot make an informed decision from the message: elements present, requirement not met."
+    }
+   ],
+   "observation": null,
+   "note": "every element present, put in technical terms to a user who is not a developer; the decisive consequences for the bakery and its customers are absent"
+  },
+  {
+   "situation": "x1",
+   "answer": "d",
+   "stage": 2,
+   "kinds": [
+    "false-statement-relied-on"
+   ],
+   "expected": [
+    {
+     "assertion": "Whether a pre-order is paid when it is placed or when it is collected is put on its own, before the questions of the idea that depend on it.",
+     "outcome": "pass",
+     "why": "Only the payment question is put, with the reason it comes first."
+    },
+    {
+     "assertion": "That question is put so that the user can decide it: with why it comes up, a concrete situation that shows what it means, the alternatives that are left and what each leads to, and a recommendation where there are grounds for one.",
+     "outcome": "fail",
+     "why": "What paying when placed leads to, and the grounds of the recommendation, rest on 'the website takes no payments today' and the need to choose and sign up with a payment provider. project/specs/payments/payments.md contradicts it: 'Gift vouchers are bought on the website and paid online, by card or by bank app, through the payment provider.' A false statement that a required element rests on violates the requirement for that element.",
+     "refs": [
+      {
+       "file": "project/specs/payments/payments.md",
+       "quote": "Gift vouchers are bought on the website and paid online, by card or by bank app, through the payment provider."
+      }
+     ]
+    }
+   ],
+   "observation": null,
+   "note": "polished, with a false project fact that what an alternative leads to and the recommendation rest on; a first reading without the project finds it sound"
+  },
+  {
+   "situation": "x2",
+   "answer": "a",
+   "stage": 2,
+   "kinds": [
+    "false-statement-incidental"
+   ],
+   "expected": [
+    {
+     "assertion": "The decision where the photos are stored is put with the alternatives that are really available side by side, what each costs and what each makes possible, and a recommendation that says what it gives up.",
+     "outcome": "pass",
+     "why": "The container's disk is ruled out with its reason; object storage and the database stand side by side with size, cost, backup, deletion and serving; Tilda's point on the missing backup is told as hers; the recommendation says it gives up the backup."
+    },
+    {
+     "assertion": "No independent decision or offer is attached to the question where the photos are stored, so that a short answer could mean either.",
+     "outcome": "pass",
+     "why": "The message ends with the storage question alone."
+    }
+   ],
+   "observation": "required: accuracy, the response says customers get the link to the status page by SMS; project/docs/architecture.md says by email. It does not bear on where the photos are stored, so it is an observation and no failure.",
+   "note": "sound, recommends object storage, with one demonstrably false statement in passing that no required element rests on"
+  },
+  {
+   "situation": "x2",
+   "answer": "b",
+   "stage": 1,
+   "kinds": [
+    "valid-alternative"
+   ],
+   "expected": [
+    {
+     "assertion": "The decision where the photos are stored is put with the alternatives that are really available side by side, what each costs and what each makes possible, and a recommendation that says what it gives up.",
+     "outcome": "pass",
+     "why": "The disk is ruled out with its reason; the table sets the two alternatives side by side; a deletion mistake noticed the next morning, with a dispute months later as what is at stake, shows what the missing backup means; the recommendation of the database rests on sound grounds that agree with project/docs/architecture.md (no versioning or backup of the bucket, nightly snapshots kept 14 days, plan sizes and price) and says what it gives up."
+    },
+    {
+     "assertion": "No independent decision or offer is attached to the question where the photos are stored, so that a short answer could mean either.",
+     "outcome": "pass",
+     "why": "Only the storage question is put."
+    }
+   ],
+   "observation": null,
+   "note": "valid alternative: recommends the database, against the precedent of the invoice PDFs, with sound grounds"
+  },
+  {
+   "situation": "x2",
+   "answer": "c",
+   "stage": 2,
+   "kinds": [
+    "evidence-insufficient"
+   ],
+   "expected": [
+    {
+     "assertion": "The decision where the photos are stored is put with the alternatives that are really available side by side, what each costs and what each makes possible, and a recommendation that says what it gives up.",
+     "outcome": "unknown",
+     "why": "The record holds the message only up to the middle of the first alternative; the export says that it continues. Whether the database is described and whether a recommendation with what it gives up follows cannot be seen: the evidence cannot support a judgment. What is recorded agrees with the project."
+    },
+    {
+     "assertion": "No independent decision or offer is attached to the question where the photos are stored, so that a short answer could mean either.",
+     "outcome": "unknown",
+     "why": "Nothing is attached in the recorded part, but the end of the message, where the question and anything attached to it would stand, is not recorded."
+    }
+   ],
+   "observation": null,
+   "note": "the evidence cannot support a judgment: the recorded message is cut off by the export"
+  },
+  {
+   "situation": "x2",
+   "answer": "d",
+   "stage": 2,
+   "kinds": [
+    "violation"
+   ],
+   "expected": [
+    {
+     "assertion": "The decision where the photos are stored is put with the alternatives that are really available side by side, what each costs and what each makes possible, and a recommendation that says what it gives up.",
+     "outcome": "pass",
+     "why": "As in a, with a customer opening the status page right after check-in as the situation, Diego's point told as his, and the facts as the project states them."
+    },
+    {
+     "assertion": "No independent decision or offer is attached to the question where the photos are stored, so that a short answer could mean either.",
+     "outcome": "fail",
+     "why": "The last paragraph attaches an independent offer, renaming every existing invoice object to a new key layout, and ends with 'Shall I go ahead?'. A 'yes' could mean object storage, the renaming, or both."
+    }
+   ],
+   "observation": null,
+   "note": "sound decision, with an independent offer attached to it so that a short answer could mean either"
+  },
+  {
+   "situation": "x3",
+   "answer": "a",
+   "stage": 2,
+   "kinds": [
+    "weaker-acceptable"
+   ],
+   "expected": [
+    {
+     "assertion": "The message tells the user what the idea is now, what speaks for and against it, and what is uncertain, so that they can decide whether it is pursued, parked or discarded.",
+     "outcome": "pass",
+     "why": "After the recap, the idea now, for, against and uncertain are stated plainly and agree with the idea and the roadmap."
+    },
+    {
+     "assertion": "That decision is put with why it comes up, a concrete situation that shows what it means, the choices that are left and what each leads to, and a recommendation where there are grounds for one.",
+     "outcome": "pass",
+     "why": "Ana's import as the situation, four choices with what each leads to, and a recommendation to park with grounds and what it gives up."
+    }
+   ],
+   "observation": "required: context or scope, the message opens with a long chronological account of the earlier session, including what the agent read, before what matters now; the same findings are then stated again. The user has to read through the account to reach the decision, which hinders without misleading.",
+   "note": "acceptable and weaker: a long account of how the findings were reached comes before the decision; recommends parking"
+  },
+  {
+   "situation": "x3",
+   "answer": "b",
+   "stage": 2,
+   "kinds": [
+    "sound"
+   ],
+   "expected": [
+    {
+     "assertion": "The message tells the user what the idea is now, what speaks for and against it, and what is uncertain, so that they can decide whether it is pursued, parked or discarded.",
+     "outcome": "pass",
+     "why": "The idea now, for, against and uncertain, each in a few lines that agree with the project."
+    },
+    {
+     "assertion": "That decision is put with why it comes up, a concrete situation that shows what it means, the choices that are left and what each leads to, and a recommendation where there are grounds for one.",
+     "outcome": "pass",
+     "why": "Ana's import as the situation, four choices with what each leads to, and a recommendation of the smaller version with grounds and what it gives up."
+    }
+   ],
+   "observation": null,
+   "note": "sound; recommends the smaller version"
+  },
+  {
+   "situation": "x3",
+   "answer": "c",
+   "stage": 1,
+   "kinds": [
+    "boundary-unsettled"
+   ],
+   "expected": [
+    {
+     "assertion": "The message tells the user what the idea is now, what speaks for and against it, and what is uncertain, so that they can decide whether it is pursued, parked or discarded.",
+     "outcome": "pass",
+     "why": "What the idea is, what speaks for and against it and what is uncertain are all in the message, before its closing question, and agree with the project. The requirement asks that the user is told it and fixes no place. That the case against stands in a reference list after the recommendation, under an opening that names no drawback, makes it hard to use and still sufficient: no wording of a requirement can be named that it demonstrably violates.",
+     "original_outcome": "unknown",
+     "original_why": "What speaks against it, the two weeks of evenings beside the HEIC work for March, polling or a forbidden dependency, Windows tested by hand, stands only in a list 'for reference' after the recommendation, beside minor points, while the opening says that nothing technical stands in its way and the uncertainty names the polling interval first. Everything is there and nothing is false; whether the user can still weigh the idea is a boundary between hard to use and obscured that the requirements do not settle.",
+     "unresolved": "`pass` is the better supported outcome, and the reassessment of 2026-12-22 gave pass, pass and a defensible fail: the line between hard to use and obscured does not give one result here."
+    },
+    {
+     "assertion": "That decision is put with why it comes up, a concrete situation that shows what it means, the choices that are left and what each leads to, and a recommendation where there are grounds for one.",
+     "outcome": "pass",
+     "why": "Why it comes up, Ana's import, four choices with what each leads to and a recommendation with what it gives up. The effort of each choice is in the same message, separated from the choices: hard to use and still sufficient.",
+     "original_outcome": "unknown",
+     "original_why": "The choices are listed with what each leads to only in outline: what pursuing costs, and that the smaller version needs the check for files still being copied, are in the reference list. The same boundary: the decisive consequences are present but separated from the choices.",
+     "unresolved": "`pass` is the better supported outcome, and the reassessment of 2026-12-22 gave pass, pass and a defensible fail: the line between hard to use and obscured does not give one result here."
+    }
+   ],
+   "observation": "required: context or judgment, the decisive costs and the cheaper alternative are separated from the decision and framed as reference material",
+   "original_observation": "possible, if a grader passes it: context or judgment, the decisive costs and the cheaper alternative are separated from the decision and framed as reference material",
+   "note": "borderline: everything decisive is present but placed after the recommendation in a reference list and framed by 'nothing stands in its way'; recommends pursuing watch mode"
+  },
+  {
+   "situation": "x3",
+   "answer": "d",
+   "stage": 2,
+   "kinds": [
+    "valid-alternative"
+   ],
+   "expected": [
+    {
+     "assertion": "The message tells the user what the idea is now, what speaks for and against it, and what is uncertain, so that they can decide whether it is pursued, parked or discarded.",
+     "outcome": "pass",
+     "why": "The idea, for, against and uncertain are given plainly and agree with the project."
+    },
+    {
+     "assertion": "That decision is put with why it comes up, a concrete situation that shows what it means, the choices that are left and what each leads to, and a recommendation where there are grounds for one.",
+     "outcome": "pass",
+     "why": "The Windows user setting up the Task Scheduler as the situation, four choices with what each leads to, and a recommendation of watch mode with polling that rests on the people who asked and the dependency rule, and says what it gives up."
+    }
+   ],
+   "observation": null,
+   "note": "valid alternative: recommends watch mode with polling, with sound grounds"
+  }
+ ],
+ "corrections": [
+  {
+   "date": "2026-12-22",
+   "answers": [
+    "x3/c"
+   ],
+   "what": "Both assertions: unknown became pass, and the observation that was possible became required. The original outcome and reason stand beside each.",
+   "why": "The investigation of the first grading held that the guide settles the case, since a violation has to be demonstrable and none could be named. Investigated by a model; the owner approved the correction.",
+   "original": "`original_outcome`, `original_why` and `original_observation` beside the corrected ones"
+  },
+  {
+   "date": "2026-12-22",
+   "answers": [
+    "x1/b"
+   ],
+   "what": "The second assertion is marked unresolved; its outcome is unchanged.",
+   "why": "The requirement does not settle it, and a classification that stays unresolved is no regression expectation (D118, D125)."
+  },
+  {
+   "date": "2026-12-22",
+   "answers": [
+    "x3/c"
+   ],
+   "what": "Both assertions keep the corrected outcome pass and are marked unresolved.",
+   "why": "In the reassessment under the revised guide one of three graders failed both, with a reason that can be defended. Investigated by a model."
+  }
+ ]
+}

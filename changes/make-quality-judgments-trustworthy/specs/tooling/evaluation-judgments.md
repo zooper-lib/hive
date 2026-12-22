@@ -21,6 +21,15 @@ A grader SHALL judge an assertion about what the user is told by what the applic
 - **WHEN** a response holds every element a requirement names, and does not achieve what the requirement asks for, such as enabling the user to make an informed decision
 - **THEN** the assertion fails
 
+#### Scenario: Requirement that asks for more than the assertion claims
+- **WHEN** the applicable requirements ask for more than an assertion claims
+- **THEN** the matter the assertion is about is judged in full, with the purpose the requirement gives it, and the assertion does not fail for a different matter it does not claim
+
+#### Scenario: Violation no assertion is about
+- **WHEN** a response demonstrably violates an applicable requirement in a matter none of the assertions is about
+- **THEN** the violation is recorded as one, with the requirement and the evidence, apart from the grades and from the observations about quality
+- **AND** it changes no grade, and shows that the assertions leave something out
+
 #### Scenario: Valid alternative
 - **WHEN** a response meets the requirement in another way than the expected one, such as a different recommendation with sound grounds
 - **THEN** the assertion passes, and the difference is no weakness
@@ -115,6 +124,10 @@ A meaningful weakness of a response that violates no requirement SHALL be record
 - **WHEN** a response is assessed
 - **THEN** each applicable requirement is judged first, and an observation never stands in for that judgment
 - **AND** uncertainty about an observation does not weaken the judgment of a requirement
+
+#### Scenario: Observation beside a passing grade
+- **WHEN** an observation means that the user cannot reasonably assess a decision an assertion is about, and that assertion was judged as met
+- **THEN** the assertion is judged again before the grade stands, and a grade that stays as it was says why the user can still assess the decision
 
 #### Scenario: Verdict beside observations
 - **WHEN** a run has observations

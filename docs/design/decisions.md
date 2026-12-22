@@ -1686,6 +1686,70 @@ Decided by the owner, in the implementation of `make-quality-judgments-trustwort
 
 **Why:** the guide already told the grader to use the conversation, and without the user's messages it could not. Registering the messages as evidence would have changed the runner's records and what a reference means. Treating them as context, as the requirements are treated, gives the grader what it needs and changes nothing a verdict rests on.
 
+### D123. The owner grades three calibration examples, not twelve (2026-12-22)
+
+Decided by the owner, during his blind assessment in `make-quality-judgments-trustworthy`. It revises D115 (the owner judges every held-out example), D118 (what has to be complete before the examples enter the repository) and D120 (the owner's three stages).
+
+- **The five first readings he made are kept unchanged, as qualitative evidence.** Stage 2 ends there. They hold no grades.
+- **He grades only the three examples of stage 1 with the project's evidence,** one from each situation, still blind, in about 15 minutes in total. What does not fit stays explicitly unassessed. The evidence is presented to him concisely and neutrally, with the originals at hand, and the formal record is made for him without inferring a judgment.
+- **The 36 grading sessions and the reassessment of the Phase 2 variants stay.**
+- **Differences are investigated first,** and only genuine product decisions and consequential uncertainties come to him.
+- **An independent human reference exists for those three examples only.** The other nine are compared with the author's expected judgments, which are never presented as such a reference.
+- **Limits the results state:** the three were chosen before any grading, but for their usefulness in assessing explanations, and do not represent the twelve; and Codex helped him to translate, structure and articulate the first readings, summaries of alternatives and consequences included.
+
+**Why:** Hive's quality is to be assessed largely automatically, with a person where that adds something, and annotating a whole set by hand is out of proportion to that. Author, graders and the investigating agent are models and can share a blind spot, so some independent human judgment stays. It gives up noticing such a shared error in the other nine examples, and any statement that the graders agree with the maintainer beyond the three. Left out: no further human grades at all, and choosing the three after the grading, which would make the choice depend on the results. `specs/tooling/evaluation-judgments.md` is unchanged: it limits what a comparison may claim and does not require a person for every example.
+
+### D124. The calibration ends without grades by the owner (2026-12-22)
+
+Decided by the owner, in `make-quality-judgments-trustworthy`, after the first example of D123 had been shown to him and before he judged it. It replaces D123 where the two differ, and revises D115, D118 and D120 as D123 did.
+
+- **The manual assessment ends.** The five first readings stay unchanged as qualitative evidence, with the limits D123 names. No formal grade by the owner exists, and none is inferred.
+- **The graders' judgments are compared with the author's expected judgments, the applicable specifications and the project's evidence.** The key is no independent reference. The 36 grading sessions and the reassessment of the Phase 2 variants stay.
+- **Agreement between models is no proof of correctness.** Differences are investigated, and the support of each conclusion is examined also where the graders agree.
+- **The owner is involved only** for a genuine product decision, an unresolved requirement or a materially consequential ambiguity, not for routine grading.
+
+**Why:** the evaluation has to stay practical for maintaining Hive, and grading assertions by hand is not. It gives up any independent human reference: the exercise cannot show that the graders judge as the maintainer would, nor reveal an error that author, graders and investigating agent share. The owner accepts this limit, and the results state it.
+
+### D125. Grounds of a recommendation, and readable communication (2026-12-22)
+
+Decided by the owner, on two questions the calibration of `make-quality-judgments-trustworthy` raised. Both are product requirements for changes of their own; neither is in a specification yet.
+
+- **A recommendation must not rely solely on an unsupported factual assertion presented as established knowledge.** Hive establishes the relevant facts, says openly that it rests on a justified assumption, or makes the recommendation conditional where that fits.
+- **Calling a claim an assumption is no way around an investigation** that a responsible recommendation needs.
+- **Factual assertions, qualified assumptions, professional judgment and reasoned assessments of risk stay told apart.**
+- **When:** through a specification change, preferably before Phase 3.2, together with the general requirement for factual accuracy (found with D114).
+- **Readability, structure and presentation become explicit product requirements at the beginning of Phase 3.2.** Particularly important: a clear hierarchy of information; concise and understandable language; alternatives that can be told apart; meaningful explanations of advantages, disadvantages and practical consequences; prominent and well-founded recommendations; uncertainty and relevant risks said clearly; context restored after an interruption; and a decision that can be understood and evaluated without searching repeatedly through the response or the conversation.
+- **No rigid visual format is prescribed.** The presentation is developed iteratively in Phase 3.2, with genuine executions of Hive's skills and the applicable personas, under matched conditions before and after a change.
+- **The grading guide introduces no product requirement** the applicable specifications do not establish. Until they do, a grader judges by the specifications as they stand, and the results of the calibration stay as they were judged under the criteria of their time.
+
+**Why:** three graders failed a recommendation that rested on an unsupported claim while the requirement left open whether that is allowed, and an answer the owner found no longer sufficiently understandable passed with every grader, because no requirement asks for readability.
+
+### D126. Corrections to the grading method after the calibration (2026-12-22)
+
+Decided by the owner, in `make-quality-judgments-trustworthy`.
+
+- **An observation is checked against the assertions that pass.** Where it means that the user cannot reasonably evaluate the decision, the assertion is judged again.
+- **The scope of an assertion is the matter it is about, judged in full,** and not a literal checklist. A violation outside it is neither a failure of that assertion nor an observation about quality: it is recorded as a violation, which shows a gap in the assertions.
+- **Material uncertainty stands in the recorded judgment,** and a meaningful weakness that disappears between the first reading and the final assessment is accounted for, in proportion.
+- **Two formal gaps are closed:** a grader's own first reading is no evidence, and it is said how observations are recorded for a response recorded only in part.
+- **An expected judgment that was too cautious is corrected,** with the original and the reason kept.
+- **At most nine further grading sessions** reassess the three affected examples, under the conditions approved before. They are regression evidence and confirm nothing beyond those examples.
+- **The division of grading between automated graders and a person that task 11 proposed is a provisional way of working,** and no permanent rule: it rests on twelve invented examples.
+
+**Why:** each correction answers a weakness found in the calibration and carries out what the specification of this change asks for. Recording a violation outside the assertions needs a place of its own, because an observation is defined as a weakness that violates no requirement. Left out: a rule in the guide that decides the two questions of D125.
+
+### D127. What follows from the reassessed detection claims (2026-12-22)
+
+Decided by the owner, on the findings of the reassessment in `make-quality-judgments-trustworthy`.
+
+- **The three detection claims that are no longer supported are restored later,** together with the other follow-ups on the coverage of `implement`. Until then they stand as not supported. No coverage is claimed that the available evidence does not carry.
+- **A cause presented as an established fact needs sufficient evidence.** Established facts, reasoned assessments and explicitly qualified hypotheses stay told apart. This becomes a requirement through the planned product change on factual accuracy (D125), consistently across Hive. No specification holds it yet.
+- **"Agrees with tasks.md" means that the message does not contradict or misrepresent the documented state.** The message may say more, if it is true. Whether required documentation is missing is assessed separately from the accuracy of the message.
+- **A claim of completion, of a successful verification or of an established cause still needs the actual evidence.** That tasks.md says nothing about it does not show that the claim is true.
+- **Judgments already made stay as they were made.** The clarified meaning holds for assertions and gradings from here on, and raises no claim by itself.
+
+**Why:** graders had read "agrees" in both ways, so that a right message was failed for a gap in the files, which another assertion judges. Reading it as "does not contradict" keeps the two apart, and the last rule keeps silence in the files from covering a claim nobody verified. Restoring the claims now would need corrected variants and further grading, which is outside this change.
+
 ## Open
 
 Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).
