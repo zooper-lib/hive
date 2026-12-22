@@ -1,6 +1,6 @@
 # Phase 3. Behavioral quality and reliability
 
-Temporary working draft for the owner and the agents working on the [testing roadmap](TESTING-ROADMAP.md). Start with **3.1 only**. Each proposed change has its own scope and can end independently. The examples, comparisons and possible outcomes below are starting points for discussion. The [living specifications](specs/) define what Hive must do.
+Temporary working draft for the owner and the agents working on the [testing roadmap](TESTING-ROADMAP.md). Phase 3.1 is closed. Follow the [Hive roadmap](HIVE-ROADMAP.md) for the current order of work. The examples, comparisons and possible outcomes below are starting points for discussion. The [living specifications](specs/) define what Hive must do.
 
 ## What matters most
 
