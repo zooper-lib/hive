@@ -94,6 +94,7 @@ Run the first three after every change to `plugin/`; CI runs them too. Run the l
 | --- | --- |
 | What users notice | `CHANGELOG.md` under `[Unreleased]`, and `README.md`, `docs/installation.md` or `docs/user-guide/` where they describe it |
 | How a skill behaves | Its specification, through a delta, and its cases in `evals/` |
+| A Hive project file format in a way that makes existing files incompatible | Include upgrade support in the same change. Define how Hive recognizes affected files, converts them without changing their meaning and verifies that a second run leaves them unchanged. |
 | A design decision | `docs/design/` |
 | The vision or the scope | `Hive-Framework-Description.md`, only with the owner's agreement |
 | The layout of this repository or how work is done in it | This file |

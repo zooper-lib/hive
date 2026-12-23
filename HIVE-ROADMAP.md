@@ -63,7 +63,7 @@ Consolidation during implementation is separate work. **Next:** step 1a.
 
 **Decided.** A skill that brings a project's existing Hive files to a newer format stays a change of its own and is taken up directly after step 1 (owner, 2026-12-22, D128). Step 1 neither designs nor builds it. Until it exists, Hive reports specifications without IDs and earlier deltas and converts nothing on the way, and regular work on specifications waits for an explicit conversion (D129). Adding IDs alone may not complete a conversion: references by title and path, pending changes and ambiguous mappings also have to be considered.
 
-**Next activity,** since step 1 is closed. Start with the [idea](ideas/upgrade-project-files/idea.md) and its open questions. Nothing about the skill itself is decided yet.
+**Next activity,** since step 1 is closed. Start with the [idea](changes/upgrade-project-files/idea.md) and its open questions. Nothing about the skill itself is decided yet.
 
 ## 2. Ground factual claims
 

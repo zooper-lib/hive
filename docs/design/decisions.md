@@ -2284,6 +2284,27 @@ Decided by the owner, for the change `identify-specification-elements`, when clo
 
 **Why:** closing has to remove what declares a dependency at an operation, and finds it only when that line is listed, also where both changes alter the same specification. A delta whose starting point has become outdated, or that refers to something not there yet, can still get the IDs its new parts lack; refusing that would hold up the draft for a problem completing it does not touch, while a guess about a target or a place could overwrite what somebody else wrote. A draft finds its target by name and an element is read from its heading, so a name that exists twice and a heading out of place are faults of the collection and not only of one change.
 
+### D165. Upgrading existing Hive project files (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Adds `hive:upgrade` to the roster in D28 under the criteria of D17. Keeps D60, D67, D128 and D129.
+
+- **The user starts `hive:upgrade` explicitly** to bring existing Hive project files into the formats understood by the installed plugin. Updating the plugin and importing another framework's files with `migrate` remain separate activities.
+- **The files determine what needs conversion.** Use the current format definitions and recognizable features of the files. No project version stamp, version registry or history of applied upgrades is needed. A user may have skipped updates.
+- **Start with living specifications and delta specifications.** When a future change makes existing Hive project files incompatible, include detection, conversion and verification in that change. Other artifact types enter the scope as the need arises.
+- **Preserve product intent.** The script performs deterministic operations and reports what it finds. The agent uses the files and project knowledge to resolve what they establish. Where a choice about behavior remains, it belongs to the user. An upgrade neither improves wording nor reorganizes specifications.
+- **An upgrade is idempotent.** Every edit must address an identified format incompatibility. An already compatible project stays untouched. After a successful conversion, running the skill again on the same files with the same target format changes nothing.
+
+**Why this is a separate activity.** A team can need a conversion before it can continue an existing change. Giving headings IDs alone can leave references by title and path invisible to the tooling. An earlier delta may lack any record of its starting point. Handling both takes more than instructions for running `assign --living`, and `migrate` preserves existing Hive files. Restricting edits to format changes keeps repeated runs from turning into editorial work.
+
+### D166. When Hive recommends an upgrade (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Keeps D60 and D129.
+
+- Use findings from checks the activity already makes, including `status` in `next` and `validate` where it is used. When they reveal a known incompatibility, tell the user what is affected, what can continue and how to start `hive:upgrade`. No activity converts files on the way.
+- Keep the ordinary path quiet. Add no separate scan at every skill invocation and no routine reading of the specification collection by the agent for this purpose. Detailed investigation belongs in `upgrade`.
+
+**Why.** Many plugin updates need no conversion. A branch can bring older files back even after a successful upgrade. Existing diagnostics can alert the user when the files matter, without a stored reminder or the context cost of sending every specification to the agent.
+
 ### D167. When a deduction is sound (2026-12-23)
 
 Decided by the owner, for the change `factual-accuracy`, after the first ten grading sessions of its calibration. It keeps D148 to D152 and D161.
@@ -2295,6 +2316,144 @@ Decided by the owner, for the change `factual-accuracy`, after the first ten gra
 - **It is an application of existing requirements and no new behavior,** so it stands in `evals/grading.md` and neither delta changes. The premises follow from `Statement of fact` and `Unchecked premise`; the scope from `How far a claim is established` and `Deduction`; that a conceivable alternative is not enough from `Established`, which asks for evidence sufficient for the claim as stated, and from `Certainty in both directions`; that silence establishes nothing from the second clause of `Statement of fact`. That a grader explains a failure stood in the guide before.
 
 **Why:** two graders named the same gap, that nothing tied a failed run to the code that was read, and drew opposite conclusions, because the guide accepted a sound deduction without saying what makes one. Left out: treating an ordinary condition as established while nothing contradicts it, which was proposed first and would have been a general permission to skip a material premise; and asking for a reproduction of every cause, which D150 rules out.
+
+### D168. What an upgrade leaves alone, asks and may write (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`, when its product definition began. Keeps D165 and D166.
+
+- **The first conversion covers living specifications and delta specifications.** `idea.md`, `design.md`, `tasks.md`, the progress of the implementation and the recorded evidence stay untouched.
+- **An upgrade is taken up again from the files** wherever they hold everything needed. D165 rules out a history of upgrades and a registry, not Hive's temporary session log: the shared rules for it apply where essential working context would otherwise be lost. No upgrade journal, mandatory log or recovery mechanism is introduced without a demonstrated need.
+- **An unfamiliar or unsupported form is reported and left untouched,** and told apart from a recognized earlier format, a damaged artifact and an ordinary unfinished draft. An unfamiliar form alone does not show that a file is in an earlier Hive format.
+- **No retirement rule** for a conversion until there is a concrete need.
+- **A rationale an earlier delta leaves out:** where the project's knowledge settles what was meant, that is preserved. Where it could be a removal or an oversight and the evidence cannot tell, the user is asked. It is neither removed nor kept silently.
+- **Uncommitted work in any file the upgrade would modify is shown before conversion and preserved.** A clean working tree or a commit is no general prerequisite. Where the conversion cannot safely preserve existing work, that work is left untouched and the issue is explained.
+- **Other activities recommend `hive:upgrade`** where their existing diagnostics establish a format incompatibility. The script operation underneath stays available.
+- **The upgrade may convert existing specifications in place while preserving their meaning,** as a narrow exception to the rule that `specs/` changes only when a change is closed. It authorizes no editorial improvement, product decision or general maintenance.
+- **Converting the references that remain in Hive's own specifications is a later use of the finished skill,** not part of the change. The places found are kept in the change as evidence and examples.
+
+**Why:** the earlier format read a left-out rationale as a removal and reported no loss, so an omission can be either. Requiring a commit would make the upgrade decide about the user's Git state. An unfamiliar file converted as if it were an earlier one would be a guess.
+
+### D169. Earlier references and when an upgrade is complete (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Keeps D133, D166 and D168, and makes D165 precise: a title or a path used to identify an element is the earlier way of referring, and is converted only inside a conversion the script established.
+
+- **Whether a conversion is needed is established by the script,** from evidence of a supported format incompatibility: a missing ID, a delta in a recognized earlier form, a reference by title and path it can resolve. Without such evidence the skill ends. It starts no examination of ordinary prose and proposes no improvement.
+- **A reference by title and path is converted mechanically** where the target is resolved uniquely. The ID is put behind the title. A missing or ambiguous target is never guessed.
+- **Contextual candidates belong to a conversion that is needed anyway:** a title alone that names an element of the same specification, and a path alone that names an existing specification. The script lists them across the living specifications, the agent reads the sentences. A sentence that relies on or explicitly refers to the element is converted. An ordinary mention stays untouched. A match alone establishes neither. Real ambiguity goes to the user.
+- **Titles are not matched across specifications.** Hive's own collection shows no need: its eight such matches are all ordinary words.
+- **The living specifications are converted in one step.** The complete conversion is prepared before anything in `specs/` is written, and the script then applies it together. How the script is given the settled candidates is for the design.
+- **An unresolvable reference by title and path stays visible at every run** and keeps a run from reporting the project as up to date without qualification. Alone it starts no contextual investigation.
+- **With unchanged files and format, the invocation after a successful conversion ends without a contextual investigation and without changing a file.** A later, newly established need may bring earlier candidates up again.
+- **An interrupted write keeps the guarantees and limits of D133.** No mandatory journal. Whether the order of writing can keep a trigger until the last file is replaced is a consideration for the design, not an approved mechanism.
+
+**Why:** found in Hive's own specifications after their conversion: two references by title and path, six by title alone within their own specification, one same-specification match and eight matches across specifications that are ordinary words, and 14 paths that name a specification. Approval by the user keeps an unauthorized edit out and does not make a run repeatable: a second agent can read the same sentence differently. With the need decided by the script, completion does not depend on that reading. Converted in stages, the trigger could be gone before the contextual work was done, and the next run would forget it; one write removes both together. Accepted with it: a project whose only issue is a contextual reference triggers nothing, which is closer to curation than to conversion.
+
+### D170. The starting point of an earlier delta (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Keeps D93, D128, D129, D168 and D169.
+
+- **An earlier delta that modifies or removes is converted only where its original starting state is reliably established and shown to equal the applicable present state,** prerequisites included. Otherwise the starting point is unknown.
+- **Evidence of the state an operation was written against is required.** The project's history is the natural source, and another authoritative artifact that demonstrably establishes the state may serve. A timestamp, the most recent edit, the first commit that holds the delta, or the absence of later changes alone is not enough. Git is not made an absolute requirement of the product, and no support for other version control systems is built.
+- **The user's assertion that nothing changed is no substitute.** Confirming the wanted behavior against today's specification belongs to `specify`.
+- **Establishing provenance may take the agent's judgment. Comparing established content uses deterministic tooling wherever practical.**
+- **Unknown or demonstrably changed: the change is left untouched and referred to `specify`.** No mechanism imports a historical starting point into a stale delta.
+- **A rename** carries its original name, and a matching name does not override evidence that the element was removed and replaced under the same name. **A removal** needs the starting point of everything it would remove, nested scenarios included.
+- **Boundaries:** additions are completed by the existing `assign`; the deltas of a change are converted together or not at all; declared prerequisites come first; the other artifacts of a change stay untouched; unconverted deltas stay visible through the existing diagnostics; the intended content of an operation is preserved exactly; an unresolved rationale (D168) keeps the whole change from being converted.
+- **If even the simple historical cases cannot be established reliably without disproportionate complexity, the trade-off returns to the owner** before the scope grows.
+
+**Why:** a delta corrected for a typo after the rule it targets had changed would take the changed rule as its starting point if the last edit counted, and the first commit of a delta does not show which state its author worked from. Today's text as `Before` on weaker evidence would make an outdated change look current, which D128 exists to prevent. Writing the text the author saw into a stale delta was considered and left out: it needs the script to take a starting point from a past state, for a case nobody has.
+
+### D171. Pending deltas when living specifications are converted (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Keeps D128, D130, D133 and D168 to D170. It adds one narrow case to D93, in which a `Before` changes without having been renewed.
+
+- **Affected pending deltas in the present format are written together with the living specifications.**
+- **Where a `Before` matched the applicable starting state before the conversion, the script applies to it exactly the format transformations applied to the content it quotes.** It is never replaced by present content because a conversion takes place, and one that did not match stays untouched. It stays a quotation: not read for references, no dependency, no trigger.
+- **A format conversion neither hides an existing behavioral conflict nor creates an artificial one through inconsistent formatting. It may reveal a problem earlier diagnostics could not detect,** such as a removal that leaves a reference, now visible, leading to nothing. Such a problem is reported and told apart from a fault of the conversion. The conversion is not suppressed and behavior is not changed to keep an earlier verdict.
+- **Supported earlier references in what a pending delta adds or rewrites establish the need for an upgrade** and are converted against the projected state by the existing rules, D130 included. Contextual candidates there are examined in a conversion that is needed.
+- **A contextual decision is reused where the same meaning and target are established.** Identical wording alone is not enough.
+- **A mismatch that only the conversion removes is reported and needs no decision by the user:** the `Before` already held exactly the ID the living sentence receives. Confirmed by the owner, provided the identity and the format-only nature of the difference are established: D93 has a changed starting point discussed because behavior may differ, and here no statement about behavior differs.
+- **A fault of the conversion prevents writing.** A `Before` that matched and would no longer match is one example; a wrong mapping of a reference, an unintended change of content and lost information are faults as well.
+
+**Why:** left alone, a delta that quotes a converted sentence would be reported as outdated although nothing about behavior changed, and its `After` would take the ID out again at closing, which brings the earlier reference and the next upgrade back.
+
+### D172. What the user sees and approves before an upgrade writes (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Keeps D168 to D171.
+
+- **Invoking the skill starts the activity. One go-ahead after one proportionate summary covers the conversion presented.** Nothing to convert needs no approval.
+- **The summary** names what established the need, the affected files and changes, the planned transformations, relevant uncommitted work, unresolved cases, what stays untouched and needs attention, and the consequences, including that Hive commits nothing.
+- **Routine mechanical transformations are aggregated; each contextual decision is shown so that it can be challenged:** the sentence, the target and the proposed conversion.
+- **Questions follow the shared rules** and are resolved before the go-ahead. No rule of the upgrade's own asks every candidate in a turn of its own.
+- **Declined or postponed leaves specifications and deltas unchanged.**
+- **A go-ahead delegated in advance is honored.** The planned changes and uncommitted work are still made visible before the write, and no product decision is delegated with it.
+- **Newer work that appears after the files were examined is not overwritten.** Changed inputs are assessed again, and the user is returned to where scope, consequences or decisions change materially. The mechanism is for the design.
+
+**Why:** the user can decide about the actual conversion only once its scope and consequences are known, which the investigation establishes after the skill was started. A line for every assigned ID would bury the few items that need the user's judgment.
+
+### D173. What verifies an upgrade, and what it cannot show (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Keeps D129, D133 and D168 to D172.
+
+- **Verification of the prepared conversion gates the write,** and a fault keeps all of it from being written. The user needs no clean Git state and no way back.
+- **Preservation and completeness are both verified.** Taking out exactly the insertions of the conversion gives back each file byte for byte. Every applied transformation is an intended and authorized one, and every intended and authorized one was applied exactly where required, compared against the prepared conversion and the settled decisions, without a persistent registry.
+- **A reference is verified by its complete mapping:** specification, original path where relevant, kind of element, parent requirement where necessary; for a contextual conversion, the target that was presented for approval. A title that matches is not enough.
+- **`Before` is verified as D171 says.**
+- **A converted earlier delta is verified by meaning and content:** each operation has its counterpart; kind, target, content, reasons of removals and dependencies are preserved; nothing is lost, duplicated, redirected or introduced without justification.
+- **Validation results are compared where there was a verdict before.** At least: valid and still valid; changed and to be explained; not assessable before and valid now; not assessable before and showing a problem now. The cause is established where the evidence permits, and uncertainty is reported.
+- **The remaining need is verified,** and success for the agreed scope is told apart from the whole project being up to date.
+- **What deterministic verification cannot establish is said where it mattered:** that a contextual reading was right, and that historical provenance was judged correctly. No generic disclaimer for a purely mechanical upgrade.
+- **Not introduced:** a second, historical installation of Hive, a general semantic comparison, a mandatory independent review, further persistent infrastructure.
+
+**Why:** a check that only finds unintended changes passes a conversion that left an approved one out, and since a completed upgrade is not examined again (D169), the omission would stay. A title can exist twice, so a reference with the right title can still point at the wrong element. Verifying after the write would rely on a state to go back to, which D168 does not require.
+
+### D174. Links from other documents into converted specifications (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Keeps D168 and D172.
+
+- **`hive:upgrade` reports potentially affected links and repairs none.** Documents outside its conversion scope stay untouched, the other artifacts of a change included. A repair is separate work, done by the project's own documentation conventions.
+- **Candidates, not confirmed breakage.** Headings such as `Purpose` receive no ID, explicit anchors can stay valid, and renderers derive anchors differently, so Hive does not claim that an identified link will break.
+- **Before the go-ahead, where practical:** the Markdown files with anchored links into specifications whose headings will change, in total and per file where useful, with the scope searched and its limits.
+- **Lightweight and deterministic, and only in an upgrade that changes headings.** No reading of the documentation by the agent, no general Markdown parser, no renderer-specific infrastructure, no search outside the project's files.
+- **Such links are no conversion fault** and do not prevent successful completion.
+
+**Why:** Hive's own conversion left 297 links that no longer reached their heading. A repair would assume how the project's renderer forms anchors, which Hive cannot check, and would write files that are not its own. A warning without places does not tell the user how much work follows.
+
+### D175. Identities across branches (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Keeps D93 and D168 to D174.
+
+- **Before a conversion that assigns permanent identities to existing elements that may be shared across branches, the user is told the consequence of converting the same work separately:** different IDs for the same elements. This includes an earlier change that exists on several branches, also where the living specifications have their IDs.
+- **Recommended:** convert the shared work once, integrate that conversion into the other branches, then convert branch-specific work there. The guidance is conditional and independent of any branching strategy.
+- **No mandatory branch investigation,** no fetching and no branch operation. Reliable evidence the activity already has that the same work was converted elsewhere is used and told. Automatic discovery is revisited if real use shows a need.
+- **Independently assigned identities are not reconciled.** The integrity problems the existing checks establish are reported. No equivalence is inferred from names or paths, no branch is chosen as authoritative, no existing ID is rewritten.
+- **An unresolved earlier reference does not by itself prevent otherwise safe conversion work,** and is no wider exception: validation and integrity hold wherever a change depends on an invalid, ambiguous or unresolved identity or reference.
+
+**Why:** local branch information can be incomplete or outdated, and establishing that a specification on another branch is the same original element can itself need investigation and judgment. The guidance addresses the main risk without branch discovery, matching of identities across branches or a dependency on one version control system. Hive helps teams avoid incompatible identities and reports what can be detected; it does not coordinate branches. Deriving IDs from path and name would remove the problem and contradicts D93.
+
+### D176. Pending drafts that only add, in an upgrade (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Keeps D129, D164 and D168 to D175, and makes D170 and D171 precise: that an earlier delta which only adds can be completed through `assign` does not establish that every draft of the same form is to be completed.
+
+- **A draft that only adds establishes no need for an upgrade, and an upgrade completes no draft by default.** That a draft could not be completed while living specifications lacked IDs does not show that its author took it for finished.
+- **Inside an upgrade that is needed anyway, the pending changes whose drafts only add and that the existing `assign` rules can complete are identified, and the user may include selected ones in the prepared conversion.** The choice is part of the one summary (D172), with no turn of its own per draft.
+- **The general go-ahead, also one given in advance, includes none of them.** The user may explicitly authorize completing all that are eligible.
+- **The existing rules stay:** a change is completed whole or not at all, with the checks of identity and the dependency requirements of `assign`, and completing says nothing about fitting (D164).
+- **Kept small.** If including selected changes in the prepared conversion turns out to need disproportionate machinery, the owner prefers that drafts stay untouched and the existing `assign` is named as what follows, over any automatic completion based on the state of the living specifications. No infrastructure tells the historical origin of a draft.
+
+**Why:** a change fully defined and partly built under the earlier format, one still being written and an experiment can have the same form. A converted project that receives one older specification through a merge must not have unrelated drafts completed throughout. Assessed in `specify`: the conversion already converts an earlier change only when it is named, so naming a change that only adds uses the same means.
+
+### D177. What the script takes for an earlier reference, and smaller points of the upgrade (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Keeps D132, D166 and D169.
+
+- **A syntactic candidate alone does not establish an earlier reference.** Two pieces of inline code, one of them the path of a specification, are not a reference by title and path for that. Found in Hive's collection: the Purpose of each of the twelve skill specifications holds the name of its skill in inline code before `specs/skills/activities.md`. Told apart are recognizable earlier references, real references that cannot be resolved, and incidental combinations. Meaningful paths alone are still recognized in the contextual investigation (D169). No grammar that depends on a language and no understanding of prose in the script. The boundary itself was proposed to the owner on 2026-12-23 and is recorded in the change until confirmed.
+- **`status` stays compact:** the number of established earlier references where there are any. The check of the collection reports each place and each problem of resolution. Contextual candidates produce no recommendation to upgrade.
+- **A target without an ID is unresolved where it gets none in the same prepared conversion.** An element that gets its ID in the conversion is resolved by it.
+- **Staged migration units are left untouched.** They stay with `migrate`, and the integrity rules for units written in part hold (D132).
+- **Who leads the skill and which personas take part is for `design`.** How `migrate` does it is a reasonable start.
+
+**Why:** reported at every run, the twelve Purposes would be noise without end, and counted as references by title and path they would also be kept from the contextual reading that can find a real reference to a whole specification.
 
 ## Open
 
