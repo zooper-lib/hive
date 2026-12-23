@@ -14,4 +14,4 @@
 **After:**
 - **WHEN** the script reports a specification without IDs, or a delta in the earlier format that modifies, renames or removes something
 - **THEN** the user is told, and the activity converts neither on the way: it does not rewrite such a delta in the present format, and writes no starting point for it from what the specification holds now
-- **AND** only Hive's `upgrade` skill converts them, started explicitly by the user, and an earlier delta only as Earlier deltas keep what they started from [REQ-QPJX116HW83W] says
+- **AND** only Hive's `upgrade` skill, started explicitly by the user, converts a specification without IDs, and nothing converts such a delta: Hive's `specify` skill defines its change again from what the specifications hold now

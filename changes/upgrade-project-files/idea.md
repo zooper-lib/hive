@@ -38,21 +38,13 @@ Earlier references and when an upgrade is complete, confirmed by the owner on 20
 - **Interrupted writes keep the guarantees and limits of D133.** No mandatory journal and no general recovery mechanism. After a killed process or a failure of the machine, files that held only contextual conversions and no trigger can stay unconverted without notice. Accepted as a limit, with the consideration for `design` under `Findings`.
 - **Left to `design`:** the interface of the script and how settled candidates are given to it.
 
-Earlier deltas and their starting points, confirmed by the owner on 2026-12-23 ([D170](../../docs/design/decisions.md#d170-the-starting-point-of-an-earlier-delta-2026-12-23)):
+Earlier deltas, confirmed by the owner on 2026-12-23 ([D190](../../docs/design/decisions.md#d190-the-first-upgrade-converts-no-earlier-delta-and-completes-no-draft-2026-12-23), which supersedes what [D170](../../docs/design/decisions.md#d170-the-starting-point-of-an-earlier-delta-2026-12-23) said about converting them):
 
-- **An earlier delta that modifies or removes is converted only where its original starting state is reliably established and shown to equal the applicable present state,** which is the living specification with the declared prerequisites carried out. Today's text then becomes `Before`.
-- **What establishes it is evidence of the state the operation was written against.** The project's history is the natural source, Git in practice; another authoritative artifact of the project that demonstrably establishes the state may be used too. A timestamp, the most recent edit of the delta, the first commit that holds it, or the absence of later changes alone does not establish it. Example the owner gave: a delta written in March against 24 hours, the rule reduced to two hours in April, a typo in the delta corrected in May. The May edit must not make April's text the starting point.
-- **A user's assertion that nothing changed does not establish it.** Confirming the wanted behavior against today's specification belongs to `specify`.
-- **Provenance and comparison are kept apart.** Establishing which state an operation started from may take the agent's judgment, and doubt counts as unknown. Comparing the established content with the present content uses deterministic tooling wherever practical.
-- **Unknown or changed: the change stays untouched and goes to `specify`.** This includes an ordinary uncommitted earlier delta without an established baseline, and a starting point that demonstrably changed. No starting point from a past state is written into a delta.
-- **A rename carries its original name,** and its target must still be identified unambiguously. A matching name does not override evidence that the original element was removed and a different one stands under the same name.
-- **For a removal the starting point covers everything the operation would remove,** nested content such as scenarios included.
-- **An earlier delta that only adds** is completed through the existing `assign`.
-- **The deltas of a change are converted together or all left untouched.** An unresolved rationale (D168) leaves the whole change unconverted.
-- **Declared prerequisites are converted first.**
-- **Each operation's intended content is preserved exactly,** subject only to explicitly supported format transformations that keep the meaning.
-- **An unconverted earlier delta stays visible through the existing diagnostics.** Nothing is written into the other artifacts of its change.
-- **Proportion:** no general analysis of Git history and no speculative infrastructure. Should even the apparently simple historical cases prove impossible to establish reliably without disproportionate complexity, that goes back to the owner before the scope grows.
+- **A delta in the earlier format that modifies, renames or removes something is recognized, reported and left untouched.** The user is directed to `specify`, which defines the change again against the present specifications. Nothing is written into the other artifacts of its change.
+- **No historical starting state is reconstructed, no earlier operation is converted, and no rule for a left-out rationale is built.** The bullet on an omitted rationale under D168 above no longer applies, and neither do the parts of D173 and D175 above that speak of a converted earlier delta.
+- **Such a delta alone establishes no need.** It stays visible at every run, keeps the project from being reported as up to date, and does not prevent other safe conversions. This makes the first bullet under D169 above precise: a missing ID and a reference by title and path that can be resolved establish a need, an earlier delta does not.
+- **The script and the skills direct the user to `specify` for it,** and not to `upgrade`.
+- **An earlier delta that only adds** has the form of a draft and is completed through the existing `assign`, as before.
 
 Pending deltas in the present format, confirmed by the owner on 2026-12-23 ([D171](../../docs/design/decisions.md#d171-pending-deltas-when-living-specifications-are-converted-2026-12-23)):
 
@@ -123,12 +115,11 @@ Where the behavior is specified:
 - `specs/skills/activities.md`: the exception in `Who writes specifications`, and what every activity tells the user when a check it makes anyway reports an earlier format.
 - `specs/specifications.md`: `Specification or delta in an earlier format` names the upgrade as the only way such files are converted.
 
-Pending drafts that only add, confirmed by the owner on 2026-12-23 ([D176](../../docs/design/decisions.md#d176-pending-drafts-that-only-add-in-an-upgrade-2026-12-23)):
+Pending drafts that only add, confirmed by the owner on 2026-12-23 ([D176](../../docs/design/decisions.md#d176-pending-drafts-that-only-add-in-an-upgrade-2026-12-23), in the simplified direction it had agreed, by [D190](../../docs/design/decisions.md#d190-the-first-upgrade-converts-no-earlier-delta-and-completes-no-draft-2026-12-23)):
 
-- **A draft that only adds establishes no need, and stays a draft by default,** also in a run that gave the living specifications their IDs. Three changes of the same form can be a finished definition, one still being written and an experiment.
-- **In a conversion that is needed anyway, the changes whose drafts only add and that `assign` can complete are named in the summary. The user may include selected ones, or explicitly all.** The go-ahead for the conversion, also one given in advance, includes none.
-- **The rules of `assign` stay:** the whole change or nothing, its checks, its dependencies, and completing is not fitting.
-- **If this needs disproportionate machinery, drafts stay untouched and `assign` is named as what follows.** Assessed here: the conversion already takes the name of an earlier change to convert, and a change that only adds is named the same way. `design` returns it here if that proves wrong.
+- **A draft establishes no need, and an upgrade completes none.** Three changes of the same form can be a finished definition, one still being written and an experiment.
+- **No list of eligible changes and no inclusion in the conversion.** Where the project holds drafts, the user is told in a sentence that `assign <change>` completes one.
+- **A reference by title and path inside a draft is still converted** (D171), which does not complete the draft.
 
 Smaller points, confirmed by the owner on 2026-12-23 ([D177](../../docs/design/decisions.md#d177-what-the-script-takes-for-an-earlier-reference-and-smaller-points-of-the-upgrade-2026-12-23)):
 
@@ -136,7 +127,27 @@ Smaller points, confirmed by the owner on 2026-12-23 ([D177](../../docs/design/d
 - **A target that has no ID and gets none in the same conversion cannot be resolved.** One that gets its ID in the conversion is resolved by it.
 - **The staging directory of a migration is not converted or changed** (D132).
 - **Who leads the skill, and which personas take part,** is for `design`. `migrate` is a reasonable start.
-- **A syntactic candidate alone establishes no reference by title and path.** The boundary proposed for it is under `Open Questions`.
+- **A syntactic candidate alone establishes no reference by title and path.**
+
+The boundary of a reference by title and path, confirmed by the owner on 2026-12-23 ([D178](../../docs/design/decisions.md#d178-the-boundary-of-a-reference-by-title-and-path-2026-12-23)):
+
+- **Inline code followed in the same line by the path of a specification is such a reference only where the inline code is exactly the title of a requirement or scenario of that specification.** One element of that title: resolved. Several, or one without an ID that gets none in the conversion: unresolved and visible. None: no reference is established, and the path is read only in a conversion that is needed.
+- **Accepted:** a real reference whose title was renamed or removed since is not found by the script. Found by reading, it is reported, kept as written, and not turned into a reference to the whole specification. With unchanged files the next run starts no reading; a new need may bring the place up again.
+- **Accepted:** an incidental exact match is possible. No further machinery for it.
+
+Specifications of a staged migration unit, confirmed by the owner on 2026-12-23 ([D184](../../docs/design/decisions.md#d184-an-upgrade-leaves-the-specifications-of-a-staged-migration-unit-alone-2026-12-23)):
+
+- **While the staging directory of a migration exists, the living specifications at the paths of its deltas stay untouched,** whether the unit stands completely or in part.
+- **The rest is converted where that can be done safely,** and what was left is reported with the reason.
+- **A missing ID or an earlier reference in such a specification alone establishes no need that can be acted on.** It stays visible, and the project is not reported as up to date.
+- **Recovery and cleanup stay with `migrate`.** The upgrade finishes, withdraws and cleans up nothing.
+- **Validating a staging directory by name reports the comparison of content also while a living specification lacks IDs** ([D186](../../docs/design/decisions.md#d186-the-comparison-of-a-staged-unit-is-reported-also-while-specifications-lack-ids-2026-12-23)). The missing IDs are still reported, and it is said that the fit of the deltas was not assessed. Completion, projection and consolidation stay restricted, and withdrawing, discarding and cleaning up keep their safeguards (D140, D141). No new command.
+- **`assign --living` stays available as decided, and is not presented as the way around this protection.**
+
+A reference in a change that cannot be carried out, confirmed by the owner on 2026-12-23 ([D188](../../docs/design/decisions.md#d188-an-earlier-reference-in-a-change-that-cannot-be-carried-out-and-the-proportion-of-the-upgrade-2026-12-23)):
+
+- **Where a pending change is a draft or does not fit, a reference by title and path in it is resolved against what the change starts from together with what it adds, and only where no operation of the change renames or removes anything in the specification named.** Otherwise it is established and not resolved, stays visible, and is not converted. An unrelated rename in the same specification delays the conversion. Accepted.
+- **Proportion for the rest of the change:** a safe, visible limitation before machinery for a rare case; no infrastructure for future formats; an optional capability that proves disproportionately expensive is simplified or dropped on a recommendation.
 
 Established constraints: `scripts/hive.py` needs only Python 3.8 and the standard library, and it carries out and reports while judgment stays with the skill (D67). IDs are assigned only by the script (D93).
 
@@ -186,7 +197,18 @@ Found when the definition began, 2026-12-23:
 - **Title-and-path references are not reported by any check today.** For other activities to see them as a trigger (D166), the check of the whole collection has to report them.
 - The deltas of `factual-accuracy` hold no reference by title, title and path or path (searched 2026-12-23).
 - `factual-accuracy` also has a delta for `specs/skills/activities.md`. It modifies the Purpose and adds four requirements. This change modifies one scenario of `Specification integrity` and adds one there. No element is altered by both, and neither needs the other.
+- **For `design`:** `assign --living` stays as the tooling specifies it. It gives headings their IDs and converts no reference, so the status goes on reporting references by title and path after it. Whether the conversion builds on it, and what the skills that name it today tell the user, is settled there and in the implementation, by `Files in an earlier format` in `specs/skills/activities.md`.
+- **A draft that is not completed and holds a reference by title and path** (examined 2026-12-23 at the owner's request): converting the reference and completing the draft are two things. The reference is converted with every other one, by D171, and the draft stays a draft, by D176. So the same draft establishes no need at the next run. A reference in a draft to an element that only the draft adds stays unresolved and visible, and alone starts nothing (D169, D177).
+- **A specification of a staged migration unit that the conversion would change** was recorded here as not specified, with no case known. `design` found the case on 2026-12-23: a unit written completely with its cleanup outstanding, one specification holding a reference by title and path that the migration had written. With the ID behind the title the script reported the unit as holding content that differs, and `consolidate`, `withdraw` and the automatic cleanup no longer applied. Settled by D184 and D186.
+- **A staged migration unit and an upgrade: which combinations are possible** (tried on 2026-12-23 in a throwaway project, before D184 and D186 were decided). With D184 the upgrade leaves the specifications of the unit alone and goes on with the rest. With D186 the last column of the third row no longer holds: validating the staging directory reports the comparison also while an ID is missing.
+
+| State | What holds | Mutual waiting |
+| --- | --- | --- |
+| A specification of the unit stands exactly as staged | It has every ID, because only completed deltas are consolidated. It can hold a reference by title and path, or a place that may be a reference. The upgrade leaves it out; after the cleanup by `migrate` the ordinary upgrade converts it | None |
+| Another specification of the project lacks IDs while a unit is staged, as after a merge | `validate` and `consolidate` of the staging directory are refused until every specification has its IDs, so `migrate` can neither finish the unit nor establish that it can be cleaned up. The upgrade converts that other specification and leaves the unit alone | None, because the upgrade goes on with the rest. An upgrade that waited for `migrate` would wait forever here |
+| A specification of the unit itself lacks an ID, such as a scenario added by hand | It always differs from what is staged. The upgrade leaves it out, so the project stays held up as a whole (D129). `migrate` has the user resolve the difference (D140, D141), and is told to show it "as the script reports it": `validate` of the staging directory is refused while an ID is missing, and `status` says which specification differs, not where | **Here.** The user can still restore the staged text or discard the staged conversion, so nothing is locked for good, but `migrate` cannot show the difference |
+| Nothing of the unit stands | No specification is protected: there is none at those paths | None |
 
 ## Open Questions
 
-- Is this the boundary for a reference by title and path? Proposed, and written into the deltas: inline code followed in the same line by the path of a specification is such a reference only where the inline code is exactly the title of a requirement or scenario of that specification. One element of that title: resolved. More than one, or one without an ID that gets none: a reference that cannot be resolved, reported at every run. No element of that title: no reference by title and path at all; the path is a place that may be a reference, read only in a conversion that is needed. What this gives up: a real reference whose title was renamed or removed since looks like an ordinary sentence to the script. It is found only by reading in a needed conversion, told to the user in that report, and no later run names it again.
+None

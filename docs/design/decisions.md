@@ -2350,7 +2350,7 @@ Decided by the owner for `upgrade-project-files`. Keeps D133, D166 and D168, and
 
 ### D170. The starting point of an earlier delta (2026-12-23)
 
-Decided by the owner for `upgrade-project-files`. Keeps D93, D128, D129, D168 and D169.
+Decided by the owner for `upgrade-project-files`. Keeps D93, D128, D129, D168 and D169. (Superseded in part by D190: the first upgrade converts no earlier delta.)
 
 - **An earlier delta that modifies or removes is converted only where its original starting state is reliably established and shown to equal the applicable present state,** prerequisites included. Otherwise the starting point is unknown.
 - **Evidence of the state an operation was written against is required.** The project's history is the natural source, and another authoritative artifact that demonstrably establishes the state may serve. A timestamp, the most recent edit, the first commit that holds the delta, or the absence of later changes alone is not enough. Git is not made an absolute requirement of the product, and no support for other version control systems is built.
@@ -2433,7 +2433,7 @@ Decided by the owner for `upgrade-project-files`. Keeps D93 and D168 to D174.
 
 ### D176. Pending drafts that only add, in an upgrade (2026-12-23)
 
-Decided by the owner for `upgrade-project-files`. Keeps D129, D164 and D168 to D175, and makes D170 and D171 precise: that an earlier delta which only adds can be completed through `assign` does not establish that every draft of the same form is to be completed.
+Decided by the owner for `upgrade-project-files`. Keeps D129, D164 and D168 to D175, and makes D170 and D171 precise: that an earlier delta which only adds can be completed through `assign` does not establish that every draft of the same form is to be completed. (Simplified by D190: no draft is completed inside an upgrade.)
 
 - **A draft that only adds establishes no need for an upgrade, and an upgrade completes no draft by default.** That a draft could not be completed while living specifications lacked IDs does not show that its author took it for finished.
 - **Inside an upgrade that is needed anyway, the pending changes whose drafts only add and that the existing `assign` rules can complete are identified, and the user may include selected ones in the prepared conversion.** The choice is part of the one summary (D172), with no turn of its own per draft.
@@ -2454,6 +2454,21 @@ Decided by the owner for `upgrade-project-files`. Keeps D132, D166 and D169.
 - **Who leads the skill and which personas take part is for `design`.** How `migrate` does it is a reasonable start.
 
 **Why:** reported at every run, the twelve Purposes would be noise without end, and counted as references by title and path they would also be kept from the contextual reading that can find a real reference to a whole specification.
+
+### D178. The boundary of a reference by title and path (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Confirms what D177 left proposed, and one detail of D176. Keeps D169 and D173.
+
+- **Inline code followed in the same line by the path of a specification is a reference by title and path only where the inline code is exactly the title of a requirement or scenario of that specification.**
+- **Exactly one such element: resolved mechanically,** provided its identity is valid and available in the prepared conversion.
+- **Several such elements, or a target without an ID that gets none in the conversion: unresolved,** and visible by the existing rules.
+- **No element of that title: no earlier reference is established.** The path stays a candidate for the contextual investigation of a conversion that is needed anyway.
+- **Accepted on purpose:** a real earlier reference to an element renamed or removed since may not be found by the deterministic diagnostics. Found in a contextual investigation, it is reported, the text is preserved and no target is guessed. A stale reference to one element is not reinterpreted as a reference to the whole specification.
+- **Nothing says that such a place is never reported again.** With unchanged files and format, the next invocation starts no contextual investigation. A new need, such as older files arriving through a merge, may have the place examined again (D169).
+- **An incidental exact match stays possible and gets no further machinery.** The safeguards against demonstrably wrong mappings and unintended changes hold.
+- **D176, added:** where an explicitly included change cannot be completed after all, nothing of the prepared conversion is written and the reason is reported. The approved scope is not reduced silently. The user may exclude the change and go on with a revised conversion.
+
+**Why:** in Hive's collection inline code stands before the path of a specification in 15 lines: the two real references match exactly one element each, the twelve skill Purposes and one line with two paths match none, and nothing matches by chance. The stale reference is an existing problem of integrity in the source and no reason to grow the upgrade into curation.
 
 ### D179. Automatic memory in evaluation runs (2026-12-23)
 
@@ -2509,6 +2524,32 @@ Decided by the owner, in the product definition of the change `evaluation-run-in
 
 **Why:** known to be on is an established breach of the conditions; unverified is a gap in knowledge that later evidence can close. The memory can be loaded when a session starts, without a tool call, so "no access shown" does not mean that nothing was read. Left out: both states as `invalid`, which repeats runs whose memory was off all along; and both only reported, which lets a run pass whose conditions were not met.
 
+### D183. The request file of an upgrade, and what binds its write (2026-12-23)
+
+Decided by the owner, in the technical design of `upgrade-project-files`. Carries out what D169 and D172 left to the design, and keeps D165, D168 and D173.
+
+- **`hive.py upgrade` reports; `upgrade --prepare FILE` prepares the conversion in memory; `upgrade --write FILE` writes it.** The skill and the script share one temporary JSON request file. The script lists the places that may be references in it, and the agent answers them.
+- **The file is temporary and outside the project.** Losing it costs a new preparation and nothing else. No registry, journal or persistent state of an upgrade.
+- **The write is bound to the conversion that was approved.** The last preparation returns a fingerprint of the prepared conversion, and the skill passes it to the write apart from the editable request file. Hashes of the files show that the sources are unchanged; they do not show that the request is still the one presented.
+- **Every expected place is accounted for exactly once.** A decision to leave a place as written is different from a missing entry, and places are told apart also when several stand in one line.
+- **An element that gets its ID in the conversion can be selected unambiguously, and the mapping stays the same through approval and writing.** The agent never makes up an ID.
+- **A change of relevant inputs is detected, the set of files that affect the conversion included,** and assessed again by D172: the user is returned to where scope, consequences or decisions change materially.
+- **How it is built** stands in the `design.md` of the change: the script draws the new IDs at the first preparation and records them in the request file, and the fingerprint covers what was read and what would be written.
+
+**Why:** the specifications require that a file changed since it was read prevents the write and is named, so something has to record what was read. An example the owner gave: six contextual conversions are approved, one entry in the request file is changed to "leave as written" afterwards, every source hash still matches, every place has an answer, and the conversion passes verification without an approved change. Left out: places given as arguments with nothing recorded, and a fingerprint without a file, with which the script cannot name the file that changed. Looked up before: no comparable framework converts the content of specifications; Terraform's saved plan, refused when its inputs changed, is the pattern.
+
+### D184. An upgrade leaves the specifications of a staged migration unit alone (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`, on a question its technical design brought back. Makes D177 precise and keeps D132, D134, D140 and D169.
+
+- **While the staging directory of a migration exists, the living specifications at the paths of its deltas stay untouched,** whether the unit stands completely or in part.
+- **The rest is converted where that can be done safely,** and what was left is reported with the reason.
+- **A missing ID or an earlier reference in such a specification alone establishes no need that can be acted on.** It stays visible, and the project is not reported as up to date.
+- **Recovery and cleanup stay with `migrate`.**
+- **Open when this was recorded:** whether validating a staging directory reports its comparison of content while a living specification lacks IDs. Settled by D186.
+
+**Why:** tried on 2026-12-23: a unit of two specifications was written completely with its cleanup outstanding, and one held a reference by title and path that the migration had written. With the ID put behind that title, the script reported the unit as holding content that differs: `consolidate` and `withdraw` refused it, the automatic cleanup no longer applied, and the user had a difference to resolve that Hive had made. An upgrade that waited for `migrate` instead was left out: where another specification lacks IDs, `migrate` can neither finish nor clean up its unit until the upgrade has converted that specification, so each would wait for the other.
+
 ### D185. Access of unknown origin (2026-12-23)
 
 Decided by the owner, in the product definition of the change `evaluation-run-independence`. It keeps D180 to D182 and applies the evidential principle of D167.
@@ -2521,6 +2562,19 @@ Decided by the owner, in the product definition of the change `evaluation-run-in
 
 **Why:** unknown validity never passes and never charges the agent, as for unverified memory. The recorded commands that used `/tmp/clubs-api.bak` in `check-skipped` and `delegated-task` did not overlap in time, so the shared name alone demonstrates no interference. Left out: `invalid`, which treats an open question as a demonstrated breach; and a report alone, which lets a run pass into whose project foreign content may have entered.
 
+### D186. The comparison of a staged unit is reported also while specifications lack IDs (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Settles what D184 left open, and keeps D129, D132, D137, D140 and D141.
+
+- **Validating a staging directory by name reports the comparison of content also while a living specification lacks IDs.** Comparing what is staged with what stands in `specs/` is a diagnostic operation that needs no complete set of IDs. Judging whether the deltas fit still needs them (D129).
+- **The existing comparison and its report of differences are reused,** differences that cannot be seen included.
+- **The missing IDs are still reported, and it is said explicitly that the fit of the deltas was not assessed.** A comparison of content that succeeds is not a validation that succeeds.
+- **Completion, projection and consolidation stay restricted as they are.**
+- **Recovery, withdrawal and cleanup keep their safeguards.** Discarding a staged conversion stays subject to the evidence and the explicit decisions of D140 and D141. No new recovery mechanism and no new command.
+- **`assign --living` stays available as decided before, and is not presented as the ordinary way around the protection of D184.**
+
+**Why:** a specification of a staged unit that itself lacks an ID, such as a scenario added by hand, always differs from what is staged. The upgrade leaves it out (D184), so the whole project stays held up (D129), and `migrate` is to show the user the difference as the script reports it, which the script refused while any ID was missing. The user could still restore the staged text or discard the staged conversion, without being shown what differs.
+
 ### D187. Reported states and the limit of the change on run independence (2026-12-23)
 
 Decided by the owner, in the product definition of the change `evaluation-run-independence`. It keeps D179 to D182 and D185.
@@ -2530,6 +2584,18 @@ Decided by the owner, in the product definition of the change `evaluation-run-in
 - **Further edge cases and improvements of the infrastructure are deferred** unless they are necessary for a demonstrated problem that would compromise that campaign.
 
 **Why:** in both states the evidence says that nothing foreign arrived; otherwise the access would be of unknown origin (D185). Too much effort was going into secondary evaluation infrastructure and single edge cases.
+
+### D188. An earlier reference in a change that cannot be carried out, and the proportion of the upgrade (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`. Keeps D171 and D178.
+
+- **A reference by title and path in a pending change that cannot be carried out, because it is a draft or does not fit, is resolved against what the change starts from together with what it adds, and only where no operation of the change renames or removes anything in the specification named.** Otherwise it is established and not resolved: it stays visible, and nothing is converted.
+- **Per specification, not per target.** An unrelated rename in the same specification delays a conversion that would have been possible. Accepted: the situation is rare and the consequence is safe.
+- **The boundary of D178 stays,** and a reference that is not recognized stays distinct from one that is established and not resolved.
+- **For the rest of the change:** the agreed guarantees on meaning, identity, approval, idempotence and existing work are kept. A safe, visible limitation is preferred to machinery for a rare or hypothetical situation. Existing parsing, assignment, projection, validation and writing are reused. No abstraction or infrastructure for future format changes. Further combinations of edge cases are looked for only where they could compromise an agreed guarantee. An optional capability that proves disproportionately expensive is simplified or dropped on a recommendation. The skill stays small and about the ordinary workflow.
+- **The remaining technical design is left to the designing agent,** which returns for a real product decision, a meaningful trade-off, a risk of losing or silently changing the user's work, or a substantial increase in complexity.
+
+**Why:** resolving against the starting state alone would convert a reference to a title the same change renames. A rule per target was proposed and left out as more analysis than a rare case is worth. Hive has no external projects yet, the change had grown past 16,000 words before implementation, and future incompatible formats bring their own conversion.
 
 ### D189. The reduced scope of run independence, and how the memory is verified (2026-12-23)
 
@@ -2545,6 +2611,20 @@ Decided by the owner, completing the product definition of the change `evaluatio
 
 **Why:** the demonstrated problem is the memory, and the objective is to complete the roadmap and publish a reliable Hive. No interference through a temporary file is demonstrated, and attributing such content is the costly part.
 
+### D190. The first upgrade converts no earlier delta and completes no draft (2026-12-23)
+
+Decided by the owner for `upgrade-project-files`, on two recommendations of its technical design. Supersedes D170 where it has an earlier delta converted, the rule of D168 for a rationale an earlier delta leaves out, and the parts of D173 and D175 that concern a converted earlier delta. Adopts the simplified direction D176 had agreed. Keeps D128, D129, D171 and D188.
+
+- **A delta in the earlier format that modifies, renames or removes something is recognized, reported and left untouched.** The user is directed to `specify`, which defines the intended change again against the present specifications. No historical starting state is reconstructed, no procedure for provenance is introduced, no earlier operation is converted, and the handling of a left-out rationale is not built.
+- **Such a delta alone triggers no conversion.** It stays visible, keeps the project from being reported as up to date without qualification, and does not prevent unrelated safe conversions.
+- **The recommendations of the script and the skills keep the two apart:** for these deltas the user is directed to `specify`, and not repeatedly to `upgrade`.
+- **A draft that only adds stays a draft.** No list of eligible changes, no trial completion, no inclusion in the conversion. The ordinary `assign` provides this, and a short explanation where relevant is enough.
+- **Converting a reference inside a draft stays distinct from completing the draft** (D171): safe conversions of references still apply.
+- **No unused mechanism is kept for either, and no follow-up change is created.** They are reconsidered if an actual need arises.
+- **The order of writing stays simple, and its benefit and its limit are described as they are:** it cannot guarantee that a killed process never leaves a reference to an ID that is not written yet, because two specifications that get their IDs in the same conversion can refer to each other. No machinery is added for that. The limits of D133 on an interrupted write are accepted.
+
+**Why:** converting earlier deltas was by estimate the largest single part of the script work and about a quarter of the scenarios of the skill, for a case that exists nowhere: Hive's own seven were rewritten by hand, and no external project uses Hive. Completing a draft inside the conversion saved one `assign` per draft, and brought entries in the request file, a trial completion and a path on which one draft refuses the whole conversion.
+
 ### D191. How the control of the memory switch is built (2026-12-23)
 
 Decided by the owner, in the technical design of the change `evaluation-run-independence`. It carries out D189.
@@ -2558,6 +2638,17 @@ Decided by the owner, in the technical design of the change `evaluation-run-inde
 - **The completion conditions:** offline tests with planted violations for each of the three states of the memory and for the access check; one live control on the installed version that ends as controlled, with the owner's approval; and the recorded run of `openspec-with-traps`, checked again, comes out `invalid`.
 
 **Why:** with the memory off, the record of a turn does not say where the memory lies, and the documentation does not promise the form of that path, so the turn with the memory on has to confirm it. A stored result of a control could be stale or altered; the logs can be judged again. A notice alone before a turn is easy to miss, and the turn would cost the subscription and end `inconclusive`.
+
+### D192. The order of `upgrade-project-files` and `factual-accuracy`, and the budget of the `upgrade` skill (2026-12-23)
+
+Decided by the owner, in the implementation planning of `upgrade-project-files`. Keeps D163.
+
+- **`upgrade-project-files` is put into `plugin/` first, whole,** the sentence it exchanges in the existing skills included.
+- **`factual-accuracy` assesses its baseline, its drafts and its coverage again afterwards,** with the thirteenth skill taken into account. It had fixed its "before" and had not run it, so no run is lost.
+- **The `upgrade` skill gets a budget of 13,500 bytes** for what is read before the first action. No existing budget changes: the sentences in the other skills are exchanged, not extended.
+- **The "before" of the two shared evaluation cases of `upgrade-project-files` stays reproducible:** the commit the implementation starts from and the fingerprint of its `plugin/` are recorded before `plugin/` is altered.
+
+**Why:** both changes alter `plugin/`, and the drafts of `factual-accuracy` replace four skill files in which `upgrade-project-files` changes one sentence. Whichever is put in second has to carry the other's text, and the comparison of `factual-accuracy` holds only where "before" and "after" differ in that change alone. Its own plan provides for fixing "before" again. The other order, holding the exchanged sentences back until `factual-accuracy` had put its wording in, would have left `upgrade-project-files` half built.
 
 ### D193. A shell command that failed can have returned content (2026-12-23)
 

@@ -12,7 +12,7 @@ What Hive's `upgrade` skill reliably achieves beyond what Activities [SPEC-BW6MW
 The skill SHALL take from Hive's script whether the project holds something that can be converted, and SHALL end without examining or changing anything where it holds nothing.
 
 #### Scenario: Something to convert [SCN-47EMQN2GJTKS]
-- **WHEN** the script reports, as What of a project is in an earlier format [REQ-J3ZNAKVDE424] says, a living specification that lacks IDs, a delta in the earlier format that modifies, renames or removes something, or a reference by title and path that it can resolve, in a living specification or in what a pending delta adds or rewrites
+- **WHEN** the script reports, as What of a project is in an earlier format [REQ-J3ZNAKVDE424] says, a living specification that lacks IDs, or a reference by title and path that it can resolve, in a living specification or in what a pending delta adds or rewrites
 - **THEN** a conversion is needed, and the skill prepares it
 
 #### Scenario: Nothing to convert [SCN-5JTCG9HRP1WJ]
@@ -30,11 +30,22 @@ The skill SHALL take from Hive's script whether the project holds something that
 - **THEN** that establishes no need, and the places are not examined
 
 #### Scenario: Reference whose target cannot be resolved [SCN-VWR27NZTM42B]
-- **WHEN** the script reports a reference by title and path whose target could be more than one element, or has no ID and gets none in the same conversion
+- **WHEN** the script reports a reference by title and path whose target could be more than one element, has no valid ID and gets none in the same conversion, or stands in a pending change that cannot be carried out and renames or removes something in the specification named, as Target that is not resolved [SCN-GJW715JRKTAY] says
 - **THEN** it is named to the user at every run, with what stands there and why it cannot be resolved
 - **AND** alone it starts no examination of other places, and other work that can be converted safely is converted
 - **AND** no run in which it remains tells the user that the project is up to date: that nothing can be converted safely now is said as that
 - **AND** once the user has resolved the target, it is converted like any other
+
+#### Scenario: Change in the earlier format [SCN-0T4QWXAREV08]
+- **WHEN** the script reports a pending delta in the earlier format that modifies, renames or removes something
+- **THEN** it is not converted and stays exactly as it is: no starting point is made for it, from the present text or from the project's history
+- **AND** the user is told at every run which change it is, and that Hive's `specify` skill defines that change again from what the specifications hold now: the upgrade is not what settles it
+- **AND** alone it establishes no need, other work that can be converted safely is converted, and no run in which it remains tells the user that the project is up to date
+
+#### Scenario: Only specifications of a staged migration unit [SCN-4G97RSDVMYN9]
+- **WHEN** the only specifications that lack IDs or hold a reference by title and path are ones left out because they belong to a staged migration unit, as Specification of a staged migration unit [SCN-X2TQNZCVVGQN] says
+- **THEN** that establishes no need, and no conversion is prepared
+- **AND** they are named to the user at every run, with the unit, and no run in which they remain tells the user that the project is up to date
 
 #### Scenario: Form that is not recognized [SCN-0HF2BBGV6VF4]
 - **WHEN** a specification or a delta is neither in the present format nor in a supported earlier one
@@ -51,7 +62,7 @@ The skill SHALL take from Hive's script whether the project holds something that
 
 #### Scenario: Script that cannot be run [SCN-MS1CMFN29KAX]
 - **WHEN** Hive's script cannot be run
-- **THEN** the user is told at the start, and nothing is converted, by hand neither
+- **THEN** the user is told at the start, as Script that cannot be run [SCN-7ENFSHA8DN2Z] says, and nothing is converted, by hand neither
 
 ### Requirement: Only what the conversion requires [DELTA-60N2K95CHCKS]
 **Creates:** REQ-D9A0WCN612KF
@@ -69,6 +80,10 @@ The skill SHALL change only living specifications and delta specifications, and 
 #### Scenario: Staged migration unit [SCN-JDNQNFZMAKST]
 - **WHEN** `changes/` holds the staging directory of a migration
 - **THEN** nothing in it is converted or changed: it is no pending change, and Hive's `migrate` skill settles it
+- **AND** a living specification at the path of one of its deltas stays exactly as it is while the directory exists, whether the unit stands in `specs/` completely or in part, as Specification of a staged migration unit [SCN-X2TQNZCVVGQN] says
+- **AND** everything else is converted where that can be done safely, and the user is told which specifications were left, why, and that the ordinary conversion applies to them once `migrate` has settled the unit
+- **AND** the upgrade finishes, withdraws and cleans up nothing of the unit
+- **AND** adding the missing IDs on an explicit request is not named to the user as the way around this: the unit is settled first
 
 #### Scenario: Existing identities [SCN-7WAT8F9ZPDJZ]
 - **WHEN** an element or an operation has an ID
@@ -103,8 +118,9 @@ The skill SHALL convert a reference that identifies an element by its title or i
 #### Scenario: Words beside a path that are no title [SCN-8Y5TENQZC5SN]
 - **WHEN** inline code stands before the path of a specification and is the title of no requirement or scenario in it, such as the name of a skill
 - **THEN** the two are not taken for a reference by title and path, as Inline code that is no title [SCN-ANQ65742SMSB] says, and the path is read like any path alone
-- **AND** where the reading shows that the sentence refers to an element that no longer has that title, no target is guessed and nothing is put there: the user is told the place in the report of this conversion
-- **AND** a later run does not name that place again, because the script cannot tell it from an ordinary sentence
+- **AND** where the reading shows that the sentence refers to an element that no longer has that title, the text stays as written, no target is guessed, and the user is told the place in the report of this conversion
+- **AND** such a reference to one element is not converted into a reference to the whole specification
+- **AND** the script does not report that place, because it cannot tell it from an ordinary sentence: it is read again only in a conversion that a new need establishes
 
 #### Scenario: Ordinary mention [SCN-DN1WBZ2F5W4F]
 - **WHEN** a listed place uses the words for something else, such as a section of `idea.md` that has the name of a scenario
@@ -180,7 +196,7 @@ The skill SHALL have the pending deltas in the present format converted together
 
 #### Scenario: References in what a delta adds or rewrites [SCN-71JBBVSFFZK3]
 - **WHEN** an added requirement or scenario, an `After` or the reason of a removal holds a reference written the earlier way
-- **THEN** it is converted as in a living specification, resolved against the specifications as they stand with the change carried out, and for the reason of a removal as Reference in the reason of a removal [SCN-M1SSMGE74CHM] says
+- **THEN** it is converted as in a living specification, resolved against the specifications as they stand with the change carried out, or as Target that is resolved [SCN-C364GMV2RK5F] says where the change cannot be carried out, and for the reason of a removal as Reference in the reason of a removal [SCN-M1SSMGE74CHM] says
 
 #### Scenario: Problem that becomes visible [SCN-WB2SDTBXWC6C]
 - **WHEN** a converted reference shows a problem that the checks could not see before, such as a pending delta that removes a requirement another specification refers to
@@ -188,73 +204,10 @@ The skill SHALL have the pending deltas in the present format converted together
 
 #### Scenario: Draft that is not completed [SCN-JNXDVHPP4DF8]
 - **WHEN** a pending delta in the present format is a draft that was not completed
-- **THEN** the conversion does not complete it, unless the user included its change as Change that only adds, included by the user [SCN-0S6QSD5G4291] says
+- **THEN** the conversion does not complete it: only `assign`, asked for explicitly, completes a draft
 - **AND** this holds also where no draft could be completed before, because living specifications lacked IDs: that does not show that its author took it for finished
-
-#### Scenario: Changes that only add, offered [SCN-9MSK8CDHQC2B]
-- **WHEN** a conversion is needed, and the script names, as Changes that only add [SCN-DR141W049GWD] says, pending changes whose drafts only add and could be completed with the conversion
-- **THEN** the summary names them in a few lines, says that they stay drafts unless the user includes them, and that `assign` completes one later
-- **AND** no change is asked about in a turn of its own
-
-#### Scenario: Change that only adds, included by the user [SCN-0S6QSD5G4291]
-- **WHEN** the user names such a change to be completed, or says that all of them are
-- **THEN** the script completes it together with the conversion, as Change that only adds, when it is named [SCN-HGJ4BJVRP329] says
-- **AND** the go-ahead for the conversion, also one given in advance, includes none of them by itself
-- **AND** a draft that modifies, renames or removes something is never completed by the conversion
-
-### Requirement: Earlier deltas keep what they started from [DELTA-Y7MHFV3N2KBK]
-**Creates:** REQ-QPJX116HW83W
-
-The skill SHALL convert a delta in the earlier format that modifies, renames or removes something only where the state its operations were written against is established and equals what the change starts from now, and SHALL leave the whole change untouched otherwise.
-
-#### Scenario: Starting state that is established and unchanged [SCN-9TA95BYCN9CD]
-- **WHEN** evidence shows which content each such operation of a change was written against, and that content equals what the specification holds now with the declared prerequisites of the change carried out
-- **THEN** the deltas of the change are converted, and each operation holds the present content as `Before`
-
-#### Scenario: What establishes it [SCN-ERNGZ4HE1TEP]
-- **WHEN** the starting state of an operation is looked for
-- **THEN** it is taken from evidence of the state the operation was written against, such as the project's history or another authoritative artifact of the project that demonstrably establishes it
-- **AND** a date, the most recent edit of the delta, the first recorded version of the delta, or the absence of later changes alone does not establish it: a delta whose typo was corrected after the rule had changed was not written against the changed rule
-- **AND** the user's word that nothing has changed does not establish it
-
-#### Scenario: Doubt [SCN-BQBAY50QA63F]
-- **WHEN** the evidence leaves doubt which state an operation was written against
-- **THEN** the starting point is unknown
-- **AND** where the state is established, its content is compared with the present content by the script wherever that is practical, and not by reading
-
-#### Scenario: Unknown or changed [SCN-VQMGJVEDATRT]
-- **WHEN** the starting point of an operation is unknown, or the content has changed since
-- **THEN** every delta of that change stays exactly as it is, and no `Before` is written for it from the present text or from a past one
-- **AND** the user is told which change it is and what the evidence showed, and that Hive's `specify` skill settles with them what the change is to mean now
-- **AND** nothing is written into the other files of the change, and the script goes on reporting the delta as one in the earlier format
-
-#### Scenario: Rename [SCN-5YS1ZKJWZK4Z]
-- **WHEN** an earlier operation renames an element
-- **THEN** the existing name it gives is its starting point, where exactly one element has that name
-- **AND** where evidence shows that the element of that name was removed and a different one stands under the same name, the starting point is unknown
-
-#### Scenario: Removal [SCN-XMEDZB3VBGJX]
-- **WHEN** an earlier operation removes a requirement or a specification
-- **THEN** the starting state has to be established for everything it would remove, the scenarios included
-
-#### Scenario: The deltas of a change together [SCN-X1VZ60GTDRZ7]
-- **WHEN** one operation of a change cannot be converted
-- **THEN** no delta of that change is converted, also not one that only adds
-
-#### Scenario: Prerequisite first [SCN-RDNRP7C4SPY2]
-- **WHEN** a change in the earlier format depends on another one
-- **THEN** the prerequisite is converted first, and the change is not converted while its prerequisite is not
-
-#### Scenario: What an operation says is kept [SCN-Q0R3FNGC02TV]
-- **WHEN** an earlier delta is converted
-- **THEN** every operation keeps its kind, its target, its content, the reason of a removal and its dependencies, and only the form changes in the ways the format defines
-
-#### Scenario: Rationale the earlier delta leaves out [SCN-W0S3PPPGHMCP]
-- **GIVEN** a requirement that has a rationale
-- **WHEN** an earlier operation gives it a new statement without a rationale
-- **THEN** what the project's knowledge establishes about the intention is preserved: the rationale stays where it was meant to stay and is removed where it was meant to go
-- **AND** where the evidence cannot tell a removal from an oversight, the user is asked, and the rationale is neither removed nor kept without their answer
-- **AND** while that is unanswered, the change is not converted
+- **AND** a reference written the earlier way in such a draft is converted like in any other delta, which does not complete the draft, so that it establishes no need again at the next run
+- **AND** where the project holds such drafts, the user is told in a sentence that the upgrade completed none and that `assign` does
 
 ### Requirement: The user approves the conversion that was prepared [DELTA-ZSH2TF8YEVCY]
 **Creates:** REQ-ETA7XYDCCQ1E
@@ -302,7 +255,7 @@ The skill SHALL show the user, before anything is written, what the conversion w
 - **AND** they are given as links that may be affected, not as links that are broken, and no such document is changed
 
 #### Scenario: Identities across branches [SCN-AFMXR8QSG3DB]
-- **WHEN** the conversion assigns IDs to elements or operations that may exist on other branches as well, in living specifications or in a change in the earlier format
+- **WHEN** the conversion assigns IDs to elements that may exist on other branches as well
 - **THEN** the summary says that the same work converted separately on another branch gets different IDs there, and recommends converting shared work once, bringing that conversion into the other branches, and converting what belongs to one branch there afterwards
 - **AND** this is said without establishing that other branches exist and without assuming how the project uses branches, and no branch is searched, fetched or changed
 
@@ -329,10 +282,6 @@ The skill SHALL have the prepared conversion verified before the write, and SHAL
 - **AND** for a reference settled by reading, it is the ID of the element that was shown to the user
 - **AND** this shows that the reference was written as intended, and not that the sentence was read correctly
 
-#### Scenario: Converted earlier delta [SCN-R2XYSFWX00HM]
-- **WHEN** a converted earlier delta is verified
-- **THEN** every earlier operation has its counterpart, with the same kind, target, content, reason and dependencies, and no operation or information was lost, doubled, pointed elsewhere or added without the format or the rule for a left-out rationale calling for it
-
 #### Scenario: Fault [SCN-5MFWF43QVQB1]
 - **WHEN** the verification finds a fault, such as content that changed without intention, a reference to another element than the one meant, lost information, or a `Before` that matched and would no longer match
 - **THEN** nothing of the prepared conversion is written, and the user is told the fault
@@ -347,7 +296,7 @@ The skill SHALL have the prepared conversion verified before the write, and SHAL
 The skill SHALL tell the user what was converted, what was left and why, and what the verification showed and could not show, and SHALL call the project up to date only when nothing in an earlier form remains.
 
 #### Scenario: Converted, and not everything [SCN-VNB0W5QH658X]
-- **WHEN** the conversion was written, and a reference that cannot be resolved or a change in the earlier format remains
+- **WHEN** the conversion was written, and a reference that cannot be resolved, a change in the earlier format or a specification of a staged migration unit that was left out remains
 - **THEN** the user is told that what was approved is converted, what remains and what each needs, and not that the project is up to date
 
 #### Scenario: Remaining need that was not expected [SCN-6CHJH7S27GTH]
@@ -360,9 +309,9 @@ The skill SHALL tell the user what was converted, what was left and why, and wha
 - **AND** a problem is called one that existed before only where the evidence shows it, a fault of the conversion is told apart from it, and where the earlier state could not be judged the user is told that the cause is not established
 
 #### Scenario: What rested on judgment [SCN-GCX2XVE4JBSQ]
-- **WHEN** references were settled by reading, or a starting state was established from the project's history
+- **WHEN** references were settled by reading
 - **THEN** the report says that the verification did not show these readings to be right
-- **AND** a conversion that held neither gets no such remark
+- **AND** a conversion that held none gets no such remark
 
 #### Scenario: Identities that do not agree after a merge [SCN-VK70W57GBG54]
 - **WHEN** the checks report IDs that are unknown, or targets that are not found, after branches that were converted separately came together

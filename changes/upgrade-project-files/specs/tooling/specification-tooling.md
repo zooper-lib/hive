@@ -46,6 +46,27 @@ The operations on Hive's artifacts that give the same result every time: assigni
 - **THEN** that is reported as such, and the file is neither read as if it were in the present format nor converted
 - **AND** a reference by title and path, in a living specification or in what a pending delta adds or rewrites, is reported with the file and the place, and with whether its target can be resolved
 
+### Requirement: Running a command [REQ-7VEV8KH66DS9]
+
+#### MODIFIED Scenario: Living specification without IDs [DELTA-SRTR2YNAW74N]
+**Target:** SCN-FCX70RREXSZ2
+
+**Before:**
+> - **WHEN** the deltas of a change are to be completed, validated, projected or consolidated, or a starting point renewed, while any living specification lacks an ID it needs, also one the change does not target or refer to
+> - **THEN** each such specification is reported and nothing else is done: no delta is completed or judged, nothing is projected, and no file is changed
+> - **AND** a change without delta specifications is treated as before
+> - **AND** an ID that is there and is malformed or of the wrong kind is not a missing one, and does not stop these commands
+> - **AND** the status, the search for related changes, the check of the whole collection and adding the missing IDs when that is asked for explicitly stay available
+
+**After:**
+- **WHEN** the deltas of a change are to be completed, validated, projected or consolidated, or a starting point renewed, while any living specification lacks an ID it needs, also one the change does not target or refer to
+- **THEN** each such specification is reported and nothing else is done: no delta is completed or judged, nothing is projected, and no file is changed
+- **AND** a change without delta specifications is treated as before
+- **AND** an ID that is there and is malformed or of the wrong kind is not a missing one, and does not stop these commands
+- **AND** the status, the search for related changes, the check of the whole collection, adding the missing IDs when that is asked for explicitly, saying what is in an earlier format and converting it stay available
+- **AND** where a staged migration unit is validated by naming its directory, the comparison of content is reported all the same, as Comparison of content [SCN-V98GR59HJQSQ] and What is said of the unit [SCN-G112NVCY5YPP] say, differences that cannot be seen included: it needs no IDs
+- **AND** that report names the specifications that lack IDs and says that whether the deltas of the unit fit was not judged, and the status is the one for a problem that was found: a comparison that shows no difference is not a validation that succeeded
+
 ## ADDED Requirements
 
 ### Requirement: Reference by title and path [DELTA-AP9CZMPX9HK4]
@@ -62,11 +83,15 @@ The tooling SHALL recognize a reference that names a requirement or scenario by 
 - **WHEN** the path is that of a specification, and the title is the name of exactly one requirement or scenario in it
 - **THEN** that element is the target
 - **AND** for a reference in a pending delta, the specifications are taken as they stand with the change carried out
+- **AND** where the change cannot be carried out, because it is a draft that was not completed or does not fit, they are taken as the change starts from them together with what its deltas add, and only where no operation of the change renames or removes anything in the specification named
+- **AND** in a draft that was not completed, an element that only the draft adds has no ID, and a reference to it is not resolved
 
 #### Scenario: Target that is not resolved [SCN-GJW715JRKTAY]
-- **WHEN** more than one requirement or scenario of the specification has the title, or the element has no ID and will get none in the same conversion
+- **WHEN** more than one requirement or scenario of the specification has the title, or the element has no valid ID and will get none in the same conversion, a damaged ID included
 - **THEN** the reference is reported as one whose target cannot be resolved, with the reason, and nothing is chosen
 - **AND** an element that gets its ID in the same conversion is resolved by that ID
+- **AND** a reference in a pending change that cannot be carried out is not resolved either, where an operation of the change renames or removes something in the specification named, also something else than the element, where its delta for that specification cannot be read, or where there is no state the change starts from
+- **AND** whether the title names an element is then judged by the specification as the change starts from it, or as it stands in `specs/` where there is no such state, and by what the change adds: a title found in neither establishes no reference, as Inline code that is no title [SCN-ANQ65742SMSB] says
 
 #### Scenario: Path that names no specification [SCN-25QG8J9NYK0W]
 - **WHEN** the path in inline code is not that of a file in `specs/`
@@ -84,24 +109,27 @@ The tooling SHALL say, from the files alone and without changing any, what a pro
 
 #### Scenario: What can be converted [SCN-G7EBAKR8T9K8]
 - **WHEN** it is asked what a conversion would do
-- **THEN** it names every living specification that lacks IDs, every reference by title and path whose target is resolved, in the living specifications and in what the pending deltas in the present format add or rewrite, and every pending delta in the earlier format that modifies, renames or removes something
+- **THEN** it names every living specification that lacks IDs, every reference by title and path whose target is resolved, in the living specifications and in what the pending deltas in the present format add or rewrite, drafts that were not completed included
+- **AND** a pending delta in the earlier format that modifies, renames or removes something is named apart with its change, as one that no conversion changes, and establishes no need
 
 #### Scenario: Nothing to convert [SCN-P5C4S57ZT8DQ]
 - **WHEN** the project holds none of these
 - **THEN** that is said, and the command succeeds
 
 #### Scenario: Only what cannot be converted now [SCN-DBYM0FEGR3C2]
-- **WHEN** the project holds nothing that can be converted, and a reference by title and path whose target is not resolved
+- **WHEN** the project holds nothing that can be converted, and a reference by title and path whose target is not resolved, or a pending delta in the earlier format that modifies, renames or removes something
 - **THEN** it is said that nothing can be converted now and what remains, and the project is not reported as holding nothing in an earlier format
 
 #### Scenario: What is no sign of an earlier format [SCN-WTGJJS47GQNT]
 - **WHEN** a heading holds a damaged ID, a draft is not completed, or a file is in a form that is neither the present one nor a supported earlier one
 - **THEN** none of these is named as something to convert, and a file in a form that is not recognized is reported as that
 
-#### Scenario: Changes that only add [SCN-DR141W049GWD]
-- **WHEN** it is asked what a conversion would do
-- **THEN** the pending changes are named whose deltas are drafts that were not completed and only add, and that Assigning identities and starting points [REQ-GTS8NB64CEH1] would complete with the conversion carried out
-- **AND** they are named apart from what is to be converted, and establish no need for a conversion
+#### Scenario: Specification of a staged migration unit [SCN-X2TQNZCVVGQN]
+- **WHEN** a living specification stands at the path of a delta of a staged migration unit while its directory `changes/.<name>.hive-migrate/` exists, whether the unit stands in `specs/` completely or in part
+- **THEN** nothing of it is named as something to convert, also where it lacks IDs or holds a reference by title and path, and no place in it is listed as one that may be a reference
+- **AND** it is named apart, with the unit and with what it holds in an earlier form, as left until the migration has settled the unit
+- **AND** where such specifications are all that remains, it is said that nothing can be converted now and what remains, and the project is not reported as holding nothing in an earlier format
+- **AND** the status and the check of the whole collection go on reporting its missing IDs and its references by title and path as for any other specification
 
 #### Scenario: Places that may be references [SCN-WJA7GAWP5J63]
 - **WHEN** the places that may hold a reference are asked for
@@ -123,9 +151,11 @@ The tooling SHALL write a conversion into the present format only when that is a
 
 #### Scenario: What is written [SCN-7P9G99N6ZPGW]
 - **WHEN** a conversion is asked for
-- **THEN** every element of a living specification without an ID gets one, the ID of its target is put behind the title of every reference by title and path that is resolved, and the ID of the element named is put behind each title or path at the places given with the request
-- **AND** the same is done in what the pending deltas in the present format add or rewrite
+- **THEN** every element of a living specification without an ID gets one, as Random and unique [SCN-7Z6Z0VCD188M] says, the ID of its target is put behind the title of every reference by title and path that is resolved, and the ID of the element named is put behind each title or path at the places given with the request
+- **AND** the same is done in what the pending deltas in the present format add or rewrite, also in a draft that was not completed: putting an ID behind a title or a path there does not complete the draft
 - **AND** nothing else in these files changes, and an ID that stands, also a damaged one, is left as it is
+- **AND** no draft is completed and no delta in the earlier format is changed
+- **AND** no living specification that Specification of a staged migration unit [SCN-X2TQNZCVVGQN] leaves out is changed
 
 #### Scenario: Starting point of a pending delta [SCN-WE591JMWTW34]
 - **WHEN** the conversion changes text that the `Before` of a pending operation quotes, and that `Before` matched what the change starts from before the conversion
@@ -136,22 +166,9 @@ The tooling SHALL write a conversion into the present format only when that is a
 - **WHEN** a place given with the request is not in the file as it stands, or the element named for it does not exist, is more than one or is of a kind that cannot stand there
 - **THEN** nothing is written, and the place is reported
 
-#### Scenario: Change in the earlier format [SCN-K7STDXGGAVQF]
-- **WHEN** the conversion of a pending change in the earlier format is asked for by naming it
-- **THEN** every operation of its deltas is written in the present format with the same kind, target, content, reason and dependencies, gets its IDs, and holds as `Before` the present content of what it changes, renames or removes, with the declared prerequisites of the change carried out
-- **AND** a change in the earlier format that is not named stays exactly as it is, and so does every delta of a named change when one of its operations cannot be converted
-- **AND** the command does not establish that the present content is what the operation was written against: whoever asks for the conversion has established that
-
-#### Scenario: Change that only adds, when it is named [SCN-HGJ4BJVRP329]
-- **WHEN** the completion of a pending change whose drafts only add is asked for with the conversion by naming it
-- **THEN** its deltas are completed in the same write, by the rules of Assigning identities and starting points [REQ-GTS8NB64CEH1] and against the specifications as converted, all deltas of the change or none
-- **AND** a draft of a change that is not named stays exactly as it is
-- **AND** where a named change cannot be completed, nothing is written and the reason is reported
-- **AND** that a change was completed does not say that it fits, as Completed and not fitting [SCN-TS8M7EBBTZCB] says
-
 #### Scenario: Verified before anything is written [SCN-BNXHKGW8AZGB]
 - **WHEN** the conversion is prepared
-- **THEN** before a file is replaced it is checked that each living specification and each delta in the present format, with what the conversion adds taken out, is byte for byte the file that was read, that everything asked for is applied where it belongs and nothing else is, that every ID put behind a title or a path is that of the element meant, by its specification, its kind and for a scenario its requirement, that every `Before` which matched still matches, and that every earlier operation has its counterpart with nothing lost, doubled or added
+- **THEN** before a file is replaced it is checked that each living specification and each delta in the present format, with what the conversion adds taken out, is byte for byte the file that was read, that everything asked for is applied where it belongs and nothing else is, that every ID put behind a title or a path is that of the element meant, by its specification, its kind and for a scenario its requirement, and that every `Before` which matched still matches
 - **AND** where one of these does not hold, nothing is written and the fault is reported
 
 #### Scenario: File that changed since it was read [SCN-S0HN7F8ZCMBZ]
@@ -174,5 +191,5 @@ The tooling SHALL write a conversion into the present format only when that is a
 
 #### Scenario: Report [SCN-0KH0GQ35P1G8]
 - **WHEN** a conversion was written
-- **THEN** the report names every heading that got an ID, grouped by file, with the name of the element and the ID, every place where an ID was put behind a title or a path, with the element, every delta that was changed, and every change that was completed
+- **THEN** the report names every heading that got an ID, grouped by file, with the name of the element and the ID, every place where an ID was put behind a title or a path, with the element, and every delta that was changed
 - **AND** nothing else keeps a record of the conversion
