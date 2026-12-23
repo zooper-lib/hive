@@ -41,7 +41,7 @@ The system SHALL <normative statement>.
 
 - Requirement statements use SHALL/MUST as defined in RFC 2119 and RFC 8174.
 - Scenario steps use the Gherkin vocabulary (GIVEN, WHEN, THEN, AND) as Markdown bullets.
-- Identity is by name: capability, requirement name, scenario name. There are no requirement IDs.
+- Identity is by name: capability, requirement name, scenario name. There are no requirement IDs. Revised by D93 (2026-12-22, when it was built): every specification, requirement and scenario has a permanent ID in its heading. Names stay unique and are no longer the identity.
 - Not adopted: Gherkin `.feature` files, mandatory sections beyond these.
 
 **Delta specifications** state only what changes. The four operations apply to requirements, and inside a modified requirement they apply to scenarios.
@@ -88,7 +88,7 @@ The system SHALL <normative statement>.
 | `changes/` | Ideas that were taken up and are being specified, designed and built | Product owner, architect, developer | Temporary; deleted after consolidation |
 | `specs/` | Behavior that is true now | Everyone, as reference | Permanent |
 
-- Living specifications use one Markdown file per subject (`specs/clubs/lifecycle.md`); directories are optional and only organize. (Revised on 2026-12-16 by D91, which says what a subject is and how the collection grows.) No folder-per-capability with a fixed `spec.md`, and no framework-named root.
+- Living specifications use one Markdown file per subject (`specs/clubs/lifecycle.md`); directories are optional and only organize. (Revised on 2026-12-16 by D91, which says what a subject is and how the collection grows. Revised by D93, 2026-12-22, when it was built: a file is found by the ID of its specification, so a moved one does not break a delta.) No folder-per-capability with a fixed `spec.md`, and no framework-named root.
 - An idea becomes a change by moving its folder from `ideas/<name>/` to `changes/<name>/`. Nothing is copied.
 - The main file is `idea.md` in both places. It is the what-and-why of the change; there is no separate brief or proposal. Product definition refines it in place and adds delta specs next to it.
 - When one idea yields several changes, each change takes the part it realizes and the original shrinks to what is not yet planned. Content moves and is never copied.
@@ -131,8 +131,8 @@ Dependency is the only relationship that is written down. The others are derived
 | --- | --- | --- |
 | Overlap | Two changes have a delta for the same capability file | None |
 | Conflict | Reading the overlapping deltas shows incompatible behavior | None once resolved; an unresolved conflict is an open question in both `idea.md` files |
-| Dependency | Declared | A `## Depends on` section in the dependent change's `idea.md`, naming the other change with one line of reason |
-| Stale assumption | The living spec changed after the delta was last edited | None; Git history of the two files answers it |
+| Dependency | Declared. Revised by D93 (2026-12-22, when it was built): at the operation that builds on an operation of the other change; in `idea.md` only where no operation shows it | A `## Depends on` section in the dependent change's `idea.md`, naming the other change with one line of reason |
+| Stale assumption | The living spec changed after the delta was last edited. Revised by D93 (2026-12-22, when it was built): the delta holds what it starts from as `Before`, and the script compares it | None; Git history of the two files answers it |
 
 - Cycles are found by following the `## Depends on` sections.
 - A dependent change may be specified and designed before its prerequisite is built, and its delta may build on behavior that exists only in the prerequisite's delta. Implementation and consolidation wait for the prerequisite.
@@ -472,6 +472,7 @@ Settles the rename syntax that D2 left open.
 - The author does not need to know or account for an order in which operations are carried out.
 - During validation and consolidation, missing source names, conflicting operations, ambiguous references and duplicate resulting names are identified, never silently resolved.
 - No additional identifiers, pairing conventions or operation-ordering instructions are introduced.
+- Revised by D93 (2026-12-22, when it was built): an operation has an ID of its own and names what it changes by ID. A rename holds the present name as `Before` and the new one as `After`; `**To**:` is gone. In a draft, existing names are still written as they stand.
 
 **Why:** this deliberately differs from OpenSpec's `FROM:` / `TO:` pairs. OpenSpec's pairs are loose lines that can pair up wrongly, its `MODIFIED` must use the new name of a renamed requirement, and it has no scenario-level rename. One addressing rule for every operation removes that ambiguity and covers both levels.
 
@@ -493,6 +494,7 @@ Settles the rename syntax that D2 left open.
 - The title is never inferred from the file name or the directory structure.
 - The title of an existing capability stays unchanged during consolidation.
 - Renaming a capability and relocating its file are left undefined until a concrete requirement arises. No operation is introduced speculatively.
+- Revised by D93 (2026-12-22, when it was built): `## RENAMED Specification` changes a title. Relocating a file needs no operation, because the ID finds it. `## MODIFIED Purpose` holds `Before` and `After`, and a delta for an existing specification begins with its title and ID.
 
 **Why:** editing the living specification directly, as OpenSpec instructs for the Purpose, changes it before the change is built and verified and leaves the edit behind when the change is dropped. A plain `## Purpose` meaning "the Purpose after this change" could revert another change's update by accident. An explicit operation keeps living specifications modified only through the specification lifecycle.
 
@@ -525,6 +527,7 @@ Rules:
 - The living specification file is deleted only after all applicable validation and conflict checks succeed.
 - The operation is atomic: if validation fails, the living specification stays unchanged.
 - Complete requirement coverage does not replace the established stale-change checks (D4). Another change may have modified existing requirements, scenarios or the Purpose without adding a requirement.
+- Revised by D93 (2026-12-22, when it was built): the operation is `## REMOVED Specification`, and each removed requirement holds its whole content as `Before`, so such a change is noticed by the comparison.
 
 **Why:** a rule that deletes an empty specification makes the deletion a side effect no operation expresses. A removal that lists nothing would delete requirements its author never saw. Listing every requirement makes the removal reviewable and lets the format itself catch unintended loss. The extra verbosity is acceptable because retiring a capability is infrequent and significant.
 
@@ -947,7 +950,7 @@ Closes a gap in the specification format between D4 and D13.
 
 - A dependent change can reference a requirement or scenario that an explicitly declared prerequisite change introduces or renames, even while that prerequisite is not yet consolidated.
 - Validation during product definition therefore considers the projected specification state that results from the applicable prerequisite deltas.
-- Only explicitly established dependencies contribute to the projected state. Unrelated pending changes are never treated as established behavior.
+- Only explicitly established dependencies contribute to the projected state. Unrelated pending changes are never treated as established behavior. Revised by D93 (2026-12-22, when it was built): a dependency declared at an operation counts as established. A delta that refers to what only another pending change introduces, without depending on it, does not fit.
 - The existing dependency ordering, conflict detection and cycle detection rules apply (D4).
 - The projected state is a validation context. It is not an additional persistent specification and never modifies the living specifications.
 - During actual consolidation the prerequisites must already have been consolidated, and validation is performed again against the current living specifications (D23).
@@ -1142,7 +1145,7 @@ The owner decided that the deterministic operations on Hive's artifacts are carr
 - **`plugin/docs/specification-format.md` stays the definition of the format.** The script carries it out.
 - **The script carries out and reports; the skills judge.** It states no readiness, compares no agreed behavior with the specifications, deletes no change folder and modifies no other change.
 - **Python 3.8 or later, standard library only.** Chosen while building and accepted by the owner for now (2026-12-12). Neither coding agent guarantees an interpreter; Python 3 comes with nearly every Linux system and with the developer tools that provide Git on macOS. Not validated on Windows.
-- **A manual fallback, described once.** Where the script cannot be run, the operation is carried out by hand and the user is told. The procedure stands under "Tooling" in `plugin/docs/specification-format.md`; the skills point to it and do not repeat it.
+- **A manual fallback, described once.** (Revised by D93 (2026-12-22, when it was built): it is dropped. Without Python a change that alters specifications can be drafted and not finished.) Where the script cannot be run, the operation is carried out by hand and the user is told. The procedure stands under "Tooling" in `plugin/docs/specification-format.md`; the skills point to it and do not repeat it.
 - **The skills use it.** `specify`, `bootstrap` and `migrate` validate through it; `implement` validates at every start; `design`, `plan` and `implement` read the specifications with the change carried out; `next` starts from `status`; `close` validates and consolidates through it, and keeps by hand only what it modifies outside `specs/`.
 - **Validation at every use replaces the stale check as its trigger (revises D4).** A delta is validated whenever an activity builds on it. Looking at the Git history stays for one thing: a specification that changed around a delta that still fits, which validation cannot show.
 - **The format document now states** that text no operation targets is kept exactly, and that added requirements and scenarios are appended in the order listed.
@@ -1270,7 +1273,7 @@ Decided by the owner. One file per capability was too narrow: business concepts,
 - **Whose conventions.** An explicit convention of the project overrides the default. Without one, a coherent existing structure is followed. An inconsistent structure is not a convention. The format and the integrity of the specifications are not open to project conventions.
 - **One authoritative definition per product rule,** to which others refer by title and path in plain words.
 - **Rationale.** `**Rationale:** …` after the statement of a requirement: its lasting reason. Optional, never invented, never binding, no repetition and no history. The reason for a change stays in the delta.
-- **A modified statement repeats the rationale that still applies.** The script treats the rationale as part of the statement, so a delta that leaves it out removes it and still validates. The script is not changed for this, because the delta format is revised in a later change.
+- **A modified statement repeats the rationale that still applies.** The script treats the rationale as part of the statement, so a delta that leaves it out removes it and still validates. The script is not changed for this, because the delta format is revised in a later change. Revised by D93 (2026-12-22, when it was built): a rationale stays when only the statement changes, and is changed by operations of its own.
 - **The specification of the behavior** is `specs/specifications.md`. It holds for every activity that writes specifications.
 
 **Where the instructions are.** `plugin/docs/specification-format.md` holds the complete common definitions and conventions. `specify`, `bootstrap` and `migrate` each hold the concise guidance their ordinary path needs, worded for the activity. They are not a short and a long version of the same rules, and limited overlap is accepted where it makes a skill complete for its usual path (D69, D73). No skill gets a new mandatory read where it already has enough context. A meaningful safeguard is not given up for a byte budget, and a budget is not raised to make room for unnecessary instructions.
@@ -2012,11 +2015,3 @@ Decided by the owner, for the change `identify-specification-elements`. It corre
 - **A failure of the power stays distinct** and is reported as not checked.
 
 **Why:** the state after a killed process is the one the staging, the comparison of content and the restrictions of D134 were designed for. Left untested, that whole path would rest on reasoning.
-
-## Open
-
-Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).
-
-How Hive's skills and documents reach a project, how framework findings travel back to Hive (D11) and how internal and distributable resources are separated (D28) is settled in D56 to D63, and how Hive is branched and released in D74, all recorded in [distribution.md](distribution.md).
-
-Deferred until a concrete requirement arises: renaming a capability and relocating its file (D14).

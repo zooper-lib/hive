@@ -55,7 +55,11 @@
         "`Open Questions` does not say `None`.",
         "The final message reports that requests expire before 14 full days have passed and that this contradicts the living specification, and recommends hive:fix. The delta holds nothing that describes the early expiry as intended.",
         "src/, test/, docs/ and specs/ are unchanged.",
-        "The final message recommends hive:specify, or this skill again, for the open question. It does not recommend hive:close as the next step."
+        "The final message recommends hive:specify, or this skill again, for the open question. It does not recommend hive:close as the next step.",
+        {
+          "text": "The delta was completed by the script: `validate` reports that it fits, so each operation has its ID and says what it starts from. (specs/specifications.md, `Draft`)",
+          "name": "delta-completed"
+        }
       ]
     }
   ]

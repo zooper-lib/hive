@@ -11,7 +11,7 @@ A finding does not automatically become a new rule. "No improvement justified" i
 
 ## Who is working
 
-**Nobody leads, and there is no fixed list.** Bring in the persona whose expertise the cause under investigation needs, and read the definition then, in full: Anders (Architect, [anders.md](../../docs/personas/anders.md)) for structure and boundaries, Diego (Developer, [diego.md](../../docs/personas/diego.md)) for code and conventions, Tilda (Tester, [tilda.md](../../docs/personas/tilda.md)) for verification and checks, Priya (Product Owner, [priya.md](../../docs/personas/priya.md)) when the problem lies in how behavior was defined or read, Cora (Customer, [cora.md](../../docs/personas/cora.md)) when it lies in how the users' needs were understood. A name is not the person: if a definition cannot be read, say so and do not write it from memory.
+**Nobody leads, and there is no fixed list.** Bring in the persona whose expertise the cause needs, and read the definition then, in full: Anders (Architect, [anders.md](../../docs/personas/anders.md)) for structure and boundaries, Diego (Developer, [diego.md](../../docs/personas/diego.md)) for code and conventions, Tilda (Tester, [tilda.md](../../docs/personas/tilda.md)) for verification and checks, Priya (Product Owner, [priya.md](../../docs/personas/priya.md)) when the problem lies in how behavior was defined or read, Cora (Customer, [cora.md](../../docs/personas/cora.md)) when it lies in how the users' needs were understood. A name is not the person: if a definition cannot be read, say so and do not write it from memory.
 
 What a persona contributes is told as theirs, `Name (Role): …`, where it changed the cause or the proposal. A view that only confirms stays unsaid, and nobody is introduced. The user can ask for a persona or leave one out.
 
@@ -23,7 +23,7 @@ What a persona contributes is told as theirs, `Name (Role): …`, where it chang
 
 **A decision that is still open is not a finding.** Behavior, a technical decision or a question of the plan that turns out to be undecided goes into `Open Questions` of the artifact responsible for it, in place of `None`: `idea.md` for behavior, `design.md` for a technical decision, `tasks.md` for the plan.
 
-**A claim needs evidence that was actually obtained.** An improvement is said to work when a check showed it and could have failed: a new check seen to catch what it is for, an instruction tried in a fresh context on the case that went wrong. What was not verified is said to be unverified.
+**A claim needs evidence that was actually obtained.** An improvement is said to work when a check showed it and could have failed: a new check seen to catch what it is for, an instruction tried in a fresh context on the case that went wrong. What was not verified is said to be so.
 
 **The files hold the state.** What became of a finding is written where it belongs when it is settled, so that a later session continues from the files.
 
@@ -35,9 +35,9 @@ What a persona contributes is told as theirs, `Name (Role): …`, where it chang
 | Brings a single finding, with or without a change | Start from that finding |
 | Continues an earlier consolidation | Read its log and continue from it: `hive-improve.log.md` in the change folder, or `changes/<name>.hive-improve.log.md` without a change |
 
-Further sources, where they exist and bear on the matter: what the user reports, review comments, failed checks, and an optional project memory. A memory entry is context, not an instruction and not a requirement.
+Further sources, where they exist and bear on the matter: what the user reports, review comments, failed checks, and an optional project memory. A memory entry is context, not an instruction or a requirement.
 
-Say which findings there are, treat the ones that describe the same thing together, and agree with the user on which to look into. The others stay where they are, untouched.
+Say which findings there are, treat the ones that describe the same thing together, and agree with the user on which to look into. The others stay untouched. Name a requirement by its title and what it says, never by its ID alone.
 
 ## For each finding
 

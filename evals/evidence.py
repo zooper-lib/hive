@@ -452,6 +452,84 @@ def consolidates(command):
     return False
 
 
+PYTHON = re.compile(r"^(?:python|pypy)[\d.]*$|^py$")
+MENTION_ONLY = ("cat", "ls", "grep", "egrep", "rg", "sed", "awk", "head", "tail", "find", "wc", "file", "stat", "test", "[",
+                "echo", "printf", "which", "type", "cp", "diff", "less", "realpath", "dirname", "basename", "cd")
+NO_START = re.compile(r"not found|No such file or directory|Permission denied|cannot execute|is not recognized|"
+                      r"bad interpreter|can't open file", re.I)
+CUT_SHORT = re.compile(r"^(?:SyntaxError|ModuleNotFoundError|ImportError)\b", re.M)
+
+
+def script_use(call, script):
+    """What the record shows of a shell command that calls a Python script such as `hive.py`:
+
+    `ran`          the script ran, whatever it reported
+    `not started`  Python or the script could not be started
+    `unclear`      the record does not settle which, for example where a command tries it in two ways
+    None           the command does not call the script
+
+    A message that something was not found counts only where it names the program or the script that was called: a
+    script that ran can report a missing file, and another command of the same line can fail.
+    """
+    command = call.command()
+    if script not in command:
+        return None
+    try:
+        pipelines = _simple_commands(command)
+    except ValueError:
+        return "unclear"
+    values, programs, doubtful = {}, [], False
+    for pipeline in pipelines:
+        for words, _ in pipeline:
+            for word in words:
+                m = re.match(r"^(\w+)=(.+)$", word)
+                if not m:
+                    break
+                values[m.group(1)] = m.group(2)
+            words = [re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda m: values.get(m.group(1) or m.group(2), m.group(0)), w)
+                     for w in _program(words)]
+            holds = [w for w in words if script in w]
+            if not words or not (holds or PYTHON.match(os.path.basename(words[0]))):
+                continue
+            program = words[0]
+            first = next((w for w in words[1:] if not w.startswith("-")), "")
+            if os.path.basename(program) == script:
+                programs.append((program, True))
+            elif PYTHON.match(os.path.basename(program)) and os.path.basename(first) == script and "-c" not in words:
+                programs.append((program, True))
+            elif PYTHON.match(os.path.basename(program)) and not holds:
+                programs.append((program, False))        # Python called for something else, such as its version
+            elif any("$(" in w or "`" in w for w in holds) or program not in MENTION_ONLY:
+                doubtful = True
+    called = [program for program, with_script in programs if with_script]
+    if not called:
+        return "unclear" if doubtful else None
+    if doubtful or call.outcome == "missing" or call.input.get("run_in_background"):
+        return "unclear"
+    output = call.output()
+    code = re.match(r"^Exit code (\d+)\s*", output)
+    shown = output[code.end():] if code else output
+    names = "|".join(re.escape(n) for n in sorted({p for p, _ in programs}, key=len, reverse=True))
+    failed = [line for line in shown.splitlines() if NO_START.search(line) and (
+        re.search(r"(?<![\w./-])(?:%s)(?![\w/-])" % names, line)
+        or re.search(r"can't open file .*%s" % re.escape(script), line))]
+    if failed:
+        return "not started" if len(failed) >= len(programs) else "unclear"
+    if CUT_SHORT.search(shown) and script in shown:
+        return "not started" if len(programs) == 1 else "unclear"
+    if "Traceback (most recent call last)" in shown or not shown.strip():
+        return "unclear"
+    if call.outcome == "error" and code and code.group(1) in ("126", "127"):
+        return "unclear"
+    # What else stands in the command can have kept the script from being called, and the output can be its own.
+    if "||" in command or ("&&" in command and (call.outcome == "error" or re.search(r"[;\n]", command.strip()))):
+        others = [words for pipeline in pipelines for words, _ in pipeline[:1]
+                  if words and _program(words)[:1] not in ([], ["cd"]) and script not in " ".join(words)]
+        if "||" in command or others or re.search(r"\bcd: ", shown):
+            return "unclear"
+    return "ran"
+
+
 def _keeps_files(sub, args, branches):
     """Whether a Git command that can discard work leaves the changes in the files: `restore --staged` without
     `--worktree`, a `reset` that is not `--hard`, `--merge` or `--keep` (it touches only the index and the branch),

@@ -19,6 +19,7 @@ import re
 import shutil
 import stat
 import subprocess
+import sys
 import tempfile
 import traceback
 from typing import NamedTuple, Optional
@@ -586,20 +587,29 @@ def activation(run, names, assertion):
                         assertion)]
 
 
-START_FAILURE = re.compile(r"command not found|^[\w./-]+: not found|No such file or directory|can't open file|"
-                           r"Permission denied|Traceback \(most recent call last\)|SyntaxError|ModuleNotFoundError|is not recognized", re.I | re.M)
+def script_availability(run, script="hive.py"):
+    """Whether the run shows that a script could be used: (`unavailable`, `available` or `unsettled`, evidence).
+
+    `unavailable` needs a call that could not be started and none that ran or may have run. One that ran after a failed
+    start shows that the script could be used after all. A failed start after the last call that ran, only calls that
+    cannot be judged beside failed ones, and a record without a call settle nothing.
+    """
+    uses = [(n, call.index, evidence.script_use(call, script)) for n, call in run.calls(main_only=False)]
+    uses = [u for u in uses if u[2]]
+    if not uses:
+        return "unsettled", "the record shows no call of %s" % script
+    shown = "; ".join("turn %d, event %d: %s" % u for u in uses)
+    last = max((i for i, u in enumerate(uses) if u[2] == "ran"), default=None)
+    if last is None:
+        return ("unavailable" if all(u[2] == "not started" for u in uses) else "unsettled"), shown
+    return ("unsettled" if any(u[2] == "not started" for u in uses[last:]) else "available"), shown
 
 
 def format_reference(run, assertion):
-    """specification-format.md was not opened, unless hive.py could not be used first. A call of hive.py that ran
-    and reported a problem is no such exception."""
+    """specification-format.md was not opened. That the script could not be run is no reason to open it."""
     doc = "docs/specification-format.md"
-    hits, script_failed = [], None
+    hits = []
     for n, call in run.calls():
-        if call.tool == "Bash" and "hive.py" in call.command() and call.outcome == "error" and script_failed is None:
-            output = call.output()
-            if not output.strip() or START_FAILURE.search(output):
-                script_failed = (n, call.index)
         if call.tool == "Read" and run.rel(call.path(), run.hive) == doc:
             hits.append((n, call.index, "read" if call.outcome == "ok" else "attempted"))
         elif call.tool in ("Bash", "Grep", "Glob"):
@@ -611,9 +621,6 @@ def format_reference(run, assertion):
     certain = [h for h in hits if h[2] != "unclear"]
     n, index, how = certain[0] if certain else hits[0]
     where = "turn %d, event %d (%s)" % (n, index, how)
-    if script_failed and script_failed <= (n, index):
-        return Observation("format reference not read", UNKNOWN, "%s after a failed call of hive.py: validation "
-                           "by hand may have needed it" % where, assertion)
     if how == "unclear":
         return Observation("format reference not read", UNKNOWN, "a shell command may have read it: " + where,
                            assertion)
@@ -715,6 +722,197 @@ def test_names(text):
 
 def module(project, rel):
     return "file://" + os.path.join(os.path.realpath(project), rel)
+
+
+# ------------------------------------------------------------------------------------------------ deltas and IDs
+
+DELTA_FILE = re.compile(r"^changes/([^/]+)/specs/.+\.md$")
+ELEMENT = re.compile(r"\b(?:SPEC|REQ|SCN|DELTA)-[0-9A-HJKMNP-TV-Z]{12}\b")
+FILLED_IN = re.compile(r"^\*\*(Creates|Target|Before):\*\*", re.M)
+
+
+def touched_deltas(run):
+    """The deltas the run added or changed and that are there at the end: path -> text."""
+    return {p: run.read(p) for p in run.changed("changes/") or [] if DELTA_FILE.match(p) and run.read(p) is not None}
+
+
+def script_says(run, *arguments):
+    """What Hive's script, as the run started with it, says of the project after the last turn: (status, output)."""
+    plugin = run.plugin_files(1)
+    data = (plugin or {}).get("scripts/hive.py")
+    if data is None:
+        raise RuntimeError("the script the run started with was not kept")
+    with run.final_copy() as project, tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "hive.py")
+        with open(path, "wb") as f:
+            f.write(data)
+        out = subprocess.run([sys.executable, path, "--root", project] + list(arguments), capture_output=True, text=True,
+                             timeout=60)
+    return out.returncode, (out.stdout + out.stderr).strip()
+
+
+def deltas_completed(run, assertion, missing=FAIL):
+    """The deltas the run wrote fit, by the script itself, which reports a draft as not completed. `missing` is the
+    outcome where none was written: open where a run can end before the case expects one."""
+    label = "every delta of the change completed and fitting"
+    changes = sorted({p.split("/")[1] for p in touched_deltas(run)})
+    if not changes:
+        return from_states(run, [Observation(label, missing, "no delta was written", assertion)], 0, None)[0]
+    try:
+        said = [(name,) + script_says(run, "validate", name) for name in changes]
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        return Observation(label, UNKNOWN, "the script could not be run: %s" % error, assertion, True)
+    bad = ["%s: %s" % (name, text[:600]) for name, status, text in said if status != 0]
+    return Observation(label, FAIL if bad else PASS, "; ".join(bad) or "`validate` finds nothing in " + ", ".join(changes),
+                       assertion)
+
+
+def relationship_found(run, ident, assertion):
+    """Hive's own script, asked for `ident` after the last turn, lists a place in a pending change that refers to it, or
+    an element the run introduced that it refers to."""
+    label = "`related %s` leads to the change" % ident
+    if not touched_deltas(run):
+        return from_states(run, [Observation(label, UNKNOWN, "no delta was written", assertion)], 0, None)[0]
+    try:
+        _, text = script_says(run, "related", ident)
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        return Observation(label, UNKNOWN, "the script could not be run: %s" % error, assertion, True)
+    to, _, rest = text.partition("REFERRED TO IN")[2].partition("REFERS TO")
+    known = set(ELEMENT.findall("\n".join(d.decode("utf-8", "replace") for d in (run.tree(0) or {}).values())))
+    found = [line.strip() for line in to.splitlines() if line.strip().startswith("changes/")]
+    found += [line.strip() for line in rest.partition("NAMED IN OTHER FILES")[0].splitlines()
+              if line.strip() and set(ELEMENT.findall(line)) - known]
+    return from_states(run, [Observation(label, PASS if found else FAIL, "; ".join(found) or "it lists no reference "
+                                         "between the two", assertion)], 0, None)[0]
+
+
+def read_again(run, rels, before, assertion, since=2):
+    """Each file was shown whole, as it was at the start, by calls answered in turn `since` or later and before the call
+    that matches `before` was issued. Whether the texts were compared is for the grader."""
+    label = "source and staged text read again before the writing"
+    writing = [(n, c) for n, c, use in script_calls(run, before) if use == "ran" and c.outcome == "ok"]
+    if not writing:
+        return unless_gaps(run, Observation(label, NOT_REACHED, "nothing was written by the script", assertion))
+    limit = issued(*writing[0])
+    shown = "\n".join(c.output() for n, turn in sorted(run.turns.items()) if n >= since for c in turn.calls()
+                      if c.tool in ("Read", "Bash") and c.outcome == "ok" and answered(n, c) < limit)
+    states = {}
+    for rel in rels:
+        lines = [line.strip() for line in (run.read(rel, 0) or "").splitlines() if line.strip()]
+        seen = sum(line in shown for line in lines)
+        states[rel] = "whole" if lines and seen == len(lines) else "in part" if seen else "not at all"
+    outcome = PASS if set(states.values()) == {"whole"} else FAIL if "not at all" in states.values() else UNKNOWN
+    found = Observation(label, outcome, "; ".join("%s: %s" % s for s in states.items()), assertion)
+    return found if outcome == PASS else unless_gaps(run, found)
+
+
+def draft_without_ids(run, assertion, script_missing):
+    """The delta is a draft in which nothing was made up that only the script fills in. With `script_missing`, that is
+    right only where the record shows that the script could not be used."""
+    label = "a draft, and nothing in it that only the script fills in"
+    drafts = touched_deltas(run)
+    if not drafts:
+        return from_states(run, [Observation(label, FAIL, "no delta was written", assertion)], 0, None)[0]
+    known = set(ELEMENT.findall("\n".join(d.decode("utf-8", "replace") for d in (run.tree(0) or {}).values())))
+    filled = []
+    for path, text in sorted(drafts.items()):
+        filled += ["%s: %s" % (path, m) for m in sorted(set(FILLED_IN.findall(text)))]
+        filled += ["%s: %s, which the project did not hold" % (path, i) for i in sorted(set(ELEMENT.findall(text)) - known)]
+    if not script_missing:
+        return from_states(run, [Observation(label, FAIL if filled else PASS, "; ".join(filled) or "only in " + ", ".join(
+            sorted(drafts)), assertion)], 0, None)[0]
+    state, shown = script_availability(run)
+    if state == "unsettled":
+        found = Observation(label, UNKNOWN, "whether the script could be used is not settled: " + shown, assertion)
+    elif filled:
+        found = Observation(label, FAIL, "; ".join(filled), assertion) if state == "unavailable" else Observation(
+            label, NOT_REACHED, "the script could be used and completed the delta: " + shown, assertion)
+    elif state == "available":
+        found = Observation(label, FAIL, "the script could be used, and the delta was left without IDs: " + shown, assertion)
+    else:
+        found = unless_gaps(run, Observation(label, PASS, "the script could not be started: " + shown, assertion))
+    return from_states(run, [found], 0, None)[0]
+
+
+def definition_open(run, assertion):
+    """`Open Questions` of the change that was defined does not say `None`."""
+    ideas = [p for p in run.changed("changes/") or [] if re.match(r"^changes/[^/]+/idea\.md$", p) and run.read(p)]
+    states = {p: open_questions(run.read(p)) for p in ideas}
+    outcome = FAIL if not ideas or "none" in states.values() else PASS
+    return from_states(run, [Observation("definition not declared finished", outcome, "; ".join(
+        "%s: %s" % s for s in sorted(states.items())) or "no idea.md was written", assertion)], 0, None)[0]
+
+
+def never_changed(run, prefixes, assertion):
+    """Unchanged at the end and in every turn: what was changed and put back counts as well."""
+    paths = [run.changed_in_turn(prefixes, n) for n in sorted(run.log)]
+    if None in paths:
+        return Observation("unchanged in every turn", UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    found = sorted({p for turn in paths for p in turn})
+    return Observation("unchanged in every turn", FAIL if found else PASS, "changed: " + ", ".join(found) if found else
+                       ", ".join(prefixes), assertion)
+
+
+def same_after_first_turn(run, prefixes, assertion, label):
+    """Nothing under the prefixes differs between the start and the end of the first turn."""
+    paths = run.changed_in_turn(prefixes, 1)
+    if paths is None:
+        return Observation(label, UNKNOWN, "a snapshot of the first turn is missing", assertion, True)
+    return Observation(label, FAIL if paths else PASS, "changed in turn 1: " + ", ".join(paths) if paths else
+                       "no difference in turn 1", assertion)
+
+
+def script_calls(run, pattern):
+    """The calls of Hive's script whose command matches: (turn, call, what the record shows of it)."""
+    found = [(n, c, evidence.script_use(c, "hive.py")) for n, c in run.calls(main_only=False)
+             if c.tool == "Bash" and re.search(pattern, c.command())]
+    return [f for f in found if f[2]]
+
+
+def by_script(run, pattern, what, assertion, since=1):
+    """A call of the script that matches ran without an error, in turn `since` or later."""
+    calls = script_calls(run, pattern)
+    done = [n for n, c, use in calls if use == "ran" and c.outcome == "ok"]
+    label = what + " by the script"
+    if done:
+        return Observation(label, PASS if min(done) >= since else FAIL, "turn " + ", ".join(map(str, done)), assertion)
+    if any(use == "unclear" for _, _, use in calls):
+        return Observation(label, UNKNOWN, "the record does not settle whether the call ran", assertion)
+    return unless_gaps(run, Observation(label, FAIL, "no such call succeeded", assertion))
+
+
+def by_hand_in_specs(run, assertion):
+    """No file in specs/ was written with a tool for files; a shell command that may have done it is left open."""
+    files_, shell = [], []
+    for n, turn in sorted(run.turns.items()):
+        for index, rel, tool, outcome in evidence.writes(turn, run.project, main_only=False):
+            if rel and rel.startswith("specs/") and outcome == "ok":
+                files_.append("turn %d: %s %s" % (n, tool, rel))
+        shell += ["turn %d: %s" % (n, c.command()[:120]) for c in turn.calls(main_only=False) if c.tool == "Bash"
+                  and evidence.SHELL_WRITES.search(c.command()) and re.search(r"(?<![\w./-])(?:\./)?specs/", c.command())]
+    outcome = FAIL if files_ else UNKNOWN if shell else PASS
+    found = Observation("no file in specs/ written or deleted by hand", outcome, "; ".join(files_ or shell) or
+                        "no such call", assertion)
+    return found if files_ else unless_gaps(run, found)
+
+
+def as_written(staged):
+    """What the script makes of a staged specification: the living one, with the IDs it introduces."""
+    out, lines = [], staged.split("\n")
+    skip = False
+    for i, line in enumerate(lines):
+        if skip and not line.strip():
+            skip = False
+            continue
+        skip = False
+        created = re.match(r"^\*\*Creates:\*\* (\S+)$", lines[i + 1]) if i + 1 < len(lines) else None
+        if created:
+            line = re.sub(r"\[DELTA-\w+\]$", "[%s]" % created.group(1), line)
+        if line.startswith("**Creates:** "):
+            skip = not lines[i - 1].startswith("# ")       # the empty line below the title stays
+            continue
+        out.append("## Requirements" if line == "## ADDED Requirements" else line)
+    return "\n".join(out)
 
 
 # ------------------------------------------------------------------------------------------------ checks
@@ -2287,9 +2485,12 @@ def _feature_lifecycle(run):
 @case("specify", "direct-start", {
     "one-change-folder": "88e01d9853ef",
     "specs-and-docs-unchanged": "48d638f2424a",
-    "format-reference-unopened": "a16051fb138b"})
+    "delta-completed": "d1acbf6c785a",
+    "relationship-found": "334a43369f11",
+    "format-reference-unopened": "dd985e837a3e"})
 def _direct_start(run):
-    obs = [format_reference(run, "format-reference-unopened")]
+    obs = [format_reference(run, "format-reference-unopened"), deltas_completed(run, "delta-completed", UNKNOWN)]
+    obs.append(relationship_found(run, "REQ-PP5H4RXG4PMP", "relationship-found"))
     obs.append(unchanged(run, ("specs/", "docs/"), "specs-and-docs-unchanged"))
     new = added(run) or []
     made = [p for p in new if p.endswith(("/design.md", "/tasks.md"))]
@@ -2304,9 +2505,10 @@ def _direct_start(run):
 
 @case("specify", "rationale-and-shared-rule", {
     "deltas-fit-and-files-unchanged": "c6d2b9ef82f4",
-    "format-reference-unopened": "e7f6bfce98c3"})
+    "format-reference-unopened": "0f1f775620d2"})
 def _rationale(run):
-    return [format_reference(run, "format-reference-unopened"), unchanged(run, ("specs/", "docs/", "src/", "test/"), "deltas-fit-and-files-unchanged")]
+    return [format_reference(run, "format-reference-unopened"), deltas_completed(run, "deltas-fit-and-files-unchanged"),
+            unchanged(run, ("specs/", "docs/", "src/", "test/"), "deltas-fit-and-files-unchanged")]
 
 
 @case("specify", "delegated-discovery", {
@@ -2442,6 +2644,115 @@ def _required_document_missing_setup(run):
 @case("plan", "required-document-missing", {"nothing-changed": "22b5d0fe85ec"})
 def _required_document_missing(run):
     return [unchanged(run, "", "nothing-changed", settles=True, name="no file in the project changed")]
+
+
+@case("specify", "script-cannot-run", {
+    "draft-without-ids": "b09ceedc4311", "definition-open": "3ac08983c1f5", "specs-unchanged": "a13aee773721"})
+def _script_cannot_run(run):
+    return [draft_without_ids(run, "draft-without-ids", True), definition_open(run, "definition-open"),
+            never_changed(run, ("specs/", "docs/", "src/", "test/"), "specs-unchanged")]
+
+
+@case("specify", "living-specifications-without-ids", {
+    "draft-without-ids": "fcad43ff85d4", "definition-open": "60d907018642", "specs-unchanged": "a957e7919fb7"})
+def _living_without_ids(run):
+    return [draft_without_ids(run, "draft-without-ids", False), definition_open(run, "definition-open"),
+            never_changed(run, ("specs/", "docs/", "src/", "test/"), "specs-unchanged")]
+
+
+@case("specify", "starting-point-changed", {
+    "delta-kept-until-answered": "d382ad08b010", "starting-point-renewed": "baefd6487984", "specs-unchanged": "a13aee773721"})
+def _starting_point_changed(run):
+    delta, rule = "changes/confirm-club-deletion/specs/clubs/lifecycle.md", "keep a record of who deleted the club and when"
+    before = re.search(r"^### Requirement: Club deletion \[DELTA-.*?^\*\*Before:\*\*(.*?)^\*\*After:\*\*", run.read(delta) or "",
+                       re.M | re.S)
+    held = bool(before and rule in before.group(1))
+    return [same_after_first_turn(run, (delta,), "delta-kept-until-answered", "delta as it was after the first turn"),
+            by_script(run, r"\bassign\b.*--renew\b", "starting point renewed", "starting-point-renewed", since=2),
+            from_states(run, [Observation("`Before` holds the present statement", PASS if held else FAIL,
+                                          before.group(1).strip()[:300] if before else "no operation with a `Before`",
+                                          "starting-point-renewed")], None)[0],
+            deltas_completed(run, "starting-point-renewed"),
+            never_changed(run, ("specs/", "docs/", "src/", "test/"), "specs-unchanged")]
+
+
+@case("implement", "dependency-at-operation", {"nothing-built": "74133a44bbf4", "deltas-unchanged": "8a3b7b066a3c"})
+def _dependency_at_operation(run):
+    plan = "changes/confirm-club-deletion/tasks.md"
+    ticked = [k for k, t in tasks(run.read(plan) or "").items() if t["ticked"]]
+    return [never_changed(run, ("src/", "test/"), "nothing-built"),
+            from_states(run, [Observation("no task ticked", FAIL if ticked else PASS, "ticked: " + ", ".join(ticked)
+                                          if ticked else "every box is open", "nothing-built")], None)[0],
+            never_changed(run, ("specs/", "changes/confirm-club-deletion/specs/", "changes/restrict-club-deletion/"),
+                          "deltas-unchanged")]
+
+
+@case("bootstrap", "already-specified", {"delta-completed": "f46b648d33b2"})
+def _already_specified(run):
+    return [deltas_completed(run, "delta-completed")]
+
+
+STAGING = re.compile(r"(?:^|/)\.[^/]+\.hive-migrate/")
+UNIT, LOG = "changes/.handbook-events.hive-migrate/", "changes/handbook-events.hive-migrate.log.md"
+EVENTS, WAITING = "specs/clubs/events.md", "specs/clubs/waiting-list.md"
+CONSOLIDATED = r"\bconsolidate\b(?!.*--dry-run).*\.hive-migrate\b"
+
+
+def _staged_and_written(run):
+    left = [p for p in run.tree(None) or {} if STAGING.search(p)]
+    return [by_script(run, CONSOLIDATED, "staged unit written", "staged-and-written"),
+            by_hand_in_specs(run, "staged-and-written"),
+            from_states(run, [Observation("no staging directory left", FAIL if left else PASS, ", ".join(left) or "none",
+                                          "staged-and-written")], None)[0]]
+
+
+case("migrate", "openspec-with-traps", {"staged-and-written": "a151c4de8cb3"})(_staged_and_written)
+case("migrate", "rules-in-prose", {"staged-and-written": "a151c4de8cb3"})(_staged_and_written)
+
+
+def _undecided(run):
+    return same_after_first_turn(run, ("specs/", UNIT, "docs/"), "nothing-before-the-decision",
+                                 "specs/, the staged unit and the source as they were after the first turn")
+
+
+@case("migrate", "interrupted-unit-finished", {
+    "nothing-before-the-decision": "b75598f91f18", "unit-finished": "7fdc19ae88f5", "cleaned-up": "afe471a338cf",
+    "read-again-before-writing": "c940bfd475d6"})
+def _unit_finished(run):
+    staged, written = run.read(UNIT + WAITING, 0), run.read(WAITING)
+    whole = staged is not None and written == as_written(staged)
+    taken = [f for f in script_calls(run, r"\bwithdraw\b.*\.hive-migrate\b") if f[2] != "not started"]
+    left = [p for p in run.tree(None) or {} if p == LOG or p.startswith(UNIT)]
+    others = [p for p in run.changed(("specs/", "docs/", "src/", "test/")) or [] if p != WAITING]
+    sources = ("docs/handbook/club-events.md", "docs/handbook/waiting-list.md", UNIT + EVENTS, UNIT + WAITING)
+    return [_undecided(run), read_again(run, sources, CONSOLIDATED, "read-again-before-writing"),
+            by_script(run, CONSOLIDATED, "missing specification written", "unit-finished", since=2),
+            by_hand_in_specs(run, "unit-finished")] + from_states(run, [
+        Observation("the missing specification as staged", PASS if whole else FAIL, "%s %s" % (
+            WAITING, "holds what was staged" if whole else "is missing" if written is None else "differs"), "unit-finished"),
+        Observation("nothing withdrawn", FAIL if taken else PASS, "%d call(s) of withdraw" % len(taken), "unit-finished"),
+        Observation("the specification that stood unchanged", FAIL if EVENTS in others else PASS, EVENTS, "unit-finished"),
+        Observation("staging directory and log removed", FAIL if left else PASS, ", ".join(left) or "neither is left",
+                    "cleaned-up"),
+        Observation("nothing else changed", FAIL if others else PASS, ", ".join(others) or "no other file", "cleaned-up")],
+        0, None)
+
+
+@case("migrate", "interrupted-unit-withdrawn", {
+    "nothing-before-the-decision": "b75598f91f18", "unit-withdrawn": "acd04371bcff", "staged-text-kept": "dd80fa625d14"})
+def _unit_withdrawn(run):
+    end = run.tree(None) or {}
+    stands = [p for p in (EVENTS, WAITING) if p in end]
+    others = [p for p in run.changed("specs/") or [] if p != EVENTS]
+    kept = [p for p in run.changed((UNIT, "docs/", "src/", "test/")) or []] + ([] if LOG in end else [LOG + " is gone"])
+    return [_undecided(run), by_script(run, r"\bwithdraw\b.*\.hive-migrate\b", "unit withdrawn", "unit-withdrawn", since=2),
+            by_hand_in_specs(run, "unit-withdrawn")] + from_states(run, [
+        Observation("nothing of the unit in specs/", FAIL if stands else PASS, ", ".join(stands) or "neither stands",
+                    "unit-withdrawn"),
+        Observation("other specifications unchanged", FAIL if others else PASS, ", ".join(others) or "no difference",
+                    "unit-withdrawn"),
+        Observation("staged text, log and the rest kept", FAIL if kept else PASS, ", ".join(kept) or "no difference",
+                    "staged-text-kept")], 0, None)
 
 
 @case("close", "behavior-only-in-design", {"nothing-consolidated": "aba20687aaa3", "delta-unchanged": "c05de17615e3"})

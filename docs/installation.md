@@ -226,6 +226,7 @@ If you work alone and want Hive everywhere, enable it at user level instead. In 
 
 ## Known limitations
 
+- **Python 3.8 or later is needed to finish a change to specifications.** Hive's script gives every new requirement its ID, compares a change with your specifications and merges it. Check with `python3 --version`. On a computer without Python, Hive tells you at the start; you can explore, discuss and draft, and finish the change on a computer that has it. Hive has not been tried on Windows.
 - **Projects with different versions, Codex.** Codex keeps one version of a plugin per machine. When you switch to a project that asks for another version, run `codex plugin marketplace upgrade hive` in its directory first. Otherwise an interactive session uses the version that happens to be installed, without saying so.
 - **Different versions at the same time, Codex.** Not supported. Installing the version of one project removes the one a session in another project is using. Hive then stops and says which document it cannot read. The same happens when you update while a session is open. Sessions that use the same version can run side by side.
 - **A version that cannot be fetched, Codex.** If the version in the configuration does not exist or the repository cannot be reached, Codex continues with whatever version of Hive it already has. Check with `codex plugin list`.

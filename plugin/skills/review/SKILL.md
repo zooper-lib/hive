@@ -31,7 +31,8 @@ An independent review of a change: one of its work products, the consistency bet
 
 1. **Find the change.** The user names it, or look in `changes/`; when more than one fits, ask.
 2. **Settle the subject.** The user says what is to be reviewed, or recommend a subject from where the change stands: usually the work product that was completed last and that the next activity will build on. Do not review a work product whose `Open Questions` still lists questions as if it were finished; say that it is unfinished.
-3. **Do not read the session logs** of the change, and do not hand them to anyone. The one log this skill reads is its own `hive-review.log.md`, when a review that was interrupted while settling its findings is continued. A reviewer never receives any session log, that one included.
+3. **Run Hive's script,** [hive.py](../../scripts/hive.py), from the root of the project: `python3 <path to hive.py> status <name>` names the changes this one depends on. Tell the user when it cannot be run, when specifications lack IDs, so that no delta can be checked until they ask for `assign --living`, and when a migration unit stands only in part. The review reads on, and relies on nothing in such a unit.
+4. **Do not read the session logs** of the change, and do not hand them to anyone. The one log this skill reads is its own `hive-review.log.md`, when a review that was interrupted while settling its findings is continued. A reviewer never receives any session log, that one included.
 
 ## Subjects and reviewers
 
@@ -56,7 +57,7 @@ What each reviewer looks for:
 - The defaults are a recommendation, not a panel. Choose by the scope, the complexity and the risk of the work, and by which angle is most likely to find a real problem. The user can select, add or exclude reviewers.
 - Anders joins an implementation review when it includes meaningful architectural changes, system boundaries, security or other significant technical decisions.
 - For a whole-change review, select from what the change actually contains. The defaults of the single subjects are not added together.
-- Independence comes from the fresh context, not from choosing a different persona. A fresh Diego reviewing what was built with Diego is valid.
+- A fresh Diego reviewing what was built with Diego is valid.
 
 ### What belongs to the change
 
@@ -122,7 +123,7 @@ Give it nothing else: no summary of the discussion, no reasons, no rejected alte
 - Keep real differences. When two reviewers judge the same point differently, present both views.
 - Add no findings of your own, and leave none out.
 - Present them attributed as `Name (Role)`, in the order of their consequences: what matters most to the users, the business or the completion of the change comes first, whatever its kind. An undecided behavior can weigh more than a small defect. Suggestions come last.
-- Say of each what it is: a violation of an established requirement or decision, a technical defect, evidence that is missing or does not hold, an undecided question, or a suggestion. Say what it means in practice and what shows it, so that it can be understood without opening the code.
+- Say of each what it is: a violation of an established requirement or decision, a technical defect, evidence that is missing or does not hold, an undecided question, or a suggestion. Say what it means in practice and what shows it, so that it can be understood without opening the code. Name a requirement by its title and what it says, never by its ID alone.
 - Where recorded evidence does not hold, say which claim of completion is no longer supported.
 - Say what each reviewer examined and left out.
 
@@ -131,9 +132,6 @@ Give it nothing else: no summary of the discussion, no reasons, no rejected alte
 The work under review has not been changed up to here. Now go through the findings with the user.
 
 - Evident corrections that do not depend on each other may be put to the user together. A substantial decision is discussed on its own.
-- Putting findings together authorizes none of them. Each is settled for itself.
-
-The user decides what is done about a finding, and when. What the artifacts say about the state of the work is not theirs to waive: a finding that is confirmed is recorded even when it is not addressed now.
 
 | The finding is | Then |
 | --- | --- |
@@ -159,8 +157,6 @@ Where it is recorded:
 - When a correction changes an artifact that later work rests on, follow it through the change: an open question where something has to be decided again, a reopened task where work or verification has to be repeated, and nothing where nothing is affected. Tell the user what is affected and what stays valid.
 - This skill does not carry out the code work, redesign or replan. It records what has to be done, and the responsible activity does it when the user continues the work.
 - There is no automatic second round. Whether the corrected work is reviewed again is a new decision of the user.
-
-None of this makes a review mandatory or turns it into an approval. It only keeps the artifacts true to what the review established.
 
 ## Complete
 

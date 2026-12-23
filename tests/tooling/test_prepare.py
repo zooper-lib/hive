@@ -111,10 +111,23 @@ class PreparedRun(unittest.TestCase):
         r = done(self)
         prepare.prepare(r.root, self.folder, [REQUIREMENT])
         living = read(os.path.join(prepare.REPO, REQUIREMENT["spec"]))
-        whole = re.search(r"### Requirement: %s\n.*?(?=\n### )" % re.escape(REQUIREMENT["requirement"]), living,
+        whole = re.search(r"### Requirement: %s(?: \[REQ-\w{12}\])?\n.*?(?=\n### )" % re.escape(REQUIREMENT["requirement"]), living,
                           re.S).group(0)
         self.assertIn(whole.rstrip("\n") + "\n", read(os.path.join(self.folder, "requirements.md")))
         self.assertEqual(prepare.named("specs/skills/fix.md#" + REQUIREMENT["requirement"]), REQUIREMENT)
+
+    def test_a_requirement_with_an_id_is_found_by_its_name(self):
+        """Requirements are named by specification and name. The ID in the heading is no part of the name."""
+        repo = os.path.join(self.tmp, "repo")
+        os.makedirs(os.path.join(repo, "specs"))
+        whole = ("### Requirement: Order cancellation [REQ-4F8N2R6D7W3K]\nThe system SHALL x.\n\n"
+                 "#### Scenario: In time [SCN-4F8N2R6D7W3K]\n- **WHEN** x\n- **THEN** y\n")
+        with open(os.path.join(repo, "specs", "orders.md"), "w", encoding="utf-8") as f:
+            f.write("# Orders [SPEC-4F8N2R6D7W3K]\n\n## Purpose\nx\n\n## Requirements\n\n" + whole)
+        text = prepare.requirements([prepare.named("specs/orders.md#Order cancellation")], repo)
+        self.assertTrue(text.endswith(whole), text)
+        with self.assertRaises(SystemExit):
+            prepare.requirements([prepare.named("specs/orders.md#Order cancellation [REQ-4F8N2R6D7W3K]")], repo)
 
     def test_what_is_refused(self):
         r = done(self)

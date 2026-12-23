@@ -86,7 +86,7 @@ class Calibration(unittest.TestCase):
             given = f.read()
         with open(os.path.join(cal.REPO, "specs", "skills", "activities.md"), encoding="utf-8") as f:
             living = f.read()
-        whole = re.search(r"### Requirement: Questions\n.*?(?=\n### )", living, re.S).group(0)
+        whole = re.search(r"### Requirement: Questions(?: \[REQ-\w+\])?\n.*?(?=\n### )", living, re.S).group(0)
         self.assertIn(whole.rstrip("\n") + "\n", given)
         self.assertIn("From specs/skills/activities.md (sha256 %s)" % checks.file_fingerprint(
             os.path.join(cal.REPO, "specs", "skills", "activities.md")), given)
@@ -420,7 +420,7 @@ class KeptExamples(unittest.TestCase):
                 self.assertIn("observations: not assessed", lines)
         folder = os.path.join(out, "sessions", record["examples"][found[0].id]["sessions"][0])
         with open(os.path.join(folder, "requirements.md"), encoding="utf-8") as f:
-            self.assertIn("### Requirement: Questions\n", f.read())
+            self.assertRegex(f.read(), r"(?m)^### Requirement: Questions(?: \[REQ-\w+\])?$")
         # what the key alone knows stands in no file a grader or the owner gets
         with open(os.path.join(source, "key.json"), encoding="utf-8") as f:
             key = json.load(f)

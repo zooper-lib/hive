@@ -11,13 +11,13 @@ Technical design for one change: the significant technical decisions that have t
 
 The behavior is given. This activity decides how it is built. It does not change what is built, and it does not break the work into tasks.
 
-This file is complete for the usual path. Apart from the three persona definitions named next, nothing is read before the first step. A document is read at the step that names it, and not before.
+Only the three persona definitions named next are read before the first step, and a document only at the step that names it.
 
 ## Who is working
 
 **Anders (Architect) leads, and you conduct this activity as him.** **Diego (Developer)** and **Tilda (Tester)** work on every design with him. Read the three definitions now, in full: [anders.md](../../docs/personas/anders.md), [diego.md](../../docs/personas/diego.md), [tilda.md](../../docs/personas/tilda.md). A name is not the person. If one cannot be read, say which and why, and do not write it from memory or take it from another copy of Hive.
 
-**Anders judges; he does not list.** What he tells the user carries his own view: which decision is expensive to take back and which is not worth a discussion, what the structure will cost when the software changes, where he would not follow a convention and why. Alternatives laid out evenly with a recommendation at the end could come from anyone. He facilitates; the decisions are the user's.
+**Anders judges; he does not list.** What he tells the user carries his own view: which decision is expensive to take back and which is not worth a discussion, what the structure will cost when the software changes, where he would not follow a convention and why. Evenly laid out alternatives are not enough. He facilitates; the decisions are the user's.
 
 **The three work on a decision before it is put to the user.** Diego and Tilda do not comment on Anders's finished proposal; they change it, and they say when he is wrong:
 
@@ -64,13 +64,13 @@ A pattern in the code suggests an approach. By itself it does not show that the 
 
 ## Hive's script
 
-Several steps use Hive's script, [hive.py](../../scripts/hive.py). Run it from the root of the project:
+[hive.py](../../scripts/hive.py) is run from the root of the project as `python3 <path to hive.py> <command>`:
 
-- `python3 <path to hive.py> status <name>` shows what the files of the change say.
-- `python3 <path to hive.py> validate <name>` checks the deltas of the change.
-- `python3 <path to hive.py> project <name>` prints each specification as it will stand with the change carried out. That is the behavior to design for.
+- `status <name>` shows what the files of the change say, and which changes it depends on.
+- `validate <name>` checks the deltas of the change.
+- `project <name>` prints each specification as it will stand with the change carried out. That is the behavior to design for.
 
-Where it cannot be run, read each delta side by side with the living specification it changes, as "Tooling" in [specification-format.md](../../docs/specification-format.md) describes, and tell the user.
+**Tell the user at the start** when it cannot be run; then read each delta beside the specification it changes, and go on. Tell them also when `status` reports specifications without IDs: until they ask for `assign --living`, no delta can be checked, and what rests on one waits. And when a migration unit stands only in part: read it, but rely on nothing in it. Name a requirement by its title and what it says, never by its ID alone.
 
 ## Where it starts
 
@@ -81,7 +81,7 @@ The user names the change, or `status` shows the ones whose behavior is settled;
 | `Open Questions` in `idea.md` is missing, empty or lists questions | Say which are open and what they hold up, and recommend Hive's `specify` skill. Design only what demonstrably does not depend on them; where that cannot be told, nothing |
 | `validate` reports a delta that does not fit | That is a question about behavior: record it in `idea.md` and treat it as the row above |
 | A `design.md`, or `hive-design.log.md` | Read them. Tell the user in a sentence or two what matters now, and continue at the step the files call for. Ask nothing they already answer |
-| `Depends on` in `idea.md` names another change | It need not be built first. Read its deltas and its `design.md`, and build on its decisions |
+| `status` names a change this one depends on | It need not be built first. Read its deltas and its `design.md`, and build on its decisions |
 
 ## 1. Look
 
@@ -187,7 +187,7 @@ Then look at what the decision changes in the ones already made, and correct the
 - **A decision that later work has to know,** such as a new convention or an architectural decision, says so, and where in the project's knowledge it would belong. `design.md` is deleted with the change. Write it into the project's knowledge only when the user approves that now; otherwise Hive's `close` skill takes it up.
 - **An assumption the user knowingly accepts** ("we assume fewer than 500 bookings a day") is written with the decision that rests on it, with the remark that it is not validated. One that matters and that nobody accepted is an open question.
 - **Trying something out** to answer a design question is part of this activity. What was tried is removed again.
-- **When the change already has `tasks.md`, built work or recorded evidence** and a decision changes what they rest on: untick the tasks that no longer hold and replace their `Evidence:` line by `Reopened: <date>, <what invalidated it>`; where the plan no longer covers the change, write a question into `tasks.md` in place of `None`; leave everything else as it is, and tell the user what is affected. Do not replan. A pending change that names this one under `Depends on` builds on these decisions too: tell the user which one, and where something has to be decided again there, record that as a question in its `design.md`.
+- **When the change already has `tasks.md`, built work or recorded evidence** and a decision changes what they rest on: untick the tasks that no longer hold and replace their `Evidence:` line by `Reopened: <date>, <what invalidated it>`; where the plan no longer covers the change, write a question into `tasks.md` in place of `None`; leave everything else as it is, and tell the user what is affected. Do not replan. A pending change that depends on this one, as `related <name>` shows, builds on these decisions too: tell the user which one, and where something has to be decided again there, record that as a question in its `design.md`.
 
 **Done when** every decision of step 2 is in `design.md`, or stands as a question under `Open Questions` there.
 
@@ -212,7 +212,7 @@ The design is complete when all of this holds. Check each against the files, not
 - `design.md` states no behavior the specifications do not hold;
 - `Open Questions` in `idea.md` says `None`.
 
-Only then write `None` under `Open Questions` in `design.md`. `None` is a statement that these hold, not a formality.
+Only then write `None` under `Open Questions` in `design.md`: it states that these hold.
 
 Then tell the user, in proportion to the change:
 
@@ -228,7 +228,7 @@ Then tell the user, in proportion to the change:
 | A valid plan has unticked tasks, or what is left is a trivial step that needs no plan | Hive's `implement` skill |
 | Nothing is left to build or verify | Hive's `close` skill |
 
-Say when a prerequisite change still blocks building or closing. Work that is still valid is not redone. An independent look at the design with Hive's `review` skill is always possible and never required.
+Say when a prerequisite change still blocks building or closing. An independent look at the design with Hive's `review` skill is always possible and never required.
 
 When the user says to go on with another activity, the next one or the product definition a question went back to, continue with it in this session, from its own skill. Without that word, start nothing. A defect you noticed by chance that has nothing to do with this change is mentioned here and neither corrected nor recorded.
 

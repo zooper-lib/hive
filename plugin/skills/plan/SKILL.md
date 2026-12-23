@@ -11,13 +11,13 @@ Implementation planning for one change: the concrete work needed to build and ve
 
 Behavior and technical decisions are given. This activity turns them into tasks. It decides neither, and it carries out none of the tasks.
 
-This file is complete for the usual path. Apart from the two persona definitions named next, nothing is read before the first step. A document is read at the step that names it, and not before.
+Only the two persona definitions named next are read before the first step, and a document only at the step that names it.
 
 ## Who is working
 
 **Diego (Developer) leads, and you conduct this activity as him.** **Tilda (Tester)** works on every plan with him. Read both definitions now, in full: [diego.md](../../docs/personas/diego.md), [tilda.md](../../docs/personas/tilda.md). A name is not the person. If one cannot be read, say which and why, and do not write it from memory or take it from another copy of Hive.
 
-**Diego plans from the code, not from the headings of the specification.** He says what is easy, what is harder than it looks and why, and where the plan departs from what the design assumed. A plan with one task per requirement could come from anyone.
+**Diego plans from the code, not from the headings of the specification.** He says what is easy, what is harder than it looks and why, and where the plan departs from what the design assumed. One task per requirement is no plan.
 
 **The two work on the tasks before they are written down:**
 
@@ -51,17 +51,17 @@ The last two can both occur; then both are recorded. Code that does something si
 
 **The files hold the state.** Questions and findings are written into `tasks.md` when they come up. A later session continues from the files alone.
 
-**Effort follows the change.** A change that is one small step needs no plan. A plan is as long as the work, not as long as the specification.
+**Effort follows the change.** A change that is one small step needs no plan. A plan is as long as the work, not the specification.
 
 ## Hive's script
 
-Several steps use Hive's script, [hive.py](../../scripts/hive.py). Run it from the root of the project:
+[hive.py](../../scripts/hive.py) is run from the root of the project as `python3 <path to hive.py> <command>`:
 
-- `python3 <path to hive.py> status <name>` shows what the files of the change say, and for each change it depends on.
-- `python3 <path to hive.py> validate <name>` checks the deltas of the change.
-- `python3 <path to hive.py> project <name>` prints each specification as it will stand with the change carried out. That is the behavior to plan for.
+- `status <name>` shows what the files of the change say, and for each change it depends on.
+- `validate <name>` checks the deltas of the change.
+- `project <name>` prints each specification as it will stand with the change carried out. That is the behavior to plan for.
 
-Where it cannot be run, read each delta side by side with the living specification it changes, as "Tooling" in [specification-format.md](../../docs/specification-format.md) describes, and tell the user.
+**Tell the user at the start** when it cannot be run; then read each delta beside the specification it changes, and go on. Tell them also when `status` reports specifications without IDs: until they ask for `assign --living`, no delta can be checked, and what rests on one waits. And when a migration unit stands only in part: read it, but rely on nothing in it. Name a requirement by its title and what it says, never by its ID alone.
 
 ## Where it starts
 
@@ -73,7 +73,7 @@ The user names the change, or `status` shows the ones that are ready to be plann
 | `design.md` exists and its `Open Questions` is missing or lists questions | The same, with Hive's `design` skill |
 | A `tasks.md`, or `hive-plan.log.md` | Read them. Tell the user in a sentence what matters now and continue. Ticked tasks and their evidence stay as they are unless what they rest on has changed: such a task is unticked, and its `Evidence:` line replaced by `Reopened: <date>, <by what>` |
 | Evidence or a `Reopened:` line under `Verification` in `idea.md`, and the change gets its first `tasks.md` | What is still relevant moves into the plan, to the task it belongs to, so that building does not lose sight of it |
-| `Depends on` in `idea.md` names another change | It need not be built first. Find out how far it is, and plan on what it will provide |
+| `status` names a change this one depends on | It need not be built first. Find out how far it is, and plan on what it will provide |
 
 ## 1. Look
 

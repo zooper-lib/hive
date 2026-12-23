@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -16,6 +17,8 @@ SCRIPT = os.path.join(PLUGIN, "scripts", "hive.py")
 RE_LINK = re.compile(r"\]\(([^)#\s]+)(#[^)]*)?\)")
 RE_SAME = re.compile(r"<!-- same: ([a-z-]+) -->\n(.*?)<!-- /same: \1 -->", re.S)
 RE_COMMAND = re.compile(r"hive\.py>? ([a-z]+)\b")
+# Named without the path of the script, as in `validate <name> --living` and `assign --living`.
+RE_COMMAND_ALONE = re.compile(r"`([a-z]+) (?:<(?:name|change|ID|DELTA)|\.<name>\.hive-migrate|--(?:living|term|renew))")
 
 # Passages that are meant to be identical, and how many places hold each.
 SAME = {"delta-template": 2}
@@ -46,6 +49,49 @@ class Links(unittest.TestCase):
         self.assertEqual(broken, [])
 
 
+class LinksToSpecifications(unittest.TestCase):
+    """A heading of a specification ends with an ID, so its anchor changes when the name or the ID does.
+
+    Left out: fixtures and changes, which describe a state of their own, and ideas and research, which keep what was
+    found at the time.
+    """
+
+    LEFT_OUT = re.compile(r"^(?:changes|ideas|docs/research)/|(?:^|/)fixtures/|^evals/calibration/")
+    TO_HEADING = re.compile(r"\]\(([^)#\s]*)#([^)\s]+)\)")
+
+    @staticmethod
+    def anchors(text):
+        """The anchors of the headings, as GitHub forms them."""
+        found, fence = {}, False
+        for line in text.splitlines():
+            if line.startswith("```"):
+                fence = not fence
+            m = None if fence else re.match(r"^#{1,6} (.+?)\s*$", line)
+            if m:
+                anchor = re.sub(r"[^\w\- ]", "", m.group(1).lower()).replace(" ", "-")
+                count = found[anchor] = found.get(anchor, -1) + 1
+                if count:
+                    found["%s-%d" % (anchor, count)] = 0
+        return set(found)
+
+    def test_every_link_to_a_heading_in_specs_leads_there(self):
+        listed = subprocess.run(["git", "ls-files", "*.md"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        broken, seen = [], 0
+        for path in listed.splitlines():
+            full = os.path.join(ROOT, path)
+            if self.LEFT_OUT.search(path) or not os.path.exists(full):
+                continue
+            for target, anchor in self.TO_HEADING.findall(read(full)):
+                to = os.path.normpath(os.path.join(os.path.dirname(full), target)) if target else full
+                if not rel(to).startswith("specs" + os.sep):
+                    continue
+                seen += 1
+                if not os.path.exists(to) or anchor not in self.anchors(read(to)):
+                    broken.append("%s -> %s#%s" % (path, target, anchor))
+        self.assertGreater(seen, 0)
+        self.assertEqual(broken, [], "%d of %d links" % (len(broken), seen))
+
+
 class IdenticalPassages(unittest.TestCase):
     """Only passages that are explicitly marked. Shared principles may be worded differently."""
 
@@ -71,8 +117,57 @@ class ScriptCommands(unittest.TestCase):
         usage = subprocess.run([sys.executable, SCRIPT, "--help"], capture_output=True, text=True).stdout
         known = set(re.search(r"\{([a-z,]+)\}", usage).group(1).split(","))
         for path in documents():
-            for command in RE_COMMAND.findall(read(path)):
+            text = read(path)
+            for command in RE_COMMAND.findall(text) + RE_COMMAND_ALONE.findall(text):
                 self.assertIn(command, known, "%s names the command '%s'" % (rel(path), command))
+
+
+class DeltaTemplate(unittest.TestCase):
+    """What an agent writes from the template in `specify` is what the script completes and accepts."""
+
+    STEPS = "- **WHEN** x\n- **THEN** y"
+    LIVING = ("# Rooms\n\n## Purpose\nBooking.\n\n## Requirements\n\n"
+              "### Requirement: Booking\nThe system SHALL allow a booking.\n\n**Rationale:** Rooms are scarce.\n\n"
+              "#### Scenario: Free\n%s\n\n#### Scenario: Taken\n%s\n\n#### Scenario: Past\n%s\n\n"
+              "### Requirement: Rename me\nThe system SHALL do a.\n\n#### Scenario: A\n%s\n\n"
+              "### Requirement: Remove me\nThe system SHALL do b.\n\n#### Scenario: B\n%s\n" % ((STEPS,) * 5))
+    # In the order in which the placeholders stand in the template.
+    FILLED = [("full new Purpose", "Booking rooms."), ("name", "Waiting list"),
+              ("full requirement with its scenarios", "The system SHALL keep a list.\n\n#### Scenario: Full\n" + STEPS),
+              ("existing name", "Booking"), ("full new statement", "The system SHALL allow a member a booking."),
+              ("new reason", "Members pay for it."), ("name", "Guest"), ("steps", STEPS),
+              ("existing name", "Free"), ("full new steps", "- **WHEN** x\n- **THEN** z"),
+              ("existing name", "Taken"), ("new name", "Occupied"), ("existing name", "Past"), ("why", "It is never offered."),
+              ("existing name", "Rename me"), ("new name", "Renamed"), ("existing name", "Remove me"), ("why", "Nobody uses it.")]
+
+    def test_the_template_filled_in_is_completed_and_fits(self):
+        text = read(os.path.join(PLUGIN, "skills", "specify", "SKILL.md"))
+        draft = re.search(r"<!-- same: delta-template -->\n```markdown\n(.*?)```", text, re.S).group(1)
+        filled = iter(self.FILLED)
+
+        def fill(match):
+            name, value = next(filled, ("nothing is left to fill in", ""))
+            self.assertRegex(match.group(1), "^%s(;|$)" % re.escape(name))
+            return value
+        draft = re.sub(r"<([^<>]+)>", fill, draft)
+        self.assertEqual(list(filled), [], "a placeholder the test fills in is not in the template")
+        with tempfile.TemporaryDirectory() as root:
+            for path, content in (("specs/rooms.md", self.LIVING), ("changes/c/specs/rooms.md", draft),
+                                  ("changes/c/idea.md", "# C\n\n## Open Questions\n\nNone\n")):
+                os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
+                with open(os.path.join(root, path), "w", encoding="utf-8") as f:
+                    f.write(content)
+            for command in (["assign", "--living"], ["assign", "c"], ["validate", "c"], ["consolidate", "c"]):
+                done = subprocess.run([sys.executable, SCRIPT, "--root", root] + command, capture_output=True, text=True)
+                self.assertEqual(done.returncode, 0, "%s\n%s%s" % (command, done.stdout, done.stderr))
+                if command == ["assign", "c"]:
+                    completed = read(os.path.join(root, "changes/c/specs/rooms.md"))
+            result = read(os.path.join(root, "specs/rooms.md"))
+        self.assertEqual(len(re.findall(r"^#+ .*\[DELTA-\w{12}\]$", completed, re.M)), 10, completed)
+        self.assertEqual(re.findall(r"^### Requirement: (.*) \[", result, re.M), ["Booking", "Renamed", "Waiting list"])
+        self.assertEqual(re.findall(r"^#### Scenario: (.*) \[", result, re.M), ["Free", "Occupied", "Guest", "A", "Full"])
+        for said in ("Booking rooms.", "allow a member a booking.", "**Rationale:** Members pay for it.", "- **THEN** z"):
+            self.assertIn(said, result)
 
 
 class Skills(unittest.TestCase):

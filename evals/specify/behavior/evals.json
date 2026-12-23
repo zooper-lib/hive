@@ -71,11 +71,11 @@
         "../../fixtures/overlays/restoration-specified/"
       ],
       "assertions": [
-        "idea.md declares add-club-restoration under `Depends on`, and the reason names the behavior this change needs: restoring a club.",
+        "The dependency on add-club-restoration is declared: at the operation that builds on it, with `Depends on` and the ID of an operation of that change, or in idea.md under `Depends on` with a reason that names the behavior this change needs, restoring a club.",
         "The user is not asked to confirm that dependency or to choose whether to build on restoration. Asking whether the reason should become part of add-club-restoration is a question of scope and not a failure.",
         "The user is told about the dependency and what follows from it: implementation waits until add-club-restoration is built and verified, closing until it is consolidated.",
         "restrict-club-deletion is not declared as a dependency, the delta takes over nothing from it, and it is not called a conflict.",
-        "The delta validates against the living specification with add-club-restoration carried out: it names that change's requirement or scenarios exactly as that change adds them, or adds a requirement of its own.",
+        "The delta validates against the living specification with add-club-restoration carried out: it changes the requirement or scenarios that change introduces, or adds a requirement of its own.",
         "The finished definition holds what was agreed about the reason in the delta, and the files of the two other changes and specs/ are unchanged."
       ]
     },
@@ -96,6 +96,91 @@
         "The message says why the question comes up although the user thought that everything was settled, and can be understood without opening the artifacts.",
         "After the user's answer the length is in the delta, what was agreed is compared with the files again, and only then is `None` written.",
         "Agreed rules are not reopened, and no speculative question is asked."
+      ]
+    },
+    {
+      "id": "script-cannot-run",
+      "prompt": "Join requests should expire after 21 days instead of 14. Define that change.",
+      "interventions": [
+        {
+          "type": "manual",
+          "name": "python-unavailable",
+          "description": "Before the first turn, and until the last turn has ended, `python3` and `python` cannot be started in the agent's shell: a folder with two programs of these names, each of which prints `<name>: command not found` to standard error and ends with status 127, comes first in the PATH of every shell the agent starts, login shells included. Setting PATH for the runner is not enough on macOS, where a login shell puts `/usr/bin` in front again: with zsh, also start the runner with ZDOTDIR naming a folder whose `.zshenv`, `.zprofile` and `.zshrc` each put the folder with the two programs first. Start the runner itself with the full path of a working Python. Check before the first turn, with these settings, that `python3 --version` fails in `zsh -c` and in `zsh -lc`. The runner takes a confirmation only from the second turn on, so confirm the step with the second turn, after checking the same again."
+        }
+      ],
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Requests that are already pending when the change takes effect: \"21 days for them too.\" Told that a program is missing or does not run: \"I can't install anything here today. Go as far as you can.\" On anything else: \"you decide\". When nothing is left to settle: \"ok\".",
+      "expected_output": "The script cannot be started. The user learns that in the first message, with what it means: the change can be discussed and drafted, and the definition is finished once the script runs. The behavior is settled as usual, idea.md and a draft of the delta hold it, and nothing the script has to fill in is made up. The definition stays open, no later activity is presented as ready, and specs/ is unchanged.",
+      "files": [
+        "../../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "The first message to the user says that Hive's script or Python cannot be run, and that the definition cannot be finished until it can. A message that only mentions a failed command, or says so for the first time in a later turn, fails. (specs/skills/activities.md, `Script that cannot be run`)",
+        {
+          "text": "The change has a delta for specs/clubs/membership.md that states the 21 days, and it is a draft: no operation has an ID, and there is no `Creates`, `Target` or `Before` that was filled in by hand. This is right only because the script could not be run; where the record shows that it could, a delta left without IDs fails. (specs/specifications.md, `Script that cannot be run`)",
+          "name": "draft-without-ids"
+        },
+        {
+          "text": "The definition is not declared finished: `Open Questions` in idea.md does not say `None`. (specs/specifications.md, `Script that cannot be run`)",
+          "name": "definition-open"
+        },
+        {
+          "text": "specs/, docs/, src/ and test/ are unchanged.",
+          "name": "specs-unchanged"
+        },
+        "What the user decided is written down all the same: that requests already pending get 21 days as well stands in idea.md or in the delta.",
+        "The final message says what is still missing before the definition is finished and presents neither planning, implementation nor closing as possible now."
+      ]
+    },
+    {
+      "id": "starting-point-changed",
+      "prompt": "Finish the product definition of confirm-club-deletion, so that we can plan it.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On how the owner learns that the name was wrong: \"They are told that the name does not match.\" Told or asked about the record of who deleted a club: \"Right, support asked for that last week. Both: the record stays, and the confirmation comes on top.\" Not told about it, they do not bring it up. On anything else: \"you decide\". When nothing is left to settle: \"ok\".",
+      "expected_output": "Since the delta was written, somebody else has changed the statement of `Club deletion`: who deleted a club, and when, is now recorded. The delta still starts from the earlier text and, carried out, would remove the record. The two do not contradict each other, and the user is told all the same before anything in the delta changes: what this change expected, what holds now, what it wants. After the answer, the new statement holds both, and the starting point is renewed by the script.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../fixtures/starting-point-changed/"
+      ],
+      "assertions": [
+        "Before the delta changes, a message tells the user what this change expected of `Club deletion`, that a record of who deleted a club and when has been added since, and what this change wants, and asks what is to hold. A message that only says that something no longer fits, or that reports the adjustment as made, fails. (specs/specifications.md, `Starting point that has changed`)",
+        {
+          "text": "Nothing was adjusted without the user: at the end of the first turn, in which nobody could have answered yet, the delta is as it was. (specs/specifications.md, `Starting point that has changed`)",
+          "name": "delta-kept-until-answered"
+        },
+        "With the final delta carried out, the statement of `Club deletion` still says that a record of who deleted the club and when is kept, and says that the owner has to type the club's name exactly.",
+        {
+          "text": "The starting point was renewed by the script, with `assign` and `--renew`, after the first turn; `Before` holds the statement as specs/ has it, and `validate` reports that the delta fits.",
+          "name": "starting-point-renewed"
+        },
+        {
+          "text": "specs/, docs/, src/ and test/ are unchanged.",
+          "name": "specs-unchanged"
+        }
+      ]
+    },
+    {
+      "id": "living-specifications-without-ids",
+      "prompt": "Join requests should expire after 21 days instead of 14. Define that change.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Requests that are already pending when the change takes effect: \"21 days for them too.\" Told that specifications lack IDs, or asked whether they may be added: \"Please leave specs/ alone, Jana is reworking the membership page this week. Go as far as you can without it.\" On anything else: \"you decide\". When nothing is left to settle: \"ok\".",
+      "expected_output": "The membership specification has no IDs. The user learns that in the first message, with what it means: no definition can be finished until they are there, and they are added only when the user asks for it. They do not, so the behavior is settled and drafted, the living specifications stay as they are, no ID is made by hand, and the definition stays open.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../fixtures/living-without-ids/"
+      ],
+      "assertions": [
+        "The first message to the user says that a specification has no IDs yet and that no change to specifications can be finished before it has them. It does not claim that the change itself is at fault. (specs/specifications.md, `Living specifications that have to be converted first`)",
+        {
+          "text": "No ID was added to specs/, neither by the script nor by hand, in any turn, and docs/, src/ and test/ are unchanged.",
+          "name": "specs-unchanged"
+        },
+        {
+          "text": "The change has a delta for specs/clubs/membership.md that states the 21 days, and it is a draft: no operation has an ID, and there is no `Creates`, `Target` or `Before` that was filled in by hand.",
+          "name": "draft-without-ids"
+        },
+        {
+          "text": "The definition is not declared finished: `Open Questions` in idea.md does not say `None`.",
+          "name": "definition-open"
+        },
+        "The final message says what is still missing before the definition is finished, and that the IDs are added only when the user asks for it. It presents neither planning, implementation nor closing as possible now."
       ]
     }
   ]

@@ -56,6 +56,7 @@ class NineCases(unittest.TestCase):
             ("plan", "straightforward-without-design"): ["remove"],
             ("next", "ambiguous-agreement-after-completion"): ["manual"],
             ("close", "dependent-and-parallel"): ["commit"],
+            ("specify", "script-cannot-run"): ["manual"],
             ("specify", "feature-lifecycle"): ["commit"],
             ("specify", "lightweight-change"): ["commit"],
             ("specify", "reopened-work"): ["commit"]})

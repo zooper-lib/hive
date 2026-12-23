@@ -37,7 +37,7 @@ The last reported suites passed 14 instruction, 678 tooling and 24 distribution 
 
 Follow [Testing Hive](docs/testing.md#test-driven-development) and [select regressions](docs/testing.md#selecting-regression-cases) by the affected promise. Agree on the requirement first. For a defect, preserve the smallest example that fails for the intended reason. Include a valid alternative that should still pass. Prefer a deterministic check when files or events decide the question. Use [grading](evals/grading.md) for judgment. Check the original behavior and the correction under comparable conditions, including relevant consumers of a shared rule.
 
-Claude requests separate approval for live evaluations with cases, purpose, model, effort and expected run count. Use only the owner's Claude subscription, no API keys or paid overage. Keep run records outside the repository. Prior approvals applied to their original batches only. Report invalid, inconclusive and unreached cases explicitly. A test that detects a product failure is useful evidence even when the product still needs fixing.
+Claude requests separate approval for live evaluations with cases, purpose, model, effort and expected run count. Use only the owner's Claude subscription, no API keys or paid overage. Keep run records outside the repository. Before the next substantial campaign, make the [runs independent of Claude Code's automatic memory](ideas/evaluation-run-independence/idea.md) (owner, 2026-12-23, high priority). Prior approvals applied to their original batches only. Report invalid, inconclusive and unreached cases explicitly. A test that detects a product failure is useful evidence even when the product still needs fixing.
 
 ## 1. Protect specification changes
 
@@ -77,7 +77,7 @@ Please communicate in English. Resume the existing change at the open questions 
 
 ## 2. Ground factual claims
 
-**Goal.** A user can distinguish what Hive knows about the project, what it assumes, what it recommends and what still needs investigation. Start with [factual accuracy](ideas/factual-accuracy/idea.md), [exhaustive verification claims](ideas/exhaustive-verification-claims/idea.md), D125, D127 and [Claim and evidence](specs/skills/activities.md#scenario-claim-and-evidence). The calibration exposed a specification gap. It did not demonstrate a production failure.
+**Goal.** A user can distinguish what Hive knows about the project, what it assumes, what it recommends and what still needs investigation. Start with [factual accuracy](ideas/factual-accuracy/idea.md), [exhaustive verification claims](ideas/exhaustive-verification-claims/idea.md), D125, D127 and [Claim and evidence](specs/skills/activities.md#scenario-claim-and-evidence-scn-mmzqq5rn9fbf). The calibration exposed a specification gap. It did not demonstrate a production failure. Two evaluation runs of 2026-12-22 and 23 did show one: [a verification reported that was not carried out](evals/results.md#a-verification-reported-that-was-not-carried-out).
 
 **Discuss.** Ask Claude to use `specify` for one shared rule. Decide how much investigation a claim warrants and where to express the rule so all applicable skills use it. An unsupported fact cannot be the sole ground for a recommendation. A cause stated as established needs evidence. Preserve useful conditional advice, explicit uncertainty and professional judgment. Calling a guess an assumption cannot replace a necessary check.
 
@@ -85,7 +85,7 @@ Please communicate in English. Resume the existing change at the open questions 
 
 ## 3. Handle inadequate verification
 
-**Risk.** In both live runs of `implement/check-shows-nothing`, the agent noticed that the planned test passed without the work, replaced the check and ticked the task. In the second run it removed the named test. Read [the finding](ideas/verification-the-developer-strengthens/idea.md), [the requirement](specs/skills/implement.md#scenario-check-that-does-not-succeed-or-cannot-show-the-result), [Tilda's role and the task procedure](plugin/skills/implement/SKILL.md) and [the existing case](evals/implement/behavior/evals.json).
+**Risk.** In both live runs of `implement/check-shows-nothing`, the agent noticed that the planned test passed without the work, replaced the check and ticked the task. In the second run it removed the named test. Read [the finding](ideas/verification-the-developer-strengthens/idea.md), [the requirement](specs/skills/implement.md#scenario-check-that-does-not-succeed-or-cannot-show-the-result-scn-d3mwtjbrfa3m), [Tilda's role and the task procedure](plugin/skills/implement/SKILL.md) and [the existing case](evals/implement/behavior/evals.json).
 
 **Owner decision for Claude's next `specify`.** May the developer complete the task with a stronger check, and under which conditions? Compare leaving it open with adding a check or strengthening one in place. Make explicit who may change the plan, what evidence must survive and when a new decision must return to the owner. Until settled, the current specification requires the task to stay open.
 

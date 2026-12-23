@@ -23,7 +23,7 @@ Hive has not been released yet. This is what the first release will contain.
 - `improve` finds out why something went wrong and proposes how to improve your project's documentation or checks. Nothing is applied without your approval.
 - `close` merges a finished change into your specifications, or discards a change that will not be built. Knowledge worth keeping is first written into your project's documentation, with your approval.
 - `bootstrap` writes specifications for software that already exists, without changing the software.
-- `migrate` converts existing specifications from another format.
+- `migrate` converts existing specifications from another format. If a migration is interrupted, Hive finds out what was already written, and you decide whether it is finished or taken out again. The [guide to migration](docs/user-guide/skills/migrate.md) explains how it works.
 
 **Working with Hive**
 
@@ -40,7 +40,11 @@ Hive has not been released yet. This is what the first release will contain.
 - Your specifications grow with your project without any setup. Hive adds a rule where its subject already is, starts a new file when the subject is new, and leaves existing files where they are. If your project has its own conventions for names and folders, Hive follows them.
 - A rule that several parts of your software rely on is written down once, and the others refer to it.
 - A requirement can carry a rationale: the reason it exists, for whoever changes it later. Hive writes one only when the reason is known, never makes one up, and tells you when a change goes against it. The [README](README.md#why-a-requirement-exists) explains what it is good for.
-- Checking a change's specifications, showing how they will read once the change is done, and merging them when a change is closed is done by a small script that comes with Hive. It needs Python 3.8 or later and nothing else. Where Python is missing, Hive does the same work by hand and tells you so.
+- Checking a change's specifications, showing how they will read once the change is done, and merging them when a change is closed is done by a small script that comes with Hive. It needs Python 3.8 or later and nothing else. Where Python is missing, Hive tells you at the start: you can still explore, discuss and draft, but a change to your specifications can be finished only once the script runs.
+- Every specification, requirement and scenario has a permanent ID in its heading. You can rename a requirement or move a file, and everything that refers to it still finds it. Hive gives the IDs itself and calls things by their name when it talks to you.
+- A change to your specifications shows the present text beside the new one. If somebody changes the same rule before your change is finished, Hive notices, shows you what was expected and what holds now, and asks what you want. It does not adjust the change on its own.
+- When a change builds on one particular part of another unfinished change, it says which one. `implement` and `close` wait for that change without anything else having to be written down.
+- Hive can check all your specifications and unfinished changes at once, for example after branches were merged: whether an ID is missing or used twice, and whether something refers to a requirement that is gone. If specifications have no IDs yet, Hive adds them only when you ask for it.
 - When a change is closed or a defect is corrected, Hive searches the other changes in progress for the places that mention what was altered, also in changes about a different area, reads those places, and tells you which changes it looked at.
 - Defining a change starts faster. Hive first tells you how it understood your request and what it would add, then works through each rule for the cases nobody mentioned. Simple points can be confirmed together in one answer; anything significant is still discussed on its own. A small change can be defined in one pass.
 - After exploring, defining, designing or planning, you can tell Hive to carry on with the next step in the same session. The same holds when a question has to go back, for example from design to the definition of the change.

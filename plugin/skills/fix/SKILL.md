@@ -47,7 +47,7 @@ The number of files, lines or steps decides nothing. That no specification state
 
 ## Hive's script
 
-`python3 <path to hive.py> related --term <word>`, with [hive.py](../../scripts/hive.py) run from the root of the project, lists the places in the pending changes that name a word. Give it the words of the behavior and of the code concerned, shortened to what their forms have in common: `delet` finds "delete", "deleted" and "deletion". Where it cannot be run, search `changes/` for the same words.
+`python3 <path to hive.py> related --term <word>`, with [hive.py](../../scripts/hive.py) run from the root of the project, lists the places in the pending changes that name a word. Give it the words of the behavior and of the code concerned, shortened to what their forms share: `delet` finds "delete" and "deletion". Where it cannot be run, tell the user and search `changes/` for the same words.
 
 ## Where it starts
 
@@ -61,8 +61,8 @@ Take in the report: the description, the error output, the failing test, the con
 
 ## 1. Establish what is expected
 
-- **State the failure:** exactly what happens, under which conditions, and what was expected instead. Read error messages and stack traces completely; they often name the cause.
-- **Find where the expectation comes from:** the living specifications that cover the behavior, the project's agent instructions, guides and testing conventions, the code, its comments and its tests. A test or a comment that says the reported behavior is deliberate is evidence about what is expected.
+- **State the failure:** exactly what happens, under which conditions, and what was expected instead. Read error messages and stack traces completely.
+- **Find where the expectation comes from:** the living specifications that cover the behavior, the project's agent instructions, guides and testing conventions, the code, its comments and its tests. A test or a comment that says the reported behavior is deliberate is evidence about what is expected. Name a requirement by its title and what it says, never by its ID alone.
 - **Look at the pending changes** that touch the same behavior or the same code, with `related`. Read the places it lists. A pending change may describe the reported behavior as future behavior, or rest a decision on the code as it is.
 
 Then decide, by the list in "What holds throughout", whether this is corrected here. If the expected behavior is not established, or the specification and the report disagree, go to "Handing over".

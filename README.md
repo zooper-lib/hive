@@ -6,7 +6,7 @@ Software development is moving away from being centered on code. AI coding agent
 
 Hive is built for that part. It covers the development of software from the first idea through product discovery, behavioral specification, technical design, planning, implementation and verification to continuous improvement, and it keeps the specifications as the lasting, authoritative description of how the software is meant to behave.
 
-Hive is deliberately lightweight. It is a coherent set of skills, shared rules and personas that your coding agent loads as a native plugin, and it keeps all of its work as Markdown files in your repository. It adds no service or account of its own. One small script does the mechanical work on specifications; it needs Python 3, and where that is missing Hive does the same work by hand.
+Hive is deliberately lightweight. It is a coherent set of skills, shared rules and personas that your coding agent loads as a native plugin, and it keeps all of its work as Markdown files in your repository. It adds no service or account of its own. One small script does the mechanical work on specifications. It needs Python 3.8 or later. Without it you can explore, discuss and draft, but a change to specifications cannot be finished.
 
 **Get started:** [Installation](#installation) · [Quick start](#quick-start)
 
@@ -52,25 +52,27 @@ Hive keeps three things apart:
 A specification looks like this:
 
 ```markdown
-### Requirement: Club deletion
+### Requirement: Club deletion [REQ-4F8N2R6D7W3K]
 The system SHALL allow only an owner of a club to delete it, and only while it is archived.
 
-#### Scenario: Owner deletes an archived club
+#### Scenario: Owner deletes an archived club [SCN-9T2H6V0QKX5B]
 - **GIVEN** an `Archived` club
 - **WHEN** an owner of the club deletes it
 - **THEN** the club is deleted
 
-#### Scenario: Owner tries to delete an active club
+#### Scenario: Owner tries to delete an active club [SCN-M3C8Y1ZP7J4A]
 - **WHEN** an owner of the club tries to delete an `Active` club
 - **THEN** the deletion is refused
 - **AND** the club stays `Active`
 
-#### Scenario: Member who is not an owner tries to delete a club
+#### Scenario: Member who is not an owner tries to delete a club [SCN-0W5EGR2S8NDT]
 - **GIVEN** an `Archived` club
 - **WHEN** a member who is not an owner of the club tries to delete it
 - **THEN** the deletion is refused
 - **AND** the club stays `Archived`
 ```
+
+The code in brackets is an [ID](#names-can-change-ids-do-not). Hive adds it; you can read past it.
 
 The source code remains essential: it is the executable implementation. It should not be the only place where the knowledge about the business behavior exists. Keeping that knowledge in specifications means:
 
@@ -84,7 +86,15 @@ Many approaches write a specification per feature and leave it behind once the f
 
 A change does not edit them directly. It carries **delta specifications**, which state what the change adds, modifies or removes. While the change is being defined and built, the deltas are a proposal that can be discussed and refined, and the implementation in progress intentionally follows them rather than the living specifications. When the change is built and verified, its deltas are consolidated into the living specifications and the change itself is removed. The next change starts from the updated description.
 
+Where a delta changes something, it holds the text as it was before beside the text as it will be. You see both when you review it. It also protects your work when several changes are in progress: if somebody has changed the same rule in the meantime, Hive notices, shows you what the change expected and what holds now, and asks what you want, also when both seem to fit together.
+
 Not every change has a delta. A purely technical change, such as a refactoring, or the correction of a defect leaves the agreed behavior as it is.
+
+### Names can change, IDs do not
+
+Every specification, requirement and scenario has an ID at the end of its heading. You can rename a requirement or move a file, and everything that refers to it still finds it. Hive gives the IDs and never changes them, and it checks that none is missing, used twice or refers to nothing. When Hive talks to you, it calls things by their name.
+
+Copy a requirement by hand and its ID comes along, so that two requirements have the same one. Hive reports that. Remove the ID from the copy, and Hive gives it a new one when you ask for it.
 
 ### How specifications are organized
 
@@ -203,7 +213,7 @@ Hive is used for new software, new features, defect correction, refactoring and 
 
 - **Defects.** `fix` corrects software that departs from its established expected behavior, whether that expectation comes from a specification or from the project's other knowledge, as with a technical defect. A correction that needs a new decision about behavior, or a significant technical decision, is handed over as a regular change.
 - **Existing software without specifications** does not have to be specified before you adopt Hive. `bootstrap` writes down existing behavior for the whole project, for selected areas, or step by step for the behavior you are about to change.
-- **Existing specifications** in another format are converted by `migrate` without changing their meaning. What cannot be converted faithfully without a new decision is put to you or left unconverted, not interpreted.
+- **Existing specifications** in another format are converted by `migrate` without changing their meaning. What cannot be converted faithfully without a new decision is put to you or left unconverted, not interpreted. The [guide to migration](docs/user-guide/skills/migrate.md) explains what to expect.
 
 ### Moving between activities
 
@@ -374,7 +384,7 @@ What to know about them:
 - **Open questions block what depends on them.** `idea.md`, `design.md` and `tasks.md` each have an `Open Questions` section; specifications have none. An open question blocks the work that depends on its answer, not necessarily the whole change. The activity responsible for the question is not complete until it is resolved. `None` records that the final review left no known question open. It does not prove that nothing was missed, so later activities check for themselves what they rely on.
 - **Progress is read from the artifacts.** There is no status field and no status registry that could contradict the contents. This is how `next` can report where things stand.
 - **Finished changes are not archived.** The folder of a closed change is deleted. Its history is in Git, as far as the work was committed.
-- **Session logs** of unfinished activities appear as `*.log.md` files next to the artifacts.
+- **Session logs** of unfinished activities appear as `*.log.md` files next to the artifacts. While specifications are being migrated, a folder whose name ends in `.hive-migrate` stands in `changes/` as well. It is temporary.
 - **Hive's own files are not part of the project.** The skills are instructed never to modify the installed framework, also not at your request; this is an instruction, not a technical protection. When the cause of a problem lies in Hive, `improve` prepares a report instead.
 
 Each skill states the details for the files it works on.
@@ -384,6 +394,7 @@ Each skill states the details for the files it works on.
 | Document | Content |
 | --- | --- |
 | [docs/installation.md](docs/installation.md) | Installing, updating, rolling back and removing Hive |
+| [docs/user-guide/skills/migrate.md](docs/user-guide/skills/migrate.md) | Migrating existing specifications, also after an interruption |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each release and what it means for projects that use Hive. Hive uses [semantic versioning](https://semver.org) |
 | [plugin/docs/](plugin/docs/) | What the skills read when they need it: the persona definitions, the specification format, the session log, debugging, and how an investigation is delegated |
 | [plugin/skills/](plugin/skills/) | The skills themselves |

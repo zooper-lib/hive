@@ -19,7 +19,7 @@ Put the options to the user:
 - take it up as a change of its own and declare the dependency, as [other-changes.md](other-changes.md) describes;
 - leave it as an open question in `idea.md` until scope or dependency is settled.
 
-`Depends on` names changes, never an idea. Until the user decides it is an open question. The scope is never widened silently.
+A dependency names a change or one of its operations, never an idea. Until the user decides it is an open question. The scope is never widened silently.
 
 ## Exploration that was not finished
 

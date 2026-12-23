@@ -1,0 +1,20 @@
+# Follow-up to the specification tooling
+
+## What and why
+
+What the change `identify-specification-elements` (2026-12-22 to 2026-12-23) left open about `plugin/scripts/hive.py`. None of it is a known defect.
+
+## What was found
+
+- **Python 3.8 was not tried.** The script promises to run with it. The tests ran with Python 3.9.6, because no 3.8 was on the machine.
+- **A failure of the machine or the power while files are written was not tried.** A test kills the process while it writes and shows that a unit that stands only in part is recognized. What a file system keeps after a loss of power is another matter.
+- **`--living` has two meanings.** `validate <change> --living` compares the deltas with the living specifications only. `assign --living` adds the missing IDs to `specs/`. Somebody who knows the one can misread the other, and the second writes files.
+
+## Directions, not decided
+
+- Run `tests/tooling` with Python 3.8 in CI.
+- Give one of the two options another name before the first release.
+
+## Open Questions
+
+- Is Python 3.8 still worth promising, or is the oldest version that was tried the one to name?

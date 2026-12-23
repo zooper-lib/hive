@@ -48,11 +48,11 @@ Conventions concern organization only. What this format or the integrity of the 
 
 ### One definition per rule
 
-A product rule is defined once, in the specification whose subject it is. Where other behavior rests on it, the requirement says in plain words how the rule applies and names its definition by title and path. It does not repeat the rule:
+A product rule is defined once, in the specification whose subject it is. Where other behavior rests on it, the requirement says in plain words how the rule applies and names its definition by its ID, as [References](#references) describes. It does not repeat the rule:
 
 ```markdown
 ### Requirement: Account deletion
-The system SHALL delete the personal data of a closed account within the period that `Deleted personal data` in `specs/privacy/data-retention.md` sets.
+The system SHALL delete the personal data of a closed account within the period that Deleted personal data [REQ-7H2M9X4C5V8B] sets.
 ```
 
 A new rule that applies to several subjects is defined in the specification whose subject it is, and the others refer to it. Where an existing rule is found defined in more than one place, the user can be told; the definitions are not cleaned up on the way.
@@ -70,6 +70,9 @@ A new rule that applies to several subjects is defined in the specification whos
 ### Requirement: <name>
 The system SHALL <normative statement>.
 
+**References:**
+- <title> [REQ-…]
+
 **Rationale:** <the lasting reason, only where one is established>
 
 #### Scenario: <name>
@@ -80,34 +83,67 @@ The system SHALL <normative statement>.
 
 - **Requirement.** The heading `### Requirement: <name>` is followed by a normative statement. The statement uses SHALL or MUST, or their negations, in capitals, with the meaning defined in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
 - **Scenario.** Every requirement has at least one scenario, under the heading `#### Scenario: <name>`. The steps are Markdown bullets that start with a keyword from the [Gherkin](https://cucumber.io/docs/gherkin/reference/) vocabulary in bold: `**GIVEN**` for a precondition, only when one is needed; `**WHEN**` for the trigger; `**THEN**` for the outcome; `**AND**` to continue the step before it.
-- **Rationale.** Optional, between the statement and the first scenario; see below.
-- **Names are the identity.** A requirement is identified by its specification and its name, a scenario by its requirement and its name. There are no IDs. A requirement name is unique within its specification, a scenario name within its requirement.
+- **Order.** Statement, `**References:**` list, rationale, scenarios. The list and the rationale are each optional. The rationale reaches from its label to the first scenario; everything before it is the statement.
+- **Names** tell people the elements apart. The name of a requirement is unique within its specification, that of a scenario within its requirement.
 - No other section is mandatory.
 
 Example, `specs/clubs/lifecycle.md`:
 
+<!-- example: living -->
 ```markdown
-# Club lifecycle
+# Club lifecycle [SPEC-6T1W8K3NQ5ZD]
 
 ## Purpose
 How a club is archived and deleted, and who may do it.
 
 ## Requirements
 
-### Requirement: Club archiving
+### Requirement: Club archiving [REQ-9C4H7R2MX6JB]
 The system SHALL allow an owner of a club to archive it.
 
-#### Scenario: Owner archives an active club
+#### Scenario: Owner archives an active club [SCN-3V8PK5D1YT7G]
 - **WHEN** an owner of the club archives an `Active` club
 - **THEN** the club transitions to `Archived`
 
-### Requirement: Club deletion
+### Requirement: Club deletion [REQ-4F8N2R6D7W3K]
 The system SHALL allow an owner of a club to delete it at any time.
 
-#### Scenario: Owner deletes a club
+**Rationale:** A club belongs to the people who run it.
+
+#### Scenario: Owner deletes a club [SCN-0B5Z9M4QH2XE]
 - **WHEN** an owner of the club deletes it
 - **THEN** the club and its data are removed
 ```
+
+### Identity
+
+Every specification, requirement and scenario has an ID that never changes: not when it is renamed, moved or reworded, and not when the change that introduced it is consolidated. Every operation of a delta has one too.
+
+- **Form.** `SPEC-`, `REQ-`, `SCN-` or `DELTA-` for an operation, and 12 random characters of uppercase [Crockford Base32](https://www.crockford.com/base32.html): the digits and the letters without I, L, O and U. An ID says nothing about name, place or state.
+- **Place.** In square brackets at the end of the heading.
+- **The script assigns them,** when the element is first written down, also in a delta. Nobody makes one up. A heading is written with its name only, and `assign` adds the ID.
+- **A different element gets a different ID.** Where a requirement or a scenario is given up and another one takes its place, the old one is removed and the new one added.
+
+The script tells three cases apart:
+
+| The heading ends with | It is |
+| --- | --- |
+| An ID of the right kind in brackets, as in `[REQ-4F8N2R6D7W3K]` on a requirement | Identified |
+| A word that begins with one of the four prefixes, in any case of the letters, and is not that: `[REQ-4F8N2R6D7W3]`, `[req-4f8n2r6d7w3k]`, `REQ-4F8N2R6D7W3K` without brackets, `[SCN-4F8N2R6D7W3K]` on a requirement | Damaged |
+| Brackets that hold exactly 12 such characters in a row: `[4F8N2R6D7W3K]`, `[RQE-4F8N2R6D7W3K]`, and also `[PAYMENTSTATE]` | Possibly damaged. A name is written differently |
+| Anything else: `[EU]`, `[2024]`, `[HTTP-503]`, a word without brackets | Without an ID. The ending is part of the name |
+
+**A damaged ID is reported and left as it is,** because the original may be referred to elsewhere. It holds up nothing that does not use the element. **A missing ID in any living specification** holds up every change to specifications, because one format is in use at a time. `assign --living` adds the missing ones, only when that is asked for explicitly.
+
+### References
+
+An ID in square brackets in the text is a reference, with the title before it where that helps the reader: `Order cancellation [REQ-4F8N2R6D7W3K]`. It stays valid when what it leads to is moved or renamed.
+
+- **The sentence says whether it binds.** In a statement or a scenario it brings the rule in: "as Order cancellation [REQ-4F8N2R6D7W3K] allows". What is only worth knowing stands in the `**References:**` list or in a sentence of the rationale, and nothing of it becomes part of the requirement.
+- **The list has one place:** after the statement, before the rationale and the scenarios. A scenario and the Purpose have none, and can refer in their sentences. A list elsewhere is reported and never moved.
+- **An ID in inline code or in a code block is text.** So is one in `idea.md`, `design.md` and `tasks.md`: it is found when it is searched for, and whether it exists is not checked.
+- **No reference leads to nothing.** A change that removes an element settles what becomes of the references to it.
+- References show where a rule is used by name. They are no complete list of what a change to it affects.
 
 ### Rationale
 
@@ -123,19 +159,24 @@ The system SHALL allow a customer to cancel an order within 30 minutes of placin
 - **Only an established reason of lasting value.** The user or the project's knowledge states it, and it helps a later change to keep the intent. Where no reason is established, or it would only repeat the requirement, there is no rationale, and nobody is asked for one merely to fill it in.
 - **None is inferred from the implementation** when existing behavior is written down from what the code does. A reason that the source of a migration establishes is preserved.
 - **Nothing binding.** Where a reason implies something the software has to do beyond the requirement, that is written as a requirement if it is already agreed, and is otherwise an open question for the user.
-- **Not the reason for a change.** Why something is changed or removed now stays with the change, under `**Reason**` or in `idea.md`. A rationale is no history.
+- **Not the reason for a change.** Why something is changed or removed now stays with the change, under `**Reason:**` or in `idea.md`. A rationale is no history.
 - **A change that goes against a rationale** is raised with the user before it is written. Once they have decided with that in view, the rationale does not stand in its way.
 
 ## Delta specifications
 
-A delta sits inside the change, at the path of the living specification it changes: `changes/restrict-club-deletion/specs/clubs/lifecycle.md` changes `specs/clubs/lifecycle.md`.
+A delta sits inside the change, at the path of the living specification it changes: `changes/restrict-club-deletion/specs/clubs/lifecycle.md` changes `specs/clubs/lifecycle.md`. Once it has its IDs, it finds the specification by them, also when that was moved since.
 
 A delta states only what changes. Every intended change to the living specification is written as an operation; anything no operation targets stays as it is.
+
+### A draft
+
+This is what is written. The IDs, the targets and what the specification holds now are added by the script.
 
 <!-- same: delta-template -->
 ```markdown
 ## MODIFIED Purpose
-<full new Purpose, only when the Purpose changes>
+**After:**
+<full new Purpose>
 
 ## ADDED Requirements
 
@@ -145,51 +186,84 @@ A delta states only what changes. Every intended change to the living specificat
 ## MODIFIED Requirements
 
 ### Requirement: <existing name>
-<new statement, only when the statement itself changes>
+**After:**
+<full new statement; left out with its label when the statement stays>
+
+#### MODIFIED Rationale
+**After:** <new reason; ADDED where there was none>
 
 #### ADDED Scenario: <name>
 <steps>
 
 #### MODIFIED Scenario: <existing name>
+**After:**
 <full new steps>
 
 #### RENAMED Scenario: <existing name>
-**To**: <new name>
+**After:** <new name>
 
 #### REMOVED Scenario: <existing name>
-**Reason**: <why>
+**Reason:** <why>
 
 ## RENAMED Requirements
 
 ### Requirement: <existing name>
-**To**: <new name>
+**After:** <new name>
 
 ## REMOVED Requirements
 
 ### Requirement: <existing name>
-**Reason**: <why>
+**Reason:** <why>
 ```
 <!-- /same: delta-template -->
 
-- **Existing names.** Every operation on an existing requirement or scenario names it exactly as it stands in the living specification before this delta is consolidated. This holds for `MODIFIED`, `RENAMED` and `REMOVED` at both levels, also when the same item is renamed in this delta. The order in which operations are written or carried out therefore does not matter. When the change depends on another change, the living specification meant here is the one that results once that prerequisite is consolidated: the delta may name a requirement or scenario the prerequisite adds, and uses the new name of one the prerequisite renames.
-- **Added requirement.** Written in full, like in a living specification, with its scenarios under plain `#### Scenario:` headings. Its name is not yet used in the specification.
-- **Modified requirement.** Holds only what changes:
-  - the new statement in full, only when the statement changes. The rationale belongs to the statement and is replaced with it: a rationale that still applies is repeated after the new statement, and one that no longer does is replaced by the established new reason or left out. A lost rationale is not reported when the delta is validated. Without a new statement the rationale stays as it is;
-  - `#### ADDED Scenario:` with the steps of a new scenario;
-  - `#### MODIFIED Scenario:` with the full new steps, which replace all steps of the existing scenario;
-  - `#### RENAMED Scenario:` with the new name;
-  - `#### REMOVED Scenario:` with the reason.
-
-  Every scenario heading inside a modified requirement carries one of these operations. Scenarios that are not listed stay as they are.
-- **Renamed requirement or scenario.** The heading gives the existing name, the `**To**:` line the new one. A rename changes the name only. An item that is renamed and also changed is listed under both operations, with its existing name both times.
-- **Removed requirement.** Removed together with all its scenarios. The reason says why the behavior goes away.
-- **Modified Purpose.** `## MODIFIED Purpose` holds the full new Purpose of an existing specification and replaces the old one completely. Without it the Purpose stays as it is. A plain `## Purpose` is not allowed in a delta for an existing specification.
-- **Title.** A delta does not change the title of an existing specification.
+- **Existing names** are written exactly as they stand in the specification the change builds on, which is the living one with the prerequisites of the change carried out. This holds also for something the same delta renames.
 - **New specification.** The delta starts with the title `# <Title>` and a plain `## Purpose`, followed by `## ADDED Requirements`. The title is always written out; it is never derived from the file name or the folder.
 - A section without entries is left out.
 
-Example, a delta for the living specification above:
+`assign <change>` completes the draft: all deltas of the change or none. It guesses nothing. A name it does not find, or finds twice, is reported. A delta that is extended later is completed again, and what was complete stays as it is.
 
+### A completed delta
+
+The draft and the completed form are one format. Completed, an operation looks like this:
+
+```markdown
+### Requirement: Club deletion [DELTA-1D6X9W2KT5RN]
+**Target:** REQ-4F8N2R6D7W3K
+**Depends on:** DELTA-8J3S7C0VF4PM
+
+**Before:** The system SHALL allow an owner of a club to delete it at any time.
+
+**After:**
+The system SHALL allow an owner of a club to delete it only while it is archived.
+```
+
+- **A heading with a `DELTA-` ID is an operation.** A heading with the ID of a living element only says where the operations below it belong.
+- **Metadata** stands directly below the heading, one per line: `Creates` with the ID of what is introduced, or `Target` with that of what is changed; then `Depends on`, where there is one. IDs stand there without brackets.
+- **`Before`** is a Markdown quotation (`> ` before each line), so that the headings in it are none of the delta. **`After`** is plain text up to the next heading. A text of one line can stand on the line of its label, and the script writes such a `Before` there.
+
+| Change | Heading | Holds |
+| --- | --- | --- |
+| New specification | `# <Title>` with `DELTA-` | `Creates` a `SPEC-`; then `## Purpose` and `## ADDED Requirements` |
+| Existing specification | `# <Title>` with `SPEC-` | Only says which one |
+| Title | `## RENAMED Specification` | `Target`, `Before`, `After` |
+| Purpose | `## MODIFIED Purpose` | `Target`, `Before`, `After` |
+| Specification removed | `## REMOVED Specification` | `Target`, `Before` with the Purpose, `Reason`; and every requirement under `## REMOVED Requirements` |
+| Requirement added | `### Requirement:` under `## ADDED Requirements` | `Creates` a `REQ-`; then the requirement as in a living specification, each scenario with its `SCN-` in the heading |
+| Statement changed | `### Requirement:` under `## MODIFIED Requirements` | `Target`, `Before`, `After`. The `**References:**` list belongs to the statement |
+| Requirement renamed | `### Requirement:` under `## RENAMED Requirements` | `Target`, `Before` and `After` with the names |
+| Requirement removed | `### Requirement:` under `## REMOVED Requirements` | `Target`, `Before` with everything below its heading, scenarios included, `Reason` |
+| Rationale | `#### ADDED`, `MODIFIED` or `REMOVED Rationale` below the requirement | `Target` the requirement; `Before` unless added; `After`, or `Reason` |
+| Scenario | `#### ADDED`, `MODIFIED`, `RENAMED` or `REMOVED Scenario: <name>` below the requirement | `Creates` a `SCN-` and the steps; or `Target`, `Before`, and `After` or `Reason` |
+
+- A rename changes the name only. What is renamed and also changed has two operations. No two operations alter the same content.
+- **A rationale stays when only the statement changes.** Whether the reason still fits the new statement is checked by whoever writes the change.
+- **A removal** says why the behavior goes away. Its reason can name by ID what is removed with it and what replaces it.
+- **Removing a specification** is always explicit. Taking away its last requirement without `## REMOVED Specification` is not allowed, and such a delta holds no other operations.
+
+Example, a draft for the living specification above:
+
+<!-- example: delta -->
 ```markdown
 ## ADDED Requirements
 
@@ -203,9 +277,14 @@ The system SHALL allow an owner of a club to restore it from the archive.
 ## MODIFIED Requirements
 
 ### Requirement: Club deletion
+**After:**
 The system SHALL allow an owner of a club to delete it only while it is archived.
 
+#### MODIFIED Rationale
+**After:** A club belongs to the people who run it, and archiving first keeps one of them from deleting it by mistake.
+
 #### MODIFIED Scenario: Owner deletes a club
+**After:**
 - **GIVEN** an `Archived` club
 - **WHEN** an owner of the club deletes it
 - **THEN** the club and its data are removed
@@ -218,74 +297,61 @@ The system SHALL allow an owner of a club to delete it only while it is archived
 
 `Club archiving` is not mentioned, so it stays as it is.
 
-### Removing a specification
+### What a change starts from
 
-A whole specification is removed only by an explicit operation. Its keyword is `## REMOVED Capability`, whatever the subject of the specification is. Removing the last requirement without that operation is not allowed.
+`Before` holds what the specification said when the operation was written. When the specification says something else later, the delta no longer fits: somebody changed the rule since, and what is to hold now is settled with the user before the delta is revised.
 
-```markdown
-## REMOVED Capability
-**Reason**: <why>
+- **It is compared exactly.** Spaces at the end of a line, indentation, blank lines inside the text and the places where lines break all count. Only the difference between LF and CRLF line endings does not, nor do blank lines at the beginning and the end.
+- **An editor that removes spaces at the end of a line changes the starting point.** The script then reports a difference that cannot be seen in the text, with its kind and its place.
+- **It is filled in once.** `assign <change> --renew <DELTA-…>` gives one operation the present text and shows both. It is used only after the user decided.
+- **An ID inside it is no reference.** It belongs to the past text.
+- **What a match shows:** that the two texts are equal now. It does not show that nothing was left out of `After` by mistake, that no neighboring rule has changed, or that `Before` itself was not altered.
 
-## REMOVED Requirements
+### The earlier format
 
-### Requirement: <existing name>
-**Reason**: <why>
-```
+Specifications and deltas written before there were IDs are recognized and never converted on the way. A delta is in the earlier format when an operation without a `DELTA-` ID holds `**To**:` or `**Reason**:` with the colon outside the bold, stands under `## REMOVED Capability`, or has text below a heading under `MODIFIED` without `**After:**`. It does not say what its author started from, so no `Before` is made for it from what the specification says today, and nobody rewrites it to get past that. One such operation makes the whole file a delta of the earlier format. A delta that only adds has the form of a draft and is completed like one.
 
-- The delta has exactly one `## REMOVED Capability` section with its reason.
-- `## REMOVED Requirements` lists every requirement of the living specification, each with its reason.
-- The delta holds no other operations.
+### Building on another change
+
+What another pending change introduces is not established. A delta can build on it only when its change depends on the other one:
+
+- **At the operation.** `**Depends on:** DELTA-…` names the operation it builds on. The one change then depends on the other as a whole, without an entry in `idea.md`.
+- **In `idea.md`,** where no operation shows the reason: under `Depends on`, one bullet per prerequisite, `- <folder name of the other change>: <the behavior this change builds on>`.
+
+Both count alike. The delta is then judged against the projected state: the living specifications with the prerequisites carried out, each after its own.
+
+- No other pending change counts. A delta that targets or refers to something only such a change introduces is reported, with the operation that introduces it. The script never declares a dependency.
+- When the dependencies form a cycle, or the delta of a prerequisite does not fit, there is no projected state. This is reported.
+- An operation that is named and no longer exists does not count as fulfilled. The script says what the living specifications show; what follows from it is for the activity or the user.
+- At consolidation every prerequisite is consolidated already, and what named it is removed.
 
 ## Consolidation
 
-When the change is consolidated, each operation is carried out on the living specification: added requirements and scenarios are appended, modified statements, steps and Purposes are replaced, renamed requirements and scenarios get their new name, removed requirements and scenarios are deleted. The living specification holds the resulting behavior only: no operation keywords and no reasons.
+When the change is consolidated, each operation is carried out on the living specification. That then holds the resulting behavior with the permanent IDs only: no operation IDs, no `Before`, no reasons.
 
 - An added requirement is appended after the last requirement, an added scenario after the last scenario of its requirement, each in the order the delta lists them.
-- Everything no operation targets stays exactly as it is, down to its spacing: the other requirements and scenarios, and any further section of the file.
+- Everything no operation targets stays exactly as it is, down to its spacing.
+- Every delta of the change is carried out or none. When writing fails or is interrupted, everything is put back; a process that is killed or a machine that fails puts nothing back.
 
-A delta that does not fit the living specification is reported, never silently resolved, both when it is validated and when it is consolidated. This covers:
-
-- a named requirement or scenario that does not exist;
-- operations that contradict each other, such as removing and modifying the same requirement;
-- a reference that could mean more than one item;
-- two items that would end up with the same name;
-- a plain `## Purpose` in a delta for an existing specification;
-- a delta that removes the last requirement of a specification without `## REMOVED Capability`.
-
-The removal of a specification deletes its file, and only after every validation and conflict check has passed. It is not carried out, and the file stays unchanged, when:
-
-- a requirement of the living specification is not listed, or a listed one is unknown or listed twice;
-- the delta holds other operations;
-- the file holds content the delta does not account for.
-
-### A delta that depends on another change
-
-A change can declare that it depends on other changes: under `Depends on` in its `idea.md`, one bullet per prerequisite, `- <folder name of the other change>: <the behavior this change builds on>`. Until those prerequisites are consolidated, its delta is validated against the projected state: the living specification with the deltas of the declared prerequisites carried out, each prerequisite's own prerequisites first.
-
-- Only declared prerequisites contribute to the projected state. Other pending changes are never treated as established behavior.
-- The projected state exists only for validation. It is not written down anywhere and changes no living specification.
-- When the dependencies form a cycle, or the deltas of the prerequisites conflict with each other, there is no projected state. This is reported.
-- At consolidation the prerequisites must already be consolidated. The delta is then validated again, against the living specification as it stands.
+A delta that does not fit is reported, never silently resolved, both when it is validated and when it is consolidated: an element that is not there, an ID that is damaged, ambiguous or of the wrong kind, a `Before` that no longer matches, a reference that leads to nothing, operations that contradict each other or alter the same content, two elements with the same name, a place that is taken, a malformed operation, a draft, and the earlier format.
 
 ## Tooling
 
-Validation, the projected state and consolidation are carried out by a script that comes with Hive, `scripts/hive.py` beside this `docs/` folder. It needs Python 3.8 or later and nothing else. Run it from the root of the project:
+All of this is carried out by a script that comes with Hive, `scripts/hive.py` beside this `docs/` folder. It needs Python 3.8 or later and nothing else. Run it from the root of the project:
 
 | Command | Does |
 | --- | --- |
-| `python3 <hive>/scripts/hive.py validate <change>` | Says for each delta of the change whether it fits the projected state, and lists every problem named under [Consolidation](#consolidation). With `--living` it validates against the living specifications only, as consolidation does |
-| `python3 <hive>/scripts/hive.py project <change>` | Prints each specification the change targets as it will stand with the declared prerequisites and the change carried out. With `--base`: as it stands before the change. Writes nothing |
-| `python3 <hive>/scripts/hive.py consolidate <change>` | Carries every delta of the change out on `specs/`: all of them, or none. Refuses while an entry stands under `Depends on` or a delta does not fit the living specifications. With `--dry-run` it names the files it would create, change or delete. It touches nothing outside `specs/` |
-| `python3 <hive>/scripts/hive.py related [<change>] [--term <text>]` | Lists the places in the other pending changes that name what the change's deltas alter, or a text given with `--term`, which can be repeated. They are places to read, not effects: the skill that runs it reads them and decides for each change whether it is affected |
-| `python3 <hive>/scripts/hive.py status [<change>]` | Reports what the artifacts say about each change: its files, open questions, tasks, evidence and dependencies. Hive keeps no status of its own; progress is read from the artifacts |
+| `python3 <hive>/scripts/hive.py assign <change>` | Completes the deltas of the change: IDs, targets and `Before`. With `--renew <DELTA-…>` it gives that one operation the present text as `Before`. With `--living` in place of a change it adds the missing IDs to `specs/` and nothing else |
+| `python3 <hive>/scripts/hive.py validate [<change>]` | Says for each delta of the change whether it fits the projected state, with every problem. With `--living`: the living specifications only, as at consolidation. Without a change it checks everything in `specs/` and all pending changes: missing, damaged and duplicate IDs, references to nothing, misplaced lists |
+| `python3 <hive>/scripts/hive.py project <change>` | Prints each specification the change targets as it will stand with the prerequisites and the change carried out. With `--base`: as it stands before the change |
+| `python3 <hive>/scripts/hive.py consolidate <change>` | Carries every delta of the change out on `specs/`: all of them, or none. Refuses while a dependency is declared or a delta does not fit. With `--dry-run` it only names the files |
+| `python3 <hive>/scripts/hive.py related [<change>] [--term <text>]` | Lists the places in the other pending changes that name what the deltas alter, or a text given with `--term`, which can be repeated. They are places to read, not effects |
+| `python3 <hive>/scripts/hive.py related <ID>` | Names the element, everything that refers to it and everything it refers to |
+| `python3 <hive>/scripts/hive.py status [<change>]` | Reports what the artifacts say about each change: its files, open questions, tasks, evidence, dependencies and whether its deltas fit. Hive keeps no status of its own |
+| `python3 <hive>/scripts/hive.py withdraw <staged unit>` | Belongs to Hive's `migrate` skill alone: removes the part of an interrupted migration unit that stands in `specs/` exactly as it was staged. It takes back no change and no completed migration |
 
 `<hive>` is the folder that holds this document's `docs/` folder. The script ends with status 0 when the operation was done or everything fits, 1 when it found and reported a problem, and 2 when it could not run the command, for example because the change does not exist.
 
 The script carries out and reports. It decides nothing about behavior, and what it reports is settled as the skill that ran it describes.
 
-### Where the script cannot be run
-
-Where Python 3 is missing or the script fails to start, the operation is carried out by hand from this document, and the user is told that it was done by hand.
-
-- **Validation:** build the state the delta is validated against, then check the delta for each problem listed under [Consolidation](#consolidation).
-- **Consolidation:** work out the full resulting text of every living specification before writing any of them, and note what each file holds now. Write them. Then compare each with its delta: every operation was carried out, nothing else in the file changed, no operation keyword and no reason is left, and every specification the change does not target is untouched. If one of these does not hold, put every file back to what was noted and report it.
+**Without the script,** specifications can be read, discussed and drafted. IDs, `Before` and every change to `specs/` wait until it can be run: random IDs and exact copies are not made by hand.

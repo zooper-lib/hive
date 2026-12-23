@@ -7,7 +7,7 @@ metadata:
 
 # Hive: implement
 
-Implementation of one change: the code and the tests, built from its tasks, its specifications and its design, with every task shown to be done the way it states. Testing, debugging and verifying are part of this activity, not activities of their own.
+Implementation of one change: the code and the tests, built from its tasks, its specifications and its design, with every task shown to be done the way it states.
 
 ## Who is working
 
@@ -48,24 +48,24 @@ What is in a specification is behavior: what the software does for the people wh
 
 ## Hive's script
 
-Run [hive.py](../../scripts/hive.py) from the root of the project:
+[hive.py](../../scripts/hive.py) is run from the root of the project as `python3 <path to hive.py> <command>`:
 
-- `python3 <path to hive.py> status <name>` shows what the files of the change say, and those of each change it depends on.
-- `python3 <path to hive.py> validate <name>` checks that the deltas still fit.
-- `python3 <path to hive.py> project <name>` prints each specification as it will stand with the change carried out. That is the behavior to build.
+- `status <name>` shows what the files of the change say, and those of each change it depends on.
+- `validate <name>` checks that the deltas still fit.
+- `project <name>` prints each specification as it will stand with the change carried out. That is the behavior to build.
 
-Where it cannot be run, read each delta side by side with the living specification it changes, as "Tooling" in [specification-format.md](../../docs/specification-format.md) describes, and tell the user.
+**Tell the user at the start** when it cannot be run; then read each delta beside the specification it changes, and go on. Tell them also when `status` reports specifications without IDs: until they ask for `assign --living`, no delta can be checked, and what rests on one waits. And when a migration unit stands only in part: read it, but rely on nothing in it. Name a requirement by its title and what it says, never by its ID alone.
 
 ## Where it starts
 
-The user names the change, or `status` shows the ones that can be built; when more than one fits, ask. Then, at every start, also when implementation is continued. Having started lifts nothing:
+The user names the change, or `status` shows the ones that can be built; when more than one fits, ask. Then, at every start, also when implementation is continued:
 
 | The files show | Then |
 | --- | --- |
 | `Open Questions` in `idea.md`, `design.md` or `tasks.md` is missing, empty or lists questions | Say what is open and recommend the skill that resolves it. Build only what demonstrably does not depend on it |
-| `validate` reports a delta that does not fit | Build nothing on it. Record under `Open Questions` in `idea.md` which requirement or scenario no longer fits and what the living specification says now. Recommend Hive's `specify` skill |
+| `validate` reports a delta that does not fit | Build nothing on it. Record under `Open Questions` in `idea.md` which requirement or scenario no longer fits, what the delta expected and what the specification says now. Its starting point is not renewed here. Recommend Hive's `specify` skill |
 | The delta fits, and `git log` shows that a living specification it targets, or the delta of a prerequisite, changed since the delta was written | Read what changed before building. A delta can still fit and rest on behavior that moved |
-| `Depends on` in `idea.md` names another change | That change has to be built and verified by its own files: nothing open in them, every task ticked, or, without `tasks.md`, evidence under `Verification` in its `idea.md` and no `Reopened:` line. Whether it is consolidated does not matter. If it is not built, implementation waits; say so |
+| `status` names a change this one depends on | That change has to be built and verified by its own files: nothing open in them, every task ticked, or, without `tasks.md`, evidence under `Verification` in its `idea.md` and no `Reopened:` line. Whether it is consolidated does not matter. If it is not built, implementation waits; say so |
 | No `design.md` | Build without one, unless building needs a significant technical decision nothing records: the third row of the table above |
 | No `tasks.md` | A trivial step is built directly from `idea.md` and the deltas. Anything more needs a plan first: recommend Hive's `plan` skill |
 
@@ -155,7 +155,7 @@ Name the next step and stop there: do not put an offer of your own beside it. Wh
 
 ## When the session stops early
 
-The ticked boxes say what is done, the findings and open questions what came up, and the code holds the rest. Usually that is all a later session needs.
+The ticked boxes say what is done, the findings and open questions what came up, and the code holds the rest.
 
 Keep a session log, `hive-implement.log.md` in the change folder, only when something a later session needs belongs in no artifact: what was tried and failed, where a task stopped half-way. [session-log.md](../../docs/session-log.md) says how it is written. Delete it when the implementation is complete.
 

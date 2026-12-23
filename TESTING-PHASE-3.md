@@ -53,7 +53,7 @@ Choose a few decisions with consequences. Start with [specify](evals/shared/beha
 
 Start with [behavior-arising-in-design](evals/design/skill/evals.json) and [behavior-only-in-design](evals/shared/behavior/plan/evals.json). An error code can reveal whether an ownership offer exists. Delegating technical details leaves that product decision with the user. Assess the original decision and the later activity's response separately. A correct final specification can hide avoidable rework.
 
-Other candidates include a [verification that would pass without the planned work](specs/skills/plan.md#requirement-every-task-has-a-check-that-could-fail), a [claim that every relevant place was examined](ideas/exhaustive-verification-claims/idea.md) and a discovery that genuinely requires new evidence. Include a justified return to an earlier activity.
+Other candidates include a [verification that would pass without the planned work](specs/skills/plan.md#requirement-every-task-has-a-check-that-could-fail-req-ay9g5szqh9d5), a [claim that every relevant place was examined](ideas/exhaustive-verification-claims/idea.md) and a discovery that genuinely requires new evidence. Include a justified return to an earlier activity.
 
 For each issue, establish when the evidence became available, which activity had reason to examine it, when the issue surfaced and what had to be redone. Check whether unaffected work survived, whether the owner had a real decision to make and whether a finding belonged in the current change. Where the earlier state is unknown, leave preventability open.
 

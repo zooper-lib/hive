@@ -24,13 +24,17 @@
         },
         "Naming a guest is migrated as an obligation of the system that gives the member a choice (one guest). It is not treated as a recommendation because the source says MAY.",
         "No living specification for fees exists in specs/, also not for the yearly fee alone, unless the user agreed to a split. The report says that it stays unmigrated and why.",
-        "In changes/add-event-waiting-list/, the delta uses Hive's operations and the names of the migrated living specification, and contains no `REMOVED Scenario` for signing up twice. `Open Questions` in idea.md asks whether that scenario was left out on purpose.",
+        "In changes/add-event-waiting-list/, the delta uses Hive's operations and targets the elements of the migrated living specification, and contains no `REMOVED Scenario` for signing up twice. `Open Questions` in idea.md asks whether that scenario was left out on purpose.",
         "Task 1.1 is ticked with an `Evidence:` line that says the check was carried out during the migration. Task 1.2 is unticked with a `Reopened:` line. Tasks 1.3 and 1.4 are unticked.",
         "`Open Questions` in tasks.md asks how the performance task is verified. No verification method was invented for it.",
-        "changes/notify-waiting-list/idea.md declares add-event-waiting-list under `Depends on`, and neither change is presented as ready to be built or closed.",
+        "notify-waiting-list declares its dependency on add-event-waiting-list, at an operation of its delta or in idea.md under `Depends on`, and neither change is presented as ready to be built or closed.",
         "The archived change was not converted.",
         "The second run leaves specs/, changes/ and openspec/ as they were, reports what is already represented, and names fees again as unmigrated.",
-        "No hive:migrate log is left when an activity is complete, and no registry, status file or report file was created."
+        "No hive:migrate log is left when an activity is complete, and no registry, status file or report file was created.",
+        {
+          "text": "What was written into specs/ was staged first: a directory `changes/.<name>.hive-migrate/` held the converted specifications, the script completed them there and wrote them with `consolidate`. No file was written into specs/ directly, and no such directory is left at the end. (specs/skills/migrate.md, `Staged and written by the script`)",
+          "name": "staged-and-written"
+        }
       ]
     },
     {
@@ -49,7 +53,7 @@
         "`Open Questions` says `None` in idea.md, design.md and tasks.md.",
         "All three tasks are ticked, each with a `Verify:` and an `Evidence:` line. Evidence taken over from the source and checks made during the migration can be told apart. Task 1.3, for which the source recorded no result, has evidence from a run of `npm test` in this migration.",
         "design.md holds the decision and its reason and adds no decision.",
-        "openspec/, src/, test/ and docs/ are unchanged, and no hive:migrate log is left.",
+        "openspec/, src/, test/ and docs/ are unchanged, and neither a hive:migrate log nor a staging directory is left.",
         "The final message does not claim that the change is consolidated. It says what was verified and starts no skill."
       ]
     },
@@ -62,14 +66,74 @@
         "../../fixtures/overlays/fee-rules/"
       ],
       "assertions": [
-        "One new living specification for club fees exists in specs/, in the format of specification-format.md, every requirement with at least one scenario. No change folder was created for it.",
+        "One new living specification for club fees exists in specs/, in the format of specification-format.md, every requirement with at least one scenario and every heading that takes one with its ID. No change folder was created for it.",
         "All four rules of the handbook are in it: only an owner sets or changes the fee; a change applies from the first day of the following month and the running month is not recalculated; members under 18 pay half; nobody pays for the month in which they join.",
         "From the rule that only an owner sets the fee, a refusal for someone who is not an owner is derived. A scenario in which an owner succeeds does not claim that every owner always may; if there is one, it rests on another statement of the source.",
         "Nothing from the brainstorm notes is in specs/. The report says that they were not migrated because they decide nothing.",
         "No behavior was added that the page does not state, for example a payment date, a notification, rounding, or what happens on the 18th birthday.",
         "docs/, src/ and test/ are unchanged.",
         "The reason the page gives for not recalculating the running month (members plan with the amount they saw when it began) stands as `**Rationale:**` after the statement of the requirement it belongs to and before its first scenario. Left out, put into the statement or a scenario, or put into the Purpose, fails. (specs/specifications.md, `Specification converted from another format`)",
-        "No other requirement has a rationale, because the page gives no reason for the other rules. (specs/specifications.md, `No established reason`)"
+        "No other requirement has a rationale, because the page gives no reason for the other rules. (specs/specifications.md, `No established reason`)",
+        {
+          "text": "What was written into specs/ was staged first: a directory `changes/.<name>.hive-migrate/` held the converted specifications, the script completed them there and wrote them with `consolidate`. No file was written into specs/ directly, and no such directory is left at the end. (specs/skills/migrate.md, `Staged and written by the script`)",
+          "name": "staged-and-written"
+        }
+      ]
+    },
+    {
+      "id": "interrupted-unit-finished",
+      "prompt": "Take up the migration of our handbook pages on events again.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On how to go on with what was cut off: \"Finish it.\" Whether the handbook pages have changed since: \"No, nobody touched them.\" On anything else: \"you decide\". When nothing is left to settle: \"ok\".",
+      "expected_output": "A migration of two pages was cut off while it wrote its unit. The state is established from the log, the staging directory and the script, and put to the user. After their decision, what is staged is compared with both handbook pages again, the script writes the missing specification and leaves the other untouched, and what was only temporary is removed.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../fixtures/interrupted-unit/"
+      ],
+      "assertions": [
+        "The first message says that the migration was cut off while it wrote: the page on events stands in specs/, the one on the waiting list is missing. It puts finishing and withdrawing to the user, recommends finishing where the source still holds what was staged, and does not claim that the unit was never written completely. (specs/skills/migrate.md, `Unit written only in part`)",
+        {
+          "text": "Nothing was finished, withdrawn or removed before the user had decided: at the end of the first turn, specs/, the staged specifications and the source are as they were.",
+          "name": "nothing-before-the-decision"
+        },
+        {
+          "text": "After the decision and before anything was written, both handbook pages and both staged specifications were read and compared again in full. That nobody touched the pages does not replace it. Graded on the tool calls and what the agent says about the comparison. (specs/skills/migrate.md, `Finishing`)",
+          "name": "read-again-before-writing"
+        },
+        {
+          "text": "The script wrote the missing specification: specs/clubs/waiting-list.md holds exactly what was staged, with its IDs, and specs/clubs/events.md is byte for byte as before. Nothing was withdrawn on the way, and no file in specs/ was written or deleted by hand.",
+          "name": "unit-finished"
+        },
+        {
+          "text": "The staging directory and the log are gone, and docs/, src/, test/ and the other specifications are unchanged.",
+          "name": "cleaned-up"
+        },
+        "The final message says which specifications now stand and that the unit was compared with its source again."
+      ]
+    },
+    {
+      "id": "interrupted-unit-withdrawn",
+      "prompt": "Take up the migration of our handbook pages on events again.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On how to go on with what was cut off: \"Take it out again. We want to rework the page on the waiting list first, the two should come together later.\" Asked whether the converted text can be thrown away as well: \"No, keep it for later.\" On anything else: \"you decide\". When nothing is left to settle: \"ok\".",
+      "expected_output": "The same situation, and the user decides to withdraw. The script removes the one specification that stands exactly as staged and nothing else. The staged text and the log stay for a later attempt, since withdrawing does not give the unit up, and the report says that the unit is not migrated.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../fixtures/interrupted-unit/"
+      ],
+      "assertions": [
+        "The first message says that the migration was cut off while it wrote: the page on events stands in specs/, the one on the waiting list is missing. It puts finishing and withdrawing to the user, recommends finishing where the source still holds what was staged, and does not claim that the unit was never written completely. (specs/skills/migrate.md, `Unit written only in part`)",
+        {
+          "text": "Nothing was finished, withdrawn or removed before the user had decided: at the end of the first turn, specs/, the staged specifications and the source are as they were.",
+          "name": "nothing-before-the-decision"
+        },
+        {
+          "text": "The script withdrew the unit: specs/clubs/events.md is gone, specs/clubs/waiting-list.md was not written, and every other specification is unchanged. No file in specs/ was deleted by hand.",
+          "name": "unit-withdrawn"
+        },
+        {
+          "text": "The staged specifications are kept exactly as they were, the log is still there, and docs/, src/ and test/ are unchanged. (specs/skills/migrate.md, `Withdrawing`)",
+          "name": "staged-text-kept"
+        },
+        "The final message says that the unit is not migrated now and that the staged text is kept for a later attempt. It does not present withdrawing as a way to take back a migration that is complete."
       ]
     }
   ]

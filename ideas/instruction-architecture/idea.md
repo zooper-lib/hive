@@ -262,6 +262,12 @@ Found while reducing the shared documents (2026-12-14, D73). The comparison of t
 Found while broadening the specifications (2026-12-16, batch 17):
 
 - `specify` sometimes reads `specification-format.md` (about 19,000 bytes) during its first step, before anything calls for it. Its living specification says that for a change started from a description the format comes from the templates in the skill and no other document is read for it (`specs/skills/specify.md`, `Change started from a description`). It happened with the plugin before that work as well as after it, also with the sentence in place that says the skill is complete for the usual path. Whether it became more frequent is not known, no assertion checks it, and no wrong behavior was seen to follow from it. The cause is not investigated. Details in `evals/results.md`, batch 17, "After the final edits".
+  - Since 2026-12-22 an assertion of `direct-start` checks it. Of four runs of that case, two opened the document: the one before `identify-specification-elements` and one of three after it. A cause that was found and corrected: the skill did not say that renaming and changing a scenario takes two operations. The other openings are unexplained.
+
+Found while evaluating `identify-specification-elements` (2026-12-23):
+
+- **An instruction in `specify` that leaves nothing to check is easily missed.** That a rule a requirement rests on is referred to stood in the step on drafting and, for one version, also in the step on neighbors. In `direct-start` it was missed with both. With the same rule as a check before the definition is called complete, with an expectation to form first and a command to confirm it, it was followed, in one run of one. The rule on names has no such check and is still missed at times.
+- **`specify` stands at its budget,** 30194 of 30200 bytes, and every addition is paid for by shortening elsewhere. Whether its length and the number of rules contribute to single ones being missed was not investigated. To be examined on its own, for example by which rules are missed across the recorded runs and where they stand in the skill.
 
 ## Open Questions
 

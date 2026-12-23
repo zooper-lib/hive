@@ -10,7 +10,7 @@ The change `make-quality-judgments-trustworthy` (closed 2026-12-22) gave graders
 
 - **Grades that do not count for an invalid reference:** 10 of the 257 grades of the reassessment, 2 of the 72 of the calibration. Mostly a quote with the event log's JSON around it; also a wrong line, an altered quote, a file of the grader's own, and the grader's own first reading. The guide now forbids each of these, so another sentence in it is unlikely to help.
 - **What it costs:** an assertion that rests on the grade alone stays unresolved, so a run can end `inconclusive`. No wrong verdict came of it. One detection claim was lost for this reason alone (`design-question`, `ideas/implement-coverage-follow-up/`).
-- **Files outside the folder:** 2 of the 55 sessions of the reassessment kept a file of their own under `/tmp`. They were invalid and replaced.
+- **Files outside the folder:** 2 of the 55 sessions of the reassessment kept a file of their own under `/tmp`. They were invalid and replaced. In the evaluation of `identify-specification-elements` it was 3 of 25. The four later sessions there got one more sentence in the brief, that every helper file stays inside the folder and never goes to `/tmp`, and all four were valid. Four sessions do not show that the sentence is the reason. An invalid session costs a whole session and, until it is repeated, every assertion of its run.
 
 ### Records nobody is told about
 
@@ -46,7 +46,7 @@ No agent worked in the runs of that change, so none of its findings shows a defe
 
 - A lookup of the references the grader can run before it finishes, or a lookup that accepts a quote with the log's JSON around it. Either would have to keep a wrong reference from passing.
 - `submit` or `check` says that a file of observations holds violations.
-- A small command in the repository that starts grading sessions as the results describe.
+- A small command in the repository that starts grading sessions as the results describe, with the sentence on helper files in its brief or with a temporary folder inside the grader's folder.
 
 ## Open Questions
 

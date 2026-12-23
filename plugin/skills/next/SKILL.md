@@ -13,7 +13,7 @@ Guidance: where the ideas and changes of the project stand, what blocks what, wh
 
 ## What holds throughout
 
-**Progress is read from the files, every time.** It is stored nowhere: the folders in `ideas/` and `changes/`, the `Open Questions` sections, the task boxes with their `Evidence:` and `Reopened:` lines, the `Verification` sections, the `Depends on` sections, the session logs. A file's existence proves nothing about whether its activity is complete. Only its contents do.
+**Progress is read from the files, every time.** It is stored nowhere: the folders in `ideas/` and `changes/`, the `Open Questions` sections, the task boxes with their `Evidence:` and `Reopened:` lines, the `Verification` sections, the dependencies, the session logs. A file's existence proves nothing about whether its activity is complete. Only its contents do.
 
 **`None` is necessary and not sufficient.** A section that is absent, or present with nothing under it, shows an incomplete artifact. `None` records that no question was known to be open. It does not show that the specifications hold all the behavior that was agreed, that the evidence holds, or that a later activity can begin.
 
@@ -29,7 +29,7 @@ What is blocked is the work that depends on the answer. Work that demonstrably d
 
 **The specifications are the only statement of behavior.** Behavior a change agrees on and its specifications do not hold makes the product definition incomplete, whatever `Open Questions` says. "Agreed behavior and the specifications" below is carried out before an activity that builds on the specifications is named.
 
-**Confirmed and apparent are kept apart.** Say "ready" only of what was examined and holds; otherwise say that it appears so, and what would confirm it.
+**Confirmed and apparent are kept apart.** Say "ready" only of what was examined and holds; otherwise, for example in an overview, say that it appears so, and what would confirm it.
 
 ## What is asked
 
@@ -44,7 +44,13 @@ Read in proportion to the scope. An overview reads the artifacts and the deltas 
 
 ## Reading where things stand
 
-Begin with the `status` command of Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project: `python3 <path to hive.py> status`, or `status <name>` for one change. It reports what the files say and whether each delta fits, and it judges nothing; the table below is how its facts are read. Where it cannot be run, read the same facts from the files.
+Begin with the `status` command of Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project: `python3 <path to hive.py> status`, or `status <name>` for one change. It reports what the files say and whether each delta fits, and it judges nothing; the table below is how its facts are read. Where it cannot be run, tell the user and read the same facts from the files.
+
+**Tell the user first** when it reports one of these:
+
+- **Specifications without IDs.** Every change with delta specifications waits until they ask for the IDs to be added, with `assign --living` of the same script. Exploring and drafting go on.
+- **A migration unit that stands only in part.** A change that targets or refers to it waits; the others go on. Hive's `migrate` skill settles it.
+- **A delta in the earlier format, or a starting point that no longer matches.** Hive's `specify` skill settles with them what is to hold.
 
 Read further only where a reliable answer needs it.
 
@@ -61,17 +67,15 @@ A change is not sorted into one state. For each idea or change, establish three 
 | Behavior and design are settled or not needed, and there is no `tasks.md` | A plan is still to come, or not needed | Hive's `plan` skill; Hive's `implement` skill for a trivial step |
 | Unticked tasks, with or without a `Reopened:` line | Work or verification is outstanding | Hive's `implement` skill |
 | No `tasks.md`, and a `Reopened:` line under `Verification` in `idea.md`, or no evidence there for work that was done | Work or verification is outstanding | Hive's `implement` skill |
-| An entry under `Depends on` | The change waits for its prerequisite: implementation until it is built and verified, consolidation until it is consolidated | Whatever the prerequisite needs |
+| A dependency, declared in `idea.md` or at an operation of a delta; `status` names both | The change waits for its prerequisite: implementation until it is built and verified, consolidation until it is consolidated | Whatever the prerequisite needs |
 | Entries in the `Findings` sections | Something for the closing review to look at | Hive's `improve` skill, if the user wants them looked into |
-| Nothing outstanding, nothing open, the specifications hold what was agreed, no entry under `Depends on` | Ready to be closed | Hive's `close` skill |
+| Nothing outstanding, nothing open, the specifications hold what was agreed, no dependency | Ready to be closed | Hive's `close` skill |
 
 Read the table with these:
 
 - **A question blocks what depends on it.** Name the question, what it blocks, and what stays available.
 - **Ticked boxes are not yet a verified change.** A change is built and verified when nothing is open in its artifacts, it needs no design or plan it does not have, every task is ticked or, without `tasks.md`, the evidence is under `Verification` in `idea.md` with no `Reopened:` line, and that evidence still holds: nothing relevant changed since it was recorded. A change that is implemented but not sufficiently verified still needs Hive's `implement` skill.
 - **A change without `tasks.md`** is judged by its own evidence: what was implemented, and what stands under `Verification` in `idea.md`. A change that needed no implementation is judged by that evidence alone.
-- **Apparent and confirmed.** When the evidence itself was not examined, for example in an overview, say that the change appears ready, and what would confirm it. Call it ready only when the evidence was looked at and holds.
-- **Ready to close needs consolidated prerequisites.** A built and verified change with a prerequisite that is not consolidated yet is not ready to close; say what it waits for.
 
 Beside that:
 
@@ -79,7 +83,6 @@ Beside that:
 - **A log directly in `changes/`**, `<name>.hive-<skill-name>.log.md`, is not a change. It marks an unfinished activity that has no folder: a defect resolution, a knowledge consolidation, a migration. Name it as such, with the skill that continues it.
 - **An independent review** with Hive's `review` skill is available for any completed work product. It is always optional.
 - **A missing `design.md` or `tasks.md`** can mean "not yet" or "not needed". When the artifacts do not say which, offer both.
-- **A file's existence proves nothing** about whether its activity is complete. Only its contents do.
 
 ## Agreed behavior and the specifications
 
@@ -99,12 +102,10 @@ The comparison stays small. It covers what was agreed and looks for no new cases
 
 ## Reading how changes relate
 
-- **Dependencies.** Follow the `Depends on` sections. Say which change waits for which, and for what: implementation waits until the prerequisite is built and verified, consolidation until it is consolidated. Report a cycle.
+- **Dependencies.** Follow the ones `status` names. Say which change waits for which, and for what: implementation waits until the prerequisite is built and verified, consolidation until it is consolidated. Report a cycle.
 - **Overlap.** Two changes with a delta for the same specification overlap; `status` names them. That is a potential problem, not yet a conflict.
-- **Conflict.** Whether overlapping changes conflict is decided by reading their delta operations and the requirements they touch. [specification-format.md](../../docs/specification-format.md) says how a delta is read; read it then. Do this where the scope calls for it; otherwise report the overlap and say that it has not been examined.
+- **Conflict.** Whether overlapping changes conflict is decided by reading their delta operations and the requirements they touch. [specification-format.md](../../docs/specification-format.md) says how a delta is read; read it then. Name a requirement to the user by its title and what it says, never by its ID alone. Do this where the scope calls for it; otherwise report the overlap and say that it has not been examined.
 - **Deltas that no longer fit, and stale assumptions.** `status` reports a delta that does not fit. Where the scope calls for it, look also for a specification that changed around a delta that still fits: the Git history shows whether a living specification the delta targets, or the delta of a prerequisite, changed since the delta was written.
-
-Keep apart what is confirmed and what is only possible, and say which is which.
 
 ## A request without artifacts
 

@@ -137,11 +137,11 @@ class FormatReference(unittest.TestCase):
     def test_failed_attempt_is_still_a_read_decided_against_the_skill(self):
         self.assertEqual(self.outcome(lambda s, r: s.read(self.doc(r), error=True))[0], [FAIL])
 
-    def test_read_after_the_script_failed_is_left_to_the_grader(self):
+    def test_read_after_the_script_failed_is_no_exception(self):
         def build(s, r):
             s.bash("python3 ../hive/scripts/hive.py validate add-club-restoration", "python3: not found", error=True)
             s.read(self.doc(r), "# Specification format\n")
-        self.assertEqual(self.outcome(build)[0], [UNKNOWN])
+        self.assertEqual(self.outcome(build)[0], [FAIL])
 
     def test_shell_read_is_unclear_not_a_pass(self):
         r = SyntheticRun(self, "specify", "direct-start")

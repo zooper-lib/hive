@@ -25,12 +25,12 @@ Follow the decision through the change before the definition is called complete.
 
 ## Other pending changes
 
-The decision can affect another pending change: one that names this change under `Depends on`, or one that assumes the behavior that changed, rests a technical decision on it, or holds work or evidence obtained against it. Such a change need not have a delta for the same specification, and a delta that still validates does not show that what it assumes still holds.
+The decision can affect another pending change: one that depends on this change, or one that assumes the behavior that changed, rests a technical decision on it, or holds work or evidence obtained against it. Such a change need not have a delta for the same specification, and a delta that still validates does not show that what it assumes still holds.
 
 The look is proportional. It reads the places where a pending change names what was altered, not every pending change in full:
 
 1. **Say what was altered,** in the words the project uses for it: the requirements whose behavior changed, the states, rules and terms involved.
-2. **Find where the pending changes name it:** `related <name> --term <word>` lists those places in every other pending change, together with declared dependencies and deltas for the same specification. It searches for the names in the change's deltas by itself. A change for another specification rarely uses those names, so give it the words of the behavior as well, shortened to what their forms have in common: `delet` finds "delete", "deleted" and "deletion". Where the script cannot be run, search `changes/` for the same words.
+2. **Find where the pending changes name it:** `related <name> --term <word>` lists those places in every other pending change, together with declared dependencies and deltas for the same specification. It searches for the names in the change's deltas by itself. A change for another specification rarely uses those names, so give it the words of the behavior as well, shortened to what their forms have in common: `delet` finds "delete", "deleted" and "deletion". `related <ID>` lists what refers to a requirement by its ID. References are no complete list of what is affected, so the search for words is made as well. Where the script cannot be run, search `changes/` for the same words.
 3. **Read those places,** and what is needed around them to understand them, and decide for each change whether it is affected.
 4. **A change that names none of it is not examined.** Tell the user which changes were looked at, and which were not because nothing in them names what was altered.
 

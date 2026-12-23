@@ -41,7 +41,7 @@ The log must never be needed to understand or check the resulting work. Whoever 
 
 ## Writing it
 
-- The log is created when a later session will need working context that belongs in no artifact, usually when a substantial activity is interrupted. It is never created as a matter of course and never as an empty file.
+- The log is created when a later session will need working context that belongs in no artifact, usually when a substantial activity is interrupted. It is never created as a matter of course and never as an empty file. The one exception is a migration, see below.
 - Once it exists, it is appended to as the work goes.
 - Entries are dated, in chronological order, and appended. An earlier entry is not rewritten; a correction is a new entry.
 - When a session stops before the activity is complete, its last entry says where to resume.
@@ -56,6 +56,15 @@ The log must never be needed to understand or check the resulting work. Whoever 
 - Resume at: naming of the archive event.
 ```
 
+## The log of a migration
+
+While Hive's `migrate` skill has specifications staged in `changes/.<name>.hive-migrate/`, its log is mandatory. It is written before that directory is created, and says what the directory cannot show by itself:
+
+- the name of the directory, what the unit is, and the path under `specs/` of every specification of the unit;
+- directly after Hive's script reported the unit as written, a dated entry that says so, with the files it created.
+
+Here the log is needed to tell an interrupted migration from a finished one, so it is kept at least until the directory is gone.
+
 ## Resuming
 
 1. Look for the log of this activity. When several logs of the same skill exist, pick the one whose name and content match; when that is unclear, ask.
@@ -65,7 +74,7 @@ The log must never be needed to understand or check the resulting work. Whoever 
 
 ## What a log tells about progress
 
-- An existing log shows that an activity was started and may need to be continued.
+- An existing log shows that an activity was started and may need to be continued. In the log of a migration, the entry that a unit was written is evidence of that; a missing entry shows nothing.
 - A missing log shows nothing. Logs are created only when needed, so an unfinished activity may have none.
 - Whether an activity is complete, and what is blocked, is read from the artifacts alone.
 

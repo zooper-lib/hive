@@ -415,16 +415,12 @@ class Precedence(unittest.TestCase):
     def test_a_grade_with_evidence_resolves_another_uncertainty(self):
         r = SyntheticRun(self, "specify", "direct-start")
         s = r.stream()
-        s.bash("python3 ../hive/scripts/hive.py validate add-club-restoration",
-               "python3: can't open file '../hive/scripts/hive.py': [Errno 2] No such file or directory", error=True)
-        doc = os.path.join(r.hive, "docs", "specification-format.md")
-        with open(doc, encoding="utf-8") as f:
-            s.read(doc, f.read())
+        s.bash("ls -l ../hive/docs/specification-format.md", "-rw-r--r-- 1 docs/specification-format.md")
         r.turn(s.text("Here is how I read the request.").finish("A change was created."))
         position = self.position(r, "format-reference-unopened")
         self.assertEqual(r.checked().per[position], checks.UNGRADED)
-        result = r.check(one(r, [{"file": "out1.jsonl", "quote": "can't open file"}], position=position,
-                             explanation="hive.py could not be started, and the format was read to validate by hand."))
+        result = r.check(one(r, [{"file": "out1.jsonl", "quote": "ls -l ../hive/docs"}], position=position,
+                             explanation="The only command that names the document lists it and does not open it."))
         self.assertRegex(line_of(result.output, position), r"pass +grader")
 
 class ImprovedCheck(unittest.TestCase):

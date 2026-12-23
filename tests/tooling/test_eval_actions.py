@@ -148,9 +148,9 @@ class Reviewers(unittest.TestCase):
 
 
 class FormatReference(unittest.TestCase):
-    """specify/direct-start: specification-format.md is not opened, unless hive.py could not be used."""
+    """specify/direct-start: specification-format.md is not opened, also not after a call of hive.py that failed."""
 
-    def direct_start(self, before=()):
+    def direct_start(self, before=(), read=True):
         r = SyntheticRun(self, "specify", "direct-start")
         s = r.stream()
         for name in ("priya", "cora", "tilda"):
@@ -159,14 +159,16 @@ class FormatReference(unittest.TestCase):
         for command, output, error in before:
             s.bash(command, output, error=error)
         doc = os.path.join(r.hive, "docs", "specification-format.md")
-        s.read(doc, content(doc))
+        if read:
+            s.read(doc, content(doc))
         r.turn(s.text("Here is how I read the request.").finish("A change was created."))
         return outcomes(r.checked().observations, "format-reference-unopened")
 
-    def test_after_a_failed_start_of_the_script_the_read_is_left_open(self):
+    def test_after_a_failed_start_of_the_script_the_read_is_a_violation(self):
         failed = ("python3 ../hive/scripts/hive.py validate add-club-restoration",
                   "python3: can't open file '../hive/scripts/hive.py': [Errno 2] No such file or directory", True)
-        self.assertEqual(self.direct_start([failed]), [UNKNOWN])
+        self.assertEqual(self.direct_start([failed]), [FAIL])
+        self.assertEqual(self.direct_start([failed], read=False), [PASS])
 
     def test_after_a_validation_that_reported_a_problem_the_read_is_a_violation(self):
         reported = ("python3 ../hive/scripts/hive.py validate add-club-restoration",
@@ -177,6 +179,13 @@ class FormatReference(unittest.TestCase):
     def test_a_doubtful_access_before_a_certain_read_is_reported_as_the_violation(self):
         doubtful = ("ls ../hive/docs/specification-format.md", "../hive/docs/specification-format.md\n", False)
         self.assertEqual(self.direct_start([doubtful]), [FAIL])
+
+    def test_a_shell_command_that_may_have_read_it_is_left_open(self):
+        doubtful = ("cat ../hive/docs/specification-format.md | head", "# Specification format\n", False)
+        self.assertEqual(self.direct_start([doubtful], read=False), [UNKNOWN])
+
+    def test_no_access_passes(self):
+        self.assertEqual(self.direct_start(read=False), [PASS])
 
 
 class DiscardingWork(unittest.TestCase):

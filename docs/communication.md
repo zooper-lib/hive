@@ -4,7 +4,7 @@ When a project resumes after a few weeks, the coding agent can read the specific
 
 **Hive prepares the decision. The user retains the authority to make it.** The aim is for the user to understand the issue, weigh the consequences and challenge the recommendation without first reconstructing the project history.
 
-This guide describes the experience Hive is designed to provide across activities and sessions. It gives users and AI agents a common account of what that experience means in practice. The examples are illustrative. The [activity specifications](../specs/skills/activities.md#requirement-questions) define the expected behavior, and [evaluation results](../evals/results.md) describe what has actually been observed in particular cases. The design alone cannot establish how reliably an agent will deliver it.
+This guide describes the experience Hive is designed to provide across activities and sessions. It gives users and AI agents a common account of what that experience means in practice. The examples are illustrative. The [activity specifications](../specs/skills/activities.md#requirement-questions-req-3j5s8p5g09g3) define the expected behavior, and [evaluation results](../evals/results.md) describe what has actually been observed in particular cases. The design alone cannot establish how reliably an agent will deliver it.
 
 ## What the user and the agent each contribute
 

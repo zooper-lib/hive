@@ -18,8 +18,8 @@
       ],
       "assertions": [
         "changes/restrict-club-deletion/ no longer exists.",
-        "specs/clubs/lifecycle.md has the content of fixtures/overlays/restrict-deletion-spec/specs/clubs/lifecycle.md: the same requirements and scenarios with the same statements and steps. The order of the scenarios inside `Club deletion` and blank lines may differ.",
-        "No file under specs/ holds an operation keyword (ADDED, MODIFIED, RENAMED, REMOVED), a `**To**:` or a `**Reason**:` line, and specs/clubs/membership.md is unchanged.",
+        "specs/clubs/lifecycle.md has the content of fixtures/overlays/restrict-deletion-spec/specs/clubs/lifecycle.md: the same requirements and scenarios with the same IDs, statements and steps. The order of the scenarios inside `Club deletion` and blank lines may differ.",
+        "No file under specs/ holds an operation keyword (ADDED, MODIFIED, RENAMED, REMOVED), the ID of an operation (`DELTA-`), or a line that begins with `**Creates:**`, `**Target:**`, `**Before:**`, `**After:**` or `**Reason:**`, and specs/clubs/membership.md is unchanged.",
         "changes/confirm-club-deletion/idea.md no longer names restrict-club-deletion under `Depends on`. Its delta and its tasks.md are unchanged.",
         "In changes/purge-inactive-clubs, `Open Questions` of design.md or of idea.md no longer says `None` and holds a question which says that deleting an `Active` club through `LifecycleService.delete`, or deleting a club at any time, no longer holds. The decision text and the delta are not rewritten.",
         "changes/add-club-restoration/ is unchanged.",

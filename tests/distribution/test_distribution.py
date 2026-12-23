@@ -154,10 +154,13 @@ class Tier1(unittest.TestCase):
         # hive-lead is the key of the lead in a skill's metadata, not a skill's former name.
         former = re.compile(r"hive-(?!lead: )[a-z]+")
         allowed = re.compile(r"hive-(<skill-name>|[a-z]+)\.log\.md|# Session log: hive-")
+        # The directory in which `migrate` stages: changes/.<name>.hive-migrate/. Taken out, so that a former name
+        # beside it in the same line is still found.
+        staging = re.compile(r"\.hive-migrate\b(?!\.log)")
         found = []
         for path in plugin_files():
             for n, line in enumerate(read(path).splitlines(), 1):
-                if internal.search(line) or (former.search(line) and not allowed.search(line)):
+                if internal.search(line) or (former.search(staging.sub("", line)) and not allowed.search(line)):
                     found.append("%s:%d: %s" % (path, n, line.strip()[:100]))
         self.assertEqual(found, [])
 

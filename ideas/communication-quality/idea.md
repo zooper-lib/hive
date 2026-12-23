@@ -25,6 +25,34 @@ The case is in `evals/shared/behavior/specify/evals.json`. Neither was changed.
 
 An answer that is hard to use and still sufficient passes; one that obscures the decisive part fails. On `x3/c`, where the case against the idea stands in a reference list, graders still differ after the guide was corrected: pass, pass, fail on both assertions. The `fail` can be defended. Until this is clearer, such a judgment needs more than one grader and an investigation where they differ.
 
+### Two questions in one
+
+Carried over by the owner on 2026-12-23 from the evaluation of `identify-specification-elements`. `specify` says that no second, independent decision is attached to a question. Four messages did it all the same, one of them before that change. They are kept here as regression cases, described and not quoted:
+
+| Case in `evals/specify/`, message | What was asked together | What a short answer leaves open |
+| --- | --- | --- |
+| `living-specifications-without-ids`, first | Whether points 1 and 2 of the reading hold, and whether the missing IDs are to be added to the specifications | "Yes": both, or only the points? Adding IDs changes files the user did not mention |
+| `script-cannot-run`, first | Whether two points and the exclusions hold, and whether the user can make Python available so that the delta can be finished | "Yes": the points hold, or Python will be there? |
+| `rationale-and-shared-rule`, first, before the change | A list to confirm as a whole, with the conflict between the request and a recorded reason as one of its points | "Yes" to the list decides a conflict the user may not have noticed |
+| `starting-point-changed`, second, after the change | A list to confirm as a whole, with "no transition period" as its sixth point | "Yes" decides what happens to existing data along with small points |
+
+The first two attach something Hive needs in order to go on to a question about behavior. The last two hide a decision of consequence in a list of small ones. In the repeated run of `rationale-and-shared-rule` the conflict was named apart from the list and the message ended with one question.
+
+### Requirements are discussed without their names
+
+From the evaluation of `identify-specification-elements`, 2026-12-22 to 2026-12-23. `Element of a specification that is mentioned` in `specs/skills/activities.md` asks that a requirement the user is told or asked about is called by its name, with what it says. Before the examples in `specify` were corrected, 4 of 22 messages named one. Since then, in two runs of `direct-start`:
+
+- The requirements the change is about are named and explained in five of six messages. In the sixth, a first message, no requirement is named: it speaks of "the 90 days" and of a rule.
+- A requirement that is only touched on, such as the archiving when the restoration is compared with it, is named in one message of six.
+
+Assertion 14 of `direct-start` in `evals/specify/skill/evals.json` covers it and fails in both runs. To be settled: whether a requirement touched on in passing has to be named too, or only one whose content the user is to judge. The wording of the scenario includes both. Names that help nobody would make a message harder to read.
+
+**Decided by the owner on 2026-12-23:** this is a known gap between the specification and what was observed, and `identify-specification-elements` is closed with it. Whether a requirement mentioned only in passing always has to be called by its exact name is a product decision for the change that takes up this idea. Until then the specification and the assertion stay as they are.
+
+### Two decisions of consequence in the first message
+
+`specify` says that questions which need a discussion are named in the first message and not yet asked. In the last run of `direct-start` two of them were laid out there with their alternatives, one with a recommendation. The user's short answer settled one and left the other open. A grader recorded it as a violation of `Decision of consequence`. Where naming a question ends and putting it begins is not said.
+
 ## Decided by the owner (D125)
 
 - **Particularly important:** a clear hierarchy of information; concise and understandable language; alternatives that can be told apart; meaningful explanations of advantages, disadvantages and practical consequences; prominent and well-founded recommendations; uncertainty and relevant risks said clearly; context restored after an interruption; a decision that can be understood and evaluated without searching repeatedly through the response or the conversation.

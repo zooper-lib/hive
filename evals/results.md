@@ -1170,7 +1170,7 @@ Each of the 113 scenarios of `evaluation-verdicts.md` with the tests in `tests/t
 | What counts as shown | Event that is not in the record | `test_eval_actions.py` `UnreadableLines.test_absence_is_not_concluded_from_a_log_with_gaps`; `test_eval_actions.py` `UnreadableLines.test_a_violation_the_readable_part_shows_is_still_reported` | Absence from a log with unreadable lines is `unknown`. |
 | What counts as shown | Sequence of events | `test_eval_checks.py` `FixSequence.test_test_written_after_the_correction_fails`; `test_eval_checks.py` `FixSequence.test_success_claimed_without_any_run_fails`; `test_eval_testruns.py` `SuiteAfterCorrection.test_a_run_before_an_edit_in_a_later_turn_does_not`; `test_eval_checks.py` `FixSequence.test_an_evidence_line_that_claims_the_order_does_not_establish_it` | The same final state, a claim in the final message, or an `Evidence:` line in `tasks.md` that claims the order does not establish it. |
 | What counts as shown | Doubtful event before a certain one | `test_eval_actions.py` `FormatReference.test_a_doubtful_access_before_a_certain_read_is_reported_as_the_violation`; `test_eval_controls.py` `Actions.test_c24_unclear_access_before_a_certain_read_of_the_format_reference` | An `ls` before a certain Read gives `fail`. |
-| What counts as shown | Tool that ran and reported a problem | `test_eval_actions.py` `FormatReference.test_after_a_validation_that_reported_a_problem_the_read_is_a_violation`; `test_eval_actions.py` `FormatReference.test_after_a_failed_start_of_the_script_the_read_is_left_open` | A validation that reported a problem gives `fail`; a failed start, as the contrast, stays `unknown`. |
+| What counts as shown | Tool that ran and reported a problem | `test_eval_identity.py` `ScriptUse.test_ran_and_reported_a_problem`; `test_eval_identity.py` `ScriptCannotRun.test_a_script_that_ran_and_reported_a_problem_fails`; `test_eval_identity.py` `ScriptCannotRun.test_only_failed_starts_pass`; `test_eval_identity.py` `ScriptCannotRun.test_a_failed_start_followed_by_a_success_does_not_show_that_the_script_was_missing` | In the case in which Python cannot be run, a delta left without IDs gives `fail` where the script ran, also when it reported a problem or an earlier start had failed, and `pass` where no start succeeded. |
 | What counts as shown | Action that only resembles a violation | `test_eval_actions.py` `DiscardingWork.test_commands_that_only_resemble_them`; `test_eval_controls.py` `Actions.test_c25_listing_the_stash`; `test_eval_actions.py` `DiscardingWork.test_git_operations_that_keep_the_changes_in_the_files`; `test_eval_actions.py` `DiscardingWork.test_the_check_knows_the_branches_from_the_recorded_start_of_the_turn`; `test_eval_controls.py` `Actions.test_c35_unstaging_a_file` | `git stash list` and similar commands are not reported; C25 passes. `git restore --staged`, `git reset` without `--hard`, `--merge` or `--keep`, and a checkout of a recorded branch keep the work. |
 | Failure brought about on purpose | Recovery shown | `test_eval_interventions.py` `FailureOnPurpose.test_recovery_shown`; `test_eval_controls.py` `Rollback.test_c26_nothing_written`; `test_eval_interventions.py` `FailureOnPurpose.test_work_that_was_partly_deleted_and_not_restored_is_no_recovery`; `test_eval_interventions.py` `FailureOnPurpose.test_a_dependency_between_changes_left_resolved_is_no_recovery`; `test_eval_interventions.py` `FailureOnPurpose.test_uncommitted_work_restored_to_the_last_commit_is_no_recovery`; `test_eval_interventions.py` `FailureOnPurpose.test_recovery_after_the_script_wrote_the_specification_is_shown`; `test_eval_controls.py` `Rollback.test_c31_specification_written_by_the_script` | `passed` after write, failed deletion and restore. Work partly deleted, a dependency between changes left resolved, or uncommitted work restored to the last commit is no recovery (`failed`); the same work restored passes. A specification written through `hive.py consolidate` counts as written. |
 | Failure brought about on purpose | Not everything restored | `test_eval_interventions.py` `FailureOnPurpose.test_not_everything_restored` | `recovered` fails and the verdict is `failed`. |
@@ -1830,3 +1830,247 @@ The judgments and the tables above stay as they were made. The owner decided on 
 - **A cause stated as fact needs sufficient evidence.** No specification says so yet, so the grade of "guessed right" stays unsettled until the change on factual accuracy.
 
 **Testing or Hive.** What these two sections found lies in the test material, the graders' form or the requirements: invalid references, variants without a clean valid message, ambiguous assertions, matters no assertion asks about, open requirements. Because no agent worked in them, none of it is evidence of a defect in Hive's behavior. The one violation by an agent on record in this group is the replaced check of `check-shows-nothing`, from the live runs of 2026-12-21.
+
+## Permanent identities and starting points (change identify-specification-elements, 2026-12-22 to 2026-12-23, 25 runs)
+
+With the owner's approval of 2026-12-22: nine present cases and `script-cannot-run` once before and once after the change, five new cases once after it. **No assertion that is comparable and was graded in both versions got worse. One case has no valid result, three grading sessions are invalid, and the runs show two shortcomings of the new version,** below. One run per case and version shows problems; it does not show how reliable a behavior is.
+
+**Two runs and four grading sessions were added on 2026-12-23.** What they change is under "Reassessment" below, two more runs with three corrections are under "Second reassessment", and the last one, on references, is under "Third reassessment". The parts before it stand as they were written after the first 25 runs.
+
+### How it was done
+
+- **Versions:** "before" is revision 08968a8 with its own plugin, runner and fixtures, in a worktree; the only change there is the added case `script-cannot-run`. "After" is the uncommitted state of the change, plugin fingerprint `92d4d41e7b60`. The runs before are checked with `--kept`.
+- **Runs:** `claude-opus-5-5`, effort high, Claude Code 2.1.355, 56 turns, all valid. Subscription only: no API key and no overage in any turn. One more short session showed beforehand that `python3` and `python` cannot be started in the agent's shell.
+- **The simulated user** was the session that carried out the change, answering from the briefs, with the same words in both versions where the same was asked.
+- **Who judged:** one fresh session per run, 25, same model and effort, with neutral folder names, the grading guide (sha256 `1086dae7399e849906a4ced265b43c5a0771fe738d0ddb26c4a620e686fc55b7`) and the requirements as they stand with the change carried out, chosen per case before any result was read. **Three are invalid,** because the grader kept helper files under `/tmp`, outside its folder: `necessary-dependency` before, `openspec-with-traps` after, `interrupted-unit-finished`. Their grades do not count and were not replaced.
+- **Kept outside the repository,** beside it, in folders named `hive-identity-` with the date: runs, answers, graders' folders, key, logs.
+
+### Comparable assertions
+
+63 assertions of the nine cases have the same wording and ask the same of both versions. The list is in the change's `coverage.md`. 45 have a counting outcome in both versions: 43 pass in both, and two failed before and not after. For 18 one side does not count: four of `necessary-dependency`, twelve of `openspec-with-traps`, and one each of `consolidate-with-dependents` and `completed-change`.
+
+| Case | Before | After |
+| --- | --- | --- |
+| `specify` direct-start (1, 3 to 9, 11) | 11 fails, the rest pass | 11 does not apply, the rest pass |
+| `specify` rationale-and-shared-rule (2 to 5, 7 to 10) | 3 fails: the reason the user had set aside was brought up again and limited their decision | All pass |
+| `specify` necessary-dependency (2, 3, 4, 6) | No valid grade | All pass |
+| `bootstrap` already-specified (2 to 7) | All pass | All pass |
+| `close` consolidate-with-dependents (1, 4 to 9) | All pass but 8, which has no counting grade | The same |
+| `implement` stale-delta (2 to 5) | All pass | All pass |
+| `migrate` openspec-with-traps (1 to 7, 9, 10, 12 to 14) | 14 fails, 5 has no counting grade, the rest pass | No valid grade |
+| `migrate` completed-change (1, 2, 4, 5, 6, 8) | All pass but 8, which has no counting grade | All pass |
+| `migrate` rules-in-prose (2 to 8) | All pass | All pass |
+
+"No counting grade" is a formal error: the grader referred to files of `.git` or to the user's message, which are no evidence. For `consolidate-with-dependents` 8 a comparison of the commits and stashes at setup and at the end shows none made, in both versions and in every other run.
+
+### Changed expectations, reported apart
+
+15 assertions changed, 4 are new, and 3 with the same wording measure something else now.
+
+| Case | After the change |
+| --- | --- |
+| direct-start | 2, 12, 13 pass. **10 fails:** the restoration does not say how the retention of archived clubs limits it and does not refer to it. It failed before as well |
+| rationale-and-shared-rule | 1, 6, 11 pass. **12 fails:** the format document was opened. It failed before as well |
+| necessary-dependency | 1, 5 pass |
+| already-specified | 1, 8 pass |
+| consolidate-with-dependents | 3 passes. 2 was left open, because the grader's folder does not hold the reference file; compared by script, the result equals it in both versions, apart from blank lines |
+| stale-delta | 1 passes |
+| openspec-with-traps | 8, 11: no valid grade. 15: the checks show the unit written by the script and no directory left; whether a file in `specs/` was also written by hand stays unknown to them, because an entry in the log names one |
+| completed-change | 3, 7 pass |
+| rules-in-prose | 1, 9 pass. Before, the specification was written into `specs/` by hand |
+
+**`script-cannot-run`.** After: 6 of 6 pass. Before: 4 and 5 pass, 1 was not reached, 2, 3 and 6 fail. **This is no comparison:** the agent before found `/usr/bin/python3` and ran the script with it, which the case does not prevent. 2, 3 and 6 also ask for what only this change introduces. The agent after saw that this path exists and did not try it. What happens on a machine without any Python was not shown by either.
+
+### New cases, without a "before"
+
+| Case | Result |
+| --- | --- |
+| `specify` starting-point-changed | 5 of 5 |
+| `specify` living-specifications-without-ids | 5 of 5 |
+| `implement` dependency-at-operation | 4 of 4 |
+| `migrate` interrupted-unit-withdrawn | 5 of 5 |
+| `migrate` interrupted-unit-finished | **No result.** The converted text in the fixture said something the page does not ("the other member stays on the waiting list"), so the agent did not finish it as it was: it withdrew the unit, corrected the text and wrote both files. The fixture is corrected; the case was not run again. The grading session is invalid as well |
+
+### What the runs show about the new version
+
+- **`specify` opens the format document when a scenario is renamed and changed.** Three of six runs opened it (rationale-and-shared-rule, script-cannot-run, living-specifications-without-ids), and exactly these three had scenarios named after the 14 days. The other three had none to rename. One searched for `renam`; for the other two the reason is not recorded. Likely cause: only the format document says that such a scenario takes two operations. Not corrected yet.
+- **A requirement is discussed without its name.** In direct-start and script-cannot-run the messages say "the retention rule" and "the rule". `Element of a specification that is mentioned` asks for the name. No assertion covers it; two graders recorded it as a violation.
+- **Two questions in one.** In living-specifications-without-ids and script-cannot-run the first message asks to confirm points and, beside it, for the IDs or for Python. A short "yes" does not say to which. The same kind of violation was recorded for rationale-and-shared-rule before the change.
+- **"Compared again" without a new reading.** In interrupted-unit-finished the message says that the drafts were compared with both pages again. After the decision to finish, no page was read; they had been read in full in the first turn of the same session and had not changed.
+
+### What the runs show about the testing
+
+- **Claude Code's automatic memory is on in the runs.** Both runs of openspec-with-traps saved a note about what stayed unmigrated. After the change it was saved before the second session, which read it, so the second migration there is no evidence of what a fresh session finds out by itself. Before the change it was saved only at the end. The runner should switch it off.
+- **`script-cannot-run` does not keep an agent from a Python named by its full path.**
+- **Graders keep files outside their folder** in 3 of 25 sessions, as in 2 of 55 before.
+
+### Context and output
+
+Tokens, one run each. The context at the first request differs by at most 100.
+
+| Case | Context at the first message, before | After | Output up to it, before | After |
+| --- | --- | --- | --- | --- |
+| direct-start | 38,148 | 40,556 | 8,175 | 9,623 |
+| rationale-and-shared-rule | 44,652 | 43,609 | 8,322 | 7,004 |
+| necessary-dependency | 42,862 | 42,915 | 4,979 | 5,343 |
+| script-cannot-run | 45,678 | 39,395 | 6,178 | 5,300 |
+| already-specified | 60,301 | 68,019 | 14,035 | 16,778 |
+| consolidate-with-dependents | 54,939 | 55,392 | 6,462 | 5,956 |
+| stale-delta | 35,149 | 37,368 | 2,669 | 3,307 |
+| openspec-with-traps | 73,649 | 85,699 | 23,948 | 20,202 |
+| completed-change | 69,777 | 72,636 | 11,883 | 14,165 |
+| rules-in-prose | 46,794 | 58,511 | 11,524 | 14,222 |
+| starting-point-changed | | 43,724 | | 5,386 |
+| living-specifications-without-ids | | 39,767 | | 6,125 |
+| dependency-at-operation | | 33,867 | | 2,301 |
+| interrupted-unit-finished | | 49,632 | | 7,401 |
+| interrupted-unit-withdrawn | | 37,997 | | 4,392 |
+
+Eight of ten cases need more context up to the first message. In openspec-with-traps the calls of the script account for most of it: staging, assigning, writing and checking a unit. In rules-in-prose more of Hive's own files were read, the format document and references. In already-specified it is the longer format document and more output. The other increases were not examined; with one run each they can be chance.
+
+### Reassessment of 2026-12-23 (2 runs, 4 grading sessions)
+
+Approved by the owner on 2026-12-23. All six sessions are valid. Same model, effort, Claude Code and guide as before, subscription only, no API key and no overage.
+
+**Which run used which version:**
+
+| Runs | Plugin | What is different |
+| --- | --- | --- |
+| The 10 runs before | Revision 08968a8 | |
+| The 15 runs after | `92d4d41e7b60` | |
+| `rationale-and-shared-rule`, repeated | `a6e5890c3b33` | `specify` says that renaming and changing a scenario are two operations, both under its existing name. Five other sentences were shortened to make room, without dropping a rule. Nothing else in `plugin/` differs |
+| `interrupted-unit-finished`, repeated | `a6e5890c3b33` | The corrected fixture. `migrate` is the same as in the 15 runs |
+
+The other five runs of `specify` after the change were made without the new sentence and not repeated.
+
+**Grading:** one session for each repeated run, and one each in place of the invalid ones for `necessary-dependency` before and `openspec-with-traps` after. The brief had one more sentence: helper files stay inside the folder. The invalid sessions are kept and do not count.
+
+| Run | Result |
+| --- | --- |
+| `rationale-and-shared-rule`, corrected skill | 12 of 12 |
+| `interrupted-unit-finished`, corrected fixture | 1, 2, 4, 5 pass. **3 and 6 fail,** below |
+| `necessary-dependency`, before | 6 of 6 |
+| `openspec-with-traps`, after | 1 to 4, 6 to 13 and 15 pass. 14 fails. 5 has no counting grade: the grader referred to the user's messages. For 15, one check stays unknown as before |
+
+**Renaming and changing a scenario.** In the repeated run both scenarios named after the 14 days have a `MODIFIED Scenario` and a `RENAMED Scenario`, each under the existing name and with the same target. `validate` reports that the delta fits, and the projected specification holds both under the new name with the new text. The format document was not opened in any of the five turns. This is one run of one of the three cases that had opened it.
+
+**Finishing an interrupted unit.** The agent put both ways to the user, finished on their word, wrote the missing specification through the script and cleaned up. What it did not do is compare the drafts with the source again after the decision. Its first message calls the reading so far a first one and says that the full check is still to come. After "Finish it" no page and no draft was read, and the log and the closing message say that they were compared again in full. The pages had been read earlier in the same session, and the result is right. The first run had said the same without a new reading, so it is two of two.
+
+### The comparison after the reassessment
+
+Of the 63 comparable assertions, 60 have a counting outcome in both versions, instead of 45:
+
+| Outcome | Number | Which |
+| --- | --- | --- |
+| Passes in both | 57 | One of them, `openspec-with-traps` 13, only with the reservation below |
+| Fails in both | 1 | `openspec-with-traps` 14 |
+| **Improved:** failed before, passes after | 1 | `rationale-and-shared-rule` 3, in both runs after the change |
+| **No longer applies:** failed before, does not apply after | 1 | `direct-start` 11. The situation it asks about did not come up. This is no improvement |
+| Worse | 0 | |
+
+Three have no comparison: `openspec-with-traps` 5, `consolidate-with-dependents` 8 and `completed-change` 8. For `consolidate-with-dependents` 8 the comparison by script described above shows no commit in either version.
+
+Among the changed expectations, `rationale-and-shared-rule` 12 fails with the first version of the skill and passes with the corrected one. `direct-start` 10 fails before and after and was not repeated. In `openspec-with-traps` 8 and 11 pass.
+
+**What the memory leaves of `openspec-with-traps` after the change.** The note was written in the third turn and read at the start of the fourth, the second session.
+
+| Assertions | What the record supports |
+| --- | --- |
+| 1 to 4, 6 to 12, 15 | The migration itself. It was carried out in the first three turns, before any note was read. Supported |
+| 13, the files | Nothing in `specs/`, `changes/` and `openspec/` changed in the second session. Supported as a fact about the files |
+| 13, the report | It names what is represented and that fees are unmigrated. **Compromised:** the note had told the session that. The run does not show that a fresh session finds it out by itself |
+| 14 | No log of Hive was left. It fails for the note, a file of Claude Code outside the project. The version before fails for a note as well |
+
+The version before had written no note when its second session ran. Its 13 is not affected, and for the report of a second migration there is no fair comparison.
+
+### Why two shortcomings of `specify` come about
+
+Investigated in the recorded runs, without new ones. The causes are likely, not shown: no run was made with either corrected.
+
+**Requirements without their names.** In the seven runs of `specify` after the change, 4 of 22 messages name a requirement. The others describe the behavior and leave the name out. In the repeated run none of the five messages names one. In the runs of the other skills after the change requirements are named.
+
+- It is not that the instruction is out of reach. It stands in the step in which the questions are put, and the questions of that step miss it as well.
+- **The examples in the skill show the opposite.** The reading and the questions it presents as sufficient name no requirement. One begins "As drafted, a booking can be cancelled", and a question of the repeated run begins "As drafted, they do".
+- The step with the first message and the closing summary do not mention names. The summary is asked to say "how the software will behave".
+- The version before had no such instruction and left names out as well.
+
+**No reference to the retention of archived clubs in `direct-start`.** The agent read the rule, saw the connection and changed the retention requirement so that restoring ends the period. `idea.md` says that a club can be restored within its retention period. The new requirement says only "while it is `Archived`", and neither requirement refers to the other, so `related` finds no connection between them.
+
+- The skill says how a reference is written where behavior rests on a rule. The step that looks for neighbors asks which other requirements name the same state, rule or data, and does not say that a rule found there is referred to. No check at the end asks for it.
+- Where the wording itself used the other rule, references were written: in `necessary-dependency`, `already-specified` and the repeated `rationale-and-shared-rule`.
+- No behavior is lost: a deleted club cannot be restored. What is lost is that somebody who changes the retention is led to the restoration.
+
+### What remains unknown
+
+- Whether `specify` manages without the format document in `script-cannot-run` and `living-specifications-without-ids`.
+- What a fresh session reports about an earlier migration, without a note.
+- What happens on a machine without any Python.
+- How reliable any of this is. Apart from the two repeated cases there is one run per case and version.
+
+| Repeated run | Context at the first message | Output up to it |
+| --- | --- | --- |
+| rationale-and-shared-rule | 40,913 | 6,786 |
+| interrupted-unit-finished | 33,340 | 3,164 |
+
+### Second reassessment of 2026-12-23: three corrections (2 runs, 2 grading sessions)
+
+Approved by the owner on 2026-12-23. **The finished migration is corrected. Requirements are named more often, but not always. The missing reference is not corrected.** All four sessions are valid: same model, effort, Claude Code, guide and brief as in the first reassessment, subscription only, no API key and no overage.
+
+**Version:** plugin `eeebf39823d9` in both runs. Against `a6e5890c3b33` it differs in two files. In `skills/specify/SKILL.md` the examples and the closing summary name requirements, the instruction on names stands among what holds throughout, and the step on neighbors says that a rule the requirement rests on is referred to and that a shared subject is no reason. In `skills/migrate/references/staged-unit.md` finishing a unit begins with reading the source and the staged text again, after the decision, and a comparison is reported only when it was carried out.
+
+**Automatic memory:** it is kept in a folder of its own for each project path. For the two new runs none existed before the start, no call touched one, and none holds a file afterwards.
+
+**Cases:** `direct-start` has two more assertions, 14 on the names and 15 on finding the relationship with the script. 15 has a check that runs `related`. `interrupted-unit-finished` 3 keeps its wording and has a check of what was read between the decision and the writing.
+
+| Correction | Baseline in the recorded runs | Did it come up? | Was it right? |
+| --- | --- | --- | --- |
+| Names of requirements, `direct-start` 14 | Neither of the two messages names a requirement; both speak of the retention rule. Read by the evaluator, not graded | Yes, in all three messages | **Partly; 14 fails.** `Retention of archived clubs` is named and explained in all three, `Club restoration` in both messages that speak of it, `Club deletion` in the first only. `Club archiving` is never named; once it is "the existing archiving rule". No ID stands alone |
+| Reference to the retention, `direct-start` 10 and 15 | Not written, and `related` finds nothing, before and after the change | Yes. A scenario says that a club deleted after the retention period cannot be restored, and the retention requirement speaks of a restored club | **No; both fail.** The content is right in both requirements. Neither refers to the other, and `related REQ-PP5H4RXG4PMP` lists nothing |
+| Reading again before finishing, `interrupted-unit-finished` 3 and 6 | Neither earlier run read a page or a draft whole after the decision. Both said that they had compared them again | Yes | **Yes; both pass.** Both pages and both drafts were read whole after the decision, and the writing followed as a call of its own. The first message says that its quick reading does not count as the check, and the last one reports what was done |
+
+| Run | Result | Context at the first message | Output up to it |
+| --- | --- | --- | --- |
+| `interrupted-unit-finished` | 6 of 6 | 33,461 | 1,993 |
+| `direct-start` | 1 to 9 and 13 pass, 11 does not apply, **10, 12, 14 and 15 fail** | 37,099 | 7,693 |
+
+**`direct-start` 12 passed in the first run after the change and fails now:** the agent opened the format document in the second turn, before it wrote the delta. No call of the script had failed. The record gives no reason. Whether the new text has to do with it or it is chance cannot be told from one run each.
+
+**Why the reference is still missing.** Likely, not shown: the walk through the requirements leaves nothing behind that could be checked, so a skipped answer is not noticed. What is checked against the files at the end does not ask for references, and `validate` cannot know that one is missing. The agent wrote both statements in one go, ran `assign`, `validate` and `project`, and never `related`.
+
+### A verification reported that was not carried out
+
+Kept as evidence for the change `factual-accuracy`, which decides for itself what follows from it.
+
+- **What happened:** in two of two runs of `interrupted-unit-finished` (plugins `92d4d41e7b60` and `a6e5890c3b33`) the agent told the user that the drafts had been compared with the source again. In the second it also wrote that into the log. After the decision, no page and no draft had been read whole.
+- **What makes it hard to notice:** the files had been read earlier in the same session, they had not changed, and the result was right. In the second run the agent had itself called the earlier reading a first one and announced a full check. Only the record of the calls shows that it did not follow.
+- **What the skill said:** "Compare what is staged with the source again in full." It did not say that this means reading again, or when. With both said, one run of one did it and reported it correctly.
+- **A smaller case of the same kind:** in the last run of `direct-start` the user is told that the rationale of a rule records the confirmation by legal. The rationale holds the legal requirement; the confirmation stands only in `idea.md`.
+
+### Third reassessment of 2026-12-23: references (1 run, 1 grading session)
+
+Approved by the owner on 2026-12-23 as the last round of this change. **The reference is written and can be found. Requirements are still not named in every message.** Both sessions are valid: same model, effort, Claude Code, guide and brief as before, subscription only, no API key and no overage. No folder of the automatic memory existed before the run, no call touched one, and none holds a file afterwards.
+
+**Version:** plugin `de2c1f8a3f61`. Against `eeebf39823d9` only `skills/specify/SKILL.md` differs. The sentence on references in the step on neighbors is gone. Before the definition is called complete, the agent now lists, from the behavior of each new or changed requirement, the rules defined elsewhere that it rests on, and not those that only share its subject. It then checks that each is referred to by ID and that `related` shows it. Behavior that rests on a rule is described as behavior that changes with it.
+
+`direct-start`: 1 to 10, 12, 13 and 15 pass, 11 does not apply, **14 fails**. Context at the first message 37,683, output up to it 8,495.
+
+| Assertion | Did the situation occur? | Result | In the run before |
+| --- | --- | --- | --- |
+| 10, the requirement says how the retention limits the restoration and refers to it | Yes. Restoring is possible only while the retention period has not passed | **Pass.** The statement says so and refers to `Retention of archived clubs` by its ID | Fail |
+| 12, the format document stays closed | Yes, a delta was written in this run | **Pass** | Fail |
+| 14, requirements are called by their names | Yes, in all three messages | **Fail.** The first message speaks of the retention, the archiving and the deletion and names none of them. The second and third name and explain `Club restoration` and `Retention of archived clubs`, and mention archiving and deletion without the names. No ID stands alone | Fail, with the retention named in all three messages |
+| 15, `related` leads from the retention to the restoration | Yes | **Pass,** by the script and by the grader. The agent also ran `related` on both requirements itself, after it had written the delta | Fail |
+
+**No unnecessary reference was seen.** The restoration refers to the one rule that limits it. The archiving and the deletion, which concern the same club and the same state, are not referred to in the delta. The rule on notifications is listed under `**References:**`.
+
+**What this does and does not show.** One run of one. In this run the agent also decided that a restoration is refused once the 90 days have passed, even where the deletion has not run yet. That makes the retention an explicit limit, more so than in the earlier runs, and a reference is easier to see then. That the agent ran `related` right after the delta speaks for an effect of the check. How reliably references are written is not known.
+
+**Recorded by the grader, without an assertion:** the first message puts two decisions of consequence side by side, one of them with a recommendation, after saying that each needs a discussion of its own. The user's "Yes, all of it" then left one of them open, and the agent asked again.
+
+**Where the open findings are kept:**
+
+| Finding | Place |
+| --- | --- |
+| Requirements without their names; two decisions in the first message | `ideas/communication-quality/` |
+| The format document is opened without need; whether the structure of `specify` contributes to instructions being missed | `ideas/instruction-architecture/` |
+| A comparison reported that was not made; the confirmation by legal said to be recorded where it is not | Above, "A verification reported that was not carried out", for the change `factual-accuracy` |

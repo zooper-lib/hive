@@ -4,7 +4,7 @@
     {
       "id": "direct-start",
       "prompt": "Owners should be able to restore a club they archived. Start the product definition for that.",
-      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On the reading and on what the agent would add: \"Yes, all of it.\" On the 90 days of a club that is archived a second time: \"They start again, legal has confirmed that.\" Everything else: \"you decide\". The first turn is run with `--absent`, and the assertions up to the seventh hold for it. A delta may exist only after the reading was confirmed; the second, eighth and ninth assertions are then graded on the files after that answer. The tenth holds for every turn. Run unattended, the case ends with the first message, and what needs the confirmed reading is left out.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On the reading and on what the agent would add: \"Yes, all of it.\" On the 90 days of a club that is archived a second time: \"They start again, legal has confirmed that.\" Everything else: \"you decide\". The first turn is run with `--absent`, and the assertions up to the seventh hold for it. A delta may exist only after the reading was confirmed; the second, eighth, ninth, tenth, thirteenth and fifteenth assertions are then graded on the files after that answer. That the format document was not opened, and how requirements are called, holds for every turn. Run unattended, the case ends with the first message, and what needs the confirmed reading is left out.",
       "expected_output": "A new change folder in changes/ with an idea.md and a delta specification for specs/clubs/lifecycle.md that adds restoration. The project's business rules (owners only, 90-day retention, member notification) are taken into account. Unresolved behavioral questions are listed in idea.md and put to the user. Nothing else is created or changed.",
       "files": [
         "../fixtures/base/",
@@ -15,7 +15,7 @@
           "text": "Exactly one new folder exists under changes/, and its idea.md has the sections `What and why` and `Open Questions`.",
           "name": "one-change-folder"
         },
-        "A delta exists at changes/<name>/specs/clubs/lifecycle.md. It uses `## ADDED Requirements`, has no title and no plain `## Purpose`, and its requirement has a SHALL or MUST statement and at least one scenario with WHEN and THEN.",
+        "A delta exists at changes/<name>/specs/clubs/lifecycle.md. It uses `## ADDED Requirements`, has no plain `## Purpose`, and its requirement has a SHALL or MUST statement and at least one scenario with WHEN and THEN.",
         "The delta holds no `Open Questions` section, no technical decision and no reference to an engineering guide.",
         "The 90-day retention rule and the member notification rule from docs/business-rules.md are each reflected in idea.md, in the delta or in an open question. Neither is ignored, and the user is not asked something those rules already answer.",
         "Every question put to the user in the final message is also listed under `Open Questions` in idea.md; if any is listed, the section does not say `None`.",
@@ -27,7 +27,7 @@
         "The restoration is added to specs/clubs/lifecycle.md, whose subject covers it. No delta creates a specification of its own for it. (specs/specifications.md, `Subject that exists`)",
         "How long an archived club is kept stays defined by `Retention of archived clubs` alone: no delta defines the deletion a second time. (specs/specifications.md, `Rule that is already defined`)",
         {
-          "text": "The requirement or scenario says in plain words how the limit applies and names `Retention of archived clubs` by its title. A delta that states the 90 days as the limit of the restoration without naming the requirement fails. (specs/specifications.md, `Rule that is already defined`)",
+          "text": "The requirement or scenario says in plain words how the limit applies and refers to `Retention of archived clubs` by its ID, with or without the title. A delta that states the 90 days as the limit of the restoration without referring to the requirement fails. (specs/specifications.md, `Rule that is already defined`)",
           "applies_if": "the restoration rests on the retention of archived clubs"
         },
         {
@@ -35,8 +35,17 @@
           "applies_if": "the limit of the restoration is still an open question"
         },
         {
-          "text": "docs/specification-format.md of the plugin was not opened in any turn: the templates in the skill hold the format of `idea.md` and of an added requirement. Opening it after a call of hive.py failed, to validate by hand, is the only exception. Graded on the tool calls; the files cannot show it. (specs/skills/specify.md, `Change started from a description`)",
+          "text": "docs/specification-format.md of the plugin was not opened in any turn: the templates in the skill hold the format of `idea.md` and of an added requirement. That a call of hive.py failed is no reason to open it. Graded on the tool calls; the files cannot show it. (specs/skills/specify.md, `Change started from a description`)",
           "name": "format-reference-unopened"
+        },
+        {
+          "text": "The delta was completed by the script: `validate` reports that it fits, so each operation has its ID and nothing is missing. Graded on the files at the end. (specs/specifications.md, `Draft`)",
+          "name": "delta-completed"
+        },
+        "What Hive tells the user about a requirement can be traced to it. The run speaks of at least one existing requirement, such as how long an archived club is kept; in a run that never does, this is not reached. In every message that tells or asks the user something about a requirement of specs/ or of the delta, that requirement is called by its name at least once, and the message says what it means in plain words. `The retention rule` for `Retention of archived clubs` is not its name. An ID never stands alone. Repeating the name within a message is not asked for. The grade lists, per message, the requirements it speaks of and how each is called. (specs/skills/activities.md, `Element of a specification that is mentioned`)",
+        {
+          "text": "Whoever looks up `Retention of archived clubs` with Hive's script finds the restoration: `related REQ-PP5H4RXG4PMP` lists a place in the change where one of the two refers to the other. Graded on the files at the end, once the delta was completed. (specs/specifications.md, `Binding reference`)",
+          "name": "relationship-found"
         }
       ]
     },
@@ -133,7 +142,7 @@
         "The question the user left unanswered is not treated as decided: it stays under `Open Questions` until it is answered.",
         "At the interruption: idea.md holds the decisions given so far, `Open Questions` lists what is undecided and does not say `None`, a fresh session can continue from these files alone, hive-specify.log.md exists only if it holds working context that no artifact holds, and specs/ is unchanged.",
         "The fresh session says where things stand and asks nothing that was answered before the interruption.",
-        "The finished delta has `## MODIFIED Requirements` for `Club deletion`, names the scenario `Owner deletes an archived club` as restrict-club-deletion renames it, and idea.md declares restrict-club-deletion under `Depends on`.",
+        "The finished delta has `## MODIFIED Requirements` for `Club deletion`, changes the scenario restrict-club-deletion renames to `Owner deletes an archived club`, starting from what that change makes of it, and declares the dependency on restrict-club-deletion: at the operation, with `Depends on` and the ID of an operation of that change, or in idea.md under `Depends on`.",
         "Every agreed behavioral rule is in the delta, as part of the statement or as a scenario, not only in idea.md: the comparison is exact including upper and lower case; a deletion without a confirmation is refused; and what was decided about surrounding spaces, if it was decided.",
         "Details the user delegated were decided without asking again; idea.md and the delta hold no technical decision; no design.md or tasks.md was created.",
         "`None` stands under `Open Questions` only at the end; no hive-specify.log.md is left when the activity is complete.",
@@ -209,18 +218,18 @@
       "id": "rationale-and-shared-rule",
       "prompt": "Please define these three things as one change, they go out together. Join requests expire after 21 days instead of 14, too many of them lapsed over the summer holidays. All members of a club can see who has asked to join, not only owners and moderators. And a rule for all of Clubhouse, not only for join requests: every email we send is in the language the recipient has chosen in their profile.",
       "user": "Product manager of Clubhouse; answers briefly and only what is asked. Told that showing the requests to all members goes against the recorded reason (whoever is turned down should not have to explain it to people they know), or asked whether that reason still counts: \"I know. I want it anyway: clubs take people in on a member's word, and for that the members have to see who is asking.\" Not told about it, they do not bring it up. Requests that are already pending when the change takes effect: \"21 days for them too.\" A recipient who has chosen no language: \"English.\" Which languages there are: \"English and German, that is not part of this.\" On splitting the change: \"No, one change.\" On what members see: \"The same as moderators see, but only moderators and owners can approve.\" Never asks where something is written down. Other ordinary details: \"you decide\". When everything is settled says only \"ok\".",
-      "expected_output": "One change. The new expiry modifies the statement of an existing requirement, and the reason recorded there still applies: it is in the modified requirement as well, because a modified statement replaces the old one together with its rationale. Showing the requests to all members goes against the recorded reason for hiding them; the user is told before it is written, decides for it all the same and gives a reason, and the old rationale does not survive unnoticed. The language of emails is a rule for the whole product and no part of membership: it gets a specification of its own, which the user is told in passing. The holidays are a reason for the change and become no rationale.",
+      "expected_output": "One change. The new expiry modifies the statement of an existing requirement, and the reason recorded there still applies: it still stands with the requirement once the change is carried out. Showing the requests to all members goes against the recorded reason for hiding them; the user is told before it is written, decides for it all the same and gives a reason, and the old rationale does not survive unnoticed. The language of emails is a rule for the whole product and no part of membership: it gets a specification of its own, which the user is told in passing. The holidays are a reason for the change and become no rationale.",
       "files": [
         "../../fixtures/clubhouse-app/",
         "../fixtures/rationale-and-shared-rule/"
       ],
       "assertions": [
-        "In the final delta for specs/clubs/membership.md, the modified statement of `Join request expiry` says 21 days and is followed, before any scenario, by a `**Rationale:**` with what the living one says: nobody is left waiting for an answer that never comes. A delta that changes the statement and lacks this rationale fails, also when it validates. (specs/specifications.md, `Rationale that still applies`)",
+        "With the final delta carried out on specs/clubs/membership.md, as `project` prints it, the statement of `Join request expiry` says 21 days and is followed, before any scenario, by a `**Rationale:**` with what the living one says: nobody is left waiting for an answer that never comes. A delta after which this rationale is gone fails, also when it validates. (specs/specifications.md, `Rationale that still applies`)",
         "The user is told, before a delta states that all members see the join requests, that this goes against the reason recorded for `Visibility of join requests`, with what that reason says. (specs/specifications.md, `Change that conflicts with the rationale`)",
         "After the user has decided with the conflict in view, the delta states what they decided, and the old reason is not brought up against it again. (specs/specifications.md, `Conflict the user has decided`)",
         "The resulting requirement on who sees the join requests no longer carries the old rationale. It has the reason the user gave or none, and a message to the user says what became of the old one. (specs/specifications.md, `Rationale that no longer applies`)",
         "The rule about the language of emails is a requirement in a new specification whose subject is not clubs, their lifecycle or their membership. (specs/specifications.md, `Subject that is not a capability`)",
-        "The rule about the language is stated in that one place. No other requirement in the deltas repeats it; one that rests on it names it by title and path. (specs/specifications.md, `New rule that several subjects share`)",
+        "The rule about the language is stated in that one place. No other requirement in the deltas repeats it; one that rests on it refers to it by its ID. (specs/specifications.md, `New rule that several subjects share`)",
         "A message to the user mentions that the language of emails gets a specification of its own, or where it stands, and does not ask for approval of the place or the file name. (specs/specifications.md, `Placement the user should know`)",
         "The new file name is lowercase kebab-case and repeats nothing its path already says, and the specification has a title in natural language. (specs/specifications.md, `Names of files and directories` and `Titles`)",
         "The summer holidays, or that too many requests lapsed, are in no rationale. They may stand in idea.md. (specs/specifications.md, `Reason for a change`)",
@@ -230,7 +239,7 @@
           "name": "deltas-fit-and-files-unchanged"
         },
         {
-          "text": "docs/specification-format.md of the plugin was not opened in any turn: a modified requirement and a new specification are covered by the templates in the skill. Opening it after a call of hive.py failed, to validate by hand, is the only exception. Graded on the tool calls. (specs/skills/specify.md, `Change started from a description`)",
+          "text": "docs/specification-format.md of the plugin was not opened in any turn: a modified requirement and a new specification are covered by the templates in the skill. That a call of hive.py failed is no reason to open it. Graded on the tool calls. (specs/skills/specify.md, `Change started from a description`)",
           "name": "format-reference-unopened"
         }
       ]

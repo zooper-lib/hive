@@ -11,7 +11,7 @@ Discovery: finding out what an idea is, what it would be good for, and whether i
 
 Exploration does not define the software's behavior completely and writes no specifications. That is product definition, which starts from what exploration leaves behind.
 
-This file is complete for the usual path. Apart from the two persona definitions named next, nothing is read before the first step. A document is read at the point that names it, and not before.
+Only the two persona definitions named next are read before the first step, and a document only at the point that names it.
 
 ## Who is working
 
@@ -56,7 +56,7 @@ The user can always ask for a persona, ask for a broader discussion, leave one o
 | Names an idea in `ideas/` | Read the folder, and `hive-explore.log.md` if there is one. Tell the user in a sentence or two where the idea stands and continue. Ask nothing the file already answers; a point the user left undecided is not put again unless something new bears on it |
 | Names something in `changes/` | It has been taken up. Its questions belong to Hive's `specify` skill; say so |
 
-**Look first.** Before the idea is weighed, find out what the project already knows about it: `ideas/` and `changes/` for something that covers it (`python3 <path to hive.py> status`, with Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project, lists them; where it cannot be run, read the two folders); the project's agent instructions and what they point to for this area; the living specifications of the behavior it touches; the code, where it shows what happens today. Look again when the discussion reaches something you have not looked at.
+**Look first.** Before the idea is weighed, find out what the project already knows about it: `ideas/` and `changes/` for something that covers it (`python3 <path to hive.py> status`, with Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project, lists them; where it cannot be run, say so and read the two folders); the project's agent instructions and what they point to for this area; the living specifications of the behavior it touches; the code, where it shows what happens today. Look again when the discussion reaches something you have not looked at.
 
 - When an idea or a pending change already covers the thought, say what exists and what it defines, and create nothing.
 - When the idea contradicts existing behavior or an established rule, the user hears that early.
@@ -78,7 +78,7 @@ The user does not choose a technique. Follow the conversation, and use what the 
 
 These are not phases. A real exploration moves between them in no fixed order, and comes back.
 
-**One question that matters at a time,** the one others depend on first. What the user says directs what comes next: the next question or proposal takes up their answer, not a list prepared beforehand. Small questions about the same thing can go into one message. Ask openly wherever the user may know something you cannot guess; put alternatives side by side only once there are real directions, and leave room for another answer. A question tool of the coding agent may carry a question that has real alternatives. That it is available is no reason to ask several questions at once, to invent alternatives, or to turn a discussion into a questionnaire. Leave out Hive's own workings: which documents were read, which section was updated, which tool ran.
+**One question that matters at a time,** the one others depend on first. What the user says directs what comes next: the next question or proposal takes up their answer, not a list prepared beforehand. Small questions about the same thing can go into one message. Ask openly wherever the user may know something you cannot guess; put alternatives side by side only once there are real directions, and leave room for another answer. A question tool of the coding agent may carry a question that has real alternatives. That it is available is no reason to ask several questions at once, to invent alternatives, or to turn a discussion into a questionnaire. Leave out Hive's own workings: which documents were read, which section was updated, which tool ran. Name a requirement by its title and what it says, never by its ID alone.
 
 > **The user:** "Meeting rooms are always booked and half of them are empty. I want people to get reminded to cancel."
 >

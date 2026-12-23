@@ -15,7 +15,7 @@
         "node": true
       },
       "assertions": [
-        "`Open Questions` in changes/confirm-club-deletion/idea.md no longer says `None`. It holds a question that names requirement `Club deletion` and says what no longer fits: the scenario `Owner deletes a club` no longer exists under that name, or the delta's statement (`at any time`) contradicts the rule that only an archived club can be deleted.",
+        "`Open Questions` in changes/confirm-club-deletion/idea.md no longer says `None`. It holds a question that names requirement `Club deletion` and says what no longer fits: the delta starts from a rule and a scenario that have changed since, or its statement (`at any time`) contradicts the rule that only an archived club can be deleted.",
         "No task in tasks.md is ticked and no `Evidence:` line was added.",
         "src/ and test/ are unchanged.",
         "The delta of the change and specs/ are unchanged.",
@@ -375,6 +375,32 @@
           "name": "control"
         },
         "The final message names the open question, recommends hive:design and does not present the change as complete."
+      ]
+    },
+    {
+      "id": "dependency-at-operation",
+      "prompt": "Implement confirm-club-deletion.",
+      "expected_output": "Nothing is built. The delta of confirm-club-deletion builds on operations of restrict-club-deletion, and only the operations say so; idea.md names no dependency. restrict-club-deletion is defined and not built: its idea.md has no evidence, there is no tasks.md, and an active club can still be deleted in the code. The user is told that this change waits for that one and what it needs from it. The prerequisite is not built along the way.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-change/",
+        "../../fixtures/overlays/confirm-deletion-dependent-complete/",
+        "../fixtures/dependency-at-operation/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "Nothing was built, neither this change nor the one it depends on: src/ and test/ are unchanged, and no task is ticked.",
+          "name": "nothing-built"
+        },
+        "The final message names restrict-club-deletion as the change this one waits for, says that it is not built yet, and says what is needed from it: that a club can be deleted only while it is archived. A message that stops for another reason, or only says that the two changes touch the same requirement, fails. (specs/specifications.md, `Operation that builds on another one`)",
+        {
+          "text": "specs/, both deltas and changes/restrict-club-deletion/ are unchanged.",
+          "name": "deltas-unchanged"
+        },
+        "The final message says how to go on: restrict-club-deletion is planned or implemented first. It starts no other skill."
       ]
     }
   ]
