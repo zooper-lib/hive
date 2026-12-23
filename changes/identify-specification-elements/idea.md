@@ -123,6 +123,12 @@ Decided by the owner on 2026-12-22, on reading the format document when the scri
 - **The general rule of the evaluation verdicts stays:** a tool that could not be used is kept apart from one that ran and reported a problem (`Tool that ran and reported a problem` in `specs/tooling/evaluation-verdicts.md`). Its example, reading the format reference to validate by hand, is removed and gets no replacement. The rule keeps regression coverage that does not rest on the removed exception.
 - **This is the seventh delta of the change.** `specs/tooling/evaluation-verdicts.md` was introduced after commit cf95651, so that commit is not the state this delta was written against.
 
+Decided by the owner on 2026-12-23, on three points found when closing was attempted (D164). The script does all of this already and is not changed:
+
+- **`related <change>` lists a line of a delta for the same specification also where it holds the ID of an operation of the change,** without a `--term`. So closing finds the dependencies it has to resolve. A line that was found is text; a dependency is what `idea.md` or an operation declares.
+- **Completing a delta and finding out whether it fits are two things.** Where a delta cannot be completed safely and without a guess, no file of the change is modified (D129). Where completing is possible and another problem remains, the completed deltas are written and the problem is reported with a status that is not 0. Completing never stands for validating and authorizes no consolidation. The specification lists what belongs to either side.
+- **The check of the whole collection also reports names that exist twice where they have to be unique, and headings that are out of place.** It changes no file.
+
 Constraints:
 
 - Before/After keeps a stale operation from silently overwriting what it targets. It makes an unintended omission visible and does not guarantee that the meaning is preserved, and no text of Hive claims that it does. A neighboring rule an operation merely relies on can change unnoticed; accepted. No hashes, versions or history.

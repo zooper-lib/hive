@@ -59,6 +59,33 @@ The tooling SHALL complete the deltas of a change with the IDs, targets and star
 - **THEN** no file is changed, also not the deltas that could have been completed
 - **AND** every problem that can be identified is reported, not only the first
 
+#### Scenario: What prevents completing [SCN-DX5WVSS7SM8M]
+- **WHEN** a delta is to be completed, and completing it would need a guess, or one of these holds for any delta of the change:
+  - it is malformed, or is written in the earlier format and modifies, renames or removes something
+  - there is no state to take starting points from, because a prerequisite is not there, does not fit or leads back to the change
+  - the specification, requirement or scenario an operation is for is not found or could be more than one, or the title of the delta is not that of the specification at its path
+  - an operation lacks its `Before`, and the element holds nothing it could start from
+  - an ID that an operation assigns, targets or depends on, or its own ID, is malformed, of the wrong kind, held more than once or, where it is assigned, already established
+  - it introduces a specification where one stands
+  - carrying it out would give two requirements of a specification that stands already, or two scenarios of one of its requirements, the same name
+- **THEN** the delta cannot be completed, and no file of the change is changed
+
+#### Scenario: Completed and not fitting [SCN-TS8M7EBBTZCB]
+- **WHEN** nothing prevents completing, and validating the completed deltas finds one of these:
+  - a `Before` that was there already and no longer matches, or a rationale to be added where there is one
+  - a reference that leads to nothing or whose ID is not valid or not unique, or one that something the change removes would leave leading to nothing
+  - operations that contradict each other, alter the same content or do not go with the specification they are for
+  - a removal of a specification that is incomplete, or a requirement or a specification left without what it needs
+  - two requirements of a specification the change itself introduces, or two scenarios of one of them, with the same name
+  - a fault that was in the targeted specification before, or a migration unit that stands only in part
+- **THEN** the completed deltas are written, each problem is reported, and the status is the one for a problem that was found
+
+#### Scenario: What the report on completing says [SCN-RY31JTHSRYN0]
+- **WHEN** completing the deltas of a change was asked for
+- **THEN** the report names every delta that was completed, or says that no file was changed
+- **AND** where the completed deltas do not fit, it says that they are complete and do not fit, with each problem, and the command succeeds only when every delta is complete and fits
+- **AND** that a delta was completed never means that it fits, and neither consolidates the change nor takes the place of the validation that consolidating it needs
+
 #### Scenario: All or nothing [SCN-7PJGJQHV8DP3]
 - **WHEN** a file cannot be written after another was already written, or the writing is interrupted in a way the process can catch, such as Ctrl-C or a termination signal
 - **THEN** every file is put back as it was, the temporary files are removed, and the failure is reported
@@ -72,7 +99,7 @@ The tooling SHALL complete the deltas of a change with the IDs, targets and star
 ### Requirement: Checking the whole collection [DELTA-WTZQCZWWCEZ6]
 **Creates:** REQ-K94YCZV09RPV
 
-The tooling SHALL check the living specifications and all pending changes together when no change is named, SHALL report every fault in their identities and references, and SHALL change no file.
+The tooling SHALL check the living specifications and all pending changes together when no change is named, SHALL report every fault in their identities and references, names that exist twice and headings that are out of place, and SHALL change no file.
 
 #### Scenario: Identities [SCN-WNJK1BSDN9AD]
 - **WHEN** an element of a specification has no ID, an ID is malformed or of the wrong kind for its element, or two elements have the same ID
@@ -82,6 +109,16 @@ The tooling SHALL check the living specifications and all pending changes togeth
 #### Scenario: References [SCN-R32VFXDSGDPY]
 - **WHEN** a living specification refers to an ID that no living specification holds
 - **THEN** the reference is reported, and where a pending change introduces the element that is said
+
+#### Scenario: Name that exists twice [SCN-JTS0H30BYSAX]
+- **WHEN** two requirements of a living specification, or two scenarios of one requirement, have the same name
+- **THEN** the name is reported with the file and, for a scenario, its requirement
+- **AND** the same name in another specification, or for a scenario under another requirement, is no fault
+
+#### Scenario: Heading that is out of place [SCN-D3PRPT4YN1VZ]
+- **WHEN** a heading at the level of a requirement stands under `## Requirements` of a living specification and is none, or a heading at the level of a scenario stands below a requirement and is none
+- **THEN** it is reported with the file and, below a requirement, that requirement, and nothing is moved
+- **AND** a further section of the specification and a line inside a code block are no such heading
 
 #### Scenario: Pending changes [SCN-39P9YMG8RJQF]
 - **WHEN** the collection is checked
@@ -722,4 +759,5 @@ The tooling SHALL carry out every operation of a change's deltas on the living s
 **After:**
 - **WHEN** another change depends on the change, is a prerequisite of it, or has a delta for the same specification
 - **THEN** that is listed for it, and for a delta of the same specification the requirements both deltas operate on are named
-- **AND** the lines of that delta are listed only where they match a text given with `--term`
+- **AND** the lines of that delta are listed only where they match a text given with `--term` or hold the ID of an operation of the change, so that a dependency declared at an operation is found
+- **AND** such a line is text that was found, also where it stands outside `Depends on`: that the other change depends on this one is listed only where its `idea.md` or one of its operations declares it

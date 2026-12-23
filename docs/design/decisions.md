@@ -2015,3 +2015,16 @@ Decided by the owner, for the change `identify-specification-elements`. It corre
 - **A failure of the power stays distinct** and is reported as not checked.
 
 **Why:** the state after a killed process is the one the staging, the comparison of content and the restrictions of D134 were designed for. Left untested, that whole path would rest on reasoning.
+
+### D164. Completing is not fitting, and what `related` and the check of the collection report (2026-12-23)
+
+Decided by the owner, for the change `identify-specification-elements`, when closing it showed that the script did three things its specification contradicted or did not hold. The behavior was accepted on its own merits and the script was not changed. It keeps D128 to D131 and makes D129 precise.
+
+- **`related <change>` lists a line of another delta for the same specification also where the line holds the ID of an operation of the change,** without a `--term`. A listed line is text that was found. That a change depends on another is said only where its `idea.md` or one of its operations declares it.
+- **Completing a delta and judging whether it fits are kept apart.** Where any delta of a change cannot be completed safely and without a guess, no file of the change is modified (D129). Where completing is possible and an independent problem remains, the completed deltas are written, and the problem is reported with a status that is not 0. The report says which deltas were completed or that no file was changed, and that completed deltas do not fit where they do not.
+- **Completing never stands for validating,** and authorizes no consolidation.
+- **What prevents completing is a closed list,** in `What prevents completing` of the tooling specification: a malformed draft, the earlier format, no state to start from, a target that is not found or ambiguous, nothing to take as `Before`, an invalid or ambiguous ID that is assigned, targeted or depended on, a place that is taken, and a name that would exist twice in a specification that stands already. "Any other problem" was avoided as wording, because it could allow writing where completing is unsafe.
+- **A name that exists twice in a specification the change itself introduces does not prevent completing.** It is reported, and the change does not fit.
+- **The check of the whole collection also reports names that exist twice where they have to be unique, and headings that are out of place.** It stays read-only.
+
+**Why:** closing has to remove what declares a dependency at an operation, and finds it only when that line is listed, also where both changes alter the same specification. A delta whose starting point has become outdated, or that refers to something not there yet, can still get the IDs its new parts lack; refusing that would hold up the draft for a problem completing it does not touch, while a guess about a target or a place could overwrite what somebody else wrote. A draft finds its target by name and an element is read from its heading, so a name that exists twice and a heading out of place are faults of the collection and not only of one change.

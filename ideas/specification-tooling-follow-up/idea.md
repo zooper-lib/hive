@@ -9,6 +9,7 @@ What the change `identify-specification-elements` (2026-12-22 to 2026-12-23) lef
 - **Python 3.8 was not tried.** The script promises to run with it. The tests ran with Python 3.9.6, because no 3.8 was on the machine.
 - **A failure of the machine or the power while files are written was not tried.** A test kills the process while it writes and shows that a unit that stands only in part is recognized. What a file system keeps after a loss of power is another matter.
 - **`--living` has two meanings.** `validate <change> --living` compares the deltas with the living specifications only. `assign --living` adds the missing IDs to `specs/`. Somebody who knows the one can misread the other, and the second writes files.
+- **A name that exists twice is treated in two ways by `assign`** (2026-12-23). In a specification that stands already it prevents completing, and no file is changed. In one the change introduces, the draft is completed and the name reported. Both are specified (D164), and neither fits or is consolidated. The difference follows from how the script is built, and no reason for it was found.
 
 ## Directions, not decided
 
@@ -17,4 +18,5 @@ What the change `identify-specification-elements` (2026-12-22 to 2026-12-23) lef
 
 ## Open Questions
 
+- Should a name that exists twice prevent completing in a new specification as well?
 - Is Python 3.8 still worth promising, or is the oldest version that was tried the one to name?

@@ -1420,6 +1420,88 @@ class Assigning(Case):
         self.change("c", "# Clubs\n\n" + self.ADDS % "New")
         self.refuses("assign", "c", says="## RENAMED Specification")
 
+    FRESH = "## ADDED Requirements\n\n"
+    IN_DELETION = "## MODIFIED Requirements\n\n### Requirement: Club deletion [%s]\n\n" % REQ2
+    DELETION_DRAFT = "## MODIFIED Requirements\n\n### Requirement: Club deletion\n\n"
+
+    def with_a_sound_delta(self, delta, cap=CAP, living=LIVING):
+        """A change of two deltas: this one, and a sound draft that could be completed by itself."""
+        shutil.rmtree(os.path.join(self.root, "changes"), ignore_errors=True)
+        self.living(living)
+        self.change("c", delta, cap=cap)
+        self.change("c", "## RENAMED Requirements\n\n### Requirement: Rule\n**After:** Law\n", cap=OTHER)
+
+    def test_what_prevents_completing_changes_no_file_of_the_change(self):
+        """Scenario `What prevents completing`: the sound delta beside it is not completed either."""
+        rule = self.ADDS.split("\n\n", 1)[1]
+        depends = HEAD + self.IN_DELETION + "#### ADDED Scenario: S\n**Depends on:** %s\n\n" + STEPS
+        prevents = {
+            "malformed": (self.FRESH + "### Requirement: New\nIt does x.\n\n#### Scenario: s\n" + STEPS, "no normative statement"),
+            "no element of that name": (self.DELETION_DRAFT.replace("deletion", "nothing") + "#### ADDED Scenario: S\n" + STEPS, "is not in specs/"),
+            "nothing to start from": ("## MODIFIED Requirements\n\n### Requirement: Club archiving\n\n#### MODIFIED Rationale\n**After:** x\n", "has none"),
+            "another title": ("# Clubs\n\n" + self.ADDS % "New", "is not that of specs/"),
+            "prerequisite that is not there": (depends % ident("DELTA", 77), "which no pending change holds"),
+            "dependency on a malformed ID": (depends % "DELTA-77", "DELTA-77"),
+            "assigned ID that is established": (HEAD + self.FRESH + "### Requirement: New\n**Creates:** %s\n\nIt SHALL x.\n\n#### Scenario: s\n%s" % (REQ1, STEPS),
+                                                "is already established"),
+            "place that is taken": ("# New\n\n## Purpose\nx\n\n" + self.ADDS % "New", "stands at specs/%s already" % CAP),
+            "requirement name that is taken": (self.ADDS % "Club deletion", "requirement 'Club deletion' would exist more than once"),
+            "requirement added twice": (self.ADDS % "New" + "\n" + rule % "New", "requirement 'New' would exist more than once"),
+            "scenario name that is taken": (self.DELETION_DRAFT + "#### ADDED Scenario: Owner deletes a club\n" + STEPS,
+                                            "scenario 'Owner deletes a club' would exist more than once"),
+        }
+        for what, (delta, says) in prevents.items():
+            with self.subTest(what):
+                self.with_a_sound_delta(delta)
+                self.refuses("assign", "c", says=("Not completed: no file was changed", says))
+
+    def test_completed_and_not_fitting_is_written_and_reported(self):
+        """Scenario `Completed and not fitting`: completed, reported as not fitting, and not consolidated."""
+        twice = "# New\n\n## Purpose\nx\n\n" + self.ADDS % "New" + "\n"
+        steps = "#### MODIFIED Scenario: Owner deletes a club\n**After:**\n" + STEPS + "\n"
+        remains = {
+            "starting point that no longer matches": (HEAD + self.IN_DELETION + op("#### MODIFIED Scenario: Owner deletes a club", 1, SCN2, before="old", after=STEPS)
+                                                      + "#### ADDED Scenario: S\n" + STEPS, "is not what is there now"),
+            "rationale that is there": (self.DELETION_DRAFT + "#### ADDED Rationale\n**After:** x\n", "has a rationale already"),
+            "reference to nothing": ((self.ADDS % "New").replace("SHALL x", "SHALL x [REQ-000000000077]"), "leads to nothing"),
+            "reference that is malformed": ((self.ADDS % "New").replace("SHALL x", "SHALL x [REQ-77]"), "REQ-77"),
+            "contradiction": (self.DELETION_DRAFT + "#### ADDED Scenario: S\n" + STEPS + "\n## REMOVED Requirements\n\n### Requirement: Club deletion\n**Reason:** x\n",
+                              "is removed and also"),
+            "the same content twice": (self.DELETION_DRAFT + steps + steps, "alter the same content"),
+            "no scenario left": (self.DELETION_DRAFT + "#### REMOVED Scenario: Owner deletes a club\n**Reason:** x\n", "has no scenario left"),
+            "incomplete removal": ("## REMOVED Specification\n**Reason:** x\n", "does not list requirement"),
+            "requirement twice in a new specification": (twice + (self.ADDS % "New").split("\n\n", 1)[1], "requirement 'New' exists more than once", "new.md"),
+            "scenario twice in a new specification": (twice + "#### Scenario: s\n" + STEPS, "scenario 's' exists more than once", "new.md"),
+            "fault that was there before": (self.DELETION_DRAFT + "#### ADDED Scenario: S\n" + STEPS, "unexpected heading '### Notes'", CAP, LIVING + "\n### Notes\nx\n"),
+        }
+        for what, (delta, says, *more) in remains.items():
+            with self.subTest(what):
+                cap = more[0] if more else CAP
+                self.with_a_sound_delta(delta, cap, *more[1:])
+                specs = {p: h for p, h in self.tree().items() if not p.startswith("changes/c/specs/")}
+                code, out = self.run_tool("assign", "c")
+                self.assertEqual(code, 1, out)
+                for text in ("completed: changes/c/specs/" + cap, "completed: changes/c/specs/" + OTHER, "are complete and do not fit yet", says):
+                    self.assertIn(text, out)
+                self.assertNotIn("Not completed", out)
+                self.assertIn("[DELTA-", self.read("changes/c/specs/" + OTHER))
+                self.assertEqual({p: h for p, h in self.tree().items() if not p.startswith("changes/c/specs/")}, specs)
+                self.refuses("validate", "c", says=says)
+                self.refuses("consolidate", "c", says=says)
+
+    def test_report_of_a_completed_change_that_fits(self):
+        """Scenario `What the report on completing says`: success means complete and fitting, and changes no specification."""
+        self.with_a_sound_delta(self.ADDS % "New")
+        specs = {p: h for p, h in self.tree().items() if p.startswith("specs/")}
+        code, out = self.run_tool("assign", "c")
+        self.assertEqual(code, 0, out)
+        for cap in (CAP, OTHER):
+            self.assertIn("completed: changes/c/specs/" + cap, out)
+        self.assertNotIn("do not fit", out)
+        self.assertEqual({p: h for p, h in self.tree().items() if p.startswith("specs/")}, specs)
+        self.assertIn("No file was changed", self.fits("assign", "c"))
+        self.fits()
+
     def test_windows_line_endings_are_kept(self):
         self.living()
         self.change("c", DRAFT.replace("\n", "\r\n"))
@@ -1511,6 +1593,29 @@ class WholeCollection(Case):
         self.living(other=OTHER_SPEC.replace("do x.", "do x [REQ-000000000101]."))
         self.faults("leads to nothing", "ADDED requirement 'Club restoration' [DELTA-000000000101] of the pending change 'a' introduces it")
 
+    ANOTHER = "\n### Requirement: %s [REQ-000000000011]\nIt SHALL x.\n\n#### Scenario: Case [SCN-000000000011]\n" + STEPS
+
+    def test_name_that_exists_twice(self):
+        self.living(other=OTHER_SPEC + self.ANOTHER % "Rule")
+        self.faults("specs/other.md: requirement 'Rule' exists more than once")
+        self.living(other=OTHER_SPEC + "\n#### Scenario: Case [SCN-000000000011]\n" + STEPS)
+        self.faults("specs/other.md: requirement 'Rule': scenario 'Case' exists more than once")
+
+    def test_same_name_elsewhere_is_no_fault(self):
+        self.living(other=OTHER_SPEC + (self.ANOTHER % "Club deletion"))     # another specification, and another requirement for 'Case'
+        self.fits("validate")
+
+    def test_heading_that_is_out_of_place(self):
+        self.living(other=OTHER_SPEC + "\n### Notes\nx\n")
+        self.faults("specs/other.md: unexpected heading '### Notes' among the requirements")
+        self.living(other=OTHER_SPEC + "\n#### Notes\nx\n")
+        self.faults("specs/other.md: requirement 'Rule", "unexpected heading '#### Notes'")
+
+    def test_further_section_and_code_block_are_not_out_of_place(self):
+        for more in ("\n## Notes\n\n### More\nx\n", "\n```\n### Notes\n#### Notes\n```\n"):
+            self.living(other=OTHER_SPEC + more)
+            self.fits("validate")
+
     def test_pending_change_that_does_not_fit(self):
         self.change("b", new_spec(200, text="The system SHALL x [REQ-000000000077]."), cap="billing/fees.md")
         self.faults("changes/b/specs/billing/fees.md: ADDED requirement", "leads to nothing")
@@ -1584,6 +1689,17 @@ class RelatedChanges(Case):
         named = self.run_tool("related", "first")[1].split("NAMED IN", 1)[1]
         self.assertIn("second\n  depends on first\n", named)
         self.assertRegex(named, r"specs/%s:\d+  ID DELTA-000000000001  \| \*\*Depends on:\*\* DELTA-000000000001" % CAP)
+
+    def test_id_of_an_operation_that_is_only_named_is_a_match_and_no_dependency(self):
+        """The line is listed in the same specification, and only a declaration makes it `depends on`."""
+        self.living()
+        self.change("first", HEAD + modified(restate()))
+        self.change("second", HEAD + modified("### Requirement: Club deletion [%s]\n\n" % REQ2,
+                                              op("#### ADDED Scenario: Later", 2, creates=ident("SCN", 5), body=STEPS + "- **AND** see DELTA-000000000001")))
+        named = self.fits("related", "first").split("NAMED IN", 1)[1]
+        self.assertRegex(named, r"specs/%s:\d+  ID DELTA-000000000001  \| - \*\*AND\*\* see DELTA-000000000001" % CAP)
+        self.assertNotIn("depends on first", named)
+        self.assertNotRegex(named, r"specs/%s:\d+  (requirement|scenario|ID (REQ|SPEC|SCN))" % CAP)
 
     def test_prerequisite_is_listed(self):
         self.project()
