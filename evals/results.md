@@ -2231,4 +2231,5 @@ What the change is about is in its `idea.md` and in D179 to D191. The runner swi
 
 - This was one comparison, on a copy with the grades of its last result. The paths in the copy's records were pointed at the copy, as `moved` in `tests/tooling/grader_variants.py` does. The three earlier results stayed as they were, byte for byte.
 - The run lies beside the repository in `hive-identity-evaluation-2026-12-22/runs/after-openspec-with-traps`. `run.py check <copy> --kept --grades <file>` repeats the check.
+- Checked once more the same way on 2026-12-23, after the access check was corrected (a path that lacks the session's ID no longer shows another session's material by that alone): the same verdict, states and accesses. The Read in turn 4 stays demonstrated, because the note lies in a memory folder.
 - Other earlier runs were not checked again. All that name a memory folder in their start record would come out `invalid` in the same way. Their results stay as they are.

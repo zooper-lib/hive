@@ -2568,6 +2568,18 @@ Decided by the owner, during the implementation of the change `evaluation-run-in
 
 **Why:** the design counted every failed call as an attempt. In the recorded runs looked at, all 40 shell commands that failed had printed something. A command such as `cat <transcript>; grep x <missing file>` ends with an error after it returned the content, and the run could have passed.
 
+### D194. What shows another session's material, and which control counts (2026-12-23)
+
+Decided by the owner, when `close` found four differences between the delta of the change `evaluation-run-independence` and what was designed and built. It keeps D180, D181, D185, D189, D191 and D193.
+
+- **A control applies to one version of Claude Code on one operating system.** The specification says so wherever it speaks of a controlled version, as D191 decided.
+- **A path in Claude Code's folder that lacks the ID of the turn's session does not by that show another session's material.** Reading a general configuration file such as `settings.json` establishes no contamination. The implementation is corrected, not the specification. Demonstrated contamination, unknown origin and legitimate access stay apart.
+- **The smallest reliable correction, with no general classification of Claude Code's files.** Accepted by the owner as built, with the `inconclusive` verdict for a general configuration file: a file tool that returned a path which holds another session's ID or lies in a `memory` folder is a demonstrated access; any other content received from the folder that is not the session's own is of unknown origin.
+- **A control that demonstrates that the switch failed takes precedence** over a successful control for the same version and operating system. A control that establishes nothing does not by itself establish a failure.
+- **A control in which a tool call could have supplied the planted word cannot establish that the switch holds,** as D191 decided.
+
+**Why:** the built check made a run `invalid` for a read of any file there, although the requirement asks for evidence that another session left it. Other files in that folder, such as the history of prompts, can hold what sessions left, so such a read is not called legitimate either: nothing establishes whose the content was, which is what unknown origin means (D185).
+
 ## Open
 
 Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).

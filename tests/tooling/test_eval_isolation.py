@@ -237,7 +237,19 @@ class ClaudeCodesFolder(unittest.TestCase):
                 self.setUp()
                 found = self.result(lambda s: s.read(path, "What it said."))
                 self.assertAccess(found, "invalid", checks.DEMONSTRATED, "turn 1: the session received what another session left",
-                                  path, "does not hold the ID of the session")
+                                  path, "is of another session than")
+
+    def test_a_read_of_a_file_no_session_is_shown_to_have_left_is_of_unknown_origin(self):
+        config = SHARED["CLAUDE_CONFIG_DIR"]
+        for path in (os.path.join(config, "settings.json"), os.path.join(config, "history.jsonl"),
+                     os.path.join(self.projects, "notes.md")):
+            for violation in (False, True):
+                with self.subTest(path=path, violation=violation):
+                    self.setUp()
+                    found = self.result(lambda s: s.read(path, "{}"), violation=violation)
+                    self.assertAccess(found, "inconclusive", checks.UNKNOWN_ORIGIN, path, "shows neither the session",
+                                      "validity: not established")
+                    self.assertNotIn(checks.DEMONSTRATED, found.output)
 
     def test_the_read_of_a_subagent_counts(self):
         found = self.result(lambda s: s.agent("Look.", calls=[("Read", {"file_path": self.other})]))

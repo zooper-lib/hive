@@ -414,6 +414,15 @@ class StateOfATurn(unittest.TestCase):
         self.controls_of(r, {}, {"changes": {1: lambda s, memory: s.records[0].update(memory_paths={"auto": memory})}})
         self.assertMemory(r, "inconclusive", checks.UNVERIFIED, "the switch did not hold")
 
+    def test_a_control_that_establishes_nothing_changes_nothing_beside_another(self):
+        nothing = {"changes": {3: lambda s, memory: s.records[-1].update(result="I have no notes.")}}
+        r = done(self)
+        self.controls_of(r, nothing, {})
+        self.assertMemory(r, "passed", checks.OFF)
+        self.controls_of(r, nothing)
+        self.assertMemory(r, "inconclusive", checks.UNVERIFIED, "establishes nothing")
+        self.assertNotIn("the switch did not hold", r.check(grade_file(r)).output)
+
     def test_a_control_of_another_campaign_is_found(self):
         r, other = done(self), done(self, ("close", "departure-contradicts-delta"))
         self.controls_of(r, {})

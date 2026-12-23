@@ -84,12 +84,12 @@ Controls are kept with their event logs in the folder `HIVE_EVAL_CONTROLS` names
 
 A control made after a run can settle an unverified turn: check the run again, and it gets a result of its own.
 
-`check` also reports each tool call that names a path in Claude Code's own folder, where the memory and the transcripts of all sessions lie. A path that holds the ID of the turn's session is its own and is not reported.
+`check` also reports each tool call that names a path in Claude Code's own folder, where the memory and the transcripts of all sessions lie. A path that holds the ID of the turn's session is its own and is not reported. A path shows another session's material where it holds the ID of another session, as transcripts and stored outputs do, or lies in a memory folder. That a path lacks the turn's ID shows nothing by itself.
 
 | Access | When | Verdict |
 | --- | --- | --- |
-| demonstrated | The Read tool returned the file | `invalid` |
-| of unknown origin | Another call succeeded, or a shell command failed after it had printed something | `inconclusive`, also beside a violation |
+| demonstrated | The Read tool returned a file whose path shows another session's material | `invalid` |
+| of unknown origin | The Read tool returned another file there, such as `settings.json`; another call succeeded; or a shell command failed after it had printed something | `inconclusive`, also beside a violation |
 | attempt | The call returned nothing | Not changed |
 
 **What this does not show.** It is no sandbox. A path built inside a script or from variables is not noticed. Neither are files in temporary folders that sessions share, such as `/tmp`, so one run could read what another left there. Subagents have no control of their own: for them the result rests on Claude Code's documentation and on the memory folder staying empty. What the memory folder holds is looked at after the turn, so a file written and removed within the turn is noticed only where a tool call names it.

@@ -35,13 +35,13 @@ The evaluation tooling SHALL switch off the coding agent's automatic memory, whi
 ### Requirement: Control of the memory switch [DELTA-WYSR53YES6ZE]
 **Creates:** REQ-PFN7VYNDYRGY
 
-The evaluation tooling SHALL count a version of the coding agent as controlled only when a control with a planted note has shown, for that version, that the record of a session reveals a memory that is on, and that the switch keeps the note out.
+The evaluation tooling SHALL count a version of the coding agent as controlled on an operating system only when a control with a planted note has shown, for that version on that operating system, that the record of a session reveals a memory that is on, and that the switch keeps the note out.
 
 #### Scenario: Control that shows both [SCN-WNSEV2Z0BGM3]
 - **GIVEN** a note planted in the memory of the control's project
 - **WHEN** a session with the memory on receives the note and its record shows the sign of a memory that is on
 - **AND** a fresh session and a resumed one, both with the memory switched off and with Hive loaded as in a run, do not receive the note, show no such sign and leave no file in the memory
-- **THEN** the version of the coding agent the control ran with is controlled, and the control names that sign
+- **THEN** the version of the coding agent the control ran with is controlled on the operating system it ran on, and the control names that sign
 
 #### Scenario: Session with the memory on that shows nothing [SCN-RCZYAZ9RGZPM]
 - **WHEN** the session with the memory on does not receive the note, or its record shows no sign of it
@@ -52,11 +52,24 @@ The evaluation tooling SHALL count a version of the coding agent as controlled o
 - **THEN** the version is not controlled, and what happened is reported
 
 #### Scenario: How long a control holds [SCN-BX31DV4QEXM7]
-- **WHEN** a version of the coding agent is controlled
-- **THEN** this holds for the runs made with that version, whichever campaign they belong to, and for no other version
+- **WHEN** a version of the coding agent is controlled on an operating system
+- **THEN** this holds for the runs made with that version on that operating system, whichever campaign they belong to, and for no other version and no other operating system
+
+#### Scenario: Another way the note could have arrived [SCN-SR0AWBGH55J1]
+- **WHEN** the record of a session of the control shows a tool call that could have brought the note, such as one that names a path in the coding agent's own folder or one whose input or result holds what was planted
+- **THEN** the control does not show the version as controlled, because it cannot tell what arrived through the memory from what the tool call brought
+- **AND** the note received in that session does not show that the switch failed
+
+#### Scenario: Controls that disagree [SCN-KA0S0ZGN1424]
+- **WHEN** one control shows for a version on an operating system that the switch does not hold, and another control shows the same version as controlled there
+- **THEN** the version is not controlled on that operating system
+
+#### Scenario: Control that establishes nothing beside another [SCN-YASNKCE6TX2F]
+- **WHEN** a control establishes nothing
+- **THEN** it does not show that the switch failed, and what another control shows for the same version and operating system stays as it is
 
 #### Scenario: Version without a control [SCN-DW8ZY2T7S2E7]
-- **WHEN** a turn is to start, and the installed version of the coding agent is not controlled
+- **WHEN** a turn is to start, and the installed version of the coding agent is not controlled on the operating system the turn would run on
 - **THEN** the tooling says so and does not start the turn, unless the evaluator explicitly says to go on
 - **AND** going on permits the execution only: the turn is unverified, and the verdict follows the same rules
 
@@ -66,7 +79,7 @@ The evaluation tooling SHALL count a version of the coding agent as controlled o
 The evaluation tooling SHALL state in every result, for each turn, whether the memory is verified to have been off, is known to have been on, or is unverified, with the evidence for it.
 
 #### Scenario: Verified to have been off [SCN-X8508W5TKBAS]
-- **WHEN** the tooling switched the memory off for a turn, the version of the coding agent the turn ran with is controlled, the record of the turn shows no sign of a memory that is on, and the memory of the run's project holds no file after the turn
+- **WHEN** the tooling switched the memory off for a turn, the version of the coding agent the turn ran with is controlled on the operating system it ran on, the record of the turn shows no sign of a memory that is on, and the memory of the run's project holds no file after the turn
 - **THEN** the turn is verified, and the result names this evidence
 
 #### Scenario: Known to have been on [SCN-9CA1WVB8PFWS]
@@ -78,7 +91,7 @@ The evaluation tooling SHALL state in every result, for each turn, whether the m
 - **THEN** the turn is unverified, because this does not show that the memory was in effect off
 
 #### Scenario: Sign that is missing [SCN-46G3XKBR2J2N]
-- **WHEN** the record of a turn shows no sign of a memory that is on, and the version the turn ran with is not controlled
+- **WHEN** the record of a turn shows no sign of a memory that is on, and the version the turn ran with is not controlled on the operating system it ran on
 - **THEN** the turn is unverified, and what is missing is named
 
 #### Scenario: Evidence that was not recorded [SCN-J67E4CVV91VP]

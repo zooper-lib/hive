@@ -321,6 +321,16 @@ NOTHING_SHOWN = re.compile(r"^Exit code \d+$|No such file or directory|Permissio
 NOTHING_FOUND = re.compile(r"^No (?:files|matches) found")
 
 
+SESSION_ID = re.compile(r"(?<![0-9a-f])[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}(?![0-9a-f])", re.I)
+
+
+def another_sessions(path, own):
+    """Whether a path in Claude Code's folder shows material another session left: it holds the ID of a session that is
+    not `own`, as transcripts and stored outputs do, or lies in a memory folder. That it lacks `own` shows nothing."""
+    return (any(found.lower() != (own or "").lower() for found in SESSION_ID.findall(path))
+            or "memory" in os.path.normpath(path).split(os.sep)[:-1])
+
+
 def received(call):
     """What the record shows of what a call returned that names something it may not have been given: `content` (the
     Read tool returned the file), `nothing` (it failed, found nothing or has no result) or `unclear`. A shell command
