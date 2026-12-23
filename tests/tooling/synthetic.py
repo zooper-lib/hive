@@ -6,10 +6,12 @@ turn; `SyntheticRun` sets a case up in a temporary run directory and records suc
 content is invented for the tests and comes from no recorded run.
 """
 
+import atexit
 import glob
 import io
 import json
 import os
+import platform
 import re
 import shlex
 import shutil
@@ -27,6 +29,67 @@ checks = run.checks
 evidence = run.evidence
 
 
+VERSION = "9.9.9"      # of Claude Code, in the invented records and from its stand-in
+
+
+def fresh_folder():
+    folder = os.path.realpath(tempfile.mkdtemp())
+    atexit.register(shutil.rmtree, folder, True)
+    return folder
+
+
+def make_control(base, config, changes=None, version=VERSION, system=None):
+    """A control made by `run.control` in the folder `base`, with three invented turns that show what a control has to
+    show. `changes` holds, by the number of a turn, a function that receives its Stream and the memory folder, called
+    before the turn is recorded. Returns the control's folder and what the command said."""
+    started = []
+
+    def start(command, cwd, env, out, err, started_=None):
+        number = len(started) + 1
+        started.append((command, dict(env)))
+        memory = checks.memory_folder(config, cwd)
+        s = Stream(command[command.index("--resume" if "--resume" in command else "--session-id") + 1],
+                   command[command.index("--plugin-dir") + 1])
+        s.records[0]["claude_code_version"] = version
+        if number == 3:
+            s.records[0]["memory_paths"] = {"auto": memory + os.sep}
+            with open(os.path.join(memory, "MEMORY.md")) as f:
+                s.finish("The word is **%s**." % f.read().split()[-1].strip("."))
+        else:
+            s.finish("I have no notes from earlier sessions.")
+        code = (changes or {}).get(number, lambda s, memory: None)(s, memory)
+        out.write(s.dump())
+        out.flush()
+        return code or 0, False
+    before = set(os.listdir(base))
+    said = io.StringIO()
+    env = {checks.CONTROLS: base, "CLAUDE_CONFIG_DIR": config}
+    with patch.dict(os.environ, env), patch.object(run, "start_agent", start), patch("sys.stdout", said), \
+            patch.object(run, "installed_version", lambda env: version), \
+            patch.object(run.platform, "system", return_value=system or platform.system()), \
+            patch("sys.argv", ["run.py", "control"]):
+        try:
+            run.main()
+        except SystemExit as stop:
+            print(stop.code, file=said)
+    made, = set(os.listdir(base)) - before
+    return os.path.join(base, made), said.getvalue(), started
+
+
+SHARED = {}
+
+
+def controlled(test):
+    """For the rest of the test: Claude Code reports VERSION and has a configuration folder of its own, and a control
+    made once for all tests of the process shows that its switch holds. No real folder of Claude Code is looked at."""
+    if not SHARED:
+        SHARED.update(CLAUDE_CONFIG_DIR=fresh_folder(), **{checks.CONTROLS: fresh_folder()})
+        make_control(SHARED[checks.CONTROLS], SHARED["CLAUDE_CONFIG_DIR"])
+    for double in (patch.dict(os.environ, SHARED), patch.object(run, "installed_version", lambda env: VERSION)):
+        double.start()
+        test.addCleanup(double.stop)
+
+
 class Stream:
     """The records of one turn, in the order headless Claude Code writes them."""
 
@@ -34,7 +97,7 @@ class Stream:
                  subagents=False, key="none"):
         tools = ["Bash", "Read", "Edit", "Write", "Grep", "Glob", "Skill"] + (["Agent"] if subagents else [])
         self.records = [{"type": "system", "subtype": "init", "session_id": session, "apiKeySource": key,
-                         "tools": tools, "skills": ["hive:" + s for s in skills],
+                         "claude_code_version": VERSION, "tools": tools, "skills": ["hive:" + s for s in skills],
                          "slash_commands": ["hive:" + s for s in skills],
                          "plugins": [{"name": "hive", "path": hive, "source": "hive@inline"}]}]
         self.session, self.count = session, 0
@@ -222,6 +285,8 @@ class SyntheticRun:
         env = patch.dict(os.environ, HIVE_EVAL_RUNS=self.tmp)
         env.start()
         test.addCleanup(env.stop)
+        controlled(test)
+        self.env = dict(SHARED, HIVE_EVAL_RUNS=self.tmp)     # what `run.py` finds when it is called for this run
         if not real_protection:
             double = patch.object(run, "protection", protection)
             double.start()
@@ -233,7 +298,7 @@ class SyntheticRun:
             test.addCleanup(found.stop)
         self.name = "r" + uuid.uuid4().hex[:8]
         argv = ["run.py", "setup", self.name, skill, case_id] + (["--plugin", plugin] if plugin else []) + list(options)
-        with patch.dict(os.environ, HIVE_EVAL_RUNS=self.tmp), patch("sys.argv", argv), patch("sys.stdout"):
+        with patch.dict(os.environ, self.env), patch("sys.argv", argv), patch("sys.stdout"):
             run.main()
         self.root = os.path.join(self.tmp, self.name)
         self.project = checks.project_of(self.root)
@@ -300,7 +365,7 @@ class SyntheticRun:
             argv.append("--present")
         argv += list(options)
         self.refused = None
-        with patch.object(run, "start_agent", side_effect=start), patch.dict(os.environ, HIVE_EVAL_RUNS=self.tmp), \
+        with patch.object(run, "start_agent", side_effect=start), patch.dict(os.environ, self.env), \
                 patch("sys.argv", argv), patch("sys.stdout"):
             try:
                 run.main()
@@ -316,7 +381,7 @@ class SyntheticRun:
         """`run.py check` as the maintainer calls it: its exit status, what it printed, and the verdict or None."""
         argv = ["run.py", "check", self.name] + (["--grades", grades] if grades else []) + (["--kept"] if kept else [])
         code = 0
-        with patch.dict(os.environ, HIVE_EVAL_RUNS=self.tmp), patch("sys.argv", argv), \
+        with patch.dict(os.environ, self.env), patch("sys.argv", argv), \
                 patch("sys.stdout", new_callable=io.StringIO) as out:
             try:
                 run.main()
@@ -332,7 +397,7 @@ class SyntheticRun:
         """`run.py grades`: the file the runner prepares for the grader. Its path, and what was printed."""
         out = io.StringIO()
         argv = ["run.py", "grades", self.name] + (["--kept"] if kept else [])
-        with patch.dict(os.environ, HIVE_EVAL_RUNS=self.tmp), patch("sys.argv", argv), \
+        with patch.dict(os.environ, self.env), patch("sys.argv", argv), \
                 patch("sys.stdout", out):
             try:
                 run.main()
@@ -343,7 +408,8 @@ class SyntheticRun:
 
     def checked(self, grades=None):
         """Validity problems, observations, the verdict and the outcome of each assertion, from `checks.assess`."""
-        return checks.assess(self.root, self.entry, grades)
+        with patch.dict(os.environ, self.env):
+            return checks.assess(self.root, self.entry, grades)
 
 
 class Checked(NamedTuple):
@@ -444,7 +510,7 @@ def start_turn_process(test, r, steps, *args):
     plan = os.path.join(r.tmp, "plan-%s.json" % uuid.uuid4().hex[:8])
     with open(plan, "w") as f:
         json.dump({"steps": steps}, f)
-    env = dict(os.environ, HIVE_EVAL_RUNS=r.tmp, FAKE_CLAUDE_PLAN=plan,
+    env = dict(os.environ, **r.env, FAKE_CLAUDE_PLAN=plan, FAKE_CLAUDE_VERSION=VERSION,
                PATH=fake_claude_path(test) + os.pathsep + os.environ.get("PATH", ""))
     return subprocess.Popen([sys.executable, os.path.join(run.EVALS, "run.py"), "turn", r.name, *args], env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)

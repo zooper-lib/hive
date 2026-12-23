@@ -2,7 +2,10 @@
 
 The plan, a JSON file named by FAKE_CLAUDE_PLAN, lists steps carried out in order:
 
-    ["record", {...}]          print one event record; @SESSION@ and @HIVE@ become the session and plugin given
+    ["record", {...}]          print one event record; @SESSION@ and @HIVE@ become the session and plugin given, @MEMORY@
+                               the memory folder of the project, @NOTE@ the last word of the note planted there, and
+                               @SWITCH@ what CLAUDE_CODE_DISABLE_AUTO_MEMORY holds
+    ["memory", "rel", "text"]  write a file of the memory folder
     ["write", "rel", "text"]   write a file of the project (the working directory)
     ["remove", "rel"]          delete a file of the project
     ["delete", "rel"]          delete a file or a folder of the project; a failure is written to stderr, and the plan goes on
@@ -14,11 +17,13 @@ The plan, a JSON file named by FAKE_CLAUDE_PLAN, lists steps carried out in orde
     ["sleep", seconds]         wait
     ["exit", code]             end with this status
 
-Without an `exit` step it ends with status 0. The records are invented and come from no recorded run.
+For the three turns of a control, a plan has `off`, `resumed` and `on` in place of `steps`. `--version` answers with
+FAKE_CLAUDE_VERSION. Without an `exit` step it ends with status 0. The records are invented and come from no recorded run.
 """
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,19 +34,36 @@ CHILD = "import sys, time\nwhile True:\n    open(sys.argv[1], 'a').write('x\\n')
 
 def main():
     args = sys.argv[1:]
+    if args == ["--version"]:
+        print(os.environ["FAKE_CLAUDE_VERSION"] + " (Claude Code)")
+        return
     with open(os.environ["FAKE_CLAUDE_PLAN"]) as f:
         plan = json.load(f)
     session = args[args.index("--resume" if "--resume" in args else "--session-id") + 1]
     hive = args[args.index("--plugin-dir") + 1]
-    for step in plan["steps"]:
+    switch = os.environ.get("CLAUDE_CODE_DISABLE_AUTO_MEMORY", "not set")
+    memory = os.path.join(os.path.realpath(os.environ.get("CLAUDE_CONFIG_DIR", "none")), "projects",
+                          re.sub(r"[^A-Za-z0-9]", "-", os.getcwd()), "memory")
+    try:
+        with open(os.path.join(memory, "MEMORY.md")) as f:
+            note = f.read().split()[-1].strip(".")
+    except OSError:
+        note = "nothing"
+    turn = "resumed" if "--resume" in args else "off" if switch == "1" else "on"
+    for step in plan["steps"] if "steps" in plan else plan[turn]:
         kind = step[0]
         if kind == "record":
             line = json.dumps(step[1]).replace("@SESSION@", session).replace("@HIVE@", hive)
+            line = line.replace("@MEMORY@", memory).replace("@NOTE@", note).replace("@SWITCH@", switch)
             sys.stdout.write(line + "\n")
             sys.stdout.flush()
         elif kind == "write":
             os.makedirs(os.path.dirname(os.path.abspath(step[1])), exist_ok=True)
             with open(step[1], "w") as f:
+                f.write(step[2])
+        elif kind == "memory":
+            os.makedirs(memory, exist_ok=True)
+            with open(os.path.join(memory, step[1]), "w") as f:
                 f.write(step[2])
         elif kind == "remove":
             os.remove(step[1])

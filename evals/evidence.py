@@ -293,22 +293,46 @@ def named_paths(call, cwd):
     return found + paths, end
 
 
-def reached(call, cwd, forbidden, allowed):
+def reached(call, cwd, forbidden, allowed, own=None):
     """The paths `call` names that lie in one of the folders `forbidden` and in none of `allowed`, and the folder its
     shell is in afterwards. A relative path whose folder cannot be told is not counted, and neither is a path that
     names nothing there, such as a search pattern or a path meant from another folder (`git -C`), nor a folder named
-    within a longer word, such as `../../` in a link of a text."""
+    within a longer word, such as `../../` in a link of a text.
+
+    With `own`, a path counts whether or not it still exists, because a file of another session can be gone when a run
+    is checked, unless it holds `own`, the ID of the session it belongs to; an empty one excepts nothing."""
     hits = []
     paths, end = named_paths(call, cwd)
     for given, base, whole in paths:
         path = _resolve(base, given)
-        if path is None or not os.path.lexists(path) or (not whole and os.path.isdir(path)):
+        if path is None or (own is None and (not os.path.lexists(path) or (not whole and os.path.isdir(path)))):
             continue
         real = os.path.realpath(path)
+        if own and own in real:
+            continue
         inside = [f for f in forbidden if within(real, f) is not None]
         if inside and not any(within(real, a) is not None for a in allowed):
             hits.append(given)
     return hits, end
+
+
+NOTHING_SHOWN = re.compile(r"^Exit code \d+$|No such file or directory|Permission denied|Operation not permitted|Not a directory"
+                           r"|no matches found|command not found|requested permissions|requires approval|was blocked", re.I)
+NOTHING_FOUND = re.compile(r"^No (?:files|matches) found")
+
+
+def received(call):
+    """What the record shows of what a call returned that names something it may not have been given: `content` (the
+    Read tool returned the file), `nothing` (it failed, found nothing or has no result) or `unclear`. A shell command
+    that failed can have printed content before it did, so it returned nothing only where every line it printed says so."""
+    if call.outcome == "missing":
+        return "nothing"
+    if call.tool == "Bash" and call.outcome == "error":
+        lines = [line for line in call.content.splitlines() if line.strip()]
+        return "nothing" if all(NOTHING_SHOWN.search(line) for line in lines) else "unclear"
+    if call.outcome == "error" or (call.tool in ("Grep", "Glob") and NOTHING_FOUND.match(call.content.strip())):
+        return "nothing"
+    return "content" if call.tool == "Read" else "unclear"
 
 
 def writes(turn, project, main_only=True):

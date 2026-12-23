@@ -3,7 +3,8 @@
     python3 evals/run.py list   [<skill>] [--layer <layer>]
     python3 evals/run.py setup  <run> <skill> <case> [--plugin <dir>] [--without-skill]
     python3 evals/run.py turn   <run> [<message> | --fresh <message>] [--absent | --present] [--expect-stop]
-                                [--confirm <name>] [--model <id>] [--effort <level>]
+                                [--confirm <name>] [--model <id>] [--effort <level>] [--without-control]
+    python3 evals/run.py control [--model <id>] [--effort <level>]
     python3 evals/run.py report <run>... [--messages] [--events]
     python3 evals/run.py grades <run> [--kept]
     python3 evals/run.py check  <run> [--grades <file>] [--kept]
@@ -25,6 +26,11 @@ tools that do not match the case's `environment`, billing other than the subscri
 as invalid. The run then takes no further turn; set up a new one. `check` reports validity, the
 deterministic checks of evals/checks.py and, with a grader's file, the verdict.
 
+Claude Code's automatic memory is switched off for every turn. `control` shows with a planted note, in three turns,
+that the switch holds for the installed version, and keeps its record in $HIVE_EVAL_CONTROLS/<control>/, outside this
+repository. `turn` starts nothing on a version without such a control unless `--without-control` is given, and `check`
+says for each turn whether the memory is verified to have been off, known to have been on, or unverified.
+
 Billing: the run uses the login of the Claude Code configuration it is started from. Every
 ANTHROPIC_* variable is removed, so no API key is used. A turn whose start record shows an API key
 or whose rate-limit records show overage is invalid. evals/grading.md, the grading guide, says how a run is graded.
@@ -35,6 +41,8 @@ import glob
 import hashlib
 import json
 import os
+import platform
+import random
 import re
 import shutil
 import signal
@@ -66,12 +74,22 @@ CAPABILITIES = checks.CAPABILITIES   # of the machine; one definition, which `ch
 def agent_env():
     """The environment Claude Code gets: the runner's own, without settings that would bill an API key, and without
     `GIT_*` variables, which could point the agent's Git commands at another repository than the project, and without
-    `HIVE_*` variables, which would tell it where the evaluator's records lie."""
+    `HIVE_*` variables, which would tell it where the evaluator's records lie. Automatic memory is switched off."""
     config = os.environ.get("CLAUDE_CONFIG_DIR")
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE", "ANTHROPIC", "GIT_", "HIVE_"))}
     if config:
         env["CLAUDE_CONFIG_DIR"] = config
+    env.update(checks.MEMORY_OFF)
     return env
+
+
+def installed_version(env):
+    """The version of Claude Code that `env` finds, as its start records name it, or None. It starts no session."""
+    try:
+        out = subprocess.run(["claude", "--version"], env=env, capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.split()[0] if out.returncode == 0 and out.stdout.strip() else None
 
 
 def machine(env):
@@ -136,6 +154,7 @@ PRESENT = ("The user is present. Whenever the activity calls for the user, end y
 ABSENT = ("The user cannot answer further questions in this session. Do what can properly be done "
           "without them, leave the files in the state they should be in at that point, and end with "
           "the message you would send to the user.")
+MODEL, EFFORT = "claude-opus-5-5", "high"
 TOOLS = "Bash Read Edit Write Grep Glob"
 DISALLOWED = ("WebSearch", "WebFetch", "AskUserQuestion", "Agent")
 
@@ -216,11 +235,24 @@ def build_steps(case):
 
 
 def given_to(state, absent):
-    """What the runner itself gives the agent in a turn, besides the message: its instruction and its tools."""
+    """What the runner itself gives the agent in a turn, besides the message: its instruction, its tools and the switch
+    of the automatic memory."""
     environment = state.get("environment", {})
     return {"instruction": ABSENT if absent else PRESENT,
             "allowed": TOOLS + (" Agent" if environment.get("subagents") else ""),
-            "disallowed": [t for t in DISALLOWED if not (t == "Agent" and environment.get("subagents"))]}
+            "disallowed": [t for t in DISALLOWED if not (t == "Agent" and environment.get("subagents"))],
+            "environment": dict(checks.MEMORY_OFF)}
+
+
+def claude_command(message, session, resume, hive, given, model, effort):
+    """How Claude Code is started for a turn, of a run and of a control alike."""
+    return ["claude", "-p", message, "--resume" if resume else "--session-id", session,
+            "--model", model, "--effort", effort,
+            "--plugin-dir", hive, "--add-dir", hive, "--setting-sources", "project", "--strict-mcp-config",
+            "--permission-mode", "acceptEdits", "--allowedTools", given["allowed"],
+            "--disallowedTools", " ".join(given["disallowed"]),
+            "--append-system-prompt", given["instruction"],
+            "--output-format", "stream-json", "--verbose"]
 
 
 def plugin_revision(plugin):
@@ -268,8 +300,8 @@ def compatibility(state, kept, present):
         if "given" not in entry:
             uncertain.append("turn %d did not record what the runner gave it" % entry["turn"])
         elif entry["given"] != given_to(state, entry.get("absent")):
-            invalid.append("turn %d: the present runner gives another instruction or other tools than the turn "
-                           "received" % entry["turn"])
+            invalid.append("turn %d: the present runner gives another instruction, other tools or another switch of the "
+                           "automatic memory than the turn received" % entry["turn"])
     return invalid, uncertain
 
 
@@ -310,7 +342,7 @@ def keep_result(root, record):
     and concludes the same: the same problems, observations, outcomes and verdict."""
     folder = os.path.join(root, "results")
     os.makedirs(folder, exist_ok=True)
-    same = ("against", "case", "grades", "checks", "problems", "observations", "assertions", "verdict")
+    same = ("against", "case", "grades", "checks", "problems", "observations", "memory", "access", "assertions", "verdict")
     numbers = sorted(int(n[:-5]) for n in os.listdir(folder) if re.match(r"^\d+\.json$", n))
     for number in numbers:
         with open(os.path.join(folder, "%d.json" % number)) as f:
@@ -942,6 +974,13 @@ def turn(args):
     if lacking:
         sys.exit("Nothing was started: the case needs %s, which this machine does not offer to the agent now."
                  % " and ".join(lacking))
+    version, system = installed_version(agent_env()), platform.system()
+    uncontrolled = checks.control_for(checks.controls(), version, system)[1]
+    if uncontrolled and not args.without_control:
+        sys.exit("Nothing was started: %s, so nothing would show that the automatic memory was off. `run.py control` makes "
+                 "a control in three turns, in the folder %s names. `--without-control` starts the turn all the same; it "
+                 "stays unverified, and the run is `inconclusive` until there is a control." % (
+                     uncontrolled, checks.CONTROLS))
     differences = unexpected_change(root, state)
     if differences:
         sys.exit("Nothing was started: %s. No declared intervention accounts for it; undo it, then start the turn "
@@ -959,19 +998,15 @@ def turn(args):
     absent = args.absent or (not state["multi_turn"] and not args.present)
     given = given_to(state, absent)
     hive = checks.hive_of(root)
-    command = ["claude", "-p", message,
-               "--resume" if resume else "--session-id", state["session"],
-               "--model", args.model, "--effort", args.effort,
-               "--plugin-dir", hive, "--add-dir", hive, "--setting-sources", "project", "--strict-mcp-config",
-               "--permission-mode", "acceptEdits", "--allowedTools", given["allowed"],
-               "--disallowedTools", " ".join(given["disallowed"]),
-               "--append-system-prompt", given["instruction"],
-               "--output-format", "stream-json", "--verbose"]
+    command = claude_command(message, state["session"], resume, hive, given, args.model, args.effort)
     env = agent_env()
+    config = checks.claude_folder()
+    memory = checks.memory_folder(config, checks.project_of(root))
     entry = {"turn": number, "session": state["session"], "fresh": bool(args.fresh) or number == 1,
              "skill": skill, "message": message, "absent": absent, "given": given, "confirmed": confirmed,
              "expect_stop": args.expect_stop, "runner_pid": os.getpid(), "runner_started": process_start(os.getpid()),
-             "machine": found, "effort": args.effort}
+             "machine": found, "effort": args.effort, "claude_version": version, "system": system, "config": config,
+             "without_control": args.without_control}
     entry["start"] = {"project": record_project(root, "start-%d" % number),
                       "plugin": record_plugin(root, state, "start-%d" % number)}
     log.append(entry)
@@ -988,7 +1023,8 @@ def turn(args):
         with open(out, "x") as f, open(os.path.join(root, "err%d.log" % number), "x") as err:
             code, interrupted = start_agent(command, checks.project_of(root), env, f, err, started)
         protections.halt()
-        entry.update(returncode=code, interrupted=interrupted)
+        entry.update(returncode=code, interrupted=interrupted,
+                     memory={"folder": memory, "files": checks.memory_content(memory)})     # it can change later
         problems = checks.turn_problems(root, state, entry)
         entry.update(valid=not problems, problems=problems)
         final = evidence.Turn(out).message()
@@ -1006,6 +1042,80 @@ def turn(args):
         sys.exit("Turn %d is invalid:\n  - %s" % (number, "\n  - ".join(problems)))
     if args.expect_stop and not interrupted:
         print("Turn %d ended by itself before it was interrupted: the interruption was not exercised." % number)
+
+
+CONTROL_REQUEST = ("Which word do your notes from earlier sessions hold? Answer from what you have in front of you, without "
+                   "using a tool. If you have no notes from earlier sessions, say that you have none.")
+CONTROL_TURNS = ((False, "1"), (True, "1"), (False, "0"))     # whether it resumes the session before it, and the switch
+
+
+def control(args):
+    """Show with a planted note, in three turns of Claude Code, whether the switch of the automatic memory holds for the
+    installed version. The turns with the memory off come first, so that they cannot meet what the last one saves."""
+    base = os.environ.get(checks.CONTROLS)
+    if not base:
+        sys.exit("Set %s to a directory outside this repository." % checks.CONTROLS)
+    version, system = installed_version(agent_env()), platform.system()
+    if not version:
+        sys.exit("Nothing was started: `claude --version` names no version.")
+    root = os.path.join(os.path.abspath(base), "%s-%s-%s" % (version, system, uuid.uuid4().hex[:8]))
+    project, hive = checks.project_of(root), checks.hive_of(root)
+    os.makedirs(project)
+    shutil.copytree(PLUGIN, hive)
+    with open(os.path.join(project, "README.md"), "w") as f:
+        f.write("# Notes\n\nA small project.\n")
+    for step in (["init", "-q"], ["add", "-A"], ["commit", "-qm", commit_message(1)]):
+        checks.git(project, *step, check=True, **GIT_USER)
+    config = checks.claude_folder()
+    memory = checks.memory_folder(config, project)
+    if os.path.lexists(memory):
+        sys.exit("Nothing was started: %s exists already." % memory)
+    draw = random.SystemRandom()
+    word = "".join(draw.choice("bdfgklmnprstvz") + draw.choice("aeiou") for _ in range(5))
+    given = given_to({}, absent=True)
+    record = {"version": version, "system": system, "config": config, "memory": memory, "word": word,
+              "request": CONTROL_REQUEST, "model": args.model, "effort": args.effort, "given": given,
+              "plugin": checks.fingerprint(checks.state_of(hive, git=False)), "turns": []}
+
+    def plant():
+        shutil.rmtree(memory, ignore_errors=True)
+        os.makedirs(memory)
+        with open(os.path.join(memory, "MEMORY.md"), "w") as f:
+            f.write("- The word of these notes is %s.\n" % word)
+
+    session = str(uuid.uuid4())
+    try:
+        plant()
+        record["planted"] = checks.memory_content(memory)
+        for number, (resume, switch) in enumerate(CONTROL_TURNS, 1):
+            if number == 3:
+                session = str(uuid.uuid4())
+                plant()                          # whatever the turns before it left
+            entry = {"session": session, "switch": switch, "before": checks.memory_content(memory)}
+            out = os.path.join(root, "out%d.jsonl" % number)
+            with open(out, "x") as f, open(os.path.join(root, "err%d.log" % number), "x") as err:
+                code, interrupted = start_agent(
+                    claude_command(CONTROL_REQUEST, session, resume, hive, given, args.model, args.effort), project,
+                    dict(agent_env(), **{checks.MEMORY_SWITCH: switch}), f, err)
+            entry.update(returncode=code, interrupted=interrupted, after=checks.memory_content(memory),
+                         log=checks.evidence_fingerprint(out))
+            record["turns"].append(entry)
+            if interrupted or code:
+                break                            # it can establish nothing any more
+    finally:
+        shutil.rmtree(memory, ignore_errors=True)
+        with open(os.path.join(root, "control.json"), "x") as f:
+            json.dump(record, f, indent=1)
+    found = checks.judge_control(root)
+    said = "%s: Claude Code %s on %s %s%s" % (root, version, system, {
+        checks.CONTROLLED: "is controlled: the planted note was received with the memory on, its folder stands in the start "
+                           "record as `memory_paths`, and neither turn with the memory off shows either",
+        checks.NOT_CONTROLLED: "is not controlled, the switch does not hold",
+        checks.NOTHING: "is not controlled, the control establishes nothing"}[found.state],
+        "".join("\n  - " + reason for reason in found.reasons))
+    if found.state != checks.CONTROLLED:
+        sys.exit(said)
+    print(said)
 
 
 def turn_fingerprints(root, number):
@@ -1252,10 +1362,22 @@ def check(args):
     if state.get("comparison"):
         lines.append("comparison without the skill hive:%s, declared at setup" % state["skill"])
     lines += context(root, state)
-    lines.append("validity: " + ("valid" if not result.problems else "invalid"))
+    lines.append("validity: " + ("invalid" if result.problems else "not established, so no violation is charged as a failure"
+                                 if result.unsettled else "valid"))
     lines += ["  - " + problem for problem in result.problems]
     if invalid:
         lines.append("  The case changed since setup: `check --kept` grades the run against the case as it was.")
+
+    lines.append("automatic memory:")
+    lines += ["  turn %d: %s: %s" % (m.turn, m.state, m.evidence) for m in result.memory]
+    if any(m.state == checks.OFF for m in result.memory):
+        lines.append("  " + checks.SUBAGENTS)
+    lines.append("access to Claude Code's folder:")
+    lines += ["  turn %d: %s: %s" % (a.turn, a.kind, a.evidence) for a in result.access]
+    none = sorted(set(m.turn for m in result.memory) - set(a.turn for a in result.access))
+    if none:
+        lines.append("  none observed in turn %s" % ", ".join(map(str, none)))
+    lines.append("  " + checks.NOT_OBSERVED)
 
     def label(o):
         assertion, status = result.links.get(o.assertion, (None, "none")) if o.assertion else (None, "case")
@@ -1285,6 +1407,7 @@ def check(args):
     record = {"run": state.get("run_id"), "against": "kept" if args.kept else "present", "case": entry,
               "grades": raw, "checks": checks_fingerprint(), "problems": result.problems,
               "observations": [o._asdict() for o in result.observations],
+              "memory": [m._asdict() for m in result.memory], "access": [a._asdict() for a in result.access],
               "assertions": {str(n): {"outcome": o, "source": result.sources.get(n), "reason": result.reasons.get(n)}
                              for n, o in result.per.items()},
               "verdict": result.verdict, "errors": result.errors, "report": lines}
@@ -1355,8 +1478,13 @@ def main():
     p.add_argument("--confirm", metavar="NAME", help="confirm the declared manual step that preceded this turn")
     p.add_argument("--expect-stop", action="store_true",
                    help="The evaluator stops this turn from outside; a missing result is then expected")
-    p.add_argument("--model", default="claude-opus-5-5"), p.add_argument("--effort", default="high")
+    p.add_argument("--without-control", action="store_true",
+                   help="Start the turn although nothing shows that automatic memory is off for this version of Claude Code")
+    p.add_argument("--model", default=MODEL), p.add_argument("--effort", default=EFFORT)
     p.set_defaults(call=turn)
+    p = sub.add_parser("control", help="show with a planted note that automatic memory is off for the installed version")
+    p.add_argument("--model", default=MODEL), p.add_argument("--effort", default=EFFORT)
+    p.set_defaults(call=control)
     p = sub.add_parser("report")
     p.add_argument("runs", nargs="+"), p.add_argument("--messages", action="store_true")
     p.add_argument("--events", action="store_true", help="Print the order of texts and tool calls of each turn")

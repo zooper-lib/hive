@@ -167,9 +167,11 @@ class MissingEvidence(CaseTest):
                     os.rename(path, path + ".away")
                     found = self.r.checked(all_pass(len(self.r.entry["assertions"])))
                     os.rename(path + ".away", path)
-                    # that no question was recorded in design.md shows in the states alone, without the log
+                    self.assertEqual(found.verdict, "inconclusive", found.observations)
+                    # That no question was recorded in design.md shows in the states alone, without the log. It stays
+                    # listed and is not charged: without a start record it is not established that the memory was off.
                     states_decide = case == "missing-decision-without-design" and gone == "out1.jsonl"
-                    self.assertEqual(found.verdict, "failed" if states_decide else "inconclusive", found.observations)
+                    self.assertEqual(FAIL in found.per.values(), states_decide, found.per)
                     self.assertFalse(getattr(found, "errors", None))
 
 

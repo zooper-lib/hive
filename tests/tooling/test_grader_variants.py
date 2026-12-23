@@ -11,7 +11,7 @@ import unittest
 import unittest.mock
 
 import grader_variants as gv
-from synthetic import all_pass, checks, run
+from synthetic import SHARED, all_pass, checks, run
 
 PASS, FAIL = checks.PASS, checks.FAIL
 
@@ -167,7 +167,7 @@ class GraderVariants(unittest.TestCase):
         for name in sorted(os.listdir(folder)):
             gv.moved(os.path.join(folder, name), os.path.join(checked, name))
             said = subprocess.run([sys.executable, os.path.join(run.EVALS, "run.py"), "check", name], capture_output=True,
-                                  text=True, env=dict(os.environ, HIVE_EVAL_RUNS=checked)).stdout
+                                  text=True, env=dict(os.environ, **SHARED, HIVE_EVAL_RUNS=checked)).stdout
             self.assertIn("validity: valid", said, name)
         rows = gv.compare(folder, key_path)
         self.assertEqual((len(rows), {given for *_, given in rows}), (6, {None}))      # nothing is graded yet

@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 from evals import run  # noqa: I001 (puts evals/ on the path that checks needs)
 from evals import checks
-from synthetic import MACHINE, Stream, SyntheticRun, copy_catalogs, edit_case
+from synthetic import MACHINE, Stream, SyntheticRun, controlled, copy_catalogs, edit_case
 
 
 ROOT = Path(run.EVALS)
@@ -326,6 +326,7 @@ class RunnerTests(unittest.TestCase):
         env = patch.dict(os.environ, HIVE_EVAL_RUNS=runs.name)
         env.start()
         self.addCleanup(env.stop)
+        controlled(self)
         self.root = Path(runs.name) / "sample"
 
     def cli(self, *args):

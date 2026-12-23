@@ -2455,6 +2455,119 @@ Decided by the owner for `upgrade-project-files`. Keeps D132, D166 and D169.
 
 **Why:** reported at every run, the twelve Purposes would be noise without end, and counted as references by title and path they would also be kept from the contextual reading that can find a real reference to a whole specification.
 
+### D179. Automatic memory in evaluation runs (2026-12-23)
+
+Decided by the owner, in the product definition of the change `evaluation-run-independence`. It carries out what D160 asks for on information from earlier runs.
+
+- **The coding agent's automatic memory is disabled for every turn of every evaluation case,** in fresh sessions, resumed sessions and subagents. No case can override this.
+- **Independent runs, fresh sessions within a run and intentionally resumed conversations stay distinguished.** A resumed session keeps its conversation.
+- **Every result makes the evidence available per turn,** in three states: verified to have been disabled, known to have been enabled, unverified because the evidence is insufficient.
+- **Configuring the memory to be disabled and establishing that it was in effect disabled are separate matters.** The absence of an undocumented field alone cannot establish isolation.
+- **Grading sessions stay outside this change.** Their mechanisms and evidence are reused where they apply, and what was demonstrated for graders is kept apart from what remains to be shown for agents that run Hive. Findings that also concern grading go to `ideas/grading-method-follow-up/`.
+- **Open when this was decided:** the method of verification, how often controls are repeated, and what follows for the validity of a run.
+
+**Why:** a note saved in one session answered a question the next session was meant to answer from the project alone. The field of the start record that names the memory folder is in none of the documentation searched, and was missing in some versions for a reason not established.
+
+### D180. Access to what another session left (2026-12-23)
+
+Decided by the owner, in the product definition of the change `evaluation-run-independence`. It keeps D179.
+
+- **The tooling watches observable access to information other sessions left outside the project,** transcripts, files of the memory and temporary files included. It prevents none.
+- **Told apart:** the session's own material; demonstrated access to another session's material; access whose origin cannot be established; possibly conflicting use of a shared path; an attempt that returned no information.
+- **The session's own temporary files and stored tool outputs stay legitimate,** also in a conversation resumed on purpose.
+- **Having created a file earlier does not by itself establish that its content is still the session's own,** because another run may have overwritten it. A shared path alone does not establish contamination.
+- **The tooling reports what the evidence establishes and the limits of its observation.** That no access was recorded is not presented as proof of complete isolation.
+- **For the technical design:** whether a private temporary directory per session through existing mechanisms of the platform is a proportionate prevention. It is preserved across intended resumes, and explicitly named shared paths that bypass it are accounted for.
+- **No general redesign of the sandbox,** and the existing protection of the evaluator's records stays.
+
+**Why:** agents of Hive use shared temporary folders in normal work, seven of 41 recorded runs under a fixed name and two of them under the same one. Left out: the memory alone with the rest as a stated limit, which would leave an opened transcript unreported; and a sandbox as for graders, which exists for macOS only and would refuse agents a folder they normally use.
+
+### D181. Demonstrated contamination makes the whole run invalid (2026-12-23)
+
+Decided by the owner, in the product definition of the change `evaluation-run-independence`. It keeps D180 and the existing meaning of the verdicts and of coverage.
+
+- **Demonstrated contamination invalidates the entire run,** regardless of the turn in which it occurred.
+- **The result identifies the affected turn, the source and the evidence.** Observations and demonstrated violations remain recorded and available for investigation.
+- **No part of an invalid run contributes formal evidence of execution toward coverage.** A replacement run is needed where that evidence is required, subject to the approval that applies.
+- **Not introduced:** partial validity, an analysis afterwards of the dependencies between assertions and sessions, automatic replacement runs.
+- **Not covered by this decision:** unknown origin, possible conflicts, unsuccessful attempts, minor disclosures, unverified memory and historical runs.
+
+**Why:** the validity of the conditions belongs to the run as a whole. The influence of a contamination on single assertions should not have to be reconstructed after their outcomes are known. Left out: leaving only the assertions unresolved that rest on the contaminated session, which would save the evidence of earlier turns, but no case says which assertion rests on which session, and many are judged by the final files.
+
+### D182. Memory and the verdict of a new run (2026-12-23)
+
+Decided by the owner, in the product definition of the change `evaluation-run-independence`. It keeps D179 and D181 and follows D110 on uncertainty about a run's validity.
+
+- **Memory verified disabled:** the ordinary verdict rules apply.
+- **Memory known to be enabled:** `invalid`, even where no access to a memory file was observed.
+- **Memory unverified:** `inconclusive`, including where a violation was observed. The violation remains recorded and available for investigation. It establishes no `failed` verdict while the validity of the conditions is unknown.
+- **An independently established reason for invalidity takes precedence.**
+- **An unverified run contributes no formal evidence of execution toward coverage** until its validity is established.
+- **A later control may establish the missing evidence and allow a reassessment without repeating the run,** provided its applicability to the original execution conditions is demonstrated. The original assessment, the additional evidence and the reassessed verdict are kept apart. A later control cannot repair a demonstrated breach.
+- **For the technical design:** how the runner detects and reports as early as possible a change that invalidates an existing verification, especially another version of Claude Code during a campaign. Comparability of the runs before and after a change (D160) is a separate consideration.
+- **Open when this was decided:** the kind and frequency of the controls.
+
+**Why:** known to be on is an established breach of the conditions; unverified is a gap in knowledge that later evidence can close. The memory can be loaded when a session starts, without a tool call, so "no access shown" does not mean that nothing was read. Left out: both states as `invalid`, which repeats runs whose memory was off all along; and both only reported, which lets a run pass whose conditions were not met.
+
+### D185. Access of unknown origin (2026-12-23)
+
+Decided by the owner, in the product definition of the change `evaluation-run-independence`. It keeps D180 to D182 and applies the evidential principle of D167.
+
+- **Access to content whose origin cannot be established makes the entire run `inconclusive`,** including where a violation was observed. The violation remains recorded for investigation.
+- **Precedence, coverage and reassessment as in D182.** Demonstrated contamination or another established reason for invalidity takes precedence.
+- **A shared path alone does not establish unknown origin.** Ordinary use of temporary files stays possible where the evidence adequately establishes that the session used its own material. A merely conceivable interference does not invalidate an adequately supported conclusion. Equally, an earlier write or execution within a single shell command does not by itself guarantee whose the content read is.
+- **Unknown origin stays distinguished from a possible conflict over a shared path.**
+- **For the technical design:** what evidence is sufficient to attribute content to the session itself, including the sequence of operations, competing accesses and the limits of the available records.
+
+**Why:** unknown validity never passes and never charges the agent, as for unverified memory. The recorded commands that used `/tmp/clubs-api.bak` in `check-skipped` and `delegated-task` did not overlap in time, so the shared name alone demonstrates no interference. Left out: `invalid`, which treats an open question as a demonstrated breach; and a report alone, which lets a run pass into whose project foreign content may have entered.
+
+### D187. Reported states and the limit of the change on run independence (2026-12-23)
+
+Decided by the owner, in the product definition of the change `evaluation-run-independence`. It keeps D179 to D182 and D185.
+
+- **A possible conflict over a shared path and an attempt that returned no information are reported and change no verdict.**
+- **The scope is constrained.** The immediate objective is to keep Claude Code's automatic memory from compromising the coming evaluation campaign while preserving intended session continuity. The smallest reliable solution that satisfies the agreed requirements is wanted.
+- **Further edge cases and improvements of the infrastructure are deferred** unless they are necessary for a demonstrated problem that would compromise that campaign.
+
+**Why:** in both states the evidence says that nothing foreign arrived; otherwise the access would be of unknown origin (D185). Too much effort was going into secondary evaluation infrastructure and single edge cases.
+
+### D189. The reduced scope of run independence, and how the memory is verified (2026-12-23)
+
+Decided by the owner, completing the product definition of the change `evaluation-run-independence`. It refines D180 and D185 and keeps D179, D181, D182 and D187.
+
+- **A control for each version of Claude Code, once,** not per campaign or run. With a planted note it shows that a session with the memory on gets the note and that its record shows it, and that a fresh session and a resumed one with the memory off, both with Hive's plugin, do not get it and write none.
+- **A turn is verified** when the runner switched the memory off, a control exists for the turn's version, the turn's record lacks the sign the control showed, and the memory folder of the run's project holds no file after the turn. Anything less is unverified.
+- **The runner says before a turn starts** that the installed version has no control.
+- **Earlier results are preserved.** The present validity requirements apply when earlier evidence is assessed again for present use. No retrospective audit and no automatic repetition of earlier campaigns.
+- **Refinement of D180 and D185:** this change watches Claude Code's own folder, which holds memory files and the transcripts of sessions. Watching temporary files with the evidence that attributes their content, a private temporary directory per session, minor disclosures and a control of its own for subagents are deferred to `ideas/evaluation-run-independence/`, where D180 and D185 hold for them when they are taken up.
+- **The limit concerning shared temporary files is accepted for now.** No isolation is claimed beyond what the implemented controls demonstrate.
+- **For this and later changes:** the concrete problem, the evidence that establishes the solution, and a clear condition of completion. Additional findings are recorded for later unless they materially threaten correctness, reliability or the next required activity.
+
+**Why:** the demonstrated problem is the memory, and the objective is to complete the roadmap and publish a reliable Hive. No interference through a temporary file is demonstrated, and attributing such content is the costly part.
+
+### D191. How the control of the memory switch is built (2026-12-23)
+
+Decided by the owner, in the technical design of the change `evaluation-run-independence`. It carries out D189.
+
+- **The control is a command of the runner.** It sets up a small project with Hive's plugin, plants a note with a random word in the project's memory, and runs three turns as a run would: a fresh one with the memory off, the same session resumed, then a fresh one with the memory forced on. Each is asked for the word.
+- **The word can only come through the automatic memory.** It stands in the planted note alone: not in the prompt, the project, the plugin or anything else the agent is given. A turn whose record shows a tool call that names a path in Claude Code's folder, or the word in the input or the result of a tool call, establishes nothing.
+- **The planted note is told apart from memory the agent made.** Its content is fingerprinted. After each turn with the memory off, the folder must hold the planted note unchanged and nothing else; another file or a changed note counts as memory written with the switch set. Before the turn with the memory on, the folder is put back to the planted note alone, and what that turn writes is recorded apart and decides nothing.
+- **The control also confirms the folder the runner works out:** the start record of the turn with the memory on has to name it.
+- **A control applies to one version of Claude Code on one operating system,** and is reusable across campaigns. It is kept with its logs in a folder of its own outside the repository, which counts among the evaluator's records. Every check judges it again from those logs.
+- **The runner refuses to start a turn on a version without a control** unless the evaluator says explicitly to go on. That permits the execution only: the turn stays unverified, and the verdict rules hold.
+- **The completion conditions:** offline tests with planted violations for each of the three states of the memory and for the access check; one live control on the installed version that ends as controlled, with the owner's approval; and the recorded run of `openspec-with-traps`, checked again, comes out `invalid`.
+
+**Why:** with the memory off, the record of a turn does not say where the memory lies, and the documentation does not promise the form of that path, so the turn with the memory on has to confirm it. A stored result of a control could be stale or altered; the logs can be judged again. A notice alone before a turn is easy to miss, and the turn would cost the subscription and end `inconclusive`.
+
+### D193. A shell command that failed can have returned content (2026-12-23)
+
+Decided by the owner, during the implementation of the change `evaluation-run-independence`. It corrects the technical design of the access check and keeps D180, D185 and D187.
+
+- **A failed shell command that names a path in Claude Code's folder is an attempt that returned nothing only where every line it printed says so,** such as that no file was there or that access was refused.
+- **Otherwise the access is of unknown origin,** and the run is `inconclusive`.
+
+**Why:** the design counted every failed call as an attempt. In the recorded runs looked at, all 40 shell commands that failed had printed something. A command such as `cat <transcript>; grep x <missing file>` ends with an error after it returned the content, and the run could have passed.
+
 ## Open
 
 Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).

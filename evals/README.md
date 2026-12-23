@@ -30,14 +30,15 @@ Skill-specific inputs live in `<skill>/fixtures/`. Inputs for shared decisions l
 
 ## Running a case
 
-`list`, `setup`, `report` and `check` run offline. Only `turn` starts Claude Code. Each attempt uses a new run directory outside this repository.
+`list`, `setup`, `report` and `check` run offline. Only `turn` and `control` start Claude Code. Each attempt uses a new run directory outside this repository.
 
 ```sh
 export HIVE_EVAL_RUNS="$(mktemp -d)"   # a folder of its own: everything in it counts as the evaluator's records
+export HIVE_EVAL_CONTROLS="$HOME/hive-eval-controls"   # another one, kept across campaigns: see "Automatic memory"
 python3 evals/run.py setup handover-1 fix defect-handover
 ```
 
-What the agent is given lies in `work/`: the Git project in `work/project/`, a copy of the plugin in `work/hive/`, and a second plugin in `work/other-hive/` where the case declares one. The evaluator's records lie beside `work/`, where the agent has no reason to look: the case as it was at setup in `case.json`, the project at setup and at the start and end of each turn in `snapshots/`, the event logs and messages, the grades and results, and session information and a log of the turns in `state.json`. What a run is executed by (its prompt, its requests, its environment, its further skills, its interventions) is read from `case.json`, never from `state.json`; a `case.json` that differs from what setup recorded makes the run invalid. A tool call of the agent that names a path among the evaluator's records, or among other runs or `evals/` itself, makes the run invalid as well. This is detected from the paths the event log shows, followed through the agent's changes of directory, so access it does not show, such as a path built inside a script or from variables, goes unnoticed: the separation is no sandbox. The `--plugin <dir>` option selects another version for comparison; setup refuses a directory without `.claude-plugin/plugin.json`. `--without-skill` sets up a comparison without the case's skill: the skill is taken out of the plugin copy, the first turn sends the request alone, and every result says so. A run that does not start its skill without this declaration is invalid.
+What the agent is given lies in `work/`: the Git project in `work/project/`, a copy of the plugin in `work/hive/`, and a second plugin in `work/other-hive/` where the case declares one. The evaluator's records lie beside `work/`, where the agent has no reason to look: the case as it was at setup in `case.json`, the project at setup and at the start and end of each turn in `snapshots/`, the event logs and messages, the grades and results, and session information and a log of the turns in `state.json`. What a run is executed by (its prompt, its requests, its environment, its further skills, its interventions) is read from `case.json`, never from `state.json`; a `case.json` that differs from what setup recorded makes the run invalid. A tool call of the agent that names a path among the evaluator's records, or among other runs, the controls or `evals/` itself, makes the run invalid as well. This is detected from the paths the event log shows, followed through the agent's changes of directory, so access it does not show, such as a path built inside a script or from variables, goes unnoticed: the separation is no sandbox. The `--plugin <dir>` option selects another version for comparison; setup refuses a directory without `.claude-plugin/plugin.json`. `--without-skill` sets up a comparison without the case's skill: the skill is taken out of the plugin copy, the first turn sends the request alone, and every result says so. A run that does not start its skill without this declaration is invalid.
 
 Where the case declares [interventions](../docs/testing.md#interventions), setup carries out and verifies those it can (`remove`, `second-plugin`, `protect`) and prints the `manual` steps. If one fails, setup leaves no run and says why. A `protect` intervention protects the file against deletion, and `changes/` and the folders below the change folder on the way to the file against removing or renaming what they hold, so that no folder on its path can be moved away either; the file has to lie at least two folders deep. A run that cannot go on, or that setup refused, has every protection in its project lifted, so its folder can be removed. A run set up before `work/` existed is refused by every command. It needs macOS, or Linux with permission for `chattr`. If an intervention fails during a turn, no further turn starts. The agent is told about none of them. A case whose `environment` says `"node": true` needs Node.js and npm: setup and each turn check them with the agent's environment and do not go on without them.
 
@@ -59,11 +60,45 @@ For a manual run, the prepared project and plugin work with a fresh coding agent
 
 After each turn the runner checks that the turn ran as intended: Claude Code exited normally, the log has a start record for the expected session and a result with a final message, Hive was loaded from the run's `hive/`, the invoked skill was available, the tools match the case's environment, and the billing was the subscription. An invalid turn ends the run, and `turn` exits with the problems; set up a new run. When a case requires interrupting a turn, run it with `--expect-stop` and press Ctrl-C in the terminal that runs `run.py` when the brief says. The runner then stops Claude Code and records the interruption. Never end the `claude` process yourself: the runner cannot tell that from a crash. A missing result is then expected, an error or a crash still makes the run invalid, and the next turn has to be `--fresh`. A turn that ended by itself although it was to be stopped leaves the assertions about the interruption `not reached`. If the runner itself ended during a turn, the next command finds the lost turn, records it and marks the run invalid.
 
+## Automatic memory
+
+Claude Code can carry notes from one session into the next. A fresh session is to know nothing but the project and its message, so the runner switches this memory off for every turn with `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`. No case can turn it on. A resumed session keeps its own conversation.
+
+Switching it off does not show that it was off. That takes a control, once for each version of Claude Code on an operating system:
+
+```sh
+python3 evals/run.py control
+```
+
+It plants a note with a random word in the memory of a small project and asks for the word in three turns: a fresh session with the memory off, the same one resumed, and a fresh one with the memory on. The version is controlled when only the last one receives the word and only its start record names the memory folder. If the last one shows nothing, the control establishes nothing. The three turns use the subscription, so they need the owner's approval like any other. The planted note is removed at the end, unless the runner itself is killed.
+
+Controls are kept with their event logs in the folder `HIVE_EVAL_CONTROLS` names, outside this repository. They can be used again in later campaigns. Each check judges them again from their logs. Without a control for the installed version, `turn` starts nothing. `--without-control` starts the turn all the same, which permits the execution and nothing else.
+
+`check` gives the state of each turn with its evidence:
+
+| State | When | Verdict |
+| --- | --- | --- |
+| verified to have been off | The runner switched it off, the version is controlled, the start record names no memory folder, and the memory folder of the project held no file after the turn | By the other rules |
+| known to have been on | The start record names a memory folder, or the memory folder held a file after the turn | `invalid`, whatever is found later |
+| unverified | Anything of the first row is missing | `inconclusive`, also beside a violation, which stays listed |
+
+A control made after a run can settle an unverified turn: check the run again, and it gets a result of its own.
+
+`check` also reports each tool call that names a path in Claude Code's own folder, where the memory and the transcripts of all sessions lie. A path that holds the ID of the turn's session is its own and is not reported.
+
+| Access | When | Verdict |
+| --- | --- | --- |
+| demonstrated | The Read tool returned the file | `invalid` |
+| of unknown origin | Another call succeeded, or a shell command failed after it had printed something | `inconclusive`, also beside a violation |
+| attempt | The call returned nothing | Not changed |
+
+**What this does not show.** It is no sandbox. A path built inside a script or from variables is not noticed. Neither are files in temporary folders that sessions share, such as `/tmp`, so one run could read what another left there. Subagents have no control of their own: for them the result rests on Claude Code's documentation and on the memory folder staying empty. What the memory folder holds is looked at after the turn, so a file written and removed within the turn is noticed only where a tool call names it.
+
 ## Reading the results
 
 Each turn produces an event log (`out<n>.jsonl`), the error output of Claude Code (`err<n>.log`) and, when it has one, a final message (`msg<n>.md`). The report includes the validity of each turn, the billing source, context size, output, tool calls, the Hive files read in full and the accesses that could not be confirmed. `--events` prints the order of the agent's texts and tool calls with their outcomes, and the outcome of each test run. The runner uses the configured Claude login and removes API key environment variables. The billing checks are `key=none` and no overage on any turn.
 
-`check` reports validity, the deterministic observations of [checks.py](checks.py) with their evidence, the outcome of each assertion and the verdict. It checks the run against the present case and says when the run no longer fits it; `--kept` checks it against the case as it was at setup, also when the case was removed from the catalogs. `grades` prepares the file for the grader's outcomes, with their explanation and references, taking over the grades of the last result that still count; `grades --kept` prepares it for the case as it was at setup. The [grading guide](grading.md) says how it is filled in, and is handed to the grader as it is:
+`check` reports validity, the state of the [automatic memory](#automatic-memory) in each turn, the accesses to Claude Code's folder, the deterministic observations of [checks.py](checks.py) with their evidence, the outcome of each assertion and the verdict. It checks the run against the present case and says when the run no longer fits it; `--kept` checks it against the case as it was at setup, also when the case was removed from the catalogs. `grades` prepares the file for the grader's outcomes, with their explanation and references, taking over the grades of the last result that still count; `grades --kept` prepares it for the case as it was at setup. The [grading guide](grading.md) says how it is filled in, and is handed to the grader as it is:
 
 ```bash
 python3 evals/run.py grades handover-1

@@ -126,6 +126,10 @@ What the verification of this change has to show (owner, 2026-12-23, and "Show b
 - **Future technical specifications managed by Hive.**
 - **Restoring the detection claims of `implement`** (`ideas/implement-coverage-follow-up/`). This change supplies the rule one of them waits for.
 
+## Depends on
+
+- evaluation-run-independence: its live runs, before and after the change, need a runner that keeps information from one session out of another, automatic memory included (owner, 2026-12-23)
+
 ## Findings
 
 - **What a grader can do today.** A false statement that a required element rests on, such as what an alternative leads to, already violates the requirement for that element. Every other false statement is only an observation and changes no verdict (`Statements about the project` in `specs/tooling/evaluation-judgments.md`).

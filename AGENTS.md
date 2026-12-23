@@ -84,6 +84,7 @@ Run the first three after every change to `plugin/`; CI runs them too. Run the l
 - Get the owner's approval first, with the cases and the expected number of runs.
 - Use only the owner's Claude subscription, never an API key or paid overage, and confirm this in the report of each run.
 - Keep the runs outside this repository.
+- Before a campaign, make sure the installed version of Claude Code has a control that shows its [automatic memory](evals/README.md#automatic-memory) to be off. A control takes three turns, which need approval as well.
 - A case must not pass while a required part of the behavior is missing. Where code can decide an assertion, add a check to `evals/checks.py` and test it against a planted violation.
 - An invalid or inconclusive run is reported as such, not as a pass or a failure.
 - Record failures and unclear results as carefully as improvements.

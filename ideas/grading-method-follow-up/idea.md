@@ -32,6 +32,14 @@ In the change `factual-accuracy` (2026-12-23) graders failed answers whose autho
 - **What this does not show:** that the examination is the reason. The owner had named four faults before it, the assertion of one situation was new, and the uncorrected answers were not graded for comparison. The examiners were models too, so an error they share with author and graders would not have been seen.
 - **For the decision** whether this becomes part of the method: one examination covered seven answers in a single session, and a wrong answer costs a further round and an approval. It found faults in an answer that was planted with one, which would have blurred what its `fail` shows.
 
+### Whether automatic memory was off in the grading sessions
+
+Found on 2026-12-23 while defining `changes/evaluation-run-independence/`, which leaves grading sessions out.
+
+- **`memory_paths` is weaker evidence than it was taken for.** `evals/results.md` says of the 112 sessions of `factual-accuracy` that the start record shows the memory to be off. What it shows is that this field is missing. The field is in none of the five pages of Claude Code's documentation that were searched, it is missing in recorded sessions of 2.1.345, 2.1.348 and 2.1.349 too, for a reason not established, and no recorded session of 2.1.357, the version used, was found with the memory on. If the field had been dropped, the check would have passed all the same.
+- **What supports the isolation beside it:** the memory was switched off by the documented variable; each session had a folder of its own; and the sandbox refused reading in the folder of Claude Code that holds transcripts and memory. The test with planted files covered the repository, other graders' folders, the evaluator's records and the shared temporary folders, not that one.
+- **Nothing found suggests that a judgment was influenced.** A session with the memory on, in the same version, would show whether the field can be relied on.
+
 ### Not confirmed, or not tried
 
 - **The corrections of the guide (D126)** worked in the three examples that prompted them and are not confirmed beyond these. The other nine held-out examples were not graded under the guide in use. All twelve have been used, so only fresh examples could show that a correction transfers.

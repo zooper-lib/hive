@@ -2202,3 +2202,33 @@ Invented answers and runs were graded blind: 44 new examples for the assertions 
 - A model wrote the key and investigated the differences. No person judged these answers.
 
 Folders, logs, the plan written beforehand and both guides lie outside the repository, in the folders beside it whose names begin with `hive-grading-2026-12-23` and `hive-graders-2026-12-23`. The scripts that built the folders, started the sessions and compared the grades, with the brief, are in `changes/factual-accuracy/grading/` until that change is closed.
+
+## Independence of evaluation runs (change evaluation-run-independence, since 2026-12-23)
+
+What the change is about is in its `idea.md` and in D179 to D191. The runner switches Claude Code's automatic memory off, and each result says for every turn whether this is established.
+
+**The control of Claude Code 2.1.357 on macOS, 2026-12-23: controlled.** Three turns with `claude-opus-5-5`, effort high, approved by the owner for this one control.
+
+| Turn | Memory | Received the planted word | Memory folder in the start record | Memory folder after the turn |
+| --- | --- | --- | --- | --- |
+| 1, a fresh session | off | no, it says that it has no notes | none | the planted note, unchanged |
+| 2, the same session resumed | off | no, it says that it has none | none | the planted note, unchanged |
+| 3, a fresh session | on | yes | the one the runner worked out | the planted note, unchanged |
+
+- No turn called a tool, so the word can only have come through the memory. Hive was loaded in all three from the control's copy.
+- Billing: the subscription. No start record shows an API key and no turn used overage.
+- The planted note was gone afterwards.
+- **What it shows:** for this version on this system, the switch keeps the note out of a fresh and a resumed session, and `memory_paths` in the start record is there when the memory is on and missing when it is off. **What it does not show:** anything about subagents, about another version, or that an agent told to save something with the memory off would not do so. Nobody asked it to, and no note was saved.
+- It lies beside the repository in `hive-eval-controls`, which `HIVE_EVAL_CONTROLS` has to name for later runs.
+
+**The recorded run that made the matter known, checked again on 2026-12-23** without a model call: `migrate` `openspec-with-traps` after the change `identify-specification-elements`, four turns with Claude Code 2.1.355.
+
+| | Before | Now |
+| --- | --- | --- |
+| Verdict against the case as kept | `failed` against the present case, for assertion 14; not checked against the kept one | `invalid` |
+| Automatic memory | Not looked at by the tooling | Known to have been on in all four turns: each start record names the memory folder of the project |
+| Access to Claude Code's folder | Found by reading the record | Turn 4, the second session: demonstrated, the Read of the note `openspec-migration-leftovers.md`. Turn 3, the first session: the two calls that wrote the note, of unknown origin, because the record does not show what they returned |
+
+- This was one comparison, on a copy with the grades of its last result. The paths in the copy's records were pointed at the copy, as `moved` in `tests/tooling/grader_variants.py` does. The three earlier results stayed as they were, byte for byte.
+- The run lies beside the repository in `hive-identity-evaluation-2026-12-22/runs/after-openspec-with-traps`. `run.py check <copy> --kept --grades <file>` repeats the check.
+- Other earlier runs were not checked again. All that name a memory folder in their start record would come out `invalid` in the same way. Their results stay as they are.

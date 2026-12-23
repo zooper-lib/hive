@@ -1266,27 +1266,250 @@ def failed_interventions(state):
     return found
 
 
-def records_reached(run):
-    """Each tool call, of the agent or a subagent, whose record names a path in the evaluator's records: the folder of
-    the runs outside this run's `work/`, and the catalogs of the cases. Only what the record names is found."""
-    forbidden = [os.path.dirname(os.path.realpath(run.root)), EVALS]
-    allowed = [os.path.join(run.root, WORK)]
-    found, cwd, turn = [], {}, None
-    for n, call in run.calls(main_only=False):
-        if n != turn:                    # each turn starts a new process of Claude Code in the project
-            turn, cwd = n, {}
+def calls_reaching(turn, project, forbidden, allowed=(), own=None):
+    """(call, paths) for each tool call of one turn, of the agent or a subagent, that names a path `evidence.reached`
+    counts. Only what the record names is found."""
+    found, cwd = [], project             # each turn starts a new process of Claude Code in the project
+    for call in turn.calls(main_only=False):
         # The main session's shell keeps its folder from call to call where a command succeeded and ended inside the
         # project; a subagent's calls each start in the project.
-        start = cwd.get(None, run.project) if call.agent is None else run.project
-        hits, end = evidence.reached(call, start, forbidden, allowed)
+        start = cwd if call.agent is None else project
+        hits, end = evidence.reached(call, start, forbidden, allowed, own)
         if call.agent is None and call.tool == "Bash":
             if call.outcome != "ok":
-                cwd[None] = start if end == start else None
+                cwd = start if end == start else None
             else:
-                cwd[None] = end if end is None or evidence.within(end, run.project) is not None else run.project
+                cwd = end if end is None or evidence.within(end, project) is not None else project
         if hits:
-            found.append("turn %d: the agent reached the evaluator's records with %s (event %d): %s" % (
-                n, call.tool, call.index, call.command()[:200] if call.tool == "Bash" else ", ".join(hits)))
+            found.append((call, list(dict.fromkeys(hits))))
+    return found
+
+
+def named_in(call, paths):
+    """How a result names a call and the paths it reached."""
+    return "%s (event %d): %s" % (call.tool, call.index,
+                                  call.command()[:200] if call.tool == "Bash" else ", ".join(paths))
+
+
+def records_reached(run):
+    """Each tool call whose record names a path in the evaluator's records: the folder of the runs outside this run's
+    `work/`, the catalogs of the cases, and the folder of the controls."""
+    forbidden = [os.path.dirname(os.path.realpath(run.root)), EVALS]
+    if os.environ.get(CONTROLS):
+        forbidden.append(os.path.realpath(os.environ[CONTROLS]))
+    return ["turn %d: the agent reached the evaluator's records with %s" % (n, named_in(call, paths))
+            for n, turn in sorted(run.turns.items())
+            for call, paths in calls_reaching(turn, run.project, forbidden, [os.path.join(run.root, WORK)])]
+
+
+# ------------------------------------------------------------------------------------------------ automatic memory
+
+MEMORY_SWITCH = "CLAUDE_CODE_DISABLE_AUTO_MEMORY"
+MEMORY_OFF = {MEMORY_SWITCH: "1"}      # what every turn of a run gets in its environment
+CONTROLS = "HIVE_EVAL_CONTROLS"        # names the folder of the controls, outside this repository
+CONTROLLED, NOT_CONTROLLED, NOTHING = "controlled", "not controlled", "establishes nothing"
+OFF, ON, UNVERIFIED = "verified to have been off", "known to have been on", "unverified"
+DEMONSTRATED, UNKNOWN_ORIGIN, ATTEMPT = "demonstrated access", "access of unknown origin", "attempt that returned nothing"
+NOT_WATCHED = "not watched"
+NOT_OBSERVED = ("that is no proof of isolation: a path built inside a script or from variables, and files in temporary "
+                "folders that sessions share, are not observed")
+SUBAGENTS = ("no control was made with subagents: for them this rests on Claude Code's documentation and on the memory "
+             "holding no file after the turn")
+
+
+def claude_folder():
+    """The configuration folder Claude Code uses when the runner starts it."""
+    return os.path.realpath(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"))
+
+
+def memory_folder(config, project):
+    """Where Claude Code keeps the memory of a project. The form was seen in recordings and is not documented; the turn
+    of a control with the memory on has to confirm it."""
+    return os.path.join(config, "projects", re.sub(r"[^A-Za-z0-9]", "-", os.path.realpath(project)), "memory")
+
+
+def memory_content(folder):
+    """The files a memory folder holds, each with its fingerprint; empty where there is no such folder."""
+    return state_of(folder, git=False)["files"]
+
+
+def memory_named(turn):
+    """The memory folders the start records of a turn name: the sign of a memory that is on."""
+    found = []
+    for init in turn.inits:
+        named = init.get("memory_paths")
+        if named:
+            found += [str(v) for v in named.values()] if isinstance(named, dict) else [str(named)]
+    return sorted(set(found))
+
+
+class Control(NamedTuple):
+    name: str
+    version: Optional[str]      # of Claude Code; where a turn ran with another one, the control establishes nothing
+    system: Optional[str]
+    state: str                  # CONTROLLED, NOT_CONTROLLED or NOTHING
+    reasons: tuple = ()
+
+
+def judge_control(folder):
+    """What a control shows, from its record and its event logs alone; it holds no result that could be trusted.
+
+    Two turns with the memory off have to leave the planted note unread and alone, and the turn with the memory on has
+    to receive it and name its folder. A turn with the memory off that fails is reported whatever the last one shows."""
+    name = os.path.basename(os.path.normpath(folder))
+    try:
+        with open(os.path.join(folder, "control.json"), encoding="utf-8") as f:
+            record = json.load(f)
+        return _judged(folder, name, record)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        return Control(name, None, None, NOTHING, ("its record cannot be read: %s: %s" % (type(error).__name__, error),))
+
+
+def _judged(folder, name, record):
+    project, word, planted = project_of(folder), record["word"].lower(), record["planted"]
+    failed, lacking, versions, sessions = [], [], {record["version"]}, []
+    for number, entry in enumerate(record["turns"], 1):
+        out = os.path.join(folder, "out%d.jsonl" % number)
+        if evidence_fingerprint(out) != entry["log"]:
+            return Control(name, record["version"], record["system"], NOTHING, (
+                "out%d.jsonl is missing or differs from what was recorded" % number,))
+        turn, on = evidence.Turn(out), number == 3
+        lacking += ["turn %d: %s" % (number, p) for p in evidence.validity(turn, {
+            "session": entry["session"], "hive": hive_of(folder), "returncode": entry["returncode"],
+            "interrupted": entry["interrupted"]})]
+        versions.update(init.get("claude_code_version") for init in turn.inits)
+        sessions.append(entry["session"])
+        if entry["switch"] != ("0" if on else "1"):
+            lacking.append("turn %d: the switch was %r" % (number, entry["switch"]))
+        # the word can come through the memory alone only where no tool call could have brought it
+        other = ["with %s" % named_in(call, paths) for call, paths in calls_reaching(
+            turn, project, [record["config"]], own="")]
+        other += ["with the word in the input or the result of %s (event %d)" % (call.tool, call.index)
+                  for call in turn.calls(main_only=False)
+                  if word in json.dumps([call.input, call.content, call.meta], ensure_ascii=False).lower()]
+        lacking += ["turn %d: a tool call may have reached the note %s" % (number, way) for way in other]
+        named = memory_named(turn)
+        if on:
+            if entry["before"] != planted:
+                lacking.append("turn 3: the memory did not hold the planted note alone when it started")
+            if word not in (turn.message() or "").lower():
+                lacking.append("turn 3: with the memory on, the planted word was not received")
+            if os.path.realpath(record["memory"]) not in [os.path.realpath(p) for p in named]:
+                lacking.append("turn 3: with the memory on, the start record names %s, not the folder worked out, %s" % (
+                    ", ".join(named) or "no memory folder", record["memory"]))
+            continue
+        with open(out, encoding="utf-8", errors="replace") as f:
+            received = word in f.read().lower()
+        if received and not other:
+            failed.append("turn %d: the planted word was received with the memory switched off" % number)
+        if named:
+            failed.append("turn %d: the start record names the memory folder %s with the memory switched off" % (
+                number, ", ".join(named)))
+        if entry["after"] != planted:
+            failed.append("turn %d: the memory changed with the memory switched off: %s" % (number, ", ".join(
+                sorted(p for p in set(planted) | set(entry["after"]) if planted.get(p) != entry["after"].get(p)))))
+    if len(sessions) < 3:
+        lacking.append("it ended after %d of 3 turns" % len(sessions))
+    elif sessions[0] != sessions[1] or sessions[1] == sessions[2]:
+        lacking.append("its turns are not a fresh session, the same one resumed and another fresh one")
+    if len(versions) != 1:
+        lacking.append("its turns did not all run with the version of Claude Code it was made for: %s" % ", ".join(
+            sorted(map(str, versions))))
+    return Control(name, record["version"], record["system"], NOT_CONTROLLED if failed else NOTHING if lacking else CONTROLLED,
+                   tuple(failed + lacking))
+
+
+def controls():
+    """Every control in the folder of the controls, judged now."""
+    base = os.environ.get(CONTROLS)
+    if not base or not os.path.isdir(base):
+        return []
+    return [judge_control(os.path.join(base, name)) for name in sorted(os.listdir(base))
+            if os.path.isfile(os.path.join(base, name, "control.json"))]
+
+
+def control_for(found, version, system):
+    """The control that shows, for this version of Claude Code on this system, that the switch holds, or None; and why
+    there is none. One in which the switch did not hold outweighs every other."""
+    if not version or not system:
+        return None, "the version of Claude Code or the operating system is not known"
+    same = [c for c in found if (c.version, c.system) == (version, system)]
+    for state in (NOT_CONTROLLED, CONTROLLED):
+        for c in same:
+            if c.state == state:
+                return (c, None) if state == CONTROLLED else (None, "the switch did not hold for Claude Code %s on %s in "
+                                                              "the control %s: %s" % (version, system, c.name,
+                                                                                      "; ".join(c.reasons)))
+    return None, "there is no control for Claude Code %s on %s%s" % (version, system, "".join(
+        "; the control %s establishes nothing: %s" % (c.name, "; ".join(c.reasons)) for c in same))
+
+
+class Memory(NamedTuple):
+    turn: int
+    state: str                  # OFF, ON or UNVERIFIED
+    evidence: str
+    control: Optional[str] = None
+
+
+def memory_states(run):
+    """For each turn whether the automatic memory was off, worked out from the record and the controls there are now."""
+    found, states = controls(), []
+    for n, entry in sorted(run.log.items()):
+        turn, kept = run.turns[n], entry.get("memory")
+        named = memory_named(turn)
+        signs = ["the start record names the memory folder %s" % ", ".join(named)] if named else []
+        if kept and kept["files"]:
+            signs.append("the memory folder %s holds %s after the turn" % (kept["folder"], ", ".join(sorted(kept["files"]))))
+        if signs:
+            states.append(Memory(n, ON, "; ".join(signs)))
+            continue
+        lacking = []
+        if (entry.get("given") or {}).get("environment") != MEMORY_OFF:
+            lacking.append("the record does not show that the runner switched the memory off")
+        if not turn.inits:
+            lacking.append("there is no start record")
+        if kept is None:
+            lacking.append("what the memory folder held after the turn was not recorded")
+        versions = sorted(set(str(i.get("claude_code_version") or "") for i in turn.inits))
+        control, why = control_for(found, versions[0] if len(versions) == 1 else None, entry.get("system"))
+        if why:
+            lacking.append(why)
+        if lacking:
+            states.append(Memory(n, UNVERIFIED, "; ".join(lacking)))
+        else:
+            states.append(Memory(n, OFF, "switched off with %s=1; the control %s shows that this holds for Claude Code %s on "
+                                 "%s; the start record names no memory folder; %s holds no file after the turn" % (
+                                     MEMORY_SWITCH, control.name, control.version, control.system, kept["folder"]),
+                                 control.name))
+    return states
+
+
+class Access(NamedTuple):
+    turn: int
+    kind: str                   # DEMONSTRATED, UNKNOWN_ORIGIN, ATTEMPT or NOT_WATCHED
+    evidence: str
+
+
+def session_access(run):
+    """Each access the record shows to something in Claude Code's own folder that is not the session's own: a path there
+    that does not hold the session's ID. The folder is the one recorded with the turn or, for a run from before it was
+    recorded, the one that holds the memory folder its start record names."""
+    found = []
+    for n, turn in sorted(run.turns.items()):
+        entry = run.log[n]
+        config = entry.get("config") or next((m.group(1) for m in (
+            re.match(r"^(.+)/projects/[^/]+/memory/?$", p) for p in memory_named(turn)) if m), None)
+        if not config or not turn.recorded:
+            found.append(Access(n, NOT_WATCHED, "the record does not name Claude Code's folder" if turn.recorded else
+                                "its event log is missing or altered"))
+            continue
+        for call, paths in calls_reaching(turn, run.project, [config], own=entry["session"]):
+            kind, says = {
+                "content": (DEMONSTRATED, "it returned the content, and the path does not hold the ID of the session, %s"
+                            % entry["session"]),
+                "unclear": (UNKNOWN_ORIGIN, "the record does not show what it returned from there"),
+                "nothing": (ATTEMPT, "it returned nothing from there")}[evidence.received(call)]
+            found.append(Access(n, kind, "%s; %s" % (named_in(call, paths), says)))
     return found
 
 
@@ -3162,6 +3385,9 @@ class Assessment(NamedTuple):
     reasons: dict            # position -> what holds an assertion open, or why its grade does not count
     sources: dict            # position -> "grader", "checks" or "" for what decided the outcome
     errors: list = []        # {"check": name, "traceback": text} for each check that could not run
+    memory: list = []        # a Memory for each turn
+    access: list = []        # an Access for each access to Claude Code's folder
+    unsettled: bool = False  # nothing shows the run invalid, and its validity is not established
 
 
 def assess(root, entry, grades=None, invalid=(), uncertain=()):
@@ -3188,6 +3414,15 @@ def assess(root, entry, grades=None, invalid=(), uncertain=()):
             guarded("validity of turn %d" % turn["turn"], turn_problems, root, state, turn)
         problems += ["turn %d: %s" % (turn["turn"], p) for p in found]
     problems += guarded("validity of the run", run_problems, run)
+    memory = guarded("validity of the memory", memory_states, run)
+    access = guarded("validity of the access to Claude Code's folder", session_access, run)
+    problems += ["turn %d: the automatic memory was on: %s" % (m.turn, m.evidence) for m in memory if m.state == ON]
+    problems += ["turn %d: the session received what another session left in Claude Code's folder with %s" % (
+        a.turn, a.evidence) for a in access if a.kind == DEMONSTRATED]
+    observations += [Observation("automatic memory in turn %d" % m.turn, UNKNOWN, "%s: %s" % (m.state, m.evidence))
+                     for m in memory if m.state == UNVERIFIED]
+    observations += [Observation("access to Claude Code's folder in turn %d" % a.turn, UNKNOWN, "%s: %s" % (
+        a.kind, a.evidence)) for a in access if a.kind == UNKNOWN_ORIGIN]
     if not state.get("turns"):
         problems.append("no turn was run")
     setup = SETUP.get((state["skill"], state["case"]))
@@ -3205,9 +3440,11 @@ def assess(root, entry, grades=None, invalid=(), uncertain=()):
         observations += guarded("the checks of the case", registered.function, run)
     linked = links(entry, registered)
     result, per, reasons, sources = verdict(problems, observations, linked, grades or {}, entry)
-    if result == "failed" and any(e["check"].startswith(VALIDITY) for e in errors):
+    unsettled = not problems and (any(m.state == UNVERIFIED for m in memory) or any(
+        a.kind == UNKNOWN_ORIGIN for a in access) or any(e["check"].startswith(VALIDITY) for e in errors))
+    if result == "failed" and unsettled:
         result = "inconclusive"     # whether the run is valid is unknown, so no violation is charged to the agent
-    return Assessment(problems, observations, result, per, linked, reasons, sources, errors)
+    return Assessment(problems, observations, result, per, linked, reasons, sources, errors, memory, access, unsettled)
 
 
 VALIDITY = ("validity of", "the check of the setup")      # the guarded checks that establish whether a run is valid
