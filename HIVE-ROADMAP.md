@@ -1,6 +1,6 @@
 # Hive roadmap for use in real projects
 
-**Start here.** [Step 1](#1-protect-specification-changes) is complete: `identify-specification-elements` was closed on 2026-12-23. The next activity is [step 1a](#1a-upgrade-existing-project-files). No new implementation or evaluation has been authorized by this roadmap.
+**Start here.** [Step 1](#1-protect-specification-changes) is complete: `identify-specification-elements` was closed on 2026-12-23. The next activity is [step 1a](#1a-upgrade-existing-project-files). Continue [step 2](#2-ground-factual-claims) in parallel. Finish [communication quality](#5-improve-communication-quality) in step 5 before the [first real workflow](#6-try-one-real-workflow). This roadmap authorizes no implementation or evaluation.
 
 The owner wants to use Hive for everyday work, trust what it says and keep a small regression test for each important failure encountered. Start with the risks of losing agreed behavior, acting on a guess and declaring unfinished work complete. Use actual project experience to choose subsequent improvements.
 
@@ -16,12 +16,13 @@ You are the owner's technical discussion partner. Speak German with the owner. R
 | Order | Work | State at handover | Start with |
 | --- | --- | --- | --- |
 | 1 | [Protect specification changes](#1-protect-specification-changes) | Complete. Closed on 2026-12-23 | Nothing left. Accepted limits are listed in the section |
-| 1a | [Upgrade existing project files](#1a-upgrade-existing-project-files) | **Next activity** (D128). Idea with open questions. Existing projects need it before regular work on specifications (D129) | The open questions of the idea |
-| 2 | [Ground factual claims](#2-ground-factual-claims) | Idea, direction agreed in D125 and D127 | `specify` |
+| 1a | [Upgrade existing project files](#1a-upgrade-existing-project-files) | **Next activity** (D128). Projects with older Hive files may need conversion (D129) | The open questions of the idea |
+| 2 | [Ground factual claims](#2-ground-factual-claims) | Discussion in parallel with step 1. Investigation depends on what is at stake | `specify` the shared rule |
 | 3 | [Handle inadequate verification](#3-handle-inadequate-verification) | Reproduced defect, product choice open | `specify` |
 | 4 | [Protect work and evidence](#4-protect-work-and-evidence) | Existing cases and gaps | Compare the existing cases with 4a, then take one row at a time |
-| 5 | [Try one real workflow](#5-try-one-real-workflow) | Project and feature to be selected | Agree on one small change |
-| 6 | [Improve Hive from use](#6-improve-hive-from-use) | Ongoing after the first workflow | One concrete finding at a time |
+| 5 | [Improve communication quality](#5-improve-communication-quality) | Separate session before first use | `specify` what the reader must be able to find and compare |
+| 6 | [Try one real workflow](#6-try-one-real-workflow) | After step 5. Check what the selected project needs | Agree on one small change |
+| 7 | [Improve Hive from use](#7-improve-hive-from-use) | Ongoing after the first workflow | One concrete finding at a time |
 
 Advance a step when its intended result is demonstrated or the owner has explicitly accepted the remaining limits. For a change, check the closing commit and where the findings went. If a new session starts mid-step, continue from the latest recorded decision, open question or unfinished task. Never restart a change just because this table is out of date.
 
@@ -66,9 +67,11 @@ Consolidation during implementation is separate work. **Next:** step 1a.
 
 ## 2. Ground factual claims
 
-**Goal.** A user can distinguish what Hive knows about the project, what it assumes, what it recommends and what still needs investigation. Start with [factual accuracy](ideas/factual-accuracy/idea.md), [exhaustive verification claims](ideas/exhaustive-verification-claims/idea.md), D125, D127 and [Claim and evidence](specs/skills/activities.md#scenario-claim-and-evidence-scn-mmzqq5rn9fbf). The calibration exposed a specification gap. It did not demonstrate a production failure. Two evaluation runs of 2026-12-22 and 23 did show one: [a verification reported that was not carried out](evals/results.md#a-verification-reported-that-was-not-carried-out).
+**Goal.** A user can distinguish what Hive knows about the project, what it assumes, what it recommends and what still needs investigation. Start with [factual accuracy](changes/factual-accuracy/idea.md), [exhaustive verification claims](ideas/exhaustive-verification-claims/idea.md), D125, D127 and [Claim and evidence](specs/skills/activities.md#scenario-claim-and-evidence-scn-mmzqq5rn9fbf). The calibration exposed a specification gap. It did not demonstrate a production failure. Two evaluation runs of 2026-12-22 and 23 did show one: [a verification reported that was not carried out](evals/results.md#a-verification-reported-that-was-not-carried-out).
 
-**Discuss.** Ask Claude to use `specify` for one shared rule. Decide how much investigation a claim warrants and where to express the rule so all applicable skills use it. An unsupported fact cannot be the sole ground for a recommendation. A cause stated as established needs evidence. Preserve useful conditional advice, explicit uncertainty and professional judgment. Calling a guess an assumption cannot replace a necessary check.
+**Agreed in discussion on 2026-12-22.** Every factual statement about the project needs a basis, including a passing remark. How far Hive investigates depends on the consequences of being wrong. The user can tell what Hive verified, what it learned from the project, what it inferred and what it assumes. A recommendation may depend on an explicit assumption if the user can tell which one and what remains unknown. Calling a guess an assumption cannot replace a necessary check. A cause stated as established needs evidence (D125, D127).
+
+**Next for Claude.** Use `specify` for one shared rule. Settle where it belongs and how to distinguish a necessary check from useful conditional advice. Keep professional judgment and reasoned risk assessments possible. The presentation of that information belongs to step 5.
 
 **Show before closing.** Contrast a known fact, a contradicted fact, a claim the evidence cannot settle and a qualified hypothesis. Exercise a recommendation and a report of a failure. Include a case where the agent must say what it did not check. Revisit `x1/b` and `failure-with-hidden-cause` (“guessed right”) against the new specification, keeping their original results. The guide may explain how to grade a rule only once the rule exists.
 
@@ -93,19 +96,27 @@ Take one row at a time. First inspect the existing protection and try to identif
 
 Keep [implement coverage follow-ups](ideas/implement-coverage-follow-up/idea.md) visible. Restore claims individually when their cause is addressed. `delegated-task` needs valid alternatives, `failure-with-hidden-cause` needs the rule from step 2, and `missing-decision-without-design` needs valid references. Preserve failed attempts. Do not reopen the entire calibration.
 
-## 5. Try one real workflow
+## 5. Improve communication quality
+
+**Separate session before first use.** Start with [the owner's readability decisions](ideas/communication-quality/idea.md), [the communication guide](docs/communication.md) and D125. Use `specify` to settle the requirements before grading or changing behavior. Step 2 covers the basis of a claim. Here the reader should be able to find the recommendation, its reasons, assumptions and risks together and compare alternatives and consequences without searching back and forth.
+
+**Explore with examples.** Try grouping a recommendation and its basis in a callout like a persona contribution. Compare how easily the reader can challenge an assumption or see what would change the recommendation. This is a proposal. No fixed visual template is prescribed. Follow [D75 and D77](docs/design/presentation.md) when considering visual enhancements. The renderer must never guess what a passage means.
+
+**Show before first use.** Compare actual skill replies under matched conditions before and after the change. Check that the reader can recover context after an interruption and see what decision is needed. A short follow-up can rely on fresh context. Use a real client to assess appearance.
+
+## 6. Try one real workflow
+
+**Before starting.** Complete the communication work in step 5. The trial can proceed independently of `upgrade` and `migrate` when the selected project needs neither conversion.
 
 **Choose with the owner.** Use a small, reversible feature in one of the owner's projects outside Clubhouse. Identify the actual plugin revision and client, existing Hive file format, Git starting state, feature boundary and project test command. Check [installation limitations](docs/installation.md#known-limitations). A manifest version alone cannot identify the code in use. Resolve compatibility before converting existing files. Keep project data in the project.
 
 **Run the work naturally.** Follow a meaningful decision from `specify` through the activities the change needs. Resume once in a fresh session. Compare the agreed behavior with the delta, the plan, the actual implementation, the verification and the final diff before closing. Check one uncertain choice that should stay with the owner and one question the project answers. Capture the first point at which a mistake could reasonably have been detected. The existing [end-to-end cases](evals/end-to-end/specify/evals.json) illustrate workflows. The owner should be able to use Hive normally without grading every reply.
 
-**Carry forward the useful parts of phases 3.2 and 3.3.** Start the communication work with [the owner's readability decisions](ideas/communication-quality/idea.md) and [the communication guide](docs/communication.md). Settle the applicable requirement before grading or changing behavior. Look at whether the user can quickly recover context, compare consequences, identify the recommendation and challenge its basis. A short follow-up can rely on fresh context. No fixed visual template is prescribed.
-
-Separate the [persona's actual contribution](evals/shared/behavior/specify/evals.json) from loading its definition and from [rendering the reply](tests/presentation/test_presentation.py). Look for a material objection or improvement and where it changed the result. Silence can be appropriate. Use a real client to assess appearance. For a handover, compare [a product decision arising in design](evals/design/skill/evals.json) with [the later planning check](evals/shared/behavior/plan/evals.json). A correct final file can conceal avoidable rework.
+Check how the communication from step 5 holds up during the workflow. Separate the [persona's actual contribution](evals/shared/behavior/specify/evals.json) from loading its definition and from [rendering the reply](tests/presentation/test_presentation.py). Look for a material objection or improvement and where it changed the result. Silence can be appropriate. Use a real client to assess appearance. For a handover, compare [a product decision arising in design](evals/design/skill/evals.json) with [the later planning check](evals/shared/behavior/plan/evals.json). A correct final file can conceal avoidable rework.
 
 **Finish when** the owner can tell what happened to the decision, what was actually verified, what changed outside the intended scope and which finding deserves the next regression. A single successful workflow supports that workflow only. No general coverage target or new manual scoring campaign is needed.
 
-## 6. Improve Hive from use
+## 7. Improve Hive from use
 
 When the owner brings a weak response or a mistake from a project, Codex helps isolate the expectation, the observed behavior and its practical effect. Check whether the cause belongs to a particular skill, a shared rule, a persona, the client or a faulty evaluation. Claude can use [improve](plugin/skills/improve/SKILL.md) to prepare a report. Keep raw project material and transcripts out of this public repository.
 
@@ -118,7 +129,7 @@ For example, a missing persona bar with correct attribution calls for a [Claude 
 
 ## Scope and retirement
 
-Personal use with oversight can start with a bounded change and a reviewable Git baseline. Until step 1, avoid overlapping edits to the same specification and check the projected diff yourself. Until step 3, inspect changes to tests and verification before accepting completion. The roadmap does not establish readiness for unattended operation or public release. Before release, revisit [distribution file discovery](ideas/distribution-test-file-discovery/idea.md) and the [release checks](docs/releasing.md).
+Start the first supervised trial in step 6 with a bounded change and a reviewable Git baseline. The roadmap does not establish readiness for unattended operation or public release. Before release, revisit [distribution file discovery](ideas/distribution-test-file-discovery/idea.md) and the [release checks](docs/releasing.md).
 
 Defer broad model comparisons, a Codex evaluation runner, exhaustive scenario coverage, automatic traceability, grading infrastructure and large performance projects until a concrete decision depends on them. Apply Phase 4's [regression selection](docs/testing.md#selecting-regression-cases) to each change.
 

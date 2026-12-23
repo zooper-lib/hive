@@ -17,7 +17,7 @@ The full reasoning is in [Hive-Framework-Description.md](Hive-Framework-Descript
 5. **Keep it small.** Every word in a skill costs context in every session of every user. Add skills, documents, scripts, artifacts or process only for a demonstrated need.
 6. **One source for each definition.** A persona, a format or a product rule is defined once, and everything else links to it. A skill still states what its usual path needs in its own words, so that it works without further reading.
 7. **Independent of project and agent.** `plugin/skills/` and `plugin/docs/` assume no language, stack, architecture or coding agent. What only one agent can do is kept apart, as in `plugin/claude-code/`, and nothing in the method depends on it.
-8. **Standards before inventions.** Use an established format, tool or process where one fits.
+8. **Standards before inventions.** Use an established format, tool or process where one fits. Before designing a new mechanism, check how BMAD, OpenSpec or another relevant framework handles the problem. Reuse or adapt what fits Hive. See [the framework comparison](Hive-Framework-Description.md#16-reuse-of-existing-frameworks-and-standards) and [prior findings](docs/design/research-findings.md).
 
 ## Where to find things
 
