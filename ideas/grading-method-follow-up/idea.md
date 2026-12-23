@@ -34,7 +34,7 @@ In the change `factual-accuracy` (2026-12-23) graders failed answers whose autho
 
 ### Whether automatic memory was off in the grading sessions
 
-Found on 2026-12-23 while defining `changes/evaluation-run-independence/`, which leaves grading sessions out.
+Found on 2026-12-23 while defining the change `evaluation-run-independence` (closed on 2026-12-23), which leaves grading sessions out.
 
 - **`memory_paths` is weaker evidence than it was taken for.** `evals/results.md` says of the 112 sessions of `factual-accuracy` that the start record shows the memory to be off. What it shows is that this field is missing. The field is in none of the five pages of Claude Code's documentation that were searched, it is missing in recorded sessions of 2.1.345, 2.1.348 and 2.1.349 too, for a reason not established, and no recorded session of 2.1.357, the version used, was found with the memory on. If the field had been dropped, the check would have passed all the same.
 - **What supports the isolation beside it:** the memory was switched off by the documented variable; each session had a folder of its own; and the sandbox refused reading in the folder of Claude Code that holds transcripts and memory. The test with planted files covered the repository, other graders' folders, the evaluator's records and the shared temporary folders, not that one.

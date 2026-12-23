@@ -2,7 +2,7 @@
 
 ## What and why
 
-The change `evaluation-run-independence` (`changes/evaluation-run-independence/`) took up the independence of runs and sessions, automatic memory first. Two matters found together with it stay here, outside its scope (owner, 2026-12-23).
+The change `evaluation-run-independence`, closed on 2026-12-23, took up the independence of runs and sessions, automatic memory first. What it requires is in `specs/tooling/evaluation-verdicts.md`, its decisions are D179 to D182, D185, D187, D189, D191, D193 and D194, and its results are in `evals/results.md`, "Independence of evaluation runs". What it left open stays here (owner, 2026-12-23).
 
 ## What was found
 
@@ -29,6 +29,15 @@ Deferred from the change `evaluation-run-independence` by the owner on 2026-12-2
 ### No control of the memory switch with subagents
 
 The control of that change is made with main sessions. That the switch holds for subagents rests on Claude Code's documentation and on the memory folder holding no file after a turn, and the results say so.
+
+### Smaller limits the change recorded when it was closed
+
+- **An access of unknown origin cannot be settled afterwards.** `Validity established afterwards` allows a reassessment where the content is shown to have been the session's own. The tooling has no way to enter such evidence; only an improved check can settle it.
+- **A file a session left under a name without a session ID, outside a memory folder,** such as an older subagent transcript, is reported as of unknown origin and not as demonstrated (D194).
+- **That an unverified run counts as no execution for coverage is shown by no test.** No code reads coverage; whoever keeps it goes by the verdict.
+- **The memory folder is looked at after the turn.** A file written and removed within the turn is noticed only where a tool call names it.
+- **Where the memory of a project lies** is worked out from a form seen in recordings and confirmed by each control, for paths of up to 160 characters. Claude Code's documentation does not promise it.
+- **The operating system of a control is its name,** such as `Darwin`, without the version.
 
 ## Directions, not decided
 
