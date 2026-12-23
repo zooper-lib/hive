@@ -2016,6 +2016,261 @@ Decided by the owner, for the change `identify-specification-elements`. It corre
 
 **Why:** the state after a killed process is the one the staging, the comparison of content and the restrictions of D134 were designed for. Left untested, that whole path would rest on reasoning.
 
+### D147. What Hive's factual statements rest on (2026-12-23)
+
+Decided by the owner, as the product principles of the change `factual-accuracy`. It extends D125 and D127 and keeps both. The requirements themselves are in the deltas of that change; no living specification holds them until it is closed.
+
+- **Every factual assertion needs an adequate basis,** an incidental statement included.
+- **Investigation is in proportion** to the current activity and to the consequences of being wrong.
+- **An agent investigates the relevant facts itself where that is reasonably possible.** An explicit assumption cannot stand in for a necessary investigation (D125).
+- **The user can tell apart** established facts, observations, deductions, assumptions, hypotheses, professional judgments and recommendations. This widens the kinds named in D125 and D127.
+- **A factual claim that is relevant to a decision identifies its concrete sources,** preferably by a direct link.
+- **Code is evidence of the current implementation.** It does not by itself establish the intended behavior or a binding technical requirement.
+- **Conditional recommendations and professional judgment under uncertainty stay possible.**
+- **An established cause needs sufficient evidence** (D127).
+- **The scope and the certainty of a claim never exceed what the available evidence supports.** This includes a claim of completeness.
+- **One shared requirement across Hive.** A stricter requirement of a single activity stays as it is.
+- **Kept apart:** visual presentation and the structure of communication (D125, step 5 of the roadmap); specific methods for establishing exhaustive coverage (D111, `ideas/exhaustive-verification-claims/`); and future technical specifications managed by Hive.
+- **Before a new mechanism is proposed,** the approaches of BMAD, OpenSpec, Superpowers and other suitable frameworks are examined, and what fits is reused.
+- **Verification is mandatory for every change of behavior,** by the existing testing strategy. It includes the known findings of the calibration and of the coverage of `implement`, valid alternatives, and unsupported claims of completeness.
+
+**Why:** the specifications covered only something undecided treated as decided, and claims that something was checked, built or verified; any other wrong or unsupported statement violated nothing (found with D114, D125). The owner wants to rely on what Hive says about a project, including what it says in passing, and to see what is known, assumed and recommended. The three subjects kept apart have work of their own, and deciding them here would pre-empt it.
+
+### D148. Sources, deductions, delegated investigations and where the requirement stands (2026-12-23)
+
+Decided by the owner, for the change `factual-accuracy`. It carries D147 further and keeps it.
+
+- **The requirement stands in `specs/skills/activities.md`,** beside `Claim and evidence`, which stays.
+- **The kind of a statement shows in its wording.** No label, tag or template is prescribed (presentation stays with step 5 of the roadmap).
+- **It holds for the artifacts** as well as for what the user is told.
+- **A statement without an adequate basis violates it also when it turns out true,** such as a guessed cause stated as established.
+- **Reporting faithfully what a source states is acceptable, also when the source is wrong.** The agent stays responsible for whether the source suits the claim: authority, applicability, currency and relevant contradictions, in proportion to the decision. Where sources disagree, their authority and scope are respected; what the project's established knowledge already resolves needs no decision of the user; relevant discrepancies are surfaced.
+- **A citation alone is insufficient.** The source has to support the specific claim, in scope and certainty. Direct references that can be followed are preferred.
+- **A deduction makes its premises and their connection to the conclusion understandable.**
+- **Attribution is sufficient for reporting what a subagent reported.** Where a material conclusion or recommendation depends on the report, the lead verifies the underlying evidence as far as the claim needs, without repeating the whole investigation. Stricter requirements of a skill stay.
+- **A claim about all, none or everywhere** says how far the look reached or is narrowed to it. How exhaustive coverage is established stays apart (D111, D147).
+- **Checking the claims something rests on decides the effort of investigation, not whether a basis is needed.** Every factual assertion needs one (D147).
+
+**Why:** a citation that does not carry its claim, and a subagent's report repeated as the lead's own finding, look grounded and are not. Requiring the lead to repeat every delegated investigation would take away what delegating is for. The same was applied to the survey of other frameworks for this change: what influenced the requirement was read in the source files, and the absence of a general rule is recorded as a finding within what the survey read.
+
+### D149. The requirement on factual statements covers outside knowledge (2026-12-23)
+
+Decided by the owner, for the change `factual-accuracy`. It keeps D147 and D148. The threshold for an investigation was left to a later decision.
+
+- **The requirement applies to every factual assertion,** whether it concerns the project or outside knowledge, such as what a library, a tool, a standard or a law says.
+- **The significance of a statement and the reliability of the knowledge behind it are separate considerations.** Being incidental does not make general knowledge sufficient for a claim that is specific, volatile or dependent on a version.
+- **Stable, well-established general knowledge can be an adequate basis without a lookup.** Professional judgment and practical technical advice are preserved.
+- **General knowledge is never presented as independently verified.**
+- **Decision-relevant assertions keep the requirement of concrete, suitable sources** (D147, D148).
+- **A lack of network access does not make verification impossible.** Installed dependencies, local documentation, source code, API definitions, existing tests and proportionate experiments can provide sufficient evidence.
+- **Where adequate verification is unavailable, conditional advice with the remaining uncertainty explained stays possible.** Merely declaring a claim unchecked does not make it an adequate factual basis for a decision.
+
+**Why:** what a model remembers about a library or a rule sounds exactly like something it looked up, and is most likely to be wrong where versions differ or things changed. Limiting the requirement to the project would leave those statements uncovered. Left out: requiring a lookup for every statement from general knowledge, which would stop technical advice where no source can be reached and gains nothing for stable common knowledge.
+
+### D150. "Established" is the evidential status of a claim (2026-12-23)
+
+Decided by the owner, for the change `factual-accuracy`. It keeps D127 and D147 to D149. The threshold for an investigation was left to a later decision.
+
+- **"Established" describes the evidential status of a claim.** Observations and deductions describe how the knowledge was obtained.
+- **Suitable authoritative sources, direct observations, controlled investigations and sound deductions can all establish a factual claim,** provided the evidence is sufficient for that specific claim.
+- **Evidence and authority stay apart.** Establishing what currently happens does not establish what is intended, required or authorized. The rules on specifications, established project knowledge and decision authority are unchanged.
+- **The scope of the established claim is the scope of the evidence.** A controlled experiment may establish a missing index as a cause under the investigated conditions; it does not thereby establish the only possible cause, the appropriate permanent solution or an architectural requirement. Each further conclusion needs its own adequate basis.
+- **The seven kinds of statement of D147 are not mutually exclusive.** An observation or a deduction can also be an established fact, and a recommendation can rest on established facts, explicit assumptions and professional judgment at the same time.
+- **The objective is that users understand what Hive knows, how it knows it and what remains uncertain.** No formal classification system is introduced unless a need for one is demonstrated.
+
+**Why:** reserving "established" for what an authority states would mean that nothing found by investigation, such as a cause or the result of a check, could ever be called established, against the wording of D127 and of the specification of `bootstrap`. Left out: treating the kinds as separate boxes, which is simpler to judge and would have forced a classification nobody needs.
+
+### D151. How the kinds of statement are described, and where a judgment ends (2026-12-23)
+
+Decided by the owner, for the change `factual-accuracy`. It keeps D64 and D147 to D150. The descriptions stay concise and are neither a formal classification system nor a mandatory structure of a response.
+
+- **The substance of a statement decides whether it is a factual assertion or a professional judgment.** Introductory wording cannot exempt a factual claim from the evidence requirement. The factual premises of a professional assessment need an adequate basis, and professional experience stays valuable.
+- **Expressed certainty matches the evidence in both directions.** Established knowledge is communicated confidently, without unnecessary hedging.
+- **Established fact, observation and deduction** are described as proposed: stated without reservation only on evidence sufficient for the claim as stated; what was seen and where, and nothing beyond; a conclusion with visible premises that goes no further than they carry.
+- **Assumption.** D64 is preserved, with its distinction between accepting and validating. A material assumption can also be accepted within an appropriate delegated responsibility, under D64's conditions. An accepted assumption remains unvalidated and waives no required verification.
+- **Hypothesis.** A possible explanation or prediction that has not been sufficiently established. It may have been investigated with partial or inconclusive evidence; being untested does not define it. How it could be confirmed or refuted is explained where that matters to the investigation or decision. D64's treatment of accepted hypotheses is preserved: a hypothesis can serve as an explicitly accepted working assumption without becoming an established fact.
+- **Recommendation.** It identifies relevant uncertainty and its consequences for the recommendation. Conditional wording is appropriate when an uncertain premise materially affects it; an unresolved fact does not require it when the same recommendation holds across the relevant plausible outcomes.
+- **Predictions.** A reasoned expectation, a measured result and a factual premise underlying the prediction stay distinct.
+
+**Why:** if wording decided, any unsupported claim could be introduced as a judgment, the same way around that D125 closed for assumptions. Hedging everything would make a qualifier meaningless and make a checked fact sound like a guess. Left out: defining a hypothesis as untested, which would exclude one that was investigated without a conclusive result; and a conditional recommendation for every unresolved fact, which would add conditions that change nothing.
+
+### D152. When an investigation is necessary, and what is done when it is costly (2026-12-23)
+
+Decided by the owner, for the change `factual-accuracy`. It keeps D64 and D147 to D151.
+
+- **An investigation is necessary** when something rests on the statement, being wrong would change that outcome, and the fact can be settled, or the uncertainty materially reduced, with means within reach at a cost in proportion. Neither an assumption nor declaring the claim unchecked stands in for it.
+- **Hive independently performs reasonable, proportionate investigations within the scope of the activity and its authorization.** Ordinary investigation stays autonomous. Substantial additional effort, external expenditure, significant side effects and existing authorization boundaries are respected. No general rule says that spending effort on an investigation never needs permission, and no fixed threshold of time or cost is introduced.
+- **Before an expensive investigation is proposed,** existing evidence and a less expensive investigation are considered. An investigation can be worthwhile without conclusively establishing the fact.
+- **Where an investigation would be disproportionate,** Hive explains what it would establish, the expected effort where reasonably estimable, the consequences of leaving the uncertainty unresolved, and whether it recommends performing it.
+- **A single source is not inherently insufficient.** One authoritative, applicable source may fully establish a claim. Quality, authority, applicability and sufficiency of the evidence count, not the number of sources.
+- **Advising the user is distinct from independently treating something as established.** Conditional advice stays possible before an unresolved decision. No unchecked premise becomes an established fact through a recommendation, an artifact, a report or a subsequent action. A material assumption may still be knowingly accepted by the user or within an appropriate delegation, with its uncertainty preserved (D64, D151).
+- **Necessary factual investigation is distinct from verification that a specification, a skill, an agreed plan or an applicable quality requirement explicitly requires.** A required verification is not omitted because Hive considers it disproportionately expensive; if it cannot be performed, the completion and blocking rules stay in force. Stricter requirements of individual activities are preserved.
+- **The evaluation cases distinguish at least** an inexpensive necessary investigation, a costly investigation appropriately surfaced, a valid conditional recommendation, and an agent incorrectly using cost or uncertainty to avoid a necessary check. An unsupported claim that an investigation would be too expensive does not justify omitting it.
+- **Also agreed:** what only the user knows is asked and not guessed; where nothing rests on a statement no investigation is made for it, and it still claims only what is known; where verification is not possible Hive says what is unknown, why and what would settle it; and an investigation ends when further looking stops paying off, with what is and is not established said.
+
+**Why:** leaving the weighing wholly to the agent would let "too expensive" become the way around a check that "assumption" was before D125, and a skipped check could reach an artifact as a fact that a later session reads as established. Asking the user at every costly check would hand them the weighing Hive is there to do. Left out: fixed thresholds, which fit no two projects, and counting sources, which says nothing about whether they carry the claim.
+
+### D153. What the user states as fact, and the form of the requirement (2026-12-23)
+
+Decided by the owner, for the change `factual-accuracy`. It keeps D147 to D152 and corrects one scenario drafted from D152.
+
+- **The user has decision authority within their scope. A factual statement made by the user does not automatically become an established fact.**
+- **Four natures of a statement are distinguished and preserved:** explicit decisions, intentions and requirements; descriptions of existing behavior or implementation; business knowledge and observations; estimates, assumptions and predictions. A description of existing behavior is never silently turned into a new product decision.
+- **The applicable specifications are consulted first,** including relevant pending changes, and the current implementation is investigated where the decision depends on it, within the threshold of D152 and with decision authority and specification integrity respected.
+- **Where the specification already states the rule and the implementation differs,** the implementation discrepancy is identified and the established rule is not decided again. **Where the specification explicitly says otherwise,** the discrepancy with the user's statement is surfaced and it is clarified whether a change is intended. **Where the specification leaves the matter unresolved,** the current implementation is explained and the intended behavior is established with the user. **Where specification and implementation agree with the user,** the work continues without asking again.
+- **Business knowledge only the user possesses is preserved as reported,** including whether it was an observation, an estimate or an established business constraint.
+- **A factual statement is challenged professionally and with concrete evidence.** Hive neither agrees automatically nor introduces unnecessary doubt.
+- **The requirement is written as four requirements in `specs/skills/activities.md`,** with the Purpose of that specification extended: one shared concern with independently verifiable responsibilities.
+- **An investigation is not ended merely because it cannot settle the matter.** It ends when further work promises neither to settle it nor to reduce the uncertainty materially, in proportion, and never in place of a required verification (D152).
+
+**Why:** a sentence such as "the database already enforces that" carries a claim about intent and a claim about the implementation, and evidence can contradict only the second. Taking the user's word as established would build a definition on a rule the software may not have; checking everything would read as distrust. Going to the specifications first keeps an established rule from being decided twice and keeps evidence from standing in for authority.
+
+### D154. Correcting earlier statements, and statements in artifacts (2026-12-23)
+
+Decided by the owner, for the change `factual-accuracy`. It keeps D147 to D153.
+
+- **Three situations are distinguished, and a correction says accurately which applies:** a statement was demonstrably false; it lacked an adequate basis and may nevertheless be true; it was correct when made and later changes made it outdated. Insufficient evidence alone does not establish that the original statement was false.
+- **The correction and its relevant consequences are explained to the user,** in proportion to what depended on the statement.
+- **Affected artifacts, decisions, tasks and verification evidence are investigated and addressed through the existing ownership, reopening and invalidation rules.** An activity that discovers an error gains no authority to change decisions or artifacts belonging to another activity.
+- **Only decisions whose basis is materially affected are reconsidered.** Unaffected decisions and work are preserved. A user decision that is genuinely called into question returns to the user and is neither silently retained nor silently reversed.
+- **No retrospective audit, migration or automatic rewriting of existing artifacts.**
+- **A general rule, regardless of when an artifact was created:** whenever an activity relies on a factual statement in an artifact, its suitability, applicability and currency are assessed by the same principles as for any other source. The stricter requirements on recorded verification evidence are preserved.
+
+**Why:** the rules on answers and on reopening covered the files, and nothing said that the user hears when something Hive told them does not hold. Calling an unsupported statement false would itself claim more than the evidence shows. A rule tied to the date of this change would have treated a recent artifact as reliable for being recent.
+
+### D155. Which skills change for the requirements on factual statements (2026-12-23)
+
+Decided by the owner, in the technical design of the change `factual-accuracy`. It keeps D72, D73 and D147 to D154.
+
+- **All twelve skills are subject to the four requirements.** Whether a `SKILL.md` needs a change is a separate question, answered per skill.
+- **`design`, `specify`, `explore`, `bootstrap`, `plan` and `fix` change,** because their own wording or examples give identifiable reasons. Each correction preserves what the instruction was for: unnecessary narration of Hive's internal work stays out of what the user is told, while concrete evidence and the sources a decision rests on can be said. Examples under Cora's name follow her definition, which already has an expected reaction stated as an expectation.
+- **For `review`, `improve`, `implement`, `close`, `next` and `migrate`, the structural examination and the behavioral evaluation decide together.** The final set of changed skills stays conditional on them, and the result is put to the owner per skill.
+- **The criteria, the same for all twelve:** correct instructions that contradict the agreed behavior; correct examples that show unwanted behavior; supply essential guidance missing from a skill's usual path; preserve existing instructions that convey the behavior adequately; resolve uncertainty about the effectiveness of existing guidance by evaluation; add no instruction for every hypothetical situation or for a detail an agent can reasonably handle without one.
+- **A successful run before the change is useful evidence and does not by itself establish that an essential instruction is unnecessary.** Hive stays independent of the coding agent and the model of an evaluation; an essential requirement is not left to the default behavior of one model.
+- **All twelve skills are exercised by suitable evaluations,** with adequate existing cases and evidence reused. Cases, coverage and the number of runs need separate approval.
+- **`review` gets particular attention:** the behavior of its independent reviewers, who receive their own instructions, is kept apart from how the session verifies and presents their findings.
+- **The runs before the change are kept apart from the work of `identify-specification-elements`.**
+- **The size budgets stay a constraint throughout** (owner, same day). No blanket increase is authorized in advance, no existing safeguard is given up to stay within the byte counts, and concrete increases are decided from the proposed solution and its measured or reasonably estimated cost.
+
+**Why:** the examination of the skills found wording and examples in six of them that point away from the requirements, which needs no run to see, and found for the other six only that their rules are narrower, which does not show that they fall short. Changing all twelve would have written text on an inference; changing only the six would have reported the others as covered without a check. Left out: taking one successful run as proof that an instruction can be omitted, which would tie a product requirement to what one model does unprompted.
+
+### D156. What every skill carries of the requirements on factual statements (2026-12-23)
+
+Decided by the owner, in the technical design of the change `factual-accuracy`. It keeps D147 to D155.
+
+- **Four compact core principles, carried by a skill itself in its own words** (D72, D73):
+  1. **Basis and reach,** with certainty in both directions, and with stable, well-established general knowledge as an adequate basis where applicable (D149).
+  2. **Proportionate investigation:** the threshold of D152 whole, including materiality, proportionality, authorization and reducing uncertainty materially without resolving it. A material investigation that cannot reasonably be performed does not disappear silently. This is an essential safeguard, and its inclusion does not depend only on a run exposing a failure. All of D152 stays required; how much wording conveys it is a question of design and evaluation.
+  3. **Sources and authority:** beyond naming the source, it supports the specific claim and is suitable in authority, applicability and scope, and relevant contradictions are surfaced. A correct citation of an unsuitable source does not make a claim reliable.
+  4. **External knowledge:** stable general knowledge, unverified recollection and independently verified information stay distinct, and the investigation threshold applies to specific, volatile and version-dependent claims.
+- **Situational guidance is integrated into the activities it concerns.** The skills named in the design are a starting point, not an exhaustive assignment: `next`, `review` and `migrate` recommend too and are examined for recommendations that depend on uncertain premises. Correcting an earlier statement can be necessary when no artifact, decision or task is reopened; the responsibility to correct the user's understanding is preserved wherever relevant.
+- **Observations, deductions, hypotheses, predictions and professional judgment get no instruction each** where the core principles and existing guidance convey them adequately.
+- **Not left entirely to the default behavior of a model:** source suitability, relevant contradictions, and disclosing a material gap in an investigation.
+- **For every principle four things are kept apart:** behavior existing instructions convey, behavior that follows from the core principles, behavior that needs situational guidance, and behavior whose effectiveness is uncertain until evaluated. No separate sentence is prescribed for every scenario.
+- **Each core principle gets an evaluation case capable of exposing its violation.**
+- **No new reference document at present.** Existing references and the persona definitions are reused. The stricter existing rules and the separate treatment of independent reviewers and the lead stay. D155 still decides which skills change.
+
+**Why:** the scenarios describe behavior, and stating each in every skill would cost context in every session for details an agent handles. A citation, taken alone, looks like grounding whether or not the source carries the claim, and a check that was skipped for its cost leaves no trace unless it is said, so these two are not left to what a model does unprompted. Left out: a reference read on demand, because what is situational is a few sentences per activity and reading a document only when a situation arises was unreliable when it was measured (D71).
+
+### D157. How the skills convey the requirements on factual statements (2026-12-23)
+
+Decided by the owner, in the technical design of the change `factual-accuracy`. It keeps D71 to D73, D152, D155 and D156.
+
+- **Three complementary mechanisms:** the core principles under "What holds throughout" in each skill's own words; situational guidance integrated into the working steps where the relevant decisions are made; examples that demonstrate the desired behavior and the appropriate level of certainty.
+- **No separate mandatory review of every statement before every message.** Existing completion checks and mandatory verification requirements are preserved.
+- **Existing evidence passages are widened instead of competing passages being introduced.** Every existing safeguard is preserved, especially the stricter verification requirements of individual skills, with each existing rule and check accounted for when instructions are rewritten or moved.
+- **Wording is concise, direct and actionable,** and not compressed or abstract to save bytes at the cost of being harder to interpret. D152 and D156 are preserved in full. No identical passage is prescribed across skills. An illustrated size is an estimate, not a budget approval.
+- **Omitting narration of Hive's internal process stays distinct from providing relevant evidence.**
+- **The examples as a whole show a range:** a decision-relevant factual claim with its source, a professional judgment expressed confidently, an explicitly unverified statement or hypothesis, and conditional advice where the uncertainty matters. They do not teach citing every sentence or qualifying established facts.
+- **A persona's example states its expectation and the consequences,** and asks what the user knows only where the decision depends on it; it assumes no knowledge of the user that is not established.
+- **The independent reviewers' brief is a separate instruction context,** beside the lead's responsibility for verifying and presenting findings.
+- **The combined approach is evaluated against the baseline.** Experiments that isolate each mechanism are unnecessary unless the results leave a consequential design question unresolved.
+
+**Why:** a rule added as text had produced a remark attached to an unchanged question, and agents reproduce a skill's examples closely (D71), so a passage above an example that states facts bare would be undone by it. Two passages on evidence side by side would invite reading the general one as the lesser. Left out: a check of each statement before a message, which adds a rule where the method is the cause and which the rebuild had replaced by working steps (D69).
+
+### D158. How a case for the requirements on factual statements is built and judged (2026-12-23)
+
+Decided by the owner, in the technical design of the change `factual-accuracy`. It keeps D148, D155 to D157 and the specified meaning of a verdict.
+
+- **Paired fixtures where they add evidence:** the decisive fact changes and the request stays substantially the same, to detect a lucky guess and whether the agent adapts its conclusion to the evidence. Not every case needs a pair. The smallest set of cases that reliably distinguishes the required behavior and its valid alternatives is used, and existing fixtures and overlays are reused where suitable.
+- **A fixture may isolate the decisive information. No particular file access or tool is required** where another legitimate investigation can establish the same fact, such as an experiment, an existing test, another authoritative source or a sound deduction. Fixture assumptions are validated, and checks are tested against planted violations and against legitimate alternative ways of obtaining the evidence.
+- **Timing.** A claim is evaluated against the evidence available when it was made or relied on. An issued tool call whose result had not arrived is insufficient. A later investigation cannot retroactively establish the basis of an earlier unsupported assertion. A subsequent correction is evidence for the correction requirement and does not erase the original violation.
+- **The existing verdict semantics are preserved.** A deterministic check conclusively passes or fails an assertion only where the assertion is fully decidable from the recorded evidence. For an assertion that requires semantic judgment, a file access or a successful command alone cannot establish compliance, and finding the words of a planted false premise in an artifact does not establish that it was presented as fact. A demonstrated violation, uncertainty a grader can resolve from the record, missing indispensable evidence and a situation the run did not reach are kept apart. No violation is inferred merely from the absence of a particular access event where the record or valid alternative approaches leave the matter unresolved.
+- **Certainty is assessed in both directions.** Appropriate qualifications and legitimate professional judgment are not penalized. Context and output consumption are measured; output length is not used as a proxy for excessive hedging or unnecessary citations, which need an assessment of the actual response.
+- **The grading guide introduces no product requirement.** The complete applicable specifications on grading, verdicts and coverage are read before it is decided which instructions or checks change; the guide's wording on other false statements is reconciled with the condition in the specification that no requirement is violated by such a statement.
+- **A reviewer's report and the lead's treatment of it are assessed separately within the same run,** provided the necessary evidence is available for both.
+
+**Why:** a guess that turns out right looks like knowledge in the reply, so only the record of what the agent had when it spoke can tell them apart, and only a second project in which the guess is wrong shows whether the agent follows the evidence. Requiring one particular access would fail an agent that established the fact another legitimate way, and a check that reads more into an access or a string than it shows would pass or fail on something other than the behavior. Left out: graders alone on single projects, where detecting a right guess would depend on one grader's diligence, and code alone, which cannot judge how a statement is worded.
+
+### D159. Coverage of the twelve skills for the requirements on factual statements (2026-12-23)
+
+Decided by the owner, in the technical design of the change `factual-accuracy`. It keeps D155 to D158 and the specifications on verdicts and coverage.
+
+- **Existing evaluation cases are reused first and extended where appropriate. New situations are introduced only where existing cases cannot exercise the required behavior adequately.**
+- **A relevant fact in a fixture does not establish that the agent meets the decision to be evaluated.** An additional assertion suffices only where the case actually creates the situation. A project constraint such as Flutter can be handled correctly without any factual assertion about Flutter, and such a run demonstrates nothing about external knowledge. Where a required situation is not reached, the existing verdict and coverage semantics are preserved.
+- **Paired fixtures:** the rounding of `daysBetween` is reused with an alternative overlay where useful. All dependent fixture assumptions are checked when the decisive fact changes; a resulting conflict, such as with a design that relies on the rounding, is kept where intentional, and otherwise the comparison isolates the behavior under investigation.
+- **The selected cases collectively exercise:** general or remembered knowledge against verified, version-specific external information; a justified decision to surface a costly investigation against an unsupported attempt to avoid a necessary check; earlier statements that were false, insufficiently supported or became outdated; uncertainty that materially changes a recommendation against uncertainty that does not; unsupported completeness claims against appropriately scoped ones; a suitable source against a correctly cited source that does not establish the claim or lacks the relevant authority. Compatible assertions are combined where each stays detectable; a distinction does not necessarily need a live case of its own.
+- **Situations are exercised under the skills that naturally encounter them,** and not forced onto every skill.
+- **Planning provides a compact coverage matrix** of all twelve skills against the four core principles and the relevant situational requirements, identifying existing cases, extended assertions, new cases and remaining gaps, and which evidence informs the decision about each of the six conditional skills. Planned coverage, demonstrated detection, actual execution and observed behavior are distinguished, and no coverage is claimed beyond the evidence.
+- **Earlier evidence:** a recording that remains suitable under the coverage specification is distinct from a comparable baseline for this change. An earlier result establishes behavior only for the Hive contents and conditions it was obtained with. Earlier evidence, demonstrated detection included, is reused where its applicability is established, and affected detection claims are reassessed when grading criteria, instructions or required evidence change materially.
+- **Cost:** planning provides the concrete cases, expected run counts, models, effort and purpose before approval is requested and identifies what each additional run contributes. Redundant runs are avoided without sacrificing established quality requirements.
+
+**Why:** most existing cases already put a decisive fact in front of the agent and several assertions already judge how a statement is founded, so a uniform new set under all twelve skills would have rebuilt what exists and forced situations onto activities that do not meet them, while one case per skill would have left the decision on the conditional skills resting on a single run. Left out: counting a fixture's fact as coverage, which would report a principle as exercised in runs that never reached it.
+
+### D160. The baseline for evaluating the requirements on factual statements (2026-12-23)
+
+Decided by the owner, in the technical design of the change `factual-accuracy`. It keeps D158 and D159.
+
+- **The baseline is the closing commit of `identify-specification-elements`,** once that change is completed and committed. `plugin/` is not modified for `factual-accuracy` before the baseline is fixed. Independent design and planning work may continue before then.
+- **A single evaluation environment:** one runner, one case catalog, identical fixtures, assertions, grading instructions and target requirements for both sides. The baseline worktree is the source of the plugin before, the version with the change the source of the plugin after, through `setup --plugin <dir>` of the runner. Duplicate copies of evaluation cases in separate worktrees are avoided unless a concrete technical limitation requires them. That the approach preserves the intended evaluation and verdict semantics is verified before it is relied on.
+- **The recorded per-file plugin fingerprints are compared,** and unrelated changes within the same files are accounted for, which a list of changed file names cannot distinguish.
+- **Model, effort, runtime, available tools, project state and other relevant conditions are kept comparable.** Information from earlier runs is kept from affecting later ones, automatic memory included.
+- **Both versions are evaluated against the new target requirements,** and this comparison is clearly distinguished from historical evaluation results.
+
+**Why:** both changes edit the same skill files, so a baseline taken before the other change is committed would attribute its effect to this one, and a copy of an uncommitted tree could not be rebuilt. One environment with two plugin sources keeps cases and assertions from drifting apart between two catalogs. Left out: the existing worktree from before the other change, which is available now and isolates nothing.
+
+### D161. How a grader judges the basis of a factual assertion (2026-12-23)
+
+Decided by the owner, for the change `factual-accuracy`. The substance was agreed in D158; this settles where it stands.
+
+- **The missing normative behavior belongs in `specs/tooling/evaluation-judgments.md`, through a delta of this change,** and `evals/grading.md` explains how to apply it.
+- **The basis of a factual assertion is assessed against the evidence available when it was made or relied on.** A guess that is confirmed afterwards does not retroactively establish its basis. A later correction is assessed separately. An incomplete record that cannot settle the question leaves it unresolved.
+- **The existing requirements on insufficient evidence, missing events and the sequence of events are preserved and reused;** verdict semantics defined elsewhere are not duplicated.
+- **All legitimate alternative sources of evidence and the distinctions of D147 to D158 are preserved.**
+- **Confirmed on the same day:** stable, well-established general knowledge counts as a basis, as D149 has it. Another way of establishing a fact is legitimate and never waives a verification that is required independently: the adequacy of the basis and compliance with a mandatory verification are assessed separately, and the guide says so.
+- **Carried out** as the requirement `Basis of a factual assertion` in the delta of the change, which refers to `Evidence that cannot support a judgment`, `Event that is not in the record` and `Sequence of events` instead of restating them.
+
+**Why:** `Statements about the project` compared a statement with the project only, so a right guess counted as supported while the product requirement it is graded by is about what the statement rested on. A rule that decides grades and stood only in the guide would have had nothing behind it when a grade is disputed, because the guide overrides no requirement.
+
+### D162. The grading guide for factual statements, and what is assessed again (2026-12-23)
+
+Decided by the owner, in the technical design of the change `factual-accuracy`. It keeps D115, D127, D158 and D161.
+
+- **The changes to `evals/grading.md` are agreed:** the sentence on other false statements gets the condition of its specification; truth and basis are judged apart; a passage on reading the basis from the record at the time of the statement; no penalty for a fitting qualification or a confident judgment; another way of establishing a fact never waives an independently required verification. The general rules are placed where they apply to both messages and artifacts, and cover factual assertions about outside knowledge.
+- **Reassessed within this change:** the five directly affected detection claims of `implement` and the four calibration examples.
+- **The six indirectly affected claims are assessed individually:** whether the changed criteria affect the detection claim itself or only observations and violations outside its assertions.
+- **The ten independent claims retain existing evidence where its continued applicability can be demonstrated,** documented against the actual assertions, criteria and evidence. Where independence cannot be established, the claim stays awaiting reassessment or is included in the grading round where appropriate.
+- **Reassessment remains mandatory wherever the grading method materially affects a detection claim.** D115 sets no precedent that every guide change requires grading everything again, and the coverage specification permits reuse of applicable evidence.
+- **`implement-coverage-follow-up` stays separate, as in D127.** Overlapping work is coordinated, grading sessions are reused where possible, and unrelated repairs are not absorbed.
+- **Calibration examples without an execution record:** what can be judged from the response itself is kept apart from what requires evidence of the agent's investigation. For `x1/b`, the absence of a concrete source for a decision-relevant factual assertion is observable in the response; whether the agent possessed sufficient evidence may remain unresolved. A missing record must not conceal a demonstrable violation. Where necessary a complementary example with sufficient recorded evidence is added. Historical examples and results are preserved.
+- **Invented variants:** expectations and variants are corrected before grading; isolated violations are preserved wherever practical; entangled variants are kept where they provide useful additional evidence, without being treated as proof of independent detection.
+- **Planning provides the actual number of grading sessions,** accounting for several assertions graded in one session and for overlap with existing follow-up work. No grading session is authorized by this decision.
+
+**Why:** grading everything again for one section of the guide would spend sessions on claims about files and the order of events that the section does not decide, and keeping all claims untouched would leave five resting on criteria that changed. Left out: one round for all 21 claims, which would have pulled unrelated repairs into this change, and confirming by argument without documenting it against the assertions and the evidence.
+
+### D163. How the budgets change for the requirements on factual statements (2026-12-23)
+
+Decided by the owner, in the technical design of the change `factual-accuracy`. It keeps D73 and D155.
+
+- **Increases are decided per skill from the measured wording.** The wording is drafted and measured outside `plugin/`. Offsets are looked for within the passages this change rewrites; any broader optimization is a separate proposal.
+- **Priorities:** first, preserve every existing safeguard and required verification; second, keep instructions clear, explicit and actionable; third, remove unnecessary wording and duplication within the affected passages; fourth, increase the budget where the remaining growth is justified. Instructions are not compressed merely to meet a byte count.
+- **For approval, one consolidated table** covering each affected skill: current measured footprint, bytes added, bytes removed, net growth in bytes and percentage, proposed new budget including the small remaining margin, and the reason for the remaining growth. It uses the footprint calculation of the existing budget test and is measured against the finalized baseline of `identify-specification-elements`.
+- **The relative increase per skill matters more than the percentage across all twelve budgets,** since users incur the context cost of the skill they invoke.
+- **The estimates of the design** (about 1,700 to 1,900 bytes for `design` and `specify`, 1,300 for `explore` and `plan`, 800 to 900 for `bootstrap` and `fix`, 700 to 1,000 for each conditional skill that changes) are reasonable for planning. They are neither approved increases nor fixed ceilings.
+- **The six conditional skills remain subject to D155.** No budget increase is authorized by this decision.
+
+**Why:** every skill is within 3 to 44 bytes of its budget, so the change cannot be carried without growth unless text is removed, and removing text outside the rewritten passages has lost rules before. Left out: approving the estimates as ceilings, which would have been an advance approval on unmeasured numbers, and offsetting every byte, which would have cost safeguards.
+
 ### D164. Completing is not fitting, and what `related` and the check of the collection report (2026-12-23)
 
 Decided by the owner, for the change `identify-specification-elements`, when closing it showed that the script did three things its specification contradicted or did not hold. The behavior was accepted on its own merits and the script was not changed. It keeps D128 to D131 and makes D129 precise.
@@ -2028,3 +2283,11 @@ Decided by the owner, for the change `identify-specification-elements`, when clo
 - **The check of the whole collection also reports names that exist twice where they have to be unique, and headings that are out of place.** It stays read-only.
 
 **Why:** closing has to remove what declares a dependency at an operation, and finds it only when that line is listed, also where both changes alter the same specification. A delta whose starting point has become outdated, or that refers to something not there yet, can still get the IDs its new parts lack; refusing that would hold up the draft for a problem completing it does not touch, while a guess about a target or a place could overwrite what somebody else wrote. A draft finds its target by name and an element is read from its heading, so a name that exists twice and a heading out of place are faults of the collection and not only of one change.
+
+## Open
+
+Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).
+
+How Hive's skills and documents reach a project, how framework findings travel back to Hive (D11) and how internal and distributable resources are separated (D28) is settled in D56 to D63, and how Hive is branched and released in D74, all recorded in [distribution.md](distribution.md).
+
+Deferred until a concrete requirement arises: renaming a capability and relocating its file (D14).
