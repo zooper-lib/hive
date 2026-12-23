@@ -1,6 +1,6 @@
 # Hive roadmap for use in real projects
 
-**Start here.** The next discussion is [1. Protect specification changes](#1-protect-specification-changes). The four specification questions were decided on 2026-12-22 (D128). What they left open was decided the same day (D129 to D131), and the product definition is complete. Continue the existing change with `design`, then replan. No new implementation or evaluation has been authorized by this roadmap.
+**Start here.** [Step 1](#1-protect-specification-changes) is complete: `identify-specification-elements` was closed on 2026-12-23. The next activity is [step 1a](#1a-upgrade-existing-project-files). No new implementation or evaluation has been authorized by this roadmap.
 
 The owner wants to use Hive for everyday work, trust what it says and keep a small regression test for each important failure encountered. Start with the risks of losing agreed behavior, acting on a guess and declaring unfinished work complete. Use actual project experience to choose subsequent improvements.
 
@@ -15,8 +15,8 @@ You are the owner's technical discussion partner. Speak German with the owner. R
 
 | Order | Work | State at handover | Start with |
 | --- | --- | --- | --- |
-| 1 | [Protect specification changes](#1-protect-specification-changes) | Open change. Product definition complete (D128 to D131), design and planning incomplete | `design`, then `plan` |
-| 1a | [Upgrade existing project files](#1a-upgrade-existing-project-files) | Idea with open questions. Follows step 1 directly (D128). Existing projects need it before regular work on specifications (D129) | The open questions of the idea |
+| 1 | [Protect specification changes](#1-protect-specification-changes) | Complete. Closed on 2026-12-23 | Nothing left. Accepted limits are listed in the section |
+| 1a | [Upgrade existing project files](#1a-upgrade-existing-project-files) | **Next activity** (D128). Idea with open questions. Existing projects need it before regular work on specifications (D129) | The open questions of the idea |
 | 2 | [Ground factual claims](#2-ground-factual-claims) | Idea, direction agreed in D125 and D127 | `specify` |
 | 3 | [Handle inadequate verification](#3-handle-inadequate-verification) | Reproduced defect, product choice open | `specify` |
 | 4 | [Protect work and evidence](#4-protect-work-and-evidence) | Existing cases and gaps | Compare the existing cases with 4a, then take one row at a time |
@@ -41,39 +41,28 @@ Claude requests separate approval for live evaluations with cases, purpose, mode
 
 ## 1. Protect specification changes
 
-**Risk.** Two changes start from the same requirement. One adds a restriction and closes. The older change can still validate by name and overwrite that restriction. The [original investigation](ideas/specification-model/idea.md) reproduced this. The current [script](plugin/scripts/hive.py) and the skills' checks of history cannot establish the exact starting text of every pending modification.
+**Risk.** Two changes start from the same requirement. One adds a restriction and closes. The older change can still validate by name and overwrite that restriction. The [original investigation](ideas/specification-model/idea.md) reproduced this. Before this change, the [script](plugin/scripts/hive.py) and the skills' checks of history could not establish the exact starting text of every pending modification.
 
-**Resume here.** Read the existing [idea](changes/identify-specification-elements/idea.md), [design](changes/identify-specification-elements/design.md), [tasks](changes/identify-specification-elements/tasks.md), [deltas](changes/identify-specification-elements/specs/) and D93. Permanent identities and explicit starting states are already agreed. The owner decided the first four questions on 2026-12-22. D128 records them with their reasons, and the deltas hold the rules.
+**Complete.** Closed on 2026-12-23 as the change `identify-specification-elements`. It was implemented at `22b7c9e`, and its folder as last committed is at `7b3a662`. The commit `Close identify-specification-elements` is the baseline for evaluating step 2. The rules are in [Specifications](specs/specifications.md), [Specification tooling](specs/tooling/specification-tooling.md) and [migrate](specs/skills/migrate.md), the format in the [format document](plugin/docs/specification-format.md), and the decisions in D93, D128 to D146 and D164. In short:
 
 1. An ID in `Before` is compared as text and is not a reference.
 2. Nothing in an earlier format is converted without being asked. Specifications without IDs and earlier deltas that modify, rename or remove are reported. A delta that only adds is a draft, and only `assign` completes a draft.
 3. `Before` is compared exactly, except for LF against CRLF and blank lines at the beginning and the end.
 4. The order is statement, references list, rationale, scenarios. A list elsewhere is reported, a delta that would produce one is rejected, and nothing is moved.
+5. `assign` completes the deltas of a change together or changes no file (D129). A completed delta can still not fit, and completing authorizes no consolidation (D164).
+6. While any living specification lacks IDs, no change with deltas can be completed, validated, projected or consolidated. Reading, drafting, the status and the check of the whole collection go on (D129).
 
-Still open, in this order:
+**What was shown** is in the [evaluation results](evals/results.md#permanent-identities-and-starting-points-change-identify-specification-elements-2026-12-22-to-2026-12-23-25-runs) and the tests of the tooling. Not every assertion passes.
 
-Decided after that, in D129: `assign` is atomic for the whole change. While any living specification lacks IDs, no change with deltas can be completed, validated, projected or consolidated; reading, drafting, the status and the check of the whole collection go on.
+**Limits the owner accepted,** and where they are kept: requirements that are not always named and two questions in one message ([communication quality](ideas/communication-quality/idea.md)), the format document opened without need ([instruction architecture](ideas/instruction-architecture/idea.md)), runs that share automatic memory ([run independence](ideas/evaluation-run-independence/idea.md)), and Python 3.8 and a loss of power, which were not tried ([tooling follow-up](ideas/specification-tooling-follow-up/idea.md)).
 
-- Nothing for `specify`. A reference in the `Reason` of a removal is decided in D130, and a damaged ID against a missing one in D131.
-- For `design`, in `design.md`: how `migrate` assigns IDs to the files it creates without changing unrelated existing files, and what the decisions above ask of the design.
-
-**Then replan.** Preserve the original comparison against `cf95651` and inspect intervening edits. The old plan assumes 73 cases. Inventory the current fixtures, overlays, assertions, [extraction of requirements](evals/prepare.py) and all current specs, including the three evaluation specs above. Decide which calibration fixtures depend on the format. Keep IDs consistent across corresponding copies of an element. Keep the earlier version of `hive.py` available during the transition. Check existing runs against their original fixtures before conversion. Follow [Using Hive on Hive](docs/releasing.md#using-hive-on-hive) while changing the skills that are in use.
-
-**Show before closing.** A stale change stops without overwriting newer work. A valid change still consolidates. Missing and duplicate IDs, references and dependencies behave as agreed. The conversion preserves existing meaning, including restrictions that could disappear in a rewrite. Compare the projected text and the actual diff. Explain the path for existing projects before switching their installed version. A general [upgrade skill](ideas/upgrade-project-files/idea.md) and consolidation during implementation are separate work.
-
-**First message for Claude**
-
-```text
-/hive:design identify-specification-elements
-
-Please communicate in English. Resume the existing change at the open questions in design.md. The product definition is complete; preserve D93 and D128 to D131. Take one consequential question at a time, with a concrete example, the alternatives, their consequences and your recommendation. Bring anything that turns out to be a product decision back to the owner. Stop after completing the design and reporting what needs replanning. Do not implement, run evaluations or commit.
-```
+Consolidation during implementation is separate work. **Next:** step 1a.
 
 ## 1a. Upgrade existing project files
 
 **Decided.** A skill that brings a project's existing Hive files to a newer format stays a change of its own and is taken up directly after step 1 (owner, 2026-12-22, D128). Step 1 neither designs nor builds it. Until it exists, Hive reports specifications without IDs and earlier deltas and converts nothing on the way, and regular work on specifications waits for an explicit conversion (D129). Adding IDs alone may not complete a conversion: references by title and path, pending changes and ambiguous mappings also have to be considered.
 
-**Start with** the [idea](ideas/upgrade-project-files/idea.md) and its open questions. Nothing about the skill itself is decided yet.
+**Next activity,** since step 1 is closed. Start with the [idea](ideas/upgrade-project-files/idea.md) and its open questions. Nothing about the skill itself is decided yet.
 
 ## 2. Ground factual claims
 

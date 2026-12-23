@@ -48,7 +48,7 @@ For the final check of the initiative against `handover.md`. A section counts as
 | Sections | Change |
 | --- | --- |
 | 6 architecture, 8 format and rationale, 9.5 shared rules | `broaden-specifications`, closed |
-| 7 identities, 9.1 to 9.4, 9.6, 9.7 references, 10 and 11 deltas and starting state, 12.1 to 12.3 and 12.5 to 12.7 dependencies, 21 parallel development, 22 file organization, 23 delta format, 26 migration | `identify-specification-elements` |
+| 7 identities, 9.1 to 9.4, 9.6, 9.7 references, 10 and 11 deltas and starting state, 12.1 to 12.3 and 12.5 to 12.7 dependencies, 21 parallel development, 22 file organization, 23 delta format, 26 migration | `identify-specification-elements`, closed |
 | 12.4 when a dependency is fulfilled, 13 development state, 14 incremental consolidation, 15 applied deltas, 16 artifact responsibilities, 17 session continuity, 18 review, 19 close, 20 discard | `consolidate-while-implementing` |
 | 24 activities, 25 tooling, 27 tests and evaluations, 28 documentation, 29.9 inconsistencies, 31 technical questions | Each change for its part, the whole in the final check |
 | 2, 5 principles, 30 settled decisions | Hold for every change |
@@ -58,7 +58,7 @@ For the final check of the initiative against `handover.md`. A section counts as
 Decided by the owner on 2026-12-16: three changes, in this order.
 
 1. **`broaden-specifications`**: what a specification is, how the collection is organized and grows, and the rationale of a requirement. Its result is in `specs/specifications.md` and `plugin/docs/specification-format.md`, its decisions in D91 (`docs/design/decisions.md`).
-2. **`identify-specification-elements`**: taken up on 2026-12-16, see `changes/identify-specification-elements/`. Depends on nothing; after 1 because both edit the same passages. Consolidation still happens at closing.
+2. **`identify-specification-elements`**: closed on 2026-12-23. Its result is in `specs/specifications.md`, `specs/tooling/specification-tooling.md`, `specs/skills/migrate.md` and `plugin/docs/specification-format.md`, its decisions in D93, D128 to D146 and D164. Its folder as last committed is at `7b3a662`. Depended on nothing; after 1 because both edit the same passages. Consolidation still happens at closing.
 3. **`consolidate-while-implementing`**: `Applied`, consolidation of single operations and groups in `implement` and `bootstrap`, the new role of `close`, the separate `discard` skill, and what incremental consolidation changes about when a dependency is fulfilled and how it ends. Depends on 2.
 
 Why `discard` is not a change of its own: today's discarding assumes that nothing of the change is in the living specifications yet. From the moment `implement` consolidates, that is wrong, so both have to change together.

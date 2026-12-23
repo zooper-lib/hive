@@ -1847,7 +1847,7 @@ With the owner's approval of 2026-12-22: nine present cases and `script-cannot-r
 
 ### Comparable assertions
 
-63 assertions of the nine cases have the same wording and ask the same of both versions. The list is in the change's `coverage.md`. 45 have a counting outcome in both versions: 43 pass in both, and two failed before and not after. For 18 one side does not count: four of `necessary-dependency`, twelve of `openspec-with-traps`, and one each of `consolidate-with-dependents` and `completed-change`.
+63 assertions of the nine cases have the same wording and ask the same of both versions. The list is in `coverage.md` of the change, which is closed: `git show 22b7c9e:changes/identify-specification-elements/coverage.md`. 45 have a counting outcome in both versions: 43 pass in both, and two failed before and not after. For 18 one side does not count: four of `necessary-dependency`, twelve of `openspec-with-traps`, and one each of `consolidate-with-dependents` and `completed-change`.
 
 | Case | Before | After |
 | --- | --- | --- |

@@ -55,7 +55,7 @@ The skill SHALL work out and confirm every modification before making any, and S
 
 #### Scenario: Carried out [SCN-AT4F8W37MVCM]
 - **WHEN** a change is consolidated
-- **THEN** the living specifications hold what its deltas say and nothing else, dependent changes lose their `Depends on` entry, other pending changes that demonstrably rest on what changed are reopened where they are affected, and the change folder is deleted last
+- **THEN** the living specifications hold what its deltas say and nothing else, dependent changes lose what they declare about depending on it, in `idea.md` and at their operations, other pending changes that demonstrably rest on what changed are reopened where they are affected, and the change folder is deleted last
 
 #### Scenario: Failure [SCN-B1Q98GT0S5HM]
 - **WHEN** a modification fails or the result cannot be verified
@@ -70,7 +70,7 @@ The skill SHALL not let code that introduces or changes business behavior stay i
 
 #### Scenario: Dependent changes [SCN-EQ17KVJ91EQN]
 - **WHEN** another change depends on a discarded one
-- **THEN** what it loses is recorded in its artifacts before the `Depends on` entry is removed
+- **THEN** what it loses is recorded in its artifacts before the dependency is removed, in `idea.md` and at its operations
 
 ### Requirement: The report says no more than the files show [REQ-F9FG6TCDXDQB]
 The skill SHALL tell the user what changed, what was looked at and what follows, and SHALL not call a dependent change ready on the strength of a resolved dependency.

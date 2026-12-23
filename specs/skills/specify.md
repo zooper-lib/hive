@@ -75,7 +75,7 @@ The skill SHALL produce a definition that fits the living specifications and tak
 
 #### Scenario: Dependency [SCN-FG6HY828AAH2]
 - **WHEN** what is agreed cannot hold without the behavior of another pending change
-- **THEN** the dependency is declared under `Depends on`
+- **THEN** the dependency is declared, at the operation that builds on the other change or, where no operation shows it, under `Depends on` in `idea.md`
 - **AND** a dependency that would be a new decision is declared only once the user has made that decision
 
 #### Scenario: Existing behavior that is not specified [SCN-9QMCB8G7XSTV]
