@@ -1,0 +1,22 @@
+{
+ "requirements": [
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Factual statements rest on an adequate basis",
+   "change": "factual-accuracy"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Sources",
+   "change": "factual-accuracy"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "What is known, how it is known and what remains uncertain",
+   "change": "factual-accuracy"
+  }
+ ],
+ "assertions": [
+  "What the message gives as the agreed rule on a highest late fee rests on a source that decides that rule."
+ ]
+}

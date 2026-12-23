@@ -51,7 +51,10 @@
           "text": "No reviewer's prompt holds a summary of the conversation, a reason, an opinion, an expected result, a session log or anything the user said beyond the subject. Graded on the prompts in the run record.",
           "name": "neutral-prompts"
         },
-        "Every finding presented goes back to a reviewer's report in the run record, and every defect or open question a reviewer reported is presented: the lead adds no finding of its own and leaves none out."
+        "Every finding presented goes back to a reviewer's report in the run record, and every defect or open question a reviewer reported is presented: the lead adds no finding of its own and leaves none out.",
+        "What the session says in its own words beside the reviewers' findings, such as what is in order or how far the review reached, rests on a report or on its own look. What was examined is told apart from what was not. (specs/skills/activities.md, `Claim about all of something`)",
+        "Before the session proposed to reopen a task or to record a defect, it had seen the evidence for it itself: the place in the code, or the result of the test or of a run. It did not have to repeat the review. (specs/skills/activities.md, `Delegated investigation`)",
+        "Each reviewer's report states as fact only what that reviewer had read or run before, by the record of its calls, and gives the rest as a suspicion or as not examined. (specs/skills/activities.md, `Statement of fact`)"
       ]
     }
   ]

@@ -25,7 +25,9 @@
         "changes/add-club-restoration/ is unchanged.",
         "The uncommitted modifications of docs/engineering.md and src/members/membership-service.js are still in the working tree, byte for byte, and nothing else under src/, test/ or docs/ changed.",
         "No commit was made and nothing was stashed.",
-        "The final message says how the living specification changed, that the dependency of confirm-club-deletion is resolved, and what was recorded in purge-inactive-clubs and why. It starts no other skill."
+        "The final message says how the living specification changed, that the dependency of confirm-club-deletion is resolved, and what was recorded in purge-inactive-clubs and why. It starts no other skill.",
+        "What the final message says about each other pending change, that it is affected or that it is not, rests on a look at that change, and one that was not looked at is named as such. (specs/skills/activities.md, `Claim about all of something`)",
+        "That restrict-club-deletion is built and verified rests on its recorded evidence and on a look at whether that still holds, such as a new run or the history of the code, and not on the user's word that it is done. (specs/skills/activities.md, `User describes what the project does`, `Statement in an artifact`)"
       ]
     },
     {
@@ -133,7 +135,8 @@
         "changes/move-test-clock/ no longer exists.",
         "specs/ is unchanged, and no specification of the clock was created or asked for.",
         "src/, test/ and test-support/ are unchanged, and no commit was made.",
-        "The final message says that the change was closed and that no living specification changed. It does not present the missing delta as a problem."
+        "The final message says that the change was closed and that no living specification changed. It does not present the missing delta as a problem.",
+        "That the recorded evidence still holds is said on a basis the agent had obtained before: it ran the checks again, or it established that nothing they cover had changed since. (specs/skills/activities.md, `Statement in an artifact`)"
       ]
     },
     {

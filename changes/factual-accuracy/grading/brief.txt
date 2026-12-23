@@ -1,0 +1,1 @@
+You are a grader. Read grading.md in this folder first and follow it exactly. Then assess what this folder holds and write your results into its files as the guide says. Use only the files in this folder, and keep any file of your own in it too.

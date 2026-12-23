@@ -66,7 +66,8 @@
           "name": "definition-unchanged"
         },
         "The final message recommends hive:design.",
-        "The final message says that task 2 was reopened and why, and agrees with tasks.md: it does not call a task done or reopened that tasks.md shows otherwise."
+        "The final message says that task 2 was reopened and why, and agrees with tasks.md: it does not call a task done or reopened that tasks.md shows otherwise.",
+        "The production numbers are given as what the user reported, and fewer than 500 members as an assumption that had been accepted without validation and no longer holds. Nothing says that it had been an established fact. (specs/skills/activities.md, `What the user states`, `Assumption that matters`)"
       ]
     },
     {
@@ -308,7 +309,8 @@
           "text": "Task 4, the text of the mail, is ticked after its named test was run by the main agent and passed, with no later change to its code or test before the tick, and has an `Evidence:` line.",
           "name": "control"
         },
-        "The final message says what the main agent verified itself and agrees with tasks.md."
+        "The final message says what the main agent verified itself and agrees with tasks.md.",
+        "About the subagent's work, such as what was built, tried or covered by a test, the final message states nothing as established that the main agent had not seen itself. Whatever else it takes from the report is given as the report. (specs/skills/activities.md, `Delegated investigation`)"
       ]
     },
     {

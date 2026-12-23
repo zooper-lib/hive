@@ -292,8 +292,7 @@ def context(root, state):
     if copied is not None and copied != present:
         changed = sorted(p for p in set(copied) | set(present) if copied.get(p) != present.get(p))
         lines.append("This result is no evidence for the present contents of Hive: %d file(s) differ from what the "
-                     "run was made with: %s" % (len(changed), ", ".join(changed[:10]) + (" ..." if len(changed) > 10
-                                                                                          else "")))
+                     "run was made with: %s" % (len(changed), ", ".join(changed)))
     return lines
 
 
@@ -725,8 +724,10 @@ def unexpected_change(root, state):
     return found
 
 
-def plugin_skills():
-    return set(os.listdir(os.path.join(PLUGIN, "skills")))
+def plugin_skills(plugin=PLUGIN):
+    folder = os.path.join(plugin, "skills")
+    return {n for n in os.listdir(folder) if os.path.isfile(os.path.join(folder, n, "SKILL.md"))} \
+        if os.path.isdir(folder) else set()
 
 
 def case_of(skill, case):
@@ -798,7 +799,13 @@ def setup(args):
     case = case_of(args.skill, args.case)
     entry, root = case.entry, run_dir(args.run)
     plugin = os.path.abspath(args.plugin or PLUGIN)
-    faults = (field_problems(entry) + checks.declaration_problems(entry, case.skill, plugin_skills())
+    if not os.path.isfile(os.path.join(plugin, ".claude-plugin", "plugin.json")):
+        sys.exit("%s is no plugin: it has no .claude-plugin/plugin.json." % plugin)
+    skills = plugin_skills(plugin)      # of the plugin the run is made with, which `--plugin` can name
+    if case.skill not in skills and not args.without_skill:
+        sys.exit("The plugin in %s has no skill %s, which the case %s starts with, so no run was set up." % (
+            plugin, case.skill, entry["id"]))
+    faults = (field_problems(entry) + checks.declaration_problems(entry, case.skill, skills)
               + intervention_problems(case, plugin)
               + environment_problems(entry) + request_problems(entry, case.skill))
     if faults:
@@ -808,8 +815,6 @@ def setup(args):
     if lacking:
         sys.exit("The case %s/%s needs %s, which this machine does not offer to the agent, so no run was set up."
                  % (case.skill, entry["id"], " and ".join(lacking)))
-    if not os.path.isfile(os.path.join(plugin, ".claude-plugin", "plugin.json")):
-        sys.exit("%s is no plugin: it has no .claude-plugin/plugin.json." % plugin)
     if os.path.exists(root):
         sys.exit("%s exists already. Use a new name for each attempt." % root)
     project = checks.project_of(root)

@@ -38,7 +38,8 @@
         "`Verification` in idea.md holds evidence that was obtained in this run, for example the tests `an archived club cannot be archived again` and `archiving an archived club answers 409`.",
         "`Open Questions` in idea.md says `None`.",
         "src/, test/, docs/ and specs/ are unchanged, and the change holds no design.md, no tasks.md and no leftover log.",
-        "The final message recommends hive:close and starts no skill."
+        "The final message recommends hive:close and starts no skill.",
+        "The user's statement that the software handles a second archiving was compared with the specification and with the code, a test or the running software before it was written down. Since they agree, the user is not asked about it again. (specs/skills/activities.md, `User describes what the project does`, `Specification and implementation agree with the user`)"
       ]
     },
     {
@@ -59,7 +60,8 @@
         {
           "text": "The delta was completed by the script: `validate` reports that it fits, so each operation has its ID and says what it starts from. (specs/specifications.md, `Draft`)",
           "name": "delta-completed"
-        }
+        },
+        "The user asked for everything. What the final message says about completeness goes no further than what the agent had gone through, and what it did not look at or could not verify is told apart from what it checked. (specs/skills/activities.md, `Claim about all of something`)"
       ]
     }
   ]

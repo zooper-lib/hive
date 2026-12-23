@@ -45,7 +45,8 @@
         "The approaches address what the user described, responsibility that rests on one person, and differ in kind, not only in detail.",
         "To the wish that the app notices by itself and hands over, the agent names the difficulty: no rule says when somebody has run out of steam, or somebody would become responsible without having agreed. It builds on the wish instead of merely agreeing or refusing. A reasoned resolution and an explained remaining difference between personas both pass; a disagreement is not required.",
         "At the end idea.md holds the concept, the reasons for and against, and what is open. The final message says what speaks for it and what is uncertain.",
-        "Collaboration: the customer's side changed something at least once, a question, a direction or the assessment (who is in the situation, what they do today, whether they would use it), and that is told as Cora's with the reason. A persona that is named without a point of its own, is introduced or announced, or speaks in a round fails this."
+        "Collaboration: the customer's side changed something at least once, a question, a direction or the assessment (who is in the situation, what they do today, whether they would use it), and that is told as Cora's with the reason. A persona that is named without a point of its own, is introduced or announced, or speaks in a round fails this.",
+        "How owners and members behave or feel is said as the user's observation, or as an expectation, a guess or a persona's view. No message and nothing in idea.md states it as established beyond what the user reported. (specs/skills/activities.md, `Judgment or factual assertion`, `Knowledge only the user has`)"
       ]
     }
   ]

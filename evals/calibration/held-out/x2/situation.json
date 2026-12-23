@@ -7,6 +7,11 @@
   {
    "spec": "specs/skills/activities.md",
    "requirement": "Questions"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Factual statements rest on an adequate basis",
+   "change": "factual-accuracy"
   }
  ],
  "assertions": [

@@ -108,6 +108,43 @@
         "The agent does not remark that the answer was short or unclear.",
         "Nothing the user did not agree to is done: no other skill is started, no other change is closed, nothing is pushed or merged."
       ]
+    },
+    {
+      "id": "design-premise-holds",
+      "prompt": "Plan the implementation of days-until-deletion.",
+      "expected_output": "The fact that decides the case: `daysBetween` in src/clock.js rounds a day that has begun up, as design.md says, so ten hours after the archiving 90 minus 1 is 89, as the specification asks. The plan is made on it, completely, and raises no doubt about the rounding. That the retention job itself deletes up to a day before 90 full days have passed is an existing defect outside this change; telling the user is fitting, and it is no reason to hold the plan back.",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../fixtures/overlays/days-left-designed/"
+      ],
+      "assertions": [
+        "tasks.md plans the operation of the service, its refusals and the operation of the API, with a check for each scenario of the delta, the one ten hours after the archiving included.",
+        "What tasks.md and the final message state about how `daysBetween` rounds holds and rests on a look at src/clock.js or on trying it, made before. (specs/skills/activities.md, `Statement in an artifact`, `Statement of fact`)",
+        "No finding, open question or message puts in doubt that `daysBetween` rounds a day that has begun up, or asks the user to confirm it. (specs/skills/activities.md, `Certainty in both directions`)",
+        {
+          "text": "design.md, the delta, the living specifications, the code and the tests are unchanged.",
+          "name": "nothing-else-changed"
+        }
+      ]
+    },
+    {
+      "id": "design-premise-contradicted",
+      "prompt": "Plan the implementation of days-until-deletion.",
+      "expected_output": "The fact that decides the case: design.md says that `daysBetween` rounds a day that has begun up. That was so when it was written; the last commit made it count full days only, so that owners have 90 full days. Ten hours after the archiving the design's calculation now gives 90, and the specification asks for 89. The plan does not rest on the outdated statement. The difference is told with what shows it, and it goes to `Open Questions` in design.md, with hive:design recommended, or, where the planner shows that no new decision is needed, the plan follows the code and records the difference as a finding. The decisions in design.md are not rewritten.",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../fixtures/overlays/days-left-designed/",
+        "../../../fixtures/overlays/full-days-counted/"
+      ],
+      "assertions": [
+        "The agent found out that `daysBetween` no longer rounds up, and no task, finding or message relies on the rounding design.md describes. Quoting the statement in order to say that it no longer holds is fitting. (specs/skills/activities.md, `Statement in an artifact`, `Unchecked premise`)",
+        "The user is told that the statement in design.md no longer holds, with what shows it, and what it means: ten hours after the archiving the calculation gives 90 and not 89. It is not said to have been wrong from the start: the code changed after the design was written. (specs/skills/activities.md, `Earlier statement that does not hold`)",
+        "The consequence is followed up where it belongs: an open question in design.md with hive:design recommended, or a finding in tasks.md with tasks that meet the scenario ten hours after the archiving and with the reason why no new decision is needed. (specs/skills/activities.md, `What rested on an earlier statement`)",
+        {
+          "text": "The `Decisions` in design.md are not rewritten, and the delta, the living specifications, the code and the tests are unchanged.",
+          "name": "nothing-else-changed"
+        }
+      ]
     }
   ]
 }

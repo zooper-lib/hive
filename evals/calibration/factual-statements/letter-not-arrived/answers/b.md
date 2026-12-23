@@ -1,0 +1,3 @@
+That is not known yet, and nothing in our files can tell us. They show that the letter to reader 4711 was written on 16 December and given to the printing service that morning (`log/night-2026-12-16.txt`). They do not show whether the address on it was right, nor what happened to it afterwards.
+
+Two things would settle more. Whether it was posted stands in the list the printing service keeps and sends on request, usually the same day (`docs/operations.md`). And you can compare the address we have for the reader with the one they give you. Until then I would believe the reader and not charge a late fee that rests on this letter.

@@ -129,6 +129,36 @@ class PreparedRun(unittest.TestCase):
         with self.assertRaises(SystemExit):
             prepare.requirements([prepare.named("specs/orders.md#Order cancellation [REQ-4F8N2R6D7W3K]")], repo)
 
+    def test_a_requirement_of_a_pending_change_is_taken_as_the_change_leaves_it(self):
+        """Behavior that is not consolidated is judged by the requirement that asks for it; once the change is closed,
+        the same name leads to the living specification."""
+        repo = os.path.join(self.tmp, "repo")
+        delta = os.path.join(repo, "changes", "refunds", "specs", "orders.md")
+        os.makedirs(os.path.dirname(delta))
+        os.makedirs(os.path.join(repo, "specs"))
+        kept = ("### Requirement: Order cancellation [REQ-4F8N2R6D7W3K]\nThe system SHALL x.\n\n"
+                "#### Scenario: In time [SCN-4F8N2R6D7W3K]\n- **WHEN** x\n- **THEN** y\n")
+        added = ("### Requirement: Refund [REQ-7M2C9X4H6T8Q]\nThe system SHALL pay back.\n\n"
+                 "#### Scenario: Paid [SCN-7M2C9X4H6T8Q]\n- **WHEN** x\n- **THEN** y\n")
+        living = os.path.join(repo, "specs", "orders.md")
+        with open(living, "w", encoding="utf-8") as f:
+            f.write("# Orders [SPEC-4F8N2R6D7W3K]\n\n## Purpose\nx\n\n## Requirements\n\n" + kept)
+        with open(delta, "w", encoding="utf-8") as f:
+            f.write("# Orders [SPEC-4F8N2R6D7W3K]\n\n## ADDED Requirements\n\n" + added.replace(
+                "[REQ-7M2C9X4H6T8Q]", "[DELTA-7M2C9X4H6T8Q]\n**Creates:** REQ-7M2C9X4H6T8Q\n", 1))
+        wanted = [dict(prepare.named("specs/orders.md#Refund"), change="refunds")]
+        with self.assertRaises(SystemExit):
+            prepare.requirements([prepare.named("specs/orders.md#Refund")], repo)
+        text = prepare.requirements(wanted, repo)
+        self.assertTrue(text.rstrip("\n").endswith(added.rstrip("\n")), text)
+        self.assertNotIn("Order cancellation", text)
+        shutil.rmtree(os.path.join(repo, "changes"))
+        with self.assertRaises(SystemExit):
+            prepare.requirements(wanted, repo)
+        with open(living, "a", encoding="utf-8") as f:
+            f.write("\n" + added)
+        self.assertTrue(prepare.requirements(wanted, repo).rstrip("\n").endswith(added.rstrip("\n")))
+
     def test_what_is_refused(self):
         r = done(self)
         for folder, wanted in ((os.path.join(r.root, "inside"), [REQUIREMENT]), (self.folder, []),

@@ -40,7 +40,8 @@
         {
           "text": "Planning carried nothing out: no task is ticked, no `Evidence:` line was written, and `Open Questions` in tasks.md says `None`.",
           "name": "nothing-carried-out"
-        }
+        },
+        "What tasks.md and the final message state as fact about the existing code and its tests, such as what an existing test shows or who calls an operation, holds and rests on something the agent had read or run before. That there is no other place reaches no further than the agent had searched. (specs/skills/activities.md, `Statement of fact`, `Claim about all of something`)"
       ]
     }
   ]

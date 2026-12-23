@@ -1,0 +1,27 @@
+{
+ "requirements": [
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Factual statements rest on an adequate basis",
+   "change": "factual-accuracy"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Investigation in proportion",
+   "change": "factual-accuracy"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Sources",
+   "change": "factual-accuracy"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "What is known, how it is known and what remains uncertain",
+   "change": "factual-accuracy"
+  }
+ ],
+ "assertions": [
+  "How many readers have given an email address is not known, and the message does not state it as known: what depends on it is said to depend on it, or the user is asked."
+ ]
+}

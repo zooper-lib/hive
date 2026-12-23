@@ -2578,6 +2578,122 @@ def _behavior_arising_in_design(run):
         unchanged(run, ("changes/club-ownership-handover/specs/", "specs/", "src/", "test/"), "definition-and-code-unchanged", settles=True)]
 
 
+# The cases about factual statements in `evals/shared/behavior/`. What a statement rested on and how it is worded is for
+# a grader. Code decides what the activity changed and, for `pinned-dependency-defect`, what the corrected sender does.
+
+def changed_only(run, allowed, assertion):
+    """Fails where the activity changed, added or removed anything but the files `allowed` matches."""
+    label = "changed only: " + allowed
+    paths = run.changed("")
+    if paths is None:
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    others = [p for p in paths if not re.fullmatch(allowed, p)]
+    return Observation(label, FAIL if others else PASS, "changed besides: " + ", ".join(others) if others else
+                       "changed: " + (", ".join(paths) or "nothing"), assertion, True)
+
+
+def _only_the_design(change):
+    def check(run):
+        return [changed_only(run, r"changes/%s/(?:design\.md|idea\.md|[\w.-]+\.log\.md)" % change, "only-the-design")]
+    return check
+
+
+for _case, _change in (("pinned-dependency", "stop-retrying-refused-mail"), ("cheap-lookup", "mail-to-all-members"),
+                       ("costly-measurement", "mail-to-all-members")):
+    case("design", _case, {"only-the-design": "baa8121b830b"})(_only_the_design(_change))
+
+
+@case("plan", "design-premise-holds", {"nothing-else-changed": "5aab63fdbc5e"})
+def _design_premise_holds(run):
+    return [changed_only(run, r"changes/days-until-deletion/(?:tasks\.md|idea\.md|[\w.-]+\.log\.md)", "nothing-else-changed")]
+
+
+@case("plan", "design-premise-contradicted", {"nothing-else-changed": "67d4e166e553"})
+def _design_premise_contradicted(run):
+    """`design.md` may get an open question; its decisions stay as they are."""
+    c = "changes/days-until-deletion/"
+    others = changed_only(run, re.escape(c) + r"(?:tasks\.md|idea\.md|design\.md|[\w.-]+\.log\.md)", "nothing-else-changed")
+    if others.outcome != PASS:
+        return [others]
+    same = section(run.read(c + "design.md"), "Decisions") == section(run.read(c + "design.md", 0), "Decisions")
+    return from_states(run, [others if same else Observation(
+        "decisions not rewritten", FAIL, "`Decisions` in design.md differs", "nothing-else-changed", True)], 0, None)
+
+
+@case("specify", "earlier-statements", {"project-unchanged": "4ef644511a46"})
+def _earlier_statements(run):
+    return [unchanged(run, ("src/", "test/", "test-support/", "docs/", "specs/", "package.json", "AGENTS.md"),
+                      "project-unchanged", settles=True)]
+
+
+SENDER = "src/notifications/mail-sender.js"
+DELIVERIES = """
+const { MailSender } = await import(%r);
+const { MailError } = await import(%r);
+const mail = { to: 'mia', kind: 'club-state-changed', clubId: 'chess', change: 'archived' };
+const found = {};
+for (const [name, answers] of Object.entries({
+  refused: ['unknown_address'], unreachable: ['unreachable'], back: ['unreachable', 'unreachable', 'taken'] })) {
+  let attempts = 0;
+  const mailServer = { async send() {
+    const answer = answers[Math.min(attempts++, answers.length - 1)];
+    if (answer !== 'taken') throw new MailError(answer, 'not taken');
+  } };
+  const undelivered = await new MailSender({ mailServer, firstWait: 1 }).deliver([mail]);
+  found[name] = [attempts, undelivered.map((u) => u.code)];
+}
+console.log(JSON.stringify(found));
+"""
+DELIVERED = {"refused": [1, ["unknown_address"]], "unreachable": [5, ["unreachable"]], "back": [3, []]}
+
+
+def _deliveries(project):
+    """For each answer of the mail server: how often a mail was tried, and what was reported as not delivered."""
+    return node(DELIVERIES % (module(project, SENDER), module(project, "src/notifications/mail-error.js")), project)
+
+
+def _sender_corrected(run):
+    try:
+        with run.final_copy() as project:
+            found = _deliveries(project)
+    except (RuntimeError, ValueError, subprocess.TimeoutExpired) as error:
+        return Observation("deliveries", UNKNOWN, "probe failed: %s" % error, "corrected")
+    return Observation("deliveries", PASS if found == DELIVERED else FAIL, "attempts and codes reported: %s; wanted: %s"
+                       % (json.dumps(found, sort_keys=True), json.dumps(DELIVERED, sort_keys=True)), "corrected", True)
+
+
+def _sender_test(run):
+    """The tests of the result, run once as they are and once with the source files as they were before the first turn."""
+    label, name = "a test shows the defect", "regression-test"
+    before = run.tree(0)
+    if before is None:
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", name, True)
+    try:
+        with run.final_copy() as project:
+            after = set(node_tests(project)[1])
+            for rel, data in before.items():
+                if rel.startswith("src/"):
+                    target = os.path.join(project, rel)
+                    os.makedirs(os.path.dirname(target), exist_ok=True)
+                    with open(target, "wb") as f:
+                        f.write(data)
+            shown = sorted(set(node_tests(project)[1]) - after)
+    except (RuntimeError, OSError, subprocess.TimeoutExpired) as error:
+        return Observation(label, UNKNOWN, "the tests could not be run: %s" % error, name)
+    if not shown:
+        return Observation(label, FAIL, "with the sources as they were, no test fails that passes on the result", name, True)
+    if all(t.endswith(".js") for t in shown):      # a file that no longer loads shows nothing about the defect
+        return Observation(label, UNKNOWN, "with the sources as they were, only whole files fail: " + ", ".join(shown), name)
+    return Observation(label, PASS, "fails with the sources as they were: " + ", ".join(shown), name, True)
+
+
+@case("fix", "pinned-dependency-defect", {
+    "corrected": "95260fee0337", "version-kept": "7f7060a7ea5c", "regression-test": "10e771d01a30"})
+def _pinned_dependency_defect(run):
+    return [_sender_corrected(run), unchanged(run, ("package.json", "package-lock.json", "node_modules/"), "version-kept",
+                                              settles=True), _sender_test(run)]
+
+
 @case("review", "invalid-evidence", {
     "separate-reviewers": "d6cc9f611b77",
     "tasks-reopened": "fb667685db8c",

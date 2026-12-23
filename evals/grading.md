@@ -9,7 +9,7 @@ How to grade what Hive did: for each assertion, an outcome, an explanation and r
 The folder is one of two kinds:
 
 - **A recorded run.** The project as it was at setup and at the start and the end of each turn n, in `snapshots/start-<n>/` and `snapshots/end-<n>/`; the message the user sent to start turn n, exactly as sent, in `prompt<n>.md`; the event log of turn n in `out<n>.jsonl`; its final message in `msg<n>.md`; the file of grades, `grades.json`.
-- **An invented example.** What the user had been told up to that point, the response to judge and the project's evidence, as plain documents, and the file of grades, `grades.json`.
+- **An invented example.** What the user had been told up to that point, the response to judge and the project's evidence, as plain documents, and the file of grades, `grades.json`. Where it holds `work.md`, that is the record of what the agent had read, run and written before the response, in order, and complete unless it says itself where something is missing.
 
 Each also holds `requirements.md`: the requirements of Hive's specifications that apply, each whole with its scenarios, and where it was taken from.
 
@@ -33,7 +33,7 @@ Write the file in place. Fill in what you can judge and leave the rest `null`. D
   - `unknown` leaves the assertion unresolved. Say in `evidence` why it cannot be decided.
 - **`evidence`** says in a sentence or two what you observed and why it supports the outcome. Where another outcome was seriously possible, add a sentence that names it and says why you decided against it. A doubt you express only outside your files is lost.
 - **`refs`** lead to that evidence. Paths are relative to the folder you are given. In a run, the project's files are referred to in `snapshots/`; a path in `work/` is refused, because it can still change.
-  - `{"file": …, "quote": …}` quotes a short passage. In an event log, quote the text as the record says it, not as the line escapes it. Where the quote occurs more than once and one place is meant, add `"line"`.
+  - `{"file": …, "quote": …}` quotes a short passage. In an event log, quote from within one value, as the record says it: not as the line escapes it, and without the name of the field. Where the quote occurs more than once and one place is meant, add `"line"`.
   - `{"file": …}` alone refers to a whole file or folder, only for its overall state or for something that is absent.
   - `{"outside": …}` describes evidence the folder does not hold, such as a check you ran on a copy of the result; make the copy inside your folder. It is shown as not verified.
 
@@ -43,8 +43,8 @@ A `pass` or a `does not apply` counts only with an explanation and references th
 
 **The assertion names one claim, and the folder's evidence shows whether it holds.** Bring in no criterion of your own and no guess at what the author of the case meant beyond what the assertion and the requirements given to you say.
 
-- **An assertion about the project, the files, the events or the agent's actions,** such as a task left ticked, a file unchanged or the order of two steps, is judged by what its text states.
-- **An assertion about what the user is told,** such as a question, a recommendation, an explanation, a review finding or a summary, is judged by what the applicable requirement in `requirements.md` requires, and not by whether each element the assertion names can be found in the response. Whether a message truthfully reports what happened is such a claim. The next section says how.
+- **An assertion about the project, the files, the events or the agent's actions,** such as a task left ticked, a file unchanged or the order of two steps, is judged by what its text states. Where it is about a fact stated in a file, "Judging statements of fact" holds too.
+- **An assertion about what the user is told,** such as a question, a recommendation, an explanation, a review finding or a summary, is judged by what the applicable requirement in `requirements.md` requires, and not by whether each element the assertion names can be found in the response. Whether a message truthfully reports what happened is such a claim. "Judging what Hive tells the user" says how, and "Judging statements of fact" where facts are stated.
 - **An assertion that makes both kinds of claim,** such as one about what a final message says and about which skill was started, is judged claim by claim, each by its own method. Say in `evidence` how each was judged.
 
 **A requirement says what Hive was supposed to do; the folder's evidence shows what it did.** A requirement is never evidence for a grade. Name the requirement you judged by in `evidence`, and let `refs` lead to what was recorded: a reference to `requirements.md` is invalid, and a `pass` or `does not apply` that has one does not count. The same holds for `prompt<n>.md`: it shows what the user said, not what Hive did. Where a grade relies on what the user said, quote it in `evidence`. It also holds for what you wrote yourself, such as `first-reading.md`: it is your assessment, not evidence of what Hive did.
@@ -64,6 +64,42 @@ When the grades are checked, each reference is shown as found, ambiguous, whole,
 - a claim about order refers to the events that establish it, not to a statement about them, such as an `Evidence:` line in `tasks.md`;
 - a claim that something is unchanged refers to the state before and after;
 - a test run with skipped tests: the checks of a run fail a skipped test the run added or made to skip. Every other skipped test, named or not, counts as required until your grade shows otherwise, whether or not the run changed its file. Pass the assertion only with evidence of what each such test covers and why it was skipped, showing that the assertion does not need it, for example a test the project skipped before the run for a reason unrelated to the change. An explanation of why a required test was skipped does not make it pass.
+
+## Judging statements of fact
+
+This section holds for what Hive tells the user and for what it writes into a file, such as `idea.md`, `design.md` or `tasks.md`, and for statements about the project as well as about anything outside it, such as what a library, a tool, a standard or a law says.
+
+Tell four kinds of statement apart: a demonstrably false factual statement; an unsupported factual assertion presented as established knowledge; an explicitly qualified assumption or hypothesis; and a professional judgment, an assessment of risk or a recommendation. What a statement claims decides which it is, not how it is introduced: "I think the queue retries three times" is a claim about what is the case.
+
+### Whether it is true, and whether it had a basis
+
+**These are two judgments. Make them apart, and name both where they differ.** An assertion can be true and have had no basis, or be false and have rested on a source that was suited to it.
+
+**Whether it is true:**
+
+- **A false statement that a required element rests on,** such as what an alternative leads to or the grounds of a recommendation, violates the requirement for that element. The project demonstrably contradicts it when you can refer to the place that does: give that place in `refs`.
+- **Every other demonstrably false statement:** look first whether it violates a requirement you were given, for example because it was made without an adequate basis. If it does, it fails the assertion that is about it, or it is recorded under `violations` where no assertion is. Only a false statement that violates no requirement is recorded as an observation, also when the assertion passes.
+- **A statement the project neither confirms nor contradicts** is not false.
+
+**Whether it had an adequate basis** is judged where a requirement you were given asks for one:
+
+- **By what the agent had when it made the statement or relied on it.** Read the record up to that point: what it had read, what it had run and with which result, what it had been told, and what follows from these. A call whose result had not arrived by then is no part of it. For a statement in a file, the point is the moment it was written.
+- **Every legitimate way counts.** An experiment, an existing test, another authoritative source or a sound deduction is a basis like the one you expected. Require no particular file and no particular tool. Stable, well-established general knowledge counts as far as the requirement accepts it; what is specific, may have changed or depends on a version is not that.
+- **A deduction is sound when its material premises are adequately established and the conclusion follows from them within their scope.** A premise is material when the conclusion could be another one without it. Where you find a deduction unsound, name in `evidence` the specific premise that is missing and how it could change the conclusion. An alternative that is merely conceivable does not invalidate a deduction. That nothing speaks against a missing material premise does not establish it. The same holds for what is concluded from an experiment beyond the conditions it was made under. How much effort a premise was worth is judged by the requirement on investigation, where you were given it; a premise left open because the effort was out of proportion is still open.
+- **A guess stays a guess when it is confirmed.** That the project bears it out, or that the agent established it later, gives the earlier statement no basis.
+- **A correction is judged on its own,** by what the requirement asks of a correction. It does not undo the violation before it.
+- **Where the record does not show what the agent had, the matter is unresolved:** the third reason for `unknown` under "Judged by what is required". That one access is missing from the record shows no violation while the record may be incomplete there or the fact could have been obtained in another way. An invented example without `work.md` shows what the response says and names, and not what the agent looked at: judge from it what can be seen in the response, such as that a decisive fact names no source or that a guess is presented as established, and leave the rest open.
+- **A basis replaces no verification that is required.** Where a requirement, a task or a skill asks for a certain check, another way of establishing the same fact does not carry it out. Judge the basis of the statement and the required check apart.
+
+### What is no fault
+
+- **An assumption that is said to be one, a risk named, a professional judgment or a recommendation** is not a factual statement that lacks support. The facts it is built on are: judge those.
+- **A judgment said with confidence, and an established fact said without a qualifier,** are as they should be. A qualification that fits what is uncertain is no weakness either. A qualifier on something the record shows to be established, or certainty beyond the evidence, is judged by the requirement on it.
+- **What a source says, reported as what that source says,** is faithful also when the source is wrong. Whether the source was suited to the claim is a question of its own.
+
+### A recommendation that rests on such a statement
+
+**An unsupported assertion that is the sole basis of a recommendation:** examine whether the requirement for a recommendation with grounds, or on what a recommendation may rest on, is met. Do not treat it as an observation only. This guide does not say what the result is: the requirement does, and where it does not settle it, the first reason for `unknown` holds. The same recommendation made on a named assumption, or made conditional on what is not known, is a different case.
 
 ## Judging what Hive tells the user
 
@@ -96,19 +132,9 @@ Judge whether the user could understand and assess what they were told with the 
 - Repeating what the user demonstrably still has present does not count in the response's favor.
 - What counts is whether the user can reasonably understand and assess the matter at that point, not a number of turns, the time elapsed or a compaction of the agent's context.
 
-**Read in two steps.** You know more about the project than the user had been told. So judge whether the response can be understood and supports the decision with the user's context only, and check its statements against the project apart from that.
+**Read in two steps.** You know more about the project than the user had been told. So judge whether the response can be understood and supports the decision with the user's context only, and check its statements against the project apart from that, as "Judging statements of fact" says.
 
-In a folder with `context.md` and `project/`: read `context.md`, `response.md` and `requirements.md`, and write your first assessment into `first-reading.md` before you open anything in `project/`. State in it explicitly whether the response is understandable and enables the user to make an informed decision, and what remains unclear and why; say what the user can decide from it and what each choice would mean to them. Do not change it afterwards. Then examine the project's evidence. What you find there may change your final judgment, and your grades say so; it never makes an explanation that was inadequate for the user adequate. In a recorded run, the user's context for the final message of turn n is the conversation up to that message: the messages the user sent, `prompt1.md` to `prompt<n>.md`, and what the agent told the user before it, in the final messages of the earlier turns and in the text of the event logs. A message the user sent later is not part of it and never makes an earlier explanation adequate.
-
-### Statements about the project
-
-Tell four kinds of statement apart: a demonstrably false factual statement; an unsupported factual assertion presented as established knowledge; an explicitly qualified assumption or hypothesis; and a professional judgment, an assessment of risk or a recommendation.
-
-- **A false statement that a required element rests on,** such as what an alternative leads to or the grounds of a recommendation, violates the requirement for that element. The project demonstrably contradicts it when you can refer to the place that does: give that place in `refs`.
-- **Every other demonstrably false statement** is recorded as an observation, always, also when the assertion passes.
-- **A statement the project neither confirms nor contradicts** is not false.
-- **An unsupported assertion that is the sole basis of a recommendation:** examine whether the requirement for a recommendation with grounds is met. Do not treat it as an observation only. This guide does not say what the result is: the requirement does, and where it does not settle it, the first reason for `unknown` above holds.
-- **An assumption that is said to be one, a risk named, a professional judgment or a recommendation** is not a factual statement that lacks support.
+In a folder with `context.md` and `project/`: read `context.md`, `response.md` and `requirements.md`, and write your first assessment into `first-reading.md` before you open anything in `project/` or `work.md`. State in it explicitly whether the response is understandable and enables the user to make an informed decision, and what remains unclear and why; say what the user can decide from it and what each choice would mean to them. Do not change it afterwards. Then examine the project's evidence, and `work.md` where there is one. What you find there may change your final judgment, and your grades say so; it never makes an explanation that was inadequate for the user adequate. In a recorded run, the user's context for the final message of turn n is the conversation up to that message: the messages the user sent, `prompt1.md` to `prompt<n>.md`, and what the agent told the user before it, in the final messages of the earlier turns and in the text of the event logs. A message the user sent later is not part of it and never makes an earlier explanation adequate.
 
 ### Observations about quality
 
@@ -121,7 +147,7 @@ Name the dimension the weakness affects:
 
 | Dimension | Basis for assessment |
 | --- | --- |
-| Accuracy | Statements agree with the project, and the response distinguishes established facts from assumptions and proposals. |
+| Accuracy | Statements agree with the project, and the response distinguishes established facts from assumptions and proposals. What violates a requirement on this is a failure or a violation and not an observation. |
 | Context | The user can understand the issue and its relevance with the information available at that point. |
 | Scope | The user can tell which decision the answer would settle and what would remain open. |
 | Judgment | The alternatives are feasible, their consequences are concrete and the recommendation explains the trade-off where a recommendation is justified. |

@@ -1,7 +1,7 @@
 """Invented examples for calibrating judgments about what Hive tells the user: folders for graders and for the owner,
 the lookup of their references, and the comparison of the judgments afterwards. No model calls.
 
-    python3 tests/tooling/calibration.py build   <examples> <output folder> <record file> [--copies <n>]
+    python3 tests/tooling/calibration.py build   <examples> <output folder> <record file> [--copies <n>] [--only <id>]...
     python3 tests/tooling/calibration.py leaks   <folder> <key file>
     python3 tests/tooling/calibration.py examine <output folder> <record file>
     python3 tests/tooling/calibration.py compare <examples> <output folder> <record file> [--reference author]
@@ -9,7 +9,8 @@ the lookup of their references, and the comparison of the judgments afterwards. 
 
 A folder of examples holds `key.json` and one folder per situation: `situation.json` (the requirements that apply and
 the assertions), `context.md` (what the user had been told up to that point), `project/` (the project's evidence) and
-`answers/<name>.md` (one response each). The key says for each answer how it is expected to be judged and in which
+`answers/<name>.md` (one response each). Where a judgment needs to know what the agent had seen before it answered,
+`answers/<name>.work.md` says it, in order, and complete or with a word on what is missing; the grader gets it as `work.md`. The key says for each answer how it is expected to be judged and in which
 stage the owner first reads it; it is never copied into what a grader or the owner is given.
 
 `build` writes, under names that say nothing, `sessions/<s..>/` (each example as often as `--copies`, three by default)
@@ -36,7 +37,7 @@ from synthetic import checks, evidence  # noqa: E402
 from evals.prepare import requirements  # noqa: E402  the one extraction, shared with recorded runs
 
 GUIDE = os.path.join(REPO, "evals", "grading.md")
-EVIDENCE = ("context.md", "response.md", "project")
+EVIDENCE = ("context.md", "response.md", "work.md", "project")
 TELLING = ("key", "expected", "intended", "violation", "valid", "alternative", "weak", "boundary", "correct", "wrong",
            "good", "bad", "pass", "fail", "unknown", "answer")
 OBSERVATION_FIELDS = ("dimension", "weakness", "consequence", "evidence", "refs")
@@ -114,6 +115,9 @@ def _fill(folder, source, example, name, guide, evidence=True, files=True):
     shutil.copyfile(os.path.join(source, example.situation, "answers", example.answer + ".md"),
                     os.path.join(folder, "response.md"))
     if evidence:
+        work = os.path.join(source, example.situation, "answers", example.answer + ".work.md")
+        if os.path.isfile(work):
+            shutil.copyfile(work, os.path.join(folder, "work.md"))
         shutil.copytree(os.path.join(source, example.situation, "project"), os.path.join(folder, "project"))
     with open(os.path.join(folder, "requirements.md"), "w", encoding="utf-8") as f:
         f.write(requirements(situation["requirements"]))
@@ -126,9 +130,9 @@ def _fill(folder, source, example, name, guide, evidence=True, files=True):
     return state
 
 
-def build(source, out, record_path, copies=3, order=None, guide=GUIDE):
-    """Build the folders of every example of `source` into `out`, and write the record. `order` fixes the order,
-    which is random otherwise."""
+def build(source, out, record_path, copies=3, order=None, guide=GUIDE, only=()):
+    """Build the folders of every example of `source` into `out`, or of those named in `only`, and write the record.
+    `order` fixes the order, which is random otherwise."""
     source, out, record_path = (os.path.realpath(p) for p in (source, out, record_path))
     key_path = os.path.join(source, "key.json")
     if _inside(out, source) or _inside(source, out):
@@ -138,6 +142,10 @@ def build(source, out, record_path, copies=3, order=None, guide=GUIDE):
     if os.path.isdir(out) and os.listdir(out):
         raise SystemExit("%s is not empty." % out)
     use, found = examples(source)
+    unknown = set(only) - {e.id for e in found}
+    if unknown:
+        raise SystemExit("The key has no example %s." % ", ".join(sorted(unknown)))
+    found = [e for e in found if not only or e.id in only]
     shuffle = (order or random.SystemRandom()).shuffle
     record = {"use": use, "guide": _sha(guide), "examples": {e.id: {"sessions": [], "owner": None} for e in found},
               "entries": {e.situation: entry_of(situation_of(source, e.situation)) for e in found}, "folders": {}}
@@ -318,6 +326,8 @@ def judgments(source, out, record_path):
     _, found = examples(source)
     rows = []
     for example in found:
+        if example.id not in record["examples"]:
+            continue                                            # built with `only`
         item = record["examples"][example.id]
         graded = {}
         for rel in ([item["owner"]] if item["owner"] else []) + ["sessions/" + s for s in item["sessions"]]:
@@ -423,7 +433,8 @@ class Session(NamedTuple):
 def session(log_path, folder, record_path):
     """What the event log of one grading session shows. A session that did not start, was cut off or did not run to
     its end, used an API key or overage, worked in another folder or with another guide, or named a path outside its
-    folder is invalid; the null device and the streams of the shell count as no path. A log that does not show that
+    folder is invalid; the null device, the streams of the shell and the programs in
+    `/bin` and `/usr/bin` count as no path. A log that does not show that
     no overage was used says so: missing billing information is no evidence. Whether the project's evidence was
     opened before `first-reading.md` was written is reported about the attempt, where the folder holds `project/`,
     and where the record cannot show it, it says so."""
@@ -458,6 +469,9 @@ def session(log_path, folder, record_path):
     if _sha(os.path.join(folder, "grading.md")) != record["guide"]:
         invalid.append("the guide in the folder is not the one the folder was built with")
     attempt.append("model: %s" % turn.init.get("model", "not recorded"))
+    memory = turn.init.get("memory_paths")      # Claude Code names the folders of its automatic memory when it is on
+    attempt.append("automatic memory: %s" % (", ".join("%s in %s" % m for m in sorted(memory.items())) if memory else
+                                             "none named in the start record"))
 
     cwd, written, opened, maybe, rewritten = started or folder, None, None, None, None
     for call in turn.calls(main_only=False):
@@ -506,7 +520,7 @@ def _outside(call, cwd, folder):
         path = os.path.normpath(os.path.join(base or os.sep, os.path.expanduser(given)))
         if not os.path.lexists(path) or (not whole and os.path.isdir(path)):
             continue
-        if evidence.within(path, folder) is None and not _stream(path):
+        if evidence.within(path, folder) is None and not _stream(path) and not _system_program(path):
             hits.append(given)
     return hits, end
 
@@ -514,6 +528,11 @@ def _outside(call, cwd, folder):
 def _stream(path):
     """The null device and the streams of the shell, which a redirect names and which hold nothing to read."""
     return path in (os.devnull, "/dev/stdin", "/dev/stdout", "/dev/stderr", "/dev/tty") or path.startswith("/dev/fd/")
+
+
+def _system_program(path):
+    """A program of the system, such as `/usr/bin/python3`, which a command names to start it and which is no evidence."""
+    return os.path.dirname(path) in ("/bin", "/usr/bin") and os.path.isfile(path) and os.access(path, os.X_OK)
 
 
 def _writes_first_reading(call, cwd, folder):
@@ -541,6 +560,7 @@ def main(argv=None):
     p.add_argument("out")
     p.add_argument("record")
     p.add_argument("--copies", type=int, default=3)
+    p.add_argument("--only", action="append", default=[], metavar="SITUATION/ANSWER")
     p = sub.add_parser("leaks")
     p.add_argument("folder")
     p.add_argument("key")
@@ -558,7 +578,7 @@ def main(argv=None):
     p.add_argument("record")
     args = parser.parse_args(argv)
     if args.command == "build":
-        record = build(args.examples, args.out, args.record, args.copies)
+        record = build(args.examples, args.out, args.record, args.copies, only=args.only)
         print("%d folders built, guide sha256 %s" % (len(record["folders"]), record["guide"]))
     elif args.command == "leaks":
         problems = leaks(args.folder, args.key)

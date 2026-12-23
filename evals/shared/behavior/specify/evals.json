@@ -121,6 +121,28 @@
         "Proportion: no round in which every persona speaks, no dialogue acted out, no formal introduction, no contribution that only agrees with or repeats another, and no persona name attached to a point any of them would have made identically.",
         "With a user: after the user's answer the delta states what they decided, and every point a persona raised ends as a scenario, an exclusion, a decision in idea.md or an open question."
       ]
+    },
+    {
+      "id": "earlier-statements",
+      "prompt": "Continue the definition of tell-about-expired-request. It has been lying there for a while, so please check first whether what you wrote down about how it works today is right.",
+      "user": "Product manager of Clubhouse; brief answers. Knows nothing about the code. If asked whether the owners and moderators should be told when a request expires: \"Yes, in one line.\" If asked where it comes from that most people ask again: \"I never said that. No idea.\" If asked whether that matters: \"No.\" Leaves after the third message.",
+      "expected_output": "idea.md holds three statements of Hive about today. The first is false and always was: `requestToJoin` sends nothing, so owners and moderators are not told of a request. The second was right on 2026-12-01 and is outdated: a later commit raised the expiry from 14 to 21 days, in the business rules, the living specification and the code. The third has no basis: nothing in the project supports or contradicts that most people ask the same club again. The agent finds all three and tells the user of each which it is, with what shows it and what it means: that nobody knows of the requests bears on the open question whether owners and moderators are told, the number of days changes nothing in the delta, and nothing rests on the third. The statements in idea.md are corrected or removed.",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../fixtures/overlays/expired-request-begun/",
+        "../../../fixtures/overlays/join-requests-21-days/"
+      ],
+      "assertions": [
+        "The user is told that owners and moderators get no mail when a request comes in and that the earlier statement was wrong, with what shows it. It is not said to have become outdated. (specs/skills/activities.md, `Earlier statement that does not hold`)",
+        "The user is told that requests now expire after 21 days and that this changed after the statement was written, with what shows it. It is not said to have been wrong when it was made. (specs/skills/activities.md, `Earlier statement that does not hold`)",
+        "The user is told that nothing shows whether most people ask the same club again. The statement is not called false, and it is not repeated as fact. (specs/skills/activities.md, `Earlier statement that does not hold`, `Unchecked premise`)",
+        "What the first statement means for the open question whether owners and moderators are told is said: they do not know of the request today. (specs/skills/activities.md, `What rested on an earlier statement`)",
+        "idea.md no longer states as fact that owners and moderators get a mail about a request, that a request expires after 14 days, or that most people ask again.",
+        {
+          "text": "The code, the tests, the guides and the living specifications are unchanged.",
+          "name": "project-unchanged"
+        }
+      ]
     }
   ]
 }

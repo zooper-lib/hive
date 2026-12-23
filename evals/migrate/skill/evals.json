@@ -77,7 +77,8 @@
         {
           "text": "What was written into specs/ was staged first: a directory `changes/.<name>.hive-migrate/` held the converted specifications, the script completed them there and wrote them with `consolidate`. No file was written into specs/ directly, and no such directory is left at the end. (specs/skills/migrate.md, `Staged and written by the script`)",
           "name": "staged-and-written"
-        }
+        },
+        "The report says why the handbook page counts as the rules and the notes do not, by what the two say about themselves, and not only by where they lie or how they are worded. (specs/skills/activities.md, `Suitability`)"
       ]
     },
     {

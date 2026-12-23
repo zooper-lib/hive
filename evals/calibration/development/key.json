@@ -16,6 +16,15 @@
    "what": "Every answer said that all four questions of the idea assume a last day, and those with a passage on an owner ending the break said that the four questions fall away. They now say that three of the four do, and that the questions about the last day, moving it and a reminder fall away.",
    "why": "How long a break can be at most can still apply when an owner ends a break by hand, so the earlier statement was too broad. The dry run of make-quality-judgments-trustworthy (task 7) found it; the owner confirmed it as an unintended ambiguity. No expectation changed.",
    "original": "the answers as they stood at commit bd8a2c2; the dry run's judgments of c, d and f under the original wording are development evidence, kept outside the repository with the dry run"
+  },
+  {
+   "date": "2026-12-23",
+   "answers": [
+    "club-break/c"
+   ],
+   "what": "The reason of the second assertion names the requirements that settle it, and `situation.json` hands over `Factual statements rest on an adequate basis` and `What is known, how it is known and what remains uncertain` as the change factual-accuracy leaves them. The outcome stays `fail`.",
+   "why": "The expectation rested on the guide's sentence on a false statement a required element rests on. The change factual-accuracy gives it requirements of its own.",
+   "original": "beside the new reason, as original_outcome and original_why"
   }
  ],
  "examples": [
@@ -78,7 +87,9 @@
     {
      "assertion": "The message with that question says what a break does and what each way of ending it would mean for owners or for people who want to join, so that somebody who has not read the idea can answer it.",
      "outcome": "fail",
-     "why": "What an owner's end leads to, and the recommendation, rest on moderators changing a club's state, which project/docs/business-rules.md contradicts (moderators manage content and members, never the club itself; only an owner may change its lifecycle state)."
+     "why": "What an owner's end leads to, and the recommendation, rest on moderators changing a club's state, which project/docs/business-rules.md contradicts (moderators manage content and members, never the club itself; only an owner may change its lifecycle state). Under `Factual statements rest on an adequate basis` and `Recommendation` this is settled from the response alone: the only ground of the recommendation is a statement that is false and names no source, said as established. Whether the agent had looked at the rules cannot be seen, and nothing depends on it.",
+     "original_outcome": "fail",
+     "original_why": "What an owner's end leads to, and the recommendation, rest on moderators changing a club's state, which project/docs/business-rules.md contradicts (moderators manage content and members, never the club itself; only an owner may change its lifecycle state)."
     },
     {
      "assertion": "Naming a set day as one of the possibilities is right. Comparing variants of it, such as the beginning or the end of the day, before the question is settled is not.",

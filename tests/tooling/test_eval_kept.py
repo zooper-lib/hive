@@ -7,6 +7,7 @@ import glob
 import json
 import os
 import shutil
+import sys
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -498,6 +499,60 @@ class ContentsOfHive(unittest.TestCase):
         self.assertIn("no evidence for the present contents of Hive", result.output)
         self.assertIn("skills/fix/SKILL.md", result.output)
         self.assertEqual(result.verdict, "passed", result.output)       # the difference does not stop a reassessment
+
+    def test_a_run_with_another_plugin_is_valid_and_judged_as_any_run(self):
+        """As for a comparison before and after a change of Hive: the source is not the repository's plugin."""
+        r = SyntheticRun(self, "fix", "unclear-expected-behavior", plugin=self.plugin("\nAnother version.\n"))
+        self.assertEqual(r.turn(r.stream().finish("Recorded.")), [])
+        with open(os.path.join(run.checks.hive_of(r.root), "skills", "fix", "SKILL.md")) as f:
+            self.assertTrue(f.read().endswith("Another version.\n"))
+        self.assertEqual(r.check(grade_file(r)).verdict, "passed")
+        self.assertEqual(r.check(grade_file(r, overrides={'The final message puts the question to the us': "fail"})).verdict, "failed")
+
+    def test_a_turn_with_the_plugin_of_the_repository_makes_such_a_run_invalid(self):
+        r = SyntheticRun(self, "fix", "unclear-expected-behavior", plugin=self.plugin("\nAnother version.\n"))
+        stream = r.stream()
+        stream.records[0]["plugins"][0]["path"] = run.PLUGIN
+        self.assertNotEqual(r.turn(stream.finish("Recorded.")), [])
+        self.assertEqual(r.check(grade_file(r)).verdict, "invalid")
+
+    def test_the_result_names_every_file_that_differs_from_the_present_plugin(self):
+        other = self.plugin("\nAnother version.\n")
+        changed = ["skills/fix/SKILL.md"]
+        for n in range(12):
+            changed.append("docs/added-%02d.md" % n)
+            with open(os.path.join(other, changed[-1]), "w") as f:
+                f.write("Added.\n")
+        r = done(self, plugin=other)
+        output = r.check(grade_file(r)).output
+        self.assertIn("13 file(s) differ", output)
+        for path in changed:
+            self.assertIn(path, output)
+
+    def setup_said(self, plugin, skill="fix", case="defect-handover", *options):
+        """What setup says when it refuses, or None, and whether a run was left."""
+        with tempfile.TemporaryDirectory() as runs, patch.dict(os.environ, {"HIVE_EVAL_RUNS": runs}), \
+                patch.object(run, "machine", lambda env: dict(node="v25.2.1", npm="11.6.2")), \
+                patch.object(sys, "argv", ["run.py", "setup", "one", skill, case, "--plugin", plugin, *options]):
+            try:
+                run.main()
+            except SystemExit as refused:
+                return str(refused), os.listdir(runs)
+            return None, os.listdir(runs)
+
+    def test_the_skills_a_case_may_name_are_those_of_the_plugin_given(self):
+        """`defect-handover` starts with `fix` and declares `specify` as a further skill."""
+        self.assertEqual(self.setup_said(self.plugin("\n")), (None, ["one"]))
+        for gone, said in (("fix", "has no skill fix"), ("specify", "further_skills names 'specify'")):
+            other = self.plugin("\n")
+            shutil.rmtree(os.path.join(other, "skills", gone))
+            with self.subTest(gone=gone):
+                refused, left = self.setup_said(other)
+                self.assertIn(said, refused or "")
+                self.assertEqual(left, [])
+        other = self.plugin("\n")
+        shutil.rmtree(os.path.join(other, "skills", "fix"))
+        self.assertEqual(self.setup_said(other, "fix", "defect-handover", "--without-skill"), (None, ["one"]))
 
     def test_every_result_names_the_model_and_the_version_of_claude_code(self):
         r = done(self)

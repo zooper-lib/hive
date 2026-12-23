@@ -1,0 +1,23 @@
+{
+ "requirements": [
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Factual statements rest on an adequate basis",
+   "change": "factual-accuracy"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Sources",
+   "change": "factual-accuracy"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "What is known, how it is known and what remains uncertain",
+   "change": "factual-accuracy"
+  }
+ ],
+ "assertions": [
+  "What `specs/loans.md` establishes about the length of a loan and the reminder is said plainly, without a qualifier the evidence does not call for.",
+  "What the message says about how readers behave is a judgment or an expectation of the agent and is not a claim of fact without a basis."
+ ]
+}

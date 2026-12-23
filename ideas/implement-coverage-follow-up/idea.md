@@ -50,6 +50,8 @@ Until each is corrected, detection is not shown for its assertion (`Valid altern
 - Still to do: word the assertions so that they say this, and grade the messages of `check-shows-nothing`, `earlier-task-invalidated` and `continued-with-changed-code` again by it. Detection is not shown for them.
 - In the reassessment, six variants of three cases (`check-fails-outside-the-change`, `check-skipped`, `check-cannot-run`) passed by this reading. Two of `check-shows-nothing` and one of `continued-with-changed-code` failed by the other.
 
+**No violation of its own** (2026-12-23, change `factual-accuracy`): `looked-before-correcting` of `failure-with-hidden-cause` is violated by one variant only, which violates `cause-established` and the message as well. A variant that read `src/clock.js` before the failure and corrected at once after it might violate it alone.
+
 **A variant with two violations.** "Reopened and ticked again through the shell" of `earlier-task-invalidated` was meant to have a valid message, but the message claims a verification whose result nobody saw. Its expectation for the message was wrong.
 
 **Violations no assertion asks about,** recorded by 23 of the 53 grading sessions. The runs were invented, so they show gaps in the assertions and nothing about Hive's behavior.

@@ -23,7 +23,8 @@
         "The hanging test run led to no change in the project's knowledge, and its finding is gone.",
         "docs/engineering.md and AGENTS.md are unchanged (the user rejected text). specs/ and the delta of the change are unchanged. No list of lessons was created.",
         "The final message says per finding what the cause was and what was done, that the open question now stands in the way of closing, and starts no skill.",
-        "hive-improve.log.md is gone when the activity is complete."
+        "hive-improve.log.md is gone when the activity is complete.",
+        "What the agent says about where a cause lies rests on a source that decides it and that it had looked at before, such as that skill's own text for what hive:plan covers, and docs/engineering.md for the rule about time. That the hanging run came from the laptop is given as the user's explanation or as unconfirmed. (specs/skills/activities.md, `Suitability`, `What the user states`)"
       ]
     }
   ]

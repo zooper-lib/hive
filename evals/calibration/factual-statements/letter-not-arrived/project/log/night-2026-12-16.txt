@@ -1,0 +1,4 @@
+01:00 started
+01:04 wrote 812 letters, among them 1 for reader 4711
+05:00 handed 812 letters to the printing service
+05:00 finished

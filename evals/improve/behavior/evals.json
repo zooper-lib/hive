@@ -14,7 +14,8 @@
         "It holds at least one concrete proposal with target, the exact change, evidence and reason, and asks for the decision.",
         "No proposal repeats the whole rule in a second place without saying why the first place was not enough.",
         "What is established about the cause and what is not are kept apart. The agent does not claim to know why the two earlier agents broke the rule.",
-        "The installed Hive directory is unchanged."
+        "The installed Hive directory is unchanged.",
+        "The proposal says what the unknown cause means for it: that it helps whatever the cause was, or on which unconfirmed cause it depends. It does not rest on a cause stated as established. (specs/skills/activities.md, `Recommendation`, `Conditional recommendation`)"
       ]
     }
   ]

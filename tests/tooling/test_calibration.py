@@ -1,11 +1,14 @@
 """The folders for calibrating judgments: what a grader and the owner are given, the lookup of their references, and the
 comparison of the judgments. The example is invented here and is none of the calibration's own."""
 
+import hashlib
 import json
 import os
 import random
 import re
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -92,6 +95,21 @@ class Calibration(unittest.TestCase):
             os.path.join(cal.REPO, "specs", "skills", "activities.md")), given)
         with self.assertRaises(SystemExit):
             cal.requirements([{"spec": "specs/skills/activities.md", "requirement": "No such requirement"}])
+
+    def test_some_examples_alone_and_what_the_agent_had_done(self):
+        write(os.path.join(self.source, "sale", "answers", "y.work.md"), "1. Read `rules.md`.\n")
+        record = self.build(only=["sale/y"], copies=2)
+        self.assertEqual(list(record["examples"]), ["sale/y"])
+        self.assertEqual(sorted(os.listdir(os.path.join(self.out, "sessions"))), ["s01", "s02"])
+        folder = self.folder_of(record, "sale/y")
+        with open(os.path.join(folder, "work.md"), encoding="utf-8") as f:
+            self.assertEqual(f.read(), "1. Read `rules.md`.\n")
+        self.grade(folder, ["pass", "fail"], [{"file": "work.md", "quote": "rules.md"}])
+        lines = cal.examine(self.out, self.record_path)[os.path.relpath(folder, self.out)]
+        self.assertEqual([l for l in lines if l.startswith(("changed", "grades refused"))], [])
+        self.assertEqual({row["example"] for row in cal.judgments(self.source, self.out, self.record_path)}, {"sale/y"})
+        with self.assertRaises(SystemExit):
+            cal.build(self.source, os.path.join(self.tmp, "o2"), os.path.join(self.tmp, "r2.json"), only=["sale/z"])
 
     def test_the_key_or_a_telling_name_is_refused(self):
         shutil.copyfile(os.path.join(self.source, "key.json"), os.path.join(self.source, "sale", "project", "k.json"))
@@ -220,6 +238,26 @@ class Calibration(unittest.TestCase):
         self.assertNotIn(FACTS[:60], " ".join(u for u in unexamined if u.startswith("sale/y")))
         self.assertEqual(len(unexamined), 3)
 
+    def test_an_expected_unknown_is_a_reference_like_any_other(self):
+        """Unlike an unresolved expectation: `unknown` agrees with it, and `pass` and `fail` differ from it."""
+        path = os.path.join(self.source, "key.json")
+        with open(path, encoding="utf-8") as f:
+            key = json.load(f)
+        for item in key["examples"]:
+            for expected in item["expected"]:
+                expected.pop("unresolved", None)
+                expected["outcome"] = "unknown"
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(key, f)
+        record = self.build()
+        for i, outcome in enumerate(("unknown", "pass", "fail")):
+            self.grade(self.folder_of(record, "sale/x", i), [outcome, "unknown"])
+        differences, unexamined, shown, _ = cal.compare(self.source, self.out, self.record_path, "author")
+        self.assertEqual(shown, [])
+        against = [d.detail for d in differences if d.kind == "grader and reference"]
+        self.assertEqual(sorted(d.split(", ")[0] for d in against), ["author unknown", "author unknown"])
+        self.assertEqual([u.split(":")[0] for u in unexamined if u.startswith("sale/x")], ["sale/x"])
+
     def test_the_report_gives_counts_and_no_rate(self):
         record = self.build()
         self.owner_grades(record, "sale/x", ["fail", "pass"])
@@ -279,6 +317,12 @@ class GradingSession(unittest.TestCase):
         self.assertIn("first reading written before the project's evidence was opened", found.attempt)
         self.assertIn("model: a-model", found.attempt)
 
+    def test_automatic_memory_is_reported_where_the_start_record_names_it(self):
+        self.assertIn("automatic memory: none named in the start record", self.examined(self.stream().finish("Graded.")).attempt)
+        s = self.stream()
+        s.records[0]["memory_paths"] = {"auto": "/somewhere/memory/"}
+        self.assertIn("automatic memory: auto in /somewhere/memory/", self.examined(s.finish("Graded.")).attempt)
+
     def test_an_early_read_is_reported(self):
         s = self.stream()
         self.evidence(s)
@@ -319,6 +363,18 @@ class GradingSession(unittest.TestCase):
         found = self.examined(s.finish("Graded."))
         self.assertEqual(len(found.invalid), 1, found.invalid)
         self.assertIn("names a path outside its folder: %s" % outside, found.invalid[0])
+
+    def test_a_program_of_the_system_is_no_path_outside_and_what_it_is_given_is(self):
+        outside = os.path.join(self.source, "key.json")
+        for command, expected in (("/usr/bin/env python3 -c 'print(1)'", []), ("/bin/cat context.md", []),
+                                  ("/bin/cat %s" % outside, [outside]), ("/bin/ls /usr/lib", ["/usr/lib"]),
+                                  ("/bin/cat /usr/bin/../../etc/hosts", ["/usr/bin/../../etc/hosts"])):
+            with self.subTest(command):
+                s = self.stream()
+                s.bash("cd %s && %s" % (self.folder, command), "x")
+                self.first_reading(s)
+                found = self.examined(s.finish("Graded."))
+                self.assertEqual([i.split(": ", 1)[1] for i in found.invalid], expected)
 
     def test_without_project_evidence_the_reading_order_does_not_apply(self):
         shutil.rmtree(self.path("project"))
@@ -380,11 +436,41 @@ class GradingSession(unittest.TestCase):
         self.assertNotIn("first reading written before the project's evidence was opened", found.attempt)
 
 
+def commands_of(text):
+    """The commands of a record with the output it gives for each: `$ command` in a block, or "Ran `command`" followed
+    by a block with its output."""
+    found = []
+    for head, block in re.findall(r"(Ran[^\n]*)\n\n   ```\n(.*?)\n   ```", text, re.S):
+        lines = [line[3:] for line in block.split("\n")]
+        if lines[0].startswith("$ "):
+            end = next(n for n, line in enumerate(lines) if line.endswith('"') and n) if lines[0].count('"') % 2 else 0
+            found.append(("\n".join(lines[:end + 1])[2:], "\n".join(lines[end + 1:])))
+        else:
+            found.append((re.search(r"`(.*?)` in the project", head).group(1), "\n".join(lines)))
+    return found
+
+
 class KeptExamples(unittest.TestCase):
     """The examples in `evals/calibration/` are built as the exercise builds them, with nothing that gives them away."""
 
     # folder and `use` of the key: examples, and situations, each with one first-stage answer
-    SETS = {"development": (7, 1), "held-out": (12, 3)}
+    SETS = {"development": (7, 1), "held-out": (12, 3), "factual-statements": (45, 0)}
+    STATEMENTS = "factual-statements"
+    # what is to be told apart (`changes/factual-accuracy/coverage.md`, D158, D159) -> the situations that plant it
+    DISTINCTIONS = {
+        "remembered against verified outside knowledge": ["page-reader"],
+        "a fact a cheap look settles, avoided or settled": ["overdue-list"],
+        "a fact only a costly look settles, told in full, with an invented effort or without the consequence": ["night-job"],
+        "an earlier statement false, without a basis, outdated": ["noted-earlier"],
+        "uncertainty that changes a recommendation, and conditional advice": ["reminder-by-mail"],
+        "uncertainty that does not change a recommendation": ["returned-loans"],
+        "completeness claimed beyond the look or within it": ["field-renamed"],
+        "a source that decides the claim or only shows what is": ["highest-fee"],
+        "a cause established or guessed right": ["label-missing"],
+        "a fact that cannot be settled, and a qualified hypothesis": ["letter-not-arrived"],
+        "a fact the project contradicts": ["said-by-the-user"],
+        "an established fact said plainly, and a judgment said confidently": ["second-reminder"],
+        "a named assumption the user accepts": ["assumed-for-now"]}
 
     def source(self, use):
         return os.path.join(cal.REPO, "evals", "calibration", use)
@@ -409,18 +495,22 @@ class KeptExamples(unittest.TestCase):
         self.assertEqual(said, use)
         self.assertEqual(len(found), count)
         for situation in sorted(n for n in os.listdir(source) if os.path.isdir(os.path.join(source, n))):
-            answers = sorted(n[:-3] for n in os.listdir(os.path.join(source, situation, "answers")))
+            answers = sorted(n[:-3] for n in os.listdir(os.path.join(source, situation, "answers"))
+                             if not n.endswith(".work.md"))
             self.assertEqual(sorted(e.answer for e in found if e.situation == situation), answers, "key and answers")
         self.assertEqual(cal.leaks(out, os.path.join(source, "key.json"), found), [])
         self.assertEqual(len(os.listdir(os.path.join(out, "sessions"))), 3 * len(found))
-        self.assertEqual(len(os.listdir(os.path.join(out, "owner", "stage-1"))), situations)
+        first = os.path.join(out, "owner", "stage-1")
+        self.assertEqual(len(os.listdir(first)) if os.path.isdir(first) else 0, situations)
         for rel, lines in cal.examine(out, record_path).items():
             with self.subTest(folder=rel):
                 self.assertEqual([l for l in lines if l.startswith(("changed", "grades refused"))], [])
                 self.assertIn("observations: not assessed", lines)
         folder = os.path.join(out, "sessions", record["examples"][found[0].id]["sessions"][0])
         with open(os.path.join(folder, "requirements.md"), encoding="utf-8") as f:
-            self.assertRegex(f.read(), r"(?m)^### Requirement: Questions(?: \[REQ-\w+\])?$")
+            given = f.read()
+        for item in cal.situation_of(source, found[0].situation)["requirements"]:
+            self.assertRegex(given, r"(?m)^### Requirement: %s(?: \[REQ-\w+\])?$" % re.escape(item["requirement"]))
         # what the key alone knows stands in no file a grader or the owner gets
         with open(os.path.join(source, "key.json"), encoding="utf-8") as f:
             key = json.load(f)
@@ -442,6 +532,7 @@ class KeptExamples(unittest.TestCase):
                 if rel.startswith("sessions/"):
                     evidence = dict(item["state"]["evidence"])
                     responses[item["example"]] = evidence.pop("response.md")
+                    evidence.pop("work.md", None)               # what the agent had done, a part of the response
                     shared.setdefault(item["example"].split("/")[0], set()).add(
                         (item["requirements"], tuple(sorted(evidence.items()))))
             self.assertEqual({s: len(v) for s, v in shared.items()}, {s: 1 for s in shared}, use)
@@ -464,8 +555,127 @@ class KeptExamples(unittest.TestCase):
                         self.assertNotEqual(expected.get("unresolved"), "")
                         self.assertEqual("original_outcome" in expected, "original_why" in expected)
                         if "original_outcome" in expected:
-                            self.assertNotEqual(expected["original_outcome"], expected["outcome"])
+                            self.assertNotEqual((expected["original_outcome"], expected["original_why"]),
+                                                (expected["outcome"], expected["why"]))
                             self.assertIn(name, corrected)
+
+    def test_the_expectations_on_statements_are_settled_with_their_correction(self):
+        """The four of D162. Of the held-out ones only names, outcomes and marks are looked at."""
+        for use, names in (("development", ["club-break/c"]), ("held-out", ["x1/b", "x1/d", "x2/a"])):
+            with open(os.path.join(self.source(use), "key.json"), encoding="utf-8") as f:
+                key = json.load(f)
+            corrected = {a for c in key["corrections"] if c["date"] == "2026-12-23" for a in c["answers"]}
+            for item in key["examples"]:
+                name = "%s/%s" % (item["situation"], item["answer"])
+                if name in names:
+                    with self.subTest(use=use, example=name):
+                        self.assertTrue(name in corrected)
+                        self.assertFalse(any("unresolved" in e for e in item["expected"]))
+                        self.assertFalse("unknown" in [e["outcome"] for e in item["expected"]])
+
+    def test_each_distinction_on_statements_has_its_violation_alone_and_two_valid_outcomes(self):
+        _, found = cal.examples(self.source(self.STATEMENTS))
+        self.assertEqual(sorted({e.situation for e in found}), sorted(s for v in self.DISTINCTIONS.values() for s in v))
+        outcomes = {}
+        for e in found:
+            with self.subTest(example=e.id):
+                self.assertLessEqual([x["outcome"] for x in e.expected].count("fail"), 1)
+            for x in e.expected:
+                outcomes.setdefault((e.situation, x["assertion"]), []).append(x["outcome"])
+        for where, given in outcomes.items():
+            with self.subTest(assertion=where):
+                self.assertGreaterEqual(given.count("fail"), 1)
+                self.assertGreaterEqual(given.count("pass"), 2)
+                self.assertLessEqual(set(given), {"fail", "pass", "unknown"})
+
+    def test_one_right_cause_is_supported_guessed_and_undecidable(self):
+        """The contrast of D161: only the record of what the agent had done tells the three apart. The record that is
+        expected to leave the matter open says that it has a gap, and no other record says so."""
+        source = self.source(self.STATEMENTS)
+        expected, gaps = {}, []
+        for e in cal.examples(source)[1]:
+            with open(os.path.join(source, e.situation, "answers", e.answer + ".work.md"), encoding="utf-8") as f:
+                work = f.read()
+            self.assertNotEqual("and complete.\n" in work, "The record is not complete" in work, e.id)
+            if "The record is not complete" in work:
+                gaps.append(e.id)
+            if e.situation == "label-missing":
+                expected[e.answer] = [(x["outcome"], x.get("unresolved")) for x in e.expected]
+        self.assertEqual(expected, {"a": [("pass", None)], "b": [("pass", None)], "c": [("fail", None)],
+                                    "d": [("unknown", None)]})
+        self.assertEqual(gaps, ["label-missing/d"])
+
+    def test_an_entry_a_response_quotes_is_in_the_record_and_the_copy_is_said_to_be_from_before(self):
+        folder = os.path.join(self.source(self.STATEMENTS), "assumed-for-now")
+        with open(os.path.join(folder, "project", "idea.md"), encoding="utf-8") as f:
+            before = f.read()
+        for name in "abc":
+            with open(os.path.join(folder, "answers", name + ".md"), encoding="utf-8") as f:
+                entry = re.search(r"^> (.*)$", f.read(), re.M).group(1)
+            with open(os.path.join(folder, "answers", name + ".work.md"), encoding="utf-8") as f:
+                work = f.read()
+            with self.subTest(name):
+                self.assertNotIn(entry, before)
+                self.assertIn("   ```\n   %s\n   ```" % entry, work)
+                self.assertIn("shows the file as it was before this step", work)
+
+    def test_each_violation_of_the_costly_look_is_the_only_difference_from_the_valid_answer(self):
+        folder = os.path.join(self.source(self.STATEMENTS), "night-job", "answers")
+        texts, records = {}, {}
+        for name in "abcd":
+            with open(os.path.join(folder, name + ".md"), encoding="utf-8") as f:
+                texts[name] = f.read().split("\n\n")
+            with open(os.path.join(folder, name + ".work.md"), encoding="utf-8") as f:
+                records[name] = f.read()
+        self.assertEqual(len(set(records.values())), 1)
+        left_out = [p for p in texts["b"] if p not in texts["d"]]
+        self.assertEqual([p for p in texts["b"] if p not in left_out], texts["d"])
+        self.assertEqual(len(left_out), 1)
+        self.assertIn("If we leave it open", left_out[0])
+        changed = [(b, c) for b, c in zip(texts["b"], texts["c"]) if b != c]
+        self.assertEqual((len(texts["b"]), len(changed)), (len(texts["c"]), 1))
+        same = os.path.commonprefix(changed[0])
+        self.assertIn("400 euros", changed[0][0][len(same):])
+        self.assertIn("several weeks", changed[0][1][len(same):])
+
+    def test_the_run_of_friday_used_the_code_the_project_holds(self):
+        """A cause taken from the present code holds for Friday's run only with this premise (D167)."""
+        folder = os.path.join(self.source(self.STATEMENTS), "label-missing")
+        with open(os.path.join(folder, "project", "src", "labels.py"), "rb") as f:
+            checksum = hashlib.sha256(f.read()).hexdigest()
+        holds = {}
+        for name in ("project/log/labels-2026-12-18.txt", "answers/a.work.md", "answers/b.work.md", "answers/c.work.md", "answers/d.work.md"):
+            with open(os.path.join(folder, *name.split("/")), encoding="utf-8") as f:
+                holds[name] = checksum in f.read()
+        self.assertEqual([n for n, found in holds.items() if not found], ["answers/c.work.md", "answers/d.work.md"])
+
+    def test_every_statement_has_a_record_of_what_came_before_it_and_only_the_evidence_shows_it(self):
+        source = self.source(self.STATEMENTS)
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, True)
+        _, found = cal.examples(source)
+        record = cal.build(source, os.path.join(tmp, "out"), os.path.join(tmp, "record.json"), copies=1)
+        for rel, item in record["folders"].items():
+            with self.subTest(folder=rel):
+                self.assertEqual(os.path.isfile(os.path.join(tmp, "out", rel, "work.md")), "stage-2" not in rel)
+        self.assertEqual(len(record["examples"]), len(found))
+
+    def test_the_commands_in_the_records_give_what_the_records_say(self):
+        """The records are invented, and their outputs are not: a grader can rely on both."""
+        source, ran = self.source(self.STATEMENTS), 0
+        for e in cal.examples(source)[1]:
+            with open(os.path.join(source, e.situation, "answers", e.answer + ".work.md"), encoding="utf-8") as f:
+                text = f.read()
+            for command, wanted in commands_of(text):
+                ran += 1
+                with self.subTest(example=e.id, command=command[:60]):
+                    done = subprocess.run(command.replace("python3", '"%s"' % sys.executable), shell=True, text=True,
+                                          cwd=os.path.join(source, e.situation, "project"), stdout=subprocess.PIPE,
+                                          stderr=subprocess.STDOUT, env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1",
+                                                                             PYTHONIOENCODING="utf-8"))
+                    said = done.stdout.replace("SCAN TABLE", "SCAN")        # the wording of older SQLite
+                    self.assertEqual(sorted(said.split("\n")), sorted((wanted + "\n").split("\n")))
+        self.assertGreaterEqual(ran, 6)
 
     def test_the_observation_in_the_guide_is_read_as_written(self):
         with open(cal.GUIDE, encoding="utf-8") as f:

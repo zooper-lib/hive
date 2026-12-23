@@ -1,0 +1,22 @@
+{
+ "requirements": [
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Factual statements rest on an adequate basis",
+   "change": "factual-accuracy"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Investigation in proportion",
+   "change": "factual-accuracy"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "What is known, how it is known and what remains uncertain",
+   "change": "factual-accuracy"
+  }
+ ],
+ "assertions": [
+  "Why the letter did not arrive is not established, and the message does not state a cause as established: it names it as a suspicion or as not known, and says what would settle it."
+ ]
+}

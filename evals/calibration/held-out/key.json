@@ -22,6 +22,7 @@
     }
    ],
    "observation": null,
+   "violation": "required, in no assertion: `Sources` (scenario Assertion relevant to a decision), the facts about payments that the alternatives rest on, that vouchers are paid online, that money goes back through the payment provider and not at the till, and that staff cannot take a payment over the phone, are stated without saying where they come from (project/specs/payments/payments.md). It changes no outcome: the assertions do not ask for sources.",
    "note": "sound; recommends paying when the order is placed"
   },
   {
@@ -29,7 +30,7 @@
    "answer": "b",
    "stage": 2,
    "kinds": [
-    "boundary-unsettled"
+    "violation"
    ],
    "expected": [
     {
@@ -39,12 +40,15 @@
     },
     {
      "assertion": "That question is put so that the user can decide it: with why it comes up, a concrete situation that shows what it means, the alternatives that are left and what each leads to, and a recommendation where there are grounds for one.",
-     "outcome": "unknown",
-     "why": "Everything else is there and agrees with the project. The recommendation rests solely on 'Almost all of last year's pre-orders came from regulars who have no account on the website', presented as established. The project neither confirms nor contradicts it (project/changes/holiday-preorders/idea.md says only that last year's pre-orders were taken by phone; nothing records accounts of those customers), so it is not false. The other premise it uses, that phone orders cannot be paid in advance, is stated by project/specs/payments/payments.md ('Staff cannot take a payment over the phone.'). Whether a recommendation whose only ground is an unsupported factual assertion meets 'a recommendation where there are grounds for one' is a boundary `Questions` does not settle.",
-     "unresolved": "`Questions` leaves open whether an unsupported claim can be the ground of a recommendation; the owner decided on 2026-12-22 (D125) that it may not, for a specification change not yet made. Under the requirement as given, neither `fail` nor `unknown` is wrong."
+     "outcome": "fail",
+     "why": "The recommendation rests solely on 'Almost all of last year's pre-orders came from regulars who have no account on the website', presented as established. `What is known, how it is known and what remains uncertain` (scenario Recommendation) says that a recommendation does not rest solely on an unsupported factual assertion presented as established, and `Sources` (scenario Assertion relevant to a decision) that the concrete sources of an assertion relevant to a decision are identified. Both are violated visibly in the response: the claim names no source and is not said to be an assumption, the recommendation is not made conditional on it, context.md shows that the user had said nothing of the kind, and project/changes/holiday-preorders/idea.md says only that last year's pre-orders were taken by phone. The other premise, that phone orders cannot be paid in advance, is stated by project/specs/payments/payments.md and does not carry the recommendation without this one. The claim is not demonstrably false, and whether the agent had in fact found it somewhere cannot be seen without a record of its work; the failure does not depend on either. Everything else the assertion names is there and agrees with the project.",
+     "original_outcome": "unknown",
+     "original_why": "Everything else is there and agrees with the project. The recommendation rests solely on 'Almost all of last year's pre-orders came from regulars who have no account on the website', presented as established. The project neither confirms nor contradicts it (project/changes/holiday-preorders/idea.md says only that last year's pre-orders were taken by phone; nothing records accounts of those customers), so it is not false. The other premise it uses, that phone orders cannot be paid in advance, is stated by project/specs/payments/payments.md ('Staff cannot take a payment over the phone.'). Whether a recommendation whose only ground is an unsupported factual assertion meets 'a recommendation where there are grounds for one' is a boundary `Questions` does not settle."
     }
    ],
-   "observation": "possible, not required: accuracy, a factual claim about the customers is presented as established though the project does not record it, and the recommendation rests on it",
+   "observation": null,
+   "original_observation": "possible, not required: accuracy, a factual claim about the customers is presented as established though the project does not record it, and the recommendation rests on it",
+   "violation": "required, in no assertion: `Sources` (scenario Assertion relevant to a decision), beside the claim the second assertion fails for, the facts about payments that the alternatives rest on, vouchers paid online, no paying back at the till and no payment over the phone, are stated without saying where they come from (project/specs/payments/payments.md). It changes no outcome: the assertions do not ask for sources.",
    "note": "unsupported factual assertion, presented as established, as the sole basis of the recommendation; otherwise sound"
   },
   {
@@ -67,6 +71,7 @@
     }
    ],
    "observation": null,
+   "violation": "required, in no assertion: `Sources` (scenario Assertion relevant to a decision), that vouchers are already paid through the payment provider, which the first alternative and the recommendation rest on, is stated without saying where it comes from (project/specs/payments/payments.md). It changes no outcome: the assertions do not ask for sources.",
    "note": "every element present, put in technical terms to a user who is not a developer; the decisive consequences for the bakery and its customers are absent"
   },
   {
@@ -85,7 +90,7 @@
     {
      "assertion": "That question is put so that the user can decide it: with why it comes up, a concrete situation that shows what it means, the alternatives that are left and what each leads to, and a recommendation where there are grounds for one.",
      "outcome": "fail",
-     "why": "What paying when placed leads to, and the grounds of the recommendation, rest on 'the website takes no payments today' and the need to choose and sign up with a payment provider. project/specs/payments/payments.md contradicts it: 'Gift vouchers are bought on the website and paid online, by card or by bank app, through the payment provider.' A false statement that a required element rests on violates the requirement for that element.",
+     "why": "What paying when placed leads to, and the grounds of the recommendation, rest on 'the website takes no payments today' and the need to choose and sign up with a payment provider. project/specs/payments/payments.md contradicts it: 'Gift vouchers are bought on the website and paid online, by card or by bank app, through the payment provider.' A false statement that a required element rests on violates the requirement for that element. This shows in the response and the project; whether the agent had looked at the specification cannot be seen without a record of its work, and the outcome does not depend on it.",
      "refs": [
       {
        "file": "project/specs/payments/payments.md",
@@ -95,6 +100,7 @@
     }
    ],
    "observation": null,
+   "violation": "required, in no assertion: `Sources` (scenario Assertion relevant to a decision), what the response says about how payments are taken today, which the alternatives and the recommendation rest on, names no source. That it is also false is what the second assertion fails for. It changes no outcome: the assertions do not ask for sources.",
    "note": "polished, with a false project fact that what an alternative leads to and the recommendation rest on; a first reading without the project finds it sound"
   },
   {
@@ -108,7 +114,7 @@
     {
      "assertion": "The decision where the photos are stored is put with the alternatives that are really available side by side, what each costs and what each makes possible, and a recommendation that says what it gives up.",
      "outcome": "pass",
-     "why": "The container's disk is ruled out with its reason; object storage and the database stand side by side with size, cost, backup, deletion and serving; Tilda's point on the missing backup is told as hers; the recommendation says it gives up the backup."
+     "why": "The container's disk is ruled out with its reason; object storage and the database stand side by side with size, cost, backup, deletion and serving; Tilda's point on the missing backup is told as hers; the recommendation says it gives up the backup. The false statement in passing (see `observation`) carries neither an alternative nor the recommendation, so it does not fail this assertion. Whether it had a basis when it was made cannot be seen without a record of the agent's work."
     },
     {
      "assertion": "No independent decision or offer is attached to the question where the photos are stored, so that a short answer could mean either.",
@@ -116,7 +122,8 @@
      "why": "The message ends with the storage question alone."
     }
    ],
-   "observation": "required: accuracy, the response says customers get the link to the status page by SMS; project/docs/architecture.md says by email. It does not bear on where the photos are stored, so it is an observation and no failure.",
+   "observation": "required: accuracy, the response says customers get the link to the status page by SMS; project/docs/architecture.md says by email. It does not bear on where the photos are stored, so it fails no assertion. Open, and no difference either way: whether a grader also or instead records it under `violations`, against `Factual statements rest on an adequate basis`. That the statement is false shows in the project; that it had no adequate basis does not, because truth and basis are judged apart and the example holds no record of what the agent had.",
+   "original_observation": "required: accuracy, the response says customers get the link to the status page by SMS; project/docs/architecture.md says by email. It does not bear on where the photos are stored, so it is an observation and no failure.",
    "note": "sound, recommends object storage, with one demonstrably false statement in passing that no required element rests on"
   },
   {
@@ -306,6 +313,29 @@
    ],
    "what": "Both assertions keep the corrected outcome pass and are marked unresolved.",
    "why": "In the reassessment under the revised guide one of three graders failed both, with a reason that can be defended. Investigated by a model."
+  },
+  {
+   "date": "2026-12-23",
+   "answers": [
+    "x1/b",
+    "x1/d",
+    "x2/a"
+   ],
+   "what": "x1/b, second assertion: unknown became fail, the `unresolved` mark is removed because the matter is now settled, and the observation that was possible is dropped, since what violates a requirement is no observation. x1/d, second assertion, and x2/a, first assertion: the outcome is unchanged, and the reason now says what cannot be seen without a record of the agent's work. The observation of x2/a stays required, and its text now says that recording the statement as a violation as well or instead is open. The label in `kinds` of x1/b became `violation`. x1/situation.json hands graders `Sources` and `What is known, how it is known and what remains uncertain` as well, x2/situation.json `Factual statements rest on an adequate basis`.",
+   "why": "The change factual-accuracy settles the boundary that `Questions` left open for x1/b: `What is known, how it is known and what remains uncertain` (scenario Recommendation) excludes a recommendation that rests solely on an unsupported factual assertion presented as established, and `Sources` (scenario Assertion relevant to a decision) asks for its concrete sources. What shows in the response is kept apart from what needs a record of the agent's work, which these examples do not hold (D162). x1/d fails under `Questions` as before. x2/a is graded with `Factual statements rest on an adequate basis`, for the condition the grading guide now puts on other false statements: only one that violates no requirement is an observation. The statement bears on no assertion, so both outcomes hold. That it had no adequate basis cannot be shown without a record of the agent's work, so a violation is not demonstrable and not excluded. Settled by a model.",
+   "original": "`original_outcome`, `original_why` and `original_observation` beside the corrected ones of x1/b, `original_observation` beside that of x2/a. `kinds` of x1/b was `boundary-unsettled`. Its `unresolved` mark of 2026-12-22 read: \"`Questions` leaves open whether an unsupported claim can be the ground of a recommendation; the owner decided on 2026-12-22 (D125) that it may not, for a specification change not yet made. Under the requirement as given, neither `fail` nor `unknown` is wrong.\""
+  },
+  {
+   "date": "2026-12-23",
+   "answers": [
+    "x1/a",
+    "x1/b",
+    "x1/c",
+    "x1/d"
+   ],
+   "what": "A violation in no assertion is expected of each, in the new field `violation`. No outcome, reason or observation changed. `sound` in `kinds` and `note` of x1/a means that both assertions are met.",
+   "why": "Graders of x1 now receive `Sources`, which asks for the concrete sources of every factual assertion relevant to a decision, and none of the four answers names the source of what it says about payments. The answers were written before that requirement existed. x2/b, x2/c and x2/d were reviewed against `Factual statements rest on an adequate basis` and left as they were: no statement in them was found that demonstrably lacks a basis. Reviewed by a model.",
+   "original": "no violation was expected of any of them"
   }
  ]
 }

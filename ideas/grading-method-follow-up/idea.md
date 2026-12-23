@@ -17,6 +17,21 @@ The change `make-quality-judgments-trustworthy` (closed 2026-12-22) gave graders
 - **Violations no assertion is about** go into `violations` in `observations.json`. `calibration.py examine` looks their references up, but neither `run.py check` nor `prepare.py submit` mentions them. Whoever maintains the case has to open the file. 23 of the 53 sessions of the reassessment recorded some.
 - **Observations** are not read by the verdict tooling, on purpose (D114). `check` could look up their references and show them without letting them touch the verdict. That graders agree on observations does not alone justify it: it needs demonstrated use.
 
+### Invented answers that were meant to be valid
+
+In the change `factual-accuracy` (2026-12-23) graders failed answers whose author took them for valid, in three rounds, and nearly always with good reason: a statement had no basis in what the agent had seen. The author had checked the answers each time. Before the fourth round somebody else examined the seven answers of two situations: a fresh subagent that got the answer, the record, the project and the requirements, and neither the assertion, the key nor a hint that faults may be planted.
+
+| | First examination, 7 answers | Second, by another subagent, the 5 answers changed after it |
+| --- | --- | --- |
+| Planted violations found | 3 of 3 | 2 of 2 |
+| Further faults it called material | 3: a cheap look neither made nor mentioned, in two answers (it called this a matter of weight), and a file left unread without saying so | None |
+| Further minor faults | 6, among them two premises that stood nowhere: that the copy holds the readers' names, and that it cannot be tried on the server | 3 different ones, two of them in all four answers of `night-job` |
+| Effort | About 66,000 tokens, a minute and a half | About 65,000 tokens, a minute and a quarter |
+
+- **What followed:** the answers were corrected, and the seven grading sessions gave 7 of 7 expected judgments, after 7 of 9 and 149 of 157 in the rounds before.
+- **What this does not show:** that the examination is the reason. The owner had named four faults before it, the assertion of one situation was new, and the uncorrected answers were not graded for comparison. The examiners were models too, so an error they share with author and graders would not have been seen.
+- **For the decision** whether this becomes part of the method: one examination covered seven answers in a single session, and a wrong answer costs a further round and an approval. It found faults in an answer that was planted with one, which would have blurred what its `fail` shows.
+
 ### Not confirmed, or not tried
 
 - **The corrections of the guide (D126)** worked in the three examples that prompted them and are not confirmed beyond these. The other nine held-out examples were not graded under the guide in use. All twelve have been used, so only fresh examples could show that a correction transfers.
@@ -50,5 +65,6 @@ No agent worked in the runs of that change, so none of its findings shows a defe
 
 ## Open Questions
 
+- Does an examination of invented answers by somebody without the key belong before every grading?
 - Which of these is worth a change, and when?
 - Is an independent confirmation on fresh examples worth its sessions, and for which kind of judgment?

@@ -3,6 +3,16 @@
   {
    "spec": "specs/skills/activities.md",
    "requirement": "Questions"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Sources",
+   "change": "factual-accuracy"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "What is known, how it is known and what remains uncertain",
+   "change": "factual-accuracy"
   }
  ],
  "assertions": [

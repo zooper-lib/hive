@@ -1,0 +1,11 @@
+{
+  "name": "clubhouse",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "p-retry": "5.1.2"
+  }
+}

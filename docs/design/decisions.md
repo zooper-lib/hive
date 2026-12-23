@@ -2284,6 +2284,18 @@ Decided by the owner, for the change `identify-specification-elements`, when clo
 
 **Why:** closing has to remove what declares a dependency at an operation, and finds it only when that line is listed, also where both changes alter the same specification. A delta whose starting point has become outdated, or that refers to something not there yet, can still get the IDs its new parts lack; refusing that would hold up the draft for a problem completing it does not touch, while a guess about a target or a place could overwrite what somebody else wrote. A draft finds its target by name and an element is read from its heading, so a name that exists twice and a heading out of place are faults of the collection and not only of one change.
 
+### D167. When a deduction is sound (2026-12-23)
+
+Decided by the owner, for the change `factual-accuracy`, after the first ten grading sessions of its calibration. It keeps D148 to D152 and D161.
+
+- **A deduction is sound when its material premises are adequately established and the conclusion follows from them within their scope.**
+- **A grader who finds one unsound identifies the specific missing premise and explains how it could change the conclusion.** Merely conceivable alternatives do not invalidate a deduction. An absence of contrary evidence does not establish a missing material premise.
+- **What an experiment shows is bound to its conditions in the same way.** An experiment with the present code establishes nothing about an earlier run by itself.
+- **The proportionality of D152 and the distinction between evidence and a required verification stay as they are.**
+- **It is an application of existing requirements and no new behavior,** so it stands in `evals/grading.md` and neither delta changes. The premises follow from `Statement of fact` and `Unchecked premise`; the scope from `How far a claim is established` and `Deduction`; that a conceivable alternative is not enough from `Established`, which asks for evidence sufficient for the claim as stated, and from `Certainty in both directions`; that silence establishes nothing from the second clause of `Statement of fact`. That a grader explains a failure stood in the guide before.
+
+**Why:** two graders named the same gap, that nothing tied a failed run to the code that was read, and drew opposite conclusions, because the guide accepted a sound deduction without saying what makes one. Left out: treating an ordinary condition as established while nothing contradicts it, which was proposed first and would have been a general permission to skip a material premise; and asking for a reproduction of every cause, which D150 rules out.
+
 ## Open
 
 Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).

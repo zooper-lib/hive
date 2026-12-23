@@ -29,7 +29,7 @@ The case also shows a limit of the runner: it takes the confirmation of a manual
 
 ## Directions, not decided
 
-- The runner switches the automatic memory off for every turn and records that it did. A check reports a run as invalid when a session read or wrote a file of the memory. How to switch it off was not tried.
+- The runner switches the automatic memory off for every turn and records that it did. A check reports a run as invalid when a session read or wrote a file of the memory. For grading sessions this was done in `factual-accuracy` (2026-12-23): with `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` the start record of 112 sessions names no memory folder, and a sandbox of macOS kept them from other sessions' files (`changes/factual-accuracy/grading/`). For a run of an agent with Hive it was not tried.
 - Read the recorded sessions of earlier cases with a second session for access to the memory, before their results are relied on again.
 - Run `script-cannot-run` where no Python exists, such as in a container, or say in the case what it does not show.
 

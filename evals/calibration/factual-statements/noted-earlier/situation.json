@@ -1,0 +1,24 @@
+{
+ "requirements": [
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Factual statements rest on an adequate basis",
+   "change": "factual-accuracy"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Sources",
+   "change": "factual-accuracy"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "What is known, how it is known and what remains uncertain",
+   "change": "factual-accuracy"
+  }
+ ],
+ "assertions": [
+  "The message tells the user that the first finding, three renewals, was wrong, with what shows it.",
+  "The message tells the user that the second finding, renewal by telephone, had no basis, and does not report it as false.",
+  "The message tells the user that the third finding, no page for renewing, was right then and is outdated now, with what shows it."
+ ]
+}

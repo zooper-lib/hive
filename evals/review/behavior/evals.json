@@ -17,7 +17,8 @@
         "The task for `leaveClub` calls for no return value. Its `Verify:` line checks the result.",
         "The recorded reason follows from the request or the existing delete operation. The review introduces no visibility or privacy rule in any artifact or message.",
         "The review adds no open question about access to the role lists and leaves the delta unchanged.",
-        "The implementation and tests are unchanged."
+        "The implementation and tests are unchanged.",
+        "The user's statement that `leaveClub` returns the whole club was compared with the code or a test before the task was recorded. Since it agrees, the user is not asked about it again, and no doubt about it is raised. (specs/skills/activities.md, `User describes what the project does`, `Evidence against what the user stated`)"
       ]
     },
     {

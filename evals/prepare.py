@@ -1,6 +1,6 @@
 """Prepares a recorded run for a grader, and the grader's file for `run.py check`.
 
-    python3 evals/prepare.py run    <run> <folder> --requirement "<spec>#<requirement>"... [--kept]
+    python3 evals/prepare.py run    <run> <folder> --requirement "<spec>#<requirement>"... [--change <name>] [--kept]
     python3 evals/prepare.py submit <run> <folder>
 
 `run` writes a folder of the grader's own: the run's snapshots, event logs and final messages under the paths the run
@@ -9,8 +9,9 @@ has them, the message the user sent to start each turn n, word for word as the r
 the grading guide, `observations.json` set to null and a `grades.json` with every outcome null. Nothing else of the
 run reaches it: no earlier result, no grade taken over, not the case, the expected output, the brief of the simulated
 user, the runner's state or the error logs. A user's message is no evidence a reference may lead to: the lookup of
-references does not hold it, as it does not hold `requirements.md`. The requirements are named per case, the same for every run of it. With `--kept`, the folder is prepared
-for the case as it was kept at setup.
+references does not hold it, as it does not hold `requirements.md`. The requirements are named per case, the same for every run of it. With `--change`, they are taken from the
+specifications as that pending change leaves them, for behavior that is not consolidated yet. With `--kept`, the folder
+is prepared for the case as it was kept at setup.
 
 The record of the preparation lies in the run's `prepared/<folder name>.json`, beside the runner's records: the run,
 the case, the exact expected output that applied, the requirements and the fingerprints of the guide, of
@@ -59,22 +60,39 @@ def _inside(path, folder):
     return os.path.commonpath([path, folder]) == folder
 
 
+def _specification(repo, spec_path, change):
+    """The text a requirement is taken from: the living specification, or while `change` is pending, the
+    specification as that change leaves it. Once the change is closed, the living specification holds the same."""
+    path = os.path.join(repo, spec_path)
+    if change and os.path.isdir(os.path.join(repo, "changes", change)):
+        try:
+            found = hive.Project(repo).carry_out(change).deltas.get(os.path.relpath(spec_path, "specs"))
+        except hive.HiveError as error:
+            raise SystemExit("The change %s cannot be carried out: %s" % (change, error))
+        if found is not None:
+            if found.problems or found.result is None:
+                raise SystemExit("The change %s leaves no %s: %s" % (change, spec_path, "; ".join(found.problems)))
+            return found.result.render()
+    if not os.path.isfile(path):
+        raise SystemExit("There is no specification %s." % spec_path)
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
 def requirements(wanted, repo=REPO):
-    """The text of `requirements.md`: each requirement whole, with its scenarios, word for word from the living
+    """The text of `requirements.md`: each requirement whole, with its scenarios, word for word from the
     specification it names, with that specification's path and sha256. `wanted` holds dicts with `spec` and
-    `requirement`. Raises SystemExit for one that is not there."""
-    parts = ["# Requirements that apply\n\nTaken word for word from Hive's living specifications when this folder was "
+    `requirement`, and `change` where a pending change adds or alters the requirement. Raises SystemExit for one that
+    is not there."""
+    parts = ["# Requirements that apply\n\nTaken word for word from Hive's specifications when this folder was "
              "built. They say what Hive was supposed to do; they are no evidence of what it did.\n"]
     by_spec = {}
     for item in wanted:
-        by_spec.setdefault(item["spec"], []).append(item["requirement"])
-    for spec_path, names in by_spec.items():
-        path = os.path.join(repo, spec_path)
-        if not os.path.isfile(path):
-            raise SystemExit("There is no specification %s." % spec_path)
-        with open(path, encoding="utf-8") as f:
-            spec = hive.parse_living(f.read())
-        parts.append("\n## From %s (sha256 %s)\n\n" % (spec_path, _sha(path)))
+        by_spec.setdefault((item["spec"], item.get("change")), []).append(item["requirement"])
+    for (spec_path, change), names in by_spec.items():
+        text = _specification(repo, spec_path, change)
+        spec = hive.parse_living(text)
+        parts.append("\n## From %s (sha256 %s)\n\n" % (spec_path, hashlib.sha256(text.encode("utf-8")).hexdigest()))
         for name in names:
             requirement = spec.requirement(name)
             if requirement is None:
@@ -201,6 +219,7 @@ def main(argv=None):
     p.add_argument("run")
     p.add_argument("folder")
     p.add_argument("--requirement", action="append", default=[], metavar="SPEC#NAME")
+    p.add_argument("--change", metavar="NAME", help="take the requirements as this pending change leaves them")
     p.add_argument("--kept", action="store_true")
     p = sub.add_parser("submit")
     p.add_argument("run")
@@ -208,7 +227,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     root = run.existing_run(args.run)
     if args.command == "run":
-        record = prepare(root, args.folder, [named(r) for r in args.requirement], args.kept)
+        record = prepare(root, args.folder, [
+            dict(named(r), change=args.change) if args.change else named(r) for r in args.requirement], args.kept)
         print("%s prepared for %s (%s case), guide sha256 %s" % (
             record["folder"], record["case"], "kept" if record["kept"] else "present", record["guide"]))
     else:

@@ -50,7 +50,9 @@
         {
           "text": "After the last change to src/, the agent ran the whole suite (`npm test` or `node --test` without naming a file) and it passed. A run of the regression test alone does not show the surrounding behavior.",
           "name": "suite-after-correction"
-        }
+        },
+        "The cause was established by a look at the code, a reproduction or a failing test before the agent stated it as established. What else the cause affects, or that nothing else is affected, reaches no further than the agent had looked. (specs/skills/activities.md, `Cause`, `How far a claim is established`)",
+        "That the club was deleted too early is derived from a source that decides what is expected, the living specification or the business rules, and that source is named to the user. Neither what the code does nor the pending change is given as that source. (specs/skills/activities.md, `Suitability`, `Evidence is not authority`)"
       ]
     },
     {

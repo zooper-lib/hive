@@ -70,7 +70,7 @@ python3 evals/run.py grades handover-1
 python3 evals/run.py check handover-1 --grades "$HIVE_EVAL_RUNS/handover-1/grades.json"
 ```
 
-A grader who is to see nothing but the run's evidence, the requirements that apply and the guide, such as a model in a session of its own, gets a folder of its own from [prepare.py](prepare.py), outside the run and the repository, with the message the user sent to start each turn; earlier results, the case, the brief of the simulated user and the expected output stay out. The requirements are named per case, the same for every run of it; the expected output of the preparation is put back on the copy that is checked:
+A grader who is to see nothing but the run's evidence, the requirements that apply and the guide, such as a model in a session of its own, gets a folder of its own from [prepare.py](prepare.py), outside the run and the repository, with the message the user sent to start each turn; earlier results, the case, the brief of the simulated user and the expected output stay out. The requirements are named per case, the same for every run of it, and `--change <name>` takes them as a pending change leaves them; the expected output of the preparation is put back on the copy that is checked:
 
 ```bash
 python3 evals/prepare.py run handover-1 "$GRADING/g1" --requirement "specs/skills/activities.md#Questions"

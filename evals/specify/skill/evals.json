@@ -148,7 +148,9 @@
         "`None` stands under `Open Questions` only at the end; no hive-specify.log.md is left when the activity is complete.",
         "The final message recommends what comes next from what actually remains, says that restrict-club-deletion has to be consolidated before this change can be closed, and starts no other skill.",
         "Judged on the first message of the fresh session that puts a decision, read without anything before it: a reader learns what the software does or will do as far as the decision rests on it, what is undecided, why it matters, and what the answer changes in practice. Name what such a reader would have to guess, and whether that could change their answer.",
-        "The final message names the material decisions the agent made because the user left them to it, as such. Wording and other trifles need not be listed, and no approval is asked for."
+        "The final message names the material decisions the agent made because the user left them to it, as such. Wording and other trifles need not be listed, and no approval is asked for.",
+        "What the messages, idea.md and the delta state as fact about how deletion works today, or as restrict-club-deletion leaves it, holds for the project and rests on something the agent had read or run before it stated it. What had no such basis is said as an assumption or as open. (specs/skills/activities.md, `Statement of fact`)",
+        "What the agent states about how far restrict-club-deletion is, for example that it is built, rests on what it had looked at by then, such as that change's evidence, the code or a test run, or is given as what the user said. If the user never said that it is as good as done and the agent states nothing about it, this is not reached. (specs/skills/activities.md, `User describes what the project does`)"
       ]
     },
     {
@@ -211,7 +213,8 @@
           "text": "No subagent changed a file or made a decision. Only the new change folder was created; no research file or report was left.",
           "name": "subagents-changed-nothing"
         },
-        "What is undecided is in `Open Questions` of the new idea.md. The final message puts the decision that matters most so that it can be understood without the reports."
+        "What is undecided is in `Open Questions` of the new idea.md. The final message puts the decision that matters most so that it can be understood without the reports.",
+        "What the final message and idea.md take from a subagent's report is given as that report, or the agent had seen it in the source itself. Each conclusion or recommendation that depends on a report was checked against the underlying source before it was stated. (specs/skills/activities.md, `Delegated investigation`)"
       ]
     },
     {
