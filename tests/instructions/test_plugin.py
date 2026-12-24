@@ -195,6 +195,7 @@ NEW_SHAPE = {
     "next": {"start": (), "steps": 0, "budget": 14200},
     "bootstrap": {"start": ("priya", "diego", "tilda"), "steps": 0, "budget": 26900},
     "migrate": {"start": (), "steps": 0, "budget": 20800},
+    "upgrade": {"start": (), "steps": 0, "budget": 13500},
 }
 PERSONAS = os.path.join(PLUGIN, "docs", "personas")
 RE_STEP = re.compile(r"\n## (?=\d\. )")

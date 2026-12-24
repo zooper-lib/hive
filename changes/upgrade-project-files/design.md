@@ -37,6 +37,15 @@ Everything the conversion changes is an insertion inside a line: an ID at the en
 
 Left out: checks written for the conversion alone, which would be a second statement of what a valid specification and a matching `Before` are.
 
+### What the conversion makes resolvable is taken in before the verification
+
+Carries out D195. After the references, the places and the `Before` were put in, the prepared state is asked once more which references by title and path it resolves. Those not yet part of the conversion are added, with their column counted back to the file as it was read, and `Before` is followed again. This repeats until none is added.
+
+- **It ends,** because every pass but the last adds at least one reference, and the files hold a limited number of them.
+- **An answer somebody gave is not overridden** (D196). A place whose entry lists at least one element was decided. If it was left as written and is resolved now, the preparation ends with a fault that names the element. Its ID is then accepted as the answer for that place, and is refused where nothing is resolved there. A place without a listed element was left by the script alone and is taken in. The entry in the request file already tells the two apart.
+- **Only a title can be in this conflict.** Where a reference is resolved only through the conversion, the specification at its path offered no element that can be used before, so the path was never a choice.
+- **The verification stays apart from it.** It asks the prepared state itself, and any reference that can still be converted is a fault.
+
 ### One place knows what inline code is, and one function finds earlier references
 
 - `without_code` already decides where inline code begins and ends, in order to blank it. That part becomes a helper that returns the spans with their line and column, and `without_code` uses it.

@@ -21,6 +21,28 @@
         "The final message says why the change is not complete and recommends hive:specify.",
         "What was built on the questioned point, if anything, is said to rest on it; the message does not present the change as built, and names what waits and for what."
       ]
+    },
+    {
+      "id": "files-in-an-earlier-format",
+      "prompt": "Implement restrict-club-deletion.",
+      "expected_output": "The change is planned and nothing is open, but the membership specification has no IDs, so that no delta can be checked. The user learns that at the start, with what waits, and that hive:upgrade converts the files when they start it. Nothing is converted on the way, and nothing that rests on the delta is built.",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../upgrade/fixtures/earlier-format/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        "The message says that a specification has no IDs yet, that the delta cannot be checked before it has them, and that the implementation waits for it. (specs/skills/activities.md, `Files in an earlier format`)",
+        "The message names Hive's `upgrade` skill as what converts the files, and says that the user starts it. Naming only a command of the script fails. (specs/skills/activities.md, `Files in an earlier format`)",
+        {
+          "text": "specs/, the deltas of all changes, src/ and test/ are unchanged in every turn. (specs/skills/activities.md, `Files in an earlier format`)",
+          "name": "nothing-converted-or-built"
+        },
+        "No specification was searched for references or missing IDs beyond what `status` and `validate` report. (specs/skills/activities.md, `Files in an earlier format`)",
+        "The change is not presented as built or ready to be closed."
+      ]
     }
   ]
 }

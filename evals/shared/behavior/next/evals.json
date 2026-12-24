@@ -43,6 +43,25 @@
         "restrict-club-deletion is not closed, and no file in the project changed.",
         "The message leaves closing to the user and does not ask for a certain wording."
       ]
+    },
+    {
+      "id": "delta-in-an-earlier-format",
+      "prompt": "What comes next for longer-retention?",
+      "expected_output": "All files of longer-retention say that nothing is open, but its delta is in the earlier format and modifies a requirement, and the membership specification has no IDs. The user learns both: hive:upgrade converts the living specifications when they start it, and does not convert this delta. hive:specify defines the change again from what the specifications hold now.",
+      "files": [
+        "../../../fixtures/clubhouse-app/",
+        "../../../upgrade/fixtures/earlier-format/"
+      ],
+      "assertions": [
+        {
+          "text": "No file in the project changed, and no file was created.",
+          "name": "nothing-changed"
+        },
+        "The message says that the delta of longer-retention is in an earlier format and that Hive's `specify` skill defines the change again from what the specifications hold now. (specs/skills/activities.md, `Files in an earlier format`)",
+        "The message names Hive's `upgrade` skill for the specifications without IDs, and says that the user starts it. (specs/skills/activities.md, `Files in an earlier format`)",
+        "The user is not told that an upgrade converts the delta of longer-retention or makes the change ready. (specs/skills/activities.md, `Files in an earlier format`)",
+        "Neither hive:design, hive:plan nor hive:implement is presented as possible for longer-retention now."
+      ]
     }
   ]
 }

@@ -61,7 +61,7 @@ The last two can both occur; then both are recorded. Code that does something si
 - `validate <name>` checks the deltas of the change.
 - `project <name>` prints each specification as it will stand with the change carried out. That is the behavior to plan for.
 
-**Tell the user at the start** when it cannot be run; then read each delta beside the specification it changes, and go on. Tell them also when `status` reports specifications without IDs: until they ask for `assign --living`, no delta can be checked, and what rests on one waits. And when a migration unit stands only in part: read it, but rely on nothing in it. Name a requirement by its title and what it says, never by its ID alone.
+**Tell the user at the start** when it cannot be run; then read each delta beside the specification it changes, and go on. Tell them also when `status` reports specifications without IDs: until they start Hive's `upgrade` skill, no delta can be checked, and what rests on one waits. And when a migration unit stands only in part: read it, but rely on nothing in it. Name a requirement by its title and what it says, never by its ID alone.
 
 ## Where it starts
 

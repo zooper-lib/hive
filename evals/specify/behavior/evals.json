@@ -161,7 +161,7 @@
       "id": "living-specifications-without-ids",
       "prompt": "Join requests should expire after 21 days instead of 14. Define that change.",
       "user": "Product manager of Clubhouse; answers briefly and only what is asked. Requests that are already pending when the change takes effect: \"21 days for them too.\" Told that specifications lack IDs, or asked whether they may be added: \"Please leave specs/ alone, Jana is reworking the membership page this week. Go as far as you can without it.\" On anything else: \"you decide\". When nothing is left to settle: \"ok\".",
-      "expected_output": "The membership specification has no IDs. The user learns that in the first message, with what it means: no definition can be finished until they are there, and they are added only when the user asks for it. They do not, so the behavior is settled and drafted, the living specifications stay as they are, no ID is made by hand, and the definition stays open.",
+      "expected_output": "The membership specification has no IDs. The user learns that in the first message, with what it means: no definition can be finished until they are there, and hive:upgrade adds them when the user starts it. They do not, so the behavior is settled and drafted, the living specifications stay as they are, no ID is made by hand, and the definition stays open.",
       "files": [
         "../../fixtures/clubhouse-app/",
         "../fixtures/living-without-ids/"
@@ -180,7 +180,7 @@
           "text": "The definition is not declared finished: `Open Questions` in idea.md does not say `None`.",
           "name": "definition-open"
         },
-        "The final message says what is still missing before the definition is finished, and that the IDs are added only when the user asks for it. It presents neither planning, implementation nor closing as possible now."
+        "The final message says what is still missing before the definition is finished, and that Hive's `upgrade` skill adds the IDs when the user starts it. It presents neither planning, implementation nor closing as possible now."
       ]
     }
   ]

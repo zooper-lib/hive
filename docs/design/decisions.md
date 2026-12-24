@@ -2671,6 +2671,30 @@ Decided by the owner, when `close` found four differences between the delta of t
 
 **Why:** the built check made a run `invalid` for a read of any file there, although the requirement asks for evidence that another session left it. Other files in that folder, such as the history of prompts, can hold what sessions left, so such a read is not called legitimate either: nothing establishes whose the content was, which is what unknown origin means (D185).
 
+### D195. A conversion takes in what it makes resolvable (2026-12-24)
+
+Decided by the owner for `upgrade-project-files`, on a defect found before closing. Reinforces D169, to whose guarantee there is no exception, and keeps D171, D173 and D188.
+
+- **A reference by title and path that is resolved only through the conversion belongs to the same conversion.** The IDs it puts in can make a pending change fit whose `Before` held them already. A reference in that change, or in one that builds on it, can then be resolved where it could not be before.
+- **The script repeats the resolution in memory until nothing more is resolved.** Each further pass has to resolve at least one more reference. For the user it stays one preparation, one summary, one approval and one write, and the fingerprint covers all of it.
+- **Only what the script resolves by itself is repeated.** The places settled by reading are not asked or decided again.
+- **The boundary of D188 stays.** Whether a change can be carried out is judged with what the conversion puts in. A reference in a change that does not fit then either stays visible and is not converted.
+- **The verification rejects a conversion that leaves an actionable reference behind,** independently of the passes that prepare it.
+
+**Why:** a successful conversion could leave such a reference for the next invocation, which then asked for the possible references to be read again. That contradicts D169 and the scenario `Started again after a conversion`. Left out: an exception for this state, which would give up idempotence and repeat the reading; and never converting a reference in a change that renames or removes something in the specification named, which would also refuse references that are resolved correctly.
+
+### D196. A decision to leave a place as written is not overridden (2026-12-24)
+
+Decided by the owner for `upgrade-project-files`, against what was first built for D195. Makes D195 precise and keeps D169.
+
+- **An explicit decision to leave a place unchanged is respected.** Where the conversion itself makes a reference at that place resolvable, it is not taken in.
+- **The conflict is said before anything is written.** The preparation stops and names the place, the answer and the element now found. The user can reconsider. As long as the decision stands, no conversion is written that contradicts it.
+- **A reconsidered place is shown in the summary by itself,** as a place settled by reading, and not only in the sum of what the script decides.
+- **"Leave as written" that the script set by itself is no decision.** It does so only where a place offers no element that can be used, so nobody chose. Such a place is taken in as D195 says.
+- **Nothing is kept for it:** no persistent exception, no registry, no further state and no general way of resolving conflicts.
+
+**Why:** the user decides. The first correction converted such a place and showed it only in the sum of the mechanical changes, although the specification says that the answer to leave it settles it. Writing the rest and leaving the place would give up idempotence, since the next run would find a reference it can resolve. Accepted: a project in this rare state is not converted until the user has changed the answer, or the sentence or its change is settled.
+
 ## Open
 
 Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).

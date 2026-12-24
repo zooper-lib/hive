@@ -50,7 +50,7 @@ Tilda and Diego also say when Priya is wrong. **Cora (Customer)** comes in when 
 
 [hive.py](../../scripts/hive.py) is run from the root of the project as `python3 <path to hive.py> <command>`: `status` shows the pending changes and which specifications their deltas touch, `assign <name>` completes the deltas, and `validate <name>` lists everything in them that does not fit.
 
-**Tell the user at the start when it cannot be run, or when `status` reports living specifications without IDs,** whichever these are. Investigating and drafting go on, but no delta can be completed. IDs are never made by hand, and `assign --living`, which adds missing ones to `specs/`, is run only when the user asks for exactly that.
+**Tell the user at the start when it cannot be run, or when `status` reports living specifications without IDs,** whichever these are. Investigating and drafting go on, but no delta can be completed. IDs are never made by hand: Hive's `upgrade` skill adds missing ones to `specs/`, and only when the user starts it.
 
 ## Where it starts
 

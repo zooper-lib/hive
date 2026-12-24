@@ -70,7 +70,7 @@ Hive's script, [hive.py](../../scripts/hive.py), is run from the root of the pro
 - `validate <name>` checks them.
 - `project <name>` prints each specification as it will stand with the change carried out.
 
-**Tell the user at the start when the script cannot be run, or when `status` reports living specifications without IDs,** whichever these are. Reading and drafting go on, but no delta can be completed, and so no definition. IDs and `Before` are never made by hand, and `assign --living`, which adds missing IDs to `specs/`, is run only when the user asks for exactly that.
+**Tell the user at the start when the script cannot be run, or when `status` reports living specifications without IDs,** whichever these are. Reading and drafting go on, but no delta can be completed, and so no definition. IDs and `Before` are never made by hand: Hive's `upgrade` skill adds missing IDs to `specs/`, and only when the user starts it.
 
 ## Where it starts
 

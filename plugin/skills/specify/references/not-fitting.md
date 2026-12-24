@@ -33,4 +33,4 @@ A migration was cut off while it wrote, and only some of its specifications are 
 
 ## Living specifications without IDs
 
-One format is in use at a time, so a change to specifications waits as a whole, also when it concerns none of those that lack IDs. Reading, discussing and drafting go on. `assign --living` adds the missing IDs to all of `specs/` and changes nothing else. Run it only when the user has asked for exactly that, and tell them how many headings it changed.
+One format is in use at a time, so a change to specifications waits as a whole, also when it concerns none of those that lack IDs. Reading, discussing and drafting go on. Tell the user that Hive's `upgrade` skill adds the missing IDs and converts the references that were written without them, and changes nothing else. They start it; it is not run on the way.

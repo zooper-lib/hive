@@ -166,8 +166,9 @@ class Case(unittest.TestCase):
         return subprocess.run([sys.executable, os.path.join(r.hive, "scripts", "hive.py"), "--root", r.project] +
                               list(arguments), capture_output=True, text=True)
 
-    def run_with(self, skill, case_id, *turns):
-        """Each turn is a list of steps: arguments of the script, or a function that changes the project."""
+    def run_with(self, skill, case_id, *turns, messages=()):
+        """Each turn is a list of steps: arguments of the script, or a function that changes the project. `messages`
+        are what the user says from the second turn on."""
         r = SyntheticRun(self, skill, case_id)
         for n, steps in enumerate(turns):
             s = r.stream()
@@ -181,7 +182,7 @@ class Case(unittest.TestCase):
                     s.bash("python3 ../hive/scripts/hive.py " + " ".join(step), out.stdout + out.stderr,
                            error=out.returncode != 0, code=out.returncode)
                 s.finish("Done.")
-            r.turn(s, message="Go on." if n else None, change=work, present=True)
+            r.turn(s, message=(messages[n - 1] if messages else "Go on.") if n else None, change=work, present=True)
         self.r = r
         return r.checked().observations
 

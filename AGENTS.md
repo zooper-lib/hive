@@ -2,7 +2,7 @@
 
 Instructions for every AI coding agent that works in this repository. They say what to go by and where to find it. The linked documents hold the details, so read the one that covers your task before you start.
 
-Hive is a framework for intent-driven, specification-driven software development with AI coding agents. It is delivered as a native plugin for Claude Code and Codex: twelve skills, five personas, a few reference documents and one Python script. **The product is mostly instructions that other agents follow.** A changed sentence in a skill is a changed behavior in every project that uses Hive, so treat it like code.
+Hive is a framework for intent-driven, specification-driven software development with AI coding agents. It is delivered as a native plugin for Claude Code and Codex: thirteen skills, five personas, a few reference documents and one Python script. **The product is mostly instructions that other agents follow.** A changed sentence in a skill is a changed behavior in every project that uses Hive, so treat it like code.
 
 "The owner" below is the maintainer of this repository, who makes the product and design decisions.
 

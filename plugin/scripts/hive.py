@@ -11,17 +11,20 @@ Deterministic operations on a project's Hive artifacts:
   consolidate <change>       carry the deltas out on the living specifications
   related [change|ID]        places that name what a change alters, or what refers to an element
   withdraw <staged unit>     remove the written part of an interrupted migration unit
+  upgrade                    what is in an earlier format; with --prepare and --write, its conversion
 
 The format is defined in docs/specification-format.md, which stays the authority.
 Run from the root of the project, or pass --root. Needs Python 3.8+, nothing else.
 
 The tool reports facts and carries out operations. It does not judge whether a
-change is ready, complete or correct, and only `assign` writes into a change folder.
+change is ready, complete or correct. Only `assign`, and `upgrade` where it is told to write, change a change folder.
 """
 
 import argparse
+import collections
 import copy
 import difflib
+import hashlib
 import json
 import os
 import re
@@ -54,6 +57,10 @@ RE_LATE_LABEL = re.compile(r"^\*\*(Before|After|Creates|Target|Depends on):\*\*"
 RE_EARLIER = re.compile(r"^\s*\*\*(To|Reason)\*\*:")
 RE_RATIONALE = re.compile(r"^\*\*Rationale:\*\*[ \t]?")
 RE_LIST = re.compile(r"^ {0,3}(?:[-*+] )?\*\*References:\*\*")
+RE_INLINE_CODE = re.compile(r"(?<![`\\])(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.S)
+RE_ID_BEHIND = re.compile(r"\s*\[(?:SPEC|REQ|SCN|DELTA)-[^\[\]\n]*\]")
+RE_ADDED_ID = re.compile(r" \[((?:SPEC|REQ|SCN)-%s)\]" % BODY)
+RE_LINK_TO_HEADING = re.compile(r"\]\(([^)#\s]+\.md)#[^)\s]+\)")
 RE_STAGED = re.compile(r"^\..+\.hive-migrate$")
 KIND = {"SPEC": "specification", "REQ": "requirement", "SCN": "scenario", "DELTA": "operation"}
 
@@ -171,9 +178,10 @@ def bullets(lines):
     return [l for l in lines if l.startswith("- ") or l.startswith("* ")]
 
 
-def without_code(lines):
-    """The lines with everything in code blocks and inline code replaced by spaces."""
-    out = [bare(l) for l in lines]
+def inline_code(lines):
+    """The lines with code blocks emptied, and the inline code in them: its text, and the (line, column) where it
+    begins and where it ends, both counted from 0, its backticks included."""
+    out, spans = [bare(l) for l in lines], []
     fenced = fences(lines)
     in_list, before_blank, in_code = False, True, False
     for i, line in enumerate(out):
@@ -195,10 +203,21 @@ def without_code(lines):
     for i in range(len(out) + 1):
         if i == len(out) or not out[i].strip() or RE_BULLET.match(out[i]) or out[i].startswith(("#", ">")):
             if i > start:
-                text = re.sub(r"(?<![`\\])(`+)(?!`)(.+?)(?<!`)\1(?!`)",
-                              lambda m: re.sub(r"[^\n]", " ", m.group(0)), "\n".join(out[start:i]), flags=re.S)
-                out[start:i] = text.split("\n")
+                text = "\n".join(out[start:i])
+                for m in RE_INLINE_CODE.finditer(text):
+                    ends = [(start + text.count("\n", 0, at), at - text.rfind("\n", 0, at) - 1) for at in m.span()]
+                    spans.append((m.group(2), ends[0], ends[1]))
             start = i
+    return out, spans
+
+
+def without_code(lines):
+    """The lines with everything in code blocks and inline code replaced by spaces."""
+    out, spans = inline_code(lines)
+    for _, (first, begin), (last, end) in spans:
+        for i in range(first, last + 1):
+            a, b = begin if i == first else 0, end if i == last else len(out[i])
+            out[i] = out[i][:a] + " " * (b - a) + out[i][b:]
     return out
 
 
@@ -571,7 +590,7 @@ class Spec:
         self.pre = []               # lines before the first section, the title among them
         self.heading = None         # the title
         self.title_at = None        # its line in `pre`
-        self.sections = []          # dicts: head, name, body | (intro, reqs)
+        self.sections = []          # dicts: head, name, at (the line below the heading), body | (intro, reqs)
         self.problems = []
 
     @property
@@ -621,19 +640,22 @@ class Spec:
         return out
 
     def texts(self):
-        """(what, requirement or None, scenario or None, lines) for every text outside the headings."""
+        """(what, requirement or None, scenario or None, lines, line of the file where they begin) for every text
+        outside the headings. The line, counted from 0, is that of the file as it was read, and None for new text."""
         yield "the text before the first section", None, None, \
-            [l for i, l in enumerate(self.pre) if i != self.title_at]
+            [l if i != self.title_at else "\n" for i, l in enumerate(self.pre)], 0
         for s in self.sections:
+            at = s["at"]
             if "reqs" not in s:
-                yield "the Purpose" if s["name"] == "Purpose" else "section '%s'" % s["name"], None, None, s["body"]
+                yield "the Purpose" if s["name"] == "Purpose" else "section '%s'" % s["name"], None, None, s["body"], at
                 continue
-            yield "the text under '## Requirements'", None, None, s["intro"]
+            yield "the text under '## Requirements'", None, None, s["intro"], at
             for r in s["reqs"]:
-                yield "statement", r, None, r.lead
-                yield "rationale", r, None, r.rationale
+                at = None if r.at is None else r.at + 1
+                yield "statement", r, None, r.lead, at
+                yield "rationale", r, None, r.rationale, None if at is None else at + len(r.lead)
                 for scn in r.scenarios:
-                    yield "scenario", r, scn, scn.body
+                    yield "scenario", r, scn, scn.body, None if scn.at is None else scn.at + 1
 
     def render(self):
         out = list(self.pre)
@@ -662,7 +684,7 @@ def parse_living(text):
     for at, head, body in parts:
         name = heading_text(head)
         if name != "Requirements":
-            spec.sections.append({"head": head, "name": name, "body": body})
+            spec.sections.append({"head": head, "name": name, "at": at + 1, "body": body})
             continue
         intro, items = split_at(body, 3)
         reqs = []
@@ -681,7 +703,7 @@ def parse_living(text):
                     continue
                 scenarios.append(Scenario(Heading(sm.group(2), ("SCN",)), shead, sbody, rat + 1 + j))
             reqs.append(Requirement(Heading(m.group(1), ("REQ",)), rhead, rtext, scenarios, rat))
-        spec.sections.append({"head": head, "name": name, "intro": intro, "reqs": reqs})
+        spec.sections.append({"head": head, "name": name, "at": at + 1, "intro": intro, "reqs": reqs})
     spec.problems += name_problems(spec, "exists more than once")
     return spec
 
@@ -749,6 +771,7 @@ class Operation:
         self.before, self.before_at = None, None        # the text, and the lines it takes: (from, to)
         self.label_at = None            # the line of After or Reason
         self.text = None                # lines: After, Reason, or what is added
+        self.text_at = None             # the line of the delta where they begin
         self.scenarios = []             # of an added requirement: Scenario
         self.problems, self.earlier = [], None
 
@@ -822,26 +845,27 @@ class Delta:
         out = {i for i, _, _, _ in self.introductions()} | {self.target} | {p.target for p in self.places}
         for op in self.ops:
             out |= {op.id, op.target} | set(op.depends)
-            for _, _, lines in op.texts():
+            for _, _, lines, _ in op.texts():
                 out |= {i for i, _ in references(lines)}
         return out - {None}
 
 
 def _texts(self):
-    """(what, ID of the element it becomes part of, lines) for each text of an operation; Before is none."""
+    """(what, ID of the element it becomes part of, lines, line of the delta where they begin) for each text of an
+    operation; Before is none. The first line can be the end of the line of its label."""
     if self.text is None:
         return
     if self.verb == "REMOVED":
-        yield "reason", None, self.text
+        yield "reason", None, self.text, self.text_at
     elif self.what == "requirement" and self.verb == "ADDED":
         lead, rationale = split_rationale(self.text)
-        yield "statement", self.creates, lead
-        yield "rationale", self.creates, rationale
+        yield "statement", self.creates, lead, self.text_at
+        yield "rationale", self.creates, rationale, self.text_at + len(lead)
         for s in self.scenarios:
-            yield "scenario", s.id, s.body
+            yield "scenario", s.id, s.body, s.at + 1
     elif self.verb != "RENAMED":
         what = {"specification": "the Purpose", "Purpose": "the Purpose", "requirement": "statement"}.get(self.what, self.what)
-        yield what, self.creates or self.target, self.text
+        yield what, self.creates or self.target, self.text, self.text_at
 
 
 Operation.texts = _texts
@@ -898,7 +922,7 @@ def _read_operation(d, op, start, end):
         label = RE_LABEL.match(bare(lines[i])) if i < end else None
     rest = lines[i:end]
     if op.introduces:
-        op.text = rest
+        op.text, op.text_at = rest, i
         if label:
             op.problems.append("what is added stands without '**%s:**'" % label.group(1))
         return
@@ -906,6 +930,7 @@ def _read_operation(d, op, start, end):
     if label and label.group(1) == wanted:
         op.label_at = i
         op.text = ([label.group(2) + "\n"] if label.group(2) else []) + lines[i + 1:end]
+        op.text_at = i if label.group(2) else i + 1
         if not trimmed(op.text):
             op.problems.append("'**%s:**' is empty" % wanted)
         for line, fenced in zip(op.text, fences(op.text)):
@@ -954,7 +979,7 @@ def _check_text(op):
             op.problems.append("has no scenario")
     if op.what == "scenario" and op.verb == "ADDED" and not trimmed(op.text):
         op.problems.append("has no steps")
-    for what, _, lines in op.texts():
+    for what, _, lines, _ in op.texts():
         reason = misplaced_list(what, lines) if what != "reason" else None
         if reason:
             op.problems.append("a '**References:**' list %s; it stands after the statement of a requirement and "
@@ -991,7 +1016,7 @@ def parse_delta(text):
             _read_operation(d, op, d.title_at + 1, len(pre))
             if trimmed(op.text):
                 op.problems.append("text before the first section belongs to nothing")
-            op.text = d.purpose
+            op.text, op.text_at = d.purpose, plain[0][0] + 1 if plain else None
             if op.text is None:
                 op.problems.append("has no plain '## Purpose'")
             d.ops.append(op)
@@ -1178,7 +1203,7 @@ class Carrying:
             earlier, lacking = d.earlier(), d.lacking()
             if earlier:
                 o.problems.append(Problem("it is written in the earlier format. It is not read as if it were in the present "
-                                          "one, and is not converted\n" + earlier_marks(earlier), "earlier"))
+                                          "one, and is not converted. " + REDEFINE + "\n" + earlier_marks(earlier), "earlier"))
             if not earlier:
                 o.problems += [Problem(p, "malformed") for p in d.malformed()]
             if lacking and not earlier:
@@ -1421,7 +1446,8 @@ class Carrying:
         if added and section is None:
             if spec.sections:
                 end_with_blank(spec.sections[-1]["body"], spec.eol)
-            section = {"head": "## Requirements" + spec.eol, "name": "Requirements", "intro": [spec.eol], "reqs": []}
+            section = {"head": "## Requirements" + spec.eol, "name": "Requirements", "at": None, "intro": [spec.eol],
+                       "reqs": []}
             spec.sections.append(section)
         for op in added:
             if section["reqs"]:
@@ -1472,7 +1498,7 @@ class Carrying:
                     o.problems.append(Problem("%s depends on %s" % (op.label(), problem), "identity"))
 
     def check_references(self, op, o):
-        for what, element, lines in op.texts():
+        for what, element, lines, _ in op.texts():
             states = (self.base, self.result) if what == "reason" else (self.result,)
             for ident in dict.fromkeys(i for i, _ in references(lines)):
                 problem = id_problem(ident, ("SPEC", "REQ", "SCN"))
@@ -1497,7 +1523,7 @@ class Carrying:
             return
         for path in sorted(self.result.specs):
             spec = self.result.specs[path]
-            for what, req, scn, lines in spec.texts():
+            for what, req, scn, lines, _ in spec.texts():
                 holder = scn or req or spec
                 for ident in dict.fromkeys(i for i, _ in references(lines)):
                     if ident not in gone or (ident, holder.id) in self.spoken:
@@ -1650,8 +1676,9 @@ def encode(text):
 # -------------------------------------------------------------------- the project
 
 class Project:
-    def __init__(self, root):
+    def __init__(self, root, texts=None):
         self.root = os.path.abspath(root)
+        self.texts = texts or {}        # path below the root -> the text that stands in place of the file
         self.specs = os.path.join(self.root, "specs")
         self.changes = os.path.join(self.root, "changes")
         self.ideas = os.path.join(self.root, "ideas")
@@ -1667,6 +1694,9 @@ class Project:
         return self.read_exact(path).replace("\r\n", "\n")
 
     def read_exact(self, path):
+        text = self.texts.get(os.path.relpath(path, self.root).replace(os.sep, "/")) if self.texts else None
+        if text is not None:
+            return text
         with open(path, "rb") as f:
             return decode(f.read())
 
@@ -1720,6 +1750,19 @@ class Project:
 
     def unit(self, name):
         return next((u for u in self.units() if u.name == name), None)
+
+    def staged_at(self, file):
+        """The staged migration unit that a file of specs/ belongs to, or None. While the unit is staged, a conversion
+        leaves the file alone."""
+        return next((u for u in self.units() if file.startswith("specs/") and file[len("specs/"):] in u.paths()), None)
+
+    def gets_no_ids(self, path):
+        """Why a conversion gives the headings of a living specification no IDs, or None."""
+        unit = self.staged_at("specs/" + path)
+        if unit:
+            return "it has no ID, and gets none while its specification belongs to the migration unit staged in changes/%s/" % unit.name
+        spec = self.living().specs.get(path)
+        return None if spec and spec.heading else "it has no ID, and its specification has no title and gets none"
 
     # ---- what the changes introduce and depend on
 
@@ -1854,6 +1897,223 @@ def sections(text):
     return {heading_text(h): body for _, h, body in parts}
 
 
+# ------------------------------------------------- references written before elements had IDs
+
+class Meant:
+    """An element that a title or a path can mean. `why` says why no ID can be put there for it, or is None."""
+
+    def __init__(self, path, kind, name, ident, why, above=None, at=None):
+        self.path, self.kind, self.name, self.id, self.why = path, kind, name, ident, why
+        self.above = above          # of a scenario: the name of its requirement
+        self.at = at                # the line of its heading in specs/, where it stands there
+
+    def same(self, other):
+        return (self.path, self.kind, self.name, self.above, self.at) == (other.path, other.kind, other.name, other.above, other.at)
+
+    def __str__(self):
+        return "%s%s in specs/%s" % (named(KIND[self.kind], self.name, self.id),
+                                     " of '%s'" % self.above if self.above else "", self.path)
+
+
+class Against:
+    """What a title or a path in a text can mean: in the living specifications, or in a pending change."""
+
+    def __init__(self, project, change=None):
+        self.project, self.change = project, change
+        self.added, self.unsettled = {}, {}         # path -> [Meant]; path -> why nothing there is resolved
+        self.states = self.of_reason = [project.living()]
+        if change is None:
+            return
+        base, carried = project.base(change)[0], project.carry_out(change).state
+        if carried:
+            self.states, self.of_reason = [carried], [base, carried]
+            return
+        self.states = self.of_reason = [base or project.living()]
+        for cap, d in project.deltas(change):
+            path = self.place(cap, d)
+            if base is None:
+                self.unsettled[path] = "there is no state that the change '%s' starts from" % change
+            elif d.earlier() or d.problems:
+                self.unsettled[path] = "the change '%s' cannot be carried out, and its delta for specs/%s cannot be read" % (change, path)
+            elif any(op.verb in ("RENAMED", "REMOVED") for op in d.ops):
+                self.unsettled[path] = ("the change '%s' cannot be carried out, and it renames or removes something in specs/%s"
+                                        % (change, path))
+            self.added.setdefault(path, []).extend(self.introduced(path, d))
+        self.stateless = "there is no state that the change '%s' starts from" % change if base is None else None
+
+    stateless = None
+
+    def place(self, cap, d):
+        """The path of the specification a delta is for."""
+        found = self.states[0].find(d.target) if d.target else ()
+        return found[0].path if len(found) == 1 else cap
+
+    @staticmethod
+    def introduced(path, d):
+        def meant(kind, name, ident, above=None):
+            why = None if ident and not id_problem(ident, (kind,)) else "its ID is not valid" if ident else \
+                "the draft that adds it is not completed, so it has no ID"
+            return Meant(path, kind, name, ident, why, above)
+        for op in () if d.earlier() else d.ops:
+            if op.introduces:
+                yield meant(op.introduces, op.name, op.creates, op.parent.name if op.parent is not None else None)
+                for s in op.scenarios:
+                    yield meant("SCN", s.name, s.id, op.name)
+
+    def elements(self, path, reason=False):
+        """Every element of the specification at a path, or None when there is no specification."""
+        out, there = {}, False
+        for state in self.of_reason if reason else self.states:
+            spec = state.specs.get(path)
+            there = there or spec is not None
+            for req, scn, heading in spec.elements() if spec else ():
+                at = scn.at if scn else req.at if req else spec.title_at
+                why = self.unsettled.get(path) or self.stateless
+                if heading.id and len(state.find(heading.id)) > 1:
+                    why = why or "its ID is held by more than one element"
+                elif heading.damage:
+                    why = why or "its ID is damaged"
+                elif not heading.id:
+                    why = why or self.project.gets_no_ids(path)
+                out.setdefault((heading.id, heading.name, at), Meant(path, "SCN" if scn else "REQ" if req else "SPEC", heading.name, heading.id,
+                                                       why, req.name if scn else None, at))
+        added = self.added.get(path, [])
+        for m in added:
+            m.why = self.unsettled.get(path) or self.stateless or m.why
+        return list(out.values()) + added if there or added else None
+
+
+class Mention:
+    """Inline code that holds a title or a path: a reference by title and path, or a place that may be a reference."""
+
+    def __init__(self, file, at, column, text, kind, line, meant, path=None):
+        self.file, self.at, self.column = file, at, column      # where an ID is put: the line and the column, from 0
+        self.text, self.kind, self.line, self.meant = text, kind, line, meant
+        self.path = path                # of a reference: the path of the specification, below specs/
+
+    @property
+    def key(self):
+        return "%s:%d:%d" % (self.file, self.at + 1, self.column + 1)
+
+    @property
+    def why(self):
+        """Why the reference is not resolved, or None."""
+        return self.meant[0].why if len(self.meant) == 1 else "%d requirements or scenarios of specs/%s have this title" % (
+            len(self.meant), self.path)
+
+    @property
+    def target(self):
+        return None if self.why else self.meant[0]
+
+    def __str__(self):
+        return "line %d: `%s` " % (self.at + 1, self.text) + (
+            "with the path specs/%s: its target cannot be resolved: %s" % (self.path, self.why) if self.why else "means %s" % self.target)
+
+
+def every_text(project):
+    """(file, what the text is read against, path of its own specification, what it is, lines, line where they begin,
+    lines of the file or None) for the living specifications and what the pending deltas in the present format add or rewrite."""
+    against = Against(project)
+    for path, spec in sorted(project.living().specs.items()):
+        for what, _, _, lines, at in spec.texts():
+            yield "specs/" + path, against, path, what, lines, at, None
+    for change in project.pending():
+        against = Against(project, change) if project.capabilities(change) else None
+        for cap, d in project.deltas(change):
+            for op in () if d.earlier() else d.ops:
+                for what, _, lines, at in op.texts():
+                    yield "changes/%s/specs/%s" % (change, cap), against, against.place(cap, d), what, lines, at, d.lines
+
+
+def earlier_references(project):
+    """(references by title and path, places that may be references) as lists of Mention, in the order of the files."""
+    def find():
+        references_, places = [], []
+        for file, against, own, what, lines, at, whole in every_text(project):
+            if not any("`" in line for line in lines):
+                continue
+            levels, last = heading_levels(lines), {}
+            for text, (i, begin), (end, column) in inline_code(lines)[1]:
+                if i != end or levels[i]:
+                    continue
+                if text[:1] == text[-1:] == " " and text.strip():
+                    text = text[1:-1]
+                # The text of an operation can begin on the line of its label: the column is that of the file.
+                shift = len(bare(whole[at + i])) - len(bare(lines[i])) if whole else 0
+                before, last[i] = last.get(i), None
+                has_id = RE_ID_BEHIND.match(lines[i], column)
+                line = bare(whole[at + i] if whole else lines[i])
+                elements = against.elements(text[len("specs/"):], what == "reason") if text.startswith("specs/") else None
+                if elements is not None:
+                    meant = [m for m in elements if before and m.kind != "SPEC" and m.name == before.text]
+                    if meant:
+                        if before in places:
+                            places.remove(before)
+                        before.meant, before.path = meant, text[len("specs/"):]
+                        references_.append(before)
+                    elif not has_id:
+                        places.append(Mention(file, at + i, column + shift, text, "path", line, [m for m in elements if m.kind == "SPEC"]))
+                    continue
+                if has_id:
+                    continue
+                last[i] = mention = Mention(file, at + i, column + shift, text, "title", line, [
+                    m for m in against.elements(own, what == "reason") or () if m.kind != "SPEC" and m.name == text])
+                if mention.meant:
+                    places.append(mention)
+        return references_, [p for p in places if not project.staged_at(p.file)]
+    return project.once("earlier references", find)
+
+
+class Need:
+    """What of a project is in an earlier format: what can be converted, and what is left and why."""
+
+    def __init__(self, project):
+        found = earlier_references(project)[0]
+        self.lacking = [(path, what) for path, what in project.without_ids() if not project.gets_no_ids(path)]
+        self.references = [r for r in found if r.target and not project.staged_at(r.file)]
+        self.unresolved = [r for r in found if not r.target and not project.staged_at(r.file)]
+        self.earlier = [(change, cap, d) for change in project.pending() for cap, d in project.deltas(change) if d.earlier()]
+        self.unknown = [path for path, spec in sorted(project.living().specs.items()) if not spec.heading]
+        self.staged = []                # (path, unit, what of it is in an earlier form)
+        lacking = dict(project.without_ids())
+        for path in sorted(project.living().specs):
+            unit, held = project.staged_at("specs/" + path), sum(1 for r in found if r.file == "specs/" + path)
+            parts = (["%d without an ID" % len(lacking[path])] if path in lacking else []) \
+                + (["%d reference(s) by title and path" % held] if held else [])
+            if unit and parts:
+                self.staged.append((path, unit, ", ".join(parts)))
+
+    def __bool__(self):
+        return bool(self.lacking or self.references)
+
+    def show(self):
+        for path, what in self.lacking:
+            print("  specs/%s: %d without an ID" % (path, len(what)))
+        for r in self.references:
+            print("  %s, %s" % (r.file, r))
+
+    def show_left(self):
+        """What stays in an earlier form or is not recognized. Returns whether anything is in an earlier form."""
+        left = bool(self.unresolved or self.earlier or self.staged)
+        if left:
+            print("\nIN AN EARLIER FORMAT, AND NOT CONVERTED NOW")
+        for r in self.unresolved:
+            print("  %s, %s" % (r.file, r))
+        for change in dict.fromkeys(change for change, _, _ in self.earlier):
+            print("  changes/%s/: written in the earlier format: %s. No conversion changes that: Hive's\n    `specify` skill defines the "
+                  "change again from what the specifications hold now" % (
+                      change, ", ".join("specs/" + cap for name, cap, _ in self.earlier if name == change)))
+        for path, unit, what in self.staged:
+            print("  specs/%s: %s. It belongs to the migration unit staged in changes/%s/ and is left until\n    Hive's `migrate` "
+                  "skill has settled that unit" % (path, what, unit.name))
+        if self.unknown:
+            print("\nIN A FORM THAT IS NOT RECOGNIZED")
+        for path in self.unknown:
+            print("  specs/%s: it has no title '# <Title>', so it cannot be identified. It is no sign of an earlier format, and "
+                  "is left as it is" % path)
+        return left
+
+
 # ---------------------------------------------------------------------- commands
 
 def show(problem, indent="  - "):
@@ -1871,11 +2131,14 @@ def held_up(project, change):
     return True
 
 
+UPGRADE = "Hive's `upgrade` skill converts them, or says why it cannot, when the user starts it."
+REDEFINE = "Hive's `specify` skill defines the change again from what the specifications hold now."
+
+
 def print_lacking(lacking):
     for path, what in lacking:
         print("  specs/%s: %d without an ID" % (path, len(what)))
-    print("`validate` without a change names each of them. `assign --living` adds the missing IDs, when that is asked for "
-          "explicitly.")
+    print("`validate` without a change names each of them. " + UPGRADE)
 
 
 def report_fit(change, results, against):
@@ -1902,13 +2165,16 @@ def cmd_validate(project, args):
     if not project.capabilities(args.change):
         print("%s has no delta specifications." % args.change)
         return 0
-    if held_up(project, args.change):
-        return 1
     unit = project.unit(args.change)
     if unit:
         for line in unit.report(details=True):
             print(line)
         print("The migration unit: %s." % unit.statement())
+        if project.without_ids():
+            print("Whether its deltas fit was not judged. This is a comparison of content, not a validation that succeeded.")
+    if held_up(project, args.change):
+        return 1
+    if unit:
         if unit.complete():
             return 0
         if unit.partial():
@@ -1944,7 +2210,7 @@ def check_collection(project):
             fault("specs/", "'%s' is held by more than one element: %s" % (ident, "; ".join(map(str, places))))
     introduced = project.introductions()
     for path, spec in sorted(living.specs.items()):
-        for what, req, scn, lines in spec.texts():
+        for what, req, scn, lines, _ in spec.texts():
             where = "%s of %s" % (what, named("scenario" if scn else "requirement", (scn or req).name, (scn or req).id)) if req else what
             reason = misplaced_list(what, lines)
             if reason:
@@ -1973,11 +2239,14 @@ def check_collection(project):
         if unit.partial():
             fault("changes/%s/" % unit.name, "the staged migration unit stands in specs/ only in part: %s\n%s"
                   % (unit.statement(), "\n".join("  " + l for l in unit.report())))
+    for r in earlier_references(project)[0]:
+        fault(r.file, "a reference by title and path, as they were written before elements had IDs, in %s" % r)
     waiting = []
     for change in project.pending():
         for cap, d in project.deltas(change):
             if lacking and d.earlier():
-                fault("changes/%s/specs/%s" % (change, cap), "it is written in the earlier format\n" + earlier_marks(d.earlier()))
+                fault("changes/%s/specs/%s" % (change, cap), "it is written in the earlier format. " + REDEFINE + "\n"
+                      + earlier_marks(d.earlier()))
         if lacking and project.capabilities(change):
             waiting.append(change)
             continue
@@ -1989,6 +2258,8 @@ def check_collection(project):
                 fault("changes/%s/specs/%s" % (change, cap), p)
     if waiting:
         print("Waiting until every specification in specs/ has its IDs, and neither fitting nor not fitting: " + ", ".join(waiting))
+    if lacking or any(r.target for r in earlier_references(project)[0]):
+        print("What lacks IDs, and a reference by title and path whose target is resolved: " + UPGRADE)
     if found:
         print("%d fault(s) in %d place(s). No file was changed." % (len(found), len(set(found))))
         return 1
@@ -2197,7 +2468,7 @@ class Completing:
         there = self.base.specs.get(cap)
         if d.earlier():
             self.problem(cap, None, "the delta is written in the earlier format and changes something that exists. It is not "
-                                    "completed, and no Before is made for it\n" + earlier_marks(d.earlier()))
+                                    "completed, and no Before is made for it. " + REDEFINE + "\n" + earlier_marks(d.earlier()))
             return None
         for p in d.malformed():
             self.problem(cap, None, p)
@@ -2403,39 +2674,653 @@ def renew(project, change, ident, base, problems):
     return 0
 
 
-def assign_living(project):
-    """Add the missing IDs to the headings in specs/, and nothing else."""
-    ids, plan, report, faults = Ids(project), {}, {}, []
+def missing_ids(project, new, skip=()):
+    """Path -> [(line number, line, kind, name, the new ID)] for each heading in specs/ that has no ID, in their order.
+    `new(kind, path, line, name of the requirement a scenario stands under)` gives the ID."""
+    out = {}
     for path, spec in sorted(project.living().specs.items()):
         text = project.read_exact(os.path.join(project.specs, path))
-        bom = "\ufeff" if text.startswith("\ufeff") else ""
-        lines = to_lines(text[len(bom):])
+        lines = to_lines(text[1:] if text.startswith("\ufeff") else text)
+        for req, scn, heading in spec.elements() if path not in skip else ():
+            if heading.lacks:
+                kind, at = "SCN" if scn else "REQ" if req else "SPEC", scn.at if scn else req.at if req else spec.title_at
+                out.setdefault(path, []).append(
+                    (at, lines[at], kind, heading.name, new(kind, path, bare(lines[at]), req.name if scn else None)))
+    return out
+
+
+def assign_living(project):
+    """Add the missing IDs to the headings in specs/, and nothing else."""
+    ids, plan, faults = Ids(project), {}, []
+    given = missing_ids(project, lambda kind, *_: ids.new(kind))
+    for path, spec in sorted(project.living().specs.items()):
         if not spec.heading:
             faults.append("specs/%s: it has no title '# <Title>', so it cannot be identified" % path)
         faults += ["specs/%s: %s" % (path, p) for p in spec.problems]
         for req, scn, heading in spec.elements():
-            kind = "SCN" if scn else "REQ" if req else "SPEC"
             if heading.damage:
                 faults.append("specs/%s: the heading of %s holds %s: '%s'. It was left as it is" % (
-                    path, named(KIND[kind], heading.name, None), heading.damage, heading.text))
-            if not heading.lacks:
-                continue
-            at = scn.at if scn else req.at if req else spec.title_at
-            ident = ids.new(kind)
-            lines[at] = add_id(lines[at], ident)
-            report.setdefault(path, []).append("%s %s" % (named(KIND[kind], heading.name, None), ident))
-        if path in report:
-            plan[path] = (bom + "".join(lines), "changed")
+                    path, named(KIND["SCN" if scn else "REQ" if req else "SPEC"], heading.name, None), heading.damage, heading.text))
+    for path, found in given.items():
+        text = project.read_exact(os.path.join(project.specs, path))
+        bom = "\ufeff" if text.startswith("\ufeff") else ""
+        lines = to_lines(text[len(bom):])
+        for at, line, _, _, ident in found:
+            lines[at] = add_id(line, ident)
+        plan[path] = (bom + "".join(lines), "changed")
     if plan and not write(project.specs, plan, "No ID was added"):
         return 1
-    for path in sorted(report):
+    for path, found in given.items():
         print("specs/" + path)
-        for line in report[path]:
-            print("  " + line)
-    print("%d ID(s) added in %d file(s)." % (sum(map(len, report.values())), len(report)))
+        for _, _, kind, name, ident in found:
+            print("  %s %s" % (named(KIND[kind], name, None), ident))
+    print("%d ID(s) added in %d file(s)." % (sum(map(len, given.values())), len(given)))
     for f in faults:
         show(f)
     return 1 if faults else 0
+
+
+# ------------------------------------------------------------- converting an earlier format
+
+LEAVE = "leave as written"
+ABOUT = ("Made by `hive.py upgrade --prepare`. For each entry of `places`, set `answer` to one of the IDs under `elements`, or to "
+         "\"%s\". Change nothing else. Nothing reads this file once the conversion is written." % LEAVE)
+
+NOT_LISTED = "%s: the answer '%s' is none of the elements listed for this place"
+OVERTAKEN = ("%s: the answer for `%s` is '%s', and what this conversion puts in makes it a reference to %s.\nLeft like that, the "
+             "next run would find it again, so nothing is written while the two disagree. Ask the user and tell them what was\n"
+             "found: their answer is not changed without their word. To have it converted, the answer is %s. To keep it as "
+             "written,\nthe conversion waits until the sentence or its change is settled with Hive's `specify` skill.")
+
+# An ID that is put into a line: the file, the line and the column in it as they were read, the ID, why it is put there
+# ("heading", "reference", "place" or "Before"), the words it is put behind, and the element it is for.
+Put = collections.namedtuple("Put", "file at column id why words meant")
+
+
+class Faults(Exception):
+    """Why there is no prepared conversion."""
+
+    def __init__(self, faults):
+        super().__init__()
+        self.faults = faults
+
+
+def digest(text):
+    return hashlib.sha256(encode(text)).hexdigest()
+
+
+def conversion_inputs(project):
+    """Path -> text of everything a conversion is prepared from: specs/, each delta in changes/ and each idea.md there."""
+    paths = ["specs/" + p for p in project.markdown(project.specs)]
+    for name in sorted(os.listdir(project.changes)) if os.path.isdir(project.changes) else ():
+        paths += ["changes/%s/specs/%s" % (name, p) for p in project.markdown(os.path.join(project.changes, name, "specs"))]
+        if name in project.pending() and os.path.isfile(os.path.join(project.changes, name, "idea.md")):
+            paths.append("changes/%s/idea.md" % name)
+    return {path: project.read_exact(os.path.join(project.root, *path.split("/"))) for path in paths}
+
+
+def put_in(text, puts):
+    """The text with each ID in brackets behind the words it is for."""
+    bom = "\ufeff" if text.startswith("\ufeff") else ""
+    lines = to_lines(text[len(bom):])
+    for p in sorted(puts, key=lambda p: (p.at, p.column), reverse=True):
+        lines[p.at] = "%s [%s]%s" % (lines[p.at][:p.column], p.id, lines[p.at][p.column:])
+    return bom + "".join(lines)
+
+
+def taken_out(text, puts):
+    """The text without exactly these IDs, or None where one of them does not stand in its place."""
+    bom = "\ufeff" if text.startswith("\ufeff") else ""
+    lines = to_lines(text[len(bom):])
+    for p in sorted(puts, key=lambda p: (p.at, p.column)):      # the earlier ones in the line are out already
+        piece = " [%s]" % p.id
+        if p.at >= len(lines) or not lines[p.at].startswith(piece, p.column):
+            return None
+        lines[p.at] = lines[p.at][:p.column] + lines[p.at][p.column + len(piece):]
+    return bom + "".join(lines)
+
+
+def additions(old, new):
+    """[(column in the old line, ID)] of the IDs the new line has in addition, or None when it differs in anything else."""
+    out, i, j = [], 0, 0
+    while j < len(new):
+        m = RE_ADDED_ID.match(new, j)
+        if m and not old.startswith(m.group(0), i):
+            out.append((i, m.group(1)))
+            j = m.end()
+        elif i < len(old) and old[i] == new[j]:
+            i, j = i + 1, j + 1
+        else:
+            return None
+    return out if i == len(old) else None
+
+
+def starting_points(project):
+    """(file, line of the operation) -> (operation, delta, what it starts from now or None) for each Before of a pending delta."""
+    out = {}
+    for change in project.pending():
+        base = project.base(change)[0] if project.capabilities(change) else None
+        for cap, d in project.deltas(change):
+            for op in () if d.earlier() else d.ops:
+                if op.before is None:
+                    continue
+                found = base.find(op.target) if base and op.target and not id_problem(op.target, (TARGETS[op.what],)) else ()
+                out["changes/%s/specs/%s" % (change, cap), op.at] = (
+                    op, d, present_content(op, found[0]) if len(found) == 1 else None)
+    return out
+
+
+def matches(point):
+    op, _, now = point
+    return now is not None and content(op.before) == content(now)
+
+
+class Request:
+    """The file that carries the IDs drawn for headings and the answers to the places from one call to the next."""
+
+    def __init__(self, path):
+        self.path, self.new = path, not os.path.exists(path)
+        self.data = {"about": ABOUT, "headings": [], "places": [], "files": {}, "prepared": None}
+        if self.new:
+            return
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            sound = all(isinstance(data[k], type(v)) for k, v in self.data.items() if v is not None) \
+                and all({"file", "heading", "below", "id"} <= set(h) for h in data["headings"]) \
+                and all({"place", "words", "line", "answer"} <= set(p) for p in data["places"])
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            raise HiveError("%s cannot be read as a request file: %s" % (path, error))
+        if not sound:
+            raise HiveError("%s is no request file of this command. It was not changed" % path)
+        self.data = data
+
+    def changed(self, inputs):
+        """What is no longer as it was when the file was written, in words."""
+        if self.new:
+            return []
+        before, now = self.data["files"], {path: digest(text) for path, text in inputs.items()}
+        return ["%s %s" % (p, "is new" if p not in before else "is gone" if p not in now else "changed")
+                for p in sorted(set(before) | set(now)) if before.get(p) != now.get(p)]
+
+    def save(self):
+        with open(self.path, "w", encoding="utf-8") as f:
+            f.write(json.dumps(self.data, indent=2, ensure_ascii=True) + "\n")
+
+
+class Conversion:
+    """The whole conversion as texts in memory. Nothing is written to the project here."""
+
+    def __init__(self, root, request, writing=False):
+        self.request, self.writing = request, writing
+        self.inputs = conversion_inputs(Project(root))
+        self.project = Project(root, self.inputs)
+        self.need = Need(self.project)
+        self.changed = request.changed(self.inputs)
+        self.assigned = {}              # (path below specs/, line) -> the ID its heading gets
+        self.puts, self.open, self.left, self.closed = [], [], [], []
+        self.now_match, self.awaited, self.accepted = [], [], []
+        self.texts, self.prepared = {}, None
+
+    def run(self):
+        if not self.need:
+            return self
+        self.headings()
+        self.references()
+        self.places()
+        if self.open:
+            return self
+        self.follow()
+        while self.newly_resolved():
+            self.follow()
+        faults = [NOT_LISTED % (p.key, answer) for p, answer in self.awaited if p not in [a for a, _ in self.accepted]]
+        if faults:
+            raise Faults(faults)
+        self.verify()
+        return self
+
+    # ---- what is put where
+
+    def headings(self):
+        """The IDs of headings: those the request file holds, so that every run gives the same ones."""
+        recorded, ids, entries, faults = list(self.request.data["headings"]), Ids(self.project), [], []
+
+        def ident(kind, path, line, below):
+            entry = {"file": "specs/" + path, "heading": line, "below": below}
+            known = next((h for h in recorded if {k: h[k] for k in entry} == entry), None)
+            if known is None and self.writing:
+                faults.append("%s: '%s' has no ID in the request file" % (entry["file"], line))
+            if known is not None:
+                recorded.remove(known)
+                if id_problem(str(known["id"]), (kind,)) or known["id"] in ids.used:
+                    faults.append("%s: '%s' of the request file is no unused ID for '%s'" % (entry["file"], known["id"], line))
+                ids.used.add(known["id"])
+            entry["id"] = known["id"] if known else ids.new(kind)
+            entries.append(entry)
+            return entry["id"]
+
+        skip = [path for path in self.project.living().specs if self.project.gets_no_ids(path)]
+        for path, found in missing_ids(self.project, ident, skip).items():
+            for at, line, kind, name, new in found:
+                self.assigned[path, at] = new
+                self.puts.append(Put("specs/" + path, at, len(line.rstrip()), new, "heading", bare(line), named(KIND[kind], name, None)))
+        if faults:
+            raise Faults(faults)
+        self.request.data["headings"] = entries
+
+    def ident(self, meant):
+        """The ID that is put behind a title or a path that means this element."""
+        return meant.id or self.assigned[meant.path, meant.at]
+
+    def said(self, meant):
+        """The element with the ID that is put there, also when it gets that ID in this conversion."""
+        return str(Meant(meant.path, meant.kind, meant.name, self.ident(meant), None, meant.above))
+
+    def references(self):
+        for r in self.need.references:
+            self.puts.append(Put(r.file, r.at, r.column, self.ident(r.target), "reference", r.text, self.said(r.target)))
+
+    def places(self):
+        """Every place gets exactly one answer: from the request file, or none yet. Answers are kept where files changed
+        since, as long as the line they are for did not."""
+        given, faults, entries, by_key = self.request.data["places"], [], [], {}
+        for entry in given:
+            if by_key.setdefault(entry["place"], entry) is not entry:
+                faults.append("%s is in the request file more than once" % entry["place"])
+        places = earlier_references(self.project)[1]
+        keys = {p.key for p in places}
+        strict = not self.request.new and not self.changed
+        if strict:
+            faults += ["%s is in the request file, and the files hold no such place" % k for k in by_key if k not in keys]
+        for p in places:
+            choice = {self.ident(m): m for m in p.meant if not m.why}
+            entry = by_key.get(p.key)
+            if not strict and (entry is None or entry["line"] != p.line):       # the line may have moved
+                column = p.key.rsplit(":", 1)[1]
+                moved = [e for e in given if (e["line"], e["words"]) == (p.line, p.text) and e["place"].startswith(p.file + ":")
+                         and e["place"].endswith(":" + column)]
+                entry = moved[0] if len(moved) == 1 else None
+            answer = entry["answer"] if entry else None
+            if entry is None and strict:
+                faults.append("%s has no entry in the request file" % p.key)
+            elif answer is not None and answer != LEAVE and not (isinstance(answer, str) and answer in choice):
+                if strict and choice and isinstance(answer, str):       # it can be what is resolved only with the conversion
+                    self.awaited.append((p, answer))
+                else:
+                    faults += [NOT_LISTED % (p.key, answer)] if strict else []
+                    answer = None
+            elif answer is None and not choice:
+                answer = LEAVE
+            new = {"place": p.key, "words": p.text, "line": p.line, "elements": {i: self.said(m) for i, m in choice.items()}, "answer": answer}
+            if not choice:
+                new["no element"] = "; ".join(sorted({m.why for m in p.meant if m.why})) or "none stands there"
+            entries.append(new)
+            if answer is None:
+                self.open.append(p)
+            elif answer == LEAVE:
+                self.left.append(p)
+            elif answer in choice:
+                self.closed.append((p, choice[answer]))
+                self.puts.append(Put(p.file, p.at, p.column, answer, "place", p.text, self.said(choice[answer])))
+        if faults:
+            raise Faults(faults)
+        self.request.data["places"] = entries
+
+    # ---- the prepared state
+
+    def prepare(self):
+        by_file = {}
+        for p in self.puts:
+            by_file.setdefault(p.file, []).append(p)
+        self.texts = {file: put_in(self.inputs[file], puts) for file, puts in by_file.items()}
+        self.prepared = Project(self.project.root, dict(self.inputs, **self.texts))
+
+    def follow(self):
+        """Each Before that matched gets what the text it quotes got. A change can build on another whose Before has to
+        follow first, so this is repeated until nothing is added."""
+        points, own = starting_points(self.project), list(self.puts)
+        followed = {}
+        for _ in range(len(self.project.pending()) + 1):
+            self.puts = own + [p for puts in followed.values() for p in puts]
+            self.prepare()
+            found = {}
+            for key, (_, _, now) in starting_points(self.prepared).items():
+                if matches(points[key]) and now is not None:
+                    puts = self.of_before(key[0], points[key][0], points[key][1], now)
+                    if puts:
+                        found[key] = puts
+            if found == followed:
+                return
+            followed = found
+
+    def newly_resolved(self):
+        """Takes in the references that are resolved only with what the conversion puts in: a change can then be carried out
+        that could not before. Returns whether there was one more. A place that somebody answered is taken in only with the
+        answer that names this element. Where there was no element to choose, nobody decided anything."""
+        def key(r):
+            return r.file, r.at, r.column
+        known, new, faults = {key(r) for r in self.need.references}, [], []
+        answered = {key(p): (p, answer) for p, answer in [(p, LEAVE) for p in self.left if any(not m.why for m in p.meant)] + self.awaited}
+        for r in Need(self.prepared).references:
+            shift = 0                   # the column in the file, without what is put in before it
+            for p in sorted((p for p in self.puts if (p.file, p.at) == (r.file, r.at)), key=lambda p: p.column):
+                shift += len(p.id) + 3 if p.column + shift < r.column else 0
+            r.column -= shift
+            if key(r) not in known:
+                place, answer = answered.get(key(r), (None, None))
+                if place and answer != r.target.id:
+                    faults.append(OVERTAKEN % (place.key, r.text, answer, r.target, r.target.id))
+                elif place:
+                    self.accepted.append((place, r.target))
+                new.append(r)
+                self.puts.append(Put(r.file, r.at, r.column, r.target.id, "reference", r.text, str(r.target)))
+        if faults:
+            raise Faults(faults)
+        self.need.references += new
+        taken = {key(r) for r in new}
+        self.need.unresolved = [r for r in self.need.unresolved if key(r) not in taken]
+        self.left = [p for p in self.left if key(p) not in taken]
+        return bool(new)
+
+    @staticmethod
+    def of_before(file, op, d, now):
+        """What is put into the lines of a Before so that it quotes what stands there now."""
+        begin, _ = op.before_at
+        first = begin if RE_LABEL.match(bare(d.lines[begin])).group(2) else begin + 1
+        raw, old, new, out = op.before.split("\n"), content(op.before), content(now), []
+        while raw and blank(raw[0]):
+            raw.pop(0)
+            first += 1
+        if len(old) != len(new):
+            raise Faults(["%s: what %s starts from would get another number of lines" % (file, op.label())])
+        for i, (a, b) in enumerate(zip(old, new)):
+            added = additions(a, b)
+            if added is None:
+                raise Faults(["%s: what %s starts from would change in more than its IDs" % (file, op.label())])
+            shift = len(bare(d.lines[first + i])) - len(a)
+            out += [Put(file, first + i, shift + column, ident, "Before", a, op.label()) for column, ident in added]
+        return out
+
+    # ---- the verification
+
+    def verify(self):
+        """Compares the prepared state with the files and with what was to be done, and not with how it was done."""
+        faults, by_file = [], {}
+        for p in self.puts:
+            by_file.setdefault(p.file, []).append(p)
+        for file, text in self.texts.items():
+            if taken_out(text, by_file[file]) != self.inputs[file]:
+                faults.append("%s: without what is added it is not the file that was read" % file)
+
+        wanted = {("specs/" + path, at): i for (path, at), i in self.assigned.items()}
+        lacking = {("specs/" + path, (s or r).at if r else spec.title_at)
+                   for path, spec in self.project.living().specs.items() if not self.project.gets_no_ids(path)
+                   for r, s, heading in spec.elements() if heading.lacks}
+        stands = {("specs/" + path, (s or r).at if r else spec.title_at): heading.id
+                  for path, spec in self.prepared.living().specs.items() for r, s, heading in spec.elements()}
+        for place in sorted(lacking | set(wanted)):
+            if place not in wanted or stands.get(place) != wanted[place]:
+                faults.append("%s, line %d: the heading does not hold the ID it was to get" % (place[0], place[1] + 1))
+
+        found = {}
+        for file, against, _, what, lines, at, whole in every_text(self.prepared):
+            for i, line in enumerate(without_code(lines)):
+                for m in RE_REFERENCE.finditer(line):
+                    shift = len(bare(whole[at + i])) - len(bare(lines[i])) if whole else 0
+                    found[file, at + i, m.start() + shift] = (m.group(1), against, what)
+        settled = [(r, r.target) for r in self.need.references] + self.closed
+        for mention, meant in settled:
+            column = mention.column + 1 + sum(len(p.id) + 3 for p in by_file.get(mention.file, ())
+                                              if p.at == mention.at and p.column < mention.column)
+            ident, against, what = found.get((mention.file, mention.at, column), (None, None, None))
+            held = [m for m in against.elements(meant.path, what == "reason") or () if m.id == ident] if ident else []
+            if len(held) != 1 or not held[0].same(meant):
+                faults.append("%s: `%s` does not refer to %s afterwards" % (mention.key, mention.text, meant))
+        if len([p for p in self.puts if p.why != "Before"]) != len(lacking) + len(settled):
+            faults.append("%d additions were to be made, and %d would be" % (
+                len(lacking) + len(settled), len([p for p in self.puts if p.why != "Before"])))
+
+        points = starting_points(self.prepared)
+        for key, before in starting_points(self.project).items():
+            if matches(before) and not matches(points[key]):
+                faults.append("%s: the Before of %s matched, and would no longer match" % (key[0], before[0].label()))
+            elif matches(points[key]) and not matches(before) and before[2] is not None:
+                self.now_match.append("%s: %s" % (key[0], before[0].label()))
+
+        after = Need(self.prepared)
+        faults += ["specs/%s would still lack IDs" % path for path, _ in after.lacking]
+        faults += ["%s, line %d: `%s` would still be a reference by title and path" % (r.file, r.at + 1, r.text)
+                   for r in after.references]
+        if faults:
+            raise Faults(faults)
+
+    def fingerprint(self):
+        whole = hashlib.sha256()
+        for part in (self.inputs, self.texts):
+            for path in sorted(part):
+                whole.update(("%s\0%s\0" % (path, digest(part[path]))).encode("utf-8", "surrogateescape"))
+            whole.update(b"\0")
+        return whole.hexdigest()[:20]
+
+    def content_of(self):
+        """What is put into which file, without the line numbers: what the user approves."""
+        return {file: [[p.words, p.id] for p in sorted(self.puts, key=lambda p: (p.at, p.column)) if p.file == file]
+                for file in sorted(self.texts)}
+
+    def plan(self):
+        """The files in the order in which they are replaced: first the specifications whose headings get IDs, so that a
+        file which only refers to them follows, and last those with a reference by title and path, by which the need still
+        shows after a write that was cut off."""
+        whys = {}
+        for p in self.puts:
+            whys.setdefault(p.file, set()).add(p.why)
+        order = sorted(self.texts, key=lambda f: (0 if "heading" in whys[f] else 2 if "reference" in whys[f] else 1, f))
+        return [(os.path.join(self.project.root, *f.split("/")), encode(self.texts[f])) for f in order]
+
+    # ---- the summary
+
+    def verdicts(self):
+        """Each pending change with deltas: what validating it says before and after."""
+        def judged(project, change):
+            return None if project.without_ids() else [
+                Problem("specs/%s: %s" % (cap, p), p.kind if isinstance(p, Problem) else "")
+                for cap, o in project.carry_out(change).deltas.items() for p in o.problems]
+
+        put, out = {p.id for p in self.puts if p.why in ("reference", "place")}, {}
+        for change in self.project.pending():
+            if not self.project.capabilities(change):
+                continue
+            before, after = judged(self.project, change), judged(self.prepared, change)
+            unfinished = [p for p in after or () if p.kind in ("draft", "earlier")]
+            if unfinished:
+                text, new = "holds a draft that is not completed, or a delta in the earlier format, and is not judged", [
+                    p for p in after if p not in unfinished and p not in (before or after)]
+            elif after is None:
+                text, new = "could not be judged before, and cannot be judged afterwards", []
+            elif before is None:
+                new = after
+                text = "could not be judged before, and %s" % (
+                    "does not fit. What is said here can have been so before: the cause is not established" if after else "fits")
+            else:
+                new = [p for p in after if p not in before]
+                text = "fitted before, and fits" if not before and not after else "did not fit before, and fits" if not after else \
+                    "did not fit before, and does not, for the same reasons" if not new else "is judged differently"
+            out.setdefault(text, []).append((change, [
+                p + ("\n(the conversion made this visible: the reference was there before, by title and path or in words)"
+                     if before is not None and any("[%s]" % i in p or "'%s'" % i in p for i in put) else "") for p in new]))
+        return out
+
+    def links(self):
+        """Markdown file -> number of inline links with an anchor into a specification whose headings get IDs."""
+        targets = {os.path.normpath(os.path.join(self.project.specs, *path.split("/"))) for path, _ in self.assigned}
+        out = {}
+        for folder, folders, files in os.walk(self.project.root) if targets else ():
+            folders[:] = sorted(f for f in folders if not f.startswith("."))
+            for name in sorted(files):
+                if not name.endswith(".md"):
+                    continue
+                path = os.path.join(folder, name)
+                with open(path, encoding="utf-8", errors="replace") as f:
+                    count = sum(1 for line in f for m in RE_LINK_TO_HEADING.finditer(line)
+                                if os.path.normpath(os.path.join(folder, m.group(1).replace("%20", " "))) in targets)
+                if count:
+                    out[os.path.relpath(path, self.project.root).replace(os.sep, "/")] = count
+        return out
+
+    def show(self):
+        print("WHY A CONVERSION IS NEEDED")
+        for path, what in self.need.lacking:
+            print("  specs/%s: %d heading(s) without an ID" % (path, len(what)))
+        for file, count in sorted(collections.Counter(r.file for r in self.need.references).items()):
+            print("  %s: %d reference(s) by title and path" % (file, count))
+        if self.texts:
+            print("\nFILES TO BE REPLACED, AND WHAT IS PUT INTO THEM. NOTHING ELSE IN THEM CHANGES")
+        for file in sorted(self.texts):
+            count = collections.Counter(p.why for p in self.puts if p.file == file)
+            print("  %s: %s" % (file, ", ".join("%d %s" % (count[why], text) for why, text in (
+                ("heading", "ID(s) at headings"), ("reference", "at references by title and path"), ("place", "at places settled by reading"),
+                ("Before", "in a Before, as in the text it quotes")) if count[why])))
+        settled = self.closed + self.accepted
+        if settled:
+            print("\nPLACES SETTLED BY READING")
+        for p, meant in settled:
+            print("  %s\n    | %s\n    gets behind `%s` the ID of %s" % (p.key, around(p.line, p.column), p.text, self.said(meant)))
+        if self.left:
+            print("\n%d place(s) stay as they are written." % len(self.left))
+        if self.now_match:
+            print("\nTHESE OPERATIONS DID NOT FIT BEFORE AND DO AFTERWARDS: THE ONLY DIFFERENCE WAS AN ID THEIR Before HELD ALREADY")
+            for line in self.now_match:
+                print("  " + line)
+        verdicts = self.verdicts() if self.prepared else {}
+        if verdicts:
+            print("\nPENDING CHANGES, BEFORE AND AFTER")
+        for text, changes in verdicts.items():
+            print("  %s: %s" % (", ".join(name for name, _ in changes), text))
+            for _, problems in changes:
+                for p in problems:
+                    show(p, "    - ")
+        links = self.links() if self.prepared else {}
+        if self.prepared and self.assigned:
+            print("\nLINKS THAT MAY BE AFFECTED: %d in %d file(s)" % (sum(links.values()), len(links)))
+            for file, count in links.items():
+                print("  %s: %d" % (file, count))
+            print("  Searched were the Markdown files of the project, without folders whose name begins with a dot, for inline links "
+                  "with an\n  anchor into a specification whose headings get IDs. Not searched: links written in another form. Whether "
+                  "a link still\n  reaches its heading is not established, and no such file is changed.")
+        self.need.show_left()
+
+
+def refused(faults):
+    print("Not prepared. No file of the project was changed. %d problem(s):" % len(faults))
+    for f in faults:
+        show(f)
+    return 1
+
+
+def cmd_upgrade(project, args):
+    if args.prepare and args.write or bool(args.write) != bool(args.prepared):
+        raise HiveError("give --prepare FILE, or --write FILE with --prepared <the fingerprint that was printed>")
+    path = args.prepare or args.write
+    if not path:
+        need = Need(project)
+        if not need:
+            return nothing_to_convert(need)
+        print("CAN BE CONVERTED")
+        need.show()
+        need.show_left()
+        print("\nNo file was changed. `upgrade --prepare FILE` prepares the conversion and lists the places that may be references.")
+        return 0
+    root = os.path.realpath(project.root)
+    if os.path.realpath(path).startswith(root + os.sep):
+        raise HiveError("the request file belongs outside the project: %s lies in it" % path)
+    if args.write and not os.path.exists(path) and Need(project):
+        raise HiveError("there is no request file %s; `upgrade --prepare` makes one" % path)
+    request = Request(path)
+    return (write_conversion if args.write else prepare_conversion)(Conversion(project.root, request, bool(args.write)), args)
+
+
+def prepare_conversion(work, args):
+    try:
+        work.run()
+    except Faults as error:
+        return refused(error.faults)
+    if not work.need:
+        return nothing_to_convert(work.need)
+    data, before = work.request.data, work.request.data["prepared"]
+    data["files"] = {path: digest(text) for path, text in work.inputs.items()}
+    if not work.open:
+        data["prepared"] = work.content_of()
+    work.request.save()
+    if work.changed:
+        print("CHANGED SINCE THE REQUEST FILE WAS WRITTEN")
+        for line in work.changed:
+            print("  " + line)
+        print()
+    work.show()
+    if work.open:
+        print("\nPLACES WITHOUT AN ANSWER: %d OF %d" % (len(work.open), len(data["places"])))
+        for p in work.open:
+            print("  %s  `%s`" % (p.key, p.text))
+        print("\nNot prepared yet. No file of the project was changed. Answer each of these in %s, then run this again." % args.prepare)
+        return 0
+    if before is not None:
+        print("\nThe files to be replaced and what is put into them are %s in the last preparation." % (
+            "the same as" if before == data["prepared"] else "NOT the same as"))
+    print("\nPrepared and verified. No file of the project was changed.\nFingerprint: %s" % work.fingerprint())
+    return 0
+
+
+def write_conversion(work, args):
+    refused_ = "Not converted: %s. No file was changed."
+    if not work.need:
+        return nothing_to_convert(work.need)
+    if work.changed:
+        print(refused_ % "these are no longer what the conversion was prepared from")
+        for line in work.changed:
+            print("  " + line)
+        print("`upgrade --prepare %s` prepares it again and keeps the answers to places whose line did not change." % args.write)
+        return 1
+    try:
+        work.run()
+    except Faults as error:
+        return refused(error.faults)
+    if work.open:
+        return refused(["%s has no answer" % p.key for p in work.open])
+    if work.fingerprint() != args.prepared:
+        print(refused_ % "the request file gives another conversion than the one with the fingerprint '%s'" % args.prepared)
+        return 1
+    try:
+        write_files(work.plan())
+    except WriteFailed as error:
+        print("Not converted: %s." % error)
+        return 1
+    print("CONVERTED")
+    for file in sorted(work.texts):
+        print(file)
+        for p in sorted((p for p in work.puts if p.file == file), key=lambda p: (p.at, p.column)):
+            print("  line %d: %s" % (p.at + 1, {
+                "heading": "%s %s" % (p.meant, p.id), "Before": "%s in the Before of %s" % (p.id, p.meant),
+                "reference": "`%s` refers to %s" % (p.words, p.meant),
+                "place": "`%s` refers to %s, settled by reading" % (p.words, p.meant)}[p.why]))
+    print("%d ID(s) put into %d file(s), %d of them at headings." % (
+        len(work.puts), len(work.texts), sum(1 for p in work.puts if p.why == "heading")))
+    if work.need.show_left():
+        print("\nThe project is not up to date: what remains is listed here.")
+    try:
+        os.remove(work.request.path)
+    except OSError as error:
+        print("The request file was not removed: %s" % error)
+    print("Nothing was committed.")
+    return 0
+
+
+def nothing_to_convert(need):
+    left = bool(need.unresolved or need.earlier or need.staged)
+    print("Nothing can be converted now, and the project is not up to date: what remains is listed here." if left else
+          "Nothing is to be converted: no specification and no delta is in an earlier format.")
+    need.show_left()
+    print("No file was changed.")
+    return 0
 
 
 # ---------------------------------------------------------- status and relations
@@ -2625,6 +3510,12 @@ def cmd_status(project, args):
     units = [u for u in project.units() if u.partial()]
     if lacking:
         report["specifications_without_ids"] = {path: what for path, what in lacking}
+    by_title = {}
+    for r in earlier_references(project)[0]:
+        by_title.setdefault(r.file, []).append(r)
+    if by_title:
+        report["references_by_title_and_path"] = {
+            file: {"references": len(found), "resolved": sum(1 for r in found if r.target)} for file, found in by_title.items()}
     if units:
         report["migration_units_in_part"] = [
             {"directory": "changes/%s/" % u.name, "state": u.statement(),
@@ -2658,6 +3549,13 @@ def cmd_status(project, args):
         print("\nSPECIFICATIONS WITHOUT IDS")
         print("Whether a delta fits is not said while they lack them, and no change to specifications can be finished.")
         print_lacking(lacking)
+    if by_title:
+        count = sum(map(len, by_title.values()))
+        print("\nREFERENCES BY TITLE AND PATH, AS THEY WERE WRITTEN BEFORE ELEMENTS HAD IDS")
+        for file, found in by_title.items():
+            print("  %s: %d" % (file, len(found)))
+        print("No check sees where these %d lead, and everything else goes on. `validate` without a change names each. Where the "
+              "target\nis resolved, " % count + UPGRADE.replace("them", "it"))
     print("\nThese are facts read from the files. Whether a change is ready for an activity is not judged here.")
     return 0
 
@@ -2682,6 +3580,12 @@ def touched(d):
 def shortened(line):
     line = line.strip()
     return line if len(line) <= 110 else line[:107] + "..."
+
+
+def around(line, column):
+    """The part of a line around a column, long enough to see how the words there are meant."""
+    begin, end = max(0, column - 160), column + 100
+    return ("..." if begin else "") + line[begin:end].strip() + ("..." if end < len(line) else "")
 
 
 def cmd_related(project, args):
@@ -2762,7 +3666,7 @@ def list_references(project, ident):
     living = project.living()
     places, to, frm = [str(e) for e in living.find(ident) + living.misheld(ident)], [], []
     for path, spec in sorted(living.specs.items()):
-        for what, req, scn, lines in spec.texts():
+        for what, req, scn, lines, _ in spec.texts():
             where = "specs/%s: %s" % (path, "%s of %s" % (what, named("scenario" if scn else "requirement", (scn or req).name,
                                                                       (scn or req).id)) if req else what)
             holders = {spec.id, req and req.id, scn and scn.id}
@@ -2782,7 +3686,7 @@ def list_references(project, ident):
                     frm += [(i, "%s: Depends on" % here) for i in op.depends]
                 if ident in op.depends:
                     to.append("%s: %s depends on it" % (here, op.label()))
-                for what, element, lines in op.texts():
+                for what, element, lines, _ in op.texts():
                     where = "%s: %s of %s" % (here, what, op.label())
                     parents = {element, op.creates, op.id, op.target, op.parent and op.parent.target, d.target}
                     for found, _ in references(lines):
@@ -2860,6 +3764,13 @@ def main(argv=None):
     p = sub.add_parser("withdraw", help="remove from specs/ the written part of a migration unit that was interrupted")
     p.add_argument("unit", help="the staging directory, .<name>.hive-migrate")
     p.set_defaults(run=cmd_withdraw)
+
+    p = sub.add_parser("upgrade", help="what is in an earlier format; with --prepare and --write, its conversion")
+    p.add_argument("--prepare", metavar="FILE", help="prepare and verify the conversion; FILE, outside the project, holds the "
+                   "places that may be references and takes the answers to them")
+    p.add_argument("--write", metavar="FILE", help="write the conversion that was prepared with FILE")
+    p.add_argument("--prepared", metavar="FINGERPRINT", help="with --write: the fingerprint of the conversion that was approved")
+    p.set_defaults(run=cmd_upgrade)
 
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):

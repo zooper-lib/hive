@@ -31,7 +31,7 @@ An independent review of a change: one of its work products, the consistency bet
 
 1. **Find the change.** The user names it, or look in `changes/`; when more than one fits, ask.
 2. **Settle the subject.** The user says what is to be reviewed, or recommend a subject from where the change stands: usually the work product that was completed last and that the next activity will build on. Do not review a work product whose `Open Questions` still lists questions as if it were finished; say that it is unfinished.
-3. **Run Hive's script,** [hive.py](../../scripts/hive.py), from the root of the project: `python3 <path to hive.py> status <name>` names the changes this one depends on. Tell the user when it cannot be run, when specifications lack IDs, so that no delta can be checked until they ask for `assign --living`, and when a migration unit stands only in part. The review reads on, and relies on nothing in such a unit.
+3. **Run Hive's script,** [hive.py](../../scripts/hive.py), from the root of the project: `python3 <path to hive.py> status <name>` names the changes this one depends on. Tell the user when it cannot be run, when specifications lack IDs, so that no delta can be checked until they start Hive's `upgrade` skill, and when a migration unit stands only in part. The review reads on, and relies on nothing in such a unit.
 4. **Do not read the session logs** of the change, and do not hand them to anyone. The one log this skill reads is its own `hive-review.log.md`, when a review that was interrupted while settling its findings is continued. A reviewer never receives any session log, that one included.
 
 ## Subjects and reviewers

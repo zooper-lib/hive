@@ -174,8 +174,8 @@ class Tier1(unittest.TestCase):
         files = plugin_files()
         self.assertEqual(sorted(set(f.split("/")[1] for f in files)),
                          [".claude-plugin", ".codex-plugin", "LICENSE", "claude-code", "docs", "scripts", "skills"])
-        self.assertEqual(len([f for f in files if re.match(r"^plugin/skills/[^/]+/SKILL\.md$", f)]), 12)
-        self.assertEqual(len(set(f.split("/")[2] for f in files if f.startswith("plugin/skills/"))), 12)
+        self.assertEqual(len([f for f in files if re.match(r"^plugin/skills/[^/]+/SKILL\.md$", f)]), 13)
+        self.assertEqual(len(set(f.split("/")[2] for f in files if f.startswith("plugin/skills/"))), 13)
         self.assertEqual([f for f in files if f.split("/")[1] in (".claude-plugin", ".codex-plugin")],
                          ["plugin/.claude-plugin/plugin.json", "plugin/.codex-plugin/plugin.json"])
 

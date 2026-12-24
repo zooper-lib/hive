@@ -149,6 +149,11 @@ A reference in a change that cannot be carried out, confirmed by the owner on 20
 - **Where a pending change is a draft or does not fit, a reference by title and path in it is resolved against what the change starts from together with what it adds, and only where no operation of the change renames or removes anything in the specification named.** Otherwise it is established and not resolved, stays visible, and is not converted. An unrelated rename in the same specification delays the conversion. Accepted.
 - **Proportion for the rest of the change:** a safe, visible limitation before machinery for a rare case; no infrastructure for future formats; an optional capability that proves disproportionately expensive is simplified or dropped on a recommendation.
 
+What a conversion makes resolvable, confirmed by the owner on 2026-12-24 ([D195](../../docs/design/decisions.md#d195-a-conversion-takes-in-what-it-makes-resolvable-2026-12-24)):
+
+- **A reference by title and path that is resolved only through the conversion belongs to the same conversion,** so that the next invocation finds nothing to convert, without an exception. One preparation, one summary, one approval and one write.
+- **An explicit decision to leave a place as written is respected** ([D196](../../docs/design/decisions.md#d196-a-decision-to-leave-a-place-as-written-is-not-overridden-2026-12-24)): where the conversion makes a reference resolvable there, the conflict is said before anything is written, and nothing is written while the decision stands. A place the script left by itself, because it offered no usable element, is no decision.
+
 Established constraints: `scripts/hive.py` needs only Python 3.8 and the standard library, and it carries out and reports while judgment stays with the skill (D67). IDs are assigned only by the script (D93).
 
 ## Exclusions

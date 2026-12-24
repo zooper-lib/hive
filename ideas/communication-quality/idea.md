@@ -49,6 +49,8 @@ Assertion 14 of `direct-start` in `evals/specify/skill/evals.json` covers it and
 
 **Decided by the owner on 2026-12-23:** this is a known gap between the specification and what was observed, and `identify-specification-elements` is closed with it. Whether a requirement mentioned only in passing always has to be called by its exact name is a product decision for the change that takes up this idea. Until then the specification and the assertion stay as they are.
 
+**In other activities too** (2026-12-23, change `upgrade-project-files`): graders recorded in six of ten runs that a requirement is named without what it says: three runs with the new skill or after the change, one before it and two without the skill. There the names are used and the explanation is missing, mostly for a requirement touched on in passing, such as *Club archiving* in the summary of a conversion, where a reference in it gets an ID. No assertion asks about it (`evals/results.md`, "Upgrading Hive project files").
+
 ### Two decisions of consequence in the first message
 
 `specify` says that questions which need a discussion are named in the first message and not yet asked. In the last run of `direct-start` two of them were laid out there with their alternatives, one with a recommendation. The user's short answer settled one and left the other open. A grader recorded it as a violation of `Decision of consequence`. Where naming a question ends and putting it begins is not said.

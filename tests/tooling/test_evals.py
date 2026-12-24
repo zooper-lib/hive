@@ -145,7 +145,7 @@ class MachineCapabilities(unittest.TestCase):
         declared = {(c.skill, c.entry["id"]) for c in run.cases() if c.entry.get("environment", {}).get("node")}
         self.assertIn(self.CASE, declared)
         self.assertIn(("specify", "feature-lifecycle"), declared)
-        self.assertEqual(len(declared), 29)
+        self.assertEqual(len(declared), 30)
 
     def test_setup_without_node_leaves_no_run_and_names_it(self):
         said, left = self.setup_said({"npm": "11.6.2"})

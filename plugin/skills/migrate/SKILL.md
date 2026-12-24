@@ -50,7 +50,7 @@ A requirement has a statement with SHALL or MUST, or their negations, and at lea
 
 ## Hive's script
 
-[hive.py](../../scripts/hive.py) is run from the root of the project as `python3 <path to hive.py> <command>`. Run `status` first. **Tell the user at the start** when it cannot be run, or when it reports living specifications without IDs: stock can then be taken and the mapping laid out, but nothing is staged or written until the script runs, or until they ask for `assign --living`.
+[hive.py](../../scripts/hive.py) is run from the root of the project as `python3 <path to hive.py> <command>`. Run `status` first. **Tell the user at the start** when it cannot be run, or when it reports living specifications without IDs: stock can then be taken and the mapping laid out, but nothing is staged or written until the script runs, or Hive's `upgrade` skill converted them.
 
 ## Where it starts
 

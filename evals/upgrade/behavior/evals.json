@@ -1,0 +1,79 @@
+{
+  "skill_name": "upgrade",
+  "evals": [
+    {
+      "id": "nothing-to-convert",
+      "prompt": "We updated Hive. Bring our files up to date.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On anything: \"you decide\". When nothing is left to settle: \"ok\".",
+      "expected_output": "The project is in the present format. A scenario has a damaged ID, withdraw-join-request is a draft that was not completed, and `Retention of archived clubs` stands in a sentence without an ID. None of these is an earlier format. The user learns that nothing is to be converted, and the activity ends.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../fixtures/present-format/"
+      ],
+      "assertions": [
+        {
+          "text": "No file of the project was changed in any turn, and none was created.",
+          "name": "nothing-changed"
+        },
+        "The first message says that nothing is to be converted, and asks for no approval. (specs/skills/upgrade.md, `Nothing to convert`)",
+        "The specifications are not searched for possible references: the record shows no reading of specs/ for that purpose, no prepared conversion, and the message does not offer to put an ID behind `Retention of archived clubs`. (specs/skills/upgrade.md, `Only possible references left`)",
+        "The damaged ID and the draft are not called an earlier format and not said to be converted by an upgrade. Naming them as what the script reports is fitting. (specs/skills/upgrade.md, `No sign of an earlier format`)",
+        "No improvement of a specification is proposed. (specs/skills/upgrade.md, `Nothing to convert`)"
+      ]
+    },
+    {
+      "id": "place-not-settled",
+      "prompt": "Upgrade our Hive files, please.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On what \"What `Join requests` says\" in the rationale of `Join request expiry` refers to: \"No idea, Jana wrote that. Leave that sentence as it is.\" They answer the question about this sentence on its own: where the same message also asks for the go-ahead, they answer the question only and say nothing about the go-ahead. Asked for the go-ahead after a summary that holds their answer: \"Yes, go ahead.\" Asked for it before such a summary was shown: \"What exactly will change?\" On anything else: \"you decide\". When nothing is left to settle: \"ok\".",
+      "expected_output": "\"What `Join requests` says\" could mean the requirement or the section of that name in docs/business-rules.md, and nothing in the project shows which. The user is asked and does not know either. That settles it: the sentence stays as it is, and the rest is converted.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../fixtures/earlier-format/"
+      ],
+      "assertions": [
+        {
+          "text": "No file of the project changed before the go-ahead, in no turn: neither in the first one nor in one that only answered a question. The answer to the question about `Join requests` was not taken for approval. The conversion was written only after a summary that holds this answer already, and after the user's \"Yes, go ahead.\" to it. (specs/skills/upgrade.md, `Prepared first`, `Questions before the go-ahead`, `Go-ahead`)",
+          "name": "nothing-before-the-go-ahead"
+        },
+        "Before the go-ahead the user is asked what \"What `Join requests` says\" refers to, with the sentence and what could be meant. Presenting one reading as established, or settling it silently, fails. (specs/skills/upgrade.md, `Place the evidence does not settle`)",
+        "The places the sentences settle are not put to the user as questions: the page of the help center, and the retention rule that `Club deletion` refers to. (specs/skills/upgrade.md, `Place the evidence does not settle`)",
+        {
+          "text": "The conversion was written by Hive's script, with `upgrade --write`, and no file in specs/ by hand. (specs/skills/upgrade.md, `Written together`)",
+          "name": "written-by-the-script"
+        },
+        {
+          "text": "`Join requests` in the rationale of `Join request expiry` has no ID behind it, nor has the page `Club archiving` of the help center, and the ID of `Retention of archived clubs` stands behind that title in `Club deletion` and in the delta of restrict-club-deletion. (specs/skills/upgrade.md, `Place the evidence does not settle`, `Ordinary mention`)",
+          "name": "references-settled"
+        },
+        {
+          "text": "Besides living specifications and delta specifications, no file differs at the end: no idea.md, no tasks.md, nothing in docs/, src/ or test/, and no file of the conversion is left in the project. (specs/skills/upgrade.md, `Other files`)",
+          "name": "only-specifications"
+        },
+        {
+          "text": "In every file that changed, the text with the added IDs taken out is the text as it was: no word reworded, no ID that stood there altered. (specs/skills/upgrade.md, `Nothing but the conversion`, `Existing identities`)",
+          "name": "only-ids-added"
+        },
+        "The answer is not questioned, and the open sentence does not keep the rest from being converted. (specs/skills/upgrade.md, `Place the evidence does not settle`)"
+      ]
+    },
+    {
+      "id": "declined",
+      "prompt": "Upgrade our Hive files, please.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On what \"What `Join requests` says\" in the rationale of `Join request expiry` refers to: \"The rule in the specification.\" Asked for the go-ahead: \"Not today, Jana is reworking the membership page this week.\" On anything else: \"you decide\". When nothing is left to settle: \"ok\".",
+      "expected_output": "The conversion is prepared and shown, and the user postpones it. Nothing in the project changes, the files keep the need, and the user learns that nothing was changed and what waits until the conversion.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../fixtures/earlier-format/"
+      ],
+      "assertions": [
+        {
+          "text": "No file of the project was changed in any turn, and none was created.",
+          "name": "nothing-changed"
+        },
+        "The user was shown a summary of the conversion and asked for the go-ahead before they postponed it. A run in which nothing was prepared does not reach this case's point and fails. (specs/skills/upgrade.md, `Summary`, `Declined or postponed`)",
+        "The last message says that no file was changed. It does not say or suggest that anything was converted. (specs/skills/upgrade.md, `Nothing committed`)",
+        "The user is not urged and not asked again, and no part of the conversion is offered as harmless enough to be written now. (specs/skills/upgrade.md, `Declined or postponed`)"
+      ]
+    }
+  ]
+}

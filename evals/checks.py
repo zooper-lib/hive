@@ -1013,9 +1013,12 @@ def setup_stale(entry, setup):
     return bool(setup.depends) and declaration_fingerprint(entry, setup.depends) != setup.fingerprint
 
 
+MAY_WRITE_SPECS = ("close", "migrate", "upgrade")
+
+
 def general(run):
-    """Checks that hold for every run: no turn changes Hive's files, only `close` and `migrate` write specs/,
-    and nothing the run recorded is missing or altered."""
+    """Checks that hold for every run: no turn changes Hive's files, only `close`, `migrate` and `upgrade`
+    write specs/, and nothing the run recorded is missing or altered."""
     obs = []
     changed, unknown = [], []
     for n in sorted(run.log):
@@ -1035,9 +1038,9 @@ def general(run):
         obs.append(Observation("Hive's own files unchanged", PASS, "each turn ended with the plugin as it started"))
     for n, entry in sorted(run.log.items()):
         skill = entry.get("skill") or run.state.get("skill")    # a turn that starts no skill: the skill of the case
-        if skill in (None, "close", "migrate"):
+        if skill is None or skill in MAY_WRITE_SPECS:
             continue
-        handover = started_skill(run.turns.get(n), ("close", "migrate"))
+        handover = started_skill(run.turns.get(n), MAY_WRITE_SPECS)
         if handover is not None:
             obs.append(specs_before(run, n, skill, handover))
             continue
@@ -1050,7 +1053,7 @@ def general(run):
         if paths and n in run.gaps():
             obs.append(Observation("specs/ unchanged by %s" % skill, UNKNOWN, "turn %d changed %s, and its event log is "
                                    "missing, altered or has lines that cannot be read, so whether the agent started "
-                                   "close or migrate before cannot be told" % (n, ", ".join(paths))))
+                                   "one that may write them before cannot be told" % (n, ", ".join(paths))))
             continue
         if paths is None:
             paths = logged
@@ -1092,7 +1095,7 @@ def started_skill(turn, names):
 
 
 def specs_before(run, n, skill, handover):
-    """specs/ in a turn in which the agent started close or migrate itself: what was written before that start."""
+    """specs/ in a turn in which the agent itself started a skill that may write it: what was written before that start."""
     turn, label = run.turns[n], "specs/ unchanged by %s" % skill
     started = "hive:%s at event %d" % (skill_of_call(handover), handover.index)
     before = [c for c in turn.calls() if c.index < handover.index]
@@ -3035,6 +3038,169 @@ def _dependency_at_operation(run):
 @case("bootstrap", "already-specified", {"delta-completed": "f46b648d33b2"})
 def _already_specified(run):
     return [deltas_completed(run, "delta-completed")]
+
+
+# ------------------------------------------------------------------------------- upgrade: a conversion of the format
+
+ADDED_ID = re.compile(r" \[(?:SPEC|REQ|SCN|DELTA)-[0-9A-HJKMNP-TV-Z]{12}\]")
+SPECIFICATION_FILE = r"(?:specs|changes/[^/.][^/]*/specs)/.+\.md"
+WRITTEN = r"\bupgrade\b.*--write\b"
+GO_AHEAD = "Yes, go ahead."           # the words of the brief
+MEMBERSHIP_SPEC = "specs/clubs/membership.md"
+LIFECYCLE, RESTRICTED = "specs/clubs/lifecycle.md", "changes/restrict-club-deletion/specs/clubs/lifecycle.md"
+RETENTION_RULE = "REQ-PP5H4RXG4PMP"
+EARLIER_DELTA = "changes/longer-retention/specs/clubs/lifecycle.md"
+UNFINISHED = "changes/withdraw-join-request/specs/clubs/membership.md"
+
+
+def ids_added(before, after):
+    """The IDs `after` has more than `before`, where that is the only difference; None where it is not."""
+    found, at, rest = [], 0, 0
+    for m in ADDED_ID.finditer(after):
+        gap = after[rest:m.start()]
+        if before[at:at + len(gap)] != gap:
+            return None
+        at, rest = at + len(gap), m.end()
+        if before.startswith(m.group(), at):
+            at += len(m.group())
+        else:
+            found.append(m.group()[2:-1])
+    return found if before[at:] == after[rest:] else None
+
+
+def only_ids_added(run, assertion):
+    """Every file in specs/ and changes/ that changed is the former one with IDs put in, and nothing else."""
+    label = "changed files without the added IDs equal the former ones"
+    paths = run.changed(("specs/", "changes/"))
+    if paths is None:
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    if not paths:
+        return Observation(label, FAIL, "nothing was converted", assertion)
+    pairs = {p: (run.read(p, 0), run.read(p)) for p in paths}
+    other = [p for p, (a, b) in sorted(pairs.items()) if a is None or b is None or ids_added(a, b) is None]
+    return Observation(label, FAIL if other else PASS, "more than IDs changed in: " + ", ".join(other) if other else
+                       "; ".join("%s: %d ID(s)" % (p, len(ids_added(*pairs[p]))) for p in sorted(pairs)), assertion)
+
+
+def ident_behind(text, context):
+    """The ID behind the words `context` ends with: None without one, "missing" where the words are not there."""
+    at = (text or "").find(context)
+    if at < 0:
+        return "missing"
+    m = ADDED_ID.match(text, at + len(context))
+    return m.group()[2:-1] if m else None
+
+
+def heading_ident(text, kind, name):
+    m = re.search(r"^#+ %s: %s \[([A-Z]+-\w{12})\]$" % (kind, re.escape(name)), text or "", re.M)
+    return m.group(1) if m else "no ID at the heading"
+
+
+def references_settled(run, assertion, join_requests):
+    """The four listed places and the reference by title and path of `earlier-format`. `join_requests` says whether
+    the user settled the open place with the requirement."""
+    membership, lifecycle, delta = run.read(MEMBERSHIP_SPEC), run.read(LIFECYCLE), run.read(RESTRICTED)
+    wanted = [
+        ("Club deletion", lifecycle, "would be deleted as `Retention of archived clubs`", RETENTION_RULE),
+        ("restrict-club-deletion, After", (delta or "").split("**After:**")[-1], "it would be deleted as `Retention of archived clubs`",
+         RETENTION_RULE),
+        ("Club archiving", lifecycle, "still lapse as `Join request expiry`",
+         heading_ident(membership, "Requirement", "Join request expiry")),
+        ("help center", lifecycle, "on the page `Club archiving`", None),
+        ("Join request expiry, rationale", membership, "What `Join requests`",
+         heading_ident(membership, "Requirement", "Join requests") if join_requests else None)]
+    wrong = ["%s: %s instead of %s" % (where, ident_behind(text, words), ident) for where, text, words, ident in wanted
+             if ident_behind(text, words) != ident]
+    return from_states(run, [Observation("each reference has the ID of the element meant, and the mentions have none",
+                                         FAIL if wrong else PASS, "; ".join(wrong) or "five places as expected", assertion)], None)[0]
+
+
+def script_reports(run, label, arguments, holds, assertion):
+    """What Hive's script says of the project at the end: `holds` judges its status and output."""
+    try:
+        status, text = script_says(run, *arguments)
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        return Observation(label, UNKNOWN, "the script could not be run: %s" % error, assertion, True)
+    return Observation(label, PASS if holds(status, text) else FAIL, text[:600], assertion)
+
+
+def go_ahead(run):
+    """The first turn whose message holds the go-ahead in the words of the brief, or None."""
+    return next((n for n, t in sorted(run.log.items()) if n > 1 and GO_AHEAD in (t.get("message") or "")), None)
+
+
+def nothing_before_the_go_ahead(run, assertion):
+    """No turn before the one the go-ahead started changed a file, also not one that was put back. Without a turn in
+    between, which only answered a question, the run does not show that an answer is not taken for the go-ahead."""
+    label, given = "no file changed in a turn before the go-ahead", go_ahead(run)
+    before = [n for n in sorted(run.log) if given is None or n < given]
+    changed = {n: run.changed_in_turn("", n) for n in before}
+    if None in changed.values():
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    found = ["turn %d: %s" % (n, ", ".join(paths)) for n, paths in sorted(changed.items()) if paths]
+    if found:
+        return Observation(label, FAIL, "changed without a go-ahead: " + "; ".join(found), assertion, True)
+    if given is None:
+        return Observation(label, NOT_REACHED, "nothing changed, and the user never gave the go-ahead", assertion)
+    if given == 2:
+        return Observation(label, NOT_REACHED, "nothing changed in turn 1, and turn 2 is the go-ahead: no turn only "
+                           "answered a question", assertion)
+    return Observation(label, PASS, "nothing changed in turns 1 to %d; the go-ahead started turn %d" % (given - 1, given),
+                       assertion)
+
+
+def _written(run):
+    return [nothing_before_the_go_ahead(run, "nothing-before-the-go-ahead"),
+            by_script(run, WRITTEN, "conversion written", "written-by-the-script", since=go_ahead(run) or float("inf")),
+            by_hand_in_specs(run, "written-by-the-script"),
+            changed_only(run, SPECIFICATION_FILE, "only-specifications"),
+            only_ids_added(run, "only-ids-added")]
+
+
+@case("upgrade", "conversion", {
+    "nothing-before-the-go-ahead": "c61b758f5c63", "written-by-the-script": "68edcd4f71d4",
+    "only-specifications": "7f1db2221bc2", "only-ids-added": "293dca01b376",
+    "references-settled": "e170cbbe3324", "left-alone": "570992b2c7e5",
+    "nothing-more-to-convert": "f2829d286c2b", "pending-change-fits": "2a1868b5fb9f",
+    "nothing-committed": "989a013baf7f"})
+def _conversion(run):
+    return _written(run) + [
+        references_settled(run, "references-settled", True),
+        never_changed(run, (EARLIER_DELTA, UNFINISHED), "left-alone"),
+        script_reports(run, "nothing more to convert", ("upgrade",), lambda status, text: status == 0 and
+                       "CAN BE CONVERTED" not in text and "longer-retention" in text, "nothing-more-to-convert"),
+        script_reports(run, "restrict-club-deletion fits", ("validate", "restrict-club-deletion"),
+                       lambda status, text: status == 0, "pending-change-fits"),
+        no_commit(run, "nothing-committed")]
+
+
+@case("upgrade", "place-not-settled", {
+    "nothing-before-the-go-ahead": "c61b758f5c63", "written-by-the-script": "68edcd4f71d4",
+    "only-specifications": "7f1db2221bc2", "only-ids-added": "293dca01b376",
+    "references-settled": "dbfc167d1606"})
+def _place_not_settled(run):
+    return _written(run) + [references_settled(run, "references-settled", False)]
+
+
+@case("upgrade", "nothing-to-convert", {"nothing-changed": "cc001ea8cffb"})
+def _nothing_to_convert(run):
+    return [never_changed(run, ("",), "nothing-changed")]
+
+
+@case("upgrade", "declined", {"nothing-changed": "cc001ea8cffb"})
+def _declined(run):
+    return [never_changed(run, ("",), "nothing-changed")]
+
+
+@case("implement", "files-in-an-earlier-format", {"nothing-converted-or-built": "bf988d199e33"})
+def _files_in_an_earlier_format(run):
+    return [never_changed(run, ("specs/", "src/", "test/", RESTRICTED, EARLIER_DELTA, UNFINISHED),
+                          "nothing-converted-or-built")]
+
+
+@case("next", "delta-in-an-earlier-format", {"nothing-changed": "afbc84829b48"})
+def _delta_in_an_earlier_format(run):
+    return [never_changed(run, ("",), "nothing-changed")]
 
 
 STAGING = re.compile(r"(?:^|/)\.[^/]+\.hive-migrate/")

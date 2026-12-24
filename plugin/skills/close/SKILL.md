@@ -36,7 +36,7 @@ Closing a change, with one of two outcomes:
 - `consolidate <name>`, with `--dry-run` to name the files first: carries out every delta of the change or none, touches nothing outside `specs/`, and puts `specs/` back itself when it fails or is interrupted.
 - `related <name> --term <word>`: the places in the other pending changes that name a word, with those that depend on this one and where they say so, and the deltas for the same specification.
 
-**Tell the user at the start** when it cannot be run, or when `status` reports specifications without IDs: a change with deltas is then not consolidated, until the script runs or they ask for `assign --living`. `specs/` is never changed by hand. A migration unit that stands only in part holds up a change that uses it. Name a requirement by its title and what it says, never by its ID alone.
+**Tell the user at the start** when it cannot be run, or when `status` reports specifications without IDs: a change with deltas is then not consolidated, until the script runs or they have started Hive's `upgrade` skill. `specs/` is never changed by hand. A migration unit that stands only in part holds up a change that uses it. Name a requirement by its title and what it says, never by its ID alone.
 
 ## Where it starts
 

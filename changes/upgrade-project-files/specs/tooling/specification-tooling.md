@@ -89,7 +89,7 @@ The tooling SHALL recognize a reference that names a requirement or scenario by 
 #### Scenario: Target that is not resolved [SCN-GJW715JRKTAY]
 - **WHEN** more than one requirement or scenario of the specification has the title, or the element has no valid ID and will get none in the same conversion, a damaged ID included
 - **THEN** the reference is reported as one whose target cannot be resolved, with the reason, and nothing is chosen
-- **AND** an element that gets its ID in the same conversion is resolved by that ID
+- **AND** an element that gets its ID in the same conversion is resolved by that ID, and in a conversion, whether a change can be carried out is judged with everything the conversion puts in, as What is written [SCN-7P9G99N6ZPGW] says
 - **AND** a reference in a pending change that cannot be carried out is not resolved either, where an operation of the change renames or removes something in the specification named, also something else than the element, where its delta for that specification cannot be read, or where there is no state the change starts from
 - **AND** whether the title names an element is then judged by the specification as the change starts from it, or as it stands in `specs/` where there is no such state, and by what the change adds: a title found in neither establishes no reference, as Inline code that is no title [SCN-ANQ65742SMSB] says
 
@@ -153,6 +153,7 @@ The tooling SHALL write a conversion into the present format only when that is a
 - **WHEN** a conversion is asked for
 - **THEN** every element of a living specification without an ID gets one, as Random and unique [SCN-7Z6Z0VCD188M] says, the ID of its target is put behind the title of every reference by title and path that is resolved, and the ID of the element named is put behind each title or path at the places given with the request
 - **AND** the same is done in what the pending deltas in the present format add or rewrite, also in a draft that was not completed: putting an ID behind a title or a path there does not complete the draft
+- **AND** a reference by title and path whose target is resolved only with what the conversion puts in, because a change can then be carried out that could not before, is part of the same conversion and of what is shown before it is written, except as Answer that a resolved reference contradicts [SCN-M98M4J8H243P] says
 - **AND** nothing else in these files changes, and an ID that stands, also a damaged one, is left as it is
 - **AND** no draft is completed and no delta in the earlier format is changed
 - **AND** no living specification that Specification of a staged migration unit [SCN-X2TQNZCVVGQN] leaves out is changed
@@ -166,9 +167,16 @@ The tooling SHALL write a conversion into the present format only when that is a
 - **WHEN** a place given with the request is not in the file as it stands, or the element named for it does not exist, is more than one or is of a kind that cannot stand there
 - **THEN** nothing is written, and the place is reported
 
+#### Scenario: Answer that a resolved reference contradicts [SCN-M98M4J8H243P]
+- **GIVEN** a place that may be a reference and offered at least one element that can be used, and a request that says it stays as written
+- **WHEN** what the conversion puts in makes a reference by title and path resolvable at that place
+- **THEN** nothing is written, and the place, the answer and the element that was found are reported
+- **AND** when the request then names that element for the place, it is converted, and it is shown by itself among the places given with the request
+- **AND** a place that offered no element that can be used was decided by nobody, and is converted as What is written [SCN-7P9G99N6ZPGW] says
+
 #### Scenario: Verified before anything is written [SCN-BNXHKGW8AZGB]
 - **WHEN** the conversion is prepared
-- **THEN** before a file is replaced it is checked that each living specification and each delta in the present format, with what the conversion adds taken out, is byte for byte the file that was read, that everything asked for is applied where it belongs and nothing else is, that every ID put behind a title or a path is that of the element meant, by its specification, its kind and for a scenario its requirement, and that every `Before` which matched still matches
+- **THEN** before a file is replaced it is checked that each living specification and each delta in the present format, with what the conversion adds taken out, is byte for byte the file that was read, that everything asked for is applied where it belongs and nothing else is, that every ID put behind a title or a path is that of the element meant, by its specification, its kind and for a scenario its requirement, that every `Before` which matched still matches, and that afterwards nothing is left that What can be converted [SCN-G7EBAKR8T9K8] names
 - **AND** where one of these does not hold, nothing is written and the fault is reported
 
 #### Scenario: File that changed since it was read [SCN-S0HN7F8ZCMBZ]

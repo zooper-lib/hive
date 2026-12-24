@@ -133,7 +133,7 @@ The script tells three cases apart:
 | Brackets that hold exactly 12 such characters in a row: `[4F8N2R6D7W3K]`, `[RQE-4F8N2R6D7W3K]`, and also `[PAYMENTSTATE]` | Possibly damaged. A name is written differently |
 | Anything else: `[EU]`, `[2024]`, `[HTTP-503]`, a word without brackets | Without an ID. The ending is part of the name |
 
-**A damaged ID is reported and left as it is,** because the original may be referred to elsewhere. It holds up nothing that does not use the element. **A missing ID in any living specification** holds up every change to specifications, because one format is in use at a time. `assign --living` adds the missing ones, only when that is asked for explicitly.
+**A damaged ID is reported and left as it is,** because the original may be referred to elsewhere. It holds up nothing that does not use the element. **A missing ID in any living specification** holds up every change to specifications, because one format is in use at a time. Hive's `upgrade` skill adds the missing ones, only when the user starts it.
 
 ### References
 
@@ -310,6 +310,10 @@ The system SHALL allow an owner of a club to delete it only while it is archived
 ### The earlier format
 
 Specifications and deltas written before there were IDs are recognized and never converted on the way. A delta is in the earlier format when an operation without a `DELTA-` ID holds `**To**:` or `**Reason**:` with the colon outside the bold, stands under `## REMOVED Capability`, or has text below a heading under `MODIFIED` without `**After:**`. It does not say what its author started from, so no `Before` is made for it from what the specification says today, and nobody rewrites it to get past that. One such operation makes the whole file a delta of the earlier format. A delta that only adds has the form of a draft and is completed like one.
+
+A reference was written with the title and the path in inline code, as in "the period that `Order archiving` in `specs/orders/archive.md` sets". It is one only where a requirement or scenario of that specification has exactly that title and no ID follows it. The checks of a change do not follow it; `validate` without a change reports each one.
+
+Hive's `upgrade` skill, started by the user, converts specifications without IDs and such references. Nothing converts a delta of the earlier format: Hive's `specify` skill defines its change again from what the specifications hold now.
 
 ### Building on another change
 

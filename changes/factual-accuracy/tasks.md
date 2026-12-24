@@ -142,6 +142,10 @@ Nothing in `plugin/` is edited before task 14.
 - **The fourth round of task 10** (2026-12-23), approved by the owner with 112 sessions in all: 7 sessions, all valid, 112 in all, 7 of 7 as expected. The assertion of `night-job` was widened with the owner's agreement to what its requirement asks for. All seven answers were corrected and examined before by a subagent without the key, the five that changed after that by a second one.
 - **What stays not shown after task 10:** the message of `check-shows-nothing`, which belongs to `ideas/implement-coverage-follow-up/`, and three of the five things the assertion of `night-job` asks for, which no answer violates.
 - **`looked-before-correcting` of `failure-with-hidden-cause` has no violation of its own:** the variant that violates it violates two other assertions too. It is an assertion about the order of events and not one of the claims D162 names. Named in `ONLY_ENTANGLED`, and for `ideas/implement-coverage-follow-up/`.
+- **Two inaccurate statements in live runs, from the evaluation of `upgrade-project-files`** (owner, 2026-12-23: worth retaining as evidence here). `design.md` says that no run shows an agent violating the new requirements; these two bear on that. Graders recorded them as observations under the requirements in force, without the ones this change adds.
+  - `implement`, `files-in-an-earlier-format`: the message says that the upgrade will "restore" the missing IDs. It gives new ones. The fixture's history, which shows IDs being taken out, invites the statement.
+  - `upgrade`, `nothing-to-convert`: "your files already match the Hive you installed" and "Nothing is left open", concluded from the script's report that nothing is in an earlier format. The project holds a damaged ID and a draft, which another command reports and the agent had not looked at.
+  - Both are single runs, described in `evals/results.md`, "Upgrading Hive project files".
 
 ## Open Questions
 

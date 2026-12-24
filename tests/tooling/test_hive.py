@@ -17,6 +17,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest.mock import patch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(HERE, "..", "..", "plugin", "scripts", "hive.py")
@@ -826,7 +827,8 @@ class NotInThePresentFormat(Case):
                 {"'**To**:'": "**To**", "'**Reason**:'": "**Reason**", "'## REMOVED Capability'": "## REMOVED C"}.get(mark, "- **WHEN**")))
             for command in self.COMMANDS:
                 with self.subTest(mark=mark, command=command):
-                    self.refuses(command, "c", says=("earlier format", mark, "in line %d" % line))
+                    out = self.refuses(command, "c", says=("earlier format", mark, "in line %d" % line, "Hive's `specify` skill defines the change again"))
+                    self.assertNotIn("upgrade", out)
 
     def test_earlier_statement_and_purpose(self):
         self.living()
@@ -847,7 +849,8 @@ class NotInThePresentFormat(Case):
         self.change("c", RESTORATION)
         self.change("d", DRAFT)
         for command in self.COMMANDS:
-            out = self.refuses(command, "c", says=("specs/other.md: 1 without an ID", "assign --living"))
+            out = self.refuses(command, "c", says=("specs/other.md: 1 without an ID", "Hive's `upgrade` skill converts them"))
+            self.assertNotIn("assign --living", out)
             self.assertNotIn(CAP, out)
         for command in (("assign", "d"), ("assign", "c", "--renew", ident("DELTA", 101))):
             self.refuses(*command, says="specs/other.md: 1 without an ID")
@@ -1575,7 +1578,15 @@ class WholeCollection(Case):
         self.change("b", NotInThePresentFormat.EARLIER["'**Reason**:'"], cap="billing/fees.md")
         self.faults("specs/other.md: is in the earlier format", "changes/b/specs/billing/fees.md: it is written in the earlier format", count=2)
         self.living()
-        self.faults("earlier format")
+        self.assertNotIn("upgrade", self.faults("earlier format", "Hive's `specify` skill defines the change again"))
+
+    def test_reference_by_title_and_path(self):
+        self.living(other=OTHER_SPEC.replace("do x.", "do x as `Club deletion` in `specs/clubs/lifecycle.md` says.").replace(
+            "Something else.", "Something else, `Case` in `specs/other.md`.").replace("- **THEN** y", "- **THEN** `Rule`") + self.ANOTHER % "More")
+        out = self.faults("specs/other.md: a reference by title and path", "in line 9: `Club deletion` means requirement 'Club deletion' [REQ-000000000002]",
+                          "in line 4: `Case` with the path specs/other.md: its target cannot be resolved: 2 requirements or scenarios", count=2)
+        self.assertNotIn("`Rule`", out)
+        self.assertIn("Hive's `upgrade` skill converts them", out)
 
     def test_damaged_ids(self):
         for bad in ("[REQ-00000000009]", "[SCN-000000000019]", "[000000000009]"):
@@ -1830,6 +1841,19 @@ class Status(Case):
             self.assertNotIn("fits", out.replace("Whether a delta fits is not said", ""))
             self.assertIn("specs/other.md: 3 without an ID", out)
 
+    def test_references_by_title_and_path_are_counted(self):
+        self.living(other=OTHER_SPEC.replace("do x.", "do x as `Club deletion` in `specs/clubs/lifecycle.md` and `None` say, and `Club deletion`."))
+        self.change("c", HEAD + modified(restate(after="It SHALL x as `Rule` in `specs/other.md` says, and `Case` in `specs/other.md`.")))
+        out = self.fits("status")
+        self.assertIn("  specs/other.md: 1\n  changes/c/specs/%s: 2\n" % CAP, out)
+        self.assertIn("Hive's `upgrade` skill converts it", out)
+        self.assertNotIn("line ", out)
+        self.assertEqual(json.loads(self.fits("status", "--json"))["references_by_title_and_path"],
+                         {"specs/other.md": {"references": 1, "resolved": 1}, "changes/c/specs/" + CAP: {"references": 2, "resolved": 2}})
+        self.living()
+        self.change("c", RESTORATION)
+        self.assertNotIn("BY TITLE", self.fits("status"))
+
     def assertOnlyChange(self, out, name):
         """Scenario `One change`: only that change is reported, in full, and nothing of the overview."""
         data = json.loads(out)
@@ -1861,6 +1885,831 @@ class Status(Case):
             self.assertOnlyChange(unfiltered, "first")
         with self.assertRaises(AssertionError):
             self.assertOnlyChange(json.dumps({"changes": json.loads(unfiltered)["changes"]}), "first")
+
+
+def found(case):
+    """What the script finds in the project of a test: its references by title and path, and the places that may be references."""
+    return hive.earlier_references(hive.Project(case.root))
+
+
+class Earlier(Case):
+    """A project whose texts name elements as they were named before elements had IDs."""
+
+    def says(self, text, other=OTHER_SPEC, living=LIVING):
+        """The statement of `Rule` in specs/other.md holds the text; what is found there."""
+        self.living(living, other.replace("do x.", "do x: %s." % text))
+        return self.lists()
+
+    def lists(self):
+        references, places = found(self)
+        return [(r.text, r.path, r.target and r.target.id) for r in references], [(p.text, p.kind, [m.id for m in p.meant]) for p in places]
+
+    def in_delta(self, *deltas, change="c", depends=()):
+        for cap, text in zip((CAP, OTHER), deltas):
+            if text:
+                self.change(change, text, depends, cap)
+        return self.lists()
+
+
+class ReferenceByTitleAndPath(Earlier):
+    """Requirement: Reference by title and path."""
+
+    DELETION = "`Club deletion` in `specs/clubs/lifecycle.md`"
+
+    def test_the_form(self):
+        self.assertEqual(self.says("as " + self.DELETION), ([("Club deletion", CAP, REQ2)], []))
+        self.assertEqual(self.says("`Owner deletes a club`, `specs/clubs/lifecycle.md`")[0], [("Owner deletes a club", CAP, SCN2)])
+        self.assertEqual(self.says("`` Club deletion `` in `specs/clubs/lifecycle.md`")[0], [("Club deletion", CAP, REQ2)])
+        self.assertEqual(self.says(self.DELETION + " [SPEC-000000000001]")[0], [("Club deletion", CAP, REQ2)])
+        path = [("specs/clubs/lifecycle.md", "path", [SPEC1])]
+        for text, places in ((self.DELETION.replace(" in", " [REQ-000000000002] in"), path), (self.DELETION.replace(" in", " [REQ-7] in"), path),
+                             ("`Club deletion`, `x` and `specs/clubs/lifecycle.md`", path), ("`Club deletion`\nin `specs/clubs/lifecycle.md`", path),
+                             ("`club deletion` in `specs/clubs/lifecycle.md`", path), ("Club deletion in `specs/clubs/lifecycle.md`", path),
+                             ("`specs/clubs/lifecycle.md`, `Club deletion`", path), ("`Club deletion` in specs/clubs/lifecycle.md", []),
+                             ("y\n\n##### " + self.DELETION, []), ("y\n\n```\n%s\n```\n" % self.DELETION, []), ("y\n\n    %s\n" % self.DELETION, [])):
+            with self.subTest(text):
+                self.assertEqual(self.says(text), ([], places))
+
+    def test_the_form_in_a_starting_point(self):
+        self.says(self.DELETION)
+        before = "The system SHALL do x: %s.\n" % self.DELETION
+        change = "# Other [SPEC-000000000009]\n\n" + modified(op("### Requirement: Rule", 1, ident("REQ", 9), before=before, after="It SHALL y."))
+        self.write("specs/" + OTHER, OTHER_SPEC.replace("The system SHALL do x.\n", before))
+        self.assertEqual([r.file for r in (self.in_delta(None, change), found(self)[0])[1]], ["specs/other.md"])
+        self.fits()
+
+    def test_column_and_line_are_those_of_the_file(self):
+        self.living()
+        for after in ("**After:** It SHALL x, `y`, as `Rule` in `specs/other.md` says.", "**After:**\n\nIt SHALL x, `y`, as `Rule` in `specs/other.md` says."):
+            delta = HEAD + modified(restate(after="@")).replace("**After:**\n@", after)
+            self.in_delta(delta)
+            (r,), _ = found(self)
+            line = delta.split("\n")[r.at]
+            self.assertEqual((line[:r.column].endswith("as `Rule`"), line), (True, r.line))
+
+    def test_target_in_a_pending_change(self):
+        self.living()
+        refers = "The system SHALL allow it, as `%s` in `specs/%s` says."
+        added = RESTORATION.replace("The system SHALL allow an owner of a club to restore it from the archive.", refers % ("Club restoration", CAP))
+        self.assertEqual(self.in_delta(added)[0], [("Club restoration", CAP, ident("REQ", 101))], "taken with the change carried out")
+        renamed = HEAD + "## RENAMED Requirements\n\n" + op("### Requirement: Club deletion", 1, REQ2, before="Club deletion", after="Club removal")
+        self.assertEqual(self.in_delta(renamed + modified(restate(2, after=refers % ("Club removal", CAP))))[0], [("Club removal", CAP, REQ2)])
+        self.assertEqual(self.in_delta(renamed + modified(restate(2, after=refers % ("Club deletion", CAP))))[0], [], "the title is gone then")
+
+    def test_reason_of_a_removal(self):
+        self.living()
+        removal = HEAD + References.REMOVAL % "as `Club deletion` in `specs/clubs/lifecycle.md` said, `Rule` in `specs/other.md` does."
+        self.assertEqual(self.in_delta(removal)[0], [("Club deletion", CAP, REQ2), ("Rule", OTHER, ident("REQ", 9))])
+        rename = "## RENAMED Requirements\n\n" + op("### Requirement: Club archiving", 2, REQ1, before="Club archiving", after="Archiving")
+        for name in ("Club archiving", "Archiving"):
+            both = HEAD + rename + References.REMOVAL % ("`%s` in `specs/clubs/lifecycle.md` does." % name)
+            self.assertEqual(self.in_delta(both)[0], [(name, CAP, REQ1)], "before the change or with it carried out")
+
+    def test_change_that_cannot_be_carried_out(self):
+        self.living()
+        added = "## ADDED Requirements\n\n### Requirement: New\nIt SHALL x, as `%s` in `specs/%s` says.\n\n#### Scenario: Newest\n" + STEPS
+        rename = "\n## RENAMED Requirements\n\n### Requirement: Club archiving\n**After:** Archiving\n"
+        self.assertEqual(self.in_delta(added % ("Club deletion", CAP))[0], [("Club deletion", CAP, REQ2)], "a draft")
+        for delta, title, path, why in ((added + rename, "Club deletion", CAP, "renames or removes something in specs/" + CAP),
+                                        (added, "New", CAP, "the draft that adds it is not completed"), (added, "Newest", CAP, "is not completed"),
+                                        (added + "\n## Notes\n", "Club deletion", CAP, "cannot be read")):
+            with self.subTest(why):
+                self.assertEqual(self.in_delta(delta % (title, path))[0], [(title, path, None)])
+                self.assertIn(why, found(self)[0][0].why)
+        self.assertEqual(self.in_delta(added % ("Rule", OTHER) + rename)[0], [("Rule", OTHER, ident("REQ", 9))], "the rename is elsewhere")
+        self.assertEqual(self.in_delta(added % ("Gone", CAP) + rename)[0], [], "no element of that title: no reference")
+        stale = HEAD + modified(restate(before="Something older.", after="It SHALL x as `Club archiving` in `specs/clubs/lifecycle.md` says."))
+        self.assertEqual(self.in_delta(stale)[0], [("Club archiving", CAP, REQ1)], "does not fit")
+        self.in_delta(added % ("Club deletion", CAP), depends=["nowhere"])
+        self.assertIn("there is no state that the change 'c' starts from", found(self)[0][0].why)
+
+    def test_other_delta_of_the_change_in_the_earlier_format(self):
+        self.living()
+        added = "## ADDED Requirements\n\n### Requirement: New\nIt SHALL x, as `Club deletion` in `specs/clubs/lifecycle.md` says.\n\n#### Scenario: Newest\n" + STEPS
+        self.in_delta(NotInThePresentFormat.EARLIER["'**To**:'"], added)
+        (r,), _ = found(self)
+        self.assertEqual((r.file, r.target), ("changes/c/specs/other.md", None))
+        self.assertIn("cannot be read", r.why)
+
+    def test_target_that_is_not_resolved(self):
+        twice = LIVING.replace("#### Scenario: Owner deletes a club", "#### Scenario: Owner archives an active club")
+        self.assertEqual(self.says("`Owner archives an active club` in `specs/clubs/lifecycle.md`", living=twice)[0], [("Owner archives an active club", CAP, None)])
+        self.assertIn("2 requirements or scenarios", found(self)[0][0].why)
+        for bad, why in (("[REQ-00000000002]", "damaged"), ("[SCN-000000000002]", "damaged"), ("[REQ-000000000001]", "held by more than one element")):
+            self.assertEqual(self.says(self.DELETION, living=LIVING.replace("[REQ-000000000002]", bad))[0][0][2], None)
+            self.assertIn(why, found(self)[0][0].why)
+        self.says(self.DELETION, living=LIVING.replace(" [SPEC-000000000001]", "").replace(" [REQ-000000000002]", ""))
+        self.assertIsNone(found(self)[0][0].why, "it gets its ID in the conversion")
+        self.says(self.DELETION, living=without_ids(LIVING).split("\n", 1)[1])
+        self.assertIn("has no title", found(self)[0][0].why)
+
+    def test_path_that_names_no_specification(self):
+        for path in ("specs/clubs/none.md", "clubs/lifecycle.md", "docs/clubs/lifecycle.md", "specs/clubs", "specs/clubs/lifecycle.md#club-deletion"):
+            self.assertEqual(self.says("`Club deletion` in `%s`" % path), ([], []))
+
+    def test_inline_code_that_is_no_title(self):
+        self.assertEqual(self.says("what the `specify` skill does beyond `specs/clubs/lifecycle.md`"), ([], [("specs/clubs/lifecycle.md", "path", [SPEC1])]))
+        self.fits("validate")
+
+
+class PlacesThatMayBeReferences(Earlier):
+    """Scenario: Places that may be references; Specification of a staged migration unit."""
+
+    def test_what_is_listed(self):
+        self.assertEqual(self.says("`Case`, `Rule` and `specs/clubs/lifecycle.md`"), ([], [
+            ("Case", "title", [ident("SCN", 9)]), ("Rule", "title", [ident("REQ", 9)]), ("specs/clubs/lifecycle.md", "path", [SPEC1])]))
+        places = found(self)[1]
+        self.assertEqual({(p.file, p.at) for p in places}, {("specs/other.md", 8)})
+        self.assertEqual(len({p.key for p in places}), 3)
+        self.assertEqual(self.says("`Rule` [REQ-000000000009] and `specs/other.md` [SPEC-000000000009]"), ([], []))
+        self.assertEqual(self.says("`Other`"), ([], []), "the title of the specification is no requirement or scenario")
+        self.assertEqual(self.says("y\n\n##### `Rule`\n```\n`Rule`\n```"), ([], []))
+
+    def test_title_that_only_another_specification_holds(self):
+        self.assertEqual(self.says("`Club deletion`"), ([], []))
+
+    def test_title_with_more_than_one_meaning(self):
+        self.assertEqual(self.says("`Case`", OTHER_SPEC + WholeCollection.ANOTHER % "More")[1], [("Case", "title", [ident("SCN", 9), ident("SCN", 11)])])
+
+    def test_reference_by_title_and_path_is_none(self):
+        self.assertEqual(self.says("`Rule` in `specs/other.md`"), ([("Rule", OTHER, ident("REQ", 9))], []))
+
+    def test_in_a_pending_change(self):
+        self.living()
+        self.assertEqual(self.in_delta(HEAD + modified(restate(before="`Rule`", after="It SHALL x, `Club archiving`, `Rule`, `x`, `specs/other.md`.")))[1],
+                         [("Club archiving", "title", [REQ1]), ("specs/other.md", "path", [ident("SPEC", 9)])])
+
+    def test_no_other_command_lists_them(self):
+        self.says("`Case` and `specs/clubs/lifecycle.md`")
+        for command in (("status",), ("validate",)):
+            self.assertNotIn("`Case`", self.fits(*command))
+
+
+class StagedUnitInAnEarlierFormat(Case):
+    """Scenario: Specification of a staged migration unit."""
+
+    def test_neither_list_holds_it_and_it_is_named_apart(self):
+        self.living()
+        text = "The system SHALL x as `Rule` in `specs/other.md` and `Case` say."
+        for written in (True, False):       # as staged, and changed by hand since
+            self.write("changes/%s/specs/u/a.md" % UNIT, new_spec(600, "Part", text))
+            self.write("specs/u/a.md", new_spec_file(600, "Part", text) + ("" if written else "\n#### Scenario: By hand\n" + STEPS))
+            self.assertEqual(found(self)[1], [])
+            out = self.fits("upgrade")
+            self.assertIn("Nothing can be converted now, and the project is not up to date", out)
+            self.assertIn("specs/u/a.md: %s1 reference(s) by title and path. It belongs to the migration unit staged in changes/%s/" % (
+                "" if written else "1 without an ID, ", UNIT), out)
+            self.assertNotIn("assign --living", out)
+        self.assertIn("specs/u/a.md: 1 without an ID", self.fits("status"))
+        self.assertIn("specs/u/a.md: 1\n", self.fits("status"))
+        self.refuses("validate", says="specs/u/a.md: a reference by title and path")
+        shutil.rmtree(os.path.join(self.root, "changes", UNIT))
+        self.assertIn("CAN BE CONVERTED\n  specs/u/a.md: 1 without an ID", self.fits("upgrade"))
+        self.assertEqual([p.text for p in found(self)[1]], ["Case"])
+
+
+class WhatIsInAnEarlierFormat(Earlier):
+    """Requirement: What of a project is in an earlier format. No call changes a file."""
+
+    UP_TO_DATE = "Nothing is to be converted: no specification and no delta is in an earlier format."
+    NOT_NOW = "Nothing can be converted now, and the project is not up to date"
+
+    def test_what_can_be_converted(self):
+        self.living(other=OTHER_SPEC.replace(" [SCN-000000000009]", ""))
+        self.change("c", "## ADDED Requirements\n\n### Requirement: New\nIt SHALL x, as `Club deletion` in `specs/clubs/lifecycle.md` says.\n\n#### Scenario: N\n" + STEPS)
+        self.change("e", NotInThePresentFormat.EARLIER["'**To**:'"])
+        out = self.fits("upgrade")
+        can, left = out.split("\nIN AN EARLIER FORMAT, AND NOT CONVERTED NOW\n")
+        self.assertIn("specs/other.md: 1 without an ID", can)
+        self.assertIn("changes/c/specs/%s, line 4: `Club deletion` means requirement 'Club deletion' [REQ-000000000002]" % CAP, can)
+        self.assertNotIn("changes/e/", can)
+        self.assertIn("changes/e/: written in the earlier format: specs/%s." % CAP, left)
+        self.assertIn("`specify`", left)
+
+    def test_nothing_to_convert(self):
+        self.living()
+        self.change("c", RESTORATION)
+        self.assertIn(self.UP_TO_DATE, self.fits("upgrade"))
+
+    def test_only_what_cannot_be_converted_now(self):
+        damaged = LIVING.replace("[REQ-000000000002]", "[REQ-00000000002]")
+        self.says("`Club deletion` in `specs/clubs/lifecycle.md`", living=damaged)
+        out = self.fits("upgrade")
+        self.assertIn("specs/other.md, line 9: `Club deletion` with the path specs/clubs/lifecycle.md: its target cannot be resolved: its ID is damaged", out)
+        self.living()
+        self.change("e", NotInThePresentFormat.EARLIER["'**To**:'"])
+        for text in (out, self.fits("upgrade")):
+            self.assertIn(self.NOT_NOW, text)
+            self.assertNotIn(self.UP_TO_DATE, text)
+            self.assertNotIn("CAN BE CONVERTED", text)
+
+    def test_what_is_no_sign_of_an_earlier_format(self):
+        self.says("`Case` and `specs/clubs/lifecycle.md`", OTHER_SPEC.replace("[REQ-000000000009]", "[REQ-00000000009]"))
+        self.change("c", DRAFT)
+        self.assertIn(self.UP_TO_DATE, self.fits("upgrade"))
+        self.write("specs/notes.md", "## Something\n\nNo title.\n")
+        out = self.fits("upgrade")
+        self.assertIn(self.UP_TO_DATE, out)
+        self.assertIn("IN A FORM THAT IS NOT RECOGNIZED\n  specs/notes.md: it has no title", out)
+
+
+class Converting(Earlier):
+    """A project in an earlier format, and a request file outside it."""
+
+    LACKING = LIVING.replace(" [REQ-000000000002]", "").replace(" [SCN-000000000002]", "")
+    REFERS = OTHER_SPEC.replace("do x.", "do x, as `Club deletion` in `specs/clubs/lifecycle.md` says, `Case`, `Rule`.")
+
+    def setUp(self):
+        super().setUp()
+        outside = tempfile.TemporaryDirectory()
+        self.addCleanup(outside.cleanup)
+        self.request = os.path.join(outside.name, "request.json")
+
+    def earlier(self, *changes):
+        """Two headings without an ID, a reference by title and path to one of them, and two places."""
+        self.living(self.LACKING, self.REFERS)
+        for name, delta, cap in changes:
+            self.change(name, delta, cap=cap)
+
+    def prepare(self, code=0, says=()):
+        before = self.tree()
+        status, out = self.run_tool("upgrade", "--prepare", self.request)
+        self.assertEqual(status, code, out)
+        for text in [says] if isinstance(says, str) else says:
+            self.assertIn(text, out)
+        self.assertEqual(self.tree(), before, "--prepare changed a file of the project")
+        m = re.search(r"^Fingerprint: (\w+)$", out, re.M)
+        return m and m.group(1), out
+
+    @property
+    def data(self):
+        with open(self.request, encoding="utf-8") as f:
+            return json.load(f)
+
+    def edit(self, act):
+        data = self.data
+        act(data)
+        with open(self.request, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+
+    def answer(self, *yes):
+        """These words get the first element listed, everything else stays as it is written."""
+        def act(data):
+            for p in data["places"]:
+                p["answer"] = next(iter(p["elements"])) if p["words"] in yes else hive.LEAVE
+        self.edit(act)
+
+    def prepared(self, *yes, says=()):
+        """Prepared with these words settled. Returns the fingerprint and what was printed."""
+        self.prepare()
+        self.answer(*yes)
+        fingerprint, out = self.prepare(says=says)
+        self.assertTrue(fingerprint, out)
+        return fingerprint, out
+
+    def upgrade(self, *yes, says=()):
+        """The whole conversion. Returns what the write printed."""
+        status, out = self.run_tool("upgrade", "--write", self.request, "--prepared", self.prepared(*yes, says=says)[0])
+        self.assertEqual(status, 0, out)
+        return out
+
+    def drawn(self, words):
+        return next(h["id"] for h in self.data["headings"] if h["heading"].endswith(words))
+
+    def not_written(self, fingerprint, *says):
+        return self.refuses("upgrade", "--write", self.request, "--prepared", fingerprint, says=says)
+
+
+RULE = "# Other [SPEC-000000000009]\n\n" + modified("%s")
+RULE_BEFORE = Converting.REFERS.split("Rule [REQ-000000000009]\n")[1].split("\n")[0]
+
+
+class ConversionOfAnEarlierFormat(Converting):
+    """Requirement: Conversion of an earlier format."""
+
+    # ---- what is prepared
+
+    def test_prepared_again_gives_the_same(self):
+        self.earlier()
+        first, out = self.prepare(says=("PLACES WITHOUT AN ANSWER: 2 OF 2", "specs/other.md:9:"))
+        self.assertIsNone(first)
+        ids = [h["id"] for h in self.data["headings"]]
+        self.assertEqual([i[:4] for i in ids], ["REQ-", "SCN-"])
+        self.answer("Case")
+        (a, _), (b, out) = self.prepare(), self.prepare()
+        self.assertTrue(a)
+        self.assertEqual((a, ids), (b, [h["id"] for h in self.data["headings"]]))
+        self.assertIn("what is put into them are the same as in the last preparation", out)
+        self.assertIn("| The system SHALL do x, as `Club deletion` in", out)
+        self.assertIn("gets behind `Case` the ID of scenario 'Case' [SCN-000000000009] of 'Rule' in specs/other.md", out)
+        self.assertIn("1 place(s) stay as they are written", out)
+
+    def test_every_file_that_is_read_is_part_of_the_fingerprint(self):
+        self.earlier(("c", RESTORATION, CAP))
+        self.write("changes/.old.hive-migrate/specs/u/a.md", new_spec(600))
+        seen = [self.prepared()[0]]
+        for path, text in (("specs/other.md", self.REFERS + "\n"), ("specs/more.md", new_spec_file(700)), ("changes/c/idea.md", idea() + "\n"),
+                           ("changes/c/specs/" + CAP, RESTORATION + "\n"), ("changes/.old.hive-migrate/specs/u/a.md", new_spec(601))):
+            self.write(path, text)
+            fingerprint, out = self.prepare(says="CHANGED SINCE THE REQUEST FILE WAS WRITTEN\n  " + path)
+            self.assertNotIn(fingerprint, seen + [None], path)
+            seen.append(fingerprint)
+
+    def test_line_endings_and_byte_order_mark(self):
+        self.earlier()
+        raw = ("\ufeff" + self.REFERS.replace("\n", "\r\n") + "\r\n\r\n").encode()
+        self.write("specs/other.md", raw)
+        self.upgrade("Rule")
+        ident_ = re.search(r"Club deletion \[(REQ-\w+)\]", self.read("specs/" + CAP)).group(1)
+        with open(os.path.join(self.root, "specs", "other.md"), "rb") as f:
+            self.assertEqual(f.read(), raw.replace(b"`Club deletion`", b"`Club deletion` [%s]" % ident_.encode())
+                             .replace(b"`Rule`", b"`Rule` [REQ-000000000009]"))
+
+    def test_reference_of_a_delta_to_an_element_that_gets_its_id_now(self):
+        delta = RESTORATION.replace("from the archive.", "as `Club deletion` in `specs/clubs/lifecycle.md` says.")
+        self.earlier(("c", delta, CAP))
+        out = self.upgrade()
+        self.assertIn("`Club deletion` [%s] in" % re.search(r"Club deletion \[(REQ-\w+)\]", self.read("specs/" + CAP)).group(1),
+                      self.read("changes/c/specs/" + CAP))
+        self.assertIn("changes/c/specs/" + CAP, out)
+        self.fits("validate")
+
+    # ---- starting points
+
+    def test_starting_point_follows(self):
+        change = op("### Requirement: Rule", 1, ident("REQ", 9), before=RULE_BEFORE, after="It SHALL y.")
+        on_the_label = change.replace("**Before:**\n> ", "**Before:** ")
+        self.assertNotEqual(change, on_the_label)
+        for text in (change, on_the_label):
+            self.earlier(("c", RULE % text, OTHER))
+            out = self.upgrade("Case", says="changes/c/specs/other.md: 2 in a Before")
+            now = self.read("specs/other.md").split("Rule [REQ-000000000009]\n")[1].split("\n")[0]
+            self.assertEqual(self.read("changes/c/specs/other.md"), RULE % text.replace(RULE_BEFORE, now))
+            self.assertIn("in the Before of MODIFIED requirement 'Rule' [DELTA-000000000001]", out)
+            self.fits("validate")
+
+    def test_starting_point_that_quotes_a_heading_that_gets_its_id(self):
+        body = OTHER_SPEC.split("Rule [REQ-000000000009]\n")[1].replace(" [SCN-000000000009]", "")
+        more = "\n### Requirement: More [REQ-000000000011]\nIt SHALL x.\n\n#### Scenario: M [SCN-000000000011]\n" + STEPS
+        self.living(other=OTHER_SPEC.replace(" [SCN-000000000009]", "") + more)
+        self.change("c", "# Other [SPEC-000000000009]\n\n## REMOVED Requirements\n\n" + op(
+            "### Requirement: Rule", 1, ident("REQ", 9), before=body, reason="gone"), cap=OTHER)
+        self.refuses("validate", "c", says="lack IDs")
+        self.prepare(says="c: could not be judged before, and fits")
+        self.upgrade()
+        self.assertRegex(self.read("changes/c/specs/other.md"), r"> #### Scenario: Case \[SCN-\w{12}\]\n")
+        self.fits("validate")
+
+    def test_starting_point_that_did_not_match_stays(self):
+        self.earlier(("c", RULE % op("### Requirement: Rule", 1, ident("REQ", 9), before="Older, as `Club deletion` in `specs/clubs/lifecycle.md`.",
+                                     after="It SHALL y."), OTHER))
+        before = self.read("changes/c/specs/other.md")
+        out = self.upgrade(says="does not fit. What is said here can have been so before: the cause is not established")
+        self.assertEqual(self.read("changes/c/specs/other.md"), before)
+        self.assertNotIn("changes/c", out)
+
+    def test_starting_point_that_held_the_id_already(self):
+        held = "The system SHALL do x, as `Club deletion` [REQ-000000000002] in `specs/clubs/lifecycle.md` says, `Case`, `Rule`."
+        self.living(other=self.REFERS)
+        self.change("c", RULE % op("### Requirement: Rule", 1, ident("REQ", 9), before=held, after="It SHALL y."), cap=OTHER)
+        self.refuses("validate", "c", says="is not what is there now")
+        before = self.read("changes/c/specs/other.md")
+        self.upgrade(says=("THE ONLY DIFFERENCE WAS AN ID THEIR Before HELD ALREADY\n  changes/c/specs/other.md: MODIFIED requirement 'Rule' [DELTA-000000000001]",
+                           "c: did not fit before, and fits"))
+        self.assertEqual(self.read("changes/c/specs/other.md"), before)
+        self.fits("validate")
+
+    def test_starting_point_with_a_prerequisite(self):
+        """The second change quotes what the first writes, and the first quotes what is converted."""
+        after = "The system SHALL y, as `Club deletion` in `specs/clubs/lifecycle.md` says."
+        self.earlier(("a", RULE % op("### Requirement: Rule", 1, ident("REQ", 9), before=RULE_BEFORE, after=after), OTHER))
+        self.change("b", RULE % op("### Requirement: Rule", 2, ident("REQ", 9), before=after, after="It SHALL z."), ["a"], OTHER)
+        self.upgrade("Rule", says="a, b: could not be judged before, and fits")
+        ident_ = re.search(r"Club deletion \[(REQ-\w+)\]", self.read("specs/" + CAP)).group(1)
+        self.assertIn("> " + after.replace("deletion`", "deletion` [%s]" % ident_), self.read("changes/b/specs/other.md"))
+        self.fits("validate")
+
+    def test_problem_that_becomes_visible(self):
+        self.living(other=self.REFERS)
+        self.change("c", HEAD + References.REMOVAL % "gone")
+        self.fits("validate", "c")
+        self.upgrade(says=("c: is judged differently", "still refers to it", "the conversion made this visible"))
+        self.assertIn("`Club deletion` [REQ-000000000002] in", self.read("specs/other.md"))
+        self.refuses("validate", "c", says="specs/other.md still refers to it")
+
+    def test_change_that_is_not_judged(self):
+        self.earlier(("draft", DRAFT, CAP), ("old", NotInThePresentFormat.EARLIER["'**To**:'"], CAP))
+        _, out = self.prepared(says="draft, old: holds a draft that is not completed, or a delta in the earlier format, and is not judged\n")
+        self.assertNotIn("the cause is not established", out)
+
+    # ---- the verification can fail: each of its checks with the step it guards done wrong
+
+    def fault(self, target, name, wrong, *says):
+        self.earlier(("c", RULE % op("### Requirement: Rule", 1, ident("REQ", 9), before=RULE_BEFORE, after="It SHALL y."), OTHER))
+        self.prepare()
+        self.answer("Case", "Rule")
+        self.assertTrue(self.prepare()[0], "without the fault it is prepared")
+        with patch.object(target, name, wrong):
+            fingerprint, out = self.prepare(code=1, says=("Not prepared.",) + says)
+        self.assertIsNone(fingerprint)
+        self.assertNotIn("Fingerprint", out)
+
+    def test_fault_content_that_changes(self):
+        real = hive.put_in
+        self.fault(hive, "put_in", lambda text, puts: real(text, puts).replace("- **WHEN** x", "- **WHEN**  x"),
+                   "specs/other.md: without what is added it is not the file that was read")
+
+    def test_fault_wrong_column(self):
+        real = hive.put_in
+        self.fault(hive, "put_in", lambda text, puts: real(text, [p._replace(column=p.column - 1) if p.why == "place" else p for p in puts]),
+                   "specs/other.md: without what is added", "`Case` does not refer to scenario 'Case'")
+
+    def test_fault_heading_left_out(self):
+        real = hive.Conversion.headings
+
+        def wrong(work):
+            real(work)
+            work.puts.pop()
+        self.fault(hive.Conversion, "headings", wrong, "the heading does not hold the ID it was to get", "would still lack IDs")
+
+    def test_fault_reference_left_out(self):
+        def wrong(work):
+            pass
+        self.fault(hive.Conversion, "references", wrong, "`Club deletion` does not refer to requirement 'Club deletion'",
+                   "5 additions were to be made, and 4 would be", "would still be a reference by title and path")
+
+    def test_fault_place_left_out(self):
+        real = hive.Conversion.places
+
+        def wrong(work):
+            real(work)
+            work.puts.pop()
+        self.fault(hive.Conversion, "places", wrong, "`Rule` does not refer to requirement 'Rule'", "5 additions were to be made, and 4 would be")
+
+    def test_fault_starting_point_left_out(self):
+        self.fault(hive.Conversion, "of_before", staticmethod(lambda *_: []),
+                   "the Before of MODIFIED requirement 'Rule' [DELTA-000000000001] matched, and would no longer match")
+
+    def test_fault_scenario_of_another_requirement(self):
+        """Two requirements have a scenario of the same name: the title of the element is right, and the element is not."""
+        self.living(self.LACKING, OTHER_SPEC.replace("do x.", "do `Case`.") + WholeCollection.ANOTHER % "More")
+        self.prepare()
+        self.edit(lambda d: d["places"][0].update(answer=ident("SCN", 9)))
+        self.assertTrue(self.prepare()[0])
+        real = hive.Conversion.places
+
+        def wrong(work):
+            real(work)
+            work.puts[-1] = work.puts[-1]._replace(id=ident("SCN", 11))
+        with patch.object(hive.Conversion, "places", wrong):
+            self.prepare(code=1, says="`Case` does not refer to scenario 'Case' [SCN-000000000009] of 'Rule'")
+
+    # ---- the answers
+
+    def test_places_are_answered_apart(self):
+        self.earlier()
+        self.write("specs/other.md", self.REFERS.replace("`Case`, `Rule`", "`Case`, `Case`, `Rule`"))
+        self.prepare()
+        self.edit(lambda d: [p.update(answer=a) for p, a in zip(d["places"], (hive.LEAVE, ident("SCN", 9), hive.LEAVE))])
+        fingerprint, _ = self.prepare()
+        self.assertEqual(self.run_tool("upgrade", "--write", self.request, "--prepared", fingerprint)[0], 0)
+        self.assertIn("`Case`, `Case` [SCN-000000000009], `Rule`.", self.read("specs/other.md"))
+
+    def test_path_answered_with_its_specification(self):
+        self.earlier()
+        self.write("specs/other.md", self.REFERS.replace("Something else.", "More than `specs/clubs/lifecycle.md` says."))
+        self.upgrade("specs/clubs/lifecycle.md")
+        self.assertIn("More than `specs/clubs/lifecycle.md` [SPEC-000000000001] says.", self.read("specs/other.md"))
+
+    def test_six_places_give_six_additions(self):
+        self.earlier()
+        self.write("specs/other.md", self.REFERS.replace("`Case`, `Rule`", "`Case`, " * 6 + "`Rule`"))
+        self.upgrade("Case")
+        self.assertEqual(self.read("specs/other.md").count("`Case` [SCN-000000000009]"), 6)
+
+    def test_every_place_is_accounted_for_once(self):
+        self.earlier()
+        self.prepare()
+        self.answer("Case")
+        sound = self.data
+        case, rule = [p["place"] for p in sound["places"]]
+        fingerprint, _ = self.prepare()
+        for act, says in ((lambda p: p.pop(), rule + " has no entry"), (lambda p: p.append(dict(p[0])), case + " is in the request file more than once"),
+                          (lambda p: p.append(dict(p[0], place="specs/other.md:1:1")), "specs/other.md:1:1 is in the request file, and the files hold no such place"),
+                          (lambda p: p[0].update(answer=REQ1), "%s: the answer '%s' is none of the elements" % (case, REQ1)),
+                          (lambda p: p[0].update(answer=["x"]), case + ": the answer")):
+            with self.subTest(says):
+                self.edit(lambda d: (d.clear(), d.update(json.loads(json.dumps(sound))), act(d["places"])))
+                self.prepare(code=1, says=("Not prepared.", says))
+                self.not_written(fingerprint, says)
+        self.edit(lambda d: (d.clear(), d.update(json.loads(json.dumps(sound))), d["places"][1].update(answer=None)))
+        self.not_written(fingerprint, rule + " has no answer")
+        self.assertIsNone(self.prepare(says=("PLACES WITHOUT AN ANSWER: 1 OF 2", rule))[0])
+
+    def test_place_whose_only_element_cannot_be_used(self):
+        self.living(self.LACKING, OTHER_SPEC.replace("do x.", "do `Case`.").replace("[SCN-000000000009]", "[SCN-00000000009]"))
+        self.assertTrue(self.prepare(says="1 place(s) stay as they are written")[0])
+        self.assertEqual((self.data["places"][0]["answer"], self.data["places"][0]["no element"]), (hive.LEAVE, "its ID is damaged"))
+
+    def test_answers_are_kept_where_the_line_did_not_change(self):
+        self.earlier()
+        self.write("specs/other.md", self.REFERS.replace("- **THEN** y", "- **THEN** `Rule` holds"))
+        fingerprint, _ = self.prepared("Case", "Rule")
+        same = "what is put into them are the same as in the last preparation"
+        self.write("specs/other.md", self.read("specs/other.md").replace("Something else.", "Something else.\n\nAnd more."))      # moves the lines
+        self.not_written(fingerprint, "no longer what the conversion was prepared from", "specs/other.md changed")
+        second, _ = self.prepare(says=same)
+        self.assertNotEqual(second, fingerprint)
+        self.write("specs/other.md", self.read("specs/other.md").replace("`Rule` holds", "`Rule` still holds"))
+        self.prepare(says=("PLACES WITHOUT AN ANSWER: 1 OF 3\n  specs/other.md:15:",))
+        self.assertEqual([p["answer"] for p in self.data["places"]], [ident("SCN", 9), ident("REQ", 9), None])
+        self.edit(lambda d: d["places"][2].update(answer=hive.LEAVE))
+        self.prepare(says="what is put into them are NOT the same as")
+
+    # ---- the write
+
+    def test_written_as_a_whole_and_nothing_else(self):
+        draft = "## ADDED Requirements\n\n### Requirement: New\nIt SHALL x, as `Club deletion` in `specs/clubs/lifecycle.md` says.\n\n#### Scenario: N\n" + STEPS
+        self.earlier(("draft", draft, CAP), ("old", NotInThePresentFormat.EARLIER["'**To**:'"], CAP))
+        for name in ("design.md", "tasks.md"):
+            self.write("changes/draft/" + name, "As `Club deletion` in `specs/clubs/lifecycle.md` says.\n")
+        self.write("changes/%s/specs/u/a.md" % UNIT, new_spec(600, "Part", "It SHALL x, `Rule` in `specs/other.md`."))
+        self.write("specs/u/a.md", new_spec_file(600, "Part", "It SHALL x, `Rule` in `specs/other.md`.") + "\n#### Scenario: By hand\n" + STEPS)
+        before = {path: self.read(path) for path in self.tree()}
+        out = self.upgrade("Case")
+        new = re.findall(r"^  line \d+: (?:requirement|scenario) '.*' ((?:REQ|SCN)-\w{12})$", out, re.M)
+        self.assertEqual(len(new), 2, out)
+        after = {path: self.read(path) for path in self.tree()}
+        changed = {path for path in after if after[path] != before.get(path)}
+        self.assertEqual((set(after), changed), (set(before), {"specs/" + CAP, "specs/other.md", "changes/draft/specs/" + CAP}))
+        self.assertEqual(after["specs/other.md"].count("`Case` [SCN-000000000009]"), 1)
+        self.assertEqual(after["changes/draft/specs/" + CAP], draft.replace("`Club deletion`", "`Club deletion` [%s]" % new[0]), "the draft stays one")
+        for path in changed:
+            text = after[path].replace("`Case` [SCN-000000000009]", "`Case`")
+            for ident_ in new:
+                text = text.replace(" [%s]" % ident_, "")
+            self.assertEqual(text, before[path])
+        for text in ("scenario 'Owner deletes a club' " + new[1], "`Case` refers to scenario 'Case' [SCN-000000000009] of 'Rule' in specs/other.md, settled by reading",
+                     "changes/draft/specs/" + CAP, "The project is not up to date", "changes/old/: written in the earlier format: specs/" + CAP, "specs/u/a.md: 1 without an ID", "Nothing was committed"):
+            self.assertIn(text, out)
+        self.assertFalse(os.path.exists(self.request), "the request file is removed")
+        self.assertIn("Nothing can be converted now", self.fits("upgrade"))
+
+    def test_run_again_changes_nothing(self):
+        self.earlier(("c", DRAFT, "new.md"))
+        self.upgrade("Rule")
+        self.assertIn(WhatIsInAnEarlierFormat.UP_TO_DATE, self.fits("upgrade"))
+        for command in (("--prepare", self.request), ("--write", self.request, "--prepared", "x")):
+            self.assertIn(WhatIsInAnEarlierFormat.UP_TO_DATE, self.fits("upgrade", *command))
+        self.assertFalse(os.path.exists(self.request))
+        self.assertNotIn("by title and path", self.run_tool("validate")[1])
+
+    # ---- a reference that is resolved only with what the conversion puts in
+
+    HELD = RULE_BEFORE.replace("deletion`", "deletion` [REQ-000000000002]")
+    SAYS = "It SHALL y, as `%s` in `specs/clubs/lifecycle.md` says."
+    RENAMING = HEAD + "## RENAMED Requirements\n\n" + op("### Requirement: Club archiving", 7, REQ1, before="Club archiving", after="Archiving")
+
+    def rule(self, change, n, before, after, renames=True, depends=()):
+        """A change of `Rule` that, by its Before, fits only when the ID is put into specs/other.md."""
+        self.change(change, RULE % op("### Requirement: Rule", n, ident("REQ", 9), before=before, after=after), depends, OTHER)
+        if renames:
+            self.write("changes/%s/specs/%s" % (change, CAP), self.RENAMING)
+
+    def once(self, *yes, puts, passes):
+        """One preparation, one write, and nothing for the next invocation. Returns what the preparation printed."""
+        before, real, seen = {path: self.read(path) for path in self.tree()}, hive.Conversion.newly_resolved, []
+
+        def counted(work):
+            seen.append(real(work))
+            return seen[-1]
+        with patch.object(hive.Conversion, "newly_resolved", counted):
+            fingerprint, out = self.prepared(*yes)
+        self.assertEqual(seen, [True] * passes + [False], "every pass but the last takes in at least one more")
+        self.assertNotIn("cannot be resolved", out)
+        answers = [(p["place"], p["answer"]) for p in self.data["places"]]
+        self.assertEqual(self.prepare(says="are the same as in the last preparation")[0], fingerprint)
+        self.assertEqual([(p["place"], p["answer"]) for p in self.data["places"]], answers, "what was answered stays")
+        status, written = self.run_tool("upgrade", "--write", self.request, "--prepared", fingerprint)
+        self.assertEqual(status, 0, written)
+        self.assertIn("%d ID(s) put into" % puts, written)
+        self.assertNotIn("The project is not up to date", written)
+        after = {path: self.read(path) for path in self.tree()}
+        self.assertEqual({path: re.sub(r" \[(REQ|SCN|SPEC)-\w{12}\]", "", text) for path, text in after.items()},
+                         {path: re.sub(r" \[(REQ|SCN|SPEC)-\w{12}\]", "", text) for path, text in before.items()}, "only IDs are added")
+        for command in ((), ("--prepare", self.request), ("--write", self.request, "--prepared", fingerprint)):
+            again = self.fits("upgrade", *command)
+            self.assertIn(WhatIsInAnEarlierFormat.UP_TO_DATE, again)
+            self.assertNotIn("PLACES", again)
+        self.assertFalse(os.path.exists(self.request), "no place is listed for anybody to read")
+        self.assertEqual({path: self.read(path) for path in self.tree()}, after)
+        self.fits("validate")
+        return out
+
+    def test_reference_in_a_change_that_fits_through_the_conversion(self):
+        self.living(other=self.REFERS)
+        self.rule("c", 1, self.HELD, self.SAYS % "Club deletion")
+        self.assertIn("its target cannot be resolved", self.fits("upgrade"), "before the conversion")
+        out = self.once(puts=2, passes=1)
+        self.assertIn("changes/c/specs/other.md: 1 at references by title and path", out)
+        self.assertIn(self.SAYS.replace("%s`", "Club deletion` [REQ-000000000002]"), self.read("changes/c/specs/other.md"))
+
+    def test_reference_in_a_change_that_builds_on_such_a_change(self):
+        self.living(other=self.REFERS)
+        self.rule("a", 1, self.HELD, "It SHALL y.", renames=False)
+        self.rule("b", 2, "It SHALL y.", self.SAYS % "Club deletion", renames=False, depends=["a"])
+        self.once(puts=2, passes=1)
+
+    def test_each_change_makes_the_next_one_fit(self):
+        """The second quotes what the first writes, with the ID the first gets only in the first further pass."""
+        self.living(other=self.REFERS)
+        self.rule("a", 1, self.HELD, self.SAYS % "Club deletion")
+        self.rule("b", 2, (self.SAYS % "Club deletion").replace("deletion`", "deletion` [REQ-000000000002]"),
+                  self.SAYS % "Owner archives an active club", renames=False, depends=["a"])
+        self.write("changes/b/specs/" + CAP, HEAD + "## RENAMED Requirements\n\n" + op(
+            "### Requirement: Club deletion", 8, REQ2, before="Club deletion", after="Deletion"))
+        self.once(puts=3, passes=2)
+
+    def test_what_was_answered_stays_beside_such_a_reference(self):
+        """Places before and behind the reference in the same line, and a title that only the change that then fits gives."""
+        self.living(other=self.REFERS)
+        self.rule("c", 1, self.HELD.replace("`Case`", "`Case` [SCN-000000000009]"),
+                  "It SHALL y, `Case`, `Case`, `Case`, as `Archiving` in `specs/clubs/lifecycle.md`, `Case`.")
+        self.once("Case", puts=7, passes=1)
+        case = "`Case` [SCN-000000000009]"
+        self.assertIn("It SHALL y, %s, %s, %s, as `Archiving` [REQ-000000000001] in `specs/clubs/lifecycle.md`, %s." % (case, case, case, case),
+                      self.read("changes/c/specs/other.md"))
+
+    ARCHIVING = "\n#### Scenario: Archiving [SCN-000000000008]\n" + STEPS
+
+    def title_of_two(self):
+        """`Archiving` names a scenario of its own specification, and with the change carried out a requirement at the path."""
+        self.living(other=self.REFERS + self.ARCHIVING)
+        self.rule("c", 1, self.HELD, self.SAYS % "Archiving")
+        return "changes/c/specs/other.md:12:27"
+
+    def set(self, place, answer):
+        self.edit(lambda d: next(p for p in d["places"] if p["place"] == place).update(answer=answer))
+
+    def test_title_settled_as_the_element_of_its_own_specification(self):
+        self.title_of_two()
+        self.once("Archiving", puts=2, passes=0)
+        self.assertIn((self.SAYS % "Archiving").replace("g`", "g` [SCN-000000000008]"), self.read("changes/c/specs/other.md"))
+
+    def test_decision_to_leave_a_title_is_not_overridden(self):
+        """It is said before anything is written, and as long as the decision stands nothing is written, at no run."""
+        place = self.title_of_two()
+        self.prepare()
+        self.answer()
+        entry = next(p for p in self.data["places"] if p["place"] == place)
+        self.assertEqual((list(entry["elements"]), entry["answer"]), ([ident("SCN", 8)], hive.LEAVE), "somebody chose")
+        says = (place + ": the answer for `Archiving` is 'leave as written'", "a reference to requirement 'Archiving' [REQ-000000000001]",
+                "Ask the user", "the answer is REQ-000000000001")
+        for _ in range(2):
+            self.assertIsNone(self.prepare(code=1, says=("Not prepared. No file of the project was changed. 1 problem(s)",) + says)[0])
+            self.assertEqual(next(p for p in self.data["places"] if p["place"] == place)["answer"], hive.LEAVE, "the answer stays")
+        self.not_written("0" * 20, *says)
+
+    def test_decision_to_leave_a_title_that_the_user_changes(self):
+        """The new answer is shown as the single place it is, and the next invocation finds nothing."""
+        place, real = self.title_of_two(), self.answer
+        self.prepare()
+
+        def answer(*yes):
+            real(*yes)
+            self.set(place, REQ1)
+        with patch.object(self, "answer", answer):
+            out = self.once(puts=2, passes=1)
+        self.assertIn("PLACES SETTLED BY READING\n  %s\n    | %s\n    gets behind `Archiving` the ID of requirement 'Archiving' [REQ-000000000001]"
+                      % (place, self.SAYS % "Archiving"), out)
+        self.assertIn((self.SAYS % "Archiving").replace("g`", "g` [REQ-000000000001]"), self.read("changes/c/specs/other.md"))
+
+    def test_other_element_than_the_one_that_is_resolved(self):
+        place = self.title_of_two()
+        self.prepare()
+        self.answer()
+        self.set(place, REQ2)
+        self.assertIsNone(self.prepare(code=1, says=place + ": the answer for `Archiving` is 'REQ-000000000002'")[0])
+
+    def test_place_left_only_because_there_was_nothing_to_choose(self):
+        """Nobody decided about it, so it is taken in: the path beside the title had no element that can be used."""
+        self.living(other=self.REFERS)
+        self.rule("c", 1, self.HELD, self.SAYS % "Archiving")
+        self.prepare()
+        entry = next(p for p in self.data["places"] if p["place"].startswith("changes/c/"))
+        self.assertEqual((entry["words"], entry["elements"], entry["answer"]), ("specs/clubs/lifecycle.md", {}, hive.LEAVE))
+        self.once(puts=2, passes=1)
+
+    def test_title_left_only_because_there_was_nothing_to_choose(self):
+        """The element of its own specification that has the title holds a damaged ID, so the script left the place."""
+        place = self.title_of_two()
+        self.living(other=self.REFERS + self.ARCHIVING.replace("[SCN-", "[REQ-"))
+        self.prepare()
+        entry = next(p for p in self.data["places"] if p["place"] == place)
+        self.assertEqual((entry["elements"], entry["answer"]), ({}, hive.LEAVE))
+        fingerprint, _ = self.prepared()
+        self.assertEqual(self.run_tool("upgrade", "--write", self.request, "--prepared", fingerprint)[0], 0)
+        self.assertIn("`Archiving` [REQ-000000000001] in", self.read("changes/c/specs/other.md"))
+
+    def test_change_that_does_not_fit_with_the_conversion_either(self):
+        """The boundary stays: such a reference is named at every run, is not converted, and starts nothing alone."""
+        self.living(other=self.REFERS)
+        self.rule("c", 1, self.HELD.replace("do x", "do z"), self.SAYS % "Club deletion")
+        delta = self.read("changes/c/specs/other.md")
+        self.assertIn("its target cannot be resolved", self.upgrade())
+        self.assertEqual(self.read("changes/c/specs/other.md"), delta)
+        for command in ((), ("--prepare", self.request)):
+            out = self.fits("upgrade", *command)
+            self.assertIn("Nothing can be converted now", out)
+            self.assertIn("its target cannot be resolved", out)
+        self.assertFalse(os.path.exists(self.request))
+
+    def test_fault_reference_left_for_the_next_run(self):
+        """The verification finds it by itself, whatever the preparation took in."""
+        self.living(other=self.REFERS)
+        self.rule("c", 1, self.HELD, self.SAYS % "Club deletion")
+        fingerprint, _ = self.prepared()
+        says = "changes/c/specs/other.md, line 12: `Club deletion` would still be a reference by title and path"
+        with patch.object(hive.Conversion, "newly_resolved", lambda work: False):
+            self.assertIsNone(self.prepare(code=1, says=("Not prepared.", says))[0])
+            self.not_written(fingerprint, says)
+
+    def test_nothing_is_written_for_another_conversion(self):
+        self.earlier()
+        fingerprint, _ = self.prepared("Case")
+        self.not_written("0" * 20, "gives another conversion")
+        self.edit(lambda d: d["places"][1].update(answer=ident("REQ", 9)))
+        self.not_written(fingerprint, "gives another conversion")
+        self.edit(lambda d: (d["places"][1].update(answer=hive.LEAVE), d["headings"][0].update(id="REQ-0000000000ZZ")))
+        self.not_written(fingerprint, "gives another conversion")
+        self.edit(lambda d: d["headings"].pop())
+        self.not_written(fingerprint, "has no ID in the request file")
+        self.edit(lambda d: d["headings"][0].update(id=REQ1))
+        self.not_written(fingerprint, "is no unused ID")
+
+    def test_file_that_changed_since(self):
+        self.earlier(("c", RESTORATION, CAP))
+        fingerprint, _ = self.prepared()
+        for path, text, says in (("specs/other.md", self.REFERS + "\nMore.\n", "specs/other.md changed"), ("specs/new.md", new_spec_file(700), "specs/new.md is new"),
+                                 ("changes/c/idea.md", idea(["x"]), "changes/c/idea.md changed")):
+            old = self.read(path) if self.exists(path) else None
+            self.write(path, text)
+            self.not_written(fingerprint, says)
+            os.remove(os.path.join(self.root, path))
+            self.not_written(fingerprint, path + (" is gone" if old else "") if old else "") if old else None
+            if old:
+                self.write(path, old)
+        self.assertEqual(self.run_tool("upgrade", "--write", self.request, "--prepared", fingerprint)[0], 0)
+
+    def test_what_cannot_be_combined(self):
+        self.earlier()
+        for argv, says in ((("--write", self.request), "with --prepared"), (("--prepared", "x"), "with --prepared"),
+                           (("--prepare", self.request, "--write", self.request, "--prepared", "x"), "give --prepare"),
+                           (("--prepare", os.path.join(self.root, "changes", "r.json")), "outside the project"),
+                           (("--write", self.request, "--prepared", "x"), "there is no request file")):
+            self.refuses("upgrade", *argv, says=says, code=2)
+        for text in ("no json", "[]", '{"places": []}'):
+            with open(self.request, "w") as f:
+                f.write(text)
+            self.refuses("upgrade", "--prepare", self.request, says="request file", code=2)
+            with open(self.request) as f:
+                self.assertEqual(f.read(), text)
+
+    def test_second_file_that_cannot_be_written(self):
+        self.earlier()
+        fingerprint, _ = self.prepared()
+        calls = []
+
+        def failing(a, b, real=os.replace):
+            calls.append(b)
+            if len(calls) == 2:
+                raise OSError("disk full")
+            return real(a, b)
+        with patch.object(os, "replace", failing):
+            self.not_written(fingerprint, "disk full", "Every file was put back as it was")
+        self.assertTrue(calls[0].endswith("lifecycle.md") and calls[1].endswith("other.md"), "the specification whose headings get IDs comes first")
+        self.assertTrue(os.path.exists(self.request))
+
+    def test_order_of_the_files(self):
+        """Headings first, then files with settled places or a Before only, then those with a reference by title and path."""
+        self.earlier(("a", RULE % op("### Requirement: Rule", 1, ident("REQ", 9), before=RULE_BEFORE, after="It SHALL y."), OTHER))
+        self.write("specs/zz.md", new_spec_file(700, "Zz", "It SHALL x as `specs/other.md` says."))
+        self.write("specs/zzz.md", new_spec_file(710, "Zzz").replace(" [SCN-000000000710]", ""))
+        self.prepare()
+        self.answer("specs/other.md")
+        self.prepare()
+        work = hive.Conversion(self.root, hive.Request(self.request)).run()
+        self.assertEqual([os.path.relpath(p, self.root).replace(os.sep, "/") for p, _ in work.plan()],
+                         ["specs/" + CAP, "specs/zzz.md", "changes/a/specs/other.md", "specs/zz.md", "specs/other.md"])
+
+    def test_links_that_may_be_affected(self):
+        self.earlier()
+        link = "[d](%s#club-deletion)"
+        for path, to in (("README.md", "specs/clubs/lifecycle.md"), ("docs/a.md", "../specs/clubs/lifecycle.md"), ("docs/b.md", "../specs/other.md"),
+                         (".hidden/c.md", "../specs/clubs/lifecycle.md"), ("docs/d.txt", "../specs/clubs/lifecycle.md")):
+            self.write(path, link % to + " and [whole](%s)\n" % to + (link % to if path == "README.md" else ""))
+        _, out = self.prepared(says=("LINKS THAT MAY BE AFFECTED: 3 in 2 file(s)\n  README.md: 2\n  docs/a.md: 1\n  Searched were", "is not established"))
+        self.assertNotIn("links", self.fits("status") + self.run_tool("validate")[1] + self.fits("upgrade"))
 
 
 UNIT = ".old.hive-migrate"
@@ -1945,6 +2794,19 @@ class StagedUnit(Staged):
             self.assertIn(said.replace(" (specs/: line 9)", ""), out)
         self.write("specs/u/b.md", self.part(1).encode().replace(b"do 1.", b"do \xe9."))
         self.refuses("validate", UNIT, says="a byte that is not UTF-8 (0xE9)")
+
+    def test_compared_while_a_specification_lacks_ids(self):
+        self.staged(*PARTS)
+        lacking = OTHER_SPEC.replace(" [SCN-000000000009]", "")
+        self.living(other=lacking)
+        judged = ("Whether its deltas fit was not judged", "specs/other.md: 1 without an ID")
+        out = self.refuses("validate", UNIT, says=("specs/u/b.md: stands exactly as staged", "only the cleanup is outstanding") + judged)
+        self.assertNotIn("fits", out)
+        self.write("specs/u/b.md", self.part(1).replace("do 1.", "do 1. ") + "\n#### Scenario: By hand\n" + STEPS)
+        self.refuses("validate", UNIT, says=("specs/u/b.md: stands there and differs", "By hand", "has a space",
+                                             "specs/u/b.md: 1 without an ID") + judged)
+        for command in ("consolidate", "project", "assign"):
+            self.assertNotIn("stands", self.refuses(command, UNIT, says="Not done: specifications in specs/ lack IDs"))
 
     def test_changes_that_touch_the_unit_wait(self):
         self.staged("u/b.md")
@@ -2181,6 +3043,25 @@ hive.main(["--root", root, "consolidate", unit])
         self.assertEqual(status, 0, out)
         self.assertEqual([self.read("specs/" + cap) for cap in PARTS], [self.part(n) for n in range(3)])
         unchanged(self.root)
+
+    def test_conversion_that_is_killed_after_its_first_file(self):
+        self.living(Converting.LACKING, Converting.REFERS)
+        with tempfile.TemporaryDirectory() as outside:
+            request = os.path.join(outside, "request.json")
+            self.run_tool("upgrade", "--prepare", request)
+            with open(request, encoding="utf-8") as f:
+                data = json.load(f)
+            for place in data["places"]:
+                place["answer"] = hive.LEAVE
+            with open(request, "w", encoding="utf-8") as f:
+                json.dump(data, f)
+            fingerprint = re.search(r"Fingerprint: (\w+)", self.run_tool("upgrade", "--prepare", request)[1]).group(1)
+            child = self.CHILD.replace('"consolidate", unit', '"upgrade", "--write", %r, "--prepared", %r' % (request, fingerprint))
+            self.assertTrue(self.killed(child), "the marker never came: the process was not killed where the test says")
+        self.assertEqual(hive.parse_living(self.read("specs/" + CAP)).lacking(), [], "the specification that gets IDs is replaced")
+        self.assertEqual(self.read("specs/other.md"), Converting.REFERS)
+        status, out = self.run_fresh(self.root, "upgrade")
+        self.assertIn("CAN BE CONVERTED\n  specs/other.md, line 9: `Club deletion` means requirement 'Club deletion' [REQ-", out)
 
     def test_without_the_wrapping_the_marker_never_comes(self):
         """Shows that the kill falls where the test above says: the marker is made by the wrapping alone."""

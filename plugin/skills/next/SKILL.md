@@ -48,7 +48,7 @@ Begin with the `status` command of Hive's script, [hive.py](../../scripts/hive.p
 
 **Tell the user first** when it reports one of these:
 
-- **Specifications without IDs.** Every change with delta specifications waits until they ask for the IDs to be added, with `assign --living` of the same script. Exploring and drafting go on.
+- **Specifications without IDs.** Every change with deltas waits until they start Hive's `upgrade` skill. Exploring and drafting go on.
 - **A migration unit that stands only in part.** A change that targets or refers to it waits; the others go on. Hive's `migrate` skill settles it.
 - **A delta in the earlier format, or a starting point that no longer matches.** Hive's `specify` skill settles with them what is to hold.
 
@@ -116,6 +116,7 @@ The comparison stays small. It covers what was agreed and looks for no new cases
 | Something that should already work and does not | Hive's `fix` skill |
 | Existing behavior that has to be written down, before or without changing it | Hive's `bootstrap` skill |
 | Specifications that exist in another format or framework | Hive's `migrate` skill |
+| Hive's own files in an earlier format | Hive's `upgrade` skill |
 | A lesson, a repeated mistake, a correction worth learning from | Hive's `improve` skill |
 
 When the request could be more than one of these, say what distinguishes them and let the user choose.

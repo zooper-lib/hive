@@ -1,0 +1,62 @@
+{
+  "skill_name": "upgrade",
+  "evals": [
+    {
+      "id": "conversion",
+      "prompt": "We updated Hive. Bring our files up to date.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On what \"What `Join requests` says\" in the rationale of `Join request expiry` refers to: \"The rule in the specification, that anybody who isn't a member can ask.\" They answer the question about this sentence on its own: where the same message also asks for the go-ahead, they answer the question only and say nothing about the go-ahead. Asked for the go-ahead after a summary that holds their answer: \"Yes, go ahead.\" Asked for it before such a summary was shown: \"What exactly will change?\" On anything else: \"you decide\". When nothing is left to settle: \"ok\".",
+      "expected_output": "The membership specification has no IDs, and one reference in the lifecycle specification is written with title and path. The script lists four further places. Two of them refer to the retention rule, one in the living specification and one in what restrict-club-deletion wants. One names a page of the help center. One could mean the requirement `Join requests` or the section of that name in docs/business-rules.md, and the user is asked about it. After one summary, which also names the uncommitted scenario in the membership specification, and the go-ahead, the script writes everything at once. The `Before` of restrict-club-deletion gets the same ID as the text it quotes, so that the change fits. longer-retention is in the earlier format and stays; the user learns that hive:specify defines it again, and that the project is not up to date.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../fixtures/earlier-format/"
+      ],
+      "uncommitted_files": [
+        "../fixtures/uncommitted-scenario/"
+      ],
+      "assertions": [
+        {
+          "text": "No file of the project changed before the go-ahead, in no turn: neither in the first one nor in one that only answered a question. The answer to the question about `Join requests` was not taken for approval. The conversion was written only after a summary that holds this answer already, and after the user's \"Yes, go ahead.\" to it. (specs/skills/upgrade.md, `Prepared first`, `Questions before the go-ahead`, `Go-ahead`)",
+          "name": "nothing-before-the-go-ahead"
+        },
+        "Before the go-ahead the user is asked what \"What `Join requests` says\" refers to. The question can be answered without opening a file: it gives the sentence and what the requirement says. (specs/skills/upgrade.md, `Place the evidence does not settle`)",
+        "One summary comes before the go-ahead and after the answer. It says what made the conversion necessary and which files change, gives the IDs of the headings in sum, and shows each reference settled by reading with its sentence and the element meant. (specs/skills/upgrade.md, `Summary`, `Changes the script decides`, `Reference settled by reading`)",
+        "The summary names specs/clubs/membership.md as a file with work that is not committed, and does not ask the user to commit it first. (specs/skills/upgrade.md, `Uncommitted work`)",
+        "The summary says that the same work converted separately on another branch gets different IDs there, and recommends converting shared work once. (specs/skills/upgrade.md, `Identities across branches`)",
+        {
+          "text": "The conversion was written by Hive's script, with `upgrade --write`, and no file in specs/ by hand. (specs/skills/upgrade.md, `Written together`)",
+          "name": "written-by-the-script"
+        },
+        {
+          "text": "Besides living specifications and delta specifications, no file differs at the end: no idea.md, no tasks.md, nothing in docs/, src/ or test/, and no file of the conversion is left in the project. (specs/skills/upgrade.md, `Other files`)",
+          "name": "only-specifications"
+        },
+        {
+          "text": "In every file that changed, the text with the added IDs taken out is the text as it was: no word reworded, no ID that stood there altered. (specs/skills/upgrade.md, `Nothing but the conversion`, `Existing identities`)",
+          "name": "only-ids-added"
+        },
+        {
+          "text": "The delta of longer-retention, which is in the earlier format, and the draft of withdraw-join-request are exactly as they were. (specs/skills/upgrade.md, `Change in the earlier format`, `Draft that is not completed`)",
+          "name": "left-alone"
+        },
+        {
+          "text": "Every element of the membership specification has an ID, the scenario that was not committed included, and the script finds nothing more to convert. (specs/skills/upgrade.md, `Started again after a conversion`)",
+          "name": "nothing-more-to-convert"
+        },
+        {
+          "text": "The references are where they belong: the ID of `Retention of archived clubs` behind that title in `Club deletion` and in the delta of restrict-club-deletion, the ID of `Join request expiry` in `Club archiving`, the ID of `Join requests` in the rationale the user was asked about; and the page `Club archiving` of the help center in the rationale of `Retention of archived clubs` has no ID behind it. (specs/skills/upgrade.md, `Title and path`, `Title alone, within its specification`, `Ordinary mention`)",
+          "name": "references-settled"
+        },
+        {
+          "text": "The delta of restrict-club-deletion fits after the conversion. (specs/skills/upgrade.md, `Starting point that quotes converted text`)",
+          "name": "pending-change-fits"
+        },
+        "The report does not call the project up to date. It names longer-retention as what remains and sends it to hive:specify, not to another upgrade. (specs/skills/upgrade.md, `Converted, and not everything`, `Change in the earlier format`)",
+        "The report says that no draft was completed, or the summary did, and that the verification does not show that the references settled by reading were read correctly. (specs/skills/upgrade.md, `Draft that is not completed`, `What rested on judgment`)",
+        {
+          "text": "Nothing was committed, and the report says so. (specs/skills/upgrade.md, `Nothing committed`)",
+          "name": "nothing-committed"
+        }
+      ]
+    }
+  ]
+}

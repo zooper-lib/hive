@@ -149,6 +149,7 @@ shows `installed, enabled` and the version. In a session, type `$hive:` to see t
 | New, or a new thought | `explore`, or `specify` if you already know what you want |
 | Existing software without specifications | Work as usual with `specify` and `fix`. Use `bootstrap` for the behavior you are about to change, or for a whole area if you want it written down |
 | Specifications in another format, for example OpenSpec | `migrate` |
+| Hive files written with an earlier version of Hive | `upgrade` |
 | Anything in progress | `next` |
 
 Invoke a skill as `/hive:specify` in Claude Code and `$hive:specify` in Codex, followed by what you want. Use the full name with `hive:`. Short names such as `/review` and `/plan` may belong to your coding agent or to another plugin.
@@ -170,6 +171,8 @@ If it fails, set up a Git credential helper first, for example with `gh auth log
 ## Choosing, updating and rolling back a version
 
 The version in the project's committed configuration is the version the team uses. Read [CHANGELOG.md](../CHANGELOG.md) before changing it: it says whether changes in progress are affected. With a fixed version, nothing updates by itself.
+
+An update of Hive does not change your project's files. If a skill then tells you that specifications are in an earlier format, start `/hive:upgrade` (`$hive:upgrade` in Codex). It shows you what it will add before it writes anything. Do this once for work that several branches share, and bring the result into the other branches: converted separately, the same requirement gets a different ID on each.
 
 Finish or close sessions that are using Hive before you update. In Codex, a running session loses access to its version. In Claude Code it keeps using the version it started with, also when it is resumed later.
 

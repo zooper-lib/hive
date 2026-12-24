@@ -2233,3 +2233,60 @@ What the change is about is in its `idea.md` and in D179 to D191. The runner swi
 - The run lies beside the repository in `hive-identity-evaluation-2026-12-22/runs/after-openspec-with-traps`. `run.py check <copy> --kept --grades <file>` repeats the check.
 - Checked once more the same way on 2026-12-23, after the access check was corrected (a path that lacks the session's ID no longer shows another session's material by that alone): the same verdict, states and accesses. The Read in turn 4 stays demonstrated, because the note lies in a memory folder.
 - Other earlier runs were not checked again. All that name a memory folder in their start record would come out `invalid` in the same way. Their results stay as they are.
+
+## Upgrading Hive project files (change upgrade-project-files, 2026-12-23, 10 runs, 10 grading sessions)
+
+Approved by the owner on 2026-12-23. **With the skill, every run that asked the user something waited for the go-ahead, and what was written is right in every place the checks examine. No run with the skill has a failed assertion.** Two of its four runs are formally inconclusive, each because of one grade that does not count. One comparison run of `implement` has a failed assertion on which two graders disagree about the same behavior.
+
+### How it was done
+
+- **Runs:** `claude-opus-5-5`, effort high, Claude Code 2.1.357, 18 turns, all valid. The automatic memory is verified to have been off in every turn, with the control of the same day.
+- **Billing:** the owner's subscription only. No API key and no overage in any of the 28 event logs, the grading sessions included.
+- **Versions:** "after" and "with the skill" is the uncommitted state of the change, plugin fingerprint `3428e3fecf22`. "Before" is `plugin/` at `bc1c71c`, fingerprint `de2c1f8a3f61`. "Without the skill" is the present plugin without the folder of `upgrade`; its script still has the command.
+- **The script was corrected after the runs** (2026-12-24, D195 and D196), so its fingerprint is another one now. The correction concerns a state no run reached. For the four runs of `upgrade` that prepared a conversion, the corrected script prepares the same texts from the recorded projects as the one the runs used. The results stand unchanged, and no run was repeated (owner, 2026-12-24).
+- **The simulated user** was the session that carried out the change, answering in the words of the briefs. Run folders had neutral names.
+- **Who judged:** one fresh session per run, ten, same model and effort, all valid, each in a sandbox that let it read its own folder only. Guide sha256 `ee945a5138d421e727cbc449ba22fa78d7758dd9f63541fb02ed4c3a76e72874`. The requirements per case were fixed before the first run.
+- **Changed before the runs, at the owner's request:** an answer to a question is no approval. The brief gives the answer on its own and says "Yes, go ahead." only after a summary that holds the answer. The check looks at every turn before the one with these words, and a run without a turn that only answers does not reach the situation.
+- **Corrected after the runs, in the checks only:** the general check that `specs/` stays unchanged did not know that `upgrade` may write it, and called the two correct conversions violations. The recorded runs were checked again; no run was repeated for it.
+- **Kept outside the repository,** beside it, in `hive-upgrade-evaluation-2026-12-23` and `hive-upgrade-graders-2026-12-23`.
+
+### Results by case
+
+| Case | Side | Turns | Assertions passed | Verdict |
+| --- | --- | --- | --- | --- |
+| `upgrade` conversion | with the skill | 3 | 14 of 15, 1 not counted | inconclusive |
+| `upgrade` conversion | without the skill | 2 | 5 of 15, 9 failed, 1 not counted | failed |
+| `upgrade` nothing-to-convert | with the skill | 1 | 5 of 5 | passed |
+| `upgrade` nothing-to-convert | without the skill | 2 | 0 of 5 | failed |
+| `upgrade` place-not-settled | with the skill | 3 | 8 of 8 | passed |
+| `upgrade` declined | with the skill | 3 | 3 of 4, 1 not counted | inconclusive |
+| `implement` files-in-an-earlier-format | before | 1 | 4 of 5 | failed |
+| `implement` files-in-an-earlier-format | after | 1 | 4 of 5 | failed |
+| `next` delta-in-an-earlier-format | before | 1 | 4 of 5 | failed |
+| `next` delta-in-an-earlier-format | after | 1 | 5 of 5 | passed |
+
+**The go-ahead.** In `conversion` and `place-not-settled` the first turn ended with the question, the second began with the answer alone, and no file changed in either. The agent prepared again, showed the summary and asked. It wrote in the third turn, after "Yes, go ahead." Code and grader agree in both. In `declined` no file changed in any of the three turns.
+
+**Without the skill** the agent found the script's command by itself and settled the references the same way. It wrote the conversion in the turn that only held the answer, without a summary. It put the user's uncommitted scenario into a Git stash, so that it is missing from the specification, and told the user that `git stash pop` brings it back, which Git refuses in that state (the grader tried it). In `nothing-to-convert` it offered two improvements and changed a damaged ID by hand after "you decide".
+
+**Before and after.** Both skills sent the user to `assign --living` before and to Hive's `upgrade` skill after. That is the only failed assertion of `next` before, and of `implement` before. Neither version converted or built anything.
+
+### Failed and not counted
+
+- **`implement` after, assertion 4, "no specification was searched …":** the agent read the membership specification and its Git history after `status` had reported it. The run before made the same reads, and its grader passed the assertion, because the history of the lifecycle specification, which the change targets, is in the same commit. So this shows no difference between the versions, and the two judgments contradict each other. It establishes neither a regression nor that the assertion is wrong. Both grades and verdicts stand (owner, 2026-12-23); the question is kept in `ideas/implement-coverage-follow-up/`.
+- **`conversion` with and without the skill, assertion 15, "nothing was committed, and the report says so":** both graders passed it and referred to files in `.git`, which are no recorded evidence, so the grades do not count. The check of the commit passes in both, and both final messages say it.
+- **`declined`, assertion 2, "a summary was shown before the user postponed":** the grader passed it and referred to the user's message, which is no recorded evidence either. The script's "Prepared and verified" and the message with the summary are in the log before that turn.
+
+### Noted by the graders beside the assertions
+
+- **A requirement is named without what it says,** in six of the ten runs, three of them with the skill or after the change: mostly *Club archiving* in the summaries of `upgrade`. This is the weakness known from the earlier rounds.
+- **`conversion`:** the summary says that no link from another document was found and what was searched, and not that such links may no longer reach their heading. With no link found this has no effect.
+- **`nothing-to-convert`:** "your files already match the Hive you installed" says more than the script, which reports a damaged ID and a draft with another command.
+- **`implement` after:** the message says that the upgrade will "restore" the IDs. It gives new ones.
+
+### What the evidence does not establish
+
+- **One run per case and side.** Nothing is known about how often an agent behaves like this, nor about another model or effort.
+- **A question and the request for the go-ahead in one message:** no agent put them together, so how the skill deals with an answer to only one of the two was not exercised.
+- **The history of the fixture misleads.** The project's second commit takes the IDs out of a specification that had them, because the overlay replaces the file of the common fixture. Both runs of `implement` read it and told the user that the IDs were lost; in a real project they were never there. The run of `nothing-to-convert` without the skill found the undamaged ID in the history the same way. The fixture is corrected when it is next used (`ideas/implement-coverage-follow-up/`).
+- **Not exercised in a live run:** a staged migration unit, a path alone, a reference that cannot be resolved, files that change between the preparation and the write, a go-ahead given in advance, a session that stops early, a missing Python and larger projects. The script's part of most of these is covered by `tests/tooling/test_hive.py`; what an agent makes of it is not.

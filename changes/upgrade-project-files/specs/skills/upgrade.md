@@ -129,7 +129,7 @@ The skill SHALL convert a reference that identifies an element by its title or i
 #### Scenario: Place the evidence does not settle [SCN-QQRSCEBBNGQ7]
 - **WHEN** the sentence and the project's knowledge do not show whether an element is referred to, or which one
 - **THEN** the user is asked, and nothing is put behind the title or the path without their answer
-- **AND** the answer that it stays as written settles it
+- **AND** the answer that it stays as written settles it: where the conversion itself makes a reference resolvable at that place, the user is told before anything is written, and the answer changes only by their word
 
 #### Scenario: Where the places are looked for [SCN-38RD29P8F720]
 - **WHEN** a conversion is needed
