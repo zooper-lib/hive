@@ -1,6 +1,6 @@
 # Hive roadmap for use in real projects
 
-**Start here.** [Step 1](#1-protect-specification-changes) and [step 1a](#1a-upgrade-existing-project-files) are complete: `identify-specification-elements` was closed on 2026-12-23 and `upgrade-project-files` on 2026-12-24. The activity immediately after that closing is a separate one: applying `hive:upgrade` to Hive's own specifications. The next step of this roadmap is [step 2](#2-ground-factual-claims), which is already in progress. Finish [communication quality](#5-improve-communication-quality) in step 5 before the [first real workflow](#6-try-one-real-workflow). This roadmap authorizes no implementation or evaluation.
+**Start here.** [Step 1](#1-protect-specification-changes) and [step 1a](#1a-upgrade-existing-project-files) are complete: `identify-specification-elements` was closed on 2026-12-23 and `upgrade-project-files` on 2026-12-24. Hive's own specifications were upgraded with `hive:upgrade` on 2026-12-24, at `760ab7c`. The next step of this roadmap is [step 2](#2-ground-factual-claims), which is already in progress. Finish [communication quality](#5-improve-communication-quality) in step 5 before the [first real workflow](#6-try-one-real-workflow). This roadmap authorizes no implementation or evaluation.
 
 The owner wants to use Hive for everyday work, trust what it says and keep a small regression test for each important failure encountered. Start with the risks of losing agreed behavior, acting on a guess and declaring unfinished work complete. Use actual project experience to choose subsequent improvements.
 
@@ -16,7 +16,7 @@ You are the owner's technical discussion partner. Speak German with the owner. R
 | Order | Work | State at handover | Start with |
 | --- | --- | --- | --- |
 | 1 | [Protect specification changes](#1-protect-specification-changes) | Complete. Closed on 2026-12-23 | Nothing left. Accepted limits are listed in the section |
-| 1a | [Upgrade existing project files](#1a-upgrade-existing-project-files) | Complete. Closed on 2026-12-24 | Separate activity, directly next: apply `hive:upgrade` to Hive's own specifications |
+| 1a | [Upgrade existing project files](#1a-upgrade-existing-project-files) | Complete. Closed on 2026-12-24. Hive's own specifications upgraded the same day, at `760ab7c` | Nothing left. Accepted limits are listed in the section |
 | 2 | [Ground factual claims](#2-ground-factual-claims) | **Next step, in progress** as `factual-accuracy`. Definition, design and planning are complete. Tasks 2 and 11 are reopened (D192) | "Where it stands" in its [tasks](changes/factual-accuracy/tasks.md) |
 | 3 | [Handle inadequate verification](#3-handle-inadequate-verification) | Reproduced defect, product choice open | `specify` |
 | 4 | [Protect work and evidence](#4-protect-work-and-evidence) | Existing cases and gaps | Compare the existing cases with 4a, then take one row at a time |
@@ -71,7 +71,7 @@ Consolidation during implementation is separate work.
 
 **Limits the owner accepted:** a delta in the earlier format that modifies, renames or removes something is not converted but defined again with `specify`, and no draft is completed (D190). After a killed process, a file that held only references settled by reading can stay unconverted without notice (D169).
 
-**Next activity, on its own:** apply `hive:upgrade` to Hive's own specifications. It was not part of the change and not part of its closing. `hive.py validate` names the two references by title and path that remain, in `specs/tooling/evaluation-coverage.md` and `specs/tooling/evaluation-judgments.md`. Then go on with step 2.
+**Applied to Hive's own specifications** on 2026-12-24, as a separate activity after the closing, at `760ab7c`. The conversion put 24 IDs into 15 files and changed nothing else in them: two references by title and path, and 22 places settled by reading. Two further places were read and stay as written. Afterwards `hive.py validate` found no fault in the 22 specifications and the one pending change, `factual-accuracy`, which still fits and whose files are unchanged. A second run of `upgrade` found nothing to convert and changed no file. Go on with step 2.
 
 ## 2. Ground factual claims
 
