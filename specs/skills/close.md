@@ -48,7 +48,8 @@ The skill SHALL consolidate only a change that is built and verified, whose evid
 
 #### Scenario: Evidence older than later work [SCN-ZC9SJMMBMN2V]
 - **WHEN** code changed after the evidence of a change was recorded
-- **THEN** the evidence holds when a later recorded run of the same check covers it or the check passes when run now, and is reopened otherwise
+- **THEN** the evidence holds when a later recorded run of all the checks it rests on covers it, or when all of them pass when run now, and is reopened otherwise
+- **AND** for a task with a further check, as `Further check beside one that cannot show the result` [SCN-S2MKF795EYKV] allows, these are the check its `Verify:` line names and the further one
 
 ### Requirement: Closing is one operation [REQ-BAMDVD6JZH4K]
 The skill SHALL work out and confirm every modification before making any, and SHALL leave the repository as it was when one fails.

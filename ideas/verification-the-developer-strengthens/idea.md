@@ -2,7 +2,7 @@
 
 ## What and why
 
-This idea held two findings about what a check has to show before work counts as done. The first, completing a task with a stronger check than its plan names, was taken up on 2026-12-24 as the change `complete-task-with-added-check`, and what concerned it moved there. What stays here is the second: twice an implementation departed from what had been agreed and was declared complete, and the owner found both. Its cause is not established.
+This idea held two findings about what a check has to show before work counts as done. The first, completing a task with a stronger check than its plan names, was taken up and closed on 2026-12-24 as the change `complete-task-with-added-check` (D200 to D205; its folder: `git show c8b4105:changes/complete-task-with-added-check/idea.md`). What stays here is the second: twice an implementation departed from what had been agreed and was declared complete, and the owner found both. Its cause is not established.
 
 ## Work declared complete against an agreed requirement
 
