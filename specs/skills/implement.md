@@ -1,7 +1,7 @@
 # Implementation (implement) [SPEC-W6YJMQ3KM33D]
 
 ## Purpose
-What Hive's `implement` skill reliably achieves for one change beyond what `specs/skills/activities.md` requires of every activity: the code and the tests of the change, built from its tasks, its specifications and its design, with every task shown to be done by evidence that was actually obtained.
+What Hive's `implement` skill reliably achieves for one change beyond what `specs/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: the code and the tests of the change, built from its tasks, its specifications and its design, with every task shown to be done by evidence that was actually obtained.
 
 ## Requirements
 

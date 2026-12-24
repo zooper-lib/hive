@@ -6,7 +6,7 @@ What the verdict on an evaluation run of Hive means, and when it may be given. T
 ## Requirements
 
 ### Requirement: Verdict of a run [REQ-0NQ27DMDG6J3]
-The evaluation tooling SHALL give every run it checks one verdict, `passed`, `failed`, `inconclusive` or `invalid`, unless it refuses the grades given for the check, as `Grades` says.
+The evaluation tooling SHALL give every run it checks one verdict, `passed`, `failed`, `inconclusive` or `invalid`, unless it refuses the grades given for the check, as `Grades` [REQ-S3PK5RTYPRBH] says.
 
 #### Scenario: Passed [SCN-PP8KGEJFY91B]
 - **WHEN** a run is valid, no violation is known, nothing the verdict rests on is missing, every required assertion is shown to hold, and every other assertion is shown to hold or does not apply

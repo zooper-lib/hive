@@ -1,7 +1,7 @@
 # Independent review (review) [SPEC-E44SHWB0REEH]
 
 ## Purpose
-What Hive's `review` skill reliably achieves beyond what `specs/skills/activities.md` requires of every activity: findings on a work product of a change from reviewers who took no part in producing it, each finding dismissed or recorded where it belongs.
+What Hive's `review` skill reliably achieves beyond what `specs/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: findings on a work product of a change from reviewers who took no part in producing it, each finding dismissed or recorded where it belongs.
 
 ## Requirements
 

@@ -1,7 +1,7 @@
 # Knowledge consolidation (improve) [SPEC-HRNEZ0KPNF38]
 
 ## Purpose
-What Hive's `improve` skill reliably achieves beyond what `specs/skills/activities.md` requires of every activity: each finding that is looked into gets a root cause, and the cause decides whether the project's own knowledge, instructions or checks are improved, or nothing is changed.
+What Hive's `improve` skill reliably achieves beyond what `specs/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: each finding that is looked into gets a root cause, and the cause decides whether the project's own knowledge, instructions or checks are improved, or nothing is changed.
 
 ## Requirements
 

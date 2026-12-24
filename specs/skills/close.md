@@ -1,7 +1,7 @@
 # Closing a change (close) [SPEC-4NBB725AHHW9]
 
 ## Purpose
-What Hive's `close` skill reliably achieves for one change beyond what `specs/skills/activities.md` requires of every activity: the change is consolidated into the living specifications or discarded, completely or not at all, with nothing lost that the project still has to know.
+What Hive's `close` skill reliably achieves for one change beyond what `specs/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: the change is consolidated into the living specifications or discarded, completely or not at all, with nothing lost that the project still has to know.
 
 ## Requirements
 

@@ -1,7 +1,7 @@
 # Discovery (explore) [SPEC-698RWHPZWHK3]
 
 ## Purpose
-What Hive's `explore` skill reliably achieves for one idea beyond what `specs/skills/activities.md` requires of every activity: an idea understood well enough that the user can decide what happens to it, kept in `ideas/<name>/idea.md` so that it stands without the conversation.
+What Hive's `explore` skill reliably achieves for one idea beyond what `specs/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: an idea understood well enough that the user can decide what happens to it, kept in `ideas/<name>/idea.md` so that it stands without the conversation.
 
 ## Requirements
 

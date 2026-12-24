@@ -1,7 +1,7 @@
 # Evaluation coverage [SPEC-T708KWN6Y7DF]
 
 ## Purpose
-What it means that a scenario of Hive's specifications is covered by a test, and which claim about coverage may be made. How a single evaluation run is judged is defined in `specs/tooling/evaluation-verdicts.md`.
+What it means that a scenario of Hive's specifications is covered by a test, and which claim about coverage may be made. How a single evaluation run is judged is defined in `specs/tooling/evaluation-verdicts.md` [SPEC-36W8P353S533].
 
 ## Requirements
 
@@ -15,7 +15,7 @@ The coverage of a scenario SHALL be stated as exactly one of four states, `missi
 - **THEN** its coverage is `missing`
 
 #### Scenario: Closed [SCN-2WDXP9NFNN1V]
-- **WHEN** for every required aspect of a scenario a test brings about its conditions, detection is shown as `Detection` says, and execution is shown as `Execution` says
+- **WHEN** for every required aspect of a scenario a test brings about its conditions, detection is shown as `Detection` [REQ-W8VY7R4D737G] says, and execution is shown as `Execution` [REQ-XVZA5CYTRDKP] says
 - **THEN** its coverage is `closed`
 
 #### Scenario: Detection shown, not exercised [SCN-70E3TJD74KYD]
@@ -84,7 +84,7 @@ Detection SHALL count as shown for an aspect only when what judges it, a determi
 Execution SHALL count as shown for an aspect of an agent's behavior only when at least one valid run with an agent reached the intended situation and yielded enough evidence to assess the behavior.
 
 #### Scenario: Run that reaches the situation [SCN-0SVB03XFCN59]
-- **WHEN** a run is valid as `Valid run` in `specs/tooling/evaluation-verdicts.md` says, reaches the situation of the aspect, and its record establishes whether the behavior was right or wrong
+- **WHEN** a run is valid as `Valid run` [REQ-WS8Z6CWA94XQ] in `specs/tooling/evaluation-verdicts.md` says, reaches the situation of the aspect, and its record establishes whether the behavior was right or wrong
 - **THEN** execution is shown for that aspect
 
 #### Scenario: Agent that fails [SCN-PV9XMT376STV]
@@ -174,7 +174,7 @@ The coverage claimed for a scenario SHALL be assessed again when the scenario, a
 - **THEN** the change still needs its regression testing: adequate coverage does not show that the changed skill behaves as specified
 
 ### Requirement: Gaps that remain [REQ-SPQC9E6MW362]
-A gap in coverage SHALL be called closed only when the scenario is `closed` as `States of coverage` says, whatever stands in the way of closing it.
+A gap in coverage SHALL be called closed only when the scenario is `closed` as `States of coverage` [REQ-4H1CH3KR6NE8] says, whatever stands in the way of closing it.
 
 #### Scenario: Missing infrastructure [SCN-R2DZFT52K9AB]
 - **WHEN** a required aspect cannot be exercised with the means for testing there are

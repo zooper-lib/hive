@@ -1,7 +1,7 @@
 # Migrating specifications (migrate) [SPEC-FDWWGR1WB7EA]
 
 ## Purpose
-What Hive's `migrate` skill reliably achieves beyond what `specs/skills/activities.md` requires of every activity: specifications a team already works by, and their pending changes with their actual progress, represented in Hive with the same meaning, and nothing converted that would need a new decision.
+What Hive's `migrate` skill reliably achieves beyond what `specs/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: specifications a team already works by, and their pending changes with their actual progress, represented in Hive with the same meaning, and nothing converted that would need a new decision.
 
 ## Requirements
 

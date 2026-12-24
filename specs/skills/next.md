@@ -1,7 +1,7 @@
 # Guidance (next) [SPEC-XPVMJETGKCDS]
 
 ## Purpose
-What Hive's `next` skill reliably achieves beyond what `specs/skills/activities.md` requires of every activity: the user knows where the ideas and changes stand, what blocks what, and which activity can be done next, read from the files and without anything being changed.
+What Hive's `next` skill reliably achieves beyond what `specs/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: the user knows where the ideas and changes stand, what blocks what, and which activity can be done next, read from the files and without anything being changed.
 
 ## Requirements
 

@@ -1,7 +1,7 @@
 # Implementation planning (plan) [SPEC-K57HQC02N7VR]
 
 ## Purpose
-What Hive's `plan` skill reliably achieves for one change beyond what `specs/skills/activities.md` requires of every activity: tasks that a fresh session can carry out, in order, each with a check that could fail, covering every requirement and every technical decision of the change, as `tasks.md`.
+What Hive's `plan` skill reliably achieves for one change beyond what `specs/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: tasks that a fresh session can carry out, in order, each with a check that could fail, covering every requirement and every technical decision of the change, as `tasks.md`.
 
 ## Requirements
 

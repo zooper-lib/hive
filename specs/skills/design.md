@@ -1,7 +1,7 @@
 # Technical design (design) [SPEC-1RF7XKGEG36R]
 
 ## Purpose
-What Hive's `design` skill reliably achieves for one change beyond what `specs/skills/activities.md` requires of every activity: the significant technical decisions that have to be made before the change can be built, made openly with their reasons and grounded in the code as it is, as `design.md`, with the behavior left untouched.
+What Hive's `design` skill reliably achieves for one change beyond what `specs/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: the significant technical decisions that have to be made before the change can be built, made openly with their reasons and grounded in the code as it is, as `design.md`, with the behavior left untouched.
 
 ## Requirements
 

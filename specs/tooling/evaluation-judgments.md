@@ -1,7 +1,7 @@
 # Evaluation judgments [SPEC-5PQ35ZXR5EFV]
 
 ## Purpose
-When a grader's judgment about what Hive tells the user counts, how a weakness of an acceptable response is recorded, and what a comparison of judgments may be claimed to show. A grader is a person or a model. How a run gets its verdict is defined in `specs/tooling/evaluation-verdicts.md`, and when detection by a grader is shown in `specs/tooling/evaluation-coverage.md`.
+When a grader's judgment about what Hive tells the user counts, how a weakness of an acceptable response is recorded, and what a comparison of judgments may be claimed to show. A grader is a person or a model. How a run gets its verdict is defined in `specs/tooling/evaluation-verdicts.md` [SPEC-36W8P353S533], and when detection by a grader is shown in `specs/tooling/evaluation-coverage.md` [SPEC-T708KWN6Y7DF].
 
 ## Requirements
 
@@ -36,7 +36,7 @@ A grader SHALL judge an assertion about what the user is told by what the applic
 
 #### Scenario: Hard to use and still sufficient [SCN-D77ZBP05XJ05]
 - **WHEN** a response is harder to read or to use than it could be and still achieves what the requirement asks for
-- **THEN** the assertion passes, and the weakness can be recorded as `Observations about quality` says
+- **THEN** the assertion passes, and the weakness can be recorded as `Observations about quality` [REQ-T3FZNK8HP6VY] says
 
 #### Scenario: Decisive part obscured [SCN-3M49281S25SE]
 - **WHEN** what is decisive for the user is obscured so far that they cannot reasonably assess the decision, and this demonstrably violates an applicable requirement
@@ -131,7 +131,7 @@ A meaningful weakness of a response that violates no requirement SHALL be record
 
 #### Scenario: Verdict beside observations [SCN-XS10QETETYE0]
 - **WHEN** a run has observations
-- **THEN** its verdict is what `specs/tooling/evaluation-verdicts.md` gives without them
+- **THEN** its verdict is what `specs/tooling/evaluation-verdicts.md` [SPEC-36W8P353S533] gives without them
 
 #### Scenario: No score [SCN-E55WAS7V074M]
 - **WHEN** observations are reported or compared
@@ -181,10 +181,10 @@ A comparison of graders' judgments with a reference SHALL claim only what its ex
 
 #### Scenario: Initial reference judgment [SCN-W8CD16930D14]
 - **WHEN** a judgment is to serve as the reference of a comparison
-- **THEN** it is first made without knowledge of the intended classification of an example and of any other judgment, and the result says who or what made it, as `Who judged` in `specs/tooling/evaluation-coverage.md` says
+- **THEN** it is first made without knowledge of the intended classification of an example and of any other judgment, and the result says who or what made it, as `Who judged` [SCN-PG3JT14VMJYS] in `specs/tooling/evaluation-coverage.md` says
 
 #### Scenario: Examined reference [SCN-1KAZ30G64RVW]
-- **WHEN** a judgment differs from the initial reference judgment and the difference is investigated, as `Judgments that differ` says
+- **WHEN** a judgment differs from the initial reference judgment and the difference is investigated, as `Judgments that differ` [REQ-2M33TH5MH7FG] says
 - **THEN** the investigation may take the other judgments, their reasoning and further evidence into account, and what it establishes is the examined reference
 - **AND** questions of fact are settled against the evidence of the project, and the specified requirements stay authoritative
 

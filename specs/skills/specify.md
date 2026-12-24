@@ -1,7 +1,7 @@
 # Product definition (specify) [SPEC-8F0J3WCGFZHR]
 
 ## Purpose
-What Hive's `specify` skill reliably achieves for one change beyond what `specs/skills/activities.md` requires of every activity: the scope of the change and exactly how the software is expected to behave, as `idea.md` and delta specifications.
+What Hive's `specify` skill reliably achieves for one change beyond what `specs/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: the scope of the change and exactly how the software is expected to behave, as `idea.md` and delta specifications.
 
 ## Requirements
 

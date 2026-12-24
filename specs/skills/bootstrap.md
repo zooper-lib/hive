@@ -1,7 +1,7 @@
 # Writing down existing behavior (bootstrap) [SPEC-D3KA51S8BSVV]
 
 ## Purpose
-What Hive's `bootstrap` skill reliably achieves beyond what `specs/skills/activities.md` requires of every activity: the behavior existing software is meant to have, established from the code, the tests, the documentation and the user, written as a change with delta specifications, without the software being changed.
+What Hive's `bootstrap` skill reliably achieves beyond what `specs/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: the behavior existing software is meant to have, established from the code, the tests, the documentation and the user, written as a change with delta specifications, without the software being changed.
 
 ## Requirements
 

@@ -1,7 +1,7 @@
 # Defect resolution (fix) [SPEC-Y1JVG56W3KD7]
 
 ## Purpose
-What Hive's `fix` skill reliably achieves for one defect beyond what `specs/skills/activities.md` requires of every activity: the root cause, the correction at the cause, and evidence that the defect is gone and nothing else changed, without a change folder; or, where the correction needs a decision, a change that holds everything the investigation found.
+What Hive's `fix` skill reliably achieves for one defect beyond what `specs/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: the root cause, the correction at the cause, and evidence that the defect is gone and nothing else changed, without a change folder; or, where the correction needs a decision, a change that holds everything the investigation found.
 
 ## Requirements
 
