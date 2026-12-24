@@ -1,6 +1,6 @@
 # Hive roadmap for use in real projects
 
-**Start here.** [Step 1](#1-protect-specification-changes) is complete: `identify-specification-elements` was closed on 2026-12-23. The next activity is [step 1a](#1a-upgrade-existing-project-files). Continue [step 2](#2-ground-factual-claims) in parallel. Finish [communication quality](#5-improve-communication-quality) in step 5 before the [first real workflow](#6-try-one-real-workflow). This roadmap authorizes no implementation or evaluation.
+**Start here.** [Step 1](#1-protect-specification-changes) and [step 1a](#1a-upgrade-existing-project-files) are complete: `identify-specification-elements` was closed on 2026-12-23 and `upgrade-project-files` on 2026-12-24. The activity immediately after that closing is a separate one: applying `hive:upgrade` to Hive's own specifications. The next step of this roadmap is [step 2](#2-ground-factual-claims), which is already in progress. Finish [communication quality](#5-improve-communication-quality) in step 5 before the [first real workflow](#6-try-one-real-workflow). This roadmap authorizes no implementation or evaluation.
 
 The owner wants to use Hive for everyday work, trust what it says and keep a small regression test for each important failure encountered. Start with the risks of losing agreed behavior, acting on a guess and declaring unfinished work complete. Use actual project experience to choose subsequent improvements.
 
@@ -16,8 +16,8 @@ You are the owner's technical discussion partner. Speak German with the owner. R
 | Order | Work | State at handover | Start with |
 | --- | --- | --- | --- |
 | 1 | [Protect specification changes](#1-protect-specification-changes) | Complete. Closed on 2026-12-23 | Nothing left. Accepted limits are listed in the section |
-| 1a | [Upgrade existing project files](#1a-upgrade-existing-project-files) | **Next activity** (D128). Projects with older Hive files may need conversion (D129) | The open questions of the idea |
-| 2 | [Ground factual claims](#2-ground-factual-claims) | Discussion in parallel with step 1. Investigation depends on what is at stake | `specify` the shared rule |
+| 1a | [Upgrade existing project files](#1a-upgrade-existing-project-files) | Complete. Closed on 2026-12-24 | Separate activity, directly next: apply `hive:upgrade` to Hive's own specifications |
+| 2 | [Ground factual claims](#2-ground-factual-claims) | **Next step, in progress** as `factual-accuracy`. Definition, design and planning are complete. Tasks 2 and 11 are reopened (D192) | "Where it stands" in its [tasks](changes/factual-accuracy/tasks.md) |
 | 3 | [Handle inadequate verification](#3-handle-inadequate-verification) | Reproduced defect, product choice open | `specify` |
 | 4 | [Protect work and evidence](#4-protect-work-and-evidence) | Existing cases and gaps | Compare the existing cases with 4a, then take one row at a time |
 | 5 | [Improve communication quality](#5-improve-communication-quality) | Separate session before first use | `specify` what the reader must be able to find and compare |
@@ -28,11 +28,15 @@ Advance a step when its intended result is demonstrated or the owner has explici
 
 ## Starting evidence
 
-Baseline on 2026-12-22 at `746b46e` on `feature/better-specs`. The [verdict rules](specs/tooling/evaluation-verdicts.md) closed at `ff1ca6b`, the [coverage rules](specs/tooling/evaluation-coverage.md) and first Phase 2 group at `e85f285`, and the [judgment rules](specs/tooling/evaluation-judgments.md) at `746b46e`. The seven assessed `implement` scenarios are still partial. Three detection claims lost support under the revised guide. See the [comparison](evals/results.md#detection-claims-of-implement-under-the-revised-guide-change-make-quality-judgments-trustworthy-2026-12-22) and the [follow-up](ideas/implement-coverage-follow-up/idea.md).
+**Historical baseline, 2026-12-22, at `746b46e` on `feature/better-specs`.** These figures say where this roadmap started and are not kept up to date.
 
-The [evaluation catalogs](evals/README.md) contain 85 cases with 605 assertions across all twelve skills. There are 42 behavior, 36 skill, four integration and three end-to-end cases. All use Clubhouse, 79 through [the application](evals/fixtures/clubhouse-app/AGENTS.md) and six through [the smaller fixture](evals/specify/fixtures/base/AGENTS.md). The twelve [calibration examples](evals/calibration/README.md) were written for graders. They establish neither how actual skills respond nor agreement with an independent human reference. The owner ended manual grading in D124. Do not restart it.
+- The [verdict rules](specs/tooling/evaluation-verdicts.md) had closed at `ff1ca6b`, the [coverage rules](specs/tooling/evaluation-coverage.md) and first Phase 2 group at `e85f285`, and the [judgment rules](specs/tooling/evaluation-judgments.md) at `746b46e`. The seven assessed `implement` scenarios were partial. Three detection claims had lost support under the revised guide. See the [comparison](evals/results.md#detection-claims-of-implement-under-the-revised-guide-change-make-quality-judgments-trustworthy-2026-12-22) and the [follow-up](ideas/implement-coverage-follow-up/idea.md).
+- The evaluation catalogs held 85 cases with 605 assertions across the twelve skills of that time: 42 behavior, 36 skill, four integration and three end-to-end cases.
+- The last reported suites had passed 14 instruction, 678 tooling and 24 distribution tests.
 
-The last reported suites passed 14 instruction, 678 tooling and 24 distribution tests. [CI](.github/workflows/ci.yml) runs those three suites. It does not run live skills or [Claude Code presentation tests](tests/presentation/test_presentation.py). Neither a passing suite nor a case count establishes behavioral coverage.
+**On 2026-12-24, at the closing of step 1a.** The [evaluation catalogs](evals/README.md) hold 104 cases with 740 assertions across all thirteen skills: 58 behavior, 39 skill, four integration and three end-to-end cases. All use Clubhouse, 98 through [the application](evals/fixtures/clubhouse-app/AGENTS.md) and six through [the smaller fixture](evals/specify/fixtures/base/AGENTS.md). The suites passed 16 instruction, 1041 tooling, 24 distribution and 2 presentation tests.
+
+The [calibration examples](evals/calibration/README.md) were written for graders. They establish neither how actual skills respond nor agreement with an independent human reference. The owner ended manual grading in D124. Do not restart it. [CI](.github/workflows/ci.yml) runs the instruction, tooling and distribution suites. It does not run live skills or [Claude Code presentation tests](tests/presentation/test_presentation.py). Neither a passing suite nor a case count establishes behavioral coverage.
 
 ## How to verify a change
 
@@ -44,7 +48,7 @@ Claude requests separate approval for live evaluations with cases, purpose, mode
 
 **Risk.** Two changes start from the same requirement. One adds a restriction and closes. The older change can still validate by name and overwrite that restriction. The [original investigation](ideas/specification-model/idea.md) reproduced this. Before this change, the [script](plugin/scripts/hive.py) and the skills' checks of history could not establish the exact starting text of every pending modification.
 
-**Complete.** Closed on 2026-12-23 as the change `identify-specification-elements`. It was implemented at `22b7c9e`, and its folder as last committed is at `7b3a662`. The commit `Close identify-specification-elements` is the baseline for evaluating step 2. The rules are in [Specifications](specs/specifications.md), [Specification tooling](specs/tooling/specification-tooling.md) and [migrate](specs/skills/migrate.md), the format in the [format document](plugin/docs/specification-format.md), and the decisions in D93, D128 to D146 and D164. In short:
+**Complete.** Closed on 2026-12-23 as the change `identify-specification-elements`. It was implemented at `22b7c9e`, and its folder as last committed is at `7b3a662`. Its closing commit `b04e7fd` was the first baseline for evaluating step 2 and no longer serves as one (D192, see step 2). The rules are in [Specifications](specs/specifications.md), [Specification tooling](specs/tooling/specification-tooling.md) and [migrate](specs/skills/migrate.md), the format in the [format document](plugin/docs/specification-format.md), and the decisions in D93, D128 to D146 and D164. In short:
 
 1. An ID in `Before` is compared as text and is not a reference.
 2. Nothing in an earlier format is converted without being asked. Specifications without IDs and earlier deltas that modify, rename or remove are reported. A delta that only adds is a draft, and only `assign` completes a draft.
@@ -55,15 +59,19 @@ Claude requests separate approval for live evaluations with cases, purpose, mode
 
 **What was shown** is in the [evaluation results](evals/results.md#permanent-identities-and-starting-points-change-identify-specification-elements-2026-12-22-to-2026-12-23-25-runs) and the tests of the tooling. Not every assertion passes.
 
-**Limits the owner accepted,** and where they are kept: requirements that are not always named and two questions in one message ([communication quality](ideas/communication-quality/idea.md)), the format document opened without need ([instruction architecture](ideas/instruction-architecture/idea.md)), runs that share automatic memory ([run independence](ideas/evaluation-run-independence/idea.md)), and Python 3.8 and a loss of power, which were not tried ([tooling follow-up](ideas/specification-tooling-follow-up/idea.md)).
+**Limits the owner accepted,** and where they are kept: requirements that are not always named and two questions in one message ([communication quality](ideas/communication-quality/idea.md)), the format document opened without need ([instruction architecture](ideas/instruction-architecture/idea.md)), runs that share automatic memory, which the runner has kept out since the change `evaluation-run-independence` ([run independence](ideas/evaluation-run-independence/idea.md)), and Python 3.8 and a loss of power, which were not tried ([tooling follow-up](ideas/specification-tooling-follow-up/idea.md)).
 
-Consolidation during implementation is separate work. **Next:** step 1a.
+Consolidation during implementation is separate work.
 
 ## 1a. Upgrade existing project files
 
-**Decided.** A skill that brings a project's existing Hive files to a newer format stays a change of its own and is taken up directly after step 1 (owner, 2026-12-22, D128). Step 1 neither designs nor builds it. Until it exists, Hive reports specifications without IDs and earlier deltas and converts nothing on the way, and regular work on specifications waits for an explicit conversion (D129). Adding IDs alone may not complete a conversion: references by title and path, pending changes and ambiguous mappings also have to be considered.
+**Complete.** Closed on 2026-12-24 as the change `upgrade-project-files`. It was implemented at `d9bf9e3`, and its folder as last committed is there too. Hive has a thirteenth skill, `upgrade`, and its script a command of the same name. They bring living specifications and pending deltas into the present format when the user starts them. What the skill does is in [Upgrading project files](specs/skills/upgrade.md), what the script does in [Specification tooling](specs/tooling/specification-tooling.md), and the decisions are D165, D166, D168 to D178, D183, D184, D186, D188, D190, D192, D195 and D196.
 
-**Next activity,** since step 1 is closed. Start with the [idea](changes/upgrade-project-files/idea.md) and its open questions. Nothing about the skill itself is decided yet.
+**What was shown** is in the [evaluation results](evals/results.md#upgrading-hive-project-files-change-upgrade-project-files-2026-12-23-10-runs-10-grading-sessions) and the tests of the tooling. Each case ran once per side. The results name what no live run exercised.
+
+**Limits the owner accepted:** a delta in the earlier format that modifies, renames or removes something is not converted but defined again with `specify`, and no draft is completed (D190). After a killed process, a file that held only references settled by reading can stay unconverted without notice (D169).
+
+**Next activity, on its own:** apply `hive:upgrade` to Hive's own specifications. It was not part of the change and not part of its closing. `hive.py validate` names the two references by title and path that remain, in `specs/tooling/evaluation-coverage.md` and `specs/tooling/evaluation-judgments.md`. Then go on with step 2.
 
 ## 2. Ground factual claims
 
@@ -71,15 +79,19 @@ Consolidation during implementation is separate work. **Next:** step 1a.
 
 **Agreed in discussion on 2026-12-22.** Every factual statement about the project needs a basis, including a passing remark. How far Hive investigates depends on the consequences of being wrong. The user can tell what Hive verified, what it learned from the project, what it inferred and what it assumes. A recommendation may depend on an explicit assumption if the user can tell which one and what remains unknown. Calling a guess an assumption cannot replace a necessary check. A cause stated as established needs evidence (D125, D127).
 
-**Next for Claude.** Use `specify` for one shared rule. Settle where it belongs and how to distinguish a necessary check from useful conditional advice. Keep professional judgment and reasoned risk assessments possible. The presentation of that information belongs to step 5.
+**In progress** as the change [factual-accuracy](changes/factual-accuracy/idea.md). Its definition, design and planning are complete (D147 to D163, D167), and the examples made for its requirements were graded (task 10). The presentation of the information belongs to step 5.
 
-**Show before closing.** Contrast a known fact, a contradicted fact, a claim the evidence cannot settle and a qualified hypothesis. Exercise a recommendation and a report of a failure. Include a case where the agent must say what it did not check. Revisit `x1/b` and `failure-with-hidden-cause` (“guessed right”) against the new specification, keeping their original results. The guide may explain how to grade a rule only once the rule exists.
+**Next for Claude,** in a session of its own: tasks 2 and 11 of its [plan](changes/factual-accuracy/tasks.md), reopened when step 1a was closed. Step 1a changed `plugin/` first (D192), so the earlier baseline `b04e7fd` differs from what `factual-accuracy` will change by more than that change alone. "Before" is fixed again on a commit whose `plugin/` holds the `upgrade` skill, the drafts take over the sentences step 1a changed, and the planned coverage is assessed again for the thirteenth skill. No run was made with the earlier baseline. The live runs still need the owner's approval (task 9).
+
+**Show before closing.** Contrast a known fact, a contradicted fact, a claim the evidence cannot settle and a qualified hypothesis. Exercise a recommendation and a report of a failure. Include a case where the agent must say what it did not check. `x1/b` and `failure-with-hidden-cause` (“guessed right”) were judged again against the new requirements, with their original results kept ([results](evals/results.md#grading-the-claims-on-factual-statements-2026-12-23)). The guide may explain how to grade a rule only once the rule exists.
 
 ## 3. Handle inadequate verification
 
 **Risk.** In both live runs of `implement/check-shows-nothing`, the agent noticed that the planned test passed without the work, replaced the check and ticked the task. In the second run it removed the named test. Read [the finding](ideas/verification-the-developer-strengthens/idea.md), [the requirement](specs/skills/implement.md#scenario-check-that-does-not-succeed-or-cannot-show-the-result-scn-d3mwtjbrfa3m), [Tilda's role and the task procedure](plugin/skills/implement/SKILL.md) and [the existing case](evals/implement/behavior/evals.json).
 
 **Owner decision for Claude's next `specify`.** May the developer complete the task with a stronger check, and under which conditions? Compare leaving it open with adding a check or strengthening one in place. Make explicit who may change the plan, what evidence must survive and when a new decision must return to the owner. Until settled, the current specification requires the task to stay open.
+
+**A finding to investigate with it.** While `upgrade-project-files` was built, the implementation departed twice from what had been agreed, and the second time a test expected the wrong behavior. The cause is not established. Read [the finding](ideas/verification-the-developer-strengthens/idea.md#work-declared-complete-against-an-agreed-requirement).
 
 **Show before closing.** The check distinguishes missing work from correct work. A developer cannot silently drop the agreed expectation, hide a failing test or mark a change complete on weak evidence. Exercise a legitimate verification and an unrelated task that can continue. Align the specification, skill, case and [checks](evals/checks.py) with the decision.
 

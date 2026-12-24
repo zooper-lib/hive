@@ -223,11 +223,18 @@ An activity SHALL treat the specifications as the only statement of behavior: it
 #### Scenario: Who writes specifications [SCN-A5SHAW35PERS]
 - **WHEN** an activity other than product definition finds that a delta has to change
 - **THEN** it does not change what the delta says about behavior, and the living specifications in `specs/` are changed only when a change is closed
+- **AND** the one exception is the format: Hive's `upgrade` skill, started explicitly by the user, has the script convert existing living specifications and deltas into the present format, and changes nothing they say about behavior
 
 #### Scenario: Migration unit that stands only in part [SCN-T04S79M4VEFX]
 - **WHEN** the script reports a migration unit of which only a part stands in `specs/`
 - **THEN** the user is told, and the specifications concerned can be read and investigated
 - **AND** nothing is built on the unit being complete: a change that targets or refers to it waits until the migration is settled, and other changes go on
+
+#### Scenario: Files in an earlier format [SCN-1DKX1K9S218D]
+- **WHEN** a check the activity makes anyway, such as the status or the validation of a change, reports a living specification without IDs or a reference by title and path
+- **THEN** the user is told what is affected, what can go on meanwhile, and that Hive's `upgrade` skill, specified in Upgrading project files [SPEC-2SBVZDW355FX], converts it and how it is started
+- **AND** where it reports a delta in the earlier format that modifies, renames or removes something, the user is told that Hive's `specify` skill defines that change again from what the specifications hold now, and is not sent to the upgrade for it
+- **AND** the activity converts nothing on the way, makes no further check to find such files, and reads no specification for that purpose
 
 ### Requirement: Footprint [REQ-3GV5425QEANH]
 The instructions of a skill SHALL cost no more context than its activity needs, and what they cost SHALL be measured and recorded.

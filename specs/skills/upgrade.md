@@ -1,14 +1,11 @@
-# Upgrading project files (upgrade) [DELTA-EP6374WFWRFH]
-**Creates:** SPEC-2SBVZDW355FX
+# Upgrading project files (upgrade) [SPEC-2SBVZDW355FX]
 
 ## Purpose
 What Hive's `upgrade` skill reliably achieves beyond what Activities [SPEC-BW6MW5CPB96C] requires of every activity: a project's existing living specifications and delta specifications brought into the format the installed Hive works with, on the user's explicit start, with the same product intent, the same identities and the work in progress kept, and nothing changed that the conversion does not require.
 
-## ADDED Requirements
+## Requirements
 
-### Requirement: Whether a conversion is needed is read from the files [DELTA-45GTTDJXDKJP]
-**Creates:** REQ-VX6QWH3M4GZ7
-
+### Requirement: Whether a conversion is needed is read from the files [REQ-VX6QWH3M4GZ7]
 The skill SHALL take from Hive's script whether the project holds something that can be converted, and SHALL end without examining or changing anything where it holds nothing.
 
 #### Scenario: Something to convert [SCN-47EMQN2GJTKS]
@@ -64,9 +61,7 @@ The skill SHALL take from Hive's script whether the project holds something that
 - **WHEN** Hive's script cannot be run
 - **THEN** the user is told at the start, as Script that cannot be run [SCN-7ENFSHA8DN2Z] says, and nothing is converted, by hand neither
 
-### Requirement: Only what the conversion requires [DELTA-60N2K95CHCKS]
-**Creates:** REQ-D9A0WCN612KF
-
+### Requirement: Only what the conversion requires [REQ-D9A0WCN612KF]
 The skill SHALL change only living specifications and delta specifications, and in them only what bringing them into the present format requires, and SHALL decide nothing about behavior.
 
 #### Scenario: Wording and organization [SCN-WW7A9KDVJG0Y]
@@ -97,9 +92,7 @@ The skill SHALL change only living specifications and delta specifications, and 
 - **WHEN** the user has started the skill and approved the conversion
 - **THEN** existing living specifications are converted in place, as Who writes specifications [SCN-A5SHAW35PERS] allows for this skill alone, and what they say about behavior is the same afterwards
 
-### Requirement: References written the earlier way [DELTA-TJ3GAXV183VM]
-**Creates:** REQ-GKZRSAJHJ5VT
-
+### Requirement: References written the earlier way [REQ-GKZRSAJHJ5VT]
 The skill SHALL convert a reference that identifies an element by its title or its path into a reference by ID where it is established which element is meant, SHALL leave an ordinary mention as it is written, and SHALL guess no target.
 
 #### Scenario: Title and path [SCN-MR0459MN4HJ8]
@@ -143,9 +136,7 @@ The skill SHALL convert a reference that identifies an element by its title or i
 - **WHEN** a sentence stands in more than one place, such as in a living specification and in the `After` of a pending delta
 - **THEN** a decision is taken over only where the same meaning and the same target are established, and the same wording alone does not establish them
 
-### Requirement: One conversion, prepared before it is written [DELTA-FVFBTQN8Y3KG]
-**Creates:** REQ-G885VTHKCRZG
-
+### Requirement: One conversion, prepared before it is written [REQ-G885VTHKCRZG]
 The skill SHALL prepare the complete conversion before a specification or a delta is changed, and SHALL have Hive's script write it as a whole.
 
 #### Scenario: Prepared first [SCN-X6F1EV7SRT6R]
@@ -170,9 +161,7 @@ The skill SHALL prepare the complete conversion before a specification or a delt
 - **THEN** what holds is what Writing that cannot be put back [SCN-86PSTWQG1R9Q] says, and nothing more is claimed
 - **AND** the user is not told that a file which held only references settled from listed places, and nothing the script can find again, was certainly converted
 
-### Requirement: Pending deltas in the present format [DELTA-BY9QBD1QXNEM]
-**Creates:** REQ-4G1HC4B1MTGB
-
+### Requirement: Pending deltas in the present format [REQ-4G1HC4B1MTGB]
 The skill SHALL have the pending deltas in the present format converted together with the living specifications, so that the conversion neither makes a starting point differ nor hides that one differed.
 
 #### Scenario: Starting point that quotes converted text [SCN-RYGEJP9MG651]
@@ -209,9 +198,7 @@ The skill SHALL have the pending deltas in the present format converted together
 - **AND** a reference written the earlier way in such a draft is converted like in any other delta, which does not complete the draft, so that it establishes no need again at the next run
 - **AND** where the project holds such drafts, the user is told in a sentence that the upgrade completed none and that `assign` does
 
-### Requirement: The user approves the conversion that was prepared [DELTA-ZSH2TF8YEVCY]
-**Creates:** REQ-ETA7XYDCCQ1E
-
+### Requirement: The user approves the conversion that was prepared [REQ-ETA7XYDCCQ1E]
 The skill SHALL show the user, before anything is written, what the conversion will change and what follows from it, and SHALL write only on their go-ahead for what was shown.
 
 #### Scenario: Summary [SCN-CHBC4S7AJDTJ]
@@ -263,9 +250,7 @@ The skill SHALL show the user, before anything is written, what the conversion w
 - **WHEN** the activity already has reliable evidence that the same work was converted elsewhere
 - **THEN** the user is told before the go-ahead
 
-### Requirement: Verified before it is written [DELTA-2WF3YGSZJTK7]
-**Creates:** REQ-J1KKQAXRJHSK
-
+### Requirement: Verified before it is written [REQ-J1KKQAXRJHSK]
 The skill SHALL have the prepared conversion verified before the write, and SHALL have nothing of it written where a fault is found.
 
 #### Scenario: Nothing but the conversion [SCN-K1WF9KN9MTB0]
@@ -290,9 +275,7 @@ The skill SHALL have the prepared conversion verified before the write, and SHAL
 - **WHEN** a conversion is verified
 - **THEN** this happens before the write, and does not rely on the user being able to return to an earlier state of the files
 
-### Requirement: What the user is told afterwards [DELTA-9BW7M2GQ5D4E]
-**Creates:** REQ-1SAATJ0T6E4T
-
+### Requirement: What the user is told afterwards [REQ-1SAATJ0T6E4T]
 The skill SHALL tell the user what was converted, what was left and why, and what the verification showed and could not show, and SHALL call the project up to date only when nothing in an earlier form remains.
 
 #### Scenario: Converted, and not everything [SCN-VNB0W5QH658X]

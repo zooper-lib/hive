@@ -251,6 +251,7 @@ An activity that writes a delta SHALL state for everything the delta changes, re
 #### Scenario: Specification or delta in an earlier format [SCN-A1T4V089GF5R]
 - **WHEN** the script reports a specification without IDs, or a delta in the earlier format that modifies, renames or removes something
 - **THEN** the user is told, and the activity converts neither on the way: it does not rewrite such a delta in the present format, and writes no starting point for it from what the specification holds now
+- **AND** only Hive's `upgrade` skill, started explicitly by the user, converts a specification without IDs, and nothing converts such a delta: Hive's `specify` skill defines its change again from what the specifications hold now
 
 #### Scenario: Living specifications that have to be converted first [SCN-EB9T0G4WDTK6]
 - **WHEN** any living specification lacks IDs
