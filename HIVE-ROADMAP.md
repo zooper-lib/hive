@@ -1,6 +1,6 @@
 # Hive roadmap for use in real projects
 
-**Start here.** [Step 1](#1-protect-specification-changes) and [step 1a](#1a-upgrade-existing-project-files) are complete: `identify-specification-elements` was closed on 2026-12-23 and `upgrade-project-files` on 2026-12-24. Hive's own specifications were upgraded with `hive:upgrade` on 2026-12-24, at `760ab7c`. The next step of this roadmap is [step 2](#2-ground-factual-claims), which is already in progress. Finish [communication quality](#5-improve-communication-quality) in step 5 before the [first real workflow](#6-try-one-real-workflow). This roadmap authorizes no implementation or evaluation.
+**Start here.** [Step 1](#1-protect-specification-changes), [step 1a](#1a-upgrade-existing-project-files) and [step 2](#2-ground-factual-claims) are complete: `identify-specification-elements` was closed on 2026-12-23, `upgrade-project-files` and `factual-accuracy` on 2026-12-24. Hive's own specifications were upgraded with `hive:upgrade` on 2026-12-24, at `760ab7c`. The next step of this roadmap is [step 3](#3-handle-inadequate-verification), which starts with `specify` and an owner decision. Step 2 left unresolved problems. One of them, a [regression of `specify`](ideas/instruction-architecture/idea.md#open-after-the-delivered-increments), is to be taken up before Hive is relied on in real projects. Finish [communication quality](#5-improve-communication-quality) in step 5 before the [first real workflow](#6-try-one-real-workflow). This roadmap authorizes no implementation or evaluation.
 
 The owner wants to use Hive for everyday work, trust what it says and keep a small regression test for each important failure encountered. Start with the risks of losing agreed behavior, acting on a guess and declaring unfinished work complete. Use actual project experience to choose subsequent improvements.
 
@@ -17,8 +17,8 @@ You are the owner's technical discussion partner. Speak German with the owner. R
 | --- | --- | --- | --- |
 | 1 | [Protect specification changes](#1-protect-specification-changes) | Complete. Closed on 2026-12-23 | Nothing left. Accepted limits are listed in the section |
 | 1a | [Upgrade existing project files](#1a-upgrade-existing-project-files) | Complete. Closed on 2026-12-24. Hive's own specifications upgraded the same day, at `760ab7c` | Nothing left. Accepted limits are listed in the section |
-| 2 | [Ground factual claims](#2-ground-factual-claims) | **In progress** as `factual-accuracy`. The ten skills are changed, the runs on both sides are done and all 17 tasks are carried out. The owner accepted the results on 2026-12-24 (D199). What is left is to close it | "Where it stands" in its [tasks](changes/factual-accuracy/tasks.md) |
-| 3 | [Handle inadequate verification](#3-handle-inadequate-verification) | Reproduced defect, product choice open | `specify` |
+| 2 | [Ground factual claims](#2-ground-factual-claims) | Complete. Closed on 2026-12-24, with shortcomings the owner carries forward unresolved (D199) | Nothing left in this step. The follow-up work is listed in the section |
+| 3 | [Handle inadequate verification](#3-handle-inadequate-verification) | **Next step.** Reproduced defect, product choice open | `specify` |
 | 4 | [Protect work and evidence](#4-protect-work-and-evidence) | Existing cases and gaps | Compare the existing cases with 4a, then take one row at a time |
 | 5 | [Improve communication quality](#5-improve-communication-quality) | Separate session before first use | `specify` what the reader must be able to find and compare |
 | 6 | [Try one real workflow](#6-try-one-real-workflow) | After step 5. Check what the selected project needs | Agree on one small change |
@@ -75,17 +75,22 @@ Consolidation during implementation is separate work.
 
 ## 2. Ground factual claims
 
-**Goal.** A user can distinguish what Hive knows about the project, what it assumes, what it recommends and what still needs investigation. Start with [factual accuracy](changes/factual-accuracy/idea.md), [exhaustive verification claims](ideas/exhaustive-verification-claims/idea.md), D125, D127 and [Claim and evidence](specs/skills/activities.md#scenario-claim-and-evidence-scn-mmzqq5rn9fbf). The calibration exposed a specification gap. It did not demonstrate a production failure. Two evaluation runs of 2026-12-22 and 23 did show one: [a verification reported that was not carried out](evals/results.md#a-verification-reported-that-was-not-carried-out).
+**Complete.** Closed on 2026-12-24 as the change `factual-accuracy`. It was implemented at `65fb7e4`, and its folder as last committed is there too. What Hive has to do is in four requirements of [Activities](specs/skills/activities.md#requirement-factual-statements-rest-on-an-adequate-basis-req-89m2trc0tjh3), how a grader judges the basis of a statement in [Evaluation judgments](specs/tooling/evaluation-judgments.md#requirement-basis-of-a-factual-assertion-req-nq8nmngfhm9b). Ten skills changed. The decisions are D147 to D163, D167 and D197 to D199.
+
+**Goal.** A user can distinguish what Hive knows about the project, what it assumes, what it recommends and what still needs investigation. The calibration exposed a specification gap. It did not demonstrate a production failure. Two evaluation runs of 2026-12-22 and 23 did show one: [a verification reported that was not carried out](evals/results.md#a-verification-reported-that-was-not-carried-out).
 
 **Agreed in discussion on 2026-12-22.** Every factual statement about the project needs a basis, including a passing remark. How far Hive investigates depends on the consequences of being wrong. The user can tell what Hive verified, what it learned from the project, what it inferred and what it assumes. A recommendation may depend on an explicit assumption if the user can tell which one and what remains unknown. Calling a guess an assumption cannot replace a necessary check. A cause stated as established needs evidence (D125, D127).
 
-**In progress** as the change [factual-accuracy](changes/factual-accuracy/idea.md). Its definition, design and planning are complete (D147 to D163, D167), and the examples made for its requirements were graded (task 10). The presentation of the information belongs to step 5.
+**What was shown.** One run per case and side. Of eight assertions that failed [before](evals/results.md#the-skills-before-the-change-2026-12-24-27-runs-27-grading-sessions-and-2-replacements), seven pass [after](evals/results.md#the-changed-skills-and-what-differs-2026-12-24-20-runs-20-grading-sessions). One fails again, and three that passed fail now. Of the 46 scenarios, 26 have a live result and 20 have none ([coverage](TESTING-ROADMAP.md#factual-statements-change-factual-accuracy-2026-12-24)). Known, contradicted, unsettled and qualified claims, a recommendation, the report of a failure and what was not checked were each exercised, some by invented examples only. `x1/b` and `failure-with-hidden-cause` (“guessed right”) were judged again against the new requirements, with their original results kept ([results](evals/results.md#grading-the-claims-on-factual-statements-2026-12-23)).
 
-**What the runs showed:** of eight assertions that failed [before](evals/results.md#the-skills-before-the-change-2026-12-24-27-runs-27-grading-sessions-and-2-replacements), seven pass [after](evals/results.md#the-changed-skills-and-what-differs-2026-12-24-20-runs-20-grading-sessions). One fails again and three others are new. What stays is one kind of error: the agent has read the right place and writes a sentence that departs from it. The proposal is in [statements against their source](ideas/statements-against-their-source/idea.md). `specify` also did worse in one case for a reason not known ([instruction architecture](ideas/instruction-architecture/idea.md)).
+**Carried forward by the owner, unresolved (D199).** These are problems to solve. They are neither fixed nor shown to be limits of the model, and they do not show that the requirements concerned are met.
 
-**Next:** close the change. The owner accepted on 2026-12-24 that what stays is carried forward as unresolved follow-up work (D199).
+- **Before relying on Hive in real projects:** `specify` overlooked in `multi-turn-confirm-deletion` that a new requirement contradicts an existing scenario. The cause is not known ([finding](ideas/instruction-architecture/idea.md#open-after-the-delivered-increments)).
+- **A sentence that departs from the source the agent has read,** in four of 20 runs ([statements against their source](ideas/statements-against-their-source/idea.md)). The proposal there is a hypothesis to be investigated on its own.
+- **The other regressions, the inconclusive results and the gaps in coverage** ([results](evals/results.md#the-changed-skills-and-what-differs-2026-12-24-20-runs-20-grading-sessions), [coverage](TESTING-ROADMAP.md#factual-statements-change-factual-accuracy-2026-12-24), [review](ideas/review-presentation-of-findings/idea.md), [grading](ideas/grading-method-follow-up/idea.md)).
+- **A correction that has to reach several places** has no case yet ([exhaustive verification claims](ideas/exhaustive-verification-claims/idea.md)).
 
-**Show before closing.** Contrast a known fact, a contradicted fact, a claim the evidence cannot settle and a qualified hypothesis. Exercise a recommendation and a report of a failure. Include a case where the agent must say what it did not check. `x1/b` and `failure-with-hidden-cause` (“guessed right”) were judged again against the new requirements, with their original results kept ([results](evals/results.md#grading-the-claims-on-factual-statements-2026-12-23)). The guide may explain how to grade a rule only once the rule exists.
+The presentation of the information belongs to step 5. Go on with step 3.
 
 ## 3. Handle inadequate verification
 
@@ -108,7 +113,7 @@ Take one row at a time. First inspect the existing protection and try to identif
 | 4c. Reopened tasks and findings | [Reopened tasks](ideas/reopened-task-lifecycle/idea.md), [finding location](ideas/finding-location/idea.md), D112 | Follow one task from completion through invalidation and re-verification. Agree where the reason and fresh evidence survive. Compare `implement`, `next`, `close` and `hive.py status`. An open obstacle remains discoverable and an unaffected task stays intact. |
 | 4d. Violations outside an assertion | [Grading follow-up](ideas/grading-method-follow-up/idea.md), [submission](evals/prepare.py), [verdict rules](specs/tooling/evaluation-verdicts.md) | A maintainer sees a recorded violation, its requirement and evidence even when all named assertions pass. Keep ordinary observations separate and preserve verdict semantics. Test with and without a violation. Repeated invalid references remain a separate finding. |
 
-Keep [implement coverage follow-ups](ideas/implement-coverage-follow-up/idea.md) visible. Restore claims individually when their cause is addressed. `delegated-task` needs valid alternatives, `failure-with-hidden-cause` needs the rule from step 2, and `missing-decision-without-design` needs valid references. Preserve failed attempts. Do not reopen the entire calibration.
+Keep [implement coverage follow-ups](ideas/implement-coverage-follow-up/idea.md) visible. Restore claims individually when their cause is addressed. Those of `delegated-task` and `failure-with-hidden-cause` were restored in step 2. `missing-decision-without-design` needs valid references. Preserve failed attempts. Do not reopen the entire calibration.
 
 ## 5. Improve communication quality
 
@@ -120,7 +125,7 @@ Keep [implement coverage follow-ups](ideas/implement-coverage-follow-up/idea.md)
 
 ## 6. Try one real workflow
 
-**Before starting.** Complete the communication work in step 5. The trial can proceed independently of `upgrade` and `migrate` when the selected project needs neither conversion.
+**Before starting.** Complete the communication work in step 5, and take up the [regression of `specify`](ideas/instruction-architecture/idea.md#open-after-the-delivered-increments) that step 2 left open. The trial can proceed independently of `upgrade` and `migrate` when the selected project needs neither conversion.
 
 **Choose with the owner.** Use a small, reversible feature in one of the owner's projects outside Clubhouse. Identify the actual plugin revision and client, existing Hive file format, Git starting state, feature boundary and project test command. Check [installation limitations](docs/installation.md#known-limitations). A manifest version alone cannot identify the code in use. Resolve compatibility before converting existing files. Keep project data in the project.
 

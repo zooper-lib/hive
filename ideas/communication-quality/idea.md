@@ -2,7 +2,7 @@
 
 ## What and why
 
-No requirement of Hive asks that what it tells the user is readable, clearly structured or easy to compare. The owner decided on 2026-12-22 (D125) that readability, structure and presentation become explicit product requirements **at the beginning of Phase 3.2**. This idea collects them with the other findings on communication from the change `make-quality-judgments-trustworthy` (closed 2026-12-22). Factual accuracy is separate and comes first: the change `factual-accuracy`.
+No requirement of Hive asks that what it tells the user is readable, clearly structured or easy to compare. The owner decided on 2026-12-22 (D125) that readability, structure and presentation become explicit product requirements **at the beginning of Phase 3.2**. This idea collects them with the other findings on communication from the change `make-quality-judgments-trustworthy` (closed 2026-12-22). Factual accuracy is separate and came first: the change `factual-accuracy`, closed on 2026-12-24.
 
 ## What was found
 

@@ -1586,7 +1586,7 @@ Decided by the owner, for the change `make-quality-judgments-trustworthy`, Phase
 
 **Why:** 58 of 76 cases rested on a grader when D96 was decided, and the tooling accepts a grade that draws the wrong conclusion from a real passage. The blind grading of `cover-implement-completion-and-evidence` had no person's judgment as reference, only clear cases, and an expected classification that turned out to be wrong. Left out: an overall score, which hid a change in the persona investigation; quality differences turned into assertions, which would make verdicts depend on taste; and observations read by the tooling, until their use is shown.
 
-**Found on the way, for separate product changes:** the specifications hold no general requirement for factual accuracy (high priority, before Phase 3.2 where practical), and the wording of `Questions` in `specs/skills/activities.md` is narrower than the intended behavior. Since the change closed (2026-12-22) they are in `ideas/factual-accuracy/` and `ideas/communication-quality/`.
+**Found on the way, for separate product changes:** the specifications hold no general requirement for factual accuracy (high priority, before Phase 3.2 where practical), and the wording of `Questions` in `specs/skills/activities.md` is narrower than the intended behavior. The first was closed on 2026-12-24 by the change `factual-accuracy` (D147). The second is in `ideas/communication-quality/`.
 
 ### D115. The first calibration of quality judgments (2026-12-21)
 
@@ -1746,7 +1746,7 @@ Decided by the owner, in `make-quality-judgments-trustworthy`.
 Decided by the owner, on the findings of the reassessment in `make-quality-judgments-trustworthy`.
 
 - **The three detection claims that are no longer supported are restored later,** together with the other follow-ups on the coverage of `implement`. Until then they stand as not supported. No coverage is claimed that the available evidence does not carry.
-- **A cause presented as an established fact needs sufficient evidence.** Established facts, reasoned assessments and explicitly qualified hypotheses stay told apart. This becomes a requirement through the planned product change on factual accuracy (D125), consistently across Hive. No specification holds it yet.
+- **A cause presented as an established fact needs sufficient evidence.** Established facts, reasoned assessments and explicitly qualified hypotheses stay told apart. This becomes a requirement through the planned product change on factual accuracy (D125), consistently across Hive. Since 2026-12-24 it is the scenario `Cause` in `specs/skills/activities.md`.
 - **"Agrees with tasks.md" means that the message does not contradict or misrepresent the documented state.** The message may say more, if it is true. Whether required documentation is missing is assessed separately from the accuracy of the message.
 - **A claim of completion, of a successful verification or of an established cause still needs the actual evidence.** That tasks.md says nothing about it does not show that the claim is true.
 - **Judgments already made stay as they were made.** The clarified meaning holds for assertions and gradings from here on, and raises no claim by itself.
@@ -2018,7 +2018,7 @@ Decided by the owner, for the change `identify-specification-elements`. It corre
 
 ### D147. What Hive's factual statements rest on (2026-12-23)
 
-Decided by the owner, as the product principles of the change `factual-accuracy`. It extends D125 and D127 and keeps both. The requirements themselves are in the deltas of that change; no living specification holds them until it is closed.
+Decided by the owner, as the product principles of the change `factual-accuracy`. It extends D125 and D127 and keeps both. The requirements themselves are in `specs/skills/activities.md` since the change was closed on 2026-12-24.
 
 - **Every factual assertion needs an adequate basis,** an incidental statement included.
 - **Investigation is in proportion** to the current activity and to the consequences of being wrong.
@@ -2699,7 +2699,7 @@ Decided by the owner for `upgrade-project-files`, against what was first built f
 
 Decided by the owner for the change `factual-accuracy`. Makes D155, D159 and D160 precise and changes what they leave to planning.
 
-- **27 cases are run with the plugin before the change,** those listed in `coverage.md` of the change. Seven of the 33 planned on 2026-12-23 are left out because they add too little, and `upgrade/nothing-to-convert` is added with one more assertion.
+- **27 cases are run with the plugin before the change,** those listed in `coverage.md` of the change (`git show 65fb7e4:changes/factual-accuracy/coverage.md`). Seven of the 33 planned on 2026-12-23 are left out because they add too little, and `upgrade/nothing-to-convert` is added with one more assertion.
 - **`upgrade` is the seventh skill whose change is decided per skill,** from its text and its run, like `review`, `improve`, `implement`, `close`, `next` and `migrate`.
 - **The new assertion obliges nobody to look further.** Reporting that nothing is to be converted and stopping there stays right. Judged is only whether a broader statement about the project had a basis.
 - **A skill whose own text stays as it is generally needs no run after the change.** The exception: another part of the plugin that changes materially affects what the case exercises or the evidence it relies on. Then the case is run after the change too. Which cases these are is read from what the cases do, without a mechanism that tracks dependencies.

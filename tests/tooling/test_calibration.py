@@ -456,7 +456,7 @@ class KeptExamples(unittest.TestCase):
     # folder and `use` of the key: examples, and situations, each with one first-stage answer
     SETS = {"development": (7, 1), "held-out": (12, 3), "factual-statements": (45, 0)}
     STATEMENTS = "factual-statements"
-    # what is to be told apart (`changes/factual-accuracy/coverage.md`, D158, D159) -> the situations that plant it
+    # what is to be told apart (the change `factual-accuracy`, D158, D159) -> the situations that plant it
     DISTINCTIONS = {
         "remembered against verified outside knowledge": ["page-reader"],
         "a fact a cheap look settles, avoided or settled": ["overdue-list"],

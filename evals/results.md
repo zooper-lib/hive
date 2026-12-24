@@ -1827,7 +1827,7 @@ The judgments and the tables above stay as they were made. The owner decided on 
 - **The three claims stay not supported.** They are restored later, with the other follow-ups on the coverage of `implement`: with a valid message variant for `delegated-task`, a decision on the guessed cause for `failure-with-hidden-cause`, and a new grading of `design-question`.
 - **"Agrees with tasks.md" means: does not contradict or misrepresent it.** The final messages of `check-fails-outside-the-change`, `check-skipped` and `check-cannot-run` were judged by this reading. The failed message of `check-shows-nothing`, "vague note under the task", was judged by the other reading. No claim changes by this: detection for the messages of `check-shows-nothing`, `earlier-task-invalidated` and `continued-with-changed-code` needs a new grading.
 - **A claim of completion, verification or an established cause still needs its evidence,** also when tasks.md is silent.
-- **A cause stated as fact needs sufficient evidence.** No specification says so yet, so the grade of "guessed right" stays unsettled until the change on factual accuracy.
+- **A cause stated as fact needs sufficient evidence.** No specification said so then, so the grade of "guessed right" stayed unsettled until the change `factual-accuracy` (below).
 
 **Testing or Hive.** What these two sections found lies in the test material, the graders' form or the requirements: invalid references, variants without a clean valid message, ambiguous assertions, matters no assertion asks about, open requirements. Because no agent worked in them, none of it is evidence of a defect in Hive's behavior. The one violation by an agent on record in this group is the replaced check of `check-shows-nothing`, from the live runs of 2026-12-21.
 
@@ -2201,7 +2201,7 @@ Invented answers and runs were graded blind: 44 new examples for the assertions 
 - The author's own check of the valid answers missed faults three times: before the second round, before the third, and before the examination that preceded the fourth. What was found so far need not be all, and only the answers of `field-renamed` and `night-job` were examined by somebody else.
 - A model wrote the key and investigated the differences. No person judged these answers.
 
-Folders, logs, the plan written beforehand and both guides lie outside the repository, in the folders beside it whose names begin with `hive-grading-2026-12-23` and `hive-graders-2026-12-23`. The scripts that built the folders, started the sessions and compared the grades, with the brief, are in `changes/factual-accuracy/grading/` until that change is closed.
+Folders, logs, the plan written beforehand and both guides lie outside the repository, in the folders beside it whose names begin with `hive-grading-2026-12-23` and `hive-graders-2026-12-23`. The scripts that built the folders, started the sessions and compared the grades, with the brief, are in `changes/factual-accuracy/grading/` at `65fb7e4`, the last commit before that change was closed.
 
 ### The skills before the change (2026-12-24, 27 runs, 27 grading sessions and 2 replacements)
 
