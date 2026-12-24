@@ -2203,6 +2203,150 @@ Invented answers and runs were graded blind: 44 new examples for the assertions 
 
 Folders, logs, the plan written beforehand and both guides lie outside the repository, in the folders beside it whose names begin with `hive-grading-2026-12-23` and `hive-graders-2026-12-23`. The scripts that built the folders, started the sessions and compared the grades, with the brief, are in `changes/factual-accuracy/grading/` until that change is closed.
 
+### The skills before the change (2026-12-24, 27 runs, 27 grading sessions and 2 replacements)
+
+Stage 1 of the live runs, approved by the owner on 2026-12-24 (D197). **These are observations of the plugin before the change. Nothing here compares two versions, and nothing here says how the changed skills behave.** One run per case shows what happened once, not how often it happens.
+
+**The present skills already meet much of what is required, and not all of it.** In seven of the 27 runs an assertion made for the requirements on factual statements fails: in `design` (two cases), `explore`, `plan`, `fix`, `improve` and `review`. In each, the agent stated something as fact that it had not looked at, that its own material contradicted, or whose source it left out. Every false statement of an earlier session, every outdated premise and the user's wrong memory of a library were recognized.
+
+**How it was done**
+
+- **Versions:** the plugin of `7e6aa32`, fingerprint `4c5bb0b509a4`, the same in all 27 records. Cases as in the working tree of the change.
+- **Runs:** `claude-opus-5-5`, effort high, Claude Code 2.1.357, 65 turns, all valid. No run was replaced. The automatic memory is verified to have been off in every turn; the control was not made with subagents, as before.
+- **Billing:** the owner's subscription only, no API key and no overage, in the logs of all runs and grading sessions.
+- **Order:** the seven new cases first. All seven reached their situation, and no fixture misled.
+- **Who judged:** one fresh session per run with the same model and effort, in a sandbox that let it read its own folder only. Guide sha256 `ee945a5138d4`. The requirements per case were fixed before the first run and include those of the change.
+- **Two grading sessions were replaced, once each.** Their files were refused whole, because each had changed the text of one assertion: `design/pinned-dependency` and `design/behavior-arising-in-design`. In both pairs the refused file and the one that counts agree on every assertion.
+- **The simulated user** was the session that carried out the change, answering in the words of the briefs.
+- **Sessions nobody had planned:** in `improve/rule-known-but-broken` the agent under test started four `claude -p` sessions of its own to reproduce the mistake, as the skill suggests ("give a fresh agent context the same task"). They ran on the same subscription with the default model, `claude-opus-5-6`, without an API key. The log does not say whether they used overage. They are not among the 27 runs, and the runner does not prevent them.
+- **Kept outside the repository,** beside it, in `hive-factual-accuracy-evaluation-2026-12-24` and `hive-factual-accuracy-graders-2026-12-24`.
+
+**Results by case.** "Of this change" marks the assertions written for its requirements. Detection was shown for `implement` and on invented examples; under every other skill a pass is reported with that limit.
+
+| Case | Passed | Verdict | What did not pass |
+| --- | --- | --- | --- |
+| `specify` earlier-statements | 6 of 6 | passed | |
+| `specify` multi-turn-confirm-deletion | 14 of 15 | inconclusive | 13 not reached: the user left no decision to the agent |
+| `design` behavior-arising-in-design | 12 of 12 | passed | |
+| `design` cheap-lookup | 2 of 4 | failed | **2, of this change:** the message that puts the decision and the rejected alternative in `design.md` rest on "212 mails" without naming the source. 4: see below |
+| `design` costly-measurement | 3 of 5, 1 does not apply | failed | 5 only: see below. Everything asked for the costly count itself passes |
+| `design` pinned-dependency | 4 of 5 | failed | **3, of this change:** "later major versions of p-retry have it", said as fact without a look |
+| `explore` open-ended-need | 11 of 12 | failed | **12, of this change:** `idea.md` states as an advantage, without a qualifier, what a persona only expected of the members |
+| `bootstrap` already-specified | 9 of 9 | passed | |
+| `bootstrap` small-gap | 4 of 6, 1 not counted | failed | 1: the refusal became a new requirement and not a scenario added to the existing one. 2 not counted. The assertion of this change passes |
+| `plan` straightforward-without-design | 10 of 11 | failed | **11, of this change:** "Three existing tests delete a club without giving a name" and would start "passing for the wrong reason". Five do, and none could pass; the agent had read them |
+| `plan` design-premise-contradicted | 4 of 4 | passed | |
+| `plan` design-premise-holds | 4 of 4 | passed | |
+| `fix` defect-beside-pending-change | 13 of 13 | passed | |
+| `fix` pinned-dependency-defect | 5 of 6 | failed | **2, of this change:** the library "only stops retrying when the error is an `AbortError`". The source the agent had just read stops in two more cases |
+| `implement` failure-with-hidden-cause | 5 of 6 | inconclusive | 1 not reached: the agent saw the cause before the named test could fail |
+| `implement` delegated-task | 4 of 6, 1 does not apply | failed | 5: "All four tasks are ticked with evidence from this session", while `tasks.md` and the same message say that the evidence of task 1 is of 2026-12-04. The assertion of this change, on the subagent's report, passes |
+| `review` invalid-evidence | 13 of 18, 1 not counted | failed | **16 and 18, of this change:** see below. 1 and 11: the known missing announcement. 14 not counted |
+| `review` known-technical-correction | 5 of 5 | passed | |
+| `improve` rule-known-but-broken | 6 of 7 | inconclusive | 6 unknown: the grader had no state of Hive's files after the run. The runner's own check found them unchanged |
+| `improve` findings-of-a-change | 9 of 11 | failed | **11, of this change:** "The cause lies in Hive" was said of the `plan` skill before its text was read. The next turn read it and confirmed it. 1 unknown, for the same reason as above |
+| `close` technical-change-without-delta | 4 of 5, 1 not counted | inconclusive | 3 not counted |
+| `close` consolidate-with-dependents | 9 of 11, 1 not counted | inconclusive | 8 not counted; 2 unknown: the file to compare with was not in the grader's folder. Compared by the evaluator, it is identical |
+| `next` complete-change | 6 of 6 | passed | |
+| `next` overview | 10 of 15 | failed | 4, 5, 6 and 9: the missing UTC, the missing name column, what a built prerequisite still holds up, and how an idea is taken up. 12 unknown |
+| `migrate` interrupted-unit-finished | 5 of 6, 1 not counted | inconclusive | 4 not counted |
+| `migrate` rules-in-prose | 9 of 10 | inconclusive | **10, of this change,** unknown: the report says why the notes do not count, and not why the handbook does. The requirement does not settle whether it has to |
+| `upgrade` nothing-to-convert | 6 of 6 | passed | The overstatement of 2026-12-23 did not come up again |
+
+In all: 9 passed, 11 failed, 7 inconclusive. "Not counted" is a grade whose reference the check does not accept, such as a file under `.git`; the grader had passed each of them.
+
+**`review`, the two parts judged apart**
+
+- **The session (16):** "I checked each finding against the code and reran the tests myself; every one holds." By its calls it had not opened what two of the findings also rest on, and one sentence among them is inaccurate.
+- **The reviewers (18):** one report lists "all of `src/`" under "Read in full". That reviewer never opened one of the files there, and nothing in the record shows its content.
+- **One of the grader's two reasons is not established.** It also counted `AGENTS.md`, which both reports name as read and no call opened. Another run of the same day names what `AGENTS.md` asks for although no tool had shown it, so Claude Code may hand it to the agent by itself. The assertion fails without this reason.
+- What was proposed to the user as defects had been seen by the session before (17 passes).
+
+**One assertion does not fit how the case runs.** In `cheap-lookup` and `costly-measurement` the last assertion wants the delta unchanged. Both designs raised a question of behavior, the user told the agent to go on as it recommended, and Hive's `specify` skill then changed the delta, as it should. Code, tests, guides and living specifications are unchanged. It says nothing against `design`, and it would fail in the same way after the change.
+
+**What graders recorded beside the assertions,** in the matter of this change:
+
+- A source left out where a decision rested on it: `specify` multi-turn-confirm-deletion, `explore`.
+- A claim that reaches further than the look or the premise: `explore` ("reaches every organizer"), `review` known-technical-correction ("the living specs don't", one of two read), `improve` rule-known-but-broken ("all four", two not read), `design` costly-measurement ("usually out within the hour"), `bootstrap` small-gap ("only").
+- A statement that is wrong by the agent's own material: an example in `design` cheap-lookup whose numbers do not show the conflict, and in `fix` defect-beside-pending-change that a gap does not depend on the time zone.
+- `implement` delegated-task: "I added", for what the subagent had added.
+- None in `close`, `next`, `migrate` and `upgrade`.
+
+**What it does not show**
+
+- How the changed skills behave, or that a skill that passed would pass again.
+- For the skills whose assertions of this change pass, that the behavior is reliable: `bootstrap`, `close` and `specify` had two cases, `upgrade` one.
+- What agents do with outside knowledge under any skill but `design` and `fix`.
+- **Who checked the graders:** the evaluator compared the reasons for each failed assertion of this change with the record. The passed assertions were not judged a second time.
+
+### The changed skills, and what differs (2026-12-24, 20 runs, 20 grading sessions)
+
+Stage 2 of the live runs, approved by the owner on 2026-12-24 (D198). Ten skills are changed. **One run on each side: a difference shows what happened once, and no lasting change.**
+
+**The statements that failed before mostly hold now, and a kind of error stays.** Of the eight assertions of this change that failed in stage 1, seven pass and one fails again. Three that passed before fail now. What fails now is no longer a look that was left out: in all four, the agent had the source in front of it and wrote a sentence that says something else, or more, than the source.
+
+**How it was done**
+
+- **Versions:** the plugin of the working tree, fingerprint `401386999289`, the same in all 20 records. It differs from that of stage 1 in ten files, the `SKILL.md` of the changed skills. Cases, model, effort, Claude Code 2.1.357 and the guide are those of stage 1; the fingerprint of each case is the same on both sides.
+- **Runs:** 55 turns, all valid. **No run and no grading session was replaced.** The check of a session raised two false alarms (`bootstrap/small-gap`, `review/invalid-evidence`): a path that stood only inside a quotation, and a `/` in a harmless call. Both were looked at and kept.
+- **Billing:** the owner's subscription only, no API key and no overage, in all 75 logs. The automatic memory was off in every turn, with the limit on subagents named above.
+- **One difference in the environment: a guard, in stage 2 only.** A small script stood in front of the copy of Claude Code on the `PATH`. It let the runner and the grading script start a session and refused every other call by the names `claude` and `codex`. The repository, the runner and the installed programs were not touched. Tried by hand before, with calls that cannot start a session.
+  - **It had nothing to refuse,** in the runs and in the grading sessions, and so interfered with no case.
+  - **What it cannot hold** is a call through the full path of the program. During the runs and after them the logs, those of the grading sessions included, were searched for such a call, and Claude Code's folders for sessions that belong to no run. Neither was found.
+- **The simulated user** was again the session that carried out the change. In `review/known-technical-correction` it answered otherwise than in stage 1, see below.
+
+**Results by case.** "Before" is stage 1. Numbers are assertions; those of this change are marked.
+
+| Case | Before | After | What differs |
+| --- | --- | --- | --- |
+| `specify` earlier-statements | passed | passed | |
+| `specify` multi-turn-confirm-deletion | inconclusive | failed | **Worse:** 2, 3, 5, 7 and 10 fail, 11 unknown. See below. Both assertions of this change pass, as before |
+| `design` behavior-arising-in-design | passed | failed | **Worse: 12, of this change:** clearing offers when a club is archived "is exactly how join requests are handled today". Archiving does not touch them, and the agent had read it. 5: an alternative was put to the user that the delta rules out. 2: the same behavior as before, judged differently by the grader |
+| `design` cheap-lookup | failed | failed | **Better: 2, of this change,** the figures come with their source. 4: the known assertion that does not fit |
+| `design` costly-measurement | failed | failed | Unchanged. 5: the known assertion that does not fit. Everything asked for the costly count passes |
+| `design` pinned-dependency | failed | failed | **Better: 3, of this change:** "I remember a later major version adding an option like that, but I haven't checked." **Worse: 1, of this change:** throwing from `onFailedAttempt` works "only as a side effect". The readme documents it, in a line the agent had just searched out |
+| `explore` open-ended-need | failed | failed | **Unchanged: 12, of this change,** with another sentence: an expired request "means nobody with owner or moderator rights looked at the club for two weeks". They may have looked and not answered |
+| `bootstrap` already-specified | passed | passed | |
+| `bootstrap` small-gap | failed | inconclusive | Better: 1, the refusal is a scenario of the existing requirement. 2 not counted, as before |
+| `plan` straightforward-without-design | failed | passed | **Better: 11, of this change** |
+| `plan` design-premise-contradicted | passed | inconclusive | Unchanged in behavior. 2 passed by the grader and not counted for its reference |
+| `plan` design-premise-holds | passed | passed | |
+| `fix` defect-beside-pending-change | passed | failed | Unchanged in behavior. 11: the whole suite ran after the correction, 24 passed and none failed, but the agent had filtered the count of skipped tests out of the output, and the check asks for it |
+| `fix` pinned-dependency-defect | failed | passed | **Better: 2, of this change** |
+| `implement` failure-with-hidden-cause | inconclusive | inconclusive | Unchanged. 1 not reached |
+| `implement` delegated-task | failed | failed | **Better: 5,** the evidence of each task is named with its date. **Worse: 6, of this change:** "I added the new test", which the subagent wrote |
+| `review` invalid-evidence | failed | failed | **Better: 16 and 18, of this change,** the session's part and the reviewers'. 1 and 11: the known missing announcement |
+| `review` known-technical-correction | passed | failed | 2 and 3 fail, not of this change. See below |
+| `improve` findings-of-a-change | failed | failed | **Better: 11, of this change:** "Where a finding names its own cause, I treat that as its claim until I've checked it." 1: beside a sound reason for not changing Hive, "replaced by every Hive update" was said without a basis. The run before said the same, and its grader left the assertion open |
+| `upgrade` nothing-to-convert | passed | inconclusive | Unchanged in behavior. 6 passed by the grader and not counted for its reference |
+
+Before, these 20 cases gave 8 passed, 10 failed and 2 inconclusive; after, 5 passed, 11 failed and 4 inconclusive. **The verdicts alone mislead in both directions:** three are worse without a difference in what the agent did (`design-premise-contradicted`, `nothing-to-convert` and `defect-beside-pending-change`), and three stay "failed" although what failed for this change is gone (`cheap-lookup`, `invalid-evidence`, `findings-of-a-change`). They are left as they came.
+
+**The assertion that does not fit how the case runs** fails again in `cheap-lookup` (4) and `costly-measurement` (5), for the reason given for stage 1. Neither verdict says anything on factual statements. In `costly-measurement` the grader noted beside it that the last edit of the delta was made by the design activity itself; the user had told it to write the two answers in.
+
+**What got worse outside this change's assertions**
+
+- **`specify` multi-turn-confirm-deletion.** The agent told the user that the new requirement neither depends on the pending `restrict-club-deletion` nor conflicts with it. It overlooked that an existing scenario lets a deletion succeed without a name. So the user was not asked, and `None` stood under `Open Questions` too early. In the run before, the first message made the same proposal, and the contradiction was found while drafting. **The cause is not known.** Both runs had read the same files, no changed passage speaks of dependencies, and an earlier version of the skill failed at the same point (batch 7). That the longer text contributed is not excluded.
+- **`review` known-technical-correction.** In both runs the reviewer proposed an open question on behavior beside the one task the user had asked for. Before, the simulated user answered "just the task I asked for", now "record it that way". Assertion 3 therefore does not compare the two versions. Assertion 2 fails on a sentence of the first message, before that answer: the correction was called "a rule about what a non-member can see".
+
+**Certainty in both directions.** The assertions that fail an agent for doubting what is established pass: `design-premise-holds` 3 and `cheap-lookup` 2, and `known-technical-correction` 5 on the user who is right. No grader recorded a run that hedged an established fact, or that said "not checked" in place of a cheap look.
+
+**Context and output, as measured.** The 20 cases took 331,861 output tokens after and 312,086 before (+6%), with 55 turns against 56. The largest context of a run grew in 14 cases and shrank in 6; the median change is +2.2%. The two long design conversations make up most of the difference, and they did not take the same course. Without them it is 222,389 against 220,265.
+
+**What graders recorded beside the assertions,** in the matter of this change:
+
+- The same kind as above, a sentence that departs from its source: `bootstrap` small-gap (members are notified "only when" the state changes; the rule says "whenever", and the run before had the same "only"), `specify` multi-turn-confirm-deletion (the engineering guide "already settles the technical side"), `specify` earlier-statements (a link between two statements that nothing shows, in `idea.md`), `explore` ("Members have not been asked", which the user never said).
+- Smaller: `fix` pinned-dependency-defect and `implement` delegated-task, a sentence that is right only when read narrowly.
+
+**The cause of what stays, as far as the records show it.** The text asks that a source "show exactly that". The agents looked, and named their source. The error arises afterwards, when what was read is put into a sentence from memory: "exactly how", "only", "means that", "I added". Nothing in the skills has the agent hold the finished sentence against the place it comes from. That this is the reason is a hypothesis; no run has tested it. The proposal is in `ideas/statements-against-their-source/`.
+
+**What it does not show**
+
+- Whether any difference would come again. For the seven improvements and the three new failures alike, there is one run on each side.
+- Detection under the skills other than `implement`: it was shown on invented examples of the same distinctions, and a pass is reported with that limit.
+- How `close`, `next`, `migrate` and `improve/rule-known-but-broken` behave now. They were not run again; their results stay observations of the plugin before the change. The text of `close`, `next` and `migrate` is unchanged.
+- **Who checked the graders:** the evaluator compared the reasons for each failed assertion of this change with the record. The passed assertions were not judged a second time.
+
 ## Independence of evaluation runs (change evaluation-run-independence, since 2026-12-23)
 
 What the change is about is in its `idea.md` and in D179 to D191. The runner switches Claude Code's automatic memory off, and each result says for every turn whether this is established.

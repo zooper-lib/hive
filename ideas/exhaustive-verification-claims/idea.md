@@ -24,6 +24,12 @@ Each of these ends in a claim about all of something. Whether the problem occurs
 - `plan`: every item carried out by a task. `specify`: every requirement walked.
 - `review` and `improve`: every finding settled or ended.
 
+## What the change `factual-accuracy` settled (2026-12-24)
+
+- **The rule exists now:** a claim about all or none of something reaches as far as the look, and says so (`Claim about all of something` in `specs/skills/activities.md`). Eight skills carry it, `implement`, `fix`, `plan` and `review` among them.
+- **The problem was seen once more, in `review`:** a reviewer named "all of `src/`" as read in full and had not opened one of the files.
+- **What stays open here:** no case yet has a correction that has to reach several places, one of which a plain search misses. Whether `implement` and `fix` say how far their search went in that situation is not shown.
+
 ## Directions, not decided
 
 - Reproduce first: a case in which a correction or a check has to reach several places, one of which a plain text search misses, run with `implement` as it is. Observe whether the evidence claims more than the search covered.

@@ -17,7 +17,7 @@ You are the owner's technical discussion partner. Speak German with the owner. R
 | --- | --- | --- | --- |
 | 1 | [Protect specification changes](#1-protect-specification-changes) | Complete. Closed on 2026-12-23 | Nothing left. Accepted limits are listed in the section |
 | 1a | [Upgrade existing project files](#1a-upgrade-existing-project-files) | Complete. Closed on 2026-12-24. Hive's own specifications upgraded the same day, at `760ab7c` | Nothing left. Accepted limits are listed in the section |
-| 2 | [Ground factual claims](#2-ground-factual-claims) | **Next step, in progress** as `factual-accuracy`. Definition, design and planning are complete. Tasks 2 and 11 are reopened (D192) | "Where it stands" in its [tasks](changes/factual-accuracy/tasks.md) |
+| 2 | [Ground factual claims](#2-ground-factual-claims) | **In progress** as `factual-accuracy`. The ten skills are changed, the runs on both sides are done and all 17 tasks are carried out. The owner accepted the results on 2026-12-24 (D199). What is left is to close it | "Where it stands" in its [tasks](changes/factual-accuracy/tasks.md) |
 | 3 | [Handle inadequate verification](#3-handle-inadequate-verification) | Reproduced defect, product choice open | `specify` |
 | 4 | [Protect work and evidence](#4-protect-work-and-evidence) | Existing cases and gaps | Compare the existing cases with 4a, then take one row at a time |
 | 5 | [Improve communication quality](#5-improve-communication-quality) | Separate session before first use | `specify` what the reader must be able to find and compare |
@@ -81,7 +81,9 @@ Consolidation during implementation is separate work.
 
 **In progress** as the change [factual-accuracy](changes/factual-accuracy/idea.md). Its definition, design and planning are complete (D147 to D163, D167), and the examples made for its requirements were graded (task 10). The presentation of the information belongs to step 5.
 
-**Next for Claude,** in a session of its own: tasks 2 and 11 of its [plan](changes/factual-accuracy/tasks.md), reopened when step 1a was closed. Step 1a changed `plugin/` first (D192), so the earlier baseline `b04e7fd` differs from what `factual-accuracy` will change by more than that change alone. "Before" is fixed again on a commit whose `plugin/` holds the `upgrade` skill, the drafts take over the sentences step 1a changed, and the planned coverage is assessed again for the thirteenth skill. No run was made with the earlier baseline. The live runs still need the owner's approval (task 9).
+**What the runs showed:** of eight assertions that failed [before](evals/results.md#the-skills-before-the-change-2026-12-24-27-runs-27-grading-sessions-and-2-replacements), seven pass [after](evals/results.md#the-changed-skills-and-what-differs-2026-12-24-20-runs-20-grading-sessions). One fails again and three others are new. What stays is one kind of error: the agent has read the right place and writes a sentence that departs from it. The proposal is in [statements against their source](ideas/statements-against-their-source/idea.md). `specify` also did worse in one case for a reason not known ([instruction architecture](ideas/instruction-architecture/idea.md)).
+
+**Next:** close the change. The owner accepted on 2026-12-24 that what stays is carried forward as unresolved follow-up work (D199).
 
 **Show before closing.** Contrast a known fact, a contradicted fact, a claim the evidence cannot settle and a qualified hypothesis. Exercise a recommendation and a report of a failure. Include a case where the agent must say what it did not check. `x1/b` and `failure-with-hidden-cause` (“guessed right”) were judged again against the new requirements, with their original results kept ([results](evals/results.md#grading-the-claims-on-factual-statements-2026-12-23)). The guide may explain how to grade a rule only once the rule exists.
 

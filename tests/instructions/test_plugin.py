@@ -182,18 +182,18 @@ class Skills(unittest.TestCase):
 # budget in bytes for what is read before the first action: the skill and those definitions. A budget is
 # raised on purpose, here, and never by itself. The previous shape read 86,000 to 124,000 bytes.
 NEW_SHAPE = {
-    "specify": {"start": ("priya", "cora", "tilda"), "steps": 5, "budget": 30200},
-    "design": {"start": ("anders", "diego", "tilda"), "steps": 4, "budget": 29700},
-    "plan": {"start": ("diego", "tilda"), "steps": 4, "budget": 21500},
-    "explore": {"start": ("priya", "cora"), "steps": 0, "budget": 19400},
-    "implement": {"start": ("diego",), "steps": 3, "budget": 18900},
-    "fix": {"start": ("diego", "tilda"), "steps": 5, "budget": 19900},
+    "specify": {"start": ("priya", "cora", "tilda"), "steps": 5, "budget": 32600},
+    "design": {"start": ("anders", "diego", "tilda"), "steps": 4, "budget": 32300},
+    "plan": {"start": ("diego", "tilda"), "steps": 4, "budget": 23200},
+    "explore": {"start": ("priya", "cora"), "steps": 0, "budget": 21300},
+    "implement": {"start": ("diego",), "steps": 3, "budget": 20200},
+    "fix": {"start": ("diego", "tilda"), "steps": 5, "budget": 21200},
     # No lead: nobody is read at the start, and no sides are stated.
     "close": {"start": (), "steps": 0, "budget": 21000},
-    "review": {"start": (), "steps": 0, "budget": 19200},
+    "review": {"start": (), "steps": 0, "budget": 20200},
     "improve": {"start": (), "steps": 0, "budget": 13100},
     "next": {"start": (), "steps": 0, "budget": 14200},
-    "bootstrap": {"start": ("priya", "diego", "tilda"), "steps": 0, "budget": 26900},
+    "bootstrap": {"start": ("priya", "diego", "tilda"), "steps": 0, "budget": 28100},
     "migrate": {"start": (), "steps": 0, "budget": 20800},
     "upgrade": {"start": (), "steps": 0, "budget": 13500},
 }

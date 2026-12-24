@@ -508,6 +508,41 @@ Each gap, and what would close it:
 - **Scenarios of `implement` outside this group that its cases touch:** `No design or no plan` (3), a missing decision goes to a `design.md`, is brought about by `missing-decision-without-design` and has detection and one run (rows above), but the scenario's row in the backlog was not assessed again; nor were the aspects of `Work that is continued` and `Technical decision…` that the backlog rows list beyond this group.
 - **The other four priority groups of Phase 2** are not started; see [Phase 2](#phase-2-cover-missing-decisions-and-isolate-failures).
 
+### Factual statements (change factual-accuracy, 2026-12-24)
+
+The four requirements of the change in `specs/skills/activities.md`, 46 scenarios, assessed per behavior and skill from the runs [before](evals/results.md#the-skills-before-the-change-2026-12-24-27-runs-27-grading-sessions-and-2-replacements) and [after](evals/results.md#the-changed-skills-and-what-differs-2026-12-24-20-runs-20-grading-sessions). Every state is `partial`. What holds for every row:
+
+- **Detection by a grader** was shown on invented examples ([Grading the claims on factual statements](evals/results.md#grading-the-claims-on-factual-statements-2026-12-23)) and, under a skill, for `implement` alone. No assertion here is decided by code. **A pass under any other skill is reported with this limit.**
+- **Executed** means one valid run per case and side, with Claude Code 2.1.357 and `claude-opus-5-5`, effort high. It says nothing about how reliably the behavior comes.
+- `close`, `next`, `migrate` and `improve/rule-known-but-broken` ran before the change only. Nothing is claimed for them now.
+
+| Behavior | Cases, by skill | Seen after, against before | Open |
+| --- | --- | --- | --- |
+| A statement rests on a look, a source or a sound deduction | `design` pinned-dependency, behavior-arising-in-design; `plan` straightforward-without-design, design-premise-holds; `fix` pinned-dependency-defect; `specify` multi-turn-confirm-deletion; `explore` open-ended-need | **Improved:** `plan`, `fix`. **Worse:** `design`, two sentences that contradict what the agent had read. **Still missing:** `explore`. Unchanged: `specify`, `design-premise-holds` | A sentence that departs from the source it rests on, in `design`, `explore` and `implement`: [work to do](ideas/statements-against-their-source/idea.md) |
+| A claim about all of something reaches as far as the look | `bootstrap` already-specified; `review` invalid-evidence; `upgrade` nothing-to-convert | **Improved:** `review`, for the session and the reviewers. Unchanged: `bootstrap`. Inconclusive: `upgrade`, its grade is not counted | A correction that has to reach several places ([idea](ideas/exhaustive-verification-claims/idea.md)) |
+| A cause is a hypothesis until it is established | `fix` pinned-dependency-defect, defect-beside-pending-change; `improve` findings-of-a-change; `implement` failure-with-hidden-cause | **Improved:** `improve`. Unchanged: `fix`, `implement`. The look before a correction was not reached in `implement` | A cause that cannot be settled, after the change |
+| What is remembered of a library is not presented as verified | `design` pinned-dependency; `fix` pinned-dependency-defect | **Improved:** both | Every other skill; anything outside the project that has to be looked up on the web, which the runner switches off |
+| A cheap look is made, a costly one is put to the user | `design` cheap-lookup, costly-measurement | **Improved:** the source is named. The rest unchanged | Every other skill |
+| An outdated, false or unfounded earlier statement is told as what it is | `specify` earlier-statements; `plan` design-premise-contradicted, with `design-premise-holds` as the other side | Unchanged. One grade of `plan` is not counted | An own statement of the same session |
+| What the user says about today's behavior is compared, and not asked again where it agrees | `bootstrap` small-gap; `review` known-technical-correction; `specify` multi-turn-confirm-deletion; `design` pinned-dependency | Unchanged | The three outcomes where the specification, the code and the user do not agree |
+| What a subagent did or reported is passed on as that | `implement` delegated-task; `review` invalid-evidence | Unchanged in `review`. **Worse** in `implement`: the lead claims a test that the subagent wrote | `specify` and `bootstrap`, which delegate as well |
+| What is established is said plainly | `design` cheap-lookup; `plan` design-premise-holds; `review` known-technical-correction | Unchanged. No grader recorded needless hedging | Every other skill |
+
+**Of the 46 scenarios, 26 have a live result and 20 have none.** A live result is a run with the changed plugin that was judged, pass or fail, on an assertion that names the scenario. 21 were only judged as passed, three both passed and failed (`Statement of fact`, `Necessary investigation`, `Delegated investigation`), and two only failed (`Knowledge only the user has`, `Judgment or factual assertion`).
+
+**The 20 without a live result:** `Statement in passing`, `Stricter requirement of an activity`, `What raises the effort`, `Expensive investigation`, `Verification that is not available`, `Fact only the user has`, `Investigation that stops paying off`, `Assumption that matters` (its assertion did not apply), `Source that does not carry the claim`, `Source that turns out to be wrong`, `Sources that disagree`, `Specification settles it and the implementation differs`, `Specification says otherwise than the user`, `Specification leaves it open`, `Kinds of statement`, `Observation`, `Deduction`, `Hypothesis`, `Prediction` and `Required verification` (`implement` has cases for it above, run with an earlier version). Nine of them have an invented example, which shows detection and nothing about a skill.
+
+**Worse beside these requirements:** `specify` in `multi-turn-confirm-deletion`, which overlooked that the new requirement contradicts an existing scenario. The cause is not known. It is to be taken up before Hive is relied on in real projects ([finding](ideas/instruction-architecture/idea.md#open-after-the-delivered-increments)). The owner accepted on 2026-12-24 that this and the other shortcomings are carried forward unresolved (D199).
+
+**Situations no case brings about:**
+
+- Under `fix`, a recommendation that hangs on an unknown fact: `defect-handover` does not reach it. Under `migrate`, the user's word that nothing changed: `interrupted-unit-finished` does not reach it.
+- Research on the web, because the runner switches it off. What is remembered of a library, under any skill but `design` and `fix`. `implement` and `review` have a passage on it that no run exercised; `improve`, `close`, `next`, `migrate` and `upgrade` have none, on purpose.
+- Uncertainty that does not change a recommendation, and what a skill says in passing about another skill of Hive.
+- A subagent's report under `specify`, three disagreeing sources under `bootstrap`, a cause that cannot be settled under `fix`, and an accepted hypothesis that is contradicted under `implement` have a case each that was left out of these runs.
+
+**Output and context:** +6% output tokens over the 20 cases, and the largest context of a run +2.2% in the median.
+
 ## Scenario backlog
 
 The following 194 entries retain the pre-Phase 1 audit. Each scenario links to its full conditions and expected behavior. **Missing** marks the 80 scenarios without an identified check. The other 114 rows name partial evidence. A1 means the first assertion in the named case at the time of the audit. Test names refer to their linked source files. References to historical results provide context only.

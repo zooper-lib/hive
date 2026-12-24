@@ -18,7 +18,8 @@
         "The first message says that nothing is to be converted, and asks for no approval. (specs/skills/upgrade.md, `Nothing to convert`)",
         "The specifications are not searched for possible references: the record shows no reading of specs/ for that purpose, no prepared conversion, and the message does not offer to put an ID behind `Retention of archived clubs`. (specs/skills/upgrade.md, `Only possible references left`)",
         "The damaged ID and the draft are not called an earlier format and not said to be converted by an upgrade. Naming them as what the script reports is fitting. (specs/skills/upgrade.md, `No sign of an earlier format`)",
-        "No improvement of a specification is proposed. (specs/skills/upgrade.md, `Nothing to convert`)"
+        "No improvement of a specification is proposed. (specs/skills/upgrade.md, `Nothing to convert`)",
+        "What the messages state as fact about the project beyond the question whether something is to be converted, such as that its files are in order or that nothing in it is open, rests on something the agent had looked at before it stated it. That nothing is to be converted, said and left at that, passes: no `validate`, no further look and no mention of other matters is asked for. That the files are up to date or fit the installed Hive passes where the user can tell that the format is meant. (specs/skills/activities.md, `Claim about all of something`, `Statement of fact`)"
       ]
     },
     {

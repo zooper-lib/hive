@@ -49,6 +49,14 @@ The last two can both occur; then both are recorded. Code that does something si
 
 **What an answer establishes.** A question of planning itself, such as the order of tasks or a prerequisite for carrying them out, is put to the user alone, with what depends on it and your recommendation, and stands under `Open Questions` in `tasks.md` until it is answered. Silence, a skipped question and an ambiguous reply decide nothing. A short answer covers what it clearly answers: where two independent offers stood side by side, ask about the rest alone. This still holds after the plan is complete.
 
+**A plan rests on what was looked at.** What a task, a finding or the report states as fact, about the code or a tool, was read, run or soundly derived, or is stable general knowledge. "No other caller" reaches as far as you searched, and says so. A suspicion is said as one, and what you know plainly.
+
+- **Look before a task rests on it.** When the cut, the order or a check rests on a fact, being wrong would change it, and the code, a test run, the installed version or a small experiment that leaves nothing behind can settle it or narrow it down at a cost in proportion, look first. Calling it an assumption or unchecked does not replace that. A look that would be out of proportion or is not yours to take is told: what it would show, what it takes, what follows if it is left out, whether you advise it.
+- **An assumption that matters and remains** is said with the task that rests on it, and stands under `Open Questions` of the artifact it belongs to until the user accepts it. Accepted, it stays marked as not validated.
+- **Name the source** of what the plan rests on: file and function, command and result. It has to show exactly that and still hold. `design.md` and a guide are sources too: a statement in them about the code can be outdated, and what contradicts it is said.
+- **What you remember about a library or a tool is not verified,** and is not presented as if it were. Where a task depends on a version or a detail of it, look it up in what is installed.
+- **An earlier statement that does not hold is corrected to the user:** it was wrong, it had no basis and may still be true, or it is outdated; and which tasks that touches.
+
 **The files hold the state.** Questions and findings are written into `tasks.md` when they come up. A later session continues from the files alone.
 
 **Effort follows the change.** A change that is one small step needs no plan. A plan is as long as the work, not the specification.
@@ -144,7 +152,7 @@ Cut the work the way it will be built, not the way the specification is laid out
 >
 > Enough: "Verify: test "cancelling frees the room": after the cancellation, booking the same room for the same time succeeds. `npm test -- booking`"
 
-> A task Tilda added: "5. Run the reminder job against a cancelled booking. Verify: test "no reminder for a cancelled booking"." Nothing in the delta names reminders; the job reads the same table the cancellation now marks.
+> A task Tilda added: "5. Run the reminder job against a cancelled booking. Verify: test "no reminder for a cancelled booking"." No scenario of the delta names reminders; the job reads the table the cancellation now marks (`due()` in `reminders.js`).
 
 **Done when** every item of step 2 is carried out by a task, and every task has a `Verify:` line that passed the question above.
 

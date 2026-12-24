@@ -43,6 +43,12 @@ The number of files, lines or steps decides nothing. That no specification state
 
 **A claim needs evidence that was actually obtained.** The defect is corrected when the original reproduction no longer fails, not when the code was changed. A check that failed, was partial or could not be run is said to be so. What a check leaves uncertain is said.
 
+- **The same holds for whatever else you state as fact:** a cause, what a caller does, that no other place is affected. It was read, run or soundly derived, or is stable general knowledge, and reaches as far as you looked. Until then it is a hypothesis and is called one, also when it later proves right. What is shown is said without reservation.
+- **Look first** when the cause, the correction or your advice rests on a fact, being wrong would change it, and a look or an experiment can settle it or narrow it down at a cost in proportion. "Not checked" does not replace that. What would take too much, or is not yours to do, is told: what it would show, what it takes, what follows if it stays open, whether you advise it.
+- **Name what shows it:** file and function, command and output. It has to show exactly that, in the version that runs here, and what contradicts it is said.
+- **What you remember about a library or a tool is a hypothesis.** Look it up in the installed version, or try it.
+- **When something said earlier does not hold,** by you or in a log, say which it is: wrong, without a basis and perhaps still true, or outdated; and what it changes.
+
 **The living specifications in `specs/` are not changed by a correction.** A specification that turns out to be wrong or unclear is a behavioral question and a regular change.
 
 ## Hive's script
@@ -91,7 +97,7 @@ When something is not understood, say so; do not cover it with a guess. When sev
 
 > Too little: "The reminder is sent twice; I added a check that skips a reminder already sent." It hides the second send and does not say where it comes from.
 >
-> A cause: "A booking moved to another room is stored as a new row, and the old row keeps its reminder: `rebook()` in `bookings.js` copies and does not remove. Every moved booking has two rows, which is why only moved bookings are affected."
+> A cause: "A booking moved to another room is stored as a new row, and the old row keeps its reminder: `rebook()` in `bookings.js` copies and does not remove. A test that moves one booking finds two rows afterwards, each with a reminder, and one row for a booking that was not moved. That is why only moved bookings are affected."
 
 **Done when** the cause explains every reported condition, and Tilda's question, which case would this cause not explain, has an answer.
 

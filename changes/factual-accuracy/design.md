@@ -8,7 +8,7 @@ Limits set by the owner on 2026-12-23, which hold for every decision below. D72 
 
 Decided by the owner on 2026-12-23 (D155).
 
-- **All twelve skills are subject to the four requirements.** Whether a `SKILL.md` changes is a separate question, answered per skill.
+- **All twelve skills are subject to the four requirements,** and since the upgrade work the thirteenth, `upgrade`, by the same criteria (D192). Whether a `SKILL.md` changes is a separate question, answered per skill.
 - **Six change on what their own text shows:** `design`, `specify`, `explore`, `bootstrap`, `plan` and `fix`, for the wording and the examples listed under `Findings`. Each correction keeps what the instruction was for. The sentence on Hive's own workings keeps unnecessary narration of Hive's internal work out of what the user is told, and lets concrete evidence and the sources a decision rests on be said. The examples under Cora's name are brought in line with her definition, which already has an expected reaction of users stated as an expectation and not as a fact.
 - **For `review`, `improve`, `implement`, `close`, `next` and `migrate`, the structural examination and the evaluation decide together.** The set of changed skills stays conditional until then.
 - **The same criteria for all twelve.** A skill is changed to:
@@ -110,6 +110,7 @@ Decided by the owner on 2026-12-23 (D159).
 
 Decided by the owner on 2026-12-23 (D160).
 
+- **Replaced by D192, 2026-12-24: "before" is commit `7e6aa32`,** which holds the work of `upgrade-project-files`. What is said below about one environment, comparable conditions and the difference between the two plugins holds for it unchanged. The first decision was:
 - **"Before" is the commit that closes `identify-specification-elements`,** once that change is completed and committed. Nothing in `plugin/` is changed for this change before that commit is fixed. Design and planning that do not depend on it can go on.
 - **One evaluation environment for both sides:** one runner, one catalog of cases, the same fixtures, assertions, grading instructions and target requirements. The plugin of "before" comes from a worktree at that commit, the plugin of "after" from the version with this change. Cases are not kept twice in separate worktrees unless a concrete technical limitation requires it.
 - **The means, found and not yet tried:** `setup` of `evals/run.py` takes `--plugin <dir>` and copies that plugin into the run (lines 800 and 817). Read in the code only: the list of skills a case may declare is still taken from the plugin of the repository the runner is started from (`plugin_skills`, line 729), and a result of a run made with another plugin says that it is no evidence for the present contents of Hive (line 294), which is right for a run before the change. Before planning relies on it, it is verified that a run set up this way keeps the specified meaning of a valid run and of a verdict.

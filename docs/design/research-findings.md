@@ -156,6 +156,18 @@ How the standard and the inspected frameworks test agent behavior. Read at sourc
 - Two frameworks moved test material out of the installed skill folder for a concrete reason; the standard's default location has that problem.
 - Runners are runtime-specific and costly to build. The one framework that designed a full harness has not finished it.
 
+## Factual statements
+
+How the inspected frameworks treat what an agent states as fact. A delegated survey of their default branches on 2026-12-23, for the change `factual-accuracy`; the passages quoted were read at source. BMAD was read inside `skills/` only, and not every skill.
+
+- **No single rule for every statement to the user was found.** Each rule found covers one report or one step.
+- BMAD (`skills/core-tools/bmad-deep-recon/`): "spot-check the load-bearing claims only: the handful per dimension the recommendation actually rests on", while everything else has its single source cited and its confidence marked. "A claim you cannot evidence is stated as an unverified belief or not at all." Effort follows what rests on a claim, and every claim keeps a basis (D152).
+- BMAD (`skills/method/bmad-retrospective/references/evidence-gathering.md`): a reader "must always be able to tell 'checked and clean' from 'never checked'".
+- Metaswarm (`agents/codebase-researcher.md`): each claim is checked against its source for four kinds of error, among them scope (the source is about a different thing), tense (a plan stated as built) and strength ("the claim is stronger than the source"). Not taken over; `ideas/statements-against-their-source/` draws on it.
+- OpenSpec (`src/core/templates/workflows/`): "Distinguish observed behavior from assumptions and proposed additions" (`propose.ts`), "Do not ask the user to repeat facts you can verify" (`explore.ts`), "a partially checked input set is not a fully verified check" (`verify-change.ts`).
+- **Not suitable:** spec-kit tells the agent to "make informed guesses" and limits open markers to three (`templates/commands/specify.md`), and OpenSpec allows "a reasonable assumption" for minor details. D125 rules both out where an investigation is needed.
+- **From the survey only:** AI-DLC tags every paragraph of one document with its source.
+
 ## Sharing instructions between skills
 
 How the inspected frameworks handle instructions that more than one skill needs. Read at source level on 2026-12-09, same revisions as above.

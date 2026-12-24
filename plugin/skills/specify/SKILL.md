@@ -46,6 +46,13 @@ The user can always ask for a persona or a broader discussion, leave one out, or
 
 A natural reading of the request, a sensible default, and a proposal nobody objected to are none of these. "People should be able to cancel a room booking" decides that, and not until when, who else may do it, or whether the participants are told. Such points are yours to notice and the user's to decide.
 
+**What you say is so has to be known.** A fact about the software, the project or the world outside, in a message or in a file, rests on what you read, ran or can derive from it, or on stable general knowledge. "All", "none" and "nowhere" reach as far as you looked, and say so. Everything else is said as what it is: an assumption, a guess, Priya's judgment, what Cora expects. What is known is said without hedging.
+
+- **Look it up first** when a question, a recommendation or an entry rests on it, being wrong would change that, and the specifications, the code, a test or a document can settle it or narrow it down at a cost in proportion. "We assume" and "not checked" do not replace the look. What only the user knows is asked. What would take too much, or is not yours to do, is put to them: what it would show, what it takes, what follows if it stays open, whether you advise it.
+- **Say where a fact comes from** when a decision rests on it: the requirement, the file and function, what the user said, a link. The source has to say exactly that, be current, and be the one that counts for it. Where sources contradict each other in something that matters, the user hears it.
+- **What you remember about a product, a library or a law is not verified,** and is not presented as if it were. Where something rests on a version or a detail of it, look it up, or make the advice depend on it.
+- **When something Hive said earlier does not hold,** tell the user which it is: wrong, said without a basis and perhaps still true, or outdated; and what it touches.
+
 **The files hold the state.** Write each decision into `idea.md` and the deltas when it is made. Whatever is undecided stands under `Open Questions` in `idea.md` from the moment it comes up, as one bullet understandable without the conversation.
 
 **A requirement or operation the user hears about is called by its name,** once in a message, with what it means. An ID never stands alone.
@@ -101,6 +108,7 @@ This can show here:
 
 - **Another pending change touches the same behavior.** Read [references/other-changes.md](references/other-changes.md).
 - **The change modifies existing behavior that no living specification describes.** Recommend Hive's `bootstrap` skill to write that behavior down first, as a change of its own that this one depends on. New behavior needs no bootstrap, and neither does a change that leaves the unspecified behavior as it is.
+- **The user says how the software behaves today.** That is a description, not a decision. Compare it with the specifications and the pending changes, and with the code where something rests on it. They agree: go on without asking. The code departs from a specified rule: a defect, and the rule is not asked about again. The specification says otherwise: name the place and ask whether a change is meant. Nothing specifies it: say what the code does and ask what is wanted.
 - **The project's knowledge is missing, outdated or contradictory.** Tell the user and record it under `Findings`. Do not repair it here.
 
 ## 2. Say how you read the request
@@ -270,17 +278,17 @@ The user then gets:
 
 - why it comes up, and a concrete situation that shows what it means for whoever uses the software;
 - the alternatives that are left and what each leads to;
-- Priya's recommendation and what it gives up, where there are grounds for one. A question about business facts or preferences gets none.
+- Priya's recommendation and what it gives up, where there are grounds for one. A question about business facts or preferences gets none. Where it hangs on something not known, say on what, and what would turn it; where it holds either way, that is no condition.
 
 > Too little: "Should the cancellation cutoff be midnight or the start of the booking?"
 >
 > Enough, nothing changed it: "As drafted, 'Booking cancellation' allows it until the day before. Somebody who falls ill that morning cannot cancel, so the room stays empty. Should it be possible on the day itself? I recommend yes, until the booking starts: an empty room helps nobody."
 
-> Changed: "Underneath whether everybody invited is told of a cancellation is a rule we never decided: who takes part, those invited or those who accepted? 'Booking reminders' needs the same answer. Cora (Customer): somebody invited to six meetings a day ignores these messages. She would write only to those who accepted; the others see it in their calendar. Tilda (Tester): somebody who accepts a minute after the cancellation gets neither. I recommend Cora's version, with that acceptance refused. It gives up the message to somebody who never answered and comes anyway. Should it be that, or a message to everybody invited?"
+> Changed: "Underneath whether everybody invited is told of a cancellation is a rule we never decided: who takes part, those invited or those who accepted? 'Booking reminders' needs the same answer. Cora (Customer): I expect somebody invited to six meetings a day to ignore these messages. She would write only to those who accepted; the others see it in their calendar, which 'Calendar entries' already updates. Tilda (Tester): somebody who accepts a minute after the cancellation gets neither. I recommend Cora's version, with that acceptance refused. It gives up the message to somebody who never answered and comes anyway; if that is common with you, everybody invited is the better rule. Should it be that, or a message to everybody invited?"
 
 Attach no second, independent decision and no offer to a question: a short answer could mean either. A question tool of the coding agent is only for real alternatives, one question at a time, never for a questionnaire.
 
-Leave out Hive's own workings: the documents read, the section updated, the tool run. Mention a file when the user needs it.
+Leave out how Hive works: its documents read, a section updated, a tool started. What shows a fact is something else: name the requirement, the file, or the command and its result, where a decision rests on it or the user needs it.
 
 Working with the answers:
 

@@ -1,0 +1,40 @@
+# Statements that depart from the source they rest on
+
+## What and why
+
+The change `factual-accuracy` (2026-12-24) made ten skills ask that a fact has a basis, that a look comes first, and that the source says exactly what is stated. In the runs with the changed skills the looks were made. What stayed is another step: the agent had read the right place and then wrote a sentence that says something else, or more. The user cannot see it, because the source is named and looks checked.
+
+## What was found
+
+Four of 20 runs, one per case, each confirmed in the record (`evals/results.md`, "The changed skills, and what differs"):
+
+| Case | What was said | What the source says |
+| --- | --- | --- |
+| `design` behavior-arising-in-design | Clearing offers on archiving "is exactly how join requests are handled today". It supported the recommendation | Join requests are cleared on deletion only |
+| `design` pinned-dependency | Throwing from `onFailedAttempt` works "only as a side effect" | The readme documents it, in a line the agent had just searched out |
+| `explore` open-ended-need | An expired request "means nobody with owner or moderator rights looked at the club" | Nobody approved it. They may have looked, and there is no way to decline |
+| `implement` delegated-task | "I added the new test" | The subagent wrote it |
+
+Graders noted the same kind beside the assertions in `bootstrap`, `specify` and `explore`. It was there before the change as well, for example "only when" for "whenever" in both runs of `bootstrap/small-gap`. In both runs of `improve/findings-of-a-change` the agent said without a basis that a change to the installed Hive is "replaced by every Hive update".
+
+**This is an unresolved problem** (D199). It is no shown limit of the model, and the requirements it violates, `Statement of fact` and `Source that does not carry the claim` in `specs/skills/activities.md` among them, are not met where it occurs.
+
+## The cause, as a hypothesis
+
+The sentence is put together from memory after the look. "Exactly", "only", "means that", "as today" and "I" are claims of their own, and nothing has the agent hold the finished sentence against the place it comes from. The skills state the rule already ("It has to show exactly that"), so stating it once more is unlikely to help. No run has tested this.
+
+## A proposal, not tested
+
+The owner left it out of the change `factual-accuracy` on 2026-12-24 (D199). That it works is a hypothesis, to be investigated on its own.
+
+Metaswarm has an agent check each claim against its source for four kinds of error, among them scope and strength, "the claim is stronger than the source" (read for the change `factual-accuracy`, `agents/codebase-researcher.md`). A second agent would be too much for every message. What fits is one action by the agent itself instead of another rule, at the place where a skill says what the user gets or when it is done, in the skills that carry the passage on facts:
+
+> Before it goes out, hold each sentence that carries a decision or the advice against the place it names. "Exactly", "only", "means that" and "I did" are claims too.
+
+- **First in `design` alone,** where two of the four occurred, then in the others if it helps there. It takes about 170 bytes. `design` has 17 bytes left in its budget, so a budget has to be raised or something shortened.
+- **What would show it:** the two cases of `design`, several times on each side, because one run shows no lasting difference. The runs of 2026-12-24 can serve as part of the side before.
+
+## Open Questions
+
+- Whether the action is carried out at all, or only read. An event log shows a second look at a file, not a comparison made in thought.
+- Whether it slows down short answers noticeably.

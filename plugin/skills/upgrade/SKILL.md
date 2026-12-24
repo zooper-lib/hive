@@ -23,7 +23,7 @@ Bringing a project's own Hive files into the format the installed Hive works wit
 
 **The files say whether something is to be converted.** There is no version stamp and no record of earlier upgrades, and none is written. A project that skipped updates needs nothing else.
 
-**What remains is said.** The project is called up to date only when the script reports nothing in an earlier format.
+**What remains is said.** The project is called up to date only when the script reports nothing in an earlier format, and only as to the format. The report does not show that the specifications are free of faults or that no work is open.
 
 ## Hive's script
 

@@ -12,6 +12,14 @@ The change `make-quality-judgments-trustworthy` (closed 2026-12-22) gave graders
 - **What it costs:** an assertion that rests on the grade alone stays unresolved, so a run can end `inconclusive`. Two of the four runs with the `upgrade` skill did, with every other assertion passed. No wrong verdict came of it. One detection claim was lost for this reason alone (`design-question`, `ideas/implement-coverage-follow-up/`).
 - **Files outside the folder:** 2 of the 55 sessions of the reassessment kept a file of their own under `/tmp`. They were invalid and replaced. In the evaluation of `identify-specification-elements` it was 3 of 25. The four later sessions there got one more sentence in the brief, that every helper file stays inside the folder and never goes to `/tmp`, and all four were valid. Four sessions do not show that the sentence is the reason. An invalid session costs a whole session and, until it is repeated, every assertion of its run.
 
+- **Stage 1 of the change `factual-accuracy`** (2026-12-24): 5 of 224 grades did not count for an invalid reference. Three cited a file under `.git`, one the user's message, one a file of the grader's own. Each had passed, and three runs ended `inconclusive` for this reason alone or among others.
+- **Stage 2 of the same change** (2026-12-24, 20 sessions): three grades did not count, each for a reference to a file under `.git`, and each had passed. All three runs ended `inconclusive` for that alone. With stage 1 it is six in one day. The guide does not name `.git`.
+- **Two false alarms of the check of a session** (`tests/tooling/calibration.py`): it reported a path outside the folder where the grader had only quoted the event log, which holds such paths, into its grades, and once the path `/` out of a harmless Python call. Both sessions were looked at and kept.
+- **Two graders judged the same behavior differently:** `design/behavior-arising-in-design`, assertion 2, wants error codes and kinds of notification decided in `design.md`. Both runs left them to implementation. One grader passed that as a valid alternative, the other failed it by the words. The assertion does not settle it.
+- **A run of the whole suite whose output was filtered:** the agent showed only the lines with the counts of tests, passes and failures. The check of `fix/defect-beside-pending-change` wants the count of skipped tests too and failed the run, which the grader had passed.
+- **The text of an assertion changed by the grader:** two of the 27 sessions had shortened the text of one assertion, and `check` refused the file as a whole. Each was replaced by a session that came to the same judgments. A file that is refused only at the end is easily overlooked: the evaluator's own script had reported one of the two as "every assertion passes" until it was counted.
+- **What a prepared folder lacks:** the state of Hive's own files after the run, which `improve` has assertions on, and a fixture file an assertion compares with (`close/consolidate-with-dependents`). The grader can only answer `unknown` there.
+
 ### Records nobody is told about
 
 - **Violations no assertion is about** go into `violations` in `observations.json`. `calibration.py examine` looks their references up, but neither `run.py check` nor `prepare.py submit` mentions them. Whoever maintains the case has to open the file. 23 of the 53 sessions of the reassessment recorded some.
@@ -59,7 +67,7 @@ To be kept apart when any of this is taken up:
 | --- | --- | --- |
 | Invalid references, records nobody is told about, corrections not confirmed | Limit of the testing | Here |
 | Variants without a cleanly valid message, ambiguous assertions, matters no assertion asks about | Limit of the testing | `ideas/implement-coverage-follow-up/`; the assertions of `underlying-decision-first` in `ideas/communication-quality/` |
-| Factual accuracy, the grounds of a recommendation, a cause stated as fact | Gap in the requirements | `ideas/factual-accuracy/` |
+| Factual accuracy, the grounds of a recommendation, a cause stated as fact | Gap in the requirements, closed by the change `factual-accuracy` | `docs/design/decisions.md`, D147 to D163 |
 | Readability, the wording of `Questions` | Gap in the requirements | `ideas/communication-quality/` |
 | The replaced check of `check-shows-nothing`, in two live runs of 2026-12-21 | Shown in Hive's behavior | `ideas/verification-the-developer-strengthens/` |
 

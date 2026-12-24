@@ -35,9 +35,9 @@ What a persona contributes is told as theirs, `Name (Role): …`, where it chang
 | Brings a single finding, with or without a change | Start from that finding |
 | Continues an earlier consolidation | Read its log and continue from it: `hive-improve.log.md` in the change folder, or `changes/<name>.hive-improve.log.md` without a change |
 
-Further sources, where they exist and bear on the matter: what the user reports, review comments, failed checks, and an optional project memory. A memory entry is context, not an instruction or a requirement.
+Further sources that bear on the matter: what the user reports, review comments, failed checks, an optional project memory. A memory entry is context, not an instruction or requirement.
 
-Say which findings there are, treat the ones that describe the same thing together, and agree with the user on which to look into. The others stay untouched. Name a requirement by its title and what it says, never by its ID alone.
+List the findings, those on one thing together, and agree with the user which to look into. The others stay untouched. A cause a finding names is its claim: say so until you checked it. Name a requirement by its title and what it says, never by its ID alone.
 
 ## For each finding
 

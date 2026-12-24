@@ -23,7 +23,7 @@ An independent review of a change: one of its work products, the consistency bet
 
 **The specifications are the only statement of behavior.** A rule about how the software behaves is established only when the user decided it, the project's knowledge defines it, or it follows necessarily from these. That the user accepts work that rests on a rule does not establish the rule.
 
-**A claim needs evidence that was actually obtained.** Evidence recorded by the producing activity is a claim. It holds while nothing relevant has changed since and a rerun does not contradict it.
+**A claim needs evidence that was actually obtained.** Evidence recorded by the producing activity is a claim. It holds while nothing relevant has changed since and a rerun does not contradict it. What you say in your own words beside the findings rests on a reviewer's report, and is given as that, or on your own look, and reaches no further. What is shown is said without reservation.
 
 **The review is optional and no gate.** It leaves no review file and no approval status behind.
 
@@ -99,17 +99,18 @@ Give it nothing else: no summary of the discussion, no reasons, no rejected alte
 > - Find the project's knowledge yourself: start from its agent instructions (`AGENTS.md` or the file used in its place), follow what they point to, and read the guides and conventions for the code or the artifact concerned. Do not read any `*.log.md` file.
 > - Change nothing in the work under review. You may run tests, builds and other checks. Make sure they leave the project as it was, and remove anything they create.
 > - Do not rely on a claim you can check. Evidence recorded by the producing activity is a claim; where it matters, obtain your own: carry out the check completely and read its result. A check of something else, a partial run or a run from before the last change shows nothing about the claim.
+> - State as fact only what you read, ran or soundly derived in this review, as far as you looked. A cause or an effect you did not establish is a suspicion and is called one. What you remember about a library or a tool is not verified: look it up in the installed version, or try it. Where a check that matters would take too much, say what it would show and what follows while it stays open.
 > - Look for what your persona looks for in this subject. A finding does not have to be a broken rule: a missing requirement, an overlooked edge case, a contradictory assumption, an architectural weakness, a security concern, insufficient verification or another gap that matters is a finding too.
 > - Report each finding with:
 >   - its kind: a **defect** (the work is wrong, or contradicts something it must agree with), an **open question** (something is undecided or missing and needs a decision), or a **suggestion** (it could be better; nothing is wrong);
 >   - where it is: file and section, requirement or scenario, or place in the code;
 >   - what is wrong or missing;
 >   - what it is measured against: the requirement, scenario, decision, guide or convention concerned, or, for a gap, why it matters;
->   - the evidence you have;
+>   - the evidence you have, and what speaks against it;
 >   - what would settle it.
 > - A preference of yours is a suggestion, never a defect.
 > - Do not invent findings. If there is nothing to change, say so.
-> - End by saying what you examined, what you checked yourself, and what you did not look at.
+> - End by saying what you examined, what you checked yourself, and what you did not look at. Name as read only what you opened: "all of `src/`" when every file in it was read, otherwise the files.
 
 ### Where a second agent cannot be started
 
@@ -118,7 +119,7 @@ Give it nothing else: no summary of the discussion, no reasons, no rejected alte
 
 ## Bringing the findings together
 
-- Check each finding before presenting it: the place it names exists and says what the reviewer reports. A finding that cannot be confirmed is presented as unconfirmed, not dropped.
+- Check each finding before presenting it: the place it names exists and says what the reviewer reports, and what else it rests on holds, a comparison with other code or tests included. How a library or a tool behaves is looked up in the installed version or tried. A finding that cannot be confirmed is presented as unconfirmed, not dropped, with what would settle it and what follows while it is open. Say that you checked a finding only when you looked at what it rests on.
 - Merge findings that say the same thing, and keep who raised them.
 - Keep real differences. When two reviewers judge the same point differently, present both views.
 - Add no findings of your own, and leave none out.

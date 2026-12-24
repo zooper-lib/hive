@@ -30,6 +30,10 @@ Deferred from the change `evaluation-run-independence` by the owner on 2026-12-2
 
 The control of that change is made with main sessions. That the switch holds for subagents rests on Claude Code's documentation and on the memory folder holding no file after a turn, and the results say so.
 
+### An agent under test can start model sessions of its own
+
+On 2026-12-24, in `improve/rule-known-but-broken`, the agent started four `claude -p` sessions to reproduce a mistake, as the skill suggests with "a fresh agent context". They ran on the owner's subscription, with the default model and not the approved one, and the runner neither prevents nor reports them. It had happened in an older campaign too. The approved number of runs therefore does not bound what such a case consumes. For its second runs the change `factual-accuracy` had a safeguard of its own outside the repository: a small script in front of the copy of Claude Code on the `PATH`, which lets the runner and the grading script start a session and refuses every other call by the names `claude` and `codex`, with an entry in a log. It does not hold a call through the full path of the program; the logs of the runs were searched for that instead. In 55 turns and 20 grading sessions it had nothing to refuse, so it was tried only by hand. Whether the runner gets such a safeguard is open.
+
 ### Smaller limits the change recorded when it was closed
 
 - **An access of unknown origin cannot be settled afterwards.** `Validity established afterwards` allows a reassessment where the content is shown to have been the session's own. The tooling has no way to enter such evidence; only an improved check can settle it.

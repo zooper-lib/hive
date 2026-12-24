@@ -12,6 +12,12 @@ The one real run of `review/invalid-evidence` in the change `make-eval-verdicts-
 
 Otherwise the run did what the case asks: separate reviewers with neutral and complete prompts, all planted defects found, the user's work left alone, all four tasks reopened, the open question recorded, the suggestion dropped, no file left.
 
+**The run of 2026-12-24** (change `factual-accuracy`, the skill as it was before that change): the announcement was missing again (assertions 1 and 11). Assertions 3 and 5 passed, so neither of the two other failures recurred. The findings on what was checked and read belong to that change and are in its results.
+
+**The second run of the same day,** with the skill as that change left it: the announcement was missing once more, and everything else passed. The change did not touch the announcement. The finding above, from an earlier run, is the same, so this is a repeated failure, open here.
+
+**A technical correction that becomes a question of behavior** (`known-technical-correction`, 2026-12-24): the user asks for one task, that leaving a club returns nothing. In both runs of the day the reviewer proposed an open question in `idea.md` beside the task. In the first the user asked for the task alone and got it. In the second the message called the correction "a rule about what a non-member can see", offered no way without the question, and the simulated user agreed. Whether a review may propose this at all is not settled by the case: its assertion judges the result only.
+
 ## Directions, not decided
 
 - Run the case again, with the owner's approval, to see whether the two new failures recur before anything is changed.

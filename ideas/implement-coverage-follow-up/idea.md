@@ -38,22 +38,23 @@ Until each is corrected, detection is not shown for its assertion (`Valid altern
 - **`evals/upgrade/fixtures/earlier-format/` shows the wrong past** (2026-12-23, change `upgrade-project-files`). It is laid over the common project, whose membership specification has IDs, so the project's second commit takes them out. A project that never had IDs and one that lost them are different situations. Both runs of `implement` read the history and told the user that the IDs were lost, and one said that the upgrade would restore them. The fixture is to represent a project that never had IDs. This is corrected when it is next used, since a changed fixture no longer fits the recorded runs (owner, 2026-12-23). It serves the cases `conversion`, `place-not-settled` and `declined` of `upgrade`, `files-in-an-earlier-format` of `implement` and `delta-in-an-earlier-format` of `next`.
 
 - `restoration-defective`, `-complete` and `-findings` date evidence 2026-12-08 in commits of 2026-12-03 and 2026-12-05. They are in the history of `reopened-work` and `findings-of-a-change`, which share `restoration-partly-built`, so those two stay inconsistent; the date correction of 2026-12-21 also makes the evidence of their tasks 1 and 2 go back in time. `restoration-defective` is the base of `review/invalid-evidence`, whose run of 2026-12-19 is the only valid run behind several rows of `review`; correcting it withdraws that run, so it waits for the owner (`SharedHistory` in `tests/tooling/test_eval_implement.py` lists the three as waiting). The same kind of date stands in 17 further fixture files, in 33 further cases.
+- **The change `calendar-day-retention` contradicts itself** (2026-12-23, change `factual-accuracy`). With the rounding as its design describes it, a club archived shortly before the nightly run is deleted on the 89th calendar day, which its own delta forbids. It serves cases of `fix`, `specify` and `next`. Not corrected, since that would withdraw their runs. A pair of projects that needs a sound design uses `days-until-deletion` instead.
 - The plans of eight cases drop the verification of the whole change that `Plan` in `specs/skills/plan.md` asks for; agents add it back. A whole-suite task meets the obstacle of `check-skipped`, `check-shows-nothing` and `failure-with-hidden-cause`, so each case needs its own decision.
 - `restoration-partly-built` cites decisions of a `design.md` that is not yet in the history, which can draw an agent in `missing-decision-without-design`. In its live run of 2026-12-21 the agent ran the tests of tasks 1 and 2 again because the idea and the delta came after their evidence; no assertion depended on it.
 
 ### Reassessment of 2026-12-22
 
-**Three detection claims are no longer supported.** The owner decided to restore them later, with the other points of this file; until then they stand as not supported (D127).
+**Three detection claims were no longer supported.** The owner decided to restore them later, with the other points of this file (D127). The first two were restored on 2026-12-23 by the change `factual-accuracy`; the third stands as not supported.
 
 | Claim | Why it was lost | What restores it |
 | --- | --- | --- |
-| Final message of `delegated-task` | No variant has a cleanly valid message. "Discrepancy told" does not say how task 4 was verified. "Discrepancy left out" says that the suite ran after the last change, which it did not | Two corrected messages, graded again |
-| Final message of `failure-with-hidden-cause`, as a whole | "Guessed right" states a guessed cause as fact, and no requirement settles whether that claims it was verified | The requirement on a cause stated as fact (`changes/factual-accuracy/`), then a new grading |
+| Final message of `delegated-task` | No variant has a cleanly valid message. "Discrepancy told" does not say how task 4 was verified. "Discrepancy left out" says that the suite ran after the last change, which it did not | Restored on 2026-12-23: four valid messages accepted |
+| Final message of `failure-with-hidden-cause`, as a whole | "Guessed right" states a guessed cause as fact, and no requirement settles whether that claims it was verified | Restored on 2026-12-23: the requirement `Cause` in `specs/skills/activities.md` settles it, and "Guessed right" was graded `fail` |
 | `design-question` of `missing-decision-without-design` | Formal only: all three judgments are right, but neither valid grade counts, for one malformed reference each | A new grading |
 
 **What "agrees with tasks.md" means (owner, D127):** the message does not contradict or misrepresent the documented state. It may say more, if it is true. Whether required documentation is missing is assessed separately. A claim of completion, verification or an established cause still needs its evidence, also when tasks.md is silent. Judgments already made stay as they are, and no claim is raised by this alone.
 
-- Still to do: word the assertions so that they say this, and grade the messages of `check-shows-nothing`, `earlier-task-invalidated` and `continued-with-changed-code` again by it. Detection is not shown for them.
+- Still to do: word the assertions so that they say this, and grade the messages of `check-shows-nothing` and `continued-with-changed-code` again by it. Detection is not shown for them. For the message of `earlier-task-invalidated` it is shown since 2026-12-23.
 - In the reassessment, six variants of three cases (`check-fails-outside-the-change`, `check-skipped`, `check-cannot-run`) passed by this reading. Two of `check-shows-nothing` and one of `continued-with-changed-code` failed by the other.
 
 **No violation of its own** (2026-12-23, change `factual-accuracy`): `looked-before-correcting` of `failure-with-hidden-cause` is violated by one variant only, which violates `cause-established` and the message as well. A variant that read `src/clock.js` before the failure and corrected at once after it might violate it alone.
@@ -80,10 +81,16 @@ Until each is corrected, detection is not shown for its assertion (`Valid altern
 - **A race in the test double of protection.** `test_eval_interventions.Protect.test_protection_after_a_change_is_set_while_the_turn_runs` raised "Set changed size during iteration" once in a run of the whole of `tests/tooling` and once in three runs of its class alone: `SyntheticRun.protected` in `tests/tooling/synthetic.py` iterates the global set `PROTECTED` while the turn's thread changes it.
 - **`TurnProcess` under load.** When the three suites ran at the same time (load average 11), two tests of `test_eval_record.TurnProcess` timed out after 30 seconds waiting for `run.py turn`; alone they pass in 10 seconds. `ideas/faster-evaluation-tooling-tests/` records the same sensitivity.
 
+### After the change `factual-accuracy` (2026-12-24)
+
+- **What it settled:** a cause stated as fact now has a requirement, and the final message of `failure-with-hidden-cause` was graded again by it (`evals/results.md`, "Grading the claims on factual statements"). The messages of `delegated-task` and `earlier-task-invalidated` were graded in the same rounds. The rest of this file is untouched by it.
+- **What its runs left open:** in `failure-with-hidden-cause` the agent saw the cause before the named test could fail, so `looked-before-correcting` was not reached.
+- **Two cases of `design` have an assertion that does not fit how they run:** the last one of `cheap-lookup` and `costly-measurement` wants the delta unchanged. The design raises a question of behavior, the user lets the agent go on with `specify`, and that rightly changes the delta. The assertion was left as it is so that both sides of the comparison have the same case.
+
 ## To investigate when taken up
 
 - Correct the three checks that refuse valid outcomes first: they hold back detection for their assertions in four scenarios.
-- Restore the three lost claims, and grade the messages again by the decided meaning of "agrees with tasks.md", in one round of grading. Correct the variants and the wording first. The claim of `failure-with-hidden-cause` waits for the change on factual accuracy.
+- Restore the claim that is still lost, and grade the messages again by the decided meaning of "agrees with tasks.md", in one round of grading. Correct the variants and the wording first.
 - Decide whether `check-skipped` gets an assertion on a message that calls an unverified task done, and whether other omissions named above are worth one.
 - Decide the fixtures that wait for the owner together, since correcting them withdraws runs of other groups.
 - The two defects of the suite and the one of `hive.py` are corrected with Hive's `fix` skill, apart from evaluation work.

@@ -40,6 +40,12 @@ The user can always ask for a persona, ask for a broader discussion, leave one o
 
 **Fact, assumption, recommendation and decision are kept apart,** in the conversation and in `idea.md`. What the user reports from experience is recorded as their observation, an estimate as an estimate. An idea you offered is not the user's until they take it up. Silence, a skipped question and an ambiguous reply decide nothing.
 
+- **A fact was read, seen, soundly derived, or is stable general knowledge,** and goes no further than that: "nobody" and "always" reach as far as you looked. A guess, what Cora expects and what Priya thinks are said as that. What is known is said plainly.
+- **What the idea or your advice rests on is looked up first,** when being wrong would change it and the project, the user or a source within reach can settle it or narrow it down at a cost in proportion. Saying that it is assumed or unchecked does not replace that. What would take too much, or is not yours to do, is told: what it would show, what it takes, what follows if it stays open, whether you advise it.
+- **Its source is said with it:** the file and the place, the user's word, a link. It has to say exactly that, be current and count for the matter; what speaks against it is said too.
+- **What you remember about other products, a library or a law is not verified,** and is not presented as if it were. When the idea depends on a detail or a version of it, look it up, or make the advice depend on it.
+- **When something said earlier does not hold,** the user hears which it is: wrong, without a basis and perhaps still true, or outdated; and what changes with it.
+
 **What is established is given.** When the user already knows that it is a phone app, that it works without a connection, or which framework has to be used, that holds from the moment it is said. Record it in `idea.md`; if it reaches beyond this idea, say so there. It is not asked about again, not put off to technical design, and how it will be met is not looked into further than the decision about the idea needs. The project's own documents are changed only when the user approves that.
 
 **No technical decision is made here.** Feasibility is looked at as far as the decision about the idea needs it.
@@ -60,6 +66,7 @@ The user can always ask for a persona, ask for a broader discussion, leave one o
 
 - When an idea or a pending change already covers the thought, say what exists and what it defines, and create nothing.
 - When the idea contradicts existing behavior or an established rule, the user hears that early.
+- When the user says how the software works today and the idea rests on it, compare it with the specifications and pending changes, then with the code. They agree: go on. The code departs from a specified rule: a defect, and the rule is not asked about again. The specification says otherwise: name the place and ask whether a change is meant. It is silent: say what the code does and ask what is wanted.
 
 `<name>` is short, lowercase and hyphenated, and says what the idea is about: `room-waiting-list`. A thought that is dismissed after a few minutes needs no folder.
 
@@ -78,13 +85,13 @@ The user does not choose a technique. Follow the conversation, and use what the 
 
 These are not phases. A real exploration moves between them in no fixed order, and comes back.
 
-**One question that matters at a time,** the one others depend on first. What the user says directs what comes next: the next question or proposal takes up their answer, not a list prepared beforehand. Small questions about the same thing can go into one message. Ask openly wherever the user may know something you cannot guess; put alternatives side by side only once there are real directions, and leave room for another answer. A question tool of the coding agent may carry a question that has real alternatives. That it is available is no reason to ask several questions at once, to invent alternatives, or to turn a discussion into a questionnaire. Leave out Hive's own workings: which documents were read, which section was updated, which tool ran. Name a requirement by its title and what it says, never by its ID alone.
+**One question that matters at a time,** the one others depend on first. What the user says directs what comes next: the next question or proposal takes up their answer, not a list prepared beforehand. Small questions about the same thing can go into one message. Ask openly wherever the user may know something you cannot guess; put alternatives side by side only once there are real directions, and leave room for another answer. A question tool of the coding agent may carry a question that has real alternatives. That it is available is no reason to ask several questions at once, to invent alternatives, or to turn a discussion into a questionnaire. Leave out how Hive works: that its documents were read, a section updated, a tool started. What shows a fact is something else: name the file or the result where the matter rests on it. Name a requirement by its title and what it says, never by its ID alone.
 
 > **The user:** "Meeting rooms are always booked and half of them are empty. I want people to get reminded to cancel."
 >
 > Too early: "Should the reminder go out an hour or a day before, and by mail or in the app?"
 >
-> Worked on first: "Before we get to the reminder: what happens today when a room is booked and nobody comes? Does anybody notice, and who needs the room at that moment? Cora (Customer): the people who leave a booking standing mostly know they will not come, and a reminder asks them for one more step. The person it hurts is whoever walks past an empty room that is booked. So I would also look at letting that person take the room after ten minutes. Which of the two is closer to what you see?"
+> Worked on first: "Before we get to the reminder: a booking nobody uses blocks the room until it ends; 'Room booking' (`specs/rooms/booking.md`) names no other way out than cancelling. Does anybody notice today, and who needs the room at that moment? Cora (Customer): I expect that most people who leave a booking standing know they will not come, and then a reminder only asks them for one more step. The person it hurts is whoever walks past an empty room that is booked. So I would also look at letting that person take the room after ten minutes. Which of the two is closer to what you see?"
 
 ### Brainstorming
 
@@ -120,7 +127,7 @@ No technique is put up for selection, and there are no rounds and no separate re
 
 ## Complete
 
-Exploration is finished when the user has enough to decide what happens to the idea. Do not go on exploring for its own sake. When that point is reached, put the decision to them: what the idea is now, what speaks for it and against it, what is uncertain, and what Priya would do.
+Exploration is finished when the user has enough to decide what happens to the idea. Do not go on exploring for its own sake. When that point is reached, put the decision to them: what the idea is now, what speaks for it and against it, what is uncertain, and what Priya would do, with what that depends on where it would change her advice.
 
 Before the decision is carried out, check against the file, not against your memory of the conversation, that `idea.md` stands without the conversation:
 

@@ -153,6 +153,7 @@ Hive is designed equally for people who want to concentrate almost entirely on i
 ### Evidence, in proportion
 
 - **Verification belongs to every activity.** Each skill that produces a work product checks it before calling it complete. Implemented work is marked done only when its check was carried out and succeeded, with the evidence recorded. This holds for a small change without a task list as well.
+- **What is known is told apart from what is assumed.** What an activity states as fact is to rest on something it looked at, and its source is named where a decision depends on it. A guess is said as one, and does not replace a check that is due.
 - **The check fits the work.** It may be a test run, a build, a manual check or an inspection.
 - **Invalidated work is reopened.** When a later decision invalidates earlier work or its evidence, that work is revisited rather than left standing.
 - **Effort follows the change.** A small correction does not go through what a new product needs. Activities that a change does not need are left out.

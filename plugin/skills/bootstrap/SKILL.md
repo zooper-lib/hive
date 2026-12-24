@@ -36,13 +36,18 @@ Tilda and Diego also say when Priya is wrong. **Cora (Customer)** comes in when 
 | Specifications, guides, recorded decisions, established business rules | Authoritative for what they cover |
 | Tests | Evidence of what somebody meant, as far as they exercise it |
 | The code, and what the running software does | Evidence of what happens. Consistent patterns suggest intent; an untested path alone shows little |
-| What the user says | Decides what is meant, where they know it |
+| What the user says | Decides what is meant, where they know it. How they say the software behaves is compared with the other sources |
 
-**A question is resolved by the project's knowledge or by the user, never by what the code happens to do.** Investigate before asking. A question of consequence is put alone, with what each source shows and where they differ, so that it can be answered without reading them; small points that do not depend on each other may be put together. A question tool of the coding agent is only for a question with real alternatives, one at a time, and never for a questionnaire. Leave out Hive's own workings: which documents were read, which tool ran. Call a requirement by its name and what it says; an ID never stands alone. Silence, a skipped question and an ambiguous reply decide nothing. When an answer changes what is already written, bring every place up to date before the next question.
+**A question is resolved by the project's knowledge or by the user, never by what the code happens to do.** Investigate before asking. A question of consequence is put alone, with what each source shows and where they differ, so that it can be answered without reading them; small points that do not depend on each other may be put together. A question tool of the coding agent is only for a question with real alternatives, one at a time, and never for a questionnaire. Leave out how Hive works: that its documents were read, a tool started. The file, the test or the result that shows something is not that, and is named. Call a requirement by its name and what it says; an ID never stands alone. Silence, a skipped question and an ambiguous reply decide nothing. When an answer changes what is already written, bring every place up to date before the next question.
 
 **Nothing is written into `specs/`.** Hive's `close` skill does that later.
 
-**A claim needs evidence.** For each requirement the change records what it rests on, and says what was not verified.
+**A claim needs evidence.** For each requirement the change records what it rests on, and says what was not verified. The same holds for whatever else you state as fact, to the user or in a file: it was read, observed or soundly derived, or is stable general knowledge, and goes no further, so "everywhere" means where you looked. A suspicion is said as one, and what is established plainly.
+
+- **Look first** when a requirement, a question or a recommendation rests on something, being wrong would change it, and a look within reach settles it or narrows it down at a cost in proportion. "Not verified" does not replace that look. What would take too much, or is not yours to do, is told: what it would show, what it takes, what follows if it stays open, whether you advise it.
+- **Name the place** of what the user decides on. It has to show exactly that, for the version that runs.
+- **What you remember about a library or a standard is not evidence.** Look it up in what is installed, or say that it is from memory.
+- **When something said earlier does not hold,** say which it is: wrong, without a basis and perhaps still true, or outdated; and what rests on it.
 
 **The files hold the state.** Each requirement, question and finding is written down when it is established, not at the end. Every unresolved behavioral question stands under `Open Questions` in `idea.md` from the moment it comes up.
 

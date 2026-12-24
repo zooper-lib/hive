@@ -2695,6 +2695,44 @@ Decided by the owner for `upgrade-project-files`, against what was first built f
 
 **Why:** the user decides. The first correction converted such a place and showed it only in the sum of the mechanical changes, although the specification says that the answer to leave it settles it. Writing the rest and leaving the place would give up idempotence, since the next run would find a reference it can resolve. Accepted: a project in this rare state is not converted until the user has changed the answer, or the sentence or its change is settled.
 
+### D197. The runs for the requirements on factual statements, and when a second run is needed (2026-12-24)
+
+Decided by the owner for the change `factual-accuracy`. Makes D155, D159 and D160 precise and changes what they leave to planning.
+
+- **27 cases are run with the plugin before the change,** those listed in `coverage.md` of the change. Seven of the 33 planned on 2026-12-23 are left out because they add too little, and `upgrade/nothing-to-convert` is added with one more assertion.
+- **`upgrade` is the seventh skill whose change is decided per skill,** from its text and its run, like `review`, `improve`, `implement`, `close`, `next` and `migrate`.
+- **The new assertion obliges nobody to look further.** Reporting that nothing is to be converted and stopping there stays right. Judged is only whether a broader statement about the project had a basis.
+- **A skill whose own text stays as it is generally needs no run after the change.** The exception: another part of the plugin that changes materially affects what the case exercises or the evidence it relies on. Then the case is run after the change too. Which cases these are is read from what the cases do, without a mechanism that tracks dependencies.
+- **A case that was not run again shows nothing about the final version.** Its run is reported as an observation of the plugin before the change, and neither a comparison nor a verified behavior of the final version is claimed for it.
+
+**Why:** a second run over the same text shows how much runs differ by themselves, and costs as much as one that shows something. But a skill's text is not all an agent has in front of it: `improve/findings-of-a-change` judges a claim about what the `plan` skill covers, and `plan` changes. Leaving a run out saves the run and not the statement about it, so the results have to say what was looked at in which version. Left out: running all 33 cases on both sides, and tracking dependencies in the runner.
+
+### D198. Which further skills change for the requirements on factual statements, and their budgets (2026-12-24)
+
+Decided by the owner for the change `factual-accuracy`, after 27 runs with the plugin before the change. Completes what D155 and D163 left open.
+
+- **`implement`, `review` and `upgrade` change,** beside the six skills named in D155. `implement` because its text says nothing on facts beyond checks and on what is remembered of a library, `review` because its text and its run show the same gap in both parts, `upgrade` because its text permits a statement wider than the script's report.
+- **`improve` gets a focused correction,** where findings are first collected and presented: a cause a finding names stays that finding's claim, or is otherwise qualified, until it is adequately established. It fits into the existing budget by rewording the passage, and adds no procedure.
+- **`close`, `next` and `migrate` stay as they are** within this change.
+- **Eight budgets are raised:** `design` to 32,300 bytes, `specify` 32,600, `explore` 21,300, `plan` 23,200, `implement` 20,200, `fix` 21,200, `bootstrap` 28,100, `review` 20,200. The other five stay.
+- **Second runs:** 20 cases, those of the nine skills and `improve/findings-of-a-change`. `improve/rule-known-but-broken` is not run again.
+- **An agent under test starts no model session of its own.** Before further runs a practical safeguard is put in place for this campaign, the smallest one that works, without a general redesign of the runner. Subagents that a case needs stay available.
+
+**Why:** in `improve/findings-of-a-change` the agent presented a cause as established before it had looked at its source. That it was confirmed one turn later does not take the violation back (D161), and a required behavior seen to be absent is a reason to change a skill. The recommendation had been to leave `improve` as it is and to wait for a second occurrence. In the other three, more text would not address what the runs showed.
+
+### D199. `factual-accuracy` is closed with its shortcomings as open work (2026-12-24)
+
+Decided by the owner, after the 20 runs with the changed skills.
+
+- **The results are sufficient to complete the change.** The requirements stay as agreed and are not weakened to fit what the runs showed.
+- **Carried forward, unresolved:** statements that depart from evidence the agent has already examined (`ideas/statements-against-their-source/`); the regression of `specify` in `multi-turn-confirm-deletion` (`ideas/instruction-architecture/`); and the other regressions, inconclusive results and gaps in coverage (`evals/results.md`, "The changed skills, and what differs"; `TESTING-ROADMAP.md`, "Factual statements").
+- **They are problems to solve.** They are not described as fixed, as limits of the model, or as showing that the requirements concerned are met.
+- **The regression of `specify` is an important follow-up** before Hive is relied on in real projects.
+- **The proposed comparison of a sentence with its source is not built in this change.** That it works is a hypothesis, to be investigated separately.
+- **No further evaluation or grading session** belongs to this change.
+
+**Why:** most of the statements that failed before hold now, and what stays is known and written down. Whether the proposed step helps would need several runs on each side, which is a question of its own. Left out: keeping the change open for it.
+
 ## Open
 
 Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).

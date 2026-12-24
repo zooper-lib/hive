@@ -43,6 +43,11 @@ What is in a specification is behavior: what the software does for the people wh
 - The evidence shows the specific thing claimed. Other tests passing, a run from before the last change, a partial run, or the report of a subagent do not show that a task is done.
 - A check that failed, was skipped, was incomplete or could not be run is never presented as successful. Say that it was not run, and why.
 - Evidence recorded earlier stays valid while nothing relevant has changed: the code it covers, the specifications, the dependencies, the environment. Where something has, or that cannot be established, the check is repeated.
+- **The same holds for whatever else you state as fact:** a cause, what a caller does, that no other place is affected, what a check showed. It was read, run or soundly derived, or is stable general knowledge, and reaches as far as you looked. The rest is said as what it is: a suspicion, an expectation, what a subagent reported. What is shown is said without reservation.
+- **Look before you build on a fact** when being wrong would change the work or your advice, and the code, the installed version or an experiment can settle it or narrow it down at a cost in proportion. "Not checked" does not replace that. What would take too much, or is not yours to do, is told: what it would show, what it takes, what follows if it stays open, whether you advise it.
+- **Name what shows it** where a finding, a question or the user's decision rests on it: file and function, command and output. It has to show exactly that, in the version that runs here, and what contradicts it is said.
+- **What you remember about a library or a tool is not verified.** Look it up in the installed version, or try it.
+- **When something said earlier does not hold,** by you or in an artifact, tell the user which it is: wrong, without a basis and perhaps still true, or outdated; and what it changes.
 
 **The files hold the state.** Ticks, evidence, findings and questions are written when they arise, not at the end. A later session continues from the files and the code.
 
