@@ -17,7 +17,7 @@ Hive has not been released yet. This is what the first release will contain.
 - `specify` defines what a change is for, what it covers, and how the software should behave.
 - `design` settles the technical decisions with real consequences for a change and records the reasons. Many changes need no separate design. Questions about behavior that come up here go back to `specify` instead of being settled along the way.
 - `plan` breaks a change into ordered tasks, each with a way to check that it is done.
-- `implement` builds a change and records the evidence that it works.
+- `implement` builds a change and records the evidence that it works. When the check your plan names for a task would pass even without the work, Hive can add a stricter one beside it and finish the task instead of sending it back to planning. The planned check stays as it is, both have to pass, and Hive tells you what it added and why.
 - `review` has independent reviewers look at a piece of work or a whole change. The findings that matter most come first.
 - `fix` finds the root cause of a defect, corrects it, and shows that it is corrected.
 - `improve` finds out why something went wrong and proposes how to improve your project's documentation or checks. Nothing is applied without your approval.

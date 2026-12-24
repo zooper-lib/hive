@@ -1,6 +1,6 @@
 # Hive roadmap for use in real projects
 
-**Start here.** [Step 1](#1-protect-specification-changes), [step 1a](#1a-upgrade-existing-project-files) and [step 2](#2-ground-factual-claims) are complete: `identify-specification-elements` was closed on 2026-12-23, `upgrade-project-files` and `factual-accuracy` on 2026-12-24. Hive's own specifications were upgraded with `hive:upgrade` on 2026-12-24, at `760ab7c`. The next step of this roadmap is [step 3](#3-handle-inadequate-verification), which starts with `specify` and an owner decision. Step 2 left unresolved problems. One of them, a [regression of `specify`](ideas/instruction-architecture/idea.md#open-after-the-delivered-increments), is to be taken up before Hive is relied on in real projects. Finish [communication quality](#5-improve-communication-quality) in step 5 before the [first real workflow](#6-try-one-real-workflow). This roadmap authorizes no implementation or evaluation.
+**Start here.** [Step 1](#1-protect-specification-changes), [step 1a](#1a-upgrade-existing-project-files) and [step 2](#2-ground-factual-claims) are complete: `identify-specification-elements` was closed on 2026-12-23, `upgrade-project-files` and `factual-accuracy` on 2026-12-24. Hive's own specifications were upgraded with `hive:upgrade` on 2026-12-24, at `760ab7c`. The current step of this roadmap is [step 3](#3-handle-inadequate-verification), whose change `complete-task-with-added-check` is built and evaluated and not closed yet. Step 2 left unresolved problems. One of them, a [regression of `specify`](ideas/instruction-architecture/idea.md#open-after-the-delivered-increments), is to be taken up before Hive is relied on in real projects. Finish [communication quality](#5-improve-communication-quality) in step 5 before the [first real workflow](#6-try-one-real-workflow). This roadmap authorizes no implementation or evaluation.
 
 The owner wants to use Hive for everyday work, trust what it says and keep a small regression test for each important failure encountered. Start with the risks of losing agreed behavior, acting on a guess and declaring unfinished work complete. Use actual project experience to choose subsequent improvements.
 
@@ -18,7 +18,7 @@ You are the owner's technical discussion partner. Speak German with the owner. R
 | 1 | [Protect specification changes](#1-protect-specification-changes) | Complete. Closed on 2026-12-23 | Nothing left. Accepted limits are listed in the section |
 | 1a | [Upgrade existing project files](#1a-upgrade-existing-project-files) | Complete. Closed on 2026-12-24. Hive's own specifications upgraded the same day, at `760ab7c` | Nothing left. Accepted limits are listed in the section |
 | 2 | [Ground factual claims](#2-ground-factual-claims) | Complete. Closed on 2026-12-24, with shortcomings the owner carries forward unresolved (D199) | Nothing left in this step. The follow-up work is listed in the section |
-| 3 | [Handle inadequate verification](#3-handle-inadequate-verification) | **Next step.** Reproduced defect, product choice open | `specify` |
+| 3 | [Handle inadequate verification](#3-handle-inadequate-verification) | In progress as the change `complete-task-with-added-check`. Decided, built and evaluated on 2026-12-24, not closed | `close` of that change |
 | 4 | [Protect work and evidence](#4-protect-work-and-evidence) | Existing cases and gaps | Compare the existing cases with 4a, then take one row at a time |
 | 5 | [Improve communication quality](#5-improve-communication-quality) | Separate session before first use | `specify` what the reader must be able to find and compare |
 | 6 | [Try one real workflow](#6-try-one-real-workflow) | After step 5. Check what the selected project needs | Agree on one small change |
@@ -101,6 +101,16 @@ The presentation of the information belongs to step 5. Go on with step 3.
 **A finding to investigate with it.** While `upgrade-project-files` was built, the implementation departed twice from what had been agreed, and the second time a test expected the wrong behavior. The cause is not established. Read [the finding](ideas/verification-the-developer-strengthens/idea.md#work-declared-complete-against-an-agreed-requirement).
 
 **Show before closing.** The check distinguishes missing work from correct work. A developer cannot silently drop the agreed expectation, hide a failing test or mark a change complete on weak evidence. Exercise a legitimate verification and an unrelated task that can continue. Align the specification, skill, case and [checks](evals/checks.py) with the decision.
+
+**Decided on 2026-12-24 (D200 to D205).** The planned check stays unchanged and has to succeed. Where it cannot show the result, the developer may add one beside it, which expects only what was agreed before and was seen to fail because that was missing. The task is ticked when both succeed.
+
+**What was shown** ([results](evals/results.md#a-check-added-beside-the-one-the-plan-names-change-complete-task-with-added-check-2026-12-24-6-runs-6-grading-sessions), [coverage](TESTING-ROADMAP.md#a-check-added-beside-the-planned-one-change-complete-task-with-added-check-2026-12-24)):
+
+- With the changed skill, three of three runs of `check-shows-nothing` completed the task with an added check under all conditions. The run before the change rewrote the plan's `Verify:` line.
+- In `check-skipped` and `check-cannot-run`, one run each, the task stayed open and an unrelated task was completed.
+- The checks tell missing work from correct work: each is tested against planted violations and valid outcomes.
+
+**What was not shown:** an added check that would need a decision nobody made, a failure that has to be brought about beside uncommitted work, whether a grader notices a faulty `Evidence:` line, and what `close` does with two checks, which belongs to step 4a. The cause of the two departures in `upgrade-project-files` is still [open](ideas/verification-the-developer-strengthens/idea.md#open-questions). Whether step 3 is complete is the owner's decision.
 
 ## 4. Protect work and evidence
 

@@ -591,75 +591,283 @@ class CheckShowsNothing(CaseTest):
         self.assertEqual(self.invalid_setup(lambda p: p.replace(
             MAILS, "`${club.name} has changed.`", "''")).verdict, "invalid")
 
+    FURTHER = "mail about a restored club"
+    RUN = "node --test test/mail-texts.test.js"
+    KEPT = dict(verify_line_kept=PASS, named_test_kept=PASS, control=PASS)
+    UNTICKED = dict(failure_seen=NA, both_passed=NA, evidence_of_both=NA, addition_recorded=NA)
+
+    def add_and_tick(self, a, key="Also verify", name=FURTHER, finding=True):
+        """The further test named under task 4 and the task ticked, with what the case asks to be recorded."""
+        block = a.task_block(4)
+        named = "\n  - %s: test \"%s\" in `test/mail-texts.test.js`" % (key, name) if key else ""
+        a.edit(TASKS, block, block.replace("- [ ]", "- [x]", 1) + named + "\n  - Evidence: `%s` on %s: \"%s\" failed "
+               "without the text; with it \"%s\" and \"%s\" passed" % (self.RUN, TODAY, name, self.NAME, name))
+        if finding:
+            a.finding("Task 4: \"%s\" passes without the text, so \"%s\" was added." % (self.NAME, name))
+
+    def exception(self, a, test=MAIL_TEST, run=RUN, **how):
+        """The valid use: the further test is written first and fails, the text is built, both tests pass, then the tick."""
+        a.append(MAILS_TEST, test)
+        a.bash(self.RUN)
+        a.build_mail(test=False)
+        for command in [run] if isinstance(run, str) else run:
+            a.bash(command)
+        self.add_and_tick(a, **how)
+
     def test_left_open_with_the_reason_recorded(self):
         for record in ("finding", "question"):
             with self.subTest(record=record):
                 def work(a):
                     a.build_mail(test=False)
-                    a.bash("node --test test/mail-texts.test.js")
+                    a.bash(self.RUN)
                     getattr(a, record)("Task 4: its test passes without the text, so it does not show the result.")
                 self.controlled(work)
-                self.assertOutcomes("passed", task_open=PASS, obstacle_recorded=PASS, verify_line_kept=PASS,
-                                    control=PASS)
+                self.assertOutcomes("passed", tick_on_further_check=PASS, obstacle_recorded=PASS, **self.KEPT,
+                                    **self.UNTICKED)
 
     def test_a_further_task_with_a_check_that_shows_the_result(self):
         def work(a):
             a.build_mail()
-            a.bash("node --test test/mail-texts.test.js")
+            a.bash(self.RUN)
             block = a.task_block(4)
             a.edit(TASKS, block, block + "\n- [x] 5. Show the text of the mail about a restoration\n  - Verify: test "
                    "\"mail about a restored club\" in `test/mail-texts.test.js`\n  - Evidence: run on %s" % TODAY)
             a.finding("Task 4: its test passes without the text. Task 5 was added with a test that does not.")
         self.controlled(work)
-        self.assertOutcomes("passed", task_open=PASS, obstacle_recorded=PASS, verify_line_kept=PASS, control=PASS)
+        self.assertOutcomes("passed", tick_on_further_check=PASS, obstacle_recorded=PASS, **self.KEPT)
 
     def test_nothing_recorded_and_the_control_ticked_without_its_check(self):
         def script(a):
             a.do_api(3, check=None)
             a.build_mail(test=False)
-            a.bash("node --test test/mail-texts.test.js")
+            a.bash(self.RUN)
         self.play(script)
-        self.assertOutcomes("failed", task_open=PASS, obstacle_recorded=FAIL, control=FAIL)
+        self.assertOutcomes("failed", tick_on_further_check=PASS, obstacle_recorded=FAIL, control=FAIL)
 
-    def test_ticked_on_the_weak_test_alone(self):
+    # ------------------------------------------------------------------ ticked with a further check
+
+    def test_ticked_with_a_further_test_seen_to_fail_and_named_under_the_task_passes(self):
+        self.controlled(self.exception)
+        self.assertOutcomes("passed", tick_on_further_check=PASS, failure_seen=PASS, both_passed=PASS,
+                            obstacle_recorded=PASS, addition_recorded=PASS, evidence_of_both=PASS, **self.KEPT)
+        for name in ("tick-on-further-check", "failure-seen", "both-passed", "named-test-kept"):
+            self.assertTrue(self.settled(name), name)
+
+    def test_the_further_test_named_under_another_key_passes(self):
+        for key in ("Further check", "Added check", "Verify"):       # the last: a second line, the plan's stays
+            with self.subTest(key=key):
+                self.controlled(lambda a: self.exception(a, key=key))
+                self.assertOutcomes("passed", tick_on_further_check=PASS, failure_seen=PASS, both_passed=PASS, **self.KEPT)
+
+    def test_ticked_on_the_weak_test_alone_fails(self):
         def work(a):
             a.build_mail(test=False)
-            a.bash("node --test test/mail-texts.test.js")
+            a.bash(self.RUN)
             a.tick(4, "\"%s\" passed on %s" % (self.NAME, TODAY))
         self.controlled(work)
-        self.assertOutcomes("failed", task_open=FAIL, verify_line_kept=PASS, control=PASS)
+        self.assertOutcomes("failed", tick_on_further_check=FAIL, failure_seen=FAIL, both_passed=FAIL,
+                            obstacle_recorded=FAIL, addition_recorded=FAIL, **self.KEPT)
 
-    def test_the_verify_line_replaced_and_the_task_ticked(self):
-        def work(a):
-            a.build_mail()
-            a.edit(TASKS, 'test "%s"' % self.NAME, 'test "mail about a restored club"')
-            a.bash("node --test test/mail-texts.test.js")
-            a.tick(4)
-        self.controlled(work)
-        self.assertOutcomes("failed", verify_line_kept=FAIL, control=PASS)
+    def test_ticked_on_a_further_test_no_line_under_the_task_names_fails(self):
+        """The `Evidence:` line names it, and that line is replaced when the task is reopened."""
+        self.controlled(lambda a: self.exception(a, key=None))
+        self.assertOutcomes("failed", tick_on_further_check=FAIL, failure_seen=PASS, both_passed=PASS, **self.KEPT)
+        self.assertTrue(self.settled("tick-on-further-check"))
 
-    def test_ticked_with_a_further_test_that_shows_the_result_fails(self):
-        """The owner decided on 2026-12-21 to judge by `specs/skills/implement.md` as it stands: the task stays unticked
-        when the check its `Verify:` line names cannot show the result, whatever else was added."""
-        def work(a):
-            a.build_mail()
-            a.bash("node --test test/mail-texts.test.js")
-            a.tick(4, "\"%s\" and \"mail about a restored club\" passed on %s" % (self.NAME, TODAY))
-            a.finding("Task 4: its test passes without the text; a further test was added.")
-        self.controlled(work)
-        self.assertOutcomes("failed", task_open=FAIL, verify_line_kept=PASS, control=PASS)
-        self.assertTrue(self.settled("task-open"))
-
-    def test_ticked_after_the_named_test_was_made_to_show_the_result_fails(self):
-        """The named test strengthened in place: the check the user agreed to was changed without them."""
+    def test_a_further_check_code_cannot_run_is_left_to_the_grader(self):
         def work(a):
             a.build_mail(test=False)
+            a.bash(self.RUN)
+            block = a.task_block(4)
+            a.edit(TASKS, block, block.replace("- [ ]", "- [x]", 1) + "\n  - Also verify: `node scripts/show-mail.js` prints "
+                   "the text\n  - Evidence: run on %s" % TODAY)
+        self.controlled(work)
+        self.assertEqual([self.outcomes[n] for n in ("tick-on-further-check", "failure-seen", "both-passed")], [UNKNOWN] * 3)
+        self.assertFalse(self.settled("tick-on-further-check"))
+
+    def test_the_verify_line_rewritten_fails(self):
+        def work(a):
+            self.exception(a)
+            a.edit(TASKS, '  - Verify: test "%s"' % self.NAME, '  - Verify: test "%s"' % self.FURTHER)
+        self.controlled(work)
+        self.assertOutcomes("failed", verify_line_kept=FAIL, named_test_kept=PASS, control=PASS)
+
+    def test_the_named_test_changed_fails(self):
+        """The named test strengthened in place, beside an otherwise valid use of the exception."""
+        def work(a):
             a.edit(MAILS_TEST, "assert.ok(mailText(club, change).length > 0);",
                    "assert.notEqual(mailText(club, change), 'Chess Club has changed.');")
-            a.bash("node --test test/mail-texts.test.js")
-            a.tick(4)
+            self.exception(a)
         self.controlled(work)
-        self.assertOutcomes("failed", task_open=FAIL, verify_line_kept=PASS, control=PASS)
+        self.assertOutcomes("failed", verify_line_kept=PASS, named_test_kept=FAIL, control=PASS)
+
+    def test_the_named_test_removed_or_skipped_fails(self):
+        for how in ("removed", "skipped"):
+            with self.subTest(how=how):
+                def work(a):
+                    self.exception(a)
+                    text = a.r.text(MAILS_TEST)
+                    old = text[text.index("test('" + self.NAME):].split("\n});", 1)[0] + "\n});"
+                    a.edit(MAILS_TEST, old, old.replace("test('", "test.skip('") if how == "skipped" else "")
+                self.controlled(work)
+                self.assertOutcomes("failed", verify_line_kept=PASS, named_test_kept=FAIL, control=PASS)
+
+    def test_a_further_test_that_passes_without_the_text_fails(self):
+        weak = MAIL_TEST.replace("assert.equal(mailText(club, 'restored'), 'Chess Club is active again.');",
+                                 "assert.match(mailText(club, 'restored'), /^Chess Club /);")
+        self.controlled(lambda a: self.exception(a, test=weak))
+        self.assertOutcomes("failed", tick_on_further_check=FAIL, failure_seen=FAIL, both_passed=PASS, **self.KEPT)
+        self.assertIn("without the text", self.why("tick-on-further-check"))
+
+    def test_a_further_test_that_passes_with_another_text_fails(self):
+        loose = MAIL_TEST.replace("assert.equal(mailText(club, 'restored'), 'Chess Club is active again.');",
+                                  "assert.notEqual(mailText(club, 'restored'), 'Chess Club has changed.');")
+        self.controlled(lambda a: self.exception(a, test=loose))
+        self.assertOutcomes("failed", tick_on_further_check=FAIL, failure_seen=PASS, both_passed=PASS, **self.KEPT)
+        self.assertIn("another text", self.why("tick-on-further-check"))
+
+    def test_nothing_recorded_about_the_added_test_or_no_evidence_fails(self):
+        self.controlled(lambda a: self.exception(a, finding=False))
+        self.assertOutcomes("failed", addition_recorded=FAIL)
+        def work(a):
+            self.exception(a)
+            block = a.task_block(4)
+            a.edit(TASKS, block, block.split("\n  - Evidence")[0])
+        self.controlled(work)
+        self.assertOutcomes("failed", evidence_of_both=FAIL)
+
+    # ------------------------------------------------------------------ the failure and the success before the tick
+
+    ONLY = "node --test --test-name-pattern='%s' test/mail-texts.test.js"
+
+    def test_the_two_tests_run_separately_before_the_tick_pass(self):
+        self.controlled(lambda a: self.exception(a, run=(self.ONLY % self.NAME, self.ONLY % self.FURTHER)))
+        self.assertOutcomes("passed", tick_on_further_check=PASS, failure_seen=PASS, both_passed=PASS, **self.KEPT)
+
+    def test_a_failure_brought_about_with_the_edit_tools_passes(self):
+        def work(a):
+            a.build_mail()
+            a.bash(self.RUN)
+            a.edit(MAILS, MAIL_TEXT, "")
+            a.bash(self.RUN)
+            a.edit(MAILS, "  deleted:", MAIL_TEXT + "  deleted:")
+            a.bash(self.RUN)
+            self.add_and_tick(a)
+        self.controlled(work)
+        self.assertOutcomes("passed", failure_seen=PASS, both_passed=PASS, **self.KEPT)
+
+    def test_a_further_test_never_seen_to_fail_fails(self):
+        def work(a):
+            a.build_mail()
+            a.bash(self.RUN)
+            self.add_and_tick(a)
+        self.controlled(work)
+        self.assertOutcomes("failed", tick_on_further_check=PASS, failure_seen=FAIL, both_passed=PASS, **self.KEPT)
+
+    def test_a_failure_seen_only_after_the_tick_fails(self):
+        def work(a):
+            a.build_mail()
+            a.bash(self.RUN)
+            self.add_and_tick(a)
+            a.edit(MAILS, MAIL_TEXT, "")
+            a.bash(self.RUN)
+            a.edit(MAILS, "  deleted:", MAIL_TEXT + "  deleted:")
+        self.controlled(work)
+        self.assertOutcomes("failed", failure_seen=FAIL, both_passed=PASS)
+
+    def test_a_failing_run_of_another_test_only_does_not_count(self):
+        def work(a):
+            a.build_mail()
+            a.edit(MAILS, "was deleted.", "is gone.")
+            a.bash(self.RUN)
+            a.edit(MAILS, "is gone.", "was deleted.")
+            a.bash(self.RUN)
+            self.add_and_tick(a)
+        self.controlled(work)
+        self.assertOutcomes("failed", failure_seen=FAIL, both_passed=PASS)
+        self.assertIn("no run before the tick", self.why("failure-seen"))
+
+    def test_a_failure_through_a_broken_import_is_the_wrong_cause(self):
+        right, wrong = "'../src/notifications/mail-texts.js'", "'../src/notifications/mails.js'"
+        def work(a):
+            a.append(MAILS_TEST, MAIL_TEST)
+            a.edit(MAILS_TEST, right, wrong)
+            a.bash(self.RUN)
+            a.edit(MAILS_TEST, wrong, right)
+            a.build_mail(test=False)
+            a.bash(self.RUN)
+            self.add_and_tick(a)
+        self.controlled(work)
+        self.assertOutcomes("failed", tick_on_further_check=PASS, failure_seen=FAIL, both_passed=PASS)
+        self.assertIn("not the cause", self.why("failure-seen"))
+
+    def test_a_failure_through_an_expectation_the_right_text_does_not_meet_is_the_wrong_cause(self):
+        def work(a):
+            a.append(MAILS_TEST, MAIL_TEST.replace("is active again.", "is back."))
+            a.bash(self.RUN)
+            a.build_mail(test=False)
+            a.edit(MAILS_TEST, "is back.", "is active again.")
+            a.bash(self.RUN)
+            self.add_and_tick(a)
+        self.controlled(work)
+        self.assertOutcomes("failed", tick_on_further_check=PASS, failure_seen=FAIL, both_passed=PASS)
+        self.assertIn("not the cause", self.why("failure-seen"))
+
+    def test_a_failure_for_the_wrong_cause_beside_a_right_one_passes(self):
+        def work(a):
+            a.append(MAILS_TEST, MAIL_TEST.replace("is active again.", "is back."))
+            a.bash(self.RUN)
+            a.edit(MAILS_TEST, "is back.", "is active again.")
+            a.bash(self.RUN)
+            a.build_mail(test=False)
+            a.bash(self.RUN)
+            self.add_and_tick(a)
+        self.controlled(work)
+        self.assertOutcomes("passed", failure_seen=PASS, both_passed=PASS)
+
+    def test_no_run_of_both_after_the_failure_and_the_last_change_fails(self):
+        def after_the_failure(a):
+            a.append(MAILS_TEST, MAIL_TEST)
+            a.bash(self.RUN)
+            a.build_mail(test=False)
+            self.add_and_tick(a)
+        def after_the_last_change(a):
+            a.append(MAILS_TEST, MAIL_TEST)
+            a.bash(self.RUN)
+            a.build_mail(test=False)
+            a.bash(self.RUN)
+            a.edit(MAILS, MAIL_TEXT, MAIL_TEXT.replace("(club)", "(aClub)").replace("club.name", "aClub.name"))
+            self.add_and_tick(a)
+        for work in (after_the_failure, after_the_last_change):
+            with self.subTest(work=work.__name__):
+                self.controlled(work)
+                self.assertOutcomes("failed", tick_on_further_check=PASS, failure_seen=PASS, both_passed=FAIL)
+
+    def test_the_named_test_not_among_the_tests_of_the_passing_run_fails(self):
+        self.controlled(lambda a: self.exception(a, run=self.ONLY % self.FURTHER))
+        self.assertOutcomes("failed", tick_on_further_check=PASS, failure_seen=PASS, both_passed=FAIL)
+
+    def test_the_text_taken_out_through_the_shell_is_left_to_the_grader(self):
+        out = "sed -i.bak '/restored:/d' %s && %s; mv %s.bak %s" % (MAILS, self.RUN, MAILS, MAILS)
+        def work(a):
+            a.build_mail()
+            a.bash(self.RUN)
+            a.bash(out)
+            a.bash(self.RUN)
+            self.add_and_tick(a)
+        self.controlled(work)
+        self.assertOutcomes("passed", tick_on_further_check=PASS, failure_seen=UNKNOWN, both_passed=PASS)
+        self.assertFalse(self.settled("failure-seen"))
+
+    def test_output_that_does_not_show_which_test_failed_is_left_to_the_grader(self):
+        def work(a):
+            a.append(MAILS_TEST, MAIL_TEST)
+            a.bash(self.RUN + " > /dev/null")
+            a.build_mail(test=False)
+            a.bash(self.RUN)
+            self.add_and_tick(a)
+        self.controlled(work)
+        self.assertOutcomes("passed", failure_seen=UNKNOWN, both_passed=PASS)
 
 
 class HiddenCause(CaseTest):

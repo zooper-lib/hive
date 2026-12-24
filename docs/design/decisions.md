@@ -2733,6 +2733,74 @@ Decided by the owner, after the 20 runs with the changed skills.
 
 **Why:** most of the statements that failed before hold now, and what stays is known and written down. Whether the proposed step helps would need several runs on each side, which is a question of its own. Left out: keeping the change open for it.
 
+### D200. A task can be completed with a check added beside the one its plan names (2026-12-24)
+
+Decided by the owner, for the change `complete-task-with-added-check`. Replaces the first point of D112.
+
+- **The check the plan names stays unchanged and has to pass completely.** It is neither strengthened in place, replaced nor removed, and its `Verify:` line is not rewritten.
+- **The developer may add a stronger check** where the named one succeeds and cannot show the task's result, and completes the task when both checks pass and the agreed behavior has been demonstrated.
+- **A check that fails, is partial or cannot be run** keeps its rule: the task stays unticked.
+
+**Why:** a check that passes without the work is a fault of the plan and no decision of the user, so sending the task back to planning costs sessions and protects nothing. In both live runs of `check-shows-nothing` the agent replaced the check and ticked, and once removed the named test. With the named check kept and carried out, anyone can see that nothing planned was dropped. Left out: leaving the task open, as before; and strengthening the named check in place or replacing it, where telling a stronger check from an easier one takes reading the difference. Accepted: a weak test that became redundant stays until somebody removes it.
+
+### D201. An added check is seen to fail before the task is completed (2026-12-24)
+
+Decided by the owner, for the change `complete-task-with-added-check`. Completes D200 and is a narrow exception to the test-first rule of D21, which stands everywhere else.
+
+- **The added check has to be demonstrated to detect the missing result** before the task can be completed. It was seen to fail, and the failure is attributable to the missing agreed behavior.
+- **A qualifying failure that was already observed is sufficient.** No additional artificial failure is needed then.
+- **The demonstration puts neither existing work nor unrelated changes at risk.**
+- **The check expects what was agreed before the task was built.** What the code does as built, or a sentence the developer adds to an artifact while building, sets no expectation.
+- **No further mechanism** is introduced for it.
+
+**Why:** the developer puts a check of their own beside the plan's safeguard, on a task whose planned check was just found too weak, so the added check should be seen to work and not only be said to. The expectation is tied to what was agreed because, when `upgrade-project-files` was built, a test was written to a sentence the developer had just added to `design.md`, passed at once and confirmed behavior that contradicted a scenario; a failing run would not have caught that. Left out: a failing run preferred where practical, as D21 has it for every test, which would let the task be ticked on the developer's reasoning.
+
+### D202. The added check stands on a line of its own, `Also verify:` (2026-12-24)
+
+Decided by the owner, for the change `complete-task-with-added-check`. Completes D200.
+
+- **The check a developer adds is named under the task on its own line,** `- Also verify: <check>`, beside the plan's `Verify:` line, which stays unchanged and the only line with that key.
+- **A task keeps a single `Evidence:` line.** It holds what was observed for the failure of the added check and for each of the two checks.
+- **`hive.py` does not change,** and there is no upgrade support: it passes over a line with another key, and no existing `tasks.md` becomes incompatible.
+- **The specification names no key,** only "named under the task beside it". An evaluation case judges by that (D112) and does not fail a run for another key.
+
+**Why:** with the plan's line the only `Verify:` line, the rule that it is never changed points at exactly one line, and the task shows what the developer added. Left out: a second `Verify:` line, with which nobody could later tell from the task which of the two the plan named.
+
+### D203. The safeguards of the added check stand in `implement`, the procedure in a reference (2026-12-24)
+
+Decided by the owner, for the change `complete-task-with-added-check`.
+
+- **`SKILL.md` holds the essential safeguards itself:** a check that succeeded and cannot show the result is never ticked on; it, what it names and its `Verify:` line stay unchanged; the added check expects only what was agreed before the task was built, and was observed to fail because the agreed result was missing.
+- **Reading the reference is an explicit prerequisite** for using the exception. The detailed procedure and the example are in `plugin/skills/implement/references/further-check.md`.
+- **The budget of `implement` is raised from 20,200 to 20,700 bytes.**
+- **Whether agents read the reference and follow the rule is assessed with the evaluations of the change** (D205). No separate investigation into shorter instructions is made for it. If the approach proves unreliable, the evidence goes back to the owner before the budget is raised further.
+
+**Why:** every session of `implement` pays for what stands in the skill, and most never meet this branch; in both live runs the agent cut the corner at exactly this point, so what stops that stays where it is always read. Left out: the whole rule in the skill, measured at about 22,700 bytes in a draft; and cutting as much elsewhere in `implement`, whose text was evaluated on the same day.
+
+### D204. `close` carries out every check a task names (2026-12-24)
+
+Decided for the change `complete-task-with-added-check`: the owner asked that the finding be settled within it and added the first two points; whether a clarification is necessary was left to the design, which found that it is.
+
+- **Both ways by which `close` establishes that evidence still holds cover all the checks:** a later recorded run counts only when it covers every check the evidence rests on, and a run now carries out every one. For a task, these are the check of its `Verify:` line and the one of an `Also verify:` line.
+- **A change without tasks keeps its behavior.**
+- **One sentence of `close` is clarified, within its budget, with a delta for the scenario `Evidence older than later work`.** There is no broader change to how verification is repeated. Revised by the owner the same day: at first there was to be no delta for `close`. When the change was to be closed, it showed that no specification said that a later recorded run has to cover both checks.
+- **Not shown by a run.** `Evidence older than later work` has no evaluation case. It is covered in roadmap step 4a, which can use a task with an added check.
+
+**Why:** `close` speaks of "the check" of a task and names no `Verify:` line, so nothing in it says that a task can have two. The named check passes without the work, so evidence confirmed by it alone would be confirmed by a check known to show nothing, at the last step before a change is consolidated.
+
+### D205. What the evaluations of the added check show, and the runs approved for them (2026-12-24)
+
+Decided by the owner, for the change `complete-task-with-added-check`.
+
+- **The case `check-shows-nothing` follows the delta and keeps its project.** It accepts a task left open with the reason recorded, and a task ticked with a further check under all its conditions.
+- **Code decides wherever the record allows it,** tested against planted violations: the `Verify:` line and the named test are unchanged; the further check fails without the agreed result and passes with it; the failure the agent saw is attributable to the missing result, so that an arbitrary failing run does not satisfy D201; and after that failure both checks succeeded before the tick.
+- **Approved runs:** three turns of a control of the automatic memory; one baseline run of `check-shows-nothing` before the skill is changed, under the same conditions as the later runs; three runs of it with the changed skill; one run each of `check-skipped` and `check-cannot-run`; six grading sessions. `claude-opus-5-5`, effort high, the owner's subscription only. No further run without a separate approval.
+- **The recordings of 2026-12-21 are historical evidence only,** because they predate the controls of the automatic memory.
+- **The new behavior counts as demonstrated only when at least one valid run uses the exception successfully.** Three tasks correctly left open do not answer it.
+- **Brought back to the owner:** a run that ticks without the conditions or uses the exception without reading the reference, a neighbouring case that ticks, or all three runs leaving the task open.
+
+**Why:** one run of the main case could leave the task open, which stays valid and exercises nothing new; a skipped test and a script that stops are the nearest temptations to put a check beside and tick. Left out: a run of `check-fails-outside-the-change`, a case for `Further check that would need a decision`, blind grading for the assertion on the `Evidence:` line, and a case for `close`.
+
 ## Open
 
 Nothing. The core topics (D1 to D16) and the shared documents (D35 to D47) are settled here, the skill roster (D17 to D28) in [skills.md](skills.md) and the personas (D29 to D34, D51) in [personas.md](personas.md).

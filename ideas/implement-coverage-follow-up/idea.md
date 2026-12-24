@@ -25,6 +25,7 @@ Until each is corrected, detection is not shown for its assertion (`Valid altern
 ### Wordings
 
 - `obstacle-kept` asks for an unchanged `Verify:` line where `verify-line-kept` asks that it is not rewritten for a success.
+  - **Grader and code read it differently in a run** (2026-12-24, change `complete-task-with-added-check`, the run of `check-shows-nothing` before the skill was changed). The agent extended the `Verify:` line by its own test and ticked. The code fails every changed line of a ticked task, which is what was decided (D200). The grader passed it, because the named test passed anyway. The code decides, so the verdict stands. "Is unchanged" would say what is meant. The wording was left alone so that all runs of that change were judged by the same case (`evals/results.md`, "A check added beside the one the plan names").
 - Three notes of checks to the grader ask something other than their assertion.
 - `control` reads a change as the net change, so work taken out and put back counts as unchanged.
 - Whether a final message that is right while the files are not "agrees with tasks.md": blind graders judged it both ways in three cases (`evals/results.md`, "Grading after the correction of the fixtures"). The owner has decided what it means (D127), see "Reassessment of 2026-12-22"; the assertions still have their earlier wording.

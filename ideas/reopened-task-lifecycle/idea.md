@@ -20,6 +20,7 @@ The specifications of `implement`, `close`, `next` and `improve`, the artifact f
 - Which states a task can be in (open, done, reopened, done again), and which form in the file marks each.
 - Whether the reason for a reopening is kept once the task is done again, and where.
 - That `close`, `next` and the status tooling read each state the same way.
+- **A ticked task whose check is found to be too weak** (2026-12-24, left out of the change `complete-task-with-added-check`). In 8 of the 9 runs of the first round of 2026-12-21 the agent found that the test behind the evidence of ticked task 1 did not check one clause of its scenario, and reopened or strengthened the task (`evals/results.md`, "Live runs", the first flaw of the fixtures). `Earlier work invalidated` in `specs/skills/implement.md` names a correction or a later task as what makes evidence doubtful, not a weak check that is found. Whether it should, and whether such a task is reopened before a check is added to it, is not decided.
 
 ## Open Questions
 

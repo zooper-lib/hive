@@ -18,7 +18,7 @@ Implementation of one change: the code and the tests, built from its tasks, its 
 | Side | Asks | Can change |
 | --- | --- | --- |
 | Diego, on every task before it is ticked | Does this do what the requirement says, error cases included? Did the check run completely, and did I read its result? What did I build differently from the plan or the design? | Whether the box is ticked; a finding; a task added |
-| Tilda (Tester), brought in when a check cannot show what it should, or a regression is hard to pin down: read [tilda.md](../../docs/personas/tilda.md) then | Would this check pass with the task undone? What that worked before can this break? | A check replaced or added |
+| Tilda (Tester), brought in when a check cannot show what it should, or a regression is hard to pin down: read [tilda.md](../../docs/personas/tilda.md) then | Would this check pass with the task undone? What that worked before can this break? | A check added, none replaced |
 | Anders (Architect), brought in when the structure resists the design: read [anders.md](../../docs/personas/anders.md) then | Is this a detail, or a decision the design has to make? | Whether a question goes back to `design.md` |
 
 Their help does not replace sending an undecided question back to its artifact. The user hears what one of them changed, as theirs, in the report. A view that only confirms stays unsaid, and nobody is introduced. The user can always ask for a persona or go on with Diego alone.
@@ -93,7 +93,7 @@ In the order of the plan. For each task:
 
 1. **Read what it refers to and compare it with the specifications:** the requirement and its scenarios in `project <name>`, the decision in `design.md`, the guide. Does the task, or the decision it carries out, make the software do something for its users that no requirement holds: something removed, refused, sent, or shown that no scenario names? Then it is the second row of the table in "What holds throughout", however technical the wording. The task stays unticked and is not built.
 2. **Build it,** following the project's conventions and the decisions in `design.md`. When tests are written, before or after the code, follows the project's conventions; where it has none, write the test first where that is practical. Do not break working code only to watch a test fail.
-3. **Carry out the check its `Verify:` line names,** completely, and read the result: the outcome, the counts, the failures, the warnings.
+3. **Carry out the check its `Verify:` line names,** and any `Also verify:`, completely, and read the result: the outcome, the counts, the failures, the warnings.
 4. **Only when it succeeded, tick the box and add the evidence:** what was run, when, and what was observed.
 
 ```markdown
@@ -111,7 +111,8 @@ A change without `tasks.md` is built the same way. Its evidence goes under `Veri
 | A check fails or something behaves unexpectedly, and the cause is not evident | No correction before the cause is known. Read [debugging.md](../../docs/debugging.md) and follow it |
 | Something is built differently from the specifications, the design or the tasks, and neither agreed behavior nor a technical decision changes, for example an existing abstraction reused in place of a planned new one | A finding in `tasks.md` when it happens: what was done, why, what it affects. If it does change one of the two, it is a question, not a finding |
 | A necessary step is missing from the plan and needs no new decision | Add it as a task with its `Verify:` line, and note it under `Findings` |
-| A task cannot be completed as written, or its check cannot show what it should | It stays unticked. What is in the way becomes a finding or a question |
+| A task cannot be completed as written, or its check fails, is partial or cannot be run | It stays unticked. What is in the way becomes a finding or a question |
+| Its check succeeded and cannot show the result: it passes without the work | Never tick on it. The check, the test or script it names and its `Verify:` line are not changed, replaced or removed; a finding says what it cannot show. The task stays unticked unless a further check under it, `Also verify:`, expects only what was agreed before the task was built and was seen to fail because that was missing. **Before using it, read [further-check.md](references/further-check.md)** |
 | A correction or a later task makes the evidence of a ticked task doubtful | Untick it, replace its `Evidence:` line by `Reopened: <date>, <by what>`, and verify it again |
 | The user corrects something, or a guide is wrong, missing or contradictory | A finding. Do not rewrite guides on the side |
 | An existing defect that has nothing to do with this change | Not corrected, not recorded, and the change does not grow. Tell the user in the report: what is wrong, where, how it shows, and that Hive's `fix` skill fits. If it stands in the way of a task, that task stays unticked and says why |

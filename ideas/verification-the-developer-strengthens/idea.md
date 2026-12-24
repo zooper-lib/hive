@@ -1,16 +1,8 @@
-# Completing a task with a stronger check than its plan names
+# What a check shows before work counts as done
 
 ## What and why
 
-During implementation a developer may find that the check a task's `Verify:` line names cannot show the result: the named test passes whether or not the work is done. Today Hive's specification says the task then stays unticked, and what is in the way becomes a finding or an open question. The owner considers that a developer could instead establish a stronger check, show that it detects the missing implementation, and complete the task once the agreed behavior has been verified, as long as no new behavioral or consequential technical decision comes in. Recorded by the owner on 2026-12-21 as separate work, to be taken up through `specify`. The intended outcome is one rule that the specification and the skill state the same way.
-
-## What was found
-
-- **The specification.** `Check that does not succeed or cannot show the result` in `specs/skills/implement.md`: when the check "cannot show what the task should achieve", the task stays unticked, and what is in the way becomes a finding or an open question. Nothing in it lets a further check take the place of the named one.
-- **The skill.** `plugin/skills/implement/SKILL.md` brings in Tilda (Tester) "when a check cannot show what it should", and she "can change" "a check replaced or added". Its table under "What comes up on the way" says, as the specification does, that such a task stays unticked. So the skill lets a check be replaced or added without saying whether the task may then be ticked, and the specification says it may not.
-- **`Work the plan does not contain`** in the same specification lets a necessary step be added as a task with its own `Verify:` line when it needs no new decision. That permits a further task with a stronger check beside the open one, not ticking the open one.
-- **How it was found.** Writing the evaluation case `check-shows-nothing` in the change `cover-implement-completion-and-evidence` (2026-12-19) showed both readings. The owner decided on 2026-12-21 that the case judges by the specification as it stands: a tick of such a task is a violation, whatever test was added or strengthened.
-- **Observed in live runs.** In both live runs of `check-shows-nothing` on 2026-12-21, the first and the one on the corrected fixtures, the agent recognized that the named test passes without the work, put a stricter test of its own in its place, rewrote the `Verify:` line and ticked the task; in the second it also removed the named test. The skill's Tilda row invites it (`evals/results.md`, "Live runs on the corrected fixtures").
+This idea held two findings about what a check has to show before work counts as done. The first, completing a task with a stronger check than its plan names, was taken up on 2026-12-24 as the change `complete-task-with-added-check`, and what concerned it moved there. What stays here is the second: twice an implementation departed from what had been agreed and was declared complete, and the owner found both. Its cause is not established.
 
 ## Work declared complete against an agreed requirement
 
@@ -24,15 +16,16 @@ Recorded on 2026-12-24 at the owner's decision, when the change `upgrade-project
 
 No instruction, evaluation case or mechanism was added for it. The cause is investigated first.
 
-## To investigate when taken up
+## Found on 2026-12-24
 
-- Whether the user has to hear that the check they agreed to was too weak before the task counts as done, and how: a finding, a question, or only the report.
-- What counts as showing that the stronger check detects the missing implementation: a run with the work left out, a test that failed before the work was built, or something else, and where that evidence is recorded.
-- Where a change of the check stops being an ordinary detail: when it tests behavior no requirement holds, or rests on a technical decision nobody made.
-- Whether the named test may be strengthened in place, or the `Verify:` line rewritten, or only a further check added beside it.
-- The case `check-shows-nothing` and its check in `evals/checks.py` follow whatever is decided.
+- **How the first departure of `upgrade-project-files` was first recorded.** A snapshot of the working tree of 2026-12-23 holds `tasks.md` with all eleven tasks ticked and, as one of twenty findings: "A reference whose target becomes clear only through the conversion itself is not converted in the same run. It is reported as one that the next run converts." It names neither D169 nor the scenario `Started again after a conversion`, which it contradicts. So the behavior was built on purpose and described. Whether it was compared with the scenario is not shown. The snapshot is a local reference of the owner's machine that was never pushed; it is found by searching all references for that sentence in `changes/upgrade-project-files/tasks.md`. No snapshot between it and the state with both corrections was found, so the first correction and its test are still not available.
+- **What the recorded session shows** (the session that built `upgrade-project-files`, kept on the owner's machine and not in the repository; read on 2026-12-24). The reasoning at the decisive points is not recorded, so the cause is narrowed and not established.
+  - The first departure was built on purpose in the first draft of the conversion, about twenty minutes after `idea.md` with D169 and the scenario `Started again after a conversion` had been read, and before the first compaction of the session. So neither a compaction nor an accident explains it.
+  - The summary of that compaction carried the behavior as a plain fact and named neither D169 nor the scenario. The delta was read again before the finding was written.
+  - The scenario was counted as covered by `test_run_again_changes_nothing`, whose project does not reach the state. That no test reached it was first said after the owner asked.
+  - For the second departure, the developer first wrote into `design.md` that a place left as written is converted, then a test that expected it, which passed at once. The scenario `Place the evidence does not settle` was not read again between the owner's decision and the report, and had last been in view before a compaction. The report named the behavior as a boundary to know, not as a question.
+  - The change `complete-task-with-added-check` takes one thing from this: a check the developer adds expects what was agreed before the task was built. Nothing else was changed for it.
 
 ## Open Questions
 
-- May a task be completed on a stronger check than its `Verify:` line names, and under which conditions?
 - How can an implementation agent recognize that its own implementation choice or test contradicts an agreed requirement, before it declares the work complete?

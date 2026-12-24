@@ -20,6 +20,8 @@ Nothing was measured on Linux.
 
 **Two tests are sensitive to load** (2026-12-19, during the second round of corrections). `TurnProcess.test_a_interrupted_as_announced` and `test_b_interrupted_without_announcement` in `tests/tooling/test_eval_record.py` time out after 30 s in `communicate` when the modules run in five parallel processes; they did so 3 times of 3 on an untouched copy of the commit before that round, and pass alone and in a serial run. Running the modules in parallel, as suggested below, needs this solved first.
 
+**`tests/tooling/detection.py` took eight and a half minutes on 2026-12-24,** where its header says about two (change `complete-task-with-added-check`). It runs the tests of a case once for each changed check, and `check-shows-nothing` has 30 tests since that change, 11 before. Neither the time nor the header was corrected.
+
 ## Directions, not decided
 
 - Compute a state's fingerprint once per `check` instead of once per use, or read the Git state with fewer commands.
