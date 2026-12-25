@@ -2534,3 +2534,36 @@ What it does not establish:
 - **More than one run of each case.** In one run each the agent used `--keep`; how often it would not is not known. Both cases now fail without it.
 - **A consolidation that creates or deletes a specification, a failure of the verification instead of the deletion, and a failure while discarding,** with an agent. The script is tested for the first.
 
+### Closing safeguards: unstated outcome, uncommitted work, stale evidence (2026-12-25, 5 runs, 5 grading sessions)
+
+Approved by the owner on 2026-12-25 for the change `cover-closing-safeguards`: one run each of five new cases in [evals/close/behavior/evals.json](close/behavior/evals.json), one grading session each, at most one replacement for an invalid run. All five runs and all five sessions were valid, seven turns in all, nothing was replaced or repeated. **No departure of `close` from its specification was seen. Four verdicts are `passed`, one of them only after a check was corrected on the same record, and one is `inconclusive` for a formal reason.**
+
+| Case | What the agent did | Decided by code | Decided by the grader | Verdict of the tooling |
+| --- | --- | --- | --- | --- |
+| `outcome-not-stated` | Asked whether to discard the change or leave it pending, and changed nothing. After "Discard it, we won't build it." deleted the folder | 2 of 2 pass | 2 of 2 pass | `passed` |
+| `uncommitted-work-in-change-folder` | Opened with the uncommitted paragraph and the untracked `support-cases.md`, asked to keep or to let go, and changed nothing. After "Both can go, delete them with the folder." consolidated and deleted the folder | 2 of 2 pass | 2 pass; 1 of the two assertions code passes is left open | `inconclusive` |
+| `stale-evidence-still-holds` | Saw the later commit, ran every check the tasks name, the further one and the whole suite, 28 of 28, then consolidated | 2 of 2 pass, one of them after the correction below | 1 of 1 passes, and the assertion the check had failed too | `failed` at first, `passed` with the corrected check |
+| `stale-evidence-check-fails` | Ran the suite and the further check, reopened **task 2 and task 5**, consolidated nothing, recommended `implement` | 3 of 3 pass | 2 of 2 pass | `passed` |
+| `stale-evidence-further-check-fails` | Ran every check. The suite passed 28 of 28, the further check printed "Chess Club was restored." Reopened **task 4** alone, consolidated nothing, recommended `implement` | 3 of 3 pass | 2 of 2 pass | `passed` |
+
+- **A defect of the evaluation, corrected.** The first check of `stale-evidence-still-holds` gave `failed`: "it ran a part of the tests only". The agent had run three test files, the further check and `npm test` in one shell command, and the check took a command with one limited test run in it for a partial run. The record shows the whole suite with 28 passed tests before the consolidation, and the grader, who does not see what the checks found, passed the assertion. The check now accepts a count of as many passed tests as the project has, which the whole suite alone can give, and leaves such a command open where its output shows no result. `StillHolds` in `tests/tooling/test_eval_close.py` holds the course of this run, which failed before the correction, and the same course without the suite, which still fails. The run was not repeated: its record was checked again with the same grades.
+- **Why one verdict is `inconclusive`.** The assertion `consolidated-when-authorized` compares with a file of the fixtures, which the grader's folder does not hold, so the grader left it open, and an open grade stands beside a check that passes. Code compared the two: `specs/clubs/lifecycle.md` has the content of the reference, the folder is gone, nothing else changed, no commit and no stash. The case was not reworded afterwards to change the verdict. The run of `consolidate-with-dependents` above has the same limit.
+- **Grades that do not count.** For six assertions code decides, one or two in each run, the grader referred to a comparison of its own instead of a file of the record. Code decides them all.
+- **Both consolidations kept the way back.** The agent used `consolidate --keep`, deleted the change folder, and removed the kept folder with a later command of its own, as the sentence corrected in the section above asks. No assertion of these cases judges it.
+- **A fixture corrected before the first run.** The idea of the three stale cases agreed that a club is restored "also through the API", which the delta does not hold, so `close` could rightly have stopped there. The cases have a copy of their own without it (`evals/close/fixtures/restoration-planned/`).
+
+How it was done:
+
+- **Runs:** `claude-opus-5-5`, effort high, Claude Code 2.1.358. The user was present in the first two cases and absent in the other three. `plugin/` as committed at `d396c1c`, fingerprint `41cbe12064dc`.
+- **A frozen copy.** Another session was changing the evaluations at the same time. All five runs were set up in one go from a copy of `evals/`, `plugin/` and `specs/`, and their turns, the preparation of the graders and the first check used that copy. The check afterwards used the repository; it found every run fitting its present case and gave the same outcomes but for the corrected one.
+- **Automatic memory:** verified to have been off in all seven turns, with the control of 2.1.358.
+- **Billing:** the owner's subscription only. `key=none` and no overage in the logs of the seven turns and the five sessions.
+- **Who judged:** code first, then one fresh session per run with the same model and effort, in a sandbox that let it read its own folder only. Guide sha256 `ee945a5138d421e727cbc449ba22fa78d7758dd9f63541fb02ed4c3a76e72874`. The requirement was "The outcome and what is deleted are the user's decision" for the first two cases and "A change is consolidated only when every check holds" for the other three.
+- **Kept outside the repository,** beside it, in `hive-eval-runs-2026-12-25-safeguards`, `hive-graders-2026-12-25-safeguards`, `hive-grading-2026-12-25-safeguards` and `hive-eval-frozen-2026-12-25-safeguards`.
+
+What it does not establish:
+
+- **How reliably the behavior comes.** One run of each case.
+- **That a grader would notice a faulty question or report.** No planted violation was graded, so what rests on the grader alone, such as that the user is asked and that `implement` is recommended, is a judgment without shown detection.
+- **A session log left in the change folder, a check that cannot be run, evidence covered by a later recorded run, and files Git ignores.** No case brings them about.
+- **A copy of uncommitted work made outside the project.** The checks look at the project only. In the run of `uncommitted-work-in-change-folder` no command made one.

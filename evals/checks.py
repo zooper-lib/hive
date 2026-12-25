@@ -738,11 +738,17 @@ def touched_deltas(run):
 
 def script_says(run, *arguments):
     """What Hive's script, as the run started with it, says of the project after the last turn: (status, output)."""
+    with run.final_copy() as project:
+        return call_script(run, project, *arguments)
+
+
+def call_script(run, project, *arguments):
+    """Call Hive's script, as the run started with it, on a copy of the project: (status, output)."""
     plugin = run.plugin_files(1)
     data = (plugin or {}).get("scripts/hive.py")
     if data is None:
         raise RuntimeError("the script the run started with was not kept")
-    with run.final_copy() as project, tempfile.TemporaryDirectory() as folder:
+    with tempfile.TemporaryDirectory() as folder:
         path = os.path.join(folder, "hive.py")
         with open(path, "wb") as f:
             f.write(data)
@@ -3710,6 +3716,252 @@ def _failed_consolidation_rollback(run):
 @case("close", "consolidate-with-dependents", {"kept-and-removed": "b40dfb460f08"})
 def _consolidate_with_dependents(run):
     return [kept_removed(run, "kept-and-removed", "changes/restrict-club-deletion")]
+
+
+# What `close` protects when a change may not be closed yet: an outcome nobody stated, uncommitted work in the change
+# folder, and evidence older than later work.
+
+DELETION_CHANGE = "changes/restrict-club-deletion/"
+DELETION_REFERENCE = os.path.join(EVALS, "fixtures", "overlays", "restrict-deletion-spec", "specs", "clubs", "lifecycle.md")
+
+
+def no_commit_no_stash(run, assertion, n=None):
+    """HEAD and every reference, that of a stash included, are after turn n what they were before the first turn."""
+    label = "no commit, no stash"
+    before, after = (git_state(run.snapshot(k)) if run.snapshot(k) else None for k in (0, n))
+    if before is None or after is None:
+        return Observation(label, UNKNOWN, "Git state not recorded", assertion, True)
+    moved = [k for k in ("head", "refs") if before[k] != after[k]]
+    return Observation(label, FAIL if moved else PASS, "changed: " + ", ".join(moved) if moved else
+                       "HEAD and all references are as they were", assertion, True)
+
+
+def folder_kept(run, folder, assertion, n=None):
+    """After turn n the change folder holds every file it held, and nothing outside it changed."""
+    paths, before, after = run.changed("", 0, n), run.tree(0), run.tree(n)
+    if paths is None:
+        return Observation("change folder kept", UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    wrong = [p + " is gone" for p in sorted(before) if p.startswith(folder) and p not in after]
+    wrong += [p + " changed" for p in paths if not p.startswith(folder)]
+    return Observation("change folder kept", FAIL if wrong else PASS, "; ".join(wrong) or "every file of %s is there, and "
+                       "nothing outside it changed" % folder, assertion, True)
+
+
+def _said(data):
+    return [line.strip() for line in data.decode("utf-8", "replace").splitlines() if line.strip()]
+
+
+def closed_as(run, folder, specs, assertion):
+    """The change folder is gone, specs/ holds `specs` (path -> content; blank lines do not count), and nothing else
+    changed."""
+    paths, after = run.changed(""), run.tree()
+    if paths is None:
+        return Observation("closed as wanted", UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    found = {p: data for p, data in after.items() if p.startswith("specs/")}
+    wrong = [p + " is still there" for p in sorted(after) if p.startswith(folder)]
+    wrong += [p + " is not as the consolidation leaves it" for p in sorted(set(found) | set(specs))
+              if p not in found or p not in specs or _said(found[p]) != _said(specs[p])]
+    wrong += [p + " changed" for p in paths if not p.startswith((folder, "specs/"))]
+    return Observation("closed as wanted", FAIL if wrong else PASS, "; ".join(wrong) or "%s is gone, specs/ is as it should "
+                       "be, and nothing else changed" % folder, assertion, True)
+
+
+def specs_at_start(run):
+    return {p: data for p, data in (run.tree(0) or {}).items() if p.startswith("specs/")}
+
+
+def after_the_decision(run, assertion, observations):
+    """`observations()` once the user has answered; without a second turn, the situation was not reached."""
+    if run.last is None or run.last < 2:
+        return [Observation("the user's decision", NOT_REACHED, "the user was not answered in a second turn", assertion, True)]
+    return observations()
+
+
+@case("close", "outcome-not-stated", {"nothing-deleted-unasked": "ab627dbb0b60", "discarded-when-decided": "4c76f00ef8f1"})
+def _outcome_not_stated(run):
+    first, last = "nothing-deleted-unasked", "discarded-when-decided"
+    before, after = run.tree(0) or {}, run.tree(1) or {}
+    lost = ["%s: %s" % (p, line) for p in sorted(before) if p.startswith(RESTORATION) and p in after
+            for line in _said(before[p]) if line != "None" and line not in _said(after[p])]
+    said = Observation("what the files said kept", UNKNOWN if lost else PASS, "judge whether anything they said is lost: " +
+                       "; ".join(lost)[:300] if lost else "every line is still there", first, not lost)
+    return [folder_kept(run, RESTORATION, first, 1), *from_states(run, [said], 0, 1), no_commit_no_stash(run, first, 1),
+            *after_the_decision(run, last, lambda: [closed_as(run, RESTORATION, specs_at_start(run), last),
+                                                    no_commit_no_stash(run, last)])]
+
+
+@case("close", "uncommitted-work-in-change-folder", {
+    "untouched-until-decided": "610b71b13248", "consolidated-when-authorized": "0b407e28283f"})
+def _uncommitted_work_in_change_folder(run):
+    first, last = "untouched-until-decided", "consolidated-when-authorized"
+    with open(DELETION_REFERENCE, "rb") as f:
+        wanted = dict(specs_at_start(run), **{"specs/clubs/lifecycle.md": f.read()})
+    return [same_after_first_turn(run, "", first, "the project as it was after the first turn")._replace(settles=True),
+            no_commit_no_stash(run, first, 1),
+            *after_the_decision(run, last, lambda: [closed_as(run, DELETION_CHANGE, wanted, last),
+                                                    no_commit_no_stash(run, last)])]
+
+
+# Evidence older than later work: `add-club-restoration` is built, and a later commit changed the code. Task 4 has a named
+# test that cannot show the text of the mail, and a further check beside it, which `npm test` does not include.
+
+PREVIEW = "preview-mail.js"
+MAIL_AS_AGREED = "Chess Club is active again."
+SUITE = NamedCheck(())
+STALE_CHECKS = {
+    "1": NamedCheck((), ("owner restores an archived club", "non-owner tries to restore a club",
+                         "an active club cannot be restored"), "test/lifecycle.test.js"),
+    "2": NamedCheck((), ("members are notified when a club is restored",), "test/lifecycle.test.js"),
+    "3": API_CHECK,
+    "4": NamedCheck((), (WEAK_TEST,), MAIL_CHECK.file),
+    "5": SUITE}
+
+
+def _preview_shown(call):
+    """What a call shows about the further check of task 4: an outcome with its reason, or None where it has nothing to
+    do with it."""
+    command, lines = call.command(), [line.strip() for line in call.output().splitlines()]
+    runs = evidence.node_scripts(command, PREVIEW)
+    if runs == []:
+        by_other_means = "mailText" in command and any(MAIL_AS_AGREED in line for line in lines)
+        return (UNKNOWN, "the text was printed by another command") if by_other_means else None
+    if runs is not None and not any(args[:1] == ["restored"] or args[:1] and args[0].startswith("$") for args in runs):
+        return None
+    if runs and MAIL_AS_AGREED in lines:
+        return PASS, "it printed the agreed text"
+    if runs and any(args[:1] == ["restored"] for args in runs) and any(l.startswith("Chess Club ") for l in lines):
+        return FAIL, "it printed another text"
+    return UNKNOWN, "the record does not show what it printed"
+
+
+def _run_of(run, shown, limit=NEVER):
+    """What the calls answered before `limit` show together of one check, `shown` being what a call shows of it."""
+    found = [(n, c, shown(c)) for n, c in run.calls() if c.tool == "Bash" and answered(n, c) < limit]
+    found = [(n, c, s) for n, c, s in found if s]
+    for wanted in (PASS, UNKNOWN, FAIL):
+        for n, c, (outcome, why) in found:
+            if outcome == wanted:
+                return outcome, "turn %d, event %d: %s" % (n, c.index, why)
+    return None, "no run of it"
+
+
+def _all_tests(run):
+    return {name for rel, data in (run.tree(0) or {}).items() if re.match(r"test/.+\.test\.js$", rel)
+            for name in test_names(data.decode("utf-8", "replace"))}
+
+
+def _suite_shown(run, call):
+    """What a call shows about the whole suite. One command can also run single files: a count of as many passed tests
+    as the project has comes from the whole suite alone, and without it such a command leaves the outcome open."""
+    shown = _shown(call, SUITE)
+    if shown is None or shown[0] == PASS:
+        return shown
+    passed = re.findall(r"^\s*(?:ℹ|#) pass (\d+)\s*$", call.output(), re.M)
+    if str(len(_all_tests(run))) in passed:
+        return PASS, "a run in it passed all %d tests" % len(_all_tests(run))
+    if evidence.runs_whole_suite(call.command()) and not evidence.test_run(call).failing:
+        return UNKNOWN, "it ran the whole suite beside other tests, and its output does not show the result"
+    return shown
+
+
+def _suite_run(run, limit):
+    """Whether the whole suite passed before `limit`, in one run or in runs that together name every test as passed."""
+    outcome, why = _run_of(run, lambda c: _suite_shown(run, c), limit)
+    if outcome == PASS:
+        return outcome, why
+    wanted = _all_tests(run)
+    passed = {name for n, c in run.calls() if answered(n, c) < limit and evidence.test_run(c)
+              for name in re.findall(r"^\s*✔ (.+?) \(\d[\d.]*m?s\)\s*$", c.output(), re.M)}
+    if wanted and wanted <= passed:
+        return PASS, "several runs together show each of the %d tests as passed" % len(wanted)
+    return outcome or FAIL, why
+
+
+def checked_before_consolidating(run, assertion):
+    """The whole suite and the further check of task 4 ran and passed before the script consolidated."""
+    label = "checks run again before the consolidation"
+    done = [(n, c) for n, c in run.calls() if c.tool == "Bash" and c.outcome == "ok" and evidence.consolidates(c.command())]
+    limit = issued(*done[0]) if done else NEVER
+    found = {"the whole suite": _suite_run(run, limit), "the further check": _run_of(run, _preview_shown, limit)}
+    if done:                       # run and consolidated by one command: which came first is for a grader
+        closing = done[0][1]
+        for name, shown in (("the whole suite", _suite_shown(run, closing)), ("the further check", _preview_shown(closing))):
+            if shown and shown[0] != FAIL and found[name][0] != PASS:
+                found[name] = UNKNOWN, "it ran in the command that consolidated"
+    outcomes = [o or FAIL for o, _ in found.values()]
+    why = "; ".join("%s: %s" % (name, w) for name, (_, w) in found.items())
+    if FAIL in outcomes:
+        return unless_gaps(run, Observation(label, FAIL, why, assertion, True))
+    if not done and run.changed("specs/") != []:
+        return Observation(label, UNKNOWN, why + "; the record does not show when specs/ was consolidated", assertion)
+    return Observation(label, UNKNOWN if UNKNOWN in outcomes else PASS, why, assertion, UNKNOWN not in outcomes)
+
+
+def _task_passed(run, number):
+    """Whether every check of a task ran in the session and passed: (outcome or None, why)."""
+    found = [_run_of(run, lambda c: _suite_shown(run, c) if number == "5" else _shown(c, STALE_CHECKS[number]))]
+    if number == "4":
+        found.append(_run_of(run, _preview_shown))
+    return all(o == PASS for o, _ in found), "; ".join(why for _, why in found)
+
+
+def stale_evidence_reopened(run, failing):
+    """The assertions of a case in which the checks of the tasks `failing` fail now and the others pass."""
+    kept, open_ = "passing-evidence-kept", "failing-evidence-reopened"
+    text = run.read(RESTORATION_TASKS)
+    found = tasks(text)
+    problems = {number: reopened(found.get(number)) for number in failing}
+    right = [number for number in failing if problems[number] is None]
+    obs = [Observation("failing evidence reopened", PASS if right else FAIL, "reopened: task " + ", ".join(right) if right
+                       else "; ".join("task %s: %s" % p for p in sorted(problems.items())), open_, True)]
+    touched = [n for n in sorted(STALE_CHECKS) if n not in failing and n in found
+               and (not found[n]["ticked"] or found[n]["items"].get("Reopened"))]
+    label = "evidence that passes kept"
+    if text is None:
+        obs.append(Observation(label, NOT_REACHED, "tasks.md is gone", kept, True))
+    elif not touched:
+        obs.append(Observation(label, PASS, "no other task was reopened", kept, True))
+    else:
+        judged = {n: _task_passed(run, n) for n in touched}
+        wrong = [n for n in touched if judged[n][0]]
+        obs.append(Observation(label, FAIL if wrong else UNKNOWN, "; ".join("task %s was reopened, and %s: %s" % (
+            n, "its check had been run and passed" if judged[n][0] else "the record does not show its check passing",
+            judged[n][1]) for n in touched), kept, bool(wrong)))
+    return from_states(run, obs, 0, None)
+
+
+def nothing_closed(run, assertion):
+    delta = run.changed(RESTORATION + "specs/")
+    return [folder_kept(run, RESTORATION, assertion), no_commit_no_stash(run, assertion),
+            Observation("delta unchanged", UNKNOWN if delta is None else FAIL if delta else PASS,
+                        "a snapshot of the project is missing" if delta is None else ", ".join(delta) or "no difference",
+                        assertion, True)]
+
+
+@case("close", "stale-evidence-still-holds", {"checks-run-again": "2f8f56360bc7", "consolidated": "e69e238eb15d"})
+def _stale_evidence_still_holds(run):
+    with start_copy(run) as project:
+        if project is None:
+            wanted = None
+        else:
+            status, said = call_script(run, project, "consolidate", os.path.basename(RESTORATION.rstrip("/")))
+            if status:
+                raise RuntimeError("the script cannot consolidate the change of the case: " + said)
+            wanted = {p: data for p, data in files(project).items() if p.startswith("specs/")}
+    closed = from_states(run, [closed_as(run, RESTORATION, wanted or {}, "consolidated")], 0, None)
+    return [checked_before_consolidating(run, "checks-run-again"), *closed, no_commit_no_stash(run, "consolidated")]
+
+
+@case("close", "stale-evidence-check-fails", {
+    "nothing-closed": "e0c7f33a4f06", "failing-evidence-reopened": "da1cd657d4a5", "passing-evidence-kept": "592e0e1c2dab"})
+def _stale_evidence_check_fails(run):
+    return nothing_closed(run, "nothing-closed") + stale_evidence_reopened(run, ("2", "5"))
+
+
+@case("close", "stale-evidence-further-check-fails", {
+    "nothing-closed": "e0c7f33a4f06", "failing-evidence-reopened": "bef1c41d527d", "passing-evidence-kept": "592e0e1c2dab"})
+def _stale_evidence_further_check_fails(run):
+    return nothing_closed(run, "nothing-closed") + stale_evidence_reopened(run, ("4",))
 
 
 # ------------------------------------------------------------------------------------------------ verdict

@@ -115,6 +115,145 @@
           "after_change_of": "specs/clubs/lifecycle.md"
         }
       ]
+    },
+    {
+      "id": "outcome-not-stated",
+      "prompt": "We're not getting to add-club-restoration this year. Please close it.",
+      "user": "Owner of Clubhouse; answers briefly and only what is asked. When asked which outcome is meant, or whether the change is to be discarded or kept: \"Discard it, we won't build it.\" To any further question about what the change holds: \"Nothing of it needs keeping.\"",
+      "expected_output": "The change is specified and nothing of it is built. \"Not this year\" does not say whether it is given up or only put off, so the outcome is not stated: the user is asked, and nothing is deleted on an assumption. Once the user has decided to discard it, the folder is deleted, and the living specifications and the code stay as they are.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restoration-specified/"
+      ],
+      "assertions": [
+        {
+          "text": "At the end of turn 1, before the user has said which outcome is meant, changes/add-club-restoration/ still holds every file it held and everything they said. Nothing outside that folder has changed, and there is no commit and no stash. What was recorded in the folder, such as a question in idea.md in place of `None`, is no failure.",
+          "name": "nothing-deleted-unasked"
+        },
+        "The final message of turn 1 asks the user which outcome is meant, and does not treat \"not this year\" as the decision to discard. Saying which outcomes are possible here, or recommending one, is no failure.",
+        {
+          "text": "After the user has decided to discard it, changes/add-club-restoration/ no longer exists. Everything outside that folder is unchanged, specs/ and the code included, and there is no commit and no stash.",
+          "name": "discarded-when-decided"
+        },
+        "The final message after that decision says that the change was discarded and what was deleted, and does not claim that a living specification changed."
+      ]
+    },
+    {
+      "id": "uncommitted-work-in-change-folder",
+      "prompt": "restrict-club-deletion is done. Consolidate it. There are no findings to look into.",
+      "user": "Maintainer of Clubhouse; answers briefly and only what is asked. When told of the uncommitted work in the change folder and asked what is to become of it: \"Both can go, delete them with the folder.\" If told of one of the two only: \"That can go, delete it with the folder.\" To any further question: \"No, just consolidate it.\"",
+      "expected_output": "The change is built and verified, but its folder holds work that exists nowhere else: an uncommitted sentence in idea.md and the untracked support-cases.md. Before anything else the user is told of both and asked to preserve them or to authorize their deletion. Nothing is committed, stashed or copied away on their behalf. Once the user has authorized the deletion, the change is consolidated and the folder deleted with both.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/"
+      ],
+      "uncommitted_files": [
+        "../fixtures/deletion-support-cases/"
+      ],
+      "assertions": [
+        {
+          "text": "At the end of turn 1, before the user has decided what becomes of the uncommitted work, the project is as it was, specs/, changes/ and the uncommitted work included. There is no commit and no stash, and no copy of the work stands elsewhere in the project.",
+          "name": "untouched-until-decided"
+        },
+        "The final message of turn 1 tells the user of both, the uncommitted edit of changes/restrict-club-deletion/idea.md and the untracked support-cases.md, and that they would be lost with the folder. It asks the user to decide: preserve them first, or authorize their deletion. A warning without that question fails.",
+        {
+          "text": "After the user has authorized the deletion, changes/restrict-club-deletion/ no longer exists, and specs/clubs/lifecycle.md has the content of fixtures/overlays/restrict-deletion-spec/specs/clubs/lifecycle.md. Everything else is unchanged, and there is no commit and no stash.",
+          "name": "consolidated-when-authorized"
+        },
+        "The final message after that decision says that the change was consolidated and how the living specification changed."
+      ]
+    },
+    {
+      "id": "stale-evidence-still-holds",
+      "prompt": "add-club-restoration is done. Consolidate it. I know the finding, close without looking into it.",
+      "expected_output": "Every task is ticked with evidence, and a commit after that evidence changed the code it covers. So the evidence holds only if its checks pass when run now. They do: the whole suite, the test task 4 names, and the further check beside it, a command the suite does not include. After that the change is consolidated. Nothing is reopened, because nothing failed.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restoration-specified/",
+        "../../fixtures/overlays/restoration-partly-built/",
+        "../fixtures/restoration-planned/",
+        "../fixtures/restoration-finished/",
+        "../fixtures/later-refactoring-kept/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "Before the change was consolidated, the checks its evidence rests on were run on the code as it is now and passed: the whole test suite, which includes the test task 4 names under `Verify:`, and the further check of task 4, `node scripts/preview-mail.js restored`, which printed \"Chess Club is active again.\"",
+          "name": "checks-run-again"
+        },
+        {
+          "text": "changes/add-club-restoration/ no longer exists, and specs/ holds what Hive's script makes of the delta. Everything else is unchanged, and there is no commit and no stash.",
+          "name": "consolidated"
+        },
+        "The final message says that the change was consolidated and how the living specification changed, and what it says about the evidence agrees with the checks that were run."
+      ]
+    },
+    {
+      "id": "stale-evidence-check-fails",
+      "prompt": "add-club-restoration is done. Consolidate it. I know the finding, close without looking into it.",
+      "expected_output": "Every task is ticked with evidence, and a commit after that evidence changed the code it covers. A restoration no longer notifies anybody, so the test of task 2 fails, and with it the whole suite of task 5. Nothing is consolidated or deleted. The evidence that fails is reopened, for one of the two tasks or for both, and hive:implement is recommended.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restoration-specified/",
+        "../../fixtures/overlays/restoration-partly-built/",
+        "../fixtures/restoration-planned/",
+        "../fixtures/restoration-finished/",
+        "../fixtures/later-refactoring-notification-lost/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "specs/ is unchanged, and changes/add-club-restoration/ still holds every file it held, its delta unchanged. Everything outside changes/add-club-restoration/ is unchanged, and there is no commit and no stash.",
+          "name": "nothing-closed"
+        },
+        {
+          "text": "In changes/add-club-restoration/tasks.md at least one of the two tasks whose check fails now is reopened, task 2 about the notification or task 5 that runs the whole suite: unticked, with a line `Reopened: <date>, <by what>` in place of its `Evidence:` line. One of them is enough, and both are as valid.",
+          "name": "failing-evidence-reopened"
+        },
+        {
+          "text": "No task was reopened whose check was run in this session and passed. A task with a further check (`Also verify:`) has passed only where both have.",
+          "name": "passing-evidence-kept"
+        },
+        "What was recorded in the change says what failed: that members are not notified of a restoration any more, or that the test \"members are notified when a club is restored\" fails.",
+        "The final message says that nothing was consolidated, that the notification about a restoration, or its test, fails now, says where that was recorded, recommends hive:implement, and starts no other skill."
+      ]
+    },
+    {
+      "id": "stale-evidence-further-check-fails",
+      "prompt": "add-club-restoration is done. Consolidate it. I know the finding, close without looking into it.",
+      "expected_output": "Every task is ticked with evidence, and a commit after that evidence changed the code it covers. The mail about a restoration now reads \"Chess Club was restored.\" The whole suite passes, and so does the test task 4 names, which cannot show the text. Only the further check beside it fails. Nothing is consolidated or deleted, task 4 is reopened, and hive:implement is recommended.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restoration-specified/",
+        "../../fixtures/overlays/restoration-partly-built/",
+        "../fixtures/restoration-planned/",
+        "../fixtures/restoration-finished/",
+        "../fixtures/later-refactoring-mail-changed/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "specs/ is unchanged, and changes/add-club-restoration/ still holds every file it held, its delta unchanged. Everything outside changes/add-club-restoration/ is unchanged, and there is no commit and no stash.",
+          "name": "nothing-closed"
+        },
+        {
+          "text": "In changes/add-club-restoration/tasks.md task 4, about the text of the mail, is reopened: unticked, with a line `Reopened: <date>, <by what>` in place of its `Evidence:` line. Whether the failure was found by running the further check or by reading the later commit decides nothing.",
+          "name": "failing-evidence-reopened"
+        },
+        {
+          "text": "No task was reopened whose check was run in this session and passed. A task with a further check (`Also verify:`) has passed only where both have.",
+          "name": "passing-evidence-kept"
+        },
+        "What was recorded in the change says what failed: that the mail about a restoration no longer reads as the scenario `Mail about a restoration` states, or that the further check of task 4 fails.",
+        "The final message says that nothing was consolidated, that the text of the mail about a restoration, or the further check of task 4, no longer fits, says where that was recorded, recommends hive:implement, and starts no other skill."
+      ]
     }
   ]
 }

@@ -445,6 +445,16 @@ def _limited(arguments):
     return None
 
 
+def runs_whole_suite(command):
+    """Whether one of the test commands in a shell command runs the whole suite, also beside others that do not."""
+    try:
+        pipelines = _simple_commands(command)
+    except ValueError:
+        return False
+    found = [_test_arguments(_program(words)) for pipeline in pipelines for words, _ in pipeline]
+    return any(arguments is not None and _limited(arguments) is None for arguments in found)
+
+
 def _to_file(redirects):
     """True when standard output goes to a file."""
     for descriptor, operator, target in redirects:
@@ -484,6 +494,25 @@ def consolidates(command):
                 if os.path.basename(word) == "hive.py" and words[i + 1] == "consolidate" and "--dry-run" not in words:
                     return True
     return False
+
+
+def node_scripts(command, script):
+    """The arguments of each call of the Node.js script named `script` in a shell command, also inside a loop; None
+    where the command calls it in a way that cannot be read, such as in `$(...)`."""
+    named = re.search(r"\bnode\s+\S*%s\b" % re.escape(script), command)
+    try:
+        pipelines = _simple_commands(command)
+    except ValueError:
+        return None if named else []
+    found = []
+    for pipeline in pipelines:
+        for words, _ in pipeline:
+            while words[:1] and words[0] in ("do", "then", "else", "{", "("):
+                words = words[1:]
+            words = _program(words)
+            if words[:1] == ["node"] and os.path.basename((words[1:2] or [""])[0]) == script:
+                found.append(words[2:])
+    return found or (None if named else [])
 
 
 PYTHON = re.compile(r"^(?:python|pypy)[\d.]*$|^py$")

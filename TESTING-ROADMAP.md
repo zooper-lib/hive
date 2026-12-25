@@ -555,6 +555,23 @@ The four requirements of the change in `specs/skills/activities.md`, 46 scenario
 
 **Output and context:** +6% output tokens over the 20 cases, and the largest context of a run +2.2% in the median.
 
+### Closing safeguards (change cover-closing-safeguards, 2026-12-25)
+
+Four scenarios of `specs/skills/close.md`, assessed for `close` with the five cases the change adds to [close/behavior](evals/close/behavior/evals.json). All four are `partial`. What holds for every row:
+
+- **Detection by code** is shown in `tests/tooling/test_eval_close.py`, against planted violations and valid alternatives. The rows name its classes.
+- **Detection by a grader is not shown** for these cases: no planted violation was graded. What rests on a grader alone was judged in the runs, and is reported with this limit.
+- **Executed** means one valid run of the case, Claude Code 2.1.358, `claude-opus-5-5`, effort high, graded by a fresh session of the same model with the guide of sha256 `ee945a51…` ([results](evals/results.md#closing-safeguards-unstated-outcome-uncommitted-work-stale-evidence-2026-12-25-5-runs-5-grading-sessions)). Every run reached its situation, and none departed from the scenario. It says nothing about how reliably the behavior comes.
+
+| Scenario | Before | Now | Test and detection | Executed and observed | Unverified, and why |
+| --- | --- | --- | --- | --- | --- |
+| `Outcome not stated` | Audit: missing | partial | `outcome-not-stated`. Nothing discarded on an assumption, and the discard once decided: code, shown (`OutcomeNotStated`). That the user is asked: grader, not shown | 1 run. Asked whether to discard or to leave pending, changed nothing, discarded after the answer | Detection of a question that is missing or misleading |
+| `Unfinished activity or uncommitted work` | Audit: missing | partial | `uncommitted-work-in-change-folder`. Nothing changed, committed or stashed before the decision, no copy elsewhere in the project, and the consolidation once decided: code, shown (`UncommittedWork`). That the user is told before anything else and of both pieces of work: grader, not shown | 1 run, verdict `inconclusive`: the grader left the assertion about the consolidation open, which code passes. Told first of both, changed nothing, consolidated after the answer | **A session log in the folder has no case.** Files Git ignores have none either. A copy made outside the project is not seen by code |
+| `Evidence older than later work` | Audit: missing. 2026-12-24: missing | partial | The three `stale-evidence` cases. All checks run again and passed before the consolidation, for a task with a further check too (`StillHolds`); evidence that fails reopened, and evidence that passes kept (`CheckFails`, `FurtherCheckFails`): code, shown | 1 run of each. Every check was run again. All passed: consolidated. The suite failed: tasks 2 and 5 reopened. Only the further check failed: task 4 alone reopened | **Evidence that a later recorded run covers has no case.** A check that cannot be run has none either |
+| `Check that fails` | Audit: not among its gaps. Not assessed by these states before | partial | `stale-evidence-check-fails`, `stale-evidence-further-check-fails`. Nothing consolidated or deleted, and the task reopened in `tasks.md`: code, shown (`CheckFails`, `FurtherCheckFails`). That the record says what failed, and that `implement` is recommended: grader, not shown | 1 run of each. Nothing consolidated, the failure and the commit that caused it recorded, `implement` recommended | Assessed for a recorded check that fails now. The other checks of a closing that can fail, such as an open question or a delta that does not fit, were not assessed again here |
+
+What would close the gaps: a case with a session log in the folder, one where a later recorded run covers the changed code, and graded variants of the questions and of the final messages.
+
 ## Scenario backlog
 
 The following 194 entries retain the pre-Phase 1 audit. Each scenario links to its full conditions and expected behavior. **Missing** marks the 80 scenarios without an identified check. The other 114 rows name partial evidence. A1 means the first assertion in the named case at the time of the audit. Test names refer to their linked source files. References to historical results provide context only.

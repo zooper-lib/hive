@@ -20,7 +20,7 @@ The change `make-quality-judgments-trustworthy` (closed 2026-12-22) gave graders
 - **Two graders judged the same behavior differently:** `design/behavior-arising-in-design`, assertion 2, wants error codes and kinds of notification decided in `design.md`. Both runs left them to implementation. One grader passed that as a valid alternative, the other failed it by the words. The assertion does not settle it.
 - **A run of the whole suite whose output was filtered:** the agent showed only the lines with the counts of tests, passes and failures. The check of `fix/defect-beside-pending-change` wants the count of skipped tests too and failed the run, which the grader had passed.
 - **The text of an assertion changed by the grader:** two of the 27 sessions had shortened the text of one assertion, and `check` refused the file as a whole. Each was replaced by a session that came to the same judgments. A file that is refused only at the end is easily overlooked: the evaluator's own script had reported one of the two as "every assertion passes" until it was counted.
-- **What a prepared folder lacks:** the state of Hive's own files after the run, which `improve` has assertions on, and a fixture file an assertion compares with (`close/consolidate-with-dependents`). The grader can only answer `unknown` there.
+- **What a prepared folder lacks:** the state of Hive's own files after the run, which `improve` has assertions on, and a fixture file an assertion compares with (`close/consolidate-with-dependents`, and since 2026-12-25 `close/uncommitted-work-in-change-folder`). The grader can only answer `unknown` there. An open grade leaves the verdict `inconclusive` even where a check in code compared the same file and passed, as in the second case, whose run had no other unresolved assertion. The owner accepted that verdict on 2026-12-25 and asked for the limit to be kept here as separate work.
 
 ### Records nobody is told about
 
@@ -79,6 +79,7 @@ No agent worked in the runs of that change, so none of its findings shows a defe
 
 - A lookup of the references the grader can run before it finishes, or a lookup that accepts a quote with the log's JSON around it. Either would have to keep a wrong reference from passing.
 - `submit` or `check` says that a file of observations holds violations.
+- The prepared folder holds the fixture file an assertion compares with, or the check in code that compares it settles that assertion without a grade.
 - A small command in the repository that starts grading sessions as the results describe, with the sentence on helper files in its brief or with a temporary folder inside the grader's folder.
 
 ## Open Questions

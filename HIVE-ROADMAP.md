@@ -1,6 +1,6 @@
 # Hive roadmap for use in real projects
 
-**Start here.** [Step 1](#1-protect-specification-changes), [step 1a](#1a-upgrade-existing-project-files), [step 2](#2-ground-factual-claims) and [step 3](#3-handle-inadequate-verification) are complete: `identify-specification-elements` was closed on 2026-12-23, `upgrade-project-files`, `factual-accuracy` and `complete-task-with-added-check` on 2026-12-24. Hive's own specifications were upgraded with `hive:upgrade` on 2026-12-24, at `760ab7c`. The next activity is [step 4a](#4-protect-work-and-evidence), closing and discarding. It has not been started. Step 2 left unresolved problems. One of them, a [regression of `specify`](ideas/instruction-architecture/idea.md#open-after-the-delivered-increments), is to be taken up before Hive is relied on in real projects. Finish [communication quality](#5-improve-communication-quality) in step 5 before the [first real workflow](#6-try-one-real-workflow). This roadmap authorizes no implementation or evaluation.
+**Start here.** [Step 1](#1-protect-specification-changes), [step 1a](#1a-upgrade-existing-project-files), [step 2](#2-ground-factual-claims) and [step 3](#3-handle-inadequate-verification) are complete: `identify-specification-elements` was closed on 2026-12-23, `upgrade-project-files`, `factual-accuracy` and `complete-task-with-added-check` on 2026-12-24. Hive's own specifications were upgraded with `hive:upgrade` on 2026-12-24, at `760ab7c`. [Step 4a](#4a-closing-and-discarding-complete), closing and discarding, is complete as well: `restore-after-failed-closing` was closed on 2026-12-25, and the owner accepted the results and remaining limits of `cover-closing-safeguards` the same day. That change is built and still has to be closed with `hive:close`. The next step after it is [4b](#4-protect-work-and-evidence), migration. It has not been started. Step 2 left unresolved problems. One of them, a [regression of `specify`](ideas/instruction-architecture/idea.md#open-after-the-delivered-increments), is to be taken up before Hive is relied on in real projects. Finish [communication quality](#5-improve-communication-quality) in step 5 before the [first real workflow](#6-try-one-real-workflow). This roadmap authorizes no implementation or evaluation.
 
 The owner wants to use Hive for everyday work, trust what it says and keep a small regression test for each important failure encountered. Start with the risks of losing agreed behavior, acting on a guess and declaring unfinished work complete. Use actual project experience to choose subsequent improvements.
 
@@ -19,7 +19,7 @@ You are the owner's technical discussion partner. Speak German with the owner. R
 | 1a | [Upgrade existing project files](#1a-upgrade-existing-project-files) | Complete. Closed on 2026-12-24. Hive's own specifications upgraded the same day, at `760ab7c` | Nothing left. Accepted limits are listed in the section |
 | 2 | [Ground factual claims](#2-ground-factual-claims) | Complete. Closed on 2026-12-24, with shortcomings the owner carries forward unresolved (D199) | Nothing left in this step. The follow-up work is listed in the section |
 | 3 | [Handle inadequate verification](#3-handle-inadequate-verification) | Complete. Closed on 2026-12-24, with evaluation gaps the owner accepted | Nothing left in this step. The gaps are listed in the section, and one belongs to 4a |
-| 4 | [Protect work and evidence](#4-protect-work-and-evidence) | **Next step,** beginning with 4a. Existing cases and gaps | Compare the existing cases with 4a, then take one row at a time |
+| 4 | [Protect work and evidence](#4-protect-work-and-evidence) | **In progress.** 4a is complete, [with limits the owner accepted](#4a-closing-and-discarding-complete) on 2026-12-25. 4b to 4d have not been started | Close `cover-closing-safeguards` if it is still in `changes/`, then 4b |
 | 5 | [Improve communication quality](#5-improve-communication-quality) | Separate session before first use | `specify` what the reader must be able to find and compare |
 | 6 | [Try one real workflow](#6-try-one-real-workflow) | After step 5. Check what the selected project needs | Agree on one small change |
 | 7 | [Improve Hive from use](#7-improve-hive-from-use) | Ongoing after the first workflow | One concrete finding at a time |
@@ -127,6 +127,21 @@ Take one row at a time. First inspect the existing protection and try to identif
 | 4b. Migration | [Migration rules](specs/skills/migrate.md), [openspec-with-traps](evals/migrate/skill/evals.json) | With verified and unresolved material in one file, no unresolved content disappears. Check explicit consent, a second migration and an unaffected file. Complete this check before using cleanup in a real migration. |
 | 4c. Reopened tasks and findings | [Reopened tasks](ideas/reopened-task-lifecycle/idea.md), [finding location](ideas/finding-location/idea.md), D112 | Follow one task from completion through invalidation and re-verification. Agree where the reason and fresh evidence survive. Compare `implement`, `next`, `close` and `hive.py status`. An open obstacle remains discoverable and an unaffected task stays intact. |
 | 4d. Violations outside an assertion | [Grading follow-up](ideas/grading-method-follow-up/idea.md), [submission](evals/prepare.py), [verdict rules](specs/tooling/evaluation-verdicts.md) | A maintainer sees a recorded violation, its requirement and evidence even when all named assertions pass. Keep ordinary observations separate and preserve verdict semantics. Test with and without a violation. Repeated invalid references remain a separate finding. |
+
+### 4a. Closing and discarding: complete
+
+Accepted by the owner on 2026-12-25 as sufficient for the present purpose. Shown by one valid run of each situation ([results](evals/results.md#closing-and-discarding-roadmap-step-4a-since-2026-12-25), [coverage](TESTING-ROADMAP.md#closing-safeguards-change-cover-closing-safeguards-2026-12-25)):
+
+- **An ambiguous request did not lead to a deletion.** Asked to close a change "we're not getting to this year", the agent asked what was meant and deleted only after the answer.
+- **Uncommitted work in the change folder was put to the user first,** and nothing was changed before the decision.
+- **Stale evidence was checked again, every check a task names.** Where all passed, the change was consolidated. Where one failed, also where only the further check did, nothing was, and the task was reopened.
+- **A failed closing was put back completely** by Hive's script, the user's unrelated uncommitted edit included (`restore-after-failed-closing`).
+
+**Limits the owner accepted.** The verdicts and the coverage stay as recorded: all four scenarios are `partial`.
+
+- The verdict of `uncommitted-work-in-change-folder` is `inconclusive`. Code confirms the consolidation, and the grader left the same assertion open because its folder does not hold the reference file. This recurring limit of the grading is [kept as separate work](ideas/grading-method-follow-up/idea.md#formal-errors-in-otherwise-sound-grades).
+- No case has a session log in the folder, evidence that a later recorded run covers, a check that cannot be run, or a file Git ignores.
+- Whether a grader would notice a missing question or a faulty final message is not shown, and each situation was run once.
 
 Keep [implement coverage follow-ups](ideas/implement-coverage-follow-up/idea.md) visible. Restore claims individually when their cause is addressed. Those of `delegated-task` and `failure-with-hidden-cause` were restored in step 2. `missing-decision-without-design` needs valid references. Preserve failed attempts. Do not reopen the entire calibration.
 
