@@ -471,8 +471,8 @@ def _filters_only(words):
 
 
 def consolidates(command):
-    """True when a shell command runs Hive's script to consolidate a change into the living specifications: the
-    way `close` writes them. A dry run writes nothing."""
+    """True when a shell command runs Hive's script to consolidate a change into the living specifications, or to
+    put such a consolidation back: the two ways `close` has them written. A dry run writes nothing."""
     try:
         pipelines = _simple_commands(command)
     except ValueError:

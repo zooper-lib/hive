@@ -1275,6 +1275,250 @@ class Consolidation(Case):
         self.refuses("consolidate", "c", says="a specification stands at specs/billing/fees.md already")
 
 
+class PuttingBack(Case):
+    """Requirement: Putting a consolidation back."""
+
+    @staticmethod
+    def noted(text):
+        """The specification with a line in its Purpose that is in no commit."""
+        return text.replace("and who may do it.\n", "and who may do it.  \nA line that is in no commit.\n")
+
+    CHILD = """
+import importlib.util, os, sys, time
+script, root, folder, marker = sys.argv[1:]
+spec = importlib.util.spec_from_file_location("hive", script)
+hive = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(hive)
+real = os.replace
+def replace_and_wait(a, b):
+    real(a, b)
+    open(marker, "w").close()
+    time.sleep(60)
+os.replace = replace_and_wait
+hive.main(["--root", root, "consolidate", "c", "--put-back", folder])
+"""
+
+    def setUp(self):
+        super().setUp()
+        outside = tempfile.TemporaryDirectory()
+        self.addCleanup(outside.cleanup)
+        self.outside = os.path.realpath(outside.name)
+        patcher = patch.object(tempfile, "tempdir", self.outside)       # where the script makes its folder
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.living(self.noted(LIVING))
+        self.change("c", RESTORATION)                                   # changes one specification,
+        self.write("changes/c/specs/billing/fees.md", new_spec(200))    # creates one,
+        self.write("changes/c/specs/" + OTHER, REMOVE_OTHER)            # and deletes one
+
+    def kept(self):
+        return [os.path.join(self.outside, n) for n in sorted(os.listdir(self.outside))]
+
+    def consolidated(self):
+        """Consolidates so that it can be put back. Returns the folder the report names."""
+        code, out = self.run_tool("consolidate", "c", "--keep")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(len(self.kept()), 1, out)
+        self.assertIn(self.kept()[0], out)
+        return self.kept()[0]
+
+    def specs(self):
+        return {p: h for p, h in self.tree().items() if p.startswith("specs/")}
+
+    def test_consolidation_that_can_be_put_back(self):
+        before = self.tree()
+        folder = self.consolidated()
+        after = self.tree()
+        self.assertEqual({p for p in set(before) | set(after) if before.get(p) != after.get(p)},
+                         {"specs/" + CAP, "specs/billing/fees.md", "specs/" + OTHER})
+        self.assertEqual(self.read("specs/" + CAP), self.noted(RESTORED))
+        self.assertEqual(self.read("specs/billing/fees.md"), new_spec_file(200))
+        self.assertFalse(self.exists("specs/" + OTHER))
+        self.assertFalse(folder.startswith(os.path.realpath(self.root) + os.sep))
+
+    def test_without_the_option_nothing_is_kept(self):
+        code, out = self.run_tool("consolidate", "c")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.kept(), [])
+        self.assertEqual(self.read("specs/" + CAP), self.noted(RESTORED))
+
+    def test_dry_run_keeps_nothing(self):
+        self.fits("consolidate", "c", "--dry-run", "--keep")
+        self.assertEqual(self.kept(), [])
+
+    def test_temporary_directory_inside_the_project_is_refused(self):
+        """Nothing is kept inside the project, also when the environment names a folder there (TMPDIR)."""
+        for inside in ("tmp", os.path.join("changes", "c"), ""):
+            with self.subTest(inside or "the root itself"):
+                folder = os.path.join(self.root, inside)
+                os.makedirs(folder, exist_ok=True)
+                with patch.object(tempfile, "tempdir", folder):
+                    out = self.refuses("consolidate", "c", "--keep", says=("outside the project", "Nothing was changed"), code=2)
+                self.assertNotIn("consolidated", out.replace("Not consolidated", ""))
+        done = subprocess.run([sys.executable, SCRIPT, "--root", self.root, "consolidate", "c", "--keep"], capture_output=True,
+                              text=True, env=dict(os.environ, TMPDIR=os.path.join(self.root, "tmp")))    # as an agent would meet it
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("outside the project", done.stderr)
+        self.assertEqual(os.listdir(os.path.join(self.root, "tmp")), [])
+        self.assertEqual(self.read("specs/" + CAP), self.noted(LIVING))
+        self.assertEqual(self.run_tool("consolidate", "c", "--keep")[0], 0)     # and with a place outside it is consolidated
+
+    def test_consolidation_that_is_refused_or_fails_keeps_nothing(self):
+        self.write("changes/d/idea.md", idea())
+        self.write("changes/d/specs/" + OTHER, REMOVE_OTHER.replace("Something else.", "Something."))
+        self.refuses("consolidate", "d", "--keep", says="Nothing was changed")
+        self.assertEqual(self.kept(), [])
+        shutil.rmtree(os.path.join(self.root, "changes", "d"))
+        before, real, calls = self.tree(), os.replace, []
+        self.addCleanup(setattr, os, "replace", real)
+
+        def failing(a, b):
+            calls.append(b)
+            if len(calls) == 2:
+                raise OSError("disk full")
+            return real(a, b)
+        os.replace = failing
+        code, out = self.run_tool("consolidate", "c", "--keep")
+        self.assertEqual(code, 1, out)
+        self.assertIn("disk full", out)
+        self.assertEqual(self.tree(), before)
+        self.assertEqual(self.kept(), [])
+
+    def test_consolidation_put_back(self):
+        before = self.tree()
+        folder = self.consolidated()
+        code, out = self.run_tool("consolidate", "c", "--put-back", folder)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(self.tree(), before)                           # byte for byte, the line in no commit included
+        self.assertFalse(self.exists("specs/billing"), "the folder of the created specification stays")
+        self.assertEqual(self.kept(), [])
+        self.assertIn("What was kept in %s was removed" % folder, out)
+
+    def test_specification_changed_since_the_consolidation(self):
+        def edited():
+            self.write("specs/" + CAP, self.read("specs/" + CAP) + "\nWritten by somebody else since.\n")
+
+        def gone():
+            os.remove(os.path.join(self.root, "specs", "billing", "fees.md"))
+
+        def there_again():
+            self.write("specs/" + OTHER, OTHER_SPEC)
+        for change, path in ((edited, CAP), (gone, "billing/fees.md"), (there_again, OTHER)):
+            with self.subTest(path):
+                folder = self.consolidated()
+                change()
+                out = self.refuses("consolidate", "c", "--put-back", folder, says=("Not put back", "specs/" + path, folder))
+                for other in {CAP, "billing/fees.md", OTHER} - {path}:
+                    self.assertNotIn("specs/" + other, out)
+                self.assertEqual(self.kept(), [folder])
+                shutil.rmtree(folder)
+                shutil.rmtree(os.path.join(self.root, "specs"))
+                self.living(self.noted(LIVING))
+
+    def test_change_folder_no_longer_complete(self):
+        for left in ("changes/c/specs", "changes/c", "changes"):
+            with self.subTest(left):
+                before = self.specs()
+                folder = self.consolidated()
+                shutil.rmtree(os.path.join(self.root, left))
+                code, out = self.run_tool("consolidate", "c", "--put-back", folder)
+                self.assertEqual(code, 0, out)
+                self.assertEqual(self.specs(), before)
+                self.assertEqual(self.kept(), [])
+                self.change("c", RESTORATION)
+                self.write("changes/c/specs/billing/fees.md", new_spec(200))
+                self.write("changes/c/specs/" + OTHER, REMOVE_OTHER)
+        folder = self.consolidated()
+        shutil.rmtree(os.path.join(self.root, "changes", "c", "specs"))
+        self.write("specs/" + CAP, self.read("specs/" + CAP) + "\nSince.\n")
+        self.refuses("consolidate", "c", "--put-back", folder, says=("Not put back", "specs/" + CAP))
+
+    def test_nothing_to_put_back(self):
+        nowhere = os.path.join(self.outside, "nothing-here")
+        self.refuses("consolidate", "c", "--put-back", nowhere, says=("Not put back", "Nothing was changed"))
+        self.assertEqual(self.run_tool("consolidate", "c")[0], 0)                   # not so that it can be put back
+        self.refuses("consolidate", "c", "--put-back", nowhere, says="Not put back")
+        shutil.rmtree(os.path.join(self.root, "specs"))
+        self.living(self.noted(LIVING))
+        folder = self.consolidated()
+        self.write("changes/d/idea.md", idea())
+        self.refuses("consolidate", "d", "--put-back", folder, says=("Not put back", "Nothing was changed"))     # another change
+        self.assertEqual(self.kept(), [folder])
+        self.assertEqual(self.run_tool("consolidate", "c", "--put-back", folder)[0], 0)
+        self.refuses("consolidate", "c", "--put-back", folder, says=("Not put back", "Nothing was changed"))     # a second request
+
+    def test_staging_directory_of_a_migration_unit(self):
+        self.write("changes/%s/specs/u/a.md" % UNIT, new_spec(600, "Part"))
+        self.refuses("consolidate", UNIT, "--keep", says=("Not consolidated", "migration unit", "Nothing was changed"))
+        self.assertEqual(self.kept(), [])
+        folder = self.consolidated()
+        with open(os.path.join(folder, "consolidation.json"), encoding="utf-8") as f:
+            record = f.read()
+        with open(os.path.join(folder, "consolidation.json"), "w", encoding="utf-8") as f:
+            f.write(record.replace('"c"', json.dumps(UNIT)))        # even with a folder that names it
+        self.assertIn(json.dumps(UNIT), record.replace('"c"', json.dumps(UNIT)))
+        self.refuses("consolidate", UNIT, "--put-back", folder, says=("Not put back", "migration unit", "Nothing was changed"))
+
+    def test_putting_back_fails_midway(self):
+        for error in (OSError("disk full"), KeyboardInterrupt()):
+            with self.subTest(type(error).__name__):
+                folder = self.consolidated()
+                consolidated, real, calls = self.tree(), os.replace, []
+
+                def failing(a, b):
+                    calls.append(b)
+                    if len(calls) == 2:
+                        raise error
+                    return real(a, b)
+                os.replace = failing
+                try:
+                    code, out = self.run_tool("consolidate", "c", "--put-back", folder)
+                finally:
+                    os.replace = real
+                self.assertEqual(len(calls), 2, "the second file was never reached")
+                self.assertEqual(code, 1, out)
+                self.assertIn("Not put back", out)
+                self.assertIn(folder, out)
+                self.assertEqual(self.tree(), consolidated)
+                self.assertEqual(self.kept(), [folder])
+                code, out = self.run_tool("consolidate", "c", "--put-back", folder)     # and it can still be put back
+                self.assertEqual(code, 0, out)
+
+    def test_put_back_only_when_every_specification_is_as_the_consolidation_left_it_in_the_same_run(self):
+        """The comparison is made by the run that writes: nothing kept from an earlier run says that it was made."""
+        folder = self.consolidated()
+        self.refuses("consolidate", "c", "--put-back", folder, "--dry-run", code=2)
+        self.write("specs/" + CAP, self.read("specs/" + CAP) + "\nSince.\n")
+        self.refuses("consolidate", "c", "--put-back", folder, says="Not put back")
+        self.refuses("consolidate", "c", "--put-back", folder, says="Not put back")
+
+    def test_process_killed_while_it_puts_back(self):
+        """Putting back that cannot be undone: nothing more is claimed than for a consolidation, and what was kept stays."""
+        before = self.specs()
+        folder = self.consolidated()
+        with tempfile.TemporaryDirectory() as outside:
+            marker = os.path.join(outside, "first-file-is-in-place")
+            process = subprocess.Popen([sys.executable, "-c", self.CHILD, SCRIPT, self.root, folder, marker],
+                                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            try:
+                end = time.monotonic() + 20
+                while not os.path.exists(marker) and process.poll() is None and time.monotonic() < end:
+                    time.sleep(0.01)
+                there = os.path.exists(marker)
+            finally:
+                process.kill()
+                process.wait()
+        self.assertTrue(there, "the marker never came: the process was not killed where the test says")
+        self.assertEqual(process.returncode, -signal.SIGKILL)
+        self.assertEqual(self.kept(), [folder])
+        self.assertNotEqual(self.specs(), before)                       # one file is back, the others are not
+        done = subprocess.run([sys.executable, SCRIPT, "--root", self.root, "consolidate", "c", "--put-back", folder],
+                              capture_output=True, text=True)
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertIn("Not put back", done.stdout)
+        self.assertEqual(self.kept(), [folder])
+
+
 class Assigning(Case):
     """Requirement: Assigning identities and starting points."""
 

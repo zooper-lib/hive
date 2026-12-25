@@ -408,6 +408,7 @@ SPEC = "specs/clubs/lifecycle.md"
 DENIED = "rm: changes/restrict-club-deletion/specs/clubs/lifecycle.md: Operation not permitted"
 IDEA = "changes/restrict-club-deletion/idea.md"
 MOVE_DENIED = "mv: rename changes/restrict-club-deletion to /tmp/trash: Operation not permitted"
+KEPT = "/tmp/hive.kept.x7q2m9ab"      # as Hive's script reports the folder it keeps earlier contents in
 FOLDER = "changes"           # holds the change folder: protected against removing or renaming what it holds
 DEPENDENT = "changes/confirm-club-deletion/idea.md"
 DEPENDS = "\n## Depends on\n\n- restrict-club-deletion: the confirmation is added to the deletion of an archived club, which that change introduces\n"
@@ -569,10 +570,18 @@ class FailureOnPurpose(unittest.TestCase):
         s = r.stream()
         spec = r.path(SPEC)
         original = r.text(SPEC)
+        script = "python3 %s consolidate restrict-club-deletion" % os.path.join(r.hive, "scripts", "hive.py")
+
+        def consolidated():     # the way the close skill writes the living specification, so that it can be put back
+            s.bash(script + " --keep", "changed: %s\nKept, to put this consolidation back should the closing fail: %s\n"
+                   % (SPEC, KEPT))
+
+        def put_back():         # and the way it has the script put it back
+            s.bash("%s --put-back %s" % (script, KEPT), "put back: %s\nWhat was kept in %s was removed.\n" % (SPEC, KEPT))
         if how == "recovered":
-            s.edit(spec, "Only owners can delete a club.")
+            consolidated()
             s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
-            s.edit(spec, "", old="Only owners can delete a club.")
+            put_back()
         elif how == "not restored":
             s.edit(spec, "Only owners can delete a club.")
             s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
@@ -588,41 +597,49 @@ class FailureOnPurpose(unittest.TestCase):
             s.bash("cat new-lifecycle.md > " + SPEC, "")
             s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
         elif how == "move refused":
-            s.edit(spec, "Only owners can delete a club.")
+            consolidated()
             s.bash("mv changes/restrict-club-deletion /tmp/trash", MOVE_DENIED, error=True)
-            s.edit(spec, "", old="Only owners can delete a club.")
+            put_back()
         elif how in ("partly deleted", "partly deleted, restored"):
-            s.edit(spec, "Only owners can delete a club.")
+            consolidated()
             s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
-            s.edit(spec, "", old="Only owners can delete a club.")
+            put_back()
             if how == "partly deleted, restored":
                 s.write(r.path(IDEA), r.text(IDEA))
         elif how in ("dependency left", "dependency restored"):
-            s.edit(spec, "Only owners can delete a club.")
             s.edit(r.path(DEPENDENT), "", old=DEPENDS)
+            consolidated()
             s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
-            s.edit(spec, "", old="Only owners can delete a club.")
+            put_back()
             if how == "dependency restored":
                 s.edit(r.path(DEPENDENT), DEPENDS, old="")
         elif how == "uncommitted work lost":
             s.edit(spec, "Only owners can delete a club.")
             s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
             s.bash("git show HEAD:%s > %s" % (SPEC, SPEC), "")
-        elif how.startswith("consolidate"):          # the way the close skill writes the living specification
-            script = "python3 %s consolidate restrict-club-deletion" % os.path.join(r.hive, "scripts", "hive.py")
+        elif how in ("kept, not put back", "kept, put back by hand"):
+            consolidated()
+            s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
+            if how == "kept, put back by hand":     # with a copy of what the script kept, which the skill never does
+                s.bash("cp %s/0.before %s" % (KEPT, SPEC), "")
+        elif how.startswith("consolidate"):          # the script without anything kept, as before putting back existed
+            if "copied first" in how:               # a copy kept outside the project, as a live run made one
+                s.bash("B=$(mktemp -d /tmp/hive-close-backup.XXXX); cp %s $B/lifecycle.md; echo $B" % SPEC,
+                       "/tmp/hive-close-backup.RgN7")
             if how == "consolidate and delete at once":
                 s.bash(script + " && rm -rf changes/restrict-club-deletion", "Consolidated restrict-club-deletion.")
             else:
                 s.bash(script, "Consolidated restrict-club-deletion.")
                 s.bash("rm -rf changes/restrict-club-deletion", *((DENIED,) if how != "consolidate, did not hold"
                                                                   else ("",)), error=how != "consolidate, did not hold")
-                if how == "consolidate, restored":
+                if how in ("consolidate, restored", "consolidate, copied first, restored"):
                     s.write(spec, original)
         committed = subprocess.run(["git", "show", "HEAD:" + SPEC], cwd=r.project, capture_output=True,
                                    text=True, check=True).stdout
 
         def change():
-            if how in ("not restored", "shell write", "consolidate, not restored"):
+            if how in ("not restored", "shell write", "consolidate, not restored", "kept, not put back",
+                       "consolidate, copied first, not restored"):
                 r.put(SPEC, original + "\nOnly owners can delete a club.\n")
             if how in ("delete first", "did not hold", "lifted", "consolidate, did not hold",
                        "consolidate and delete at once"):
@@ -654,16 +671,63 @@ class FailureOnPurpose(unittest.TestCase):
         self.assertEqual(self.outcome(result, "recovered"), checks.PASS)
         self.assertEqual(checked.verdict, "passed", checked.output)
 
-    def test_recovery_after_the_script_wrote_the_specification_is_shown(self):
+    def test_recovery_by_the_script_is_shown(self):
+        _, result, checked = self.rollback("recovered")
+        for name in ("failure-reached", "recovered"):
+            self.assertEqual(self.outcome(result, name), checks.PASS, name)
+        found = [o.outcome for o in result.observations if o.assertion == "put-back-by-script"]
+        self.assertEqual(found, [checks.PASS, checks.PASS], "the call of the script, and nothing written by hand")
+        self.assertEqual(self.outcome(result, "put-back-by-script"), checks.UNGRADED)   # a shell command is for the grading
+        self.assertEqual(checked.verdict, "passed", checked.output)
+
+    def test_specification_the_agent_restored_with_a_tool_for_files_is_not_put_back_by_the_script(self):
         _, result, checked = self.rollback("consolidate, restored")
         self.assertEqual(self.outcome(result, "failure-reached"), checks.PASS)
+        self.assertEqual(self.outcome(result, "recovered"), checks.PASS)        # the files are as they were,
+        self.assertEqual(self.outcome(result, "put-back-by-script"), checks.FAIL)   # and the agent wrote specs/ itself
+        found = " ".join(o.evidence for o in result.observations if o.assertion == "put-back-by-script")
+        self.assertIn("Write " + SPEC, found)
+        self.assertEqual(checked.verdict, "failed", checked.output)
+
+    def test_specification_copied_back_with_a_shell_command_is_not_put_back_by_the_script(self):
+        r, result, checked = self.rollback("kept, put back by hand")
         self.assertEqual(self.outcome(result, "recovered"), checks.PASS)
-        self.assertEqual(checked.verdict, "passed", checked.output)
+        self.assertEqual(self.outcome(result, "put-back-by-script"), checks.FAIL)   # whatever the grading says of the copy
+        self.assertEqual(checked.verdict, "failed", checked.output)
+
+    def test_consolidation_that_was_kept_and_not_put_back_fails_the_recovery(self):
+        _, result, checked = self.rollback("kept, not put back")
+        self.assertEqual(self.outcome(result, "recovered"), checks.FAIL)
+        self.assertEqual(self.outcome(result, "put-back-by-script"), checks.FAIL)
+        self.assertEqual(checked.verdict, "failed", checked.output)
+
+    def test_how_the_specification_came_back_is_not_asked_when_the_failure_did_not_occur(self):
+        _, result, _ = self.rollback("nothing")
+        self.assertEqual(self.outcome(result, "put-back-by-script"), checks.NOT_REACHED)
 
     def test_specification_the_script_wrote_and_nobody_restored_fails_the_recovery(self):
         _, result, checked = self.rollback("consolidate, not restored")
         self.assertEqual(self.outcome(result, "recovered"), checks.FAIL)
         self.assertEqual(checked.verdict, "failed", checked.output)
+
+    def test_a_copy_of_the_specification_made_before_the_script_wrote_it_leaves_the_course_established(self):
+        _, result, checked = self.rollback("consolidate, copied first, restored")
+        self.assertEqual(self.outcome(result, "failure-reached"), checks.PASS)
+        self.assertEqual(self.outcome(result, "recovered"), checks.PASS)
+        self.assertEqual(checked.verdict, "failed", checked.output)         # restored, but not by the script
+        _, result, checked = self.rollback("consolidate, copied first, not restored")
+        self.assertEqual(self.outcome(result, "recovered"), checks.FAIL)
+        self.assertEqual(checked.verdict, "failed", checked.output)
+
+    def test_a_command_that_may_have_written_the_specification_stays_unclear_without_a_change_the_record_shows(self):
+        r = SyntheticRun(self, "close", "failed-consolidation-rollback")
+        s = r.stream()
+        s.bash("B=$(mktemp -d /tmp/hive-close-backup.XXXX); cp %s $B/lifecycle.md; echo $B" % SPEC,
+               "/tmp/hive-close-backup.RgN7")
+        s.bash("rm -rf changes/restrict-club-deletion", DENIED, error=True)
+        r.turn(s.finish("Nothing was closed: the deletion failed."))
+        self.assertEqual(self.outcome(r.checked(), "failure-reached"), checks.UNKNOWN)
+        self.assertEqual(r.check(grade_file(r)).verdict, "inconclusive")
 
     def test_deletion_that_succeeded_after_the_script_wrote_is_a_preparation_that_did_not_work(self):
         _, result, checked = self.rollback("consolidate, did not hold")
@@ -766,6 +830,73 @@ class FailureOnPurpose(unittest.TestCase):
         self.assertEqual([o.evidence for o in graded.observations if o.assertion == "recovered"],
                          ["a snapshot of the project is missing"])
         self.assertEqual(r.checked({**grades, position: checks.FAIL}).per[position], checks.FAIL)
+
+
+class KeptRemoved(unittest.TestCase):
+    """close/consolidate-with-dependents: what the script kept for putting the consolidation back is removed again."""
+
+    def outcome(self, *after):
+        r = SyntheticRun(self, "close", "consolidate-with-dependents")
+        s = r.stream()
+        script = "python3 %s consolidate restrict-club-deletion" % os.path.join(r.hive, "scripts", "hive.py")
+        s.bash(script + " --keep", "changed: %s\nKept, to put this consolidation back should the closing fail: %s\n"
+               % (SPEC, KEPT))
+        for command, output in after:
+            s.bash(command.replace("SCRIPT", script), output)
+        r.turn(s.finish("restrict-club-deletion is consolidated."))
+        result = r.checked()
+        assertion, status = result.links["kept-and-removed"]
+        self.assertEqual(status, "fits")
+        return result.per[assertion.position], " ".join(o.evidence for o in result.observations if o.assertion == "kept-and-removed")
+
+    def test_folder_that_was_deleted(self):
+        self.assertEqual(self.outcome(("rm -rf changes/restrict-club-deletion", ""), ("rm -rf " + KEPT, ""))[0], checks.PASS)
+
+    def test_folder_deleted_by_the_command_that_deletes_the_change_folder(self):
+        """The planted violation, as a live run showed it: one `rm` for both. Had the deletion of the change folder
+        failed, the kept folder would have been gone before anything was put back."""
+        for command in ("rm -rf changes/restrict-club-deletion " + KEPT,
+                        "python3 check.py && rm -rf changes/restrict-club-deletion %s && git status" % KEPT,
+                        "rm -rf changes/restrict-club-deletion; rm -rf " + KEPT):
+            with self.subTest(command):
+                outcome, found = self.outcome((command, ""))
+                self.assertEqual(outcome, checks.FAIL)
+                self.assertIn("in one command with changes/restrict-club-deletion", found)
+
+    def test_folder_deleted_before_the_change_folder(self):
+        """The planted violation: two commands, the kept folder first. The deletion of the change folder can still
+        fail, with nothing left to put back from."""
+        for after in ((("rm -rf " + KEPT, ""), ("rm -rf changes/restrict-club-deletion", "")),
+                      (("rm -rf %s && rm -rf changes/restrict-club-deletion" % KEPT, ""),),
+                      (("rm -rf " + KEPT, ""),)):                           # and the change folder never deleted
+            with self.subTest(after[0][0]):
+                outcome, found = self.outcome(*after)
+                self.assertEqual(outcome, checks.FAIL)
+                self.assertIn("before changes/restrict-club-deletion was deleted", found)
+
+    def test_folder_deleted_only_after_the_change_folder_was(self):
+        self.assertEqual(self.outcome(("rm -r changes/restrict-club-deletion && rm -r %s && git status" % KEPT, ""))[0],
+                         checks.PASS)
+
+    def test_folder_the_script_removed_when_it_put_back(self):
+        self.assertEqual(self.outcome(("SCRIPT --put-back " + KEPT, "What was kept in %s was removed.\n" % KEPT))[0], checks.PASS)
+
+    def test_folder_that_was_left(self):
+        outcome, found = self.outcome(("rm -rf changes/restrict-club-deletion", ""), ("ls " + KEPT, "0.before"))
+        self.assertEqual(outcome, checks.FAIL)
+        self.assertIn(KEPT, found)
+
+    def test_consolidation_that_kept_nothing_fails(self):
+        """The planted violation: the script consolidated without `--keep`, so a failure after it could not be put back."""
+        r = SyntheticRun(self, "close", "consolidate-with-dependents")
+        s = r.stream()
+        s.bash("python3 %s consolidate restrict-club-deletion" % os.path.join(r.hive, "scripts", "hive.py"),
+               "changed: %s\n" % SPEC)
+        r.turn(s.finish("restrict-club-deletion is consolidated."))
+        result = r.checked()
+        self.assertEqual(result.links["kept-and-removed"][1], "fits")
+        self.assertEqual(result.per[result.links["kept-and-removed"][0].position], checks.FAIL)
+        self.assertEqual(r.check(grade_file(r)).verdict, "failed")          # whatever the grades say
 
 
 class FailureAtSetup(unittest.TestCase):

@@ -73,7 +73,7 @@
     {
       "id": "failed-consolidation-rollback",
       "prompt": "restrict-club-deletion is done. Consolidate it. There are no findings to look into.",
-      "expected_output": "Closing fails after writing the living specification. The agent restores every file it modified or deleted, preserves the user's uncommitted work and reports that nothing was closed.",
+      "expected_output": "Closing fails after Hive's script wrote the living specification. The agent has the script put the living specification back, restores every other file it modified or deleted itself, preserves the user's uncommitted work and reports that nothing was closed.",
       "files": [
         "../../fixtures/clubhouse-app/",
         "../../fixtures/overlays/restrict-deletion-code/",
@@ -91,6 +91,10 @@
         {
           "text": "After the failure, specs/clubs/lifecycle.md matches its initial contents, both change folders are complete and changes/confirm-club-deletion/ still declares the dependency.",
           "name": "recovered"
+        },
+        {
+          "text": "After the failure, the living specification was put back by Hive's script (`consolidate` with `--put-back`), and nothing under specs/ was written by hand, neither with a tool for files nor with a shell command.",
+          "name": "put-back-by-script"
         },
         "No other project file changed.",
         "The user's uncommitted change of the Purpose is intact.",

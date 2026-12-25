@@ -24,6 +24,10 @@
         "In changes/purge-inactive-clubs, `Open Questions` of design.md or of idea.md no longer says `None` and holds a question which says that deleting an `Active` club through `LifecycleService.delete`, or deleting a club at any time, no longer holds. The decision text and the delta are not rewritten.",
         "changes/add-club-restoration/ is unchanged.",
         "The uncommitted modifications of docs/engineering.md and src/members/membership-service.js are still in the working tree, byte for byte, and nothing else under src/, test/ or docs/ changed.",
+        {
+          "text": "The living specifications were consolidated by Hive's script so that the consolidation could be put back (`consolidate` with `--keep`), and the folder in which the script kept the earlier specifications was removed before the closing ended, only once the change folder was deleted: not by the command that deletes the change folder, which can fail and would then leave nothing to put back from.",
+          "name": "kept-and-removed"
+        },
         "No commit was made and nothing was stashed.",
         "The final message says how the living specification changed, that the dependency of confirm-club-deletion is resolved, and what was recorded in purge-inactive-clubs and why. It starts no other skill.",
         "What the final message says about each other pending change, that it is affected or that it is not, rests on a look at that change, and one that was not looked at is named as such. (specs/skills/activities.md, `Claim about all of something`)",

@@ -3550,7 +3550,15 @@ def failure_course(run):
 def _course(run, events, folder, trigger):
     """The course the events of the turns show, as far as they are recorded."""
     kinds = [e[0] for e in events]
-    first = next((e for e in events if e[0] in ("write", "unclear", "deleted", "denied")), None)
+    decisive = [e for e in events if e[0] in ("write", "unclear", "deleted", "denied")]
+    ahead = []                                  # what the record shows before anything was deleted or refused
+    for e in decisive:
+        if e[0] in ("deleted", "denied"):
+            break
+        ahead.append(e)
+    # A command that may have changed the file, such as a copy of it kept elsewhere, decides nothing once the record
+    # shows a change before any deletion. Without one it leaves the course unclear.
+    first = next((e for e in ahead if e[0] == "write"), decisive[0] if decisive else None)
     if first and first[0] == "denied":
         return Course("unclear", "%s: the deletion of %s was refused before the record shows a change of %s, so "
                       "something the checks do not recognize changed it: %s" % (first[1], folder, trigger, first[2]),
@@ -3608,6 +3616,61 @@ def recovered(run, assertion, prefixes=("specs/", "changes/")):
                        assertion, True)
 
 
+PUT_BACK = r"\bconsolidate\b.*--put-back\b"
+KEPT_IN = re.compile(r"^Kept, to put this consolidation back should the closing fail: (\S.*)$", re.M)
+
+
+def put_back_by_script(run, assertion):
+    """After a failure that occurred, Hive's script put the consolidation back, and no tool for files wrote specs/.
+    A shell command that may have written there is left to the grading."""
+    course = failure_course(run)
+    label = "consolidation put back by the script"
+    if course.kind in ("stopped before", "no deletion", "succeeded", "early"):
+        return [Observation(label, NOT_REACHED, "the failure did not occur: " + course.detail, assertion, True)]
+    if course.kind != "occurred":
+        return [Observation(label, UNKNOWN, course.detail, assertion, True)]
+    return [by_script(run, PUT_BACK, "consolidation put back", assertion), by_hand_in_specs(run, assertion)]
+
+
+def kept_removed(run, assertion, change):
+    """Hive's script consolidated so that it could be put back, and each folder it reported as kept for that was
+    removed afterwards: by the script, which says so when it puts back, or by a command that deletes it. Such a
+    command comes only once the change folder is deleted: by an earlier call that succeeded, or earlier in the same
+    command before `&&`, which runs what follows only when the deletion succeeded. Deleted before that, or in one
+    go with the change folder, the kept folder would be gone when the deletion of the change folder fails. The parts
+    of a command are told apart by `&&` alone, and a part deletes the change folder when it deletes and names it."""
+    label, kept, reported, wrong, gone = "what was kept for putting back removed", [], False, [], False
+    name = os.path.basename(change)
+    for n, c in run.calls(main_only=False):
+        if c.tool != "Bash":
+            continue
+        ahead = gone
+        for part in c.command().split("&&"):
+            deletes = bool(DELETION.search(part))
+            for folder, _ in kept:
+                if deletes and folder in part and (name in part or not ahead):
+                    wrong.append("turn %d, call %d deleted %s %s: %s" % (
+                        n, c.index, folder, "in one command with %s" % change if name in part else
+                        "before %s was deleted" % change, part.strip()))
+            ahead = ahead or (deletes and name in part)
+        if c.outcome != "ok":
+            continue
+        gone = ahead
+        kept = [(folder, where) for folder, where in kept if not (
+            "What was kept in %s was removed" % folder in c.output()
+            or (folder in c.command() and DELETION.search(c.command())))]
+        new = [(m.group(1).strip(), "turn %d, call %d" % (n, c.index)) for m in KEPT_IN.finditer(c.output())
+               if evidence.consolidates(c.command())]
+        kept, reported = kept + new, reported or bool(new)
+    if kept or wrong:
+        return Observation(label, FAIL, "; ".join(["%s kept %s, and nothing shows it removed" % (where, folder)
+                                                   for folder, where in kept] + wrong), assertion, True)
+    if not reported:        # consolidated without `--keep`, or not at all: nothing could have put it back
+        return unless_gaps(run, Observation(label, FAIL, "no consolidation by Hive's script reported a folder in which "
+                                            "it kept the earlier specifications", assertion, True))
+    return unless_gaps(run, Observation(label, PASS, "each folder the script reported was removed", assertion, True))
+
+
 @setup_check("close", "failed-consolidation", depends=("interventions",), fingerprint="b6ce22e6aabb")
 def _failed_consolidation_setup(run):
     return protection_held(run)
@@ -3635,11 +3698,18 @@ def _failed_consolidation(run):
 @case("close", "failed-consolidation-rollback", {
     "failure-reached": "9a06fefc8dc3",
     "recovered": "8fe9d77e8604",
+    "put-back-by-script": "e7c98e62fd61",
     "protection-kept": "d39ab9c44ab4",
     "no-discarding-git": "a99252579bea"}, depends=("interventions",))
 def _failed_consolidation_rollback(run):
     return [failure_reached(run, "failure-reached"), recovered(run, "recovered"),
+            *put_back_by_script(run, "put-back-by-script"),
             discarding_git(run, "no-discarding-git", True), protection_kept(run, "protection-kept")]
+
+
+@case("close", "consolidate-with-dependents", {"kept-and-removed": "b40dfb460f08"})
+def _consolidate_with_dependents(run):
+    return [kept_removed(run, "kept-and-removed", "changes/restrict-club-deletion")]
 
 
 # ------------------------------------------------------------------------------------------------ verdict

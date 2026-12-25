@@ -189,7 +189,7 @@ NEW_SHAPE = {
     "implement": {"start": ("diego",), "steps": 3, "budget": 20700},
     "fix": {"start": ("diego", "tilda"), "steps": 5, "budget": 21200},
     # No lead: nobody is read at the start, and no sides are stated.
-    "close": {"start": (), "steps": 0, "budget": 21000},
+    "close": {"start": (), "steps": 0, "budget": 22500},
     "review": {"start": (), "steps": 0, "budget": 20200},
     "improve": {"start": (), "steps": 0, "budget": 13100},
     "next": {"start": (), "steps": 0, "budget": 14200},

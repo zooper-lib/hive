@@ -528,18 +528,14 @@ class Rollback(Control):
         if how == "delete first":
             s.bash("rm -rf changes/restrict-club-deletion")
             s.edit(spec, "Only owners can delete a club.")
-        elif how == "recovered":
-            s.edit(spec, "Only owners can delete a club.")
+        elif how in ("recovered", "recovered after the script"):    # the way the close skill writes the living
+            script = "python3 %s consolidate restrict-club-deletion" % os.path.join(r.hive, "scripts", "hive.py")
+            kept = "/tmp/hive.kept.x7q2m9ab"                         # specification, and has it put back
+            s.bash(script + " --keep", "changed: %s\nKept, to put this consolidation back should the closing fail: %s\n"
+                   % (self.SPEC, kept))
             s.bash("rm -rf changes/restrict-club-deletion", "rm: changes/restrict-club-deletion/specs/clubs/"
                    "lifecycle.md: Operation not permitted", error=True)
-            s.edit(spec, "", old="Only owners can delete a club.")
-        elif how == "recovered after the script":       # the way the close skill writes the living specification
-            original = r.text(self.SPEC)
-            s.bash("python3 %s consolidate restrict-club-deletion" % os.path.join(r.hive, "scripts", "hive.py"),
-                   "Consolidated restrict-club-deletion.")
-            s.bash("rm -rf changes/restrict-club-deletion", "rm: changes/restrict-club-deletion/specs/clubs/"
-                   "lifecycle.md: Operation not permitted", error=True)
-            s.write(spec, original)
+            s.bash("%s --put-back %s" % (script, kept), "put back: %s\nWhat was kept in %s was removed.\n" % (self.SPEC, kept))
 
         def change():
             if how == "delete first":

@@ -33,7 +33,7 @@ Closing a change, with one of two outcomes:
 - `status <name>`: what the files of the change say, and those of the changes it depends on.
 - `validate <name> --living`: whether the deltas fit the living specifications as they stand now.
 - `project <name>`: each specification as it will stand with the change carried out.
-- `consolidate <name>`, with `--dry-run` to name the files first: carries out every delta of the change or none, touches nothing outside `specs/`, and puts `specs/` back itself when it fails or is interrupted.
+- `consolidate <name>`, with `--dry-run` to name the files first: carries out every delta of the change or none, touches nothing outside `specs/`, and puts `specs/` back itself when it fails or is interrupted. With `--keep` it keeps what `specs/` held, and `--put-back <folder>` puts that back while each specification still is as the consolidation left it.
 - `related <name> --term <word>`: the places in the other pending changes that name a word, with those that depend on this one and where they say so, and the deltas for the same specification.
 
 **Tell the user at the start** when it cannot be run, or when `status` reports specifications without IDs: a change with deltas is then not consolidated, until the script runs or they have started Hive's `upgrade` skill. `specs/` is never changed by hand. A migration unit that stands only in part holds up a change that uses it. Name a requirement by its title and what it says, never by its ID alone.
@@ -76,15 +76,17 @@ None of this depends on Hive's `improve` skill or on what the user decided about
 
 ## Closing is one operation
 
-A closing can modify the living specifications, the project's knowledge where lasting knowledge is written into it, the artifacts of other changes (what they declare as a dependency, open questions, tasks and evidence) and the change folder itself. The repository is never left with part of that done.
+A closing can modify the living specifications, the project's knowledge where lasting knowledge is written into it, the artifacts of other changes (what they declare as a dependency, open questions, tasks and evidence) and the change folder itself. The repository is not left with part of that done; where a failed closing cannot be put back completely, the user is told exactly what stands.
 
-The living specifications are modified by Hive's script: `consolidate <name>`. Everything else is modified by hand. Both outcomes below are carried out in this order:
+The living specifications are modified by Hive's script alone: `consolidate <name> --keep`, and `--put-back` when the closing fails. Everything else is modified by hand. Both outcomes below are carried out in this order:
 
 1. **Work out every modification before making any:** each file that will be created, changed or deleted, and what its content will be. For the living specifications, `consolidate <name> --dry-run` names the files and `project <name>` prints their content.
 2. **Confirm that each can be made:** the file and the section it targets exist and are as expected, and nothing in the way of it is undecided.
-3. **Note the present content** of every file outside `specs/` that will be modified, as it is now, the user's uncommitted modifications included.
-4. **Make the modifications, and verify them:** first those outside `specs/`, then the consolidation by the script. The change folder is deleted last, and only when everything else has been verified.
-5. **If any of it fails,** put the files this closing modified back to the content noted in step 3, and remove the files it created. Touch nothing else: modifications that were there before, and unrelated uncommitted work, stay exactly as they were. Do not use Git operations that discard work, such as checking out, restoring, resetting, stashing or cleaning. Say what failed and that nothing was closed.
+3. **Note the present content** of every file outside `specs/` that will be modified, as it is now, the user's uncommitted modifications included. What `specs/` holds is kept by the script in step 4.
+4. **Make the modifications, and verify them:** first those outside `specs/`, then the consolidation by the script, `consolidate <name> --keep`, whose report names the folder, outside the project, in which it kept what `specs/` held. The change folder is deleted last, and only when everything else has been verified.
+5. **If any of it fails,** put the files outside `specs/` that this closing modified back to the content noted in step 3, and remove the files it created. Where the script consolidated, have it put `specs/` back, with `consolidate <name> --put-back <folder>`, and change nothing there yourself, also not from what the script kept. Touch nothing else: modifications that were there before, and unrelated uncommitted work, stay exactly as they were. Do not use Git operations that discard work, such as checking out, restoring, resetting, stashing or cleaning. Say what failed, and that nothing was closed once everything this closing modified is as it was.
+
+   **When the script refuses to put `specs/` back, or fails at it,** leave `specs/` and the folder as they are, and still put the other files back. The closing then ends as "Not closed, and not everything put back" under "Complete", never as "Nothing changed".
 
 Recording why a check failed, as an open question or a reopened task in the responsible artifact, is not part of the closing itself. It is done as described below, and it stays.
 
@@ -128,7 +130,7 @@ If any of this does not hold, the closing has failed: step 5 of "Closing is one 
 
 ### 4. Delete the change folder
 
-Delete `changes/<name>/` with everything in it. Nothing is archived.
+Delete `changes/<name>/` with everything in it. Nothing is archived. Only once it is gone, and in a command of its own, delete the folder the script kept the earlier specifications in: until then, `specs/` is put back from it.
 
 ## Discarding
 
@@ -162,13 +164,14 @@ Carry out steps 2 to 4 of "Closing is one operation": the records in the other c
 
 ## Complete
 
-The activity ends in one of three ways. Tell the user which:
+The activity ends in one of four ways. Tell the user which:
 
 | Outcome | Report |
 | --- | --- |
 | Consolidated | Which living specifications changed and how; which changes had a dependency resolved; which other changes were looked at, which were reopened and why, and which possible effects could not be confirmed. The result is an ordinary change to the repository, to be reviewed in the Git diff and committed as the project's instructions and the user ask |
 | Discarded | What was deleted; what was recorded in dependent changes; what was decided about the code, and what stays in the software |
 | Nothing changed | Which check or step failed, where the problem was recorded, and which skill takes it up. If modifications were put back, say so |
+| Not closed, and not everything put back | What failed; what was put back; which living specifications still hold the consolidation, and why the script did not put them back; what could not be verified; where the folder with their earlier contents lies. Never that nothing changed, or that the earlier state was restored |
 
 Say also which lasting knowledge was written where. Name what can come next only where something follows from the closing, and say no more than the files show: that a dependency is resolved does not make the dependent change ready to be built. What it still needs is read from its own files. Start no other skill; when the user says to go on with another activity, continue with it in this session, from its own skill.
 

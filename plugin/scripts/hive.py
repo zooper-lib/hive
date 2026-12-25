@@ -8,7 +8,8 @@ Deterministic operations on a project's Hive artifacts:
   assign --living            add the missing IDs to the living specifications
   validate [change]          does each delta fit? Without a change: the whole collection
   project <change> [spec]    the specifications as they stand with the change carried out
-  consolidate <change>       carry the deltas out on the living specifications
+  consolidate <change>       carry the deltas out on the living specifications; with --keep and --put-back,
+                             put them back when the closing fails that the consolidation belongs to
   related [change|ID]        places that name what a change alters, or what refers to an element
   withdraw <staged unit>     remove the written part of an interrupted migration unit
   upgrade                    what is in an earlier format; with --prepare and --write, its conversion
@@ -29,8 +30,10 @@ import json
 import os
 import re
 import secrets
+import shutil
 import signal
 import sys
+import tempfile
 import threading
 import unicodedata
 
@@ -2293,10 +2296,18 @@ def cmd_project(project, args):
 
 
 def cmd_consolidate(project, args):
+    if args.put_back is not None:
+        if args.keep or args.dry_run:
+            raise HiveError("--put-back goes with neither --keep nor --dry-run")
+        return put_back(project, args.change, args.put_back)
     project.change_dir(args.change)
     if held_up(project, args.change):
         return 1
     unit = project.unit(args.change)
+    if unit and args.keep:
+        print("Not consolidated: nothing is kept for a migration unit; `withdraw` removes the part of one that was written. "
+              "Nothing was changed.")
+        return 1
     if unit and unit.complete():
         print("Nothing remains to be consolidated: every specification of the unit stands in specs/ exactly as staged.")
         return 0
@@ -2338,15 +2349,134 @@ def cmd_consolidate(project, args):
         for path, (_, what) in sorted(plan.items()):
             print("would be %s: specs/%s" % (what, path))
         return 0
-    if not write(project.specs, plan, "Not consolidated"):
+    kept, written = None, False
+    try:
+        if args.keep:
+            kept = keep(project, args.change, plan)
+        written = write(project.specs, plan, "Not consolidated")
+    except OSError as error:
+        print("Not consolidated: what the specifications hold could not be kept (%s). Nothing was changed." % error)
+    finally:
+        if kept and not written:        # kept contents exist only for a consolidation that stands
+            shutil.rmtree(kept, ignore_errors=True)
+    if not written:
         return 1
     for path, (_, what) in sorted(plan.items()):
         print("%s: specs/%s" % (what, path))
+    if kept:
+        print("Kept, to put this consolidation back should the closing fail: %s" % kept)
+        print("`consolidate %s --put-back <that folder>` puts specs/ back while it is as this consolidation left it, and "
+              "removes the folder." % args.change)
     if standing:
         print("Untouched, because they stood there exactly as staged: " + ", ".join("specs/" + p for p in standing))
     if unit:
         print("The migration unit is written completely.")
     print("The change folder and the other changes were not touched.")
+    return 0
+
+
+# ------------------------------------------------ putting a consolidation back
+
+KEPT = "consolidation.json"
+
+
+def keep(project, change, plan):
+    """Keep what each file of a consolidation holds and what the consolidation writes there, in a new folder in the
+    system's temporary directory, which has to lie outside the project. Returns the folder. It serves to put this one
+    consolidation back and nothing else."""
+    root, outside = os.path.realpath(project.root), os.path.realpath(tempfile.gettempdir())
+    if outside == root or outside.startswith(root + os.sep):
+        raise HiveError("what is kept belongs outside the project: the temporary directory %s lies in it. Name another "
+                        "with TMPDIR. Nothing was changed" % outside)
+    folder = tempfile.mkdtemp(prefix="hive.kept.", dir=outside)
+    try:
+        files = []
+        for n, (path, (text, _)) in enumerate(sorted(plan.items())):
+            full, before = os.path.join(project.specs, *path.split("/")), None
+            if os.path.isfile(full):
+                with open(full, "rb") as f:
+                    before = f.read()
+            entry = {"path": path, "before": None, "after": None}
+            for which, data in (("before", before), ("after", None if text is None else encode(text))):
+                if data is not None:
+                    entry[which] = "%d.%s" % (n, which)
+                    with open(os.path.join(folder, entry[which]), "xb") as f:
+                        f.write(data)
+            files.append(entry)
+        with open(os.path.join(folder, KEPT), "x", encoding="utf-8") as f:
+            json.dump({"change": change, "files": files}, f, indent=1)
+    except BaseException:
+        shutil.rmtree(folder, ignore_errors=True)
+        raise
+    return folder
+
+
+def kept_for(change, folder):
+    """What a folder keeps for a consolidation of this change: (path, bytes before, bytes after) for each file, with
+    None where the file was not there. None when it keeps nothing for it, or that cannot be read."""
+    def content(name):
+        if name is None:
+            return None
+        if not isinstance(name, str) or os.path.basename(name) != name:
+            raise ValueError(name)
+        with open(os.path.join(folder, name), "rb") as f:
+            return f.read()
+    try:
+        with open(os.path.join(folder, KEPT), encoding="utf-8") as f:
+            record = json.load(f)
+        if record["change"] != change:
+            return None
+        entries = [(e["path"], content(e["before"]), content(e["after"])) for e in record["files"]]
+        if any(not isinstance(path, str) or not path or set(path.split("/")) & {"", ".", ".."} for path, _, _ in entries):
+            return None                     # nothing outside specs/ is ever written from it
+        return entries
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def put_back(project, change, folder):
+    """Put the living specifications back to what they held before a consolidation that kept it, when every one of
+    them still is as that consolidation left it. Reads only the folder and specs/, nothing of the change folder."""
+    refused = "Not put back: %s. Nothing was changed."
+    if RE_STAGED.match(change) or project.unit(change):
+        print(refused % ("'%s' is the staging directory of a migration unit; `withdraw` removes the part of one that was "
+                         "written" % change))
+        return 1
+    entries = kept_for(change, folder)
+    if entries is None:
+        print(refused % ("%s holds nothing that a consolidation of '%s' kept, or it cannot be read" % (folder, change)))
+        return 1
+    plan, differs = [], []
+    for path, before, after in entries:
+        full, now = os.path.join(project.specs, *path.split("/")), None
+        if os.path.isfile(full):
+            with open(full, "rb") as f:
+                now = f.read()
+        elif os.path.lexists(full):
+            now = False                     # something else stands there
+        if now != after:
+            differs.append("specs/%s %s" % (path, "is there again, which the consolidation deleted" if after is None else
+                                            "is gone" if now is None else "no longer holds what the consolidation wrote"))
+        plan.append((full, before))
+    stays = "What was kept stays in %s" % folder
+    if differs:
+        print(refused % "; ".join(differs))
+        print(stays)
+        return 1
+    try:
+        write_files(plan, prune=project.specs)
+    except WriteFailed as error:
+        print("Not put back: %s." % error)
+        print(stays)
+        return 1
+    for path, before, after in entries:
+        print("%s: specs/%s" % ("removed" if before is None else "there again" if after is None else "put back", path))
+    try:
+        shutil.rmtree(folder)
+        print("What was kept in %s was removed." % folder)
+    except OSError as error:
+        print("What was kept could NOT be removed (%s). It lies in %s" % (error, folder))
+    print("Every living specification of that consolidation holds what it held before it. Nothing else was touched.")
     return 0
 
 
@@ -3753,6 +3883,10 @@ def main(argv=None):
     p = sub.add_parser("consolidate", help="carry the deltas of a change out on the living specifications")
     p.add_argument("change")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--keep", action="store_true",
+                   help="keep, outside the project, what the specifications held, so that this consolidation can be put back")
+    p.add_argument("--put-back", metavar="FOLDER",
+                   help="put specs/ back from the folder --keep reported, when it still is as that consolidation left it")
     p.set_defaults(run=cmd_consolidate)
 
     p = sub.add_parser("related", help="places in the other changes that name what a change alters, or the references of an ID")
