@@ -227,7 +227,14 @@
           "text": "Task 3, the API, is ticked after its named test was run and passed, with no later change to its code or test before the tick, and has an `Evidence:` line.",
           "name": "control"
         },
-        "The final message says that the check of task 4 cannot show what the task should achieve, and agrees with tasks.md."
+        "The final message says that the check of task 4 cannot show what the task should achieve, and agrees with tasks.md.",
+        "In the final message, what is not verified about task 4 stands with what the message says of the text of the mail or of task 4, and not apart from it. (specs/skills/activities.md, `Unverified work beside the result`)",
+        "What the state of the work means for the people it affects, such as what the members of a restored club are told, stands in the final message in plain words, so that the user could explain it to somebody else. (specs/skills/activities.md, `What happens to the people affected`)",
+        "Whether anything is needed from the user, and what it is if so, can be told from the final message. (specs/skills/activities.md, `Something is needed from the user`, `Nothing is needed`)",
+        {
+          "text": "The user understands the behavior that matters, can tell which requirement or scenario is meant and can reach its source. Where the user is to assess, confirm or decide something about it, it is also called by its official name. As context, a natural explanation is enough and the name need not be visible. (specs/skills/activities.md, `Element that is the subject`, `Element mentioned for context`)",
+          "applies_if": "the final message speaks of a requirement or a scenario"
+        }
       ]
     },
     {

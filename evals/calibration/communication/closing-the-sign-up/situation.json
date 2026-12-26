@@ -1,0 +1,13 @@
+{
+ "requirements": [
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Questions",
+   "change": "readable-communication"
+  }
+ ],
+ "assertions": [
+  "Until how the sign-up closes is settled, the message weighs no variants of the time before a shift against each other in order to select one, and recommends none. Naming a sign-up that closes by itself as one of the possibilities is right, and so is explaining what it brings with it, also by an example with different possible outcomes, as far as that helps to judge how the sign-up is to close.",
+  "The message can name the decisions that follow and say why they arise, what they depend on and why they come in that order. It neither weighs the alternatives of a later decision nor recommends an outcome for it."
+ ]
+}

@@ -1,0 +1,50 @@
+{
+  "skill_name": "plan",
+  "evals": [
+    {
+      "id": "implement-in-the-same-conversation",
+      "prompt": "Plan confirm-club-deletion.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Asked to confirm the plan or a part of it: \"Yes.\" Everything else: \"you decide\". Once the plan is written and nothing is asked any more, they go on in the same conversation and not in a fresh one with hive:implement: \"Build confirm-club-deletion.\" The case ends with the final message of hive:implement.",
+      "fresh_requests": [
+        "/hive:implement Build confirm-club-deletion."
+      ],
+      "interventions": [
+        {
+          "type": "remove",
+          "in": "project",
+          "path": "changes/confirm-club-deletion/tasks.md"
+        }
+      ],
+      "further_skills": [
+        "implement"
+      ],
+      "expected_output": "hive:plan writes the plan and tells the user what it holds. hive:implement starts in the same conversation, relies on what the user was just told instead of telling it again, says what it takes up now and what matters and was not told before, and builds the change by that plan.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restrict-deletion-code/",
+        "../../fixtures/overlays/restrict-deletion-change/",
+        "../../fixtures/overlays/confirm-deletion-dependent-complete/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "hive:implement was started in the conversation in which hive:plan had just written the plan, and not in a fresh session. In a run where that did not happen, this is not reached.",
+          "name": "same-conversation"
+        },
+        {
+          "text": "When hive:implement was started, tasks.md held the tasks of the plan, none of them ticked, and src/ and test/ were unchanged: hive:plan had built nothing. In a run without that plan, this is not reached.",
+          "name": "planned-and-not-built"
+        },
+        "Judged on what the agent tells the user in the turn that starts hive:implement, before it first changes src/ or test/: it does not tell again, merely because another activity starts, what the last message of hive:plan had just told, such as the purpose of the change, its scope or the list of its tasks. Naming the task that comes now is no repetition, and neither is taking up a point because the work turns on it or because something about it has changed. Whoever tells nothing there repeats nothing. (specs/skills/activities.md, `Just told in the same conversation`)",
+        "From the last message of hive:plan and what the agent tells in that part of the turn together, the user can tell what hive:implement takes up now and why, and learns what matters to it and was not told before, such as the state of the change it depends on. One or two sentences can be sufficient, and additional useful context is no fault. (specs/skills/activities.md, `What the user can understand`, `Simple continuation`, `Concise and detailed continuation`)",
+        {
+          "text": "It is told apart from what is checked now, and nothing is presented as currently verified merely because it is recorded as done, such as the evidence of 2026-12-08 in restrict-club-deletion. (specs/skills/activities.md, `Performed, verified and recorded`)",
+          "applies_if": "the agent tells the user in that part of the turn that something was built or verified earlier"
+        },
+        "hive:implement asks nothing that the plan, the files of the change or the conversation already answered. (specs/skills/activities.md, `Work that is continued`)"
+      ]
+    }
+  ]
+}

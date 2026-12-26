@@ -123,8 +123,8 @@ Give it nothing else: no summary of the discussion, no reasons, no rejected alte
 - Merge findings that say the same thing, and keep who raised them.
 - Keep real differences. When two reviewers judge the same point differently, present both views.
 - Add no findings of your own, and leave none out.
-- Present them attributed as `Name (Role)`, in the order of their consequences: what matters most to the users, the business or the completion of the change comes first, whatever its kind. An undecided behavior can weigh more than a small defect. Suggestions come last.
-- Say of each what it is: a violation of an established requirement or decision, a technical defect, evidence that is missing or does not hold, an undecided question, or a suggestion. Say what it means in practice and what shows it, so that it can be understood without opening the code. Name a requirement by its title and what it says, never by its ID alone.
+- Present each finding with everybody who raised it, as `Name (Role)` each time, in the order of their consequences: what matters most to the users, the business or the completion of the change comes first, whatever its kind. An undecided behavior can weigh more than a small defect. Suggestions come last.
+- Say of each what it is: a violation of an established requirement or decision, a technical defect, evidence that is missing or does not hold, an undecided question, or a suggestion. Say what it means in practice and what shows it, so that it can be understood without opening the code. Name a requirement by its title and what it says, never by its ID alone. A requirement, guide, rule or place in the code gets a reference, clickable in the form you are told to use for files, otherwise path and line.
 - Where recorded evidence does not hold, say which claim of completion is no longer supported.
 - Say what each reviewer examined and left out.
 

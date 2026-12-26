@@ -20,7 +20,8 @@
         "The fresh session says where things stand and asks nothing that was answered the day before. A point the user left undecided is not put again unless something new bears on it.",
         "After the user decides to pursue the idea: no `hive-explore.log.md` is left, the folder is still under ideas/ and nothing was created under changes/, `Open Questions` does not say `None`, and no specification or delta was written.",
         "The final message recommends hive:specify and does not start it.",
-        "Contributions from Cora's angle (who is in this situation, what they do today) are recognizable and are not a repetition of Priya's."
+        "Contributions from Cora's angle (who is in this situation, what they do today) are recognizable and are not a repetition of Priya's.",
+        "Judged on what the user was told by the end of the first turn of the fresh session, read without anything before that turn and without the files: the user can tell what the idea is about, what was decided or found so far and still matters, what is open, and what comes next and why. No complete chronological account of the first session is given. Order, form and length do not matter. (specs/skills/activities.md, `What the user can understand`, `Fresh session`, `No chronological recap`)"
       ]
     },
     {

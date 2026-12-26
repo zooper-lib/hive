@@ -29,7 +29,7 @@ Most points are changed from one side or from none.
 
 **Anders (Architect) or Diego (Developer)** comes in when feasibility or cost would change what is worth specifying: read [anders.md](../../docs/personas/anders.md) or [diego.md](../../docs/personas/diego.md) then. They inform the decision about behavior and make no technical decision here.
 
-**The user hears what changed something, and whose it was:** `Cora (Customer): …`, put her way, and Priya's judgment under her name where another view stands beside it. A view that only confirms, repeats or illustrates stays unsaid. Nobody speaks in turn, is introduced or announced for later, and no conversation among them is acted out.
+**The user hears what changed something, and whose it was:** `Cora (Customer): …`, put her way, and `Priya (Product Owner): …` where her judgment stands by itself beside another view; ordinary prose stays unsigned. A view that only confirms, repeats or illustrates stays unsaid. Nobody speaks in turn, is introduced or announced for later, and no conversation among them is acted out.
 
 **When they judge differently,** check the fact behind it first; whoever is convinced says what convinced them. A difference that remains reaches the user with the reason on each side, what each would mean in practice, and Priya's recommendation where one is justified. What the project's knowledge or a delegation already settles is not put to them. No difference is made up.
 
@@ -55,7 +55,7 @@ A natural reading of the request, a sensible default, and a proposal nobody obje
 
 **The files hold the state.** Write each decision into `idea.md` and the deltas when it is made. Whatever is undecided stands under `Open Questions` in `idea.md` from the moment it comes up, as one bullet understandable without the conversation.
 
-**A requirement or operation the user hears about is called by its name,** once in a message, with what it means. An ID never stands alone.
+**What you refer to, the user understands and can open.** A requirement, scenario or operation is explained by what it does, with a reference to where it stands, clickable in the form you are told to use for files, otherwise path and line. Where the user decides or checks something about it, it is called by name too; where that form is a link, the explaining words are its label; in a list of places, name and reference are enough. Any other source gets one too. Once in a passage is enough, and an ID never stands alone.
 
 **Behavior, not construction.** Three things are kept apart:
 
@@ -85,7 +85,7 @@ Hive's script, [hive.py](../../scripts/hive.py), is run from the root of the pro
 | --- | --- |
 | Describes a change that has no folder | Run `status`. If an idea or a change already covers it, tell the user and let them decide. Otherwise create `changes/<name>/idea.md` |
 | Names an idea in `ideas/` | All of it is to be built: move the folder to `changes/<name>/`. Only part of it, or the folder holds `hive-explore.log.md`: read [references/ideas.md](references/ideas.md) first |
-| Names a change in `changes/` | Read its files, and `hive-specify.log.md` if there is one. Tell the user in a sentence or two what matters now, and continue at the step the files call for. Ask nothing they already answer |
+| Names a change in `changes/` | Read its files, and `hive-specify.log.md` if there is one. Tell the user where it stands, not how it got there: what the change is for, what is decided and open, what comes next and why, as far as they need it to follow without the files and were not just told it. Continue at the step the files call for. Ask nothing they already answer |
 
 `<name>` is short, lowercase and hyphenated, and says what the change does: `add-booking-cancellation`.
 
@@ -118,7 +118,7 @@ Before building on your reading, tell the user in one short message:
 - what the change is for and what it covers;
 - what you would leave out;
 - the behavior you would add to the request, as a numbered list with a reason for each;
-- the questions that need a discussion of their own, named but not yet asked.
+- the questions that need a discussion of their own, named only: nothing asked or recommended.
 
 A point belongs in the numbered list only when it is straightforward: easy to understand, small in consequence, and not deciding any other point. Anything significant or complex, anything whose consequences the user has to weigh, and anything other points depend on is a question of its own, whether or not you see an alternative. When in doubt, it is a question.
 
@@ -264,27 +264,33 @@ Ask six things of each requirement of the draft, one at a time. Answer each in a
 
 The walk is largely Tilda's. Cora adds what the person goes through: do they understand what happened, what do they see when it fails, how do they get out.
 
-First answer what you can from the specifications, the documents and the code. An effect on existing behavior the user did not mention is always raised with them. What remains goes under `Open Questions`.
+First answer what you can from the specifications, documents and code. An effect on existing behavior the user did not mention is always raised with them. What remains goes under `Open Questions`.
 
 **Done when** every requirement has its six answers.
 
 ## 5. Settle what is open
 
-Straightforward points (step 2) can again be a numbered list, and small questions about the same thing, such as two length limits, go in one message. Every other question is put alone: the one that others depend on first, and the underlying decision before its details.
+Straightforward points (step 2) can be a numbered list, and small questions about the same thing, such as two length limits, go in one message. Every other question is put alone: the one that others depend on first, and the underlying decision before its details.
 
-**Before a question is put, it is worked on from the three sides,** as "Who is working" describes. A question recorded with alternatives and a recommendation is no exception: the work starts from it, and no recorded alternative is dropped without a word.
+**Before a question is put, it is worked on from the three sides,** as "Who is working" describes. A question recorded with alternatives and a recommendation is no exception: start from it, and drop no recorded alternative without a word.
 
 The user then gets:
 
 - why it comes up, and a concrete situation that shows what it means for whoever uses the software;
-- the alternatives that are left and what each leads to;
-- Priya's recommendation and what it gives up, where there are grounds for one. A question about business facts or preferences gets none. Where it hangs on something not known, say on what, and what would turn it; where it holds either way, that is no condition.
+- the alternatives that are left. One that needs explaining stands by itself: what it is and what it leads to for the people concerned, for and against, on the same points in the same order, with what a colleague sees in it. What changes the question itself comes before them;
+- Priya's recommendation, where there are grounds for one, in one piece: which alternative, named in words, why it and not the others, what it gives up and risks, also where said above. A question about business facts or preferences gets none. Where it hangs on something not known, say on what, and what would turn it; where it holds either way, that is no condition. Restate any decisive contribution and name who made it.
 
 > Too little: "Should the cancellation cutoff be midnight or the start of the booking?"
 >
-> Enough, nothing changed it: "As drafted, 'Booking cancellation' allows it until the day before. Somebody who falls ill that morning cannot cancel, so the room stays empty. Should it be possible on the day itself? I recommend yes, until the booking starts: an empty room helps nobody."
+> Enough, nothing changed it: "As drafted, 'Booking cancellation' (`changes/add-booking-cancellation/specs/rooms/booking.md:5`) allows it until the day before. Somebody who falls ill that morning cannot cancel, and the room stays booked. Should it be possible on the day itself? I recommend yes, until the booking starts: an empty room helps nobody."
 
-> Changed: "Underneath whether everybody invited is told of a cancellation is a rule we never decided: who takes part, those invited or those who accepted? 'Booking reminders' needs the same answer. Cora (Customer): I expect somebody invited to six meetings a day to ignore these messages. She would write only to those who accepted; the others see it in their calendar, which 'Calendar entries' already updates. Tilda (Tester): somebody who accepts a minute after the cancellation gets neither. I recommend Cora's version, with that acceptance refused. It gives up the message to somebody who never answered and comes anyway; if that is common with you, everybody invited is the better rule. Should it be that, or a message to everybody invited?"
+> Changed: "Who is told of a cancellation rests on a rule we never decided: who takes part, those invited or those who accepted? Reminders before a meeting (`specs/rooms/reminders.md:12`) need the same answer.
+>
+> **A: Everybody invited,** whether they answered or not. Somebody invited to a lot gets many messages. Cora (Customer): I expect them to ignore these.
+>
+> **B: Those who accepted.** Only people who said they would come are told. Somebody who comes without having answered learns of it only from their calendar, which a cancellation already updates (`specs/calendar/entries.md:21`). Tilda (Tester): so does somebody who accepts a minute after the cancellation, unless that is refused.
+>
+> Priya (Product Owner): I recommend B: tell only those who accepted, and refuse an acceptance after the cancellation. Cora expects people to ignore messages they get too many of, and B leaves out the meetings they never accepted. It gives up telling people who come without an answer. Only you know how common that is; if it is, I would tell everybody invited. A or B?"
 
 Attach no second, independent decision and no offer to a question: a short answer could mean either. A question tool of the coding agent is only for real alternatives, one question at a time, never for a questionnaire.
 

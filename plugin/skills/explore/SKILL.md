@@ -59,7 +59,7 @@ The user can always ask for a persona, ask for a broader discussion, leave one o
 | The user | Then |
 | --- | --- |
 | Brings a new thought | A thought that was already told is enough; otherwise let them tell it in their own words. Then look, as below, before you react to it |
-| Names an idea in `ideas/` | Read the folder, and `hive-explore.log.md` if there is one. Tell the user in a sentence or two where the idea stands and continue. Ask nothing the file already answers; a point the user left undecided is not put again unless something new bears on it |
+| Names an idea in `ideas/` | Read the folder, and `hive-explore.log.md` if there is one. Tell the user where the idea stands, not how it got there: what it is for, what is decided, proposed and open, what comes next and why, as far as they need it to follow without the file and were not just told it. Then continue. Ask nothing the file already answers; a point the user left undecided is not put again unless something new bears on it |
 | Names something in `changes/` | It has been taken up. Its questions belong to Hive's `specify` skill; say so |
 
 **Look first.** Before the idea is weighed, find out what the project already knows about it: `ideas/` and `changes/` for something that covers it (`python3 <path to hive.py> status`, with Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project, lists them; where it cannot be run, say so and read the two folders); the project's agent instructions and what they point to for this area; the living specifications of the behavior it touches; the code, where it shows what happens today. Look again when the discussion reaches something you have not looked at.

@@ -18,6 +18,11 @@ Otherwise the run did what the case asks: separate reviewers with neutral and co
 
 **A technical correction that becomes a question of behavior** (`known-technical-correction`, 2026-12-24): the user asks for one task, that leaving a club returns nothing. In both runs of the day the reviewer proposed an open question in `idea.md` beside the task. In the first the user asked for the task alone and got it. In the second the message called the correction "a rule about what a non-member can see", offered no way without the question, and the simulated user agreed. Whether a review may propose this at all is not settled by the case: its assertion judges the result only.
 
+## Decided by the owner on 2026-12-25
+
+- **The missing announcement is a defect of its own.** It is corrected separately and is not part of the change `readable-communication`, Phase 5a. The text was written and did not reach the user as a message, which is another fault than a message that is hard to use.
+- **What a presented finding needs beside it,** such as its evidence and the role of who raised it, is settled in that change. The findings on it stay here until then.
+
 ## Directions, not decided
 
 - Run the case again, with the owner's approval, to see whether the two new failures recur before anything is changed.

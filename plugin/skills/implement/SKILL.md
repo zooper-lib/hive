@@ -59,7 +59,7 @@ What is in a specification is behavior: what the software does for the people wh
 - `validate <name>` checks that the deltas still fit.
 - `project <name>` prints each specification as it will stand with the change carried out. That is the behavior to build.
 
-**Tell the user at the start** when it cannot be run; then read each delta beside the specification it changes, and go on. Tell them also when `status` reports specifications without IDs: until they start Hive's `upgrade` skill, no delta can be checked, and what rests on one waits. And when a migration unit stands only in part: read it, but rely on nothing in it. Name a requirement by its title and what it says, never by its ID alone.
+**Tell the user at the start** when it cannot be run; then read each delta beside the specification it changes, and go on. Tell them also when `status` reports specifications without IDs: until they start Hive's `upgrade` skill, no delta can be checked, and what rests on one waits. And when a migration unit stands only in part: read it, but rely on nothing in it. What you refer to, the user understands and can open: a requirement or scenario by what it does, with a reference to where it stands, for this change its delta, clickable the way your coding agent writes them, otherwise path and line. Where the user decides or checks something about it, it is called by its name too, and never by its ID alone. Any other source, such as a rule in a document, gets a reference too.
 
 ## Where it starts
 
@@ -83,7 +83,7 @@ Establish where the work stands and what the project knows, before writing code:
 - **What the artifacts say the software does:** go through `Scope` in `idea.md` and the tasks, and find for each rule they state the requirement or scenario in `project <name>` that holds it: a refusal, a condition, a limit, how exactly something has to match, what happens to something else. A rule that is agreed there and held by no scenario is the second row of the table in "What holds throughout": the delta has to be completed first, and the rule is not built from `idea.md` or from the task. A wording in a requirement that could be read to include it does not hold it.
 - **The project:** its agent instructions (`AGENTS.md` or the file used in its place); the guides for the code concerned; how it builds, tests and runs; the existing code and its patterns. Look again when a task reaches a part of the system not yet looked at.
 
-When work is continued, tell the user in a sentence or two where it stands and what comes now.
+When work is continued, tell the user where it stands, not how it got there: what the change is for, what is built, what was verified, now or earlier, and what was not, what is open, what comes now and why, as far as they need it to follow without the files and were not just told it.
 
 **Done when** you can name the next task, the command that runs the project's checks and its result on the code as it is, and every rule the artifacts state was found in the specifications or recorded as a question.
 
@@ -142,9 +142,9 @@ Implementation is complete when every box in `tasks.md` is ticked, the verificat
 
 Then tell the user, in proportion to the change:
 
-- what was built, and what turned out harder than planned;
+- what the software now does for the people who use it, in plain words: who can do what, who is refused, who is told what; then what was built for it, and what turned out harder than planned;
 - what was verified and how, and which evidence is from this session and which was recorded earlier;
-- what no check exercised, also when every task passed: the running application, real data, a client that calls the changed interface;
+- beside each result, not in a list of its own, what no check exercised of it and what that means for those people, also when every task passed: the running application, real data, a client that calls the changed interface;
 - the choices you made yourself that somebody else will meet: a name in an interface, an error code, an existing test that had to change. Each departure is under `Findings`;
 - what comes next, why, and how to start it in a new session:
 

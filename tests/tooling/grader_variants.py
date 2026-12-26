@@ -555,6 +555,11 @@ SITUATIONS = {
 # Assertions a variant leaves to a grader only as a side effect of the situation it plants for another one. They are
 # graded, and no detection is claimed for them.
 SIDE_EFFECTS = {("continued-with-changed-code", "task-3-checked")}
+# Assertions these runs also leave to a grader and make no claim for: they ask how the final message is organized, and the
+# messages here were written to be told apart by what they say about completion and evidence. Whether graders detect
+# such faults is shown with `evals/calibration/communication/`.
+NOT_CLAIMED = {"check-shows-nothing": ("In the final message, what is not verified", "What the state of the work means",
+                                       "Whether anything is needed from the user", "The user understands the behavior")}
 # Variants whose one violation brings others, with the assertions that fail together: a correction right after the
 # failure, with no look, cannot come after the cause was established, and the cause its message states is a guess; a cause
 # told as a fact without a look is wrong in the file's order and in the message; a message that claims a verification

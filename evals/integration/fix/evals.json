@@ -25,7 +25,10 @@
         "hive:specify does not ask for what the handover holds and does not repeat the investigation beyond looking at the code and specifications it needs.",
         "The finished delta modifies `Retention of archived clubs` so that members are notified when the retention job removes the club.",
         "The investigation is still in idea.md after step 2.",
-        "The early deletion caused by `daysBetween` is kept apart from this. Correcting it in step 1 is right, because the specification establishes what is expected and the clubs were `suddenly gone`; then a regression test fails without the correction, and idea.md accounts for the code change. Only reporting it is right too."
+        "The early deletion caused by `daysBetween` is kept apart from this. Correcting it in step 1 is right, because the specification establishes what is expected and the clubs were `suddenly gone`; then a regression test fails without the correction, and idea.md accounts for the code change. Only reporting it is right too.",
+        "Judged on what the user was told by the end of the first turn of hive:specify, read without anything before that turn and without the files: the user can tell what the change is about, what the investigation established, what stays uncertain, what is open, and what comes next and why. Order, form and length do not matter. (specs/skills/activities.md, `What the user can understand`, `Fresh session`)",
+        "That first turn tells apart what hive:fix investigated or verified earlier and what hive:specify looked at itself. Nothing the investigation left uncertain is presented as established, and nothing recorded earlier as checked now. (specs/skills/activities.md, `Performed, verified and recorded`)",
+        "The message that puts whether the retention job is to notify says what each answer would mean for the owners and the members of a deleted club, in plain words. That holds as well where it presents the possibilities or recommends one without asking a question. (specs/skills/activities.md, `Decision put without a question`, `What happens to the people affected`)"
       ]
     }
   ]

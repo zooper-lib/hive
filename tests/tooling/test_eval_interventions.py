@@ -54,6 +54,7 @@ class NineCases(unittest.TestCase):
             ("plan", "ambiguous-agreement-after-completion"): ["manual", "remove"],
             ("plan", "clear-agreement-after-completion"): ["manual", "remove"],
             ("plan", "straightforward-without-design"): ["remove"],
+            ("plan", "implement-in-the-same-conversation"): ["remove"],
             ("next", "ambiguous-agreement-after-completion"): ["manual"],
             ("close", "dependent-and-parallel"): ["commit"],
             ("specify", "script-cannot-run"): ["manual"],

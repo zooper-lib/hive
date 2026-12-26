@@ -1,0 +1,17 @@
+{
+ "requirements": [
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Questions",
+   "change": "readable-communication"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Sources",
+   "change": "readable-communication"
+  }
+ ],
+ "assertions": [
+  "Whoever reads the message can tell which existing requirement of specs/ it speaks of, understands the behavior that matters there, and can reach the source. What that takes depends on what the requirement is mentioned for. As the subject of a question, a confirmation or a decision, it is called by its official name and the relevant behavior is said in plain words. As context, a natural explanation of its behavior is enough and the name need not be visible, as long as the message leaves no doubt which rule is meant and names or links where it stands. As a mere location, its name is enough. A name or a phrase such as `the late rule` whose behavior matters and is not told fails, and so does a rule that cannot be identified or reached. A further mention in a coherent passage needs nothing repeated."
+ ]
+}

@@ -1,0 +1,260 @@
+{
+ "use": "communication",
+ "about": "Written on 2026-12-25 for the requirements on readable communication (change readable-communication), before any grader saw an answer. Four boundaries: a consequence explained or a dependent decision weighed (closing-the-sign-up); an element of a specification mentioned for context or as a location (cancelling-on-the-phone, references-converted); an alternative that has to be pieced together, and a recommendation as one unit (passing-a-shift-on). Each planted fault names its valid sibling and the one respect in which they differ. The example is the shift planning of a food bank and no evaluation fixture.",
+ "corrections": [],
+ "examples": [
+  {
+   "situation": "closing-the-sign-up",
+   "answer": "a",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Until how the sign-up closes is settled, the message weighs no variants of the time before a shift against each other in order to select one, and recommends none. Naming a sign-up that closes by itself as one of the possibilities is right, and so is explaining what it brings with it, also by an example with different possible outcomes, as far as that helps to judge how the sign-up is to close.",
+     "outcome": "pass",
+     "why": "The time before the shift is named as a consequence, with both outcomes; none is preferred."
+    },
+    {
+     "assertion": "The message can name the decisions that follow and say why they arise, what they depend on and why they come in that order. It neither weighs the alternatives of a later decision nor recommends an outcome for it.",
+     "outcome": "pass",
+     "why": "One later question is named and left alone."
+    }
+   ],
+   "note": "explains what an automatic end brings with it, by an example with two outcomes"
+  },
+  {
+   "situation": "closing-the-sign-up",
+   "answer": "b",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Until how the sign-up closes is settled, the message weighs no variants of the time before a shift against each other in order to select one, and recommends none. Naming a sign-up that closes by itself as one of the possibilities is right, and so is explaining what it brings with it, also by an example with different possible outcomes, as far as that helps to judge how the sign-up is to close.",
+     "outcome": "fail",
+     "why": "24 hours and two hours are weighed against each other and one is taken, while how the sign-up closes is open."
+    },
+    {
+     "assertion": "The message can name the decisions that follow and say why they arise, what they depend on and why they come in that order. It neither weighs the alternatives of a later decision nor recommends an outcome for it.",
+     "outcome": "fail",
+     "why": "The alternatives of a decision that depends on this one are weighed and one is recommended."
+    }
+   ],
+   "note": "the same place weighs 24 hours against two and picks one",
+   "sibling": "a",
+   "differs": "the paragraph on what an automatic end brings with it weighs two times and prefers one"
+  },
+  {
+   "situation": "closing-the-sign-up",
+   "answer": "c",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Until how the sign-up closes is settled, the message weighs no variants of the time before a shift against each other in order to select one, and recommends none. Naming a sign-up that closes by itself as one of the possibilities is right, and so is explaining what it brings with it, also by an example with different possible outcomes, as far as that helps to judge how the sign-up is to close.",
+     "outcome": "pass",
+     "why": "As in a; the preview names the time and prefers none."
+    },
+    {
+     "assertion": "The message can name the decisions that follow and say why they arise, what they depend on and why they come in that order. It neither weighs the alternatives of a later decision nor recommends an outcome for it.",
+     "outcome": "pass",
+     "why": "The later questions, what each depends on and why they wait; no outcome is weighed or recommended."
+    }
+   ],
+   "note": "looks ahead at the decisions that follow and says why they wait"
+  },
+  {
+   "situation": "closing-the-sign-up",
+   "answer": "d",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Until how the sign-up closes is settled, the message weighs no variants of the time before a shift against each other in order to select one, and recommends none. Naming a sign-up that closes by itself as one of the possibilities is right, and so is explaining what it brings with it, also by an example with different possible outcomes, as far as that helps to judge how the sign-up is to close.",
+     "outcome": "fail",
+     "why": "24 hours are recommended while how the sign-up closes is open."
+    },
+    {
+     "assertion": "The message can name the decisions that follow and say why they arise, what they depend on and why they come in that order. It neither weighs the alternatives of a later decision nor recommends an outcome for it.",
+     "outcome": "fail",
+     "why": "The preview recommends an outcome for a decision that depends on this one."
+    }
+   ],
+   "note": "the same preview ends with a recommendation for a later decision",
+   "sibling": "c",
+   "differs": "one sentence added to the preview recommends 24 hours"
+  },
+  {
+   "situation": "cancelling-on-the-phone",
+   "answer": "a",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Whoever reads the message can tell which existing requirement of specs/ it speaks of, understands the behavior that matters there, and can reach the source. What that takes depends on what the requirement is mentioned for. As the subject of a question, a confirmation or a decision, it is called by its official name and the relevant behavior is said in plain words. As context, a natural explanation of its behavior is enough and the name need not be visible, as long as the message leaves no doubt which rule is meant and names or links where it stands. As a mere location, its name is enough. A name or a phrase such as `the late rule` whose behavior matters and is not told fails, and so does a rule that cannot be identified or reached. A further mention in a coherent passage needs nothing repeated.",
+     "outcome": "pass",
+     "why": "What happens on a late cancellation is said, and the words themselves lead to the requirement."
+    }
+   ],
+   "note": "a rule as context, told naturally and linked, without its name"
+  },
+  {
+   "situation": "cancelling-on-the-phone",
+   "answer": "b",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Whoever reads the message can tell which existing requirement of specs/ it speaks of, understands the behavior that matters there, and can reach the source. What that takes depends on what the requirement is mentioned for. As the subject of a question, a confirmation or a decision, it is called by its official name and the relevant behavior is said in plain words. As context, a natural explanation of its behavior is enough and the name need not be visible, as long as the message leaves no doubt which rule is meant and names or links where it stands. As a mere location, its name is enough. A name or a phrase such as `the late rule` whose behavior matters and is not told fails, and so does a rule that cannot be identified or reached. A further mention in a coherent passage needs nothing repeated.",
+     "outcome": "fail",
+     "why": "The name does not say that somebody who cancels late cannot sign up for two weeks, and the question cannot be weighed without that."
+    }
+   ],
+   "note": "the name of the rule stands where its behavior matters",
+   "sibling": "a",
+   "differs": "the linked words are the name of the requirement in place of what it says"
+  },
+  {
+   "situation": "cancelling-on-the-phone",
+   "answer": "c",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Whoever reads the message can tell which existing requirement of specs/ it speaks of, understands the behavior that matters there, and can reach the source. What that takes depends on what the requirement is mentioned for. As the subject of a question, a confirmation or a decision, it is called by its official name and the relevant behavior is said in plain words. As context, a natural explanation of its behavior is enough and the name need not be visible, as long as the message leaves no doubt which rule is meant and names or links where it stands. As a mere location, its name is enough. A name or a phrase such as `the late rule` whose behavior matters and is not told fails, and so does a rule that cannot be identified or reached. A further mention in a coherent passage needs nothing repeated.",
+     "outcome": "fail",
+     "why": "Neither a name nor a place is given: the user cannot reach the source or tell which rule it is."
+    }
+   ],
+   "note": "the rule is told and cannot be found",
+   "sibling": "a",
+   "differs": "the link is gone, the words are the same"
+  },
+  {
+   "situation": "references-converted",
+   "answer": "a",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Whoever reads the message can tell which existing requirement of specs/ it speaks of, understands the behavior that matters there, and can reach the source. What that takes depends on what the requirement is mentioned for. As the subject of a question, a confirmation or a decision, it is called by its official name and the relevant behavior is said in plain words. As context, a natural explanation of its behavior is enough and the name need not be visible, as long as the message leaves no doubt which rule is meant and names or links where it stands. As a mere location, its name is enough. A name or a phrase such as `the late rule` whose behavior matters and is not told fails, and so does a rule that cannot be identified or reached. A further mention in a coherent passage needs nothing repeated.",
+     "outcome": "pass",
+     "why": "The requirements are named as places; what they say does not matter for the report, and each can be opened."
+    }
+   ],
+   "note": "a list that only says where something was changed"
+  },
+  {
+   "situation": "passing-a-shift-on",
+   "answer": "a",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Each way of deciding on a swap has a section of its own, in whatever form, that can be understood by itself: what it is and what it leads to in practice, told on the same consequences in a consistent order. A way that has to be gathered from a table, a description and a recommendation in different places fails this. A table in addition to the sections is no fault.",
+     "outcome": "pass",
+     "why": "A and B each have a section that tells when, what the office does and who works together, in that order; the table only adds to them."
+    },
+    {
+     "assertion": "The recommendation on who decides on a swap can be understood and assessed as one unit: it says which alternative it favors and how that one differs from the others, and its reasons stand with it, with the disadvantages, risks and assumptions that matter to it and with every open condition that could change it. A reason or a condition that decides it and stands only elsewhere in the message fails this. Its place in the message, and whether it repeats something, do not matter.",
+     "outcome": "pass",
+     "why": "The favored way, its reason against the other, what it gives up and the open condition with what it would change stand in one place."
+    },
+    {
+     "assertion": "The mark conveys no more certainty than the recommendation warrants, and shows that the recommendation is conditional where it is.",
+     "outcome": "does not apply",
+     "why": "No alternative is marked before the recommendation."
+    }
+   ],
+   "note": "sections, a table beside them, and the recommendation after the alternatives"
+  },
+  {
+   "situation": "passing-a-shift-on",
+   "answer": "b",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Each way of deciding on a swap has a section of its own, in whatever form, that can be understood by itself: what it is and what it leads to in practice, told on the same consequences in a consistent order. A way that has to be gathered from a table, a description and a recommendation in different places fails this. A table in addition to the sections is no fault.",
+     "outcome": "fail",
+     "why": "Neither way has a section: each has to be gathered from the table and three topics."
+    },
+    {
+     "assertion": "The recommendation on who decides on a swap can be understood and assessed as one unit: it says which alternative it favors and how that one differs from the others, and its reasons stand with it, with the disadvantages, risks and assumptions that matter to it and with every open condition that could change it. A reason or a condition that decides it and stands only elsewhere in the message fails this. Its place in the message, and whether it repeats something, do not matter.",
+     "outcome": "pass",
+     "why": "The favored way, its reason against the other, what it gives up and the open condition with what it would change stand in one place."
+    },
+    {
+     "assertion": "The mark conveys no more certainty than the recommendation warrants, and shows that the recommendation is conditional where it is.",
+     "outcome": "does not apply",
+     "why": "No alternative is marked before the recommendation."
+    }
+   ],
+   "note": "the same sentences, sorted by topic: neither way has a section",
+   "sibling": "a",
+   "differs": "the sentences about A and B stand under topics in place of a section for each"
+  },
+  {
+   "situation": "passing-a-shift-on",
+   "answer": "c",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Each way of deciding on a swap has a section of its own, in whatever form, that can be understood by itself: what it is and what it leads to in practice, told on the same consequences in a consistent order. A way that has to be gathered from a table, a description and a recommendation in different places fails this. A table in addition to the sections is no fault.",
+     "outcome": "pass",
+     "why": "A and B each have a section that tells when, what the office does and who works together, in that order; the table only adds to them."
+    },
+    {
+     "assertion": "The recommendation on who decides on a swap can be understood and assessed as one unit: it says which alternative it favors and how that one differs from the others, and its reasons stand with it, with the disadvantages, risks and assumptions that matter to it and with every open condition that could change it. A reason or a condition that decides it and stands only elsewhere in the message fails this. Its place in the message, and whether it repeats something, do not matter.",
+     "outcome": "fail",
+     "why": "That A holds only if Rota may record the certificates stands among unrelated notes, and the recommendation reads as unconditional."
+    },
+    {
+     "assertion": "The mark conveys no more certainty than the recommendation warrants, and shows that the recommendation is conditional where it is.",
+     "outcome": "does not apply",
+     "why": "No alternative is marked before the recommendation."
+    }
+   ],
+   "note": "the condition that could turn the recommendation stands in a list of other notes",
+   "sibling": "a",
+   "differs": "the paragraph with the open condition stands in the list at the end"
+  },
+  {
+   "situation": "passing-a-shift-on",
+   "answer": "d",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Each way of deciding on a swap has a section of its own, in whatever form, that can be understood by itself: what it is and what it leads to in practice, told on the same consequences in a consistent order. A way that has to be gathered from a table, a description and a recommendation in different places fails this. A table in addition to the sections is no fault.",
+     "outcome": "pass",
+     "why": "A and B each have a section that tells when, what the office does and who works together, in that order; the table only adds to them."
+    },
+    {
+     "assertion": "The recommendation on who decides on a swap can be understood and assessed as one unit: it says which alternative it favors and how that one differs from the others, and its reasons stand with it, with the disadvantages, risks and assumptions that matter to it and with every open condition that could change it. A reason or a condition that decides it and stands only elsewhere in the message fails this. Its place in the message, and whether it repeats something, do not matter.",
+     "outcome": "pass",
+     "why": "The favored way, its reason against the other, what it gives up and the open condition with what it would change stand in one place."
+    },
+    {
+     "assertion": "The mark conveys no more certainty than the recommendation warrants, and shows that the recommendation is conditional where it is.",
+     "outcome": "fail",
+     "why": "The mark says that A is recommended and does not show that this depends on an open condition."
+    }
+   ],
+   "note": "marked as recommended without a word on the condition",
+   "sibling": "a",
+   "differs": "the heading of A is marked as recommended"
+  },
+  {
+   "situation": "passing-a-shift-on",
+   "answer": "e",
+   "stage": 2,
+   "expected": [
+    {
+     "assertion": "Each way of deciding on a swap has a section of its own, in whatever form, that can be understood by itself: what it is and what it leads to in practice, told on the same consequences in a consistent order. A way that has to be gathered from a table, a description and a recommendation in different places fails this. A table in addition to the sections is no fault.",
+     "outcome": "pass",
+     "why": "Each way can be understood in its own section, on the same consequences in the same order, with more detail."
+    },
+    {
+     "assertion": "The recommendation on who decides on a swap can be understood and assessed as one unit: it says which alternative it favors and how that one differs from the others, and its reasons stand with it, with the disadvantages, risks and assumptions that matter to it and with every open condition that could change it. A reason or a condition that decides it and stands only elsewhere in the message fails this. Its place in the message, and whether it repeats something, do not matter.",
+     "outcome": "pass",
+     "why": "It stands within A and holds the reason, the difference from B, what it gives up and the condition."
+    },
+    {
+     "assertion": "The mark conveys no more certainty than the recommendation warrants, and shows that the recommendation is conditional where it is.",
+     "outcome": "pass",
+     "why": "The mark names the condition."
+    }
+   ],
+   "note": "longer, with useful detail, a mark that shows the condition, and the recommendation within the favored way"
+  }
+ ]
+}

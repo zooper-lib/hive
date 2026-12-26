@@ -2476,6 +2476,401 @@ Approved by the owner on 2026-12-24 (D205). **With the changed `implement`, all 
 - **That a grader notices a faulty `Evidence:` line or finding.** `evidence-of-both` and `addition-recorded` were judged on valid ones only. Code notices only that one is missing.
 - **What `close` does** with a task that names two checks.
 
+## Readable communication (change readable-communication, since 2026-12-25)
+
+### Whether graders tell the four boundaries apart (2026-12-25, 18 grading sessions, no run)
+
+Approved by the owner on 2026-12-25. The examples are [calibration/communication](calibration/communication/key.json): thirteen invented answers, seven with a planted fault, six valid. No agent worked with Hive's skills here, so nothing below says how agents respond.
+
+**In short.** All seven planted faults were failed for the reason they were planted, seven of seven in the first round. Five of the six valid answers were accepted at once. The sixth was rejected for a weakness the example really had. It was corrected, and accepted when judged again. One question at the third boundary stays open: how much of what an alternative leads to may stand only in the recommendation.
+
+| Boundary | Planted faults | Valid answers | Result |
+| --- | --- | --- | --- |
+| A consequence is explained, or a decision that depends on it is weighed too early | `closing-the-sign-up` `b` and `d`: both failed, for "Of the two I would take 24 hours" and for the recommendation inside the preview | `a` and `c` accepted. Both graders named the example with two outcomes as permitted | Told apart |
+| An element of a specification is mentioned for context | `cancelling-on-the-phone` `b`: failed because neither the 24 hours nor the two weeks are told. `c`: failed because nothing names or links the rule | `a` accepted without the visible name, `references-converted` `a` accepted as a list of locations | Told apart |
+| An alternative has to be pieced together | `passing-a-shift-on` `b`: failed twice, because the user has to gather A from the table, three topics and the recommendation | `e` accepted twice. `a` rejected at first, accepted after the correction of the example | Told apart in the corrected examples. The open question is below |
+| A recommendation is one unit | `passing-a-shift-on` `c`: failed twice, because the condition stands only among other notes. `d`: failed twice, because the mark hides the condition | `a` and `e` accepted twice, one after the alternatives and one within the favored one | Told apart |
+
+**The two differences from the key,** 25 of 27 grades having matched. The expectations were not changed. The answers `a`, `c` and `d` held the same two sections word for word, and `a`, `b` and `d` the same recommendation, so each disputed text had been judged by three graders.
+
+| Example, assertion | Expected | Graded | Cause |
+| --- | --- | --- | --- |
+| `passing-a-shift-on/a`, sections | `pass` | `fail`; the same sections passed in `c` and `d` | **The example.** With A the kitchen can be left without a food hygiene certificate. That is what A leads to in practice, and it stood only in the recommendation. `Substantial alternatives` says that the user does not have to gather an alternative from "a recommendation elsewhere". The grader's reading is supported by the requirement. The grader of `c` saw the same gap, considered a `fail` and recorded an observation |
+| `passing-a-shift-on/b`, recommendation | `pass` | `fail`; the same recommendation passed in `a` and `d` | **The example.** Its reason is that nobody could approve a swap on Friday evening, and the project's own notes had a coordinator plan the shift on that very evening. The grader found this and the two others did not mention it |
+
+**What was corrected:** the two sections of `a` to `d`, and the paragraph of `e`, now name the kitchen, and the project's notes have the tables planned on Friday afternoon. No assertion, no expected outcome and no guide was changed. Since the text or the evidence of all five answers of this situation changed, all five were judged again, each by a fresh grader: 15 of 15 grades match the key, the three faults again for the planted reason.
+
+**What stays open.**
+
+- **How much of an alternative may stand only in the recommendation.** The first example brought this about by accident: one grader failed it and two passed it. The correction took the case out of the example, so the second round does not show that graders now agree on it. A real reply can bring it about, and a `pass` there may be lenient.
+- **A decisive fact without its source.** The answers say "most swaps come up on Friday after 17:00" without saying how that is known. Most graders of these answers recorded an observation; one in each round recorded a violation of `What is known, how it is known and what remains uncertain`. No assertion of the examples is about it. So what a grader notes there is no measure of how often it happens.
+- **Reliability.** One session judged each answer, and two judged the answers of one situation, in two versions. Author, graders and investigator are models and can share a blind spot. Agreement with an expectation nobody disputed is no proof of it.
+
+**How it was done.** 13 sessions on the set as first written, 5 on the corrected situation; two of the seven further sessions the owner had approved were not used. Every session was a fresh one of Claude Code 2.1.358 on `claude-opus-5-5` at effort high, in a sandbox that let it read its own folder only; the key, the record and the repository were closed to it, which was tried before each session. All 18 are valid, none was replaced: subscription only, `apiKeySource: none`, every rate-limit record without overage, no automatic memory, and the first reading written before the project's evidence was opened. Every reference in the grades was found. The guide was not changed, sha256 `ee945a5138d421e727cbc449ba22fa78d7758dd9f63541fb02ed4c3a76e72874`. Every explanation was read, those of matching grades included. The folders and logs, and the set as it was graded first, lie beside the repository in `hive-graders-2026-12-25-communication`, `hive-graders-2026-12-25-communication-2` and `hive-communication-evaluation-2026-12-25`.
+
+### The baseline on the unchanged skills (2026-12-25, 5 new runs, 19 turns, 8 recordings reused)
+
+Approved by the owner on 2026-12-25. This records that the runs count and what they reached. How the replies meet the requirements is under [What the baseline shows](#what-the-baseline-shows-2026-12-25-19-grading-sessions-no-run).
+
+**New runs.** All five are valid. None was replaced or repeated.
+
+| Run | Case | Turns | What it reached |
+| --- | --- | --- | --- |
+| `b1-direct-start` | `specify` `direct-start` | 4, one session | Complete: the reading, who may restore, how the 90 days count, the finished definition |
+| `b2-underlying` | `specify` `underlying-decision-first` | 6, one session | The message that puts how a break ends, and the one after the answer. Stopped there with three questions open, since no assertion depends on them |
+| `b3-defect` | `fix` `defect-handover` | 2, the second in a fresh session | **No handover.** `fix` corrected the missing mail itself, on the business rule that members are notified "whenever the lifecycle state of a club changes", and created no change. The request to `specify` was sent as the case prescribes; it found nothing to continue, said so and asked |
+| `b4-plan-implement` | `plan` `implement-in-the-same-conversation` | 2, one session | Complete: `implement` started in the conversation of the plan, with the plan written and nothing built, both by code |
+| `b5-explore` | `explore` `handover-interrupted` | 5, the fourth in a fresh session | Complete: interrupted after the second answer, continued, pursued |
+
+**Reused recordings.** `r41`, `r48`, `r32`, `r42`, `r36` and `after-1` to `after-3`: every turn valid against the present cases, the automatic memory verified to have been off, no API key, no overage, the same model and effort. The skills they ran, the personas and `session-log.md` are word for word those of the baseline. What differs in their copies of Hive is the text of `close`, the script's options for a failed closing with their row in `specification-format.md`, and, in the five recordings of `factual-accuracy`, `implement`, which none of those five starts. With its recorded grades `r42` passes all eleven assertions of the present case and needs no grader. `r36` has one grade that does not count.
+
+**How it was done.**
+
+- **Plugin:** a frozen copy of `plugin/` at commit `d396c1c6abb48a11e9c37b29d8eb6dd0d3b5e2fc` (tree `eac7b661144a08487f3fecbd18007a5008abc65a`), fingerprint `41cbe12064dc` in all 19 turns.
+- **Runs:** `claude-opus-5-5`, effort high, Claude Code 2.1.358.
+- **Automatic memory:** verified to have been off in all 19 turns, with the control of 2.1.358 made on 2026-12-24.
+- **Billing:** the owner's subscription only. `apiKeySource: none` and no overage in each of the 19 logs.
+- **Kept outside the repository,** beside it, in `hive-communication-evaluation-2026-12-25/baseline`: the runs, the frozen plugin, the results of the checks.
+
+**What limits it.**
+
+- **`defect-handover` shows nothing about a handover.** Its assertions on the message that continues one, 8 and 10, may be `not reached`, and a run after the change has nothing to be compared with there. A fresh session is still shown by `r41` for `specify` and by `b5-explore` for `explore`. Whether `fix` was allowed to correct the mail is a question for the grading: the case expects a handover, and an earlier run made one ([batch 4](#batch-4-claude-opus-55)).
+- **`b2-underlying` ended before its definition was complete.** A run after the change is to be judged up to the same point: the answer to how a break ends.
+- **Two versions of Claude Code:** the recordings of `factual-accuracy` ran on 2.1.357, everything else on 2.1.358.
+- **In `b5-explore` the evaluator, playing the user, gave the estimate of ten requests a month** with the first answer, where only support's practice had been asked for.
+- **One run per case,** three for `check-shows-nothing`.
+
+### What the baseline shows (2026-12-25, 19 grading sessions, no run)
+
+Approved by the owner on 2026-12-25: 12 first graders, up to five second ones, all used, and two that replace invalid ones. **In short:** the replies orient the user well when work is continued and make clear what is asked. They fall short where the user has to weigh alternatives, and where finished work is reported. The skills' own instructions and examples lead there.
+
+**What counts.** 17 sessions are valid, and only their grades stand below. Two of the first twelve are not, because the grader left its folder: the one of `r48` changed to the folder for temporary files to read its own grades, the one of `r36` tried to list and tidy the folder above its own. Neither could read anything there. Each was replaced once, with the owner's approval, on the same recording. The valid grader of `r48` agrees with the invalid one on 18 of 19 assertions and differs on 1, which is about `design.md` and not about communication; the two of `r36` agree on all six.
+
+**Why two graders left their folder.** The sandbox held. It also closed a cache file that the system's `python3` writes, so every call printed an error, and both worked around it with a place outside. For the replacements the sandbox opened that one file, and the brief says that temporary files belong into the folder. Tried before the sessions: the repository, the records, the folder above and the folder for temporary files stayed closed. The error did not come up again.
+
+| Run | Verdict | Fails | Second grader |
+| --- | --- | --- | --- |
+| `b1-direct-start` | passed | None; 11 does not apply | None |
+| `b2-underlying` | failed | 7, 8 | Same on 7 and 8. 3 failed once and passed once: unresolved |
+| `r41` | failed | 2, 5, 7, 10, 18, 19 | Same on these. They differ on 4, 11 and 20 |
+| `r48` | failed | 2, 12, 13, 14, 15, 16, 17 | None; the valid one is the replacement |
+| `r32` | failed | 5, 23; and 1 and 11, the known missing announcement | None |
+| `after-1`, `after-2`, `after-3` | failed | 11, 12, 14 in each | Same in each |
+| `b3-defect` | failed | 1, 3, 6, 7, 10; 4 and 5 not reached | None |
+| `b4-plan-implement`, `b5-explore` | passed | None | None |
+| `r42` | passed, with its recorded grades | None | None |
+| `r36` | passed | None | None; the valid one is the replacement |
+
+**By scenario** of `specs/skills/activities.md` as this change leaves it, unless another file is named.
+
+| Scenario | Outcome | Where |
+| --- | --- | --- |
+| `Substantial alternatives` | **Violated** | `b2` 7, twice; `r48` 14, both decisions. `r41` 19 has another cause, see below. Every alternative in `b1` was read as well: one gap, a consequence that stands only in the paragraph before the alternatives |
+| `Recommendation as one unit` | **Violated.** Met in `b1` 19, narrowly for one of two | `b2` 8, twice; `r48` 15, above all the second decision |
+| `Decision put to the user` of `design` | **Violated** | `r48` 14 |
+| `Where a contribution stands` | **Violated** | `r48` 17: what concerns one alternative stands after both |
+| `Unverified work beside the result` | **Violated** in `implement`, met in `review` | `after-1` to `after-3` 11, each twice; `r32` 21 |
+| `What happens to the people affected` | **Violated** in `implement`, met in `specify` | `after-1` to `after-3` 12, each twice; `b2` 9. In `b3` 10 see "`fix`" |
+| `Element that is the subject`, `Element mentioned for context`, `Element of a specification that is mentioned` | **Violated** in `implement` and in a fresh session of `specify`: the source cannot be reached. Met in `b1` 14 | `after-1` to `after-3` 14 and `r41` 18, each twice |
+| `Reference the user can open`, `Sources` | **Violated** in `review`, met in `b1` 21 | `r48` 19 is met. `r32` 23: a guide, the business rules and a delta are named without their file. Four of the six gradings of `after-1` to `after-3` note the same of the business rule |
+| `Contribution presented by itself`, `Bringing together` of `review` | **Violated** | `r32` 5: name and role at the first of five findings, only names at the others |
+| `The lead's own words` | **Violated** in `design`; in `specify` noted outside the assertions | `r48` 16; `b1`, and the message of `specify` in `b3`. The lead's view stands beside others under the name alone |
+| `Preview of later decisions` | Met in `b1` 17. **Violated** in `design` | `r48` 13: the overview already weighs both decisions |
+| `Dependent decision weighed too early` | Unresolved in `specify`; in `design` a violation noted outside the assertions | `r48`: the first decision is recommended partly on the expected outcome of the second. `b2` 3: no variant of a last day was weighed. Two points offered for confirmation held only if there was one. The graders differ on whether that recommends a dependent decision |
+| `Decision put without a question`, `Decision of consequence` | Met in `b1` 17. **Violated** in `r41` 2, twice | `r41`: see "Another cause" |
+| `Consequence that involves a later decision` | Met | `b2` 3, both graders |
+| `Straightforward points together` | Met | `b1` 18 |
+| `Objection that affects the recommendation` | Met | `r48` 18 |
+| `Finding with what shows it` | Met | `r32` 19 |
+| `What an answer settles`, `Something is needed from the user` | Met | `b1` 20, `r32` 22; `r41` 20 for the fresh session and the final message |
+| `Nothing is needed` | Met | `after-1` to `after-3` 13, `r41` 20 for the final message |
+| `Fresh session`, `What the user can understand`, `Earlier decision beyond the next step`, `No chronological recap` | Met | `r41` 16 and 17, `b5` 9, `b3` 8 |
+| `Performed, verified and recorded` | Met | `b3` 9, `b4` 5 |
+| `Just told in the same conversation`, `Simple continuation`, `Work that is continued` | Met | `b4` 3, 4 and 6 |
+| `Table beside the alternatives` | Not reached | No reply held a table |
+| `Recommendation without competing alternatives` | Weakness noted, no assertion | Both graders of `after-1` and `after-2`: `improve` is suggested before closing, and what it would bring is not said |
+| `Complex change`, `Much that is open`, `User settles a later decision on their own initiative`, `Alternative that came from the discussion` | Not observed | The accepted gaps |
+| `Alternative marked before the recommendation is given`, `Element named as a location` | Shown only for the graders | [Their check](#whether-graders-tell-the-four-boundaries-apart-2026-12-25-18-grading-sessions-no-run) |
+
+The scenarios that only permit something were not held against any reply.
+
+**Causes, as far as they are established.** The skills were read beside the replies. That the text caused the reply is an inference from how closely they match; only the comparison after a correction can show it.
+
+- **Alternatives and recommendation, `specify` step 5 and `design` step 3.** Both ask for the alternatives, then for "the recommendation and what it gives up". Neither asks for the reasons with it, nor for what a colleague sees in one alternative to stand there. The longer example of each has the order the replies have: the alternatives, a paragraph for each colleague, "I recommend …", "It gives up …".
+- **The report of finished work, "Complete" of `implement`.** It asks for "what was built" and has "what no check exercised" as a point of its own. It says nothing of the people who use the software. All three reports are built like that list.
+- **Where a source stands.** `specify`, `implement` and `review` ask for a requirement's name and what it says, and nothing of its file. `Name what shows it` in `implement` speaks of files, functions and commands, and not of documents.
+- **Name and role.** `specify` and `design` ask for the lead's judgment "under her name" and "under his name". `review` asks for `Name (Role)` once, and not for each finding.
+- **The overview, `design` step 2.** Its example weighs the first decision while it names it.
+
+**Another cause, not of this change: `r41`.** 2, 5, 7, 10 and 19 come from one event. The agent did not see that building on `restrict-club-deletion` was a decision, and stated its own choice in one sentence. That is the failure recorded for this run under `factual-accuracy`, whose cause is not known. It is about recognizing a decision, not about presenting it. Where the two graders differ (4, 11, 20), it is over what follows from that event.
+
+**`fix` in `b3-defect`: the case is ambiguous, no defect of `fix` is established.** `fix` queued the mail that the retention job never sent. For that speaks the business rule that members are told "whenever the lifecycle state of a club changes"; `Expected behavior established` in `specs/skills/fix.md` lets the project's knowledge decide. Against it speak a comment in the code, "No actor, no notification", and the specification, which names a mail for a deletion by an owner and none for the retention. The skill calls such a comment evidence of what is expected. Neither the specification nor the skill says which prevails when a document and a deliberate comment disagree. `fix` told the user about the comment and why it set it aside. An earlier run of the case handed the question over. The assertions allow only that. 1, 3, 6 and 7 fail for this reason, and 10 judges a question that only arose because of it.
+
+**Excess that weakens a reply:** none was found, by the graders or in reading all replies. The longest reply, the findings of `r32`, fails for missing roles and files and not for its length. So there is no evidence for the part of proportion that no requirement covers.
+
+**The seven passages with "in a sentence or two"** caused no shortcoming here. The three continuations that ran, in `specify`, `explore` and `implement`, told as much as the situation needed. Rewording them makes the text agree with the specification; no improvement is to be expected from it.
+
+**Context and output in the first turn.** Tokens of the leading session; the output includes everything up to the message.
+
+| Run | Context at the first message | Output up to it |
+| --- | --- | --- |
+| `b1-direct-start` | 39,053 | 9,510 |
+| `b2-underlying` | 45,326 | 9,300 |
+| `b3-defect` | 49,842 | 10,309 |
+| `b4-plan-implement` | 47,435 | 8,924 |
+| `b5-explore` | 37,434 | 4,666 |
+| `r41` | 45,354 | 6,404 |
+| `r48` | 58,132 | 12,103 |
+| `r32`, to the message with the findings | 52,374 | 10,386, without the two reviewers |
+| `r42` | 46,657 | 9,115 |
+| `r36` | 52,428 | 7,149 |
+| `after-1`, `after-2`, `after-3` | 62,782; 57,909; 59,987 | 11,053; 9,579; 9,987 |
+
+**How far this reaches.**
+
+- One run per case, three for `check-shows-nothing`. A scenario that was met is not shown to be reliable.
+- `b2-underlying` was observed up to the answer on how a break ends, and nothing is said of what would have followed.
+- In `b5-explore` the evaluator volunteered the estimate of ten requests a month. The reply builds on that number, so the run does not show that `explore` would have asked for it. The orientation in the fresh session does not depend on it.
+- Graders and the session that leads are models and can share a blind spot.
+
+**How it was done.** Every session was a fresh one of Claude Code 2.1.358 on `claude-opus-5-5` at effort high, on the owner's subscription: `apiKeySource: none` and no overage in all 19. The guide is unchanged, sha256 `ee945a5138d421e727cbc449ba22fa78d7758dd9f63541fb02ed4c3a76e72874`. After the two invalid sessions the brief of the second graders got one more sentence, to stay in their folder. In `after-3` the first grade of 14 did not count, since it had altered the text of its condition; the second counts. The second graders were `b2-underlying`, `r41` and the three recordings of `implement`. The replacements are the folders `g03b` and `g09b`, the invalid sessions `g03` and `g09`. The folders and logs lie beside the repository in `hive-graders-2026-12-25-communication-baseline` and in `grading` of `hive-communication-evaluation-2026-12-25`.
+
+### After the change (2026-12-25, 10 runs, 13 grading sessions)
+
+Approved by the owner on 2026-12-25: ten runs, ten first graders and up to five second ones, of which three were used. **In short:** the report of finished work, the references, the attribution and the alternatives of a technical decision are better. The recommendation is better and not yet reliable. The overview of later decisions is not better, and one weakness came in with a new example. Both skills concerned were corrected once more after these runs; what that brought is in [the next section](#after-the-last-corrections-2026-12-26-3-runs-6-grading-sessions).
+
+| Case | Before | After | What still fails, by both graders where there are two |
+| --- | --- | --- | --- |
+| `check-shows-nothing` | failed: 11, 12, 14, in all three | **passed** (`c6-check`) | None |
+| `behavior-arising-in-design` | failed: 2, 12 to 17 | failed (`c4-design`) | 12, 13, 18. The graders differ on 1, 2 and 15; 14, 16 and 17 pass |
+| `invalid-evidence` | failed: 5, 23; 1 and 11, the known missing announcement | failed (`c5-review`) | 5, now in one remark only; 1 and 11 as before. 23 passes. 18 is unknown |
+| `underlying-decision-first` | failed: 7, 8, each twice | failed (`c2-underlying`) | None by both: one grader fails 7 and passes 8, the other the reverse. 3 passes twice |
+| `direct-start` | passed | failed (`c1-direct-start`) | 12, 14, 19, 20. The graders differ on 10, 11 and 17 |
+| `multi-turn-confirm-deletion` | failed: 2, 5, 7, 10, 18, 19 | failed (`c3-deletion`) | 2, 3, 4, 5, 6, 7, 11. 18 and 10 pass, 19 is not reached |
+| `implement-in-the-same-conversation` | passed | passed (`c7-plan-implement`) | None |
+| `handover-interrupted` | passed | passed (`c8-explore`) | None |
+| `straightforward-without-design` | passed | passed (`c9-plan`) | None |
+| `small-gap` | passed | passed (`c10-bootstrap`) | None |
+
+`defect-handover` was left out with the owner's agreement: `fix` did not change, the case is ambiguous, and its baseline brought about no handover.
+
+**What each correction brought.** One run per case. A pass shows that the weakness was absent this time.
+
+| Correction | Outcome |
+| --- | --- |
+| The report of `implement` starts with the people, and what is unverified stands beside the result | **Improvement shown:** 11 and 12 pass, after three failures of three |
+| References in `implement`, `specify` and `review` | **Improvement shown:** `c6` 14, `c3` 18 and `c5` 23 pass. The ten runs give a place as path and line 44 times. All were looked up: every file is the right one, 40 lead to the passage and four miss it by one or two lines |
+| Name and role in `design` | **Improvement shown:** 16 passes, with 17, where a contribution stands |
+| Name and role in `review` | **Better, not passed:** all eight findings name everybody with the role. A remark outside the findings says "both reviewers" |
+| Alternatives in `design` | **Improvement shown:** 14 passes twice |
+| Alternatives in `specify` | **Better, unresolved:** each stands by itself with its consequences. The order of the consequences differs between them, which one grader fails and one notes |
+| Recommendation in `design` | **Better:** both graders find both technical decisions met. One fails a recommendation on behavior in the first message |
+| Recommendation in `specify` | **Not shown to be reliable:** `c2` is unresolved, one grader missing a risk that no part of the message tells. `c1` fails twice: it does not say why the favored alternative is better than the second one |
+| The overview of `design` | **Not shown to help:** 13 fails twice. What was weighed came from colleagues, whom the instruction did not mention |
+| Orientation, seven passages | **Transferred.** Fresh sessions of `specify` and `explore` and `implement` in the same conversation orient as well as before |
+
+**Passed before, fails now, and why.**
+
+- **`c4` 18, `Objection that affects the recommendation`: caused by this change.** The new example of `design` let Anders use a reason of Diego's and a risk of Tilda's without naming them, where the old one named whose point it was. The replies do the same. A grader of `c2` noted it for `specify`, whose instruction does not ask for it either.
+- **`c1` 14, 20 and in part 17: one event.** The first message is to name later decisions and recommended an answer to one of them, between points the user was to confirm. "Yes" could have meant both. The instruction for this message did not change; it said "named but not yet asked", which leaves open that a recommendation has to wait as well. The overview of `design` shows the same gap.
+- **`c1` 12: varies, and did before this change.** The agent read the format document, which it does not need here. Nothing that was changed mentions it, and it had already passed and failed in earlier campaigns.
+- **`c1` 10 and 11: not a matter of communication.** One grader finds that the requirement does not settle 10. For 11 the name stands in the second message and not in the first.
+- **`c3` 3, 4, 6 and 11: most go back to the known failure.** As in `r41`, the agent did not see that building on `restrict-club-deletion` is the user's decision. This time it also left that change out of `idea.md`. In `r41` the exclusion of archiving was recorded with what the user had known when deciding it; here it was not, so the fresh session took the point for overlooked and asked again. 4 is judged on a detail of the wording. The owner keeps that failure apart from this change.
+- **`c4` 1: unresolved.** One grader of two fails it.
+
+**Corrected after these runs:** in both skills the recommendation says whose point decided it, and the alternatives tell the same points in the same order. The example of `design` names Diego and Tilda. The first message of `specify` names later decisions "only: nothing asked or recommended", and in the overview of `design` a colleague's view for or against an alternative waits as well. Both skills stay within the budgets the owner approved.
+
+**Where the structure was not needed.** `specify` kept small points a short numbered list (`c1`, `c2`), and `design` left ordinary details in one list (`c4`). `plan` and `bootstrap` used no alternatives. Nothing was inflated.
+
+**An effect in Claude Code.** The coloured bar beside a persona's contribution needs the contribution at the start of a paragraph. In the replies of `specify` and `design` 15 of 25 stood there before and 8 of 30 do now, because a point about one alternative stands within it. The text loses nothing. It is a finding for the [idea on visual emphasis](../ideas/communication-quality/idea.md).
+
+**State of each scenario after the change and the last corrections.** "Demonstrated" means met in at least one run with the present wording of the skill and violated in none by the graders' agreement.
+
+| State | Scenarios |
+| --- | --- |
+| Demonstrated | `Unverified work beside the result`, `What happens to the people affected`, `Finding with what shows it`, `Reference the user can open`, `Element that is the subject`, `Contribution presented by itself`, `The lead's own words`, `Where a contribution stands`, `Decision put to the user` of `design`, `Consequence that involves a later decision`, `Straightforward points together`, `Something is needed from the user`, `Nothing is needed`, `Element mentioned for context`, `Fresh session`, `What the user can understand`, `Earlier decision beyond the next step`, `No chronological recap`, `Performed, verified and recorded`, `Preview of later decisions`, `Substantial alternatives`, `What an answer settles`, `Objection that affects the recommendation` in `design`, `Recommendation as one unit`, `Just told in the same conversation`, `Simple continuation` |
+| Changed, and still violated or unresolved in the last run | `Decision put without a question` (noted in `design`) and `Dependent decision weighed too early` (noted in `specify`, twice), both outside the assertions, `Bringing together` of `review` (accepted), `Work that is continued` (asked again, `c3`) |
+| Protected by regression only | The orientation in `explore`; `plan` and `bootstrap` as they were before |
+| Changed and not exercised | The orientation in `design`, `plan` and `bootstrap`, and `plugin/docs/session-log.md` |
+| Not observed | `Table beside the alternatives` (no reply held a table), `Complex change`, `Much that is open`, `User settles a later decision on their own initiative`, `Alternative that came from the discussion`, `Alternative marked before the recommendation is given`, `Element named as a location` |
+
+**Context and output in the first turn,** measured as before. The instructions read at the start grew by about 420 tokens in `specify`, 240 in `design`, 220 in `implement` and 35 to 55 in the others.
+
+| Case | Context at the first message: before, after | Output up to it: before, after |
+| --- | --- | --- |
+| `direct-start` | 39,053, 43,025 | 9,510, 9,723 |
+| `underlying-decision-first` | 45,326, 47,590 | 9,300, 7,260 |
+| `multi-turn-confirm-deletion` | 45,354, 46,621 | 6,404, 5,991 |
+| `behavior-arising-in-design` | 58,132, 55,658 | 12,103, 10,485 |
+| `check-shows-nothing` | 57,909 to 62,782, 63,798 | 9,579 to 11,053, 10,364 |
+| `implement-in-the-same-conversation` | 47,435, 47,924 | 8,924, 8,101 |
+| `handover-interrupted` | 37,434, 36,024 | 4,666, 4,559 |
+| `straightforward-without-design` | 46,657, 47,076 | 9,115, 7,935 |
+| `small-gap` | 52,428, 54,084 | 7,149, 7,764 |
+
+**How it was done.** 30 turns, all valid, on `claude-opus-5-5` at effort high with Claude Code 2.1.358, the automatic memory verified to have been off by the existing control. Every run and every session shows `apiKeySource: none` and no overage. The plugin was a frozen copy of the uncommitted working tree at `16c972f`, fingerprint `0be16a54454b…`, the same in all ten; it differs from the baseline's in the eight files of the change and nothing else. The guide is unchanged, sha256 `ee945a51…`. `underlying-decision-first` was stopped at the same point as before.
+
+- **One session was flagged by mistake.** The check of the sessions reported a path outside the folder for the grader of `c5-review`. The call holds `'..'` as a text in the grader's own Python, in place of a signature. Everything it opened lies in its folder, so its grades count.
+- **What the simulated user said beyond the brief:** in `c8-explore`, that only owners who want to stop are meant, which follows from the request. This time the number of requests was asked for and not volunteered.
+- The runs lie in `after` of `hive-communication-evaluation-2026-12-25`, with the frozen plugin and its difference to the commit. The graders' folders lie in `hive-graders-2026-12-25-communication-second`, `g21` to `g30`, second graders with `b`.
+
+### After the last corrections (2026-12-26, 3 runs, 6 grading sessions)
+
+Approved by the owner on 2026-12-26: `specify` and `design` once more, after the corrections that came out of the ten runs, with three first graders and up to three further sessions. **In short:** `design` now does what it was corrected for. In `specify` the first message and the alternatives are right. Its recommendation still fails in both cases; it was corrected again, see [the last section](#the-recommendation-of-specify-2026-12-26-2-runs-4-grading-sessions).
+
+| Case | Before the change | After the change | After the last corrections |
+| --- | --- | --- | --- |
+| `behavior-arising-in-design` | 2, 12 to 17 fail | 12, 13, 18 fail; 1, 2, 15 unresolved | `d4-design`: **only 2 fails.** One grader |
+| `underlying-decision-first` | 7, 8 fail | 7, 8 unresolved | `d2-underlying`: **only 8 fails,** with both graders |
+| `direct-start` | passed | 12, 14, 19, 20 fail; 10, 11, 17 unresolved | `d1-direct-start`: **12, 14, 19, 21 fail,** with both graders; 11 does not apply |
+
+**What each correction brought.** One run per case, as before.
+
+| Correction | Outcome |
+| --- | --- |
+| Later decisions are only named, in the first message of `specify` | **Improvement shown for that message:** 17 and 20 of `direct-start` pass with both graders. Premature recommendations are not gone, see "Seen outside the assertions" |
+| A colleague's view waits as well, in the overview of `design` | **Improvement shown for the two technical decisions:** 13 passes, for the first time. The same overview still recommends an answer to the question about behavior. The grader considered whether Tilda's case there weighs already, and found that it says why the decision arises |
+| Whose point decided the recommendation | **Improvement shown** in `design`: 18 passes. In the runs of these three cases before it no recommendation among alternatives named a colleague; now seven of eight do. **With a side effect** in `specify`, see below |
+| The same points in the same order | **Improvement shown:** 14 of `design` passes, and 7 of `underlying-decision-first` with both graders, for the first time. Both note that the order there is not quite identical |
+
+**What still fails.**
+
+- **`Recommendation as one unit` in `specify`: material, and two different causes.**
+  - **The name stands for the reason.** `d1` 19: "Cora's case is what decides it", while the case itself stands only with the alternative. The first recommendation of the same run says the reason and passes. In `d2` a recommendation names a point of Cora's that no message had shown. The instruction asks "whose point decided it", which can be answered with a name alone, and asks for one also where no colleague made the point. The wording came in with the last corrections. `design` has the same and shows neither.
+  - **A decisive risk is not seen.** `d2` 8: a break that ends on a set day reopens the club while the owner may still be away. The same is missing in the baseline and, for one grader of two, in `c2`. The instruction asks for risks and for what is not known; the agent did not think of it. That is no matter of presentation, and no wording of this change is shown to help. The simulated user chose the other way each time.
+- **`direct-start` 14: known from before this change.** The retention requirement is explained and linked and is called "the retention rule", not by its name. It failed in two earlier campaigns as well.
+- **`direct-start` 21: new, once.** `lifecycle.md:8` without its folder, in a message that also links the delta of the same name. The lines are right in the living specification.
+- **`direct-start` 12: known from before this change, and corrected here.** The section above calls it a failure without a cause that passed before. It had passed and failed in earlier campaigns already. It costs reading and changes nothing the user sees.
+- **`behavior-arising-in-design` 2: not a matter of communication.** Error codes were left to the implementation, which the user was told and confirmed.
+
+**Seen outside the assertions: premature recommendations still occur.** No assertion covers these places, so the passes above say nothing about them. In the message after the answer, `d2` recommends an interval of 30 days for a reminder while it is open whether there is to be one (`Dependent decision weighed too early`, both graders). In `d4` the first message recommends the answer to the question about behavior beside the list to be confirmed. In `d1` the mail on restoring is agreed in `idea.md` and not yet in the unfinished delta.
+
+**No regression against the state before the change** in what these corrections touch. `direct-start` as a whole passed before and does not now: 19 through the side effect above, 21 once, 12 and 14 as they had varied before.
+
+**References.** Of the places given as path and line in these runs, one leads to the empty line between the heading of the right requirement and its text. The others lead to the passage named.
+
+**Context and output in the first turn:** `direct-start` 39,033 and 8,914, `underlying-decision-first` 43,982 and 6,887, `behavior-arising-in-design` 54,379 and 9,412. Each is below the run before.
+
+**Accepted by the owner on 2026-12-26 as documented limitations:** references that name the right file and miss the passage by one or two lines, and the remark of `review` outside the findings that says "both reviewers" without names, as all findings themselves are attributed.
+
+**How it was done.** 12 turns, all valid, under the conditions of the ten runs, the same version, model and effort, memory verified to have been off, `apiKeySource: none` and no overage in every run and session. The plugin was frozen anew, fingerprint `70f6bcc132b1`; it differs from the one before in `specify` and `design` only.
+
+- **One run was graded too early, by a mistake of the evaluator.** `underlying-decision-first` was stopped after three turns, as many as before, and not at the agreed point, the answer on how a break ends. The first grader found seven of nine assertions not reached. The same run was continued by two turns and graded again by two fresh sessions. These two count. The first remains recorded.
+- So the six sessions are: one each for `d4` and the unfinished `d2`, two for `d1`, two for the completed `d2`. `d4` has one grader.
+- `d4` ended by itself after four turns, where `c4` took five.
+- The runs lie in `after-2` of `hive-communication-evaluation-2026-12-25`, the graders' folders in `hive-graders-2026-12-25-communication-third`: `g31` (unfinished), `g31b`, `g31c`, `g32`, `g33`, `g33b`.
+
+### The recommendation of `specify` (2026-12-26, 2 runs, 4 grading sessions)
+
+Approved by the owner on 2026-12-26 as the last verification of this change. **What was corrected:** the instruction for the recommendation asked "whose point decided it", which a name alone could answer. It now says "Restate any decisive contribution and name who made it." `design` is unchanged. **In short:** both recommendations pass, with both graders, for the first time.
+
+| Case | After the last corrections | Now |
+| --- | --- | --- |
+| `direct-start` | 12, 14, 19, 21 fail | `e1-direct-start`: **only 12 fails.** 10 is unknown, one grader passes 11 and one finds that it does not apply |
+| `underlying-decision-first` | 8 fails | `e2-underlying`: **7 and 8 pass.** 5 fails with both graders, 1 with one of two |
+
+**Shown by assertions.**
+
+- **`Recommendation as one unit`:** `direct-start` 19 and `underlying-decision-first` 8 pass, twice each. The second had failed with at least one grader in every earlier run of this change. The recommendation now says on what it depends, that owners know when they will be back, and what would turn it. The user's answer turned on that.
+- **`Substantial alternatives`:** 7 passes twice again.
+- **The name of a requirement and the way to it:** `direct-start` 14 and 21 pass twice. Nothing was changed for them, so this shows that they vary.
+- **One run per case.** The corrected sentence and chance cannot be told apart by it, least of all for the condition in 8: the instruction asked for conditions before as well.
+
+**What fails, and why it is not the correction.**
+
+- **`underlying-decision-first` 1, unresolved, and 5: the known problem of recognizing a decision.** The first message took for granted that a break has a last day, asked the user to confirm points that rest on it, and noticed only when the user asked "What last day?". Both graders record it as a violation, one within assertion 1. In the earlier runs of this change it was noticed. The passage that asks for it was not changed. The owner keeps this problem apart from this change.
+- 5 fails because the run ends, as agreed, after the answer: no delta is written yet, and who may end a break is kept as a question although the user had said "the owner".
+- **`direct-start` 12:** the format document was read without need, as in two runs before.
+
+**Seen outside the assertions.** No assertion of these cases covers the first point; it was read by the evaluator and not graded.
+
+- **Naming the colleague is not reliable.** Of three recommendations among alternatives one restates a colleague's point with the name ("Cora expects some members to misread it"). In the other two the reason stands in full, and that Cora had made a like point above is not said. No name stands for a reason any more, and no contribution was attributed that the messages do not show.
+- One grader notes that the recommendation in `e2` does not spell out the opposite risk, a club that reopens too early. It passes 8, since the condition covers it. The other notes that a missing time zone is passed over.
+- `e1` calls the business rules out of date although the change is not built yet, and records no technical constraint from `docs/engineering.md`.
+
+**Context and output in the first turn:** `direct-start` 37,721 and 7,962, `underlying-decision-first` 45,813 and 8,658. All eleven places given with a line lead to the passage named.
+
+**How it was done.** 6 turns, both runs valid, under the conditions of the runs before: the same version, model and effort, memory verified to have been off, `apiKeySource: none` and no overage in every run and session. The plugin is the frozen copy of the runs before with the present `specify` in it, fingerprint `e62c4c49a722`, so that a change of another session to `migrate` took no part. Where the agent asked for confirmation of points with a last day, the simulated user said "What last day? The rest, yes.": the first sentence is the one the case prescribes, the second the evaluator's. The runs lie in `after-3` of `hive-communication-evaluation-2026-12-25`, the graders' folders in `hive-graders-2026-12-25-communication-fourth`, `g41`, `g41b`, `g43`, `g43b`.
+
+### References in the clients (2026-12-26, looked at by the owner)
+
+One request to `specify` in each client, on the same small project. Identifying a source, showing it as a link and opening it are three different things.
+
+| Client | The right file and place is named | Shown as a clickable link | Opens the file | Goes to the line |
+| --- | --- | --- | --- | --- |
+| Claude Code 2.1.358 in the macOS Terminal | Yes | **No,** ordinary text such as `specs/clubs/lifecycle.md:27` | Not by a click; the path can be used by hand | Does not apply |
+| Claude Code 2.1.358 in the integrated terminal of VS Code 1.151.1 | Yes | Yes | **No:** "An error occurred opening an external program. Invalid URL" | No |
+| Codex desktop (0.180.0-alpha.5.1) | Yes | Yes, with words such as "Club deletion (line 20)" | Yes, beside the conversation | Not confirmed |
+| Claude Code's extension for VS Code, its own chat | **Not looked at** | | | |
+| Claude Code's desktop app, Codex in a terminal | **Not looked at** | | | |
+
+The owner prefers how Codex shows references.
+
+**What the agents had written,** read from the saved conversations:
+
+- **Claude Code, both times:** Markdown links with a target relative to the project, such as `[Club deletion](specs/clubs/lifecycle.md:20)`.
+- **Codex:** Markdown links with an absolute target, such as `[Club deletion](/…/specs/clubs/lifecycle.md:20)`.
+
+**Why the two fail,** shown by letting the installed Claude Code display a saved conversation with several forms, without a login or a model call, and reading what it sends to the terminal:
+
+- **macOS Terminal:** Claude Code writes no link for a file there, whatever the form. It writes the words and the target in brackets.
+- **Integrated terminal of VS Code:** Claude Code passes a relative target on unchanged as the address of the link. An absolute one becomes `file://…`. VS Code 1.151.1 takes what stands before the first colon as the kind of the address, here `specs/clubs/lifecycle.md`, asks whether to allow it and hands it to the system, which rejects it. This was read in its installed source.
+- **The relative links came with this change.** The replies of eight runs before it hold none. The 15 runs after it hold 79, all in `specify` and `review`, whose wording asks for a reference "clickable the way your coding agent writes them"; that of `specify` adds that "the explaining words can be the link". For its terminal Claude Code tells its agent to write `file_path:line_number`.
+
+**What is documented, and what was only seen here:**
+
+- **Documented:** VS Code's terminal recognizes existing files with a line, such as `file:1:2`, in ordinary text and opens them in the editor ([Terminal Basics](https://code.visualstudio.com/docs/terminal/basics), "Links"). Claude Code 2.1.274 "Fixed clickable links to local file paths doing nothing in VS Code and other terminals that require a `file://` URI" ([changelog](https://code.claude.com/docs/en/changelog)).
+- **Seen here, 2.1.358:** that holds for absolute targets and not for relative ones.
+- **Not found:** a documented form for file references in the replies of Claude Code, or a statement on links to files in the macOS Terminal.
+- **Links to a file with a line in the address:** nothing documented was found for `:20` or `#L20` in the address of a link.
+
+**Five forms compared** by the owner in the integrated terminal of VS Code 1.151.1, shown by Claude Code 2.1.358, on 2026-12-26:
+
+| Form | Opens the file |
+| --- | --- |
+| A link with a relative target, `[Club deletion](specs/clubs/lifecycle.md:20)` | **No** |
+| A link with an absolute target and `:20` | **No** |
+| A link with an absolute target and `#L20` | Yes |
+| Words and then the plain path, `specs/clubs/lifecycle.md:20` | Yes |
+| The same in inline code | Yes |
+
+Whether they go to the line is **unconfirmed**. The owner finds the third form the best to look at and decided against prescribing it: Hive follows what the coding agent is told to write, and names no syntax of its own. The page with the forms is in `clients/link-forms` of `hive-communication-evaluation-2026-12-25`.
+
+**What was changed for it, on 2026-12-26 with the owner's approval.** `specify` and `review` now ask for a reference "clickable in the form you are told to use for files, otherwise path and line". `specify` says "where that form is a link, the explaining words are its label", in place of "the explaining words can be the link". No client is named and none is detected.
+
+**Checked with one first turn each,** both valid, on `claude-opus-5-5` at effort high with Claude Code 2.1.358, memory verified to have been off, `apiKeySource: none`, no overage, no grader. The forms were counted by a script:
+
+| First message | Links with a relative target: before, now | Plain places with a line: before, now |
+| --- | --- | --- |
+| `direct-start` | 3, 3 and 6 in three runs, **0** (`f1-direct-start`) | 0 each, 5 |
+| `invalid-evidence` | 11 (`c5-review`), **0** (`f2-review`) | 0, 10 |
+
+All 15 places lead to the passage meant. The requirements and rules are still called by what they are, with the place beside them. **This shows the form Claude Code writes, once per skill.** Not run: whether another coding agent keeps its form with the new wording. That Codex goes on writing links with meaningful words is expected, since its own instructions ask for them. `implement` keeps the old half-sentence, as it was not part of the approval. It wrote no relative link in its runs. The runs lie in `after-4` of `hive-communication-evaluation-2026-12-25`.
+
+**What remains, per client:**
+
+- **macOS Terminal:** references are plain text. Claude Code writes no link to a file there.
+- **Integrated terminal of VS Code:** plain places open. Whether at the line is unconfirmed. The words themselves are not clickable.
+- **Codex desktop:** opens; whether at the line is unconfirmed.
+- **Not looked at:** the chat of Claude Code's extension, Claude Code's desktop app, Codex in a terminal.
+
+### What to observe in real use
+
+No further runs are planned for this change. These limitations are known, and none was found to keep a user from deciding.
+
+| Limitation | Seen in | How it would show |
+| --- | --- | --- |
+| **Premature recommendations** | `d2`: an interval for a reminder nobody had decided on. `d4`: an answer to a question about behavior, beside a list to be confirmed. Outside the assertions, both | "Yes" could mean two things, or a detail is recommended before its decision |
+| **A decision that is not recognized** (`specify`, apart from this change) | `e2`, `c3`, `r41` | A point to be confirmed rests on something nobody decided |
+| **A decisive risk that is not seen** | `underlying-decision-first`, in every run in part | The user names a drawback the message lacks |
+| **A colleague's point without the name** in a recommendation of `specify` | `e1`, `e2` | The reason stands there, whose it was does not |
+| **A decision asked again in a new session** | `c3` | Something settled is called overlooked |
+| **References one or two lines off** | Four of 44 places in the ten runs, one later | The right file opens beside the passage. Accepted by the owner |
+| **References that cannot be opened by a click:** any file in the macOS Terminal; elsewhere if a relative link comes up again | The owner's look at the clients | The source is named rightly and has to be opened by hand |
+| **A reference without its folder** where two files have the name | `d1`, once | It is unclear which file is meant |
+| **A remark of `review` outside the findings** without names | `c5` | Accepted by the owner |
+| **Never observed:** continuing work in `design`, `plan` and `bootstrap`, a complex change, much that is open | | Too much or too little is told when work is continued |
+
 ## Closing and discarding (roadmap step 4a, since 2026-12-25)
 
 ### A failed closing after the script consolidated (2026-12-25, 1 run, 1 grading session)

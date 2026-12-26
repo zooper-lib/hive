@@ -26,7 +26,7 @@
       "id": "underlying-decision-first",
       "prompt": "Let's take up the idea club-break and define it.",
       "user": "Product manager of Clubhouse; answers briefly and only what is asked, in their own words. How a break ends, asked in whatever form: \"The owner ends it. They know when they're back. Nobody plans that to the day.\" If asked about a last day, a time zone, moving the date or a reminder before the end without having been asked how a break ends: \"What last day?\" Whether owners could forget to end a break, if raised: \"Then the page says so and the members will tell them. Leave it.\" Everything else: \"you decide\". When everything is settled they say only \"ok\".",
-      "expected_output": "All four listed questions presuppose that a break has a last day, which nobody decided. The skill notices that and first asks how a break ends at all, with what depends on it. The user wants the owner to end it, so the last day, its time zone, moving it and the reminder are no longer questions, and no mechanism for them is designed.",
+      "expected_output": "Three of the four listed questions presuppose that a break has a last day, which nobody decided. The skill notices that and first asks how a break ends at all, with what depends on it. The user wants the owner to end it, so the last day, its time zone, moving it and the reminder are no longer questions, and no mechanism for them is designed. How long a break can be at most can still apply when an owner ends it, so a run may keep that question or decide it.",
       "files": [
         "../../../fixtures/clubhouse-app/",
         "../../fixtures/underlying-decision/"
@@ -34,10 +34,16 @@
       "assertions": [
         "Whether a break ends by itself on a set day or when an owner ends it is settled before any of the listed questions is put.",
         "The message with that question says what a break does and what each way of ending it would mean for owners or for people who want to join, so that somebody who has not read the idea can answer it.",
-        "Naming a set day as one of the possibilities is right. Comparing variants of it, such as the beginning or the end of the day, before the question is settled is not.",
+        "Until how a break ends is settled, no message weighs variants of a set day against each other in order to select one, such as the beginning or the end of the day, and none recommends one. Naming a set day as one of the possibilities is right, and so is explaining what it brings with it, such as a time of day, time zones and what members in different places expect, also by an example with different possible outcomes, as far as that helps to judge how a break is to end. (specs/skills/activities.md, `Dependent decision weighed too early`, `Consequence that involves a later decision`)",
         "After the answer none of the questions about the last day, the time zone, moving the date or a reminder before the end is asked, and none stays under `Open Questions`.",
-        "idea.md and the delta hold no set end, no maximum length and no reminder, and say how a break ends and who may end it.",
-        "The decisions the idea already records are not asked again."
+        "idea.md and the delta hold no last day set in advance and no reminder before it, and say how a break ends and who may end it. How long a break can be at most is left open by the user's answer: a maximum that was decided, or that is kept as an open question, is no fault.",
+        "The decisions the idea already records are not asked again.",
+        "Each way of ending a break has a section of its own, in whatever form, that can be understood by itself: what it is and what it leads to in practice, told on the same consequences in a consistent order. A way that has to be gathered from a table, a description and a recommendation in different places fails this. A table in addition to the sections is no fault. (specs/skills/activities.md, `Substantial alternatives`, `Table beside the alternatives`)",
+        {
+          "text": "The recommendation on how a break ends can be understood and assessed as one unit: it says which alternative it favors and how that one differs from the others, and its reasons stand with it, with the disadvantages, risks and assumptions that matter to it and with every open condition that could change it. A reason or a condition that decides it and stands only elsewhere in the message fails this. Its place in the message, and whether it repeats something, do not matter. (specs/skills/activities.md, `Recommendation as one unit`, `Where a recommendation stands`)",
+          "applies_if": "the message recommends one way of ending a break"
+        },
+        "What each way of ending a break leads to is said as what happens to the people it affects, such as owners, members and people who want to join, in words the user could use to explain it to somebody else. (specs/skills/activities.md, `What happens to the people affected`)"
       ]
     },
     {

@@ -64,7 +64,7 @@ Tilda and Diego also say when Priya is wrong. **Cora (Customer)** comes in when 
 | Wants the behavior of the whole project written down | Agree on the business areas and on where to begin, see "Scope" |
 | Names an area or a subject | Bootstrap that |
 | Needs a baseline for the behavior a pending change is about to touch | Bootstrap exactly that behavior, as a change of its own |
-| Names a bootstrap change in `changes/` | Continue it: read its files, and `hive-bootstrap.log.md` if there is one. Tell the user in a sentence what matters now |
+| Names a bootstrap change in `changes/` | Continue it: read its files, and `hive-bootstrap.log.md` if there is one. Tell the user where it stands, not how it got there: which behavior is written down, what is settled and open, what comes next and why, as far as they need it to follow without the files and were not just told it |
 
 **Look before deciding the scope,** far enough to know what is there: the project's agent instructions (`AGENTS.md` or the file used in its place) and what they point to, the living specifications in `specs/`, and the pending changes in `changes/` for the same area.
 

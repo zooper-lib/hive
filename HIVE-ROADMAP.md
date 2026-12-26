@@ -20,7 +20,7 @@ You are the owner's technical discussion partner. Speak German with the owner. R
 | 2 | [Ground factual claims](#2-ground-factual-claims) | Complete. Closed on 2026-12-24, with shortcomings the owner carries forward unresolved (D199) | Nothing left in this step. The follow-up work is listed in the section |
 | 3 | [Handle inadequate verification](#3-handle-inadequate-verification) | Complete. Closed on 2026-12-24, with evaluation gaps the owner accepted | Nothing left in this step. The gaps are listed in the section, and one belongs to 4a |
 | 4 | [Protect work and evidence](#4-protect-work-and-evidence) | **In progress.** 4a is complete and both of its changes are closed, [with limits the owner accepted](#4a-closing-and-discarding-complete) on 2026-12-25. 4b is complete, its defect corrected, [with limits the owner accepted](#4b-migration-complete) on 2026-12-26. 4c and 4d have not been started | 4c, with the sources its row in [step 4](#4-protect-work-and-evidence) names |
-| 5 | [Improve communication quality](#5-improve-communication-quality) | Separate session before first use | `specify` what the reader must be able to find and compare |
+| 5 | [Improve communication quality](#5-improve-communication-quality) | **In progress** since 2026-12-25 as the change `readable-communication` (5a). The visual emphasis in Claude Code (5b) stays an [idea](ideas/communication-quality/idea.md) | `status readable-communication`, then its `tasks.md` |
 | 6 | [Try one real workflow](#6-try-one-real-workflow) | After step 5. Check what the selected project needs | Agree on one small change |
 | 7 | [Improve Hive from use](#7-improve-hive-from-use) | Ongoing after the first workflow | One concrete finding at a time |
 
@@ -166,9 +166,9 @@ Keep [implement coverage follow-ups](ideas/implement-coverage-follow-up/idea.md)
 
 ## 5. Improve communication quality
 
-**Separate session before first use.** Start with [the owner's readability decisions](ideas/communication-quality/idea.md), [the communication guide](docs/communication.md) and D125. Use `specify` to settle the requirements before grading or changing behavior. Step 2 covers the basis of a claim. Here the reader should be able to find the recommendation, its reasons, assumptions and risks together and compare alternatives and consequences without searching back and forth.
+**In progress.** The change `readable-communication` holds the agreed requirements, the evaluation before and after, and what is still open. The [communication guide](docs/communication.md) shows the result for users, and the [results](evals/results.md#readable-communication-change-readable-communication-since-2026-12-25) say what was shown. Step 2 covers the basis of a claim. Here the reader should be able to find the recommendation, its reasons, assumptions and risks together and compare alternatives and consequences without searching back and forth.
 
-**Explore with examples.** Try grouping a recommendation and its basis in a callout like a persona contribution. Compare how easily the reader can challenge an assumption or see what would change the recommendation. This is a proposal. No fixed visual template is prescribed. Follow [D75 and D77](docs/design/presentation.md) when considering visual enhancements. The renderer must never guess what a passage means.
+**Left for 5b.** Whether a recommendation can be set apart visually in Claude Code, like a persona's contribution, is explored in the [idea](ideas/communication-quality/idea.md) from actual replies. No fixed visual template is prescribed, and the renderer must never guess what a passage means.
 
 **Show before first use.** Compare actual skill replies under matched conditions before and after the change. Check that the reader can recover context after an interruption and see what decision is needed. A short follow-up can rely on fresh context. Use a real client to assess appearance.
 

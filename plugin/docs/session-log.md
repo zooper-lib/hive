@@ -69,7 +69,7 @@ Here the log is needed to tell an interrupted migration from a finished one, so 
 
 1. Look for the log of this activity. When several logs of the same skill exist, pick the one whose name and content match; when that is unclear, ask.
 2. Read the artifacts and the log.
-3. Tell the user in a sentence or two what matters now, and ask nothing the files already answer.
+3. Tell the user where the work stands, as the skill says, and ask nothing the files already answer.
 4. Continue, appending to the same log. Never start a second log for the same activity and never overwrite an unrelated one.
 
 ## What a log tells about progress

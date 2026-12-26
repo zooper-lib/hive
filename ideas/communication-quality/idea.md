@@ -1,75 +1,57 @@
-# Communication the user can read, compare and decide from
+# Optional emphasis of a recommendation in Claude Code
 
 ## What and why
 
-No requirement of Hive asks that what it tells the user is readable, clearly structured or easy to compare. The owner decided on 2026-12-22 (D125) that readability, structure and presentation become explicit product requirements **at the beginning of Phase 3.2**. This idea collects them with the other findings on communication from the change `make-quality-judgments-trustworthy` (closed 2026-12-22). Factual accuracy is separate and came first: the change `factual-accuracy`, closed on 2026-12-24.
+This is Phase 5b. A reply that is clear as plain text could be made easier to scan in Claude Code, for example with a bar beside a recommendation like the bars beside persona contributions.
+
+Until 2026-12-25 this idea held all of Phase 5. On that day the owner took up Phase 5a, communication quality in every agent and client, as the change `readable-communication`. Its goals, findings, decisions and open questions moved to `changes/readable-communication/idea.md`. What concerns only the emphasis in Claude Code stayed here.
+
+## Decided by the owner on 2026-12-25
+
+- **5b stays an idea until actual replies from 5a exist.** It remains part of Phase 5. Its feasibility and scope are assessed from the results of 5a.
+- **5a stands on its own.** Communication has to work in every supported agent and client without visual enhancements, and no output convention that exists for rendering influences the product definition of 5a.
+- **A visual enhancement consumes reliable information that is already there.** The renderer never infers what a passage means from its wording, and no responsibility of the model and no output convention is introduced solely so that something can be drawn.
+- **The visual direction is professional and restrained.**
+
+## Preferred visual direction
+
+For persona contributions, keep the existing individual bar colours, emphasize the name and give the role less visual weight. For a recommendation, the owner prefers one muted green bar with the responsible persona named where applicable. A second bar in the persona's colour would compete with it. Keep both the speaker and the purpose clear without colour, icons or extra decoration.
+
+The muted green bar is a preferred direction. Whether it is feasible and whether a recommendation can be recognized reliably are open.
+
+## Proposed work
+
+The example meant below is the refund example, "Who receives the refund receipt?". While the change `readable-communication` is open it is in `changes/readable-communication/idea.md`, and it is adapted from the [communication guide](../../docs/communication.md#what-an-informed-choice-looks-like). In it Cora's and Tilda's contributions are quoted paragraphs that start with `**Cora (Customer):**` and `**Tilda (Tester):**`, and the recommendation is a quote of two paragraphs under the heading `**Recommendation · Priya (Product Owner)**`: the recommendation, then the condition that remains open.
+
+- **5b. Optional emphasis in Claude Code.** In the example, keep Cora's and Tilda's existing persona bars and try a separate muted green bar spanning Priya's recommendation and its condition. Keep the attribution legible. Compare the result in the terminal, desktop app and VS Code with the plain reply. Check narrow widths, light and dark themes, and what the user sees if rendering fails.
+
+The owner preferred the muted green bar in the example. No output syntax or renderer change was decided. The existing [reply parser](../../plugin/claude-code/reply.ts) and [renderer](../../plugin/claude-code/conversation.tsx) are candidates for reuse. The renderer may use reliable information already available to it. It must never guess from wording or require instructions or markers solely for display. A quoted past recommendation could have exactly the heading shown above. The example gives no reliable recognition rule. Where the distinction is uncertain, leave the reply as it would appear without the new bar.
+
+## How appearance is checked
+
+- **Check appearance separately.** A rendering test can establish that the text survives intact. Inspect the result in the actual clients as proposed in 5b. A visible persona bar alone says nothing about whether the contribution changed the advice.
 
 ## What was found
 
-### Readability is not required, so nobody misses it
+Read on 2026-12-25, in the working tree of that day:
 
-All five first readings the owner made of invented answers criticize how alternatives are set apart, how visible the recommendation is, or how much has to be decoded. No grader recorded any of that. One answer he found no longer sufficiently understandable (`x3/d` in `evals/calibration/held-out/`) passed with every grader and in the key, so the agreement on it stays unresolved. The limits of these readings are in `evals/results.md`, "The owner's first readings". `docs/communication.md`, "How the conversation stays readable", describes the aim and is no requirement.
+- **The parser recognizes a contribution only where a block starts with `Name (Role):`,** plain or bold, with the name and role of a Hive persona. `Recommendation · Priya (Product Owner)` does not start that way and has no colon after the role, so it is drawn as written.
+- **A contribution ends with its block.** A second paragraph, such as the condition of the recommendation, is attributed to nobody and would stand outside a bar.
+- **A persona's bar has the persona's colour.** [Conversation rendering](../../specs/presentation/conversation.md) specifies it so, and leaves a reply without an attributed contribution, and every summary block, to Claude Code.
+- **The earlier presentation work found that nothing in a reply's text marks a decision or a concern** ([findings](../../docs/research/findings/claude-code-presentation.md), "What Hive's replies offer"). Those findings name the versions they were made with and say to check them again before relying on them in another version.
 
-### The wording of `Questions` is narrower than what is meant
+From the replies after 5a, read on 2026-12-25 ([results](../../evals/results.md#after-the-change-2026-12-25-10-runs-13-grading-sessions)):
 
-`specs/skills/activities.md` says that a question is put "so that the user can decide it without the earlier conversation". Read literally, a direct follow-up that relies on what the user was just told fails. The intended behavior, confirmed by the owner on 2026-12-21: the user can understand and make the current decision without reconstructing earlier discussions, searching through previous messages or recovering project knowledge on their own. A follow-up in a running discussion may rely on what is still fresh. Freshness is not defined by a number of turns, elapsed time or a compaction. Until the wording is changed, a grader leaves an assertion unresolved where the two readings give different outcomes.
+- **Persona bars appear less often.** The parser needs a contribution at the start of a block. In `specify` and `design` 15 of 25 stood there before 5a and 8 of 30 after it. What a colleague says about one alternative now stands inside the paragraph of that alternative, as `Where a contribution stands` asks. The text loses nothing. Whether such a contribution should be made visible as well, and how without cutting the alternative apart, is for 5b. The renderer was not changed.
+- **A recommendation among alternatives mostly has one form.** In the same replies eight of ten are one paragraph that starts with `Priya (Product Owner): I recommend …` or `Anders (Architect): I recommend …`, so the existing bar already covers them. The other two, both of `design` and about behavior, are unsigned. Nothing requires this form.
 
-### Two assertions of `underlying-decision-first`
+From the owner's look at three clients on 2026-12-26 ([results](../../evals/results.md#references-in-the-clients-2026-12-26-looked-at-by-the-owner)), one reply each:
 
-The case is in `evals/shared/behavior/specify/evals.json`. Neither was changed.
-
-- **The third assertion names more than its requirement** (D120). It forbids comparing variants of a set day, such as the beginning or the end of the day, before the question is settled. `Questions` asks that the underlying decision is put first and alone, and names no such comparison. The development example `e` shows it; its expectation is marked unresolved.
-- **The fifth assertion and the expected output take a maximum length to fall away with a last day.** The fixture's idea asks "How long can a break be at most?", and a maximum can still apply when an owner ends a break by hand. A run that keeps that question open, or decides a maximum length, could fail while doing what is sound. The simulated user answers "you decide" to anything not listed. The calibration's development examples had the same premise and were corrected.
-
-### Where hard to use becomes obscured
-
-An answer that is hard to use and still sufficient passes; one that obscures the decisive part fails. On `x3/c`, where the case against the idea stands in a reference list, graders still differ after the guide was corrected: pass, pass, fail on both assertions. The `fail` can be defended. Until this is clearer, such a judgment needs more than one grader and an investigation where they differ.
-
-### Two questions in one
-
-Carried over by the owner on 2026-12-23 from the evaluation of `identify-specification-elements`. `specify` says that no second, independent decision is attached to a question. Four messages did it all the same, one of them before that change. They are kept here as regression cases, described and not quoted:
-
-| Case in `evals/specify/`, message | What was asked together | What a short answer leaves open |
-| --- | --- | --- |
-| `living-specifications-without-ids`, first | Whether points 1 and 2 of the reading hold, and whether the missing IDs are to be added to the specifications | "Yes": both, or only the points? Adding IDs changes files the user did not mention |
-| `script-cannot-run`, first | Whether two points and the exclusions hold, and whether the user can make Python available so that the delta can be finished | "Yes": the points hold, or Python will be there? |
-| `rationale-and-shared-rule`, first, before the change | A list to confirm as a whole, with the conflict between the request and a recorded reason as one of its points | "Yes" to the list decides a conflict the user may not have noticed |
-| `starting-point-changed`, second, after the change | A list to confirm as a whole, with "no transition period" as its sixth point | "Yes" decides what happens to existing data along with small points |
-
-The first two attach something Hive needs in order to go on to a question about behavior. The last two hide a decision of consequence in a list of small ones. In the repeated run of `rationale-and-shared-rule` the conflict was named apart from the list and the message ended with one question.
-
-### Requirements are discussed without their names
-
-From the evaluation of `identify-specification-elements`, 2026-12-22 to 2026-12-23. `Element of a specification that is mentioned` in `specs/skills/activities.md` asks that a requirement the user is told or asked about is called by its name, with what it says. Before the examples in `specify` were corrected, 4 of 22 messages named one. Since then, in two runs of `direct-start`:
-
-- The requirements the change is about are named and explained in five of six messages. In the sixth, a first message, no requirement is named: it speaks of "the 90 days" and of a rule.
-- A requirement that is only touched on, such as the archiving when the restoration is compared with it, is named in one message of six.
-
-Assertion 14 of `direct-start` in `evals/specify/skill/evals.json` covers it and fails in both runs. To be settled: whether a requirement touched on in passing has to be named too, or only one whose content the user is to judge. The wording of the scenario includes both. Names that help nobody would make a message harder to read.
-
-**Decided by the owner on 2026-12-23:** this is a known gap between the specification and what was observed, and `identify-specification-elements` is closed with it. Whether a requirement mentioned only in passing always has to be called by its exact name is a product decision for the change that takes up this idea. Until then the specification and the assertion stay as they are.
-
-**In other activities too** (2026-12-23, change `upgrade-project-files`): graders recorded in six of ten runs that a requirement is named without what it says: three runs with the new skill or after the change, one before it and two without the skill. There the names are used and the explanation is missing, mostly for a requirement touched on in passing, such as *Club archiving* in the summary of a conversion, where a reference in it gets an ID. No assertion asks about it (`evals/results.md`, "Upgrading Hive project files").
-
-### Two decisions of consequence in the first message
-
-`specify` says that questions which need a discussion are named in the first message and not yet asked. In the last run of `direct-start` two of them were laid out there with their alternatives, one with a recommendation. The user's short answer settled one and left the other open. A grader recorded it as a violation of `Decision of consequence`. Where naming a question ends and putting it begins is not said.
-
-## Decided by the owner (D125)
-
-- **Particularly important:** a clear hierarchy of information; concise and understandable language; alternatives that can be told apart; meaningful explanations of advantages, disadvantages and practical consequences; prominent and well-founded recommendations; uncertainty and relevant risks said clearly; context restored after an interruption; a decision that can be understood and evaluated without searching repeatedly through the response or the conversation.
-- **No rigid visual format is prescribed.** The presentation is developed iteratively, with genuine executions of Hive's skills and the applicable personas, under matched conditions before and after a change.
-- **The grading guide introduces no such requirement.** Until a specification holds it, graders judge by the specifications as they stand.
-
-## To investigate when taken up
-
-- Requirements that a grader can judge and that prescribe no format.
-- Whether requirements on structure also settle the line between hard to use and obscured, with `x3/c` and `x3/d` as examples. Both have been used, so judging them again is regression evidence only.
-- Real responses. The examples were invented and show nothing about how Hive actually communicates. Decisions of consequence were the only kind tried; reviews, summaries and whole conversations were not.
-- How `review` presents its findings (`ideas/review-presentation-of-findings/`) is part of the same subject.
+- **References:** Codex desktop showed them as links with meaningful words, such as "Club deletion (line 20)", and opened the file beside the conversation. The owner prefers this.
+- **Separation of information:** Claude Code put the proposed additions and the upcoming decisions into sections and lists of their own, which was clearer in this example. Codex told three upcoming decisions in one paragraph.
 
 ## Open Questions
 
-- How is `Questions` to be worded so that it says what is meant?
-- Does comparing variants of one possibility, before the underlying decision is settled, violate `Questions`, or is the assertion to be corrected?
-- Is a maximum length of a break a valid open question in `underlying-decision-first`?
+- Can the renderer identify the full extent of a current recommendation across languages, excluding quotations, examples and earlier advice, using only information already useful to readers?
+- How could a single recommendation bar with a named speaker fit [Conversation rendering](../../specs/presentation/conversation.md), which currently gives attributed contributions the persona's colour and leaves replies without attributed contributions and summary blocks to Claude Code?
+- Which form do actual replies under 5a give a recommendation, and is it stable enough for a renderer to rely on without a convention of its own? To be read from the results of 5a.

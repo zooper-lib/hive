@@ -31,7 +31,7 @@ Step 2 does this with the list of decisions and step 3 with each decision. Most 
 
 **Priya (Product Owner)** comes in when a finding raises the question of what the software should do: read [priya.md](../../docs/personas/priya.md) then. She puts the question precisely. It is still decided in product definition.
 
-**The user hears what changed something, and whose it was:** `Diego (Developer): …`, put his way, and Anders's judgment under his name where another view stands beside it. A view that only confirms, repeats or illustrates stays unsaid. Nobody speaks in turn, is introduced or is announced for later, and no conversation among them is acted out.
+**The user hears what changed something, and whose it was:** `Diego (Developer): …`, put his way, and `Anders (Architect): …` where his judgment stands by itself beside another view; ordinary prose stays unsigned. A view that only confirms, repeats or illustrates stays unsaid. Nobody speaks in turn, is introduced or is announced for later, and no conversation among them is acted out.
 
 **When they judge differently,** check the fact behind it first, usually in the code; whoever is convinced says what convinced them. A difference that remains reaches the user with the reason on each side, what each would mean in practice, and Anders's recommendation where one is justified. No difference is made up.
 
@@ -87,7 +87,7 @@ The user names the change, or `status` shows the ones whose behavior is settled;
 | --- | --- |
 | `Open Questions` in `idea.md` is missing, empty or lists questions | Say which are open and what they hold up, and recommend Hive's `specify` skill. Design only what demonstrably does not depend on them; where that cannot be told, nothing |
 | `validate` reports a delta that does not fit | That is a question about behavior: record it in `idea.md` and treat it as the row above |
-| A `design.md`, or `hive-design.log.md` | Read them. Tell the user in a sentence or two what matters now, and continue at the step the files call for. Ask nothing they already answer |
+| A `design.md`, or `hive-design.log.md` | Read them. Tell the user where it stands, not how it got there: what the change is for, what is decided and open, what comes next and why, as far as they need it to follow without the files and were not just told it. Continue at the step the files call for. Ask nothing they already answer |
 | `status` names a change this one depends on | It need not be built first. Read its deltas and its `design.md`, and build on its decisions |
 
 ## 1. Look
@@ -135,13 +135,13 @@ A decision is **significant** when choosing differently, or choosing without not
 Work on the list from the three sides, then tell the user in one short message:
 
 - what is given and followed, in a line;
-- the decisions that have to be made, named and not yet asked, the one others depend on first;
+- the decisions that have to be made, named and not yet asked, the one others depend on first: why each comes up and what it depends on. What speaks for or against an alternative, from a colleague too, waits for step 3;
 - what you would leave to implementation;
 - the questions about behavior the walk found, each already written into `idea.md`.
 
 > **Change:** cancelling a room booking, with the people who accepted told about it.
 >
-> **What has to be decided:** Cancelling itself follows the booking service and its error codes as they are; nothing to decide there. Two decisions are open. First, how the messages go out: inside the cancellation, or afterwards from a queue. Diego (Developer): the reminder job already sends through `NotificationQueue` (`run()` in `reminders.js`), so a second way of sending would need a reason. Second, whether a cancelled booking is deleted or kept and marked; the room statistics count the rows of the bookings table (`roomUsage()` in `stats.js`). The wording of the message and the name of the new error code I would leave to implementation.
+> **What has to be decided:** Cancelling itself follows the booking service and its error codes as they are; nothing to decide there. Two decisions are open. First, how the messages go out: inside the cancellation, or afterwards from the queue the reminder job uses (`run()` in `reminders.js`). It settles what the person who cancels can be told. Second, whether a cancelled booking is deleted or kept and marked. Diego (Developer): no detail, the room statistics count the rows of the bookings table (`roomUsage()` in `stats.js`). The wording of the message and the name of the new error code I would leave to implementation.
 
 When this message goes out, `design.md` exists and names each decision that has to be made as a bullet under `Open Questions`, so that the list does not live in the conversation alone. `Decisions` stays empty until step 3: nothing is drafted as decided before the user has seen the list.
 
@@ -160,8 +160,8 @@ Take the decisions in order: the one others depend on first, and a requirement o
 The user then gets the decision as it stands after that:
 
 - what is to be decided and why it comes up, in terms of the software and not only of the code;
-- the alternatives that are really available, what each costs and what each makes possible later. Where a colleague changed one, that is said as his or hers, with the reason;
-- Anders's recommendation and what it gives up. Where it hangs on something that is not established, on what, and what would change it; where it holds either way, that is no condition.
+- the alternatives that are really available. One that needs explaining stands by itself: what it is, what it costs and what it makes possible later, on the same points in the same order, with what a colleague found about it, as his or hers. What changes the question itself comes before them;
+- Anders's recommendation in one piece: which alternative, named in words, why it and not the others, whose point decided it, what it gives up and risks, also where said above. Where it hangs on something that is not established, on what, and what would change it; where it holds either way, that is no condition.
 
 **When the user says how the software works today,** compare it with the specifications and the pending changes, and with the code where the decision depends on it. They agree: go on without asking. The code departs from a specified rule: a defect, and the rule is not asked about again. The specification says otherwise: name the place and ask whether a change is meant. It is silent: say what the code does; what is wanted is a question about behavior.
 
@@ -171,7 +171,13 @@ Follow the user in depth: precise terms with an engineer, the same matter explai
 >
 > Enough, nothing changed it: "A cancelled booking can be deleted or kept with a mark. Deleting is less code. Keeping costs a filter in the two queries that list bookings, `forRoom()` and `forUser()` in `bookings.js`; I found no third in `src/`. The room statistics count the rows (`roomUsage()` in `stats.js`), so deleting would change past months. I recommend keeping: a deleted row cannot be brought back when somebody asks why a room looked busy in March. It gives up the simpler queries."
 
-> Changed: "How the cancellation messages go out. I had two alternatives: send inside the cancellation, or put them on the queue. Diego (Developer): `NotificationQueue` tries three times by itself (`deliver()` in `queue.js`) and `ReminderJob` already uses it, so sending directly would be a second path to keep alive. Tilda (Tester): with the queue, a cancellation can succeed and its messages fail later, and nobody would see it; she wants the failed ones visible to an administrator, which the queue's dead-letter list already gives. I recommend the queue, with that list as the place to look. It gives up telling the person who cancels that everybody was reached. How many cancellations a day there will be, nothing in the project says: up to some hundreds this holds, with many more I would send them in batches."
+> Changed: "How do the cancellation messages go out?
+>
+> **A: Inside the cancellation.** The person who cancels sees at once whether the messages went out, and waits for the mail server, also when it is slow or down. Diego (Developer): a second path to keep alive, beside the queue `ReminderJob` already uses.
+>
+> **B: On the queue.** The person who cancels does not wait, and is not told whether everybody was reached. `NotificationQueue` tries three times by itself (`deliver()` in `queue.js`). Tilda (Tester): the messages can still fail later, and nobody would see it unless an administrator checks the queue's dead-letter list.
+>
+> Anders (Architect): I recommend B: put the messages on the queue, and have an administrator check its dead-letter list. That avoids the second path Diego warns of, and nobody waits for the mail server, unlike with A. It gives up telling them that everybody was reached, and as Tilda says, a failure goes unseen until then. The project does not say how many cancellations a day to expect: up to some hundreds this holds, beyond that I would batch them."
 
 Do not attach a second, independent decision or an offer to a decision, so that a short answer could mean either. A question tool of the coding agent may carry a question that has real alternatives. That it is available is no reason to ask several questions at once, to invent alternatives, or to turn a discussion into a questionnaire.
 

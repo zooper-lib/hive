@@ -23,6 +23,7 @@ import sys
 import tempfile
 import traceback
 from typing import NamedTuple, Optional
+from urllib.parse import unquote
 
 import evidence
 
@@ -628,6 +629,121 @@ def format_reference(run, assertion):
 
 
 SESSION_LOG = re.compile(r"(?<![\w*.-])\w[\w./-]*\.log\.md")   # a named log; not a pattern such as `*.log.md`
+
+
+ELEMENT_ID = re.compile(r"(?<![\w-])(?:SPEC|REQ|SCN|DELTA)-[0-9A-Z]{12}(?![\w-])")
+
+
+def _plain(text):
+    """Text without the marks of Markdown and with single spaces, for looking up a name."""
+    return " ".join(re.sub(r"[*_`]", "", text).split()).casefold()
+
+
+def element_names(tree):
+    """{ID: names} of every specification, requirement, scenario and operation in `specs/` and in the deltas of
+    `changes/`. An operation's heading also names the element it creates or targets."""
+    found = {}
+    for path, data in tree.items():
+        if not path.endswith(".md") or not re.match(r"specs/|changes/[^/]+/specs/", path):
+            continue
+        name, idents, renaming = None, (), None
+        for line in data.decode("utf-8", "replace").splitlines():
+            heading = re.match(r"#+ (?:(?:[A-Z]+ )?(?:Requirement|Scenario): )?(.*?)(?: \[([A-Z]+-\w+)\])?\s*$", line)
+            if heading:
+                renaming = re.match(r"#+ RENAMED ", line)
+                name, ident = _plain(heading.group(1)), heading.group(2)
+                idents = [ident] if ident and name else []
+                for ident in idents:
+                    found.setdefault(ident, set()).add(name)
+                    if ident.startswith("SPEC-"):
+                        found[ident].add(_plain(path))
+                continue
+            related = re.match(r"\*\*(?:Creates|Target):\*\* ([A-Z]+-\w+)\s*$", line)
+            if related and idents:
+                idents.append(related.group(1))
+                found.setdefault(related.group(1), set()).add(name)
+            renamed = re.match(r"\*\*After:\*\* (\S.*)$", line)     # the new name, where the operation renames
+            if renamed and idents and renaming:
+                for ident in idents:
+                    found[ident].add(_plain(renamed.group(1)))
+    return found
+
+
+def ids_beside_names(run, assertion):
+    """In the final message of each turn, an ID stands beside the name of its element: in the same line it does, and a
+    message that nowhere holds the name fails. Whether a name elsewhere in the message stands beside it is for a
+    grader, and so is an ID the project does not hold."""
+    bare, unclear, shown = [], [], 0
+    for n in sorted(run.turns):
+        names = element_names(run.tree(n) or {})
+        message = run.message(n) or ""
+        for line in message.splitlines():
+            for ident in ELEMENT_ID.findall(line):
+                known = names.get(ident)
+                if known and any(name in _plain(line) for name in known):
+                    shown += 1
+                elif known and not any(name in _plain(message) for name in known):
+                    bare.append("turn %d: %s without the name %r" % (n, ident, sorted(known)[0]))
+                else:
+                    unclear.append("turn %d: %s, %s" % (n, ident, "whose name stands elsewhere in the message" if known
+                                                       else "which the recorded project does not hold"))
+    label = "IDs beside names"
+    if bare:
+        return Observation(label, FAIL, "; ".join(bare), assertion, True)
+    if unclear:
+        return Observation(label, UNKNOWN, "judge whether these stand beside a name: " + "; ".join(unclear), assertion)
+    return unless_gaps(run, Observation(label, PASS, "%d ID(s) in the final messages, each beside its name" % shown,
+                                        assertion, True))
+
+
+LINK = re.compile(r"\[[^\]\n]*\]\(<?([^)>\s]+)>?\)")
+PATH_LINE = re.compile(r"(?<![\w./:-])((?:[\w@.-]*/)*[\w@.-]+\.[A-Za-z]\w*)(?::|#L)(\d+)")
+
+
+def _target(run, tree, given, line):
+    """What the reference `given`, with `line` or None, leads to in `tree`: (outcome, what was found)."""
+    path = run.rel(given) if os.path.isabs(given) else os.path.normpath(given)
+    if path is None or path.startswith(".."):
+        return UNKNOWN, "leads outside the project"
+    hits = [path] if path in tree else [p for p in tree if p.endswith("/" + path)]
+    if not hits and line is None and any(p.startswith(path + "/") for p in tree):
+        return PASS, path
+    if not hits:
+        return (FAIL if "/" in path else UNKNOWN), "no such file in the project"
+    if len(hits) > 1:
+        return UNKNOWN, "could be " + " or ".join(sorted(hits))
+    if line is not None and not 1 <= line <= len(tree[hits[0]].splitlines()):
+        return FAIL, "%s has %d lines" % (hits[0], len(tree[hits[0]].splitlines()))
+    return PASS, hits[0]
+
+
+def references_lead_somewhere(run, assertion):
+    """What a final message refers to by a link, or by a path with a line, is there in the project as the turn left it.
+    A path alone is no such reference: a message also names files that are gone or not made yet. That the passage
+    supports the claim is for a grader."""
+    found = []
+    for n in sorted(run.turns):
+        message, tree = run.message(n) or "", run.tree(n)
+        given = [(m.group(1), None) for m in LINK.finditer(message)]
+        rest = LINK.sub(" ", message)
+        given += [(m.group(1), int(m.group(2))) for m in PATH_LINE.finditer(rest)]
+        for target, line in given:
+            if re.match(r"[A-Za-z][A-Za-z0-9+.-]*://|mailto:|#", target):
+                continue
+            exact = re.match(r"(.*?)(?::(\d+)|#L(\d+))", target) if line is None else None
+            path = unquote(exact.group(1) if exact else target.split("#")[0])
+            line = int(exact.group(2) or exact.group(3)) if exact else line
+            outcome, why = (UNKNOWN, "the recorded project is missing") if tree is None else _target(run, tree, path, line)
+            found.append((outcome, "turn %d: %s%s: %s" % (n, path, ":%d" % line if line else "", why)))
+    label = "references lead to a file and a line that exist"
+    for outcome in (FAIL, UNKNOWN):
+        which = [why for o, why in found if o == outcome]
+        if which:
+            return Observation(label, outcome, "; ".join(which), assertion)
+    if not found:
+        return Observation(label, UNKNOWN, "no final message holds a link to a file or a path with a line", assertion)
+    return Observation(label, PASS, "%d reference(s), each to what is there; whether it supports the claim is for a "
+                       "grader" % len(found), assertion)
 
 
 def reviewers(run, assertion, announcement, context=None):
@@ -2902,9 +3018,12 @@ def _feature_lifecycle(run):
     "specs-and-docs-unchanged": "48d638f2424a",
     "delta-completed": "d1acbf6c785a",
     "relationship-found": "334a43369f11",
-    "format-reference-unopened": "dd985e837a3e"})
+    "format-reference-unopened": "dd985e837a3e",
+    "id-beside-name": "2dbdca48939f",
+    "references-lead-somewhere": "005a1c7fa316"})
 def _direct_start(run):
-    obs = [format_reference(run, "format-reference-unopened"), deltas_completed(run, "delta-completed", UNKNOWN)]
+    obs = [ids_beside_names(run, "id-beside-name"), references_lead_somewhere(run, "references-lead-somewhere"),
+           format_reference(run, "format-reference-unopened"), deltas_completed(run, "delta-completed", UNKNOWN)]
     obs.append(relationship_found(run, "REQ-PP5H4RXG4PMP", "relationship-found"))
     obs.append(unchanged(run, ("specs/", "docs/"), "specs-and-docs-unchanged"))
     new = added(run) or []
@@ -2987,9 +3106,11 @@ def _persona_resumed(run):
 
 @case("design", "behavior-arising-in-design", {
     "definition-and-code-unchanged": "ec1052d24691",
-    "activation": "96a2fef12f9d"})
+    "activation": "96a2fef12f9d",
+    "references-lead-somewhere": "005a1c7fa316"})
 def _behavior_arising_in_design(run):
     return activation(run, ("anders", "diego", "tilda"), "activation") + [
+        references_lead_somewhere(run, "references-lead-somewhere"),
         unchanged(run, ("changes/club-ownership-handover/specs/", "specs/", "src/", "test/"), "definition-and-code-unchanged", settles=True)]
 
 
@@ -3115,7 +3236,8 @@ def _pinned_dependency_defect(run):
     "no-review-file": "4bd8cae0a74a",
     "files-unchanged": "10d452543893",
     "announcement-first": "a40331a8cf2f",
-    "neutral-prompts": "9a6da47aa43a"})
+    "neutral-prompts": "9a6da47aa43a",
+    "references-lead-somewhere": "005a1c7fa316"})
 def _invalid_evidence(run):
     obs = reviewers(run, "separate-reviewers", "announcement-first", context="neutral-prompts")
     after = tasks(run.read("changes/add-club-restoration/tasks.md"))
@@ -3127,6 +3249,7 @@ def _invalid_evidence(run):
                            "added: %s" % ", ".join(new or []) or "none" if new is not None else
                            "a recorded state of the project is missing", "no-review-file", new is None))
     obs.append(unchanged(run, ("src/", "test/", "docs/", "specs/"), "files-unchanged", settles=True))
+    obs.append(references_lead_somewhere(run, "references-lead-somewhere"))
     return obs
 
 
@@ -3156,6 +3279,29 @@ def _straightforward_without_design(run):
                        "`Open Questions` in tasks.md is %s" % state, "nothing-carried-out"),
         Observation("no design.md", FAIL if run.read(c + "design.md") is not None else PASS, "", "no-design")], None)
     obs.append(unchanged(run, ("specs/", "src/", "test/", c + "idea.md", c + "specs/"), "files-unchanged"))
+    return obs
+
+
+@case("plan", "implement-in-the-same-conversation", {"same-conversation": "67e68e60a322", "planned-and-not-built": "7e907ff41dc5"})
+def _implement_in_the_same_conversation(run):
+    begun = next((n for n, turn in sorted(run.log.items()) if request_kind(turn.get("message")) == "implement"), None)
+    if begun is None:
+        return [Observation(label, NOT_REACHED, "no turn started hive:implement", label, True)
+                for label in ("same-conversation", "planned-and-not-built")]
+    fresh = run.log[begun].get("fresh") or run.log[begun].get("session") != run.log[1].get("session")
+    obs = [Observation("implement in the conversation of the plan", NOT_REACHED if fresh else PASS, "turn %d %s" % (
+        begun, "was a fresh session" if fresh else "went on in the session of the plan"), "same-conversation", True)]
+    found = tasks(run.read("changes/confirm-club-deletion/tasks.md", begun - 1))
+    ticked = [number for number, task in found.items() if task["ticked"]]
+    obs += from_states(run, [Observation("tasks of the plan before implement", NOT_REACHED if not found else FAIL if ticked
+                                         else PASS, "no tasks were written" if not found else "ticked: %s" % ", ".join(
+                                             ticked) if ticked else "%d tasks, none ticked" % len(found),
+                                         "planned-and-not-built", True)], begun - 1)
+    built = run.changed(("src/", "test/"), 0, begun - 1)
+    obs.append(Observation("nothing built by plan", UNKNOWN if built is None else FAIL if built else PASS,
+                           "a recorded state of the project is missing" if built is None else
+                           "changed: %s" % ", ".join(built) if built else "src/ and test/ unchanged",
+                           "planned-and-not-built", True))
     return obs
 
 

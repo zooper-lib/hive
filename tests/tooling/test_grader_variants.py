@@ -137,7 +137,8 @@ class GraderVariants(unittest.TestCase):
                 r = gv.play(v, self)
                 result = r.checked()
                 left = {a.text for a in checks.assertions_of(r.entry) if result.per[a.position] == checks.UNGRADED}
-                self.assertEqual(left, {gv.assertion_of(r.entry, wanted).text for wanted in v.expected})
+                self.assertEqual(left, {gv.assertion_of(r.entry, wanted).text for wanted in (
+                    *v.expected, *gv.NOT_CLAIMED.get(v.case, ()))})
                 graded = r.checked(all_pass(len(r.entry["assertions"])))
                 self.assertEqual((graded.problems, graded.verdict), ([], "passed"), graded.observations)
         self.assertEqual(len({v.case for v in gv.VARIANTS}), 9)

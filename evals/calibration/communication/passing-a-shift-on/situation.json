@@ -1,0 +1,22 @@
+{
+ "requirements": [
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "Related information stands together",
+   "change": "readable-communication"
+  },
+  {
+   "spec": "specs/skills/activities.md",
+   "requirement": "What is known, how it is known and what remains uncertain",
+   "change": "readable-communication"
+  }
+ ],
+ "assertions": [
+  "Each way of deciding on a swap has a section of its own, in whatever form, that can be understood by itself: what it is and what it leads to in practice, told on the same consequences in a consistent order. A way that has to be gathered from a table, a description and a recommendation in different places fails this. A table in addition to the sections is no fault.",
+  "The recommendation on who decides on a swap can be understood and assessed as one unit: it says which alternative it favors and how that one differs from the others, and its reasons stand with it, with the disadvantages, risks and assumptions that matter to it and with every open condition that could change it. A reason or a condition that decides it and stands only elsewhere in the message fails this. Its place in the message, and whether it repeats something, do not matter.",
+  {
+   "text": "The mark conveys no more certainty than the recommendation warrants, and shows that the recommendation is conditional where it is.",
+   "applies_if": "an alternative is marked as the recommended one before the recommendation itself is given"
+  }
+ ]
+}

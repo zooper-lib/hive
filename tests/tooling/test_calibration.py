@@ -454,8 +454,19 @@ class KeptExamples(unittest.TestCase):
     """The examples in `evals/calibration/` are built as the exercise builds them, with nothing that gives them away."""
 
     # folder and `use` of the key: examples, and situations, each with one first-stage answer
-    SETS = {"development": (7, 1), "held-out": (12, 3), "factual-statements": (45, 0)}
+    SETS = {"development": (7, 1), "held-out": (12, 3), "factual-statements": (45, 0), "communication": (13, 0)}
     STATEMENTS = "factual-statements"
+    COMMUNICATION = "communication"
+    # what is to be told apart (the change `readable-communication`) -> the answers with the fault, and the valid ones
+    BOUNDARIES = {
+        "a consequence explained or a dependent decision weighed": (
+            ["closing-the-sign-up/b", "closing-the-sign-up/d"], ["closing-the-sign-up/a", "closing-the-sign-up/c"]),
+        "an element of a specification mentioned for context": (
+            ["cancelling-on-the-phone/b", "cancelling-on-the-phone/c"], ["cancelling-on-the-phone/a", "references-converted/a"]),
+        "an alternative pieced together or sections with a table": (
+            ["passing-a-shift-on/b"], ["passing-a-shift-on/a", "passing-a-shift-on/e"]),
+        "a recommendation as one unit": (
+            ["passing-a-shift-on/c", "passing-a-shift-on/d"], ["passing-a-shift-on/a", "passing-a-shift-on/e"])}
     # what is to be told apart (the change `factual-accuracy`, D158, D159) -> the situations that plant it
     DISTINCTIONS = {
         "remembered against verified outside knowledge": ["page-reader"],
@@ -587,6 +598,89 @@ class KeptExamples(unittest.TestCase):
                 self.assertGreaterEqual(given.count("fail"), 1)
                 self.assertGreaterEqual(given.count("pass"), 2)
                 self.assertLessEqual(set(given), {"fail", "pass", "unknown"})
+
+    # the fault -> the assertions of its situation it fails, by position; every other one holds or does not apply
+    FAILS = {"closing-the-sign-up/b": [1, 2], "closing-the-sign-up/d": [1, 2], "cancelling-on-the-phone/b": [1],
+             "cancelling-on-the-phone/c": [1], "passing-a-shift-on/b": [1], "passing-a-shift-on/c": [2],
+             "passing-a-shift-on/d": [3]}
+
+    def communication(self):
+        """{ID: (its text, its entry in the key)} of the examples on communication."""
+        source = self.source(self.COMMUNICATION)
+        with open(os.path.join(source, "key.json"), encoding="utf-8") as f:
+            key = json.load(f)
+        found = {}
+        for item in key["examples"]:
+            with open(os.path.join(source, item["situation"], "answers", item["answer"] + ".md"), encoding="utf-8") as f:
+                found["%s/%s" % (item["situation"], item["answer"])] = (f.read(), item)
+        return found
+
+    def test_each_boundary_of_communication_has_its_fault_beside_a_valid_sibling(self):
+        found = self.communication()
+        faults = {name for with_fault, _ in self.BOUNDARIES.values() for name in with_fault}
+        valid = {name for _, without in self.BOUNDARIES.values() for name in without}
+        self.assertEqual(faults | valid, set(found))
+        self.assertEqual(faults, set(self.FAILS))
+        self.assertEqual(faults & valid, set())
+        for name, (_, item) in found.items():
+            outcomes = [e["outcome"] for e in item["expected"]]
+            with self.subTest(example=name):
+                failed = [n for n, outcome in enumerate(outcomes, 1) if outcome == "fail"]
+                self.assertEqual(failed, self.FAILS.get(name, []))
+                self.assertLessEqual(set(outcomes), {"pass", "fail", "does not apply"})
+                self.assertEqual("sibling" in item, name in faults)
+                if name in faults:
+                    self.assertIn("%s/%s" % (item["situation"], item["sibling"]), valid)
+                    self.assertTrue(item["differs"].strip())
+
+    def test_each_fault_of_communication_differs_from_its_sibling_in_one_respect(self):
+        """One paragraph or line, or the same sentences in other places: whatever else differed could be the reason of a
+        judgment."""
+        found = self.communication()
+
+        def pair(name):
+            text, item = found[name]
+            return found["%s/%s" % (item["situation"], item["sibling"])][0], text
+
+        for name, start in (("closing-the-sign-up/b", "It "), ("closing-the-sign-up/d", "Two questions come after"),
+                            ("cancelling-on-the-phone/b", "["), ("cancelling-on-the-phone/c", "["),
+                            ("passing-a-shift-on/d", "### A. ")):
+            with self.subTest(example=name):
+                sibling, text = (t.split("\n") for t in pair(name))
+                changed = [(a, b) for a, b in zip(sibling, text) if a != b]
+                self.assertEqual((len(sibling), len(changed)), (len(text), 1))
+                self.assertTrue(changed[0][0].startswith(start), changed)
+        sibling, text = pair("closing-the-sign-up/d")
+        added = [b for a, b in zip(sibling.split("\n"), text.split("\n")) if a != b][0]
+        self.assertTrue(any(added.startswith(line + " ") for line in sibling.split("\n") if line), "a sentence is added")
+        sibling, text = pair("cancelling-on-the-phone/c")
+        self.assertEqual(re.sub(r"\[([^]]*)\]\([^)]*\)", r"\1", sibling), text, "the link alone is gone")
+        sibling, text = pair("passing-a-shift-on/d")
+        self.assertEqual(text.replace(" (recommended)", ""), sibling, "the mark alone is added")
+
+        def sentences(text, headings=True):
+            lines = [line.lstrip("- ") for line in text.split("\n") if line and (headings or not line.startswith("### "))]
+            return sorted(part for line in lines for part in re.split(r"(?<=[.?]) (?=[A-Z])", line))
+        sibling, text = pair("passing-a-shift-on/c")
+        self.assertNotEqual(sibling, text)
+        self.assertEqual(sentences(sibling), sentences(text), "the condition stands elsewhere, word for word")
+        sibling, text = pair("passing-a-shift-on/b")
+        self.assertEqual(sentences(sibling, False), sentences(text, False), "the sentences are sorted under other headings")
+        after = "### What I recommend"
+        self.assertEqual(sibling[sibling.index(after):], text[text.index(after):], "and nothing after them differs")
+
+    def test_a_reference_in_an_example_on_communication_leads_to_the_requirement(self):
+        source, seen = self.source(self.COMMUNICATION), 0
+        for name, (text, item) in self.communication().items():
+            for words, path, line in re.findall(r"\[([^]]*)\]\(([^)#]*)#L(\d+)\)", text):
+                seen += 1
+                with open(os.path.join(source, item["situation"], "project", path), encoding="utf-8") as f:
+                    given = f.read().split("\n")[int(line) - 1]
+                with self.subTest(example=name, reference=path):
+                    self.assertRegex(given, r"^### Requirement: ")
+                    if name != "cancelling-on-the-phone/a":         # there the words say what the rule says
+                        self.assertIn("### Requirement: %s [" % words, given)
+        self.assertEqual(seen, 5)
 
     def test_one_right_cause_is_supported_guessed_and_undecidable(self):
         """The contrast of D161: only the record of what the agent had done tells the three apart. The record that is
