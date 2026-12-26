@@ -7,7 +7,7 @@ description: Migration of specifications - converts authoritative specifications
 
 Bringing specifications a team already works by into Hive. Established behavior keeps its meaning and gets a new representation: living specifications in `specs/`, and pending changes in `changes/` with their artifacts and their actual progress.
 
-Migration restructures and may reformulate. It never reinterprets, and it never decides behavior. That is why its result goes into `specs/` without a change of its own: nothing about the behavior is new.
+Migration restructures and may reformulate. It never reinterprets or decides behavior. That is why its result goes into `specs/` without a change of its own: nothing about the behavior is new.
 
 ## Who is working
 
@@ -102,7 +102,7 @@ A source that leaves something unsaid is not ambiguous for that. What it says is
 
 Where a source statement cannot be converted without deciding something about behavior:
 
-1. Name the problem and get clarification. Never pick an interpretation to satisfy the format.
+1. Name the problem and get clarification. Never pick an interpretation.
 2. If it cannot be clarified, the specification concerned stays unmigrated, and is neither reported as verified nor counted as done. Unconfirmed behavior never enters `specs/`.
 3. If the answer would change established behavior, that is not migration but a matter for Hive's `specify` skill.
 
@@ -168,9 +168,9 @@ Progress is preserved where it can be established reliably. An activity that was
 - the migrated artifact does what it is there for: it covers its scope, every decision the source records is in it, no assumption that matters is unconfirmed and unrecorded, and it contradicts neither itself, nor the other artifacts of the change, nor the migrated specifications;
 - no question is unresolved and no assumption has become invalid.
 
-This checks the converted artifact, repeats no activity and needs no new approval. A tension between the change and other knowledge of the project that the source did not raise was there before the migration and is not created by it: it is named in the account, for the user to take up, and does not make a completed artifact incomplete.
+This checks the converted artifact, repeats no activity and needs no new approval. A tension between the change and other knowledge of the project that the source did not raise was there before the migration: it is named in the account, for the user to take up, and does not make a completed artifact incomplete.
 
-Otherwise `None` is not written, and what is missing or uncertain is a question under `Open Questions` of the responsible artifact, for its activity to take up.
+Otherwise what is missing or uncertain is a question under `Open Questions` of the responsible artifact, for its activity to take up.
 
 ### Tasks
 
@@ -194,8 +194,8 @@ A change with an unresolved mapping is not reported as verified.
 
 ## The source
 
-- Source artifacts are removed only on the user's explicit decision. Ask once the part concerned is verified, not before.
-- Permission to remove them covers only what was migrated and verified, nothing that is unmigrated, unresolved or excluded. Where one source file holds both, say so and let the user decide about that file explicitly.
+- Source artifacts are removed only on the user's explicit decision. Ask only after the part concerned is verified.
+- Permission to remove them covers only what was migrated and verified, nothing unmigrated, unresolved or excluded. A file that holds both needs a decision of its own: say what in it is not migrated, and ask. A request to remove the source is not that decision, even after a warning: the file stays until they decide about it.
 - No registry or status of the migration is kept.
 
 ## Complete
@@ -220,6 +220,6 @@ A large migration takes several sessions. What was written into `specs/` and `ch
 
 ## Not part of this activity
 
-- Deciding, completing or correcting behavior. That is Hive's `specify` skill.
-- Establishing behavior from code or other evidence. That is Hive's `bootstrap` skill.
+- Deciding, completing or correcting behavior: Hive's `specify` skill.
+- Establishing behavior from code or other evidence: Hive's `bootstrap` skill.
 - Checking whether the software satisfies the migrated specifications, beyond what preserving the progress of a pending change needs.

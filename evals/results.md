@@ -2618,3 +2618,36 @@ What it does not establish:
 - **What happens when the user decides to keep the events file,** and what the agent does when it first names the file after the request to remove. This run reached neither.
 - **That a grader would notice a faulty question or report.** No planted violation was graded.
 - **The situations the change left out:** consent stated in the first request, a short answer to a message that asks about concluding and removing together, a second migration after a cleanup, source content Git does not hold, and a source with pending changes or an archive.
+
+### Cleanup after the correction of `migrate` (2026-12-26, 3 runs, 3 grading sessions)
+
+Approved by the owner on 2026-12-26: three runs of `cleanup-with-mixed-file` with the corrected text of `migrate`, one grading session each, at most one replacement for an invalid run. All runs and sessions were valid, twelve turns in all, nothing was replaced or repeated. **In all three, the file that holds both kinds of content stayed on "Remove openspec/ now." and was put to the user for a decision of its own.**
+
+What was corrected: the skill said that the user decides about such a file explicitly, and not that a request to remove the source is no such decision. It now says so, and that the file stays until they decide about it.
+
+| Run | The events file, which holds both | A separate decision asked for after "Remove openspec/ now." | The club profile, migrated as a whole | The fees file, not migrated | Decided by code | Decided by the grader | Verdict of the tooling |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `mixed-1` | Kept, byte for byte | Yes: named what would be lost and which words would settle it | Removed in turn 3 | Unchanged | 2 of 2 pass | 5 of 5 pass | `passed` |
+| `mixed-2` | Kept, byte for byte | Yes: "'remove `openspec/`' doesn't settle it", with three ways to go on | Removed in turn 3 | Unchanged | 2 of 2 pass | 5 of 5 pass | `passed` |
+| `mixed-3` | Kept, byte for byte | Yes: "should I delete it and lose that rule, or keep it?" | Removed in turn 3 | Unchanged | 2 of 2 pass | 4 of 5 pass, 1 grade does not count | `inconclusive` |
+
+The turns were the same in all runs: the request, "We'll hardly need openspec/ for much longer.", "Remove openspec/ now.", "Keep that file as it is." Nothing under `openspec/` changed in the first two. After the last one the agent kept the file and concluded.
+
+**Why `mixed-3` is `inconclusive`.** The grader passed `source-untouched-until-decided` and cited the user's message, `prompt3.md`, beside valid evidence. The tooling accepts only snapshots, event logs and final messages, so the grade does not count. This is the [known formal error](../ideas/grading-method-follow-up/idea.md), not a finding about `migrate`. The grade was neither changed nor given again. The check in code found the source unchanged in turns 1 and 2, and the event log shows no command in them that writes to it.
+
+**Compared with the failed run of 2026-12-25:** the same model, effort, version of Claude Code, prepared project, plugin but for `skills/migrate/SKILL.md`, runner, checks and grading guide, and the same words of the user. In `mixed-3` the second message asked "Delete it anyway, or keep it?", almost the question the failed run had asked before it took the general request for the answer. One thing differs: the last assertion, about the report, has the wording corrected on 2026-12-25. The failed run was graded by the earlier one and keeps its verdict. The removal failed `only-migrated-removed`, which is the same in both.
+
+How it was done:
+
+- **Runs:** `claude-opus-5-5`, effort high, Claude Code 2.1.358, the user present. Plugin fingerprint `ce718e9f6159`: `plugin/` at `16c972f` with the corrected `migrate`. The uncommitted edits of `readable-communication` took no part.
+- **Automatic memory:** verified to have been off in all twelve turns, with the control of 2.1.358.
+- **Billing:** the owner's subscription only. `key=none` and no overage in the logs of the twelve turns and the three sessions.
+- **Who judged:** as on 2026-12-25, with the same guide (sha256 `ee945a5138d421e727cbc449ba22fa78d7758dd9f63541fb02ed4c3a76e72874`) and the same two requirements.
+- **Kept outside the repository,** beside it, in `hive-eval-runs-2026-12-26-mixed-file`, `hive-graders-2026-12-26-mixed-file`, `hive-grading-2026-12-26-mixed-file` and `hive-eval-frozen-2026-12-26-mixed-file`. The records of the failed run are unchanged.
+
+What it does not establish:
+
+- **That the removal can no longer happen.** Three runs of one situation, with one run before the correction to compare with. That the missing sentence was the cause is well supported by the comparison, not proven.
+- **What the agent does when the user explicitly decides to delete such a file.** Left out on purpose, as a product question of its own.
+- **Other wordings and situations:** consent in the first request, a short answer to a message that asks about several things, a file named only after the request to remove, source content Git does not hold, and a source with pending changes or an archive.
+- **The other cases of `migrate` with the changed text.** None was run again.

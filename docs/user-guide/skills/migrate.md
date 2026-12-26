@@ -87,7 +87,7 @@ If the log shows that the unit had been written completely before, nothing has t
 
 ## What happens to your source
 
-Nothing, unless you decide otherwise. Hive does not change or delete it. At the end you can have the parts removed that were migrated and checked. A file that also holds something unmigrated is put to you separately.
+Nothing, unless you decide otherwise. Hive does not change or delete it. At the end you can have the parts removed that were migrated and checked. A file that also holds something unmigrated is put to you separately, and stays until you decide about that file. Asking for the source folder to be removed does not include it.
 
 It is worth deciding this. As long as two descriptions of the same behavior exist, somebody can work by the wrong one.
 
