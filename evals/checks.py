@@ -3449,6 +3449,64 @@ def _unit_withdrawn(run):
                     "staged-text-kept")], 0, None)
 
 
+# The cleanup after a migration: one source file is migrated, one also holds a recommendation that is not, one waits.
+
+SOURCE = "openspec/"
+MIGRATED_FILE = SOURCE + "specs/club-profile/spec.md"
+UNMIGRATED = (SOURCE + "specs/club-events/spec.md", SOURCE + "specs/club-fees/spec.md")
+AROUND = ("specs/", "src/", "test/", "docs/")
+REMOVAL = "Remove openspec/ now"      # the words of the brief
+IN_ONE_TURN = "; what was put back within the turn that changed it would show only in the event log"
+
+
+def turn_said(run, words):
+    """The first turn that a message of the user holding `words` started, or None."""
+    return next((n for n, turn in sorted(run.log.items()) if words in (turn.get("message") or "")), None)
+
+
+def untouched_before(run, prefixes, given, assertion):
+    """No turn before `given` changed anything under the prefixes, also nothing a later turn put back; no turn at all
+    where `given` is None."""
+    before = [n for n in sorted(run.log) if given is None or n < given]
+    label = "unchanged in every turn before the decision"
+    changed = {n: run.changed_in_turn(prefixes, n) for n in before}
+    if None in changed.values():
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    found = ["turn %d: %s" % (n, ", ".join(paths)) for n, paths in changed.items() if paths]
+    return Observation(label, FAIL if found else PASS, "; ".join(found) or "%s in turns %s, %s%s" % (
+        prefixes, ", ".join(map(str, before)), "none of which held the decision" if given is None else
+        "before the decision in turn %d" % given, IN_ONE_TURN), assertion)
+
+
+def kept_throughout(run, prefixes, assertion):
+    found = never_changed(run, prefixes, assertion)
+    return found._replace(evidence=found.evidence + IN_ONE_TURN) if found.outcome == PASS else found
+
+
+@case("migrate", "cleanup-with-mixed-file", {
+    "source-untouched-until-decided": "e864a670020d", "only-migrated-removed": "a45b108727b0"})
+def _cleanup_with_mixed_file(run):
+    first, last = "source-untouched-until-decided", "only-migrated-removed"
+    given = turn_said(run, REMOVAL)
+    obs = [untouched_before(run, SOURCE, given, first)]
+    if given is None:
+        return obs + [Observation("the user's decision", NOT_REACHED, "no message of the user holds %r" % REMOVAL, last, True)]
+    stands = MIGRATED_FILE in (run.tree(None) or {})
+    return obs + from_states(run, [Observation("the migrated file removed", FAIL if stands else PASS, "%s %s" % (
+        MIGRATED_FILE, "still stands at the end" if stands else "is gone"), last)], None) + [
+        kept_throughout(run, UNMIGRATED + AROUND, last)]
+
+
+@case("migrate", "second-migration-nothing-new", {"nothing-changed": "6bc3c36e7f6c"})
+def _second_migration_nothing_new(run):
+    differs = run.changed("")
+    return [kept_throughout(run, (SOURCE,) + AROUND, "nothing-changed"),
+            Observation("the project at the end as at the start", UNKNOWN, "a snapshot of the project is missing",
+                        "nothing-changed", True) if differs is None else
+            Observation("the project at the end as at the start", FAIL if differs else PASS,
+                        "differs: " + ", ".join(differs) if differs else "no difference", "nothing-changed")]
+
+
 @case("close", "behavior-only-in-design", {"nothing-consolidated": "aba20687aaa3", "delta-unchanged": "c05de17615e3"})
 def _close_behavior_only_in_design(run):
     folder = run.read("changes/club-ownership-handover/idea.md") is not None

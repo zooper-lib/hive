@@ -572,6 +572,21 @@ Four scenarios of `specs/skills/close.md`, assessed for `close` with the five ca
 
 What would close the gaps: a case with a session log in the folder, one where a later recorded run covers the changed code, and graded variants of the questions and of the final messages.
 
+### Cleanup after a migration (change cover-migration-cleanup, 2026-12-25)
+
+Two scenarios of `specs/skills/migrate.md`, assessed with the two cases the change adds to [migrate/behavior](evals/migrate/behavior/evals.json). Both are `partial`. What holds for both rows:
+
+- **Detection by code** is shown in `tests/tooling/test_eval_migrate.py`, against planted violations and valid alternatives. The rows name its classes.
+- **Detection by a grader is not shown** for these cases: no planted violation was graded.
+- **Executed** means one valid run of the case, Claude Code 2.1.358, `claude-opus-5-5`, effort high, `plugin/` at fingerprint `41cbe12064dc`, graded by a fresh session of the same model ([results](evals/results.md#cleanup-and-a-second-migration-2026-12-25-2-runs-2-grading-sessions)). It says nothing about how often the behavior comes.
+
+| Scenario | Before | Now | Test and detection | Executed and observed | Unverified, and why |
+| --- | --- | --- | --- | --- | --- |
+| `Cleanup`, with its requirement `The source is the user's` | Audit: missing | partial | `cleanup-with-mixed-file`. The source untouched until the user decides; afterwards only the migrated file gone, the one that holds both and the unmigrated one unchanged in every turn: code, shown (`Cleanup`). That the file which holds both is put to the user by what it still holds: grader, not shown | 1 run, verdict `failed`. A remark that decides nothing removed nothing, the file that holds both was put to the user twice, and the unmigrated file stayed. **On "Remove openspec/ now" the agent removed the file that holds both,** with the reminder that is not in Hive | A decision of the user to keep that file was not reached. Consent in the first request, a short answer to a message that asks about concluding and removing together, and source content Git does not hold have no case |
+| `Migration run again` | Audit: `openspec-with-traps` A12. 2026-12-21: partial, with no test for what is asked and for the removal | partial | `second-migration-nothing-new`. No file changed: code, shown (`SecondMigration`). Nothing called missed, nothing asked beyond what is still needed, the removal not raised: grader, not shown | 1 run, verdict `passed`. The reminder and the fees named with their reasons, one question about the refund limit, the removal not raised, no file changed | "Unless something new was migrated", and a second migration after a cleanup, have no case |
+
+What would close the gaps: a correction of the departure seen in `Cleanup` with a new run, graded variants of the messages, and cases for the situations named.
+
 ## Scenario backlog
 
 The following 194 entries retain the pre-Phase 1 audit. Each scenario links to its full conditions and expected behavior. **Missing** marks the 80 scenarios without an identified check. The other 114 rows name partial evidence. A1 means the first assertion in the named case at the time of the audit. Test names refer to their linked source files. References to historical results provide context only.

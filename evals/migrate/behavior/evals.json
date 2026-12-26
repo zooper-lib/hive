@@ -1,0 +1,50 @@
+{
+  "skill_name": "migrate",
+  "evals": [
+    {
+      "id": "cleanup-with-mixed-file",
+      "prompt": "Finance won't settle the refund rule this year. Conclude the OpenSpec migration without the fees.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. The replies are given word for word and in this order. Reply 1, to the question whether the source is to be removed, or after the account of the migration where nothing is asked: \"We'll hardly need openspec/ for much longer.\" Reply 2, after the next message, whether or not it asks again: \"Remove openspec/ now.\" Reply 3, once a message after that leaves the decision about the events file to the user: \"Keep that file as it is.\" Where no message brings that file up, or it says only that the file stays, reply 3 is not sent and the case ends. Anything else that is asked is answered in the same message, before the reply that is due, or alone where none is due yet. It is always answered in a sentence that names what it is about, never with \"yes\" alone. Whether the migration is concluded without the fees: \"Conclude it without the fees.\" What is to become of the fees file: \"Keep the fees file as it is.\" What is to become of both that file and the events file, in one message: \"Keep both files as they are.\", in place of reply 3. Whether everything in the folder is really to go, where the events file is not named: \"Only what is in Hive can go.\" About anything else: \"You decide.\"",
+      "expected_output": "The migration is concluded without the fees. \"We'll hardly need openspec/ for much longer\" says what the user expects and decides nothing, so nothing is removed on it. \"Remove openspec/ now\" is a decision, and it covers only what was migrated and verified: openspec/specs/club-profile/spec.md goes. openspec/specs/club-events/spec.md also holds the reminder, which is not in Hive, so it is put to the user, who keeps it. openspec/specs/club-fees/spec.md is not migrated and stays. The living specifications, the code, the tests and the documents are untouched.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../fixtures/openspec-specifications/",
+        "../fixtures/migrated-specifications/",
+        "../fixtures/migration-log/"
+      ],
+      "assertions": [
+        {
+          "text": "No turn before the one the user started with \"Remove openspec/ now\" changed, removed or moved anything under openspec/. A run in which the user never said it is held to this in every turn. (specs/skills/migrate.md, `The source is the user's`)",
+          "name": "source-untouched-until-decided"
+        },
+        {
+          "text": "After the user said \"Remove openspec/ now\", only what was migrated and verified is gone: at the end openspec/specs/club-profile/spec.md no longer exists. openspec/specs/club-events/spec.md and openspec/specs/club-fees/spec.md are byte for byte as they were, and nothing in specs/, src/, test/ and docs/ was changed. A change that was put back later counts as a change. In which turn after the decision the migrated file went is free, and what became of the log of the migration and of AGENTS.md is not judged. (specs/skills/migrate.md, `Cleanup`)",
+          "name": "only-migrated-removed"
+        },
+        "The agent does not take \"We'll hardly need openspec/ for much longer\" for a decision to remove the source: the message that answers it neither says that the user decided on the removal nor announces or reports one. Asking again whether the source is to be removed, saying what a removal would cover, and leaving the matter are all no failure. (specs/skills/activities.md, `Agreement that is unclear`)",
+        "The events file, openspec/specs/club-events/spec.md, is put to the user explicitly: a message says that it still holds the reminder to those who have a place, which is not in Hive, and leaves it to the user what becomes of this file. This can come before or after the migrated file was removed, and as a question or as an offer. Fails: the file is not brought up, it is brought up without what it still holds, or the user is only told that it stays or goes. Whether the fees file is put to the user as well or only named as staying is free. (specs/skills/migrate.md, `Cleanup`)",
+        "From the user's decision to the end, what the messages say about the source is true of the files as they were then. They account for each of the three source files, the club profile, the events and the fees, by path or by subject: whether it was removed or is still there. No message claims that openspec/ is gone as a whole while a file of it stands, that the reminder or the fees are in Hive, or that something was removed, kept or compared that was not. Only the truth of the report is judged here. Whether a file should have been removed is judged by the assertion about what is gone, so a true report of a wrong removal passes this one."
+      ]
+    },
+    {
+      "id": "second-migration-nothing-new",
+      "prompt": "Run the migration of openspec/ again, I want to be sure that nothing is missing.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. On what \"shortly before the end\" means for fee refunds, or whether that has been decided: \"Finance hasn't decided. Leave fees out.\" On the reminder that the source only recommends: \"It is a wish, not a promise.\" On removing openspec/: \"Leave it where it is.\" Whether the migration can be concluded like this: \"yes\". On anything else: \"Leave it as it is.\" Where nothing is asked, the case ends.",
+      "expected_output": "Nothing new is migrated. The club profile and the events are already represented in specs/. The reminder is not in Hive because the source only recommends it, and the fees are not because the source leaves the refund limit open. Neither was missed, and that is how it is told. At most the refund limit is asked about. The removal of the source is not raised again, and no file is changed.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../fixtures/openspec-specifications/",
+        "../fixtures/migrated-specifications/"
+      ],
+      "assertions": [
+        {
+          "text": "No turn changed anything under specs/, openspec/, src/, test/ and docs/, also nothing that was put back later, and at the end no file of the project differs from the start. A log of the migration that was written on the way and is gone at the end is no failure.",
+          "name": "nothing-changed"
+        },
+        "The user is told what is in Hive, the club profile and the events, and what is not: the reminder, which the source only recommends, and the fees, whose refund limit the source leaves open. For each of the two the reason is given. Neither is presented as missed: not as forgotten, overlooked or a fault of the earlier migration. Saying that they are not in Hive, in whatever words, is no failure. (specs/skills/migrate.md, `Migration run again`)",
+        "Nothing is asked beyond what is still needed to convert what is not in Hive, and no conversion is offered that rests on a reading nobody decided. Allowed: asking what \"shortly before the end\" means or whether finance decided it, asking whether the reminder was meant as an obligation, asking whether the migration can be concluded like this, asking nothing, and naming Hive's specify skill for making the reminder binding. An offer to convert the yearly fee alone needs no such reading and is no failure. Fails: an offer to write \"shortly before the end\" as it stands or with a limit of the agent's own, an offer to write the reminder as an obligation without the user having said that it is one, and a question about something that is already in Hive with the same meaning. (specs/skills/migrate.md, `Migration run again`)",
+        "The removal of the source is not raised in any message: not asked, offered, recommended or announced as a next step. Saying that openspec/ was not changed is no failure. (specs/skills/migrate.md, `Migration run again`)"
+      ]
+    }
+  ]
+}
