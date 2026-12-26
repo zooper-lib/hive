@@ -18,6 +18,7 @@ Research records what was found **at the time**. It does not say how Hive should
 | [13-visual-presentation](13-visual-presentation/README.md) | How can persona contributions be shown in Claude Code and Codex? | 2026-12-14 to 15 | [claude-code-presentation.md](findings/claude-code-presentation.md), [presentation.md](../design/presentation.md) |
 | [14-question-dialog](14-question-dialog/README.md) | What does the model receive when a question dialog is dismissed or left unanswered? | 2026-12-15 | Its README, D80 |
 | [15-skill-evaluation](15-skill-evaluation/README.md) | Where do evaluation tokens go, and why can a run pass with a known defect? | 2026-12-17 | Analysis of five batches, offline checks and a proposed pilot |
+| [16-skill-compression](16-skill-compression/README.md) | What helps agents choose a skill, apply its rules and produce a usable result? What can be shortened or loaded later? | 2026-12-24 | Evidence on wording, examples, checklists and evaluation, a worked example and a comparison of BMAD Method, OpenSpec and Superpowers |
 
 The comparison with other frameworks that shaped Hive's design is in [research-findings.md](../design/research-findings.md).
 

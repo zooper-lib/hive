@@ -654,6 +654,16 @@ Conventions for writing the twelve skills, confirmed with the pilot `hive:specif
 
 **Why:** a skill that only lists a document under "read" has not been told to do anything with it; the pilot's first version read the discovery instructions and never carried them out. Loading everything at the start repeats the mistake the shared-document research found, where always-loaded text grew until it was cut back, and an identical template makes a read-only skill carry sections that say nothing.
 
+### D206. What a skill needs to teach and how to judge its result (2026-12-26)
+
+The owner confirmed these principles for authoring skills.
+
+- Leave out what the agent or its host already does reliably and what the agent can readily establish from the project. Keep the decisions and safeguards the agent needs to apply that knowledge correctly.
+- Cover required behavior and its limits with reusable tests. Do not add a separate review comparing the meaning of the old and new text to every edit. Accounting for rules when moving or shortening them and evaluating behavior changes before and after the change still apply.
+- Judge completion by the activity's own responsibilities. For `specify`, settle the foreseeable product decisions within the agreed scope, including effects on existing behavior. The ability to start `design` alone cannot establish completeness. A later discovery can still require a return to an earlier activity.
+
+**Why** Extra instructions cost context. The same tests can catch a lost obligation across many rewrites. A later activity can make progress by silently choosing between different product outcomes. Finding that choice earlier avoids rework without expanding the change to every imaginable case.
+
 ## Open
 
 Not decided here:
