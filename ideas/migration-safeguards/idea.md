@@ -4,7 +4,7 @@
 
 Step 4b of [HIVE-ROADMAP.md](../../HIVE-ROADMAP.md) asks whether `migrate` protects the user's source when it is cleaned up after a migration. Explored on 2026-12-25: the behavior was settled, no defect was known, and nothing verified it. The runs of the same day showed one, see below.
 
-**Taken up in part on 2026-12-25.** The owner decided to complete 4b now, with a technical change without delta specifications. The coverage, with what was found about the present evidence and the failures it would miss, moved into the change [cover-migration-cleanup](../../changes/cover-migration-cleanup/idea.md). What stays here is what the owner left outside that change: four points about the removal of a source that the specification does not settle. Nothing shows that any of them has caused a problem.
+**Taken up in part on 2026-12-25.** The owner decided to complete 4b now, with a technical change without delta specifications. The coverage, with what was found about the present evidence and the failures it would miss, moved into the change `cover-migration-cleanup`, closed on 2026-12-26 ([results](../../evals/results.md#cleanup-and-a-second-migration-2026-12-25-2-runs-2-grading-sessions)). What stays here is what the owner left outside that change: four points about the removal of a source that the specification does not settle. Nothing shows that any of them has caused a problem.
 
 ## Defect seen: a general request taken for the decision about a mixed file
 
