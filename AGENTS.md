@@ -18,6 +18,7 @@ The full reasoning is in [Hive-Framework-Description.md](Hive-Framework-Descript
 6. **One source for each definition.** A persona, a format or a product rule is defined once, and everything else links to it. A skill still states what its usual path needs in its own words, so that it works without further reading.
 7. **Independent of project and agent.** `plugin/skills/` and `plugin/docs/` assume no language, stack, architecture or coding agent. What only one agent can do is kept apart, as in `plugin/claude-code/`, and nothing in the method depends on it.
 8. **Standards before inventions.** Use an established format, tool or process where one fits. Before designing a new mechanism, check how BMAD, OpenSpec or another relevant framework handles the problem. Reuse or adapt what fits Hive. See [the framework comparison](Hive-Framework-Description.md#16-reuse-of-existing-frameworks-and-standards) and [prior findings](docs/design/research-findings.md).
+9. **Preserve the intended scope.** State what makes a rule apply. Examples illustrate the rule without limiting it. Use an exhaustive list only when the agreed scope is limited to those cases. State exclusions explicitly. Every restriction or exclusion must follow from an agreed decision, an established requirement or a necessary constraint. Preserve that scope in specifications, instructions and tests.
 
 ## Where to find things
 
@@ -77,7 +78,7 @@ python3 -m unittest discover tests/distribution   # what users install, manifest
 python3 -m unittest discover tests/presentation   # plugin/claude-code/, needs Claude Code
 ```
 
-Run the first three after every change to `plugin/`; CI runs them too. Run the last one after a change to `plugin/claude-code/`, to a persona or to a skill's metadata. CI does not run it, and "skipped" means that nothing was checked. `tests/distribution` reads only files Git tracks, so `git add` new files in `plugin/` first.
+Run the first three after every change to `plugin/`; CI runs them too. Run the last one after a change to `plugin/claude-code/`, to a persona or to a skill's metadata. CI does not run it, and "skipped" means that nothing was checked. `tests/distribution` reads only files Git tracks. It does not check new files until they are staged, so name them to the user as unchecked, and stage them only when told to.
 
 **Keep what verifies ongoing correctness in `tests/`** (D109). A script that you or a later session will need to run again, such as setting up every evaluation case, becomes a test. Only a one-time comparison with a copy outside the repository stays outside. Evidence that refers to something outside the repository says how to find or rebuild it, by a path relative to the repository or by what it holds, never by a path on your machine. A session's scratchpad can be emptied at any time, so nothing that evidence relies on stays only there.
 
@@ -107,8 +108,8 @@ Run the first three after every change to `plugin/`; CI runs them too. Run the l
 ## Git
 
 - **GitHub flow:** a topic branch from `main`, then a pull request into `main`. There is no `develop` branch. Names like `v1.2.3` are reserved for releases.
-- **Never commit on your own.** A commit is made only when the user instructs you to make it. Finished work, passing checks, a completed task or a closed change is no such instruction, and neither is an earlier one: it covers the commit it was given for. Leave the work uncommitted and say what changed.
-- **Never push, and never merge, tag or release on your own.** The owner starts `/release`, which commits, merges and tags locally. The owner pushes.
+- **Never stage, commit or push on your own.** Do each only when the user explicitly tells you to. Finished work, passing checks, a completed task or a closed change is no such instruction, and neither is an earlier one: it covers only what it was given for. An instruction to commit includes staging the files of that commit, but not pushing it. Without an instruction, leave the work unstaged and say what changed.
+- **Never merge, tag or release on your own.** The owner starts `/release`, which commits, merges and tags locally. The owner pushes.
 - **When you are told to commit a change,** it takes two commits: first the work with its folder in `changes/`, then the closing (`Close <change>`). Before closing, move unresolved findings to `ideas/`.
 - **Commit only your own work.** Other sessions may work in the same tree, so leave files you did not touch alone and stage by path.
 - **Messages:** an imperative subject without a prefix, such as `Broaden specifications beyond capabilities`, then what changed and why.
