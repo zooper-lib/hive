@@ -4,7 +4,7 @@
 
 This is Phase 5b. A reply that is clear as plain text could be made easier to scan in Claude Code, for example with a bar beside a recommendation like the bars beside persona contributions.
 
-Until 2026-12-25 this idea held all of Phase 5. On that day the owner took up Phase 5a, communication quality in every agent and client, as the change `readable-communication`. Its goals, findings, decisions and open questions moved to `changes/readable-communication/idea.md`. What concerns only the emphasis in Claude Code stayed here.
+Until 2026-12-25 this idea held all of Phase 5. On that day the owner took up Phase 5a, communication quality in every agent and client, as the change `readable-communication`. That change was closed on 2026-12-26: its requirements are in the [specification of the activities](../../specs/skills/activities.md), and what it left open is in [communication-follow-up](../communication-follow-up/idea.md). What concerns only the emphasis in Claude Code stayed here.
 
 ## Decided by the owner on 2026-12-25
 
@@ -21,11 +21,45 @@ The muted green bar is a preferred direction. Whether it is feasible and whether
 
 ## Proposed work
 
-The example meant below is the refund example, "Who receives the refund receipt?". While the change `readable-communication` is open it is in `changes/readable-communication/idea.md`, and it is adapted from the [communication guide](../../docs/communication.md#what-an-informed-choice-looks-like). In it Cora's and Tilda's contributions are quoted paragraphs that start with `**Cora (Customer):**` and `**Tilda (Tester):**`, and the recommendation is a quote of two paragraphs under the heading `**Recommendation · Priya (Product Owner)**`: the recommendation, then the condition that remains open.
+The example meant below is the refund example, ["Who receives the refund receipt?"](#the-refund-example), adapted from the [communication guide](../../docs/communication.md#what-an-informed-choice-looks-like). In it Cora's and Tilda's contributions are quoted paragraphs that start with `**Cora (Customer):**` and `**Tilda (Tester):**`, and the recommendation is a quote of two paragraphs under the heading `**Recommendation · Priya (Product Owner)**`: the recommendation, then the condition that remains open.
 
 - **5b. Optional emphasis in Claude Code.** In the example, keep Cora's and Tilda's existing persona bars and try a separate muted green bar spanning Priya's recommendation and its condition. Keep the attribution legible. Compare the result in the terminal, desktop app and VS Code with the plain reply. Check narrow widths, light and dark themes, and what the user sees if rendering fails.
 
 The owner preferred the muted green bar in the example. No output syntax or renderer change was decided. The existing [reply parser](../../plugin/claude-code/reply.ts) and [renderer](../../plugin/claude-code/conversation.tsx) are candidates for reuse. The renderer may use reliable information already available to it. It must never guess from wording or require instructions or markers solely for display. A quoted past recommendation could have exactly the heading shown above. The example gives no reliable recognition rule. Where the distinction is uncertain, leave the reply as it would appear without the new bar.
+
+## The refund example
+
+An illustration kept from the change `readable-communication`. The owner preferred a restrained layout with clear headings, space between alternatives and no decorative icons. It is no skill run and no fixed reply format.
+
+### Who receives the refund receipt?
+
+Support staff can now request refunds for customers. Today the receipt goes to the requester. If Sam in support submits a request for Maya, the email goes to Sam.
+
+> **Cora (Customer):** Imagine you're Maya. Sam has just promised you a refund. You hang up, and there's nothing in your inbox. If you need to call back tomorrow, what can you show the next person you speak to?
+
+Maya needs a record she can keep. Sam needs to know whether the request went through. The support screen may already cover Sam's need.
+
+**A. Only the customer**
+
+Maya gets the receipt. Sam sees the result on the support screen but has to open the request again to answer a later question.
+
+> **Tilda (Tester):** If the call drops before Sam sees the result, Sam needs to find out whether the refund went through before trying again.
+
+> **Recommendation · Priya (Product Owner)**
+>
+> I would send the receipt only to Maya. She gets a record without another copy of her details going to the support inbox.
+>
+> **One condition remains open.** As Tilda pointed out, Sam needs to find the request again after a dropped call. We still need to check whether the support screen allows that. If it doesn't, I would reconsider A and look at a separate status message for support.
+
+**B. Both the customer and support**
+
+Maya and Sam each get a receipt. Sam can check the email after a dropped call. The support inbox also holds a copy of Maya's details.
+
+**C. Only support**
+
+The existing rule stays in place. Sam gets the email. Maya has to ask for a record of her refund.
+
+**Who should receive the receipt when support acts for a customer?** This choice covers the recipients only. The email content stays the same.
 
 ## How appearance is checked
 

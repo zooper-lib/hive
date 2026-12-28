@@ -161,6 +161,8 @@ Hive uses the [Agent Skills evaluation format](https://agentskills.io/skill-crea
 | `further_skills` | Optional skills the evaluator may start after the first, in a fresh session, as the brief says. A run that starts any other skill is invalid ([Further skill](../specs/tooling/evaluation-verdicts.md#scenario-further-skill-scn-qpvgecf7m2bx)). |
 | `fresh_requests` | Optional messages the brief prescribes for fresh sessions, and for a skill started in the running session, word for word: `/hive:<skill> ` in front where one starts a skill, nothing in front where it starts none. `<...>` stands for a part the case leaves open, such as `<change>`: one word without spaces, so a part that needs spaces cannot be left open. A fresh session without a skill needs such a message. Which fresh sessions `turn` refuses and make a run invalid is specified in [Valid run](../specs/tooling/evaluation-verdicts.md#requirement-valid-run-req-ws8z6cwa94xq). |
 
+An assertion judges what its requirement asks for and never fails a presentation the specification permits. Where a recommendation may stand in several places, for example, an assertion that expects it in one of them would fail a valid reply, and a later correction would teach the skill a restriction nobody agreed on.
+
 The user brief, future replies, expected outcome and assertions stay with the evaluator. Giving the agent that information would distort decisions about what to investigate, ask or leave open. The project and the messages available at each turn provide the agent's evidence.
 
 ### Interventions

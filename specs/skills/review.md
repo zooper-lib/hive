@@ -40,7 +40,9 @@ The skill SHALL confirm, merge and order the findings without adding or dropping
 
 #### Scenario: Bringing together [SCN-FW7XQXY9JKW6]
 - **WHEN** the reviewers have reported
-- **THEN** each finding is checked against the place it names, findings that say the same are merged with who raised them, differing judgments are both presented, and the findings are ordered by their consequences with suggestions last
+- **THEN** each finding is checked against the place it names, findings that say the same are merged and presented once with who raised them, differing judgments are both presented within the finding they concern, and the findings are ordered by their consequences with suggestions last
+- **AND** each finding stands with what shows it and what it means in practice, as Finding with what shows it [SCN-DJ8PG732FEVS] asks
+- **AND** each finding that is presented by itself names every reviewer who raised it by name and role, all of them where findings were merged, as Contribution presented by itself [SCN-YGDJP52EJ9RV] asks of a contribution
 
 ### Requirement: Every finding ends dismissed or recorded [REQ-8QKF1H3Y2601]
 The skill SHALL settle each finding with the user for itself, and SHALL keep the artifacts true to what the review established.

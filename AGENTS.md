@@ -63,6 +63,8 @@ The full reasoning is in [Hive-Framework-Description.md](Hive-Framework-Descript
 - **When you shorten or move text,** list each rule and check it contains and where each one still stands. Rules have been lost this way before.
 - **Passages marked `<!-- same: … -->`** are identical everywhere. Change all copies.
 - **Examples** in skills never come from the evaluation fixtures.
+- **A correction stands where the behavior is produced:** in the step of the skill in which the agent acts, together with the example there. A rule beside an example that shows the opposite was not followed. It goes to another skill only when the same cause is established there, and an instruction shared by several skills needs evidence of a shared problem.
+- **The form of a file reference is the coding agent's.** A skill says what the user must be able to reach and asks for the form the agent is told to use for files. Hive prescribes no syntax for it, detects no client and keeps no table of clients: the forms differ, and one client forbids what another requires.
 - **`scripts/hive.py`** needs Python 3.8 or later and only the standard library. It carries out and reports; judgment stays with the skills.
 - **Never create `plugin/hooks/`.** Codex would load it.
 

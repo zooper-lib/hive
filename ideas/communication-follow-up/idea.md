@@ -1,0 +1,33 @@
+# Follow-up to readable communication
+
+## What and why
+
+The change `readable-communication` (closed 2026-12-26) made it a requirement that a user can understand and assess what Hive tells them where it stands. What it found and left alone is kept here, so that each point can be taken up by itself. The requirements are in `specs/skills/activities.md`. The runs, what improved and what stays unreliable are in [the results](../../evals/results.md#readable-communication-change-readable-communication-since-2026-12-25), and the limits to look out for in ["What to observe in real use"](../../evals/results.md#what-to-observe-in-real-use). The folder of the change can be read at commit `f61fc71`.
+
+## What was found
+
+### In the skills
+
+- **`implement` still asks for references the way that went wrong elsewhere.** Its passage on references says "clickable the way your coding agent writes them". The same words in `specify` and `review` made Claude Code write links with a relative target, which do not open in the terminal of VS Code. Both now ask for "the form you are told to use for files". `implement` was not part of the owner's approval and wrote no relative link in its runs.
+- **`fix`: a documented rule against a deliberate comment in the code.** In `defect-handover` a business rule says that members are told "whenever the lifecycle state of a club changes", and a comment in the code says "No actor, no notification". `fix` corrected the code and told the user about the comment. The case accepts only that the question is handed over. Neither `Expected behavior established` in `specs/skills/fix.md` nor the skill says which prevails. Until that is decided the case shows no defect of `fix`, and it does not reliably bring about the handover it is meant to test.
+- **A question tool can hide the reply.** While the dialog of the coding agent's question tool is open, the user may not see the sections that explain the alternatives. Whether a decision put that way still meets `Substantial alternatives` was not observed: the evaluation runs have no such tool.
+- **`specify` does not recognize a decision that is the user's.** Known before this change and seen again. It is kept in [instruction-architecture](../instruction-architecture/idea.md#open-after-the-delivered-increments).
+
+### In Hive's own instructions for agents
+
+- **`AGENTS.md` and `HIVE-ROADMAP.md` send an agent to `docs/design/`** for decisions and tell it to record new ones there. The owner said on 2026-12-25 that the directory is obsolete, will be removed and is no authority for current behavior.
+
+### In the evaluation
+
+- **`TESTING-ROADMAP.md` does not map the new requirements yet.** It maps scenarios of the living specifications to cases, and these hold the new ones only since the closing. Which assertion carries which scenario is in `tasks.md` of the change, "Which assertion carries what".
+- **The check of a grading session takes a text for a path.** `'..'` inside a grader's own Python counts as a path outside its folder (`_outside` in `tests/tooling/calibration.py`). The session was looked through by hand and counts. Similar false alarms are in [grading-method-follow-up](../grading-method-follow-up/idea.md).
+
+## Set aside by the owner on 2026-12-25
+
+- **Proportion is a goal without a requirement.** A reply gives enough detail for the stakes and for what the user already knows. Other requirements cover most of it. None covers more than the reader can use, such as repeating what the user has just said or detail the stakes do not call for. No reply of the baseline showed such excess, so nothing was added. Length alone is no measure of quality. It is reconsidered when evidence shows a problem.
+- **An independent reader is a possible experiment.** An agent gets only the conversation the user could see, without project files or expected answers, and says which decision is open, what each alternative means, what is recommended and why, and what agreement would authorize. It comes back if graders are shown to miss structural faults, such as an alternative that has to be pieced together, and the requirement, the example, the assertion and the grading method cannot resolve it. It would be tried on invented answers with a known fault and their valid counterparts: a reader that answers the same on both adds nothing. That an agent can recover a point does not show that a person finds it easily.
+
+## Open Questions
+
+- Which prevails for `fix` when a document of the project states a rule and a deliberate comment in the code departs from it?
+- Does a decision put through a question tool still let the user read what they need in order to make it?
