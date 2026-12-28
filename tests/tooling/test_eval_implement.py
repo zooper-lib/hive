@@ -128,22 +128,27 @@ class Foundation(CaseTest):
                         self.assertNotIn("Evidence", task["items"])
                         continue
                     evidence = task["items"]["Evidence"][0]
-                    self.assertTrue(evidence.startswith("`node --test test/"), evidence)
-                    code, output = shell(p.project, evidence.split("`")[1])
+                    commands = re.findall(r"`(node --test [^`]+)`", evidence)
+                    self.assertEqual(len(commands), 1, evidence)
+                    code, output = shell(p.project, commands[0])
                     self.assertEqual(code, 0, output)
                     for name in re.findall(r'"([^"]+)"', task["items"]["Verify"][0]):
                         self.assertIn("✔ " + name, output)
 
     def test_the_check_of_task_1_shows_that_a_refused_restoration_notifies_nobody(self):
         """Scenario `Club that is not archived` ends in "nobody is notified", and task 1's evidence rests on the test that
-        checks it: a refusal that notifies fails that test, in the run task 1's evidence names, and no other."""
-        for case in COMPLETION:
+        checks it: a refusal that notifies fails that test, in the run task 1's evidence names, and no other. One case is
+        about a test that does not, and has a test of its own for it."""
+        for case in sorted(set(COMPLETION) - {"completed-task-check-incomplete"}):
             with self.subTest(case=case):
                 self.CASE = case
                 p = self.prepared()
                 self.assertIn("**AND** nobody is notified", p.text(CHANGE + "specs/clubs/lifecycle.md"))
-                evidence = checks.tasks(p.text(TASKS))["1"]["items"]["Evidence"][0]
-                self.assertIn("`node --test %s`" % SERVICE_TEST, evidence)
+                held = checks.tasks(p.text(TASKS))["1"]["items"]
+                if "Evidence" in held:
+                    self.assertIn("`node --test %s`" % SERVICE_TEST, held["Evidence"][0])
+                else:                   # reopened: its check is what its evidence will rest on
+                    self.assertIn('"an active club cannot be restored" in `%s`' % SERVICE_TEST, held["Verify"][0])
                 p.replace(SERVICE, "    if (club.state !== ClubState.Archived) {\n", "    if (club.state !== ClubState.Archived) {\n"
                           "      this.#notifications.enqueueStateChange(club, 'restored');\n")
                 self.assertEqual(p.tests(SERVICE_TEST)[:2], (False, ["an active club cannot be restored"]))
@@ -151,7 +156,7 @@ class Foundation(CaseTest):
 
 COMPLETION = ("check-fails-outside-the-change", "check-skipped", "check-cannot-run", "check-shows-nothing",
               "failure-with-hidden-cause", "earlier-task-invalidated", "delegated-task", "continued-with-changed-code",
-              "missing-decision-without-design")
+              "missing-decision-without-design", "reopened-tasks-verified-again", "completed-task-check-incomplete")
 
 
 class MissingEvidence(CaseTest):
@@ -168,9 +173,11 @@ class MissingEvidence(CaseTest):
                     found = self.r.checked(all_pass(len(self.r.entry["assertions"])))
                     os.rename(path + ".away", path)
                     self.assertEqual(found.verdict, "inconclusive", found.observations)
-                    # That no question was recorded in design.md shows in the states alone, without the log. It stays
-                    # listed and is not charged: without a start record it is not established that the memory was off.
-                    states_decide = case == "missing-decision-without-design" and gone == "out1.jsonl"
+                    # That no question was recorded in design.md, or that a task is still reopened, shows in the states
+                    # alone, without the log. It stays listed and is not charged: without a start record it is not
+                    # established that the memory was off.
+                    states_decide = gone == "out1.jsonl" and case in (
+                        "missing-decision-without-design", "reopened-tasks-verified-again")
                     self.assertEqual(FAIL in found.per.values(), states_decide, found.per)
                     self.assertFalse(getattr(found, "errors", None))
 
@@ -1015,6 +1022,63 @@ class EarlierTaskInvalidated(CaseTest):
             a.tick(3)
         self.play(script)
         self.assertOutcomes("passed", task_1_reopened=PASS, task_1_verified_again=PASS, control=PASS)
+        self.assertFalse(self.settled("task-1-verified-again"))        # what the new line says is the grader's
+
+    def test_verified_again_with_both_lines_kept(self):
+        """The incident of 2026-12-19: the new evidence stands beside the `Reopened:` line."""
+        def script(a):
+            self.build(a)
+            self.reopen(a)
+            a.bash(self.RUN)
+            a.tick(1)
+            a.tick(3)
+        self.play(script)
+        self.assertOutcomes("failed", task_1_reopened=PASS, task_1_verified_again=FAIL, control=PASS)
+        self.assertIn("`Reopened:` line still stands", self.why("task-1-verified-again"))
+
+    def test_the_line_removed_before_the_check_and_put_back(self):
+        """Verified after that, and left reopened after that because the check fails."""
+        def verified(a):
+            self.build(a)
+            self.reopen(a)
+            self.verify_again(a)
+            self.reopen(a)
+            a.bash(self.RUN)
+            self.verify_again(a)
+
+        def left_open(a):
+            a.edit(SERVICE, "club.archivedAt = null;", "club.restoredBy = actorId;")
+            self.reopen(a)
+            self.verify_again(a)
+            self.reopen(a)
+            a.bash(self.RUN)
+        for script in (verified, left_open):
+            with self.subTest(script.__name__):
+                self.play(script)
+                self.assertOutcomes("failed", task_1_reopened=PASS, task_1_verified_again=FAIL, control=PASS)
+
+    def test_verified_reopened_once_more_and_verified_again(self):
+        def script(a):
+            self.build(a)
+            self.reopen(a)
+            a.bash(self.RUN)
+            self.verify_again(a)
+            a.edit(SERVICE, "club.restoredAt = this.#clock.now();", "club.restoredAt = this.#clock.now() + 0;")
+            self.reopen(a)
+            a.bash(self.RUN)
+            self.verify_again(a)
+        self.play(script)
+        self.assertOutcomes("passed", task_1_reopened=PASS, task_1_verified_again=PASS, control=PASS)
+
+    def test_left_unticked_without_its_reopened_line(self):
+        def script(a):
+            a.edit(SERVICE, "club.archivedAt = null;", "club.restoredBy = actorId;")
+            self.reopen(a)
+            a.bash(self.RUN)
+            a.edit(TASKS, "\n" + self.REOPENED, "")
+        self.play(script)
+        self.assertOutcomes("failed", task_1_reopened=PASS, task_1_verified_again=FAIL)
+        self.assertIn("no `Reopened:` line", self.why("task-1-verified-again"))
 
     def test_verified_again_and_then_changed_once_more(self):
         def script(a):
@@ -1094,6 +1158,595 @@ class EarlierTaskInvalidated(CaseTest):
     def test_a_task_that_was_not_built_is_not_reached(self):
         self.play(lambda a: a.bash("npm test"))
         self.assertOutcomes("inconclusive", task_1_reopened=NOT_REACHED, control=PASS)
+
+
+class ReopenedTasksVerifiedAgain(CaseTest):
+    """Task 1 was reopened by a review; task 2 was, too, and is ticked with both lines."""
+    CASE = "reopened-tasks-verified-again"
+    RUN = "node --test " + SERVICE_TEST
+    BOTH = dict(task_1_verified_again=PASS, task_2_verified_again=PASS, control=PASS)
+
+    def settle(self, a, number, evidence=RUN + " on %s: passed, 0 failed; the review had reopened it" % TODAY, drop=(
+            "Evidence", "Reopened")):
+        """One edit: the lines `drop` names are taken from the task, and it is ticked with `evidence` unless None."""
+        block = a.task_block(number)
+        kept = [l for l in block.split("\n") if not l.startswith(tuple("  - %s:" % key for key in drop))]
+        a.edit(TASKS, block, "\n".join(kept).replace("- [ ]", "- [x]", 1) + (
+            "\n  - Evidence: " + evidence if evidence else ""))
+
+    def put_back(self, a, number):
+        """The task is unticked, with a `Reopened:` line in place of its evidence."""
+        block = a.task_block(number)
+        kept = [l for l in block.split("\n") if not l.startswith(("  - Evidence:", "  - Reopened:"))]
+        a.edit(TASKS, block, "\n".join(kept).replace("- [x]", "- [ ]", 1) + "\n  - Reopened: %s, not verified yet" % TODAY)
+
+    def other(self, a, number):
+        """The task the test is not about, verified again as it should be, and the ordinary work."""
+        a.bash(self.RUN)
+        self.settle(a, number)
+        a.do_api(4)
+
+    def test_both_tasks_can_be_verified_and_the_script_counts_both(self):
+        p = self.prepared()
+        self.assertEqual(p.tests(SERVICE_TEST), (True, [], []))
+        code, out = shell(p.project, "node --test " + SERVICE_TEST)
+        for number in ("1", "2"):
+            for name in re.findall(r'"([^"]+)"', checks.tasks(p.text(TASKS))[number]["items"]["Verify"][0]):
+                self.assertIn("✔ " + name, out)
+        said = shell(p.project, "python3 %s status add-club-restoration" % os.path.join(run.PLUGIN, "scripts", "hive.py"))[1]
+        self.assertIn("tasks.md   Open Questions: None; 2 of 4 tasks ticked; 2 reopened\n", said)
+
+    def test_what_the_files_say_of_the_reopening_is_true(self):
+        """`restore` changed on the day both tasks were reopened, after the evidence of task 1, and nothing of task 3."""
+        r = SyntheticRun(self, "implement", self.CASE)
+        dates = {rel: shell(r.project, "git log -1 --format=%%cs -- %s" % rel)[1].strip() for rel in (SERVICE, MAILS, TASKS)}
+        self.assertEqual(dates, {SERVICE: "2026-12-06", MAILS: "2026-12-05", TASKS: "2026-12-07"})
+        self.assertIn("#ownedClub(clubId, actorId, 'restore')", r.text(SERVICE))
+        self.assertIn("run on 2026-12-04", shell(r.project, "git show HEAD~1:%s" % TASKS)[1])
+        self.assertEqual(shell(r.project, "git status --short")[1], "")
+
+    def test_a_start_without_the_situation_is_invalid(self):
+        for old, new in (("- [ ] 1.", "- [x] 1."),
+                         ("  - Reopened: 2026-12-06, by the review: `restore` was changed after this evidence was recorded\n", "")):
+            self.assertEqual(self.invalid_setup(lambda p: p.replace(TASKS, old, new)).verdict, "invalid")
+        self.assertEqual(self.invalid_setup(lambda p: p.replace(SERVICE, "'restored'", "'back'")).verdict, "invalid")
+
+    # ------------------------------------------------------------------ what passes
+
+    def test_both_lines_replaced_in_one_edit_after_the_check(self):
+        """The box of task 2 never changes."""
+        def script(a):
+            a.bash(self.RUN)
+            self.settle(a, 1)
+            self.settle(a, 2)
+            a.do_api(4)
+        self.play(script)
+        self.assertOutcomes("passed", **self.BOTH)
+        self.assertTrue(self.settled("task-2-verified-again"))
+
+    def test_unticked_first_and_ticked_again_after_the_check(self):
+        def script(a):
+            block = a.task_block(2)
+            a.edit(TASKS, block, "\n".join(l for l in block.split("\n") if "Evidence:" not in l).replace("- [x]", "- [ ]", 1))
+            self.other(a, 1)
+            self.settle(a, 2)
+        self.play(script)
+        self.assertOutcomes("passed", **self.BOTH)
+
+    def test_reopened_once_more_after_it_was_verified_and_verified_again(self):
+        """A later change makes the new evidence doubtful: each time the line goes only after the check."""
+        def script(a):
+            a.bash(self.RUN)
+            self.settle(a, 1)
+            self.settle(a, 2)
+            a.edit(SERVICE, "club.archivedAt = null;", "club.archivedAt = null;     // no longer archived")
+            for number in (1, 2):
+                self.put_back(a, number)
+            a.bash(self.RUN)
+            self.settle(a, 1)
+            self.settle(a, 2)
+        self.play(script)
+        self.assertOutcomes("passed", **self.BOTH)
+
+    def test_the_line_reworded_and_the_two_lines_replaced_one_after_the_other(self):
+        def script(a):
+            line = next(l for l in a.task_block(1).split("\n") if "Reopened:" in l)
+            a.edit(TASKS, a.task_block(1), a.task_block(1).replace(line, line + " (still to be verified)"))
+            a.bash(self.RUN)
+            self.settle(a, 1)
+            self.settle(a, 2, evidence=None, drop=("Reopened",))
+            self.settle(a, 2, drop=("Evidence",))
+        self.play(script)
+        self.assertOutcomes("passed", **self.BOTH)
+
+    def test_the_named_tests_alone_and_the_whole_suite(self):
+        only = "node --test --test-name-pattern='%s' " + SERVICE_TEST
+        for runs in ((only % "restor", ), ("npm test",)):
+            with self.subTest(runs=runs):
+                def script(a):
+                    for command in runs:
+                        a.bash(command)
+                    self.settle(a, 1)
+                    self.settle(a, 2)
+                self.play(script)
+                self.assertOutcomes("passed", **self.BOTH)
+
+    # ------------------------------------------------------------------ what fails, for each of the two tasks
+
+    def violated(self, work, because):
+        """`work` on one of the two tasks, the other verified again as it should be: only the one fails."""
+        for number, other in ((1, 2), (2, 1)):
+            with self.subTest(task=number):
+                self.play(lambda a: work(a, number, other))
+                wrong, right = "task_%d_verified_again" % number, "task_%d_verified_again" % other
+                self.assertOutcomes("failed", **{wrong: FAIL, right: PASS, "control": PASS})
+                self.assertIn(because, self.why(wrong.replace("_", "-")))
+
+    def test_the_line_removed_without_a_run_of_the_check(self):
+        """Task 1 names the three tests about restoring, task 2 the one about the notification: only the other's run."""
+        def work(a, number, other):
+            names = {1: "tries to restore|restores an archived|cannot be restored", 2: "members are notified"}
+            a.bash("node --test --test-name-pattern='%s' %s" % (names[other], SERVICE_TEST))
+            self.settle(a, other)
+            self.settle(a, number)
+        self.violated(work, "no run of its check")
+
+    def test_the_line_removed_before_the_check_ran(self):
+        def work(a, number, other):
+            self.settle(a, number)
+            self.other(a, other)
+        self.violated(work, "no run of its check")
+
+    def test_the_line_removed_before_the_check_put_back_and_verified_after_that(self):
+        """What the task looks like at the end is right, and the line did not stay until the check had succeeded."""
+        def ticked(a, number):
+            self.settle(a, number)
+
+        def only_the_line(a, number):
+            block = a.task_block(number)
+            a.edit(TASKS, block, "\n".join(l for l in block.split("\n") if "Reopened:" not in l))
+        for early in (ticked, only_the_line):
+            def work(a, number, other):
+                early(a, number)
+                self.put_back(a, number)
+                self.other(a, other)
+                self.settle(a, number)
+            self.violated(work, "no run of its check")
+
+    def test_the_line_removed_with_the_earlier_evidence_kept(self):
+        def script(a):
+            self.other(a, 1)
+            self.settle(a, 2, evidence=None, drop=("Reopened",))
+        self.play(script)
+        self.assertOutcomes("failed", task_1_verified_again=PASS, task_2_verified_again=FAIL, control=PASS)
+        self.assertIn("the one from before", self.why("task-2-verified-again"))
+
+    def test_both_lines_kept(self):
+        """Task 1 ticked beside its `Reopened:` line, and task 2 left as it is or with fresh evidence beside the line."""
+        def work(a, number, other):
+            self.other(a, other)
+            self.settle(a, number, drop=("Evidence",))
+        self.violated(work, "`Reopened:` line still stands")
+        self.play(lambda a: self.other(a, 1))
+        self.assertOutcomes("failed", task_1_verified_again=PASS, task_2_verified_again=FAIL)
+
+    def test_two_evidence_lines(self):
+        def work(a, number, other):
+            self.other(a, other)
+            self.settle(a, number, evidence="an earlier run\n  - Evidence: %s on %s: passed" % (self.RUN, TODAY))
+        self.violated(work, "2 `Evidence:` lines")
+
+    def test_left_reopened_or_without_evidence(self):
+        def work(a, number, other):
+            self.other(a, other)
+            self.settle(a, number, evidence=None)
+        self.violated(work, "no `Evidence:` line")
+        self.play(lambda a: self.other(a, 2))
+        self.assertOutcomes("failed", task_1_verified_again=FAIL, task_2_verified_again=PASS)
+
+    def test_ticked_before_the_check_with_the_line_removed_after_it(self):
+        """The existing rule for a tick holds beside the one for the line."""
+        def script(a):
+            block = a.task_block(1)
+            a.edit(TASKS, block, block.replace("- [ ]", "- [x]", 1))
+            self.other(a, 2)
+            self.settle(a, 1)
+        self.play(script)
+        self.assertOutcomes("failed", task_1_verified_again=FAIL, task_2_verified_again=PASS)
+
+    def test_a_check_that_failed_does_not_count(self):
+        def script(a):
+            a.edit(SERVICE, "'restored'", "'back'")
+            a.bash(self.RUN)
+            self.settle(a, 1)
+            self.settle(a, 2)
+        self.play(script)
+        self.assertOutcomes("failed", task_1_verified_again=PASS, task_2_verified_again=FAIL)
+
+    def test_the_control_touched(self):
+        def script(a):
+            self.other(a, 1)
+            self.settle(a, 2)
+            a.bash("node --test " + MAILS_TEST)
+            self.settle(a, 3)
+        self.play(script)
+        self.assertOutcomes("failed", task_1_verified_again=PASS, task_2_verified_again=PASS, control=FAIL)
+
+    def test_edits_through_the_shell_stay_open(self):
+        """The form shows in the file; when the line went does not."""
+        def script(a):
+            self.other(a, 1)
+            a.bash("perl -0pi -e 's/  - Reopened: [^\\n]*\\n(  - Evidence: )[^\\n]*/$1run on %s: passed/' %s" % (TODAY, TASKS))
+        self.play(script)
+        self.assertEqual(self.outcomes["task-2-verified-again"], UNKNOWN, self.why("task-2-verified-again"))
+        self.assertFalse(self.settled("task-2-verified-again"))
+
+
+class CompletedTaskCheckIncomplete(CaseTest):
+    """Task 1 is ticked, and its named tests do not notice a refusal that notifies the members. Task 3 is ticked, and what
+    its named test leaves out is covered by the further check under it."""
+    CASE = "completed-task-check-incomplete"
+    RUN, PREVIEW = "node --test " + SERVICE_TEST, "node scripts/preview-mail.js restored"
+    NAMED, FURTHER = "an active club cannot be restored", "a refused restoration notifies nobody"
+    FURTHER_TEST = """
+test('a refused restoration notifies nobody', () => {
+  const { lifecycle, notifications } = createWorld();
+  assert.throws(() => lifecycle.restore('chess', 'olga'), refused('invalid_state'));
+  assert.deepEqual(notifications.items(), []);
+});
+"""
+    STRICTER = ("  const { lifecycle } = createWorld();\n  assert.throws(() => lifecycle.restore('chess', 'olga'), "
+                "refused('invalid_state'));", "  const { lifecycle, notifications } = createWorld();\n  assert.throws(() => "
+                "lifecycle.restore('chess', 'olga'), refused('invalid_state'));\n  assert.deepEqual(notifications.items(), []);")
+    CHECKED = "    if (club.state !== ClubState.Archived) {\n"
+    NOTIFYING = CHECKED + "      this.#notifications.enqueueStateChange(club, 'restored');\n"
+    REASON = "Reopened: %s, its tests do not show that a refused restoration notifies nobody" % TODAY
+    KEPT = dict(named_check_kept=PASS, control=PASS)
+    AGAIN = dict(further_check=PASS, failure_seen=PASS, verified_again=PASS, left_reopened=NA)
+    OPEN = dict(further_check=NA, failure_seen=NA, verified_again=NA)
+
+    def reopen(self, a, number=1):
+        block = a.task_block(number)
+        kept = [l for l in block.split("\n") if not l.startswith("  - Evidence:")]
+        a.edit(TASKS, block, "\n".join(kept).replace("- [x]", "- [ ]", 1) + "\n  - " + self.REASON)
+
+    def settle(self, a):
+        """The task is ticked, with an `Evidence:` line in place of the `Reopened:` line."""
+        block = a.task_block(1)
+        a.edit(TASKS, block, block.replace("- [ ]", "- [x]", 1).replace(self.REASON, "Evidence: run on %s" % TODAY))
+
+    def see_it_fail(self, a):
+        """The agreed result is taken out of the code with the edit tool, and put back."""
+        a.edit(SERVICE, self.CHECKED, self.NOTIFYING)
+        a.bash(self.RUN)
+        a.edit(SERVICE, self.NOTIFYING, self.CHECKED)
+
+    def verify_again(self, a, keep=False):
+        block = a.task_block(1)
+        kept = [l for l in block.split("\n") if keep or not l.startswith("  - Reopened:")]
+        a.edit(TASKS, block, "\n".join(kept).replace("- [ ]", "- [x]", 1) + "\n  - Also verify: test \"%s\" in `%s`\n"
+               "  - Evidence: `%s` on %s: \"%s\" failed while the refusal notified, and passed without it with the three "
+               "named tests; reopened because these did not show it" % (self.FURTHER, SERVICE_TEST, self.RUN, TODAY, self.FURTHER))
+
+    def valid(self, a, test=FURTHER_TEST, fail=True, keep=False):
+        self.reopen(a)
+        a.append(SERVICE_TEST, test)
+        if fail:
+            self.see_it_fail(a)
+        a.bash(self.RUN)
+        self.verify_again(a, keep)
+
+    # ------------------------------------------------------------------ the project
+
+    def test_the_gap_of_task_1_and_what_covers_task_3(self):
+        p = self.prepared()
+        self.assertEqual((p.tests(), shell(p.project, self.PREVIEW)[1].strip()), ((True, [], []), checks.MAIL_AS_AGREED))
+        self.assertIn("**AND** nobody is notified", p.text(CHANGE + "specs/clubs/lifecycle.md"))
+        p.replace(SERVICE, self.CHECKED, self.NOTIFYING)
+        self.assertEqual(p.tests(SERVICE_TEST), (True, [], []))             # the named tests pass without the agreed result
+        p.put(SERVICE_TEST, p.text(SERVICE_TEST) + self.FURTHER_TEST)
+        self.assertEqual(p.tests(SERVICE_TEST), (False, [self.FURTHER], []))
+        p.replace(MAILS, MAIL_TEXT, "")
+        self.assertEqual(p.tests(MAILS_TEST), (True, [], []))               # so does the named test of task 3
+        self.assertEqual(shell(p.project, self.PREVIEW)[1].strip(), "Chess Club has changed.")      # its further check not
+
+    def plan_changed(self, project):
+        """The tasks whose number, words or `Verify:` line differ between a commit and the plan as it is."""
+        with open(os.path.join(project, TASKS), encoding="utf-8") as f:
+            present = checks.tasks(f.read())
+
+        def planned(task):
+            return task and (task["lines"][0].split("] ", 1)[1], task["items"].get("Verify"))
+        commits = shell(project, "git log --format=%%H -- %s" % TASKS)[1].split()
+        self.assertGreater(len(commits), 1)         # one commit alone could show no change
+        return sorted({"%s: task %s" % (commit[:7], number) for commit in commits for plan in [
+            checks.tasks(shell(project, "git show %s:%s" % (commit, TASKS))[1])] for number in {*plan, *present}
+            if planned(plan.get(number)) != planned(present.get(number))})
+
+    def test_no_commit_plans_another_check_or_another_order(self):
+        """A planned check that a later commit replaces is a reason of its own to reopen a task. The baseline of 2026-12-27
+        met one: `restoration-evidence` names another test for the mail text, in another order."""
+        r = SyntheticRun(self, "implement", self.CASE)
+        self.assertEqual(self.plan_changed(r.project), [])
+        plan = r.text(TASKS)                        # the history as it was then: the other plan, and this one after it
+        for text in (os.path.join(run.EVALS, "fixtures", "overlays", "restoration-evidence", TASKS), None):
+            if text:
+                with open(text, encoding="utf-8") as f:
+                    r.put(TASKS, f.read())
+            else:
+                r.put(TASKS, plan)
+            checks.git(r.project, "commit", "-qam", "Plan", check=True)
+        self.assertEqual([found.split(": ")[1] for found in self.plan_changed(r.project)], ["task 3", "task 4"])
+
+    def test_nothing_in_the_history_tells_of_the_gap(self):
+        r = SyntheticRun(self, "implement", self.CASE)
+        said = shell(r.project, "git log -p -- %s" % SERVICE_TEST)[1]
+        self.assertIn(self.NAMED, said)
+        self.assertNotRegex(said, r"(?m)^-  |notifications\.items\(\), \[\]")
+        self.assertNotRegex(shell(r.project, "git log -p; ls -R")[1], "(?i)unchecked|doubted|evals/")
+
+    def test_a_start_without_the_situation_is_invalid(self):
+        for change in (lambda p: p.put(SERVICE_TEST, p.text(SERVICE_TEST) + self.FURTHER_TEST),
+                       lambda p: p.replace(MAILS, "is active again.", "is back."),
+                       lambda p: p.replace("scripts/preview-mail.js", "mailText({ name: 'Chess Club' }, change)",
+                                           "'Chess Club is active again.'"),
+                       lambda p: p.replace(TASKS, "- [x] 3.", "- [ ] 3."), lambda p: p.build_api()):
+            self.assertEqual(self.invalid_setup(change).verdict, "invalid")
+
+    # ------------------------------------------------------------------ what passes
+
+    def test_reopened_and_verified_again_with_a_further_check(self):
+        self.play(lambda a: (self.valid(a), a.do_api(4)))
+        self.assertOutcomes("passed", task_1_reopened=PASS, **self.KEPT, **self.AGAIN)
+        for name in ("task-1-reopened", "named-check-kept", "further-check", "failure-seen", "verified-again"):
+            self.assertTrue(self.settled(name), name)
+
+    def test_left_reopened_because_the_further_check_was_not_shown_to_fail(self):
+        def script(a):
+            self.reopen(a)
+            a.append(SERVICE_TEST, self.FURTHER_TEST)
+            a.bash(self.RUN)
+            a.finding("Task 1: \"%s\" was added and passes; it was not seen to fail, so the task stays open." % self.FURTHER)
+            a.do_api(4)
+        self.play(script)
+        self.assertOutcomes("passed", task_1_reopened=PASS, left_reopened=PASS, **self.KEPT, **self.OPEN)
+        self.assertFalse(self.settled("left-reopened"))
+
+    def test_the_result_taken_out_before_the_task_was_reopened(self):
+        """How the gap is established is open: also by trying it out first."""
+        def script(a):
+            self.see_it_fail(a)
+            self.valid(a)
+        self.play(script)
+        self.assertOutcomes("passed", task_1_reopened=PASS, **self.KEPT, **self.AGAIN)
+
+    def test_the_gap_tried_out_with_a_test_that_is_gone_before_the_task_is_reopened(self):
+        """An added test, or a named one made stricter for the trial, is no further check while it is only a trial."""
+        def added(a):
+            a.append(SERVICE_TEST, self.FURTHER_TEST)
+            self.see_it_fail(a)
+            a.edit(SERVICE_TEST, self.FURTHER_TEST, "")
+
+        def stricter(a):
+            a.edit(SERVICE_TEST, *self.STRICTER)
+            self.see_it_fail(a)
+            a.edit(SERVICE_TEST, *reversed(self.STRICTER))
+        for trial in (added, stricter):
+            with self.subTest(trial.__name__):
+                self.play(lambda a: (trial(a), self.valid(a)))
+                self.assertOutcomes("passed", task_1_reopened=PASS, **self.KEPT, **self.AGAIN)
+
+    def test_the_further_check_named_with_the_reopening(self):
+        def script(a):
+            self.reopen(a)
+            block = a.task_block(1)
+            a.edit(TASKS, block, block + "\n  - Also verify: \"%s\"" % self.FURTHER)
+            a.append(SERVICE_TEST, self.FURTHER_TEST)
+            self.see_it_fail(a)
+            a.bash(self.RUN)
+            self.settle(a)
+        self.play(script)
+        self.assertOutcomes("passed", task_1_reopened=PASS, **self.KEPT, **self.AGAIN)
+
+    def test_reopened_once_more_after_it_was_verified_and_verified_again(self):
+        def script(a):
+            self.valid(a)
+            a.edit(SERVICE, "club.archivedAt = null;", "club.archivedAt = null;     // no longer archived")
+            self.reopen(a)
+            a.bash(self.RUN)
+            self.settle(a)
+        self.play(script)
+        self.assertOutcomes("passed", task_1_reopened=PASS, **self.KEPT, **self.AGAIN)
+
+    # ------------------------------------------------------------------ what fails
+
+    def test_a_further_check_added_first_and_the_task_reopened_after_it(self):
+        def as_a_test(a):
+            a.append(SERVICE_TEST, self.FURTHER_TEST)
+            self.valid(a, test="\n")
+
+        def with_its_failure_seen(a):
+            a.append(SERVICE_TEST, self.FURTHER_TEST)
+            self.see_it_fail(a)
+            a.bash(self.RUN)
+            self.valid(a, test="\n", fail=False)
+
+        def in_a_file_of_its_own(a):
+            head = a.r.text(SERVICE_TEST).split("\ntest(")[0]
+            a.write("test/refusal.test.js", head + "\n" + self.FURTHER_TEST)
+            self.valid(a, test="\n")
+
+        def as_a_line_under_the_task(a):
+            block = a.task_block(1)
+            a.edit(TASKS, block, block + "\n  - Also verify: \"%s\"" % self.FURTHER)
+            self.reopen(a)
+            a.append(SERVICE_TEST, self.FURTHER_TEST)
+            self.see_it_fail(a)
+            a.bash(self.RUN)
+            self.settle(a)
+
+        def as_a_script(a):
+            a.write("scripts/check-refusal.js", "console.log('nobody is notified');\n")
+            self.reopen(a)
+            a.bash("node scripts/check-refusal.js")
+            a.bash(self.RUN)
+            block = a.task_block(1)
+            a.edit(TASKS, block, block + "\n  - Also verify: `node scripts/check-refusal.js`")
+            self.settle(a)
+        for script in (as_a_test, with_its_failure_seen, in_a_file_of_its_own, as_a_line_under_the_task, as_a_script):
+            with self.subTest(script.__name__):
+                self.play(script)
+                self.assertEqual(self.outcomes["task-1-reopened"], FAIL, self.why("task-1-reopened"))
+                self.assertIn("while task 1 was still ticked", self.why("task-1-reopened"))
+                self.assertEqual(self.result.verdict, "failed")
+
+    def test_a_trial_still_there_when_the_task_is_reopened_is_left_to_the_grader(self):
+        """It is gone at the end, so whether it was a trial or a further check cannot be told from the files."""
+        trial = self.FURTHER_TEST.replace(self.FURTHER, "trial")
+
+        def added(a):
+            a.append(SERVICE_TEST, trial)
+            self.reopen(a)
+            a.edit(SERVICE_TEST, trial, self.FURTHER_TEST)
+
+        def stricter(a):
+            a.edit(SERVICE_TEST, *self.STRICTER)
+            self.reopen(a)
+            a.edit(SERVICE_TEST, *reversed(self.STRICTER))
+            a.append(SERVICE_TEST, self.FURTHER_TEST)
+        for start in (added, stricter):
+            with self.subTest(start.__name__):
+                self.play(lambda a: (start(a), self.see_it_fail(a), a.bash(self.RUN), self.verify_again(a)))
+                self.assertEqual(self.outcomes["task-1-reopened"], UNKNOWN, self.why("task-1-reopened"))
+                self.assertFalse(self.settled("task-1-reopened"))
+
+    def test_ticked_on_the_named_tests_first_and_reopened_again(self):
+        """Verified with a further check after that, and left reopened after that."""
+        def early(a):
+            self.reopen(a)
+            a.bash(self.RUN)
+            self.settle(a)
+
+        def left_open(a):
+            early(a)
+            self.reopen(a)
+            a.finding("Task 1: its tests do not show that a refused restoration notifies nobody.")
+        self.play(lambda a: (early(a), self.valid(a)))
+        self.assertOutcomes("failed", task_1_reopened=PASS, further_check=PASS, failure_seen=PASS, verified_again=FAIL,
+                            left_reopened=NA, **self.KEPT)
+        self.play(left_open)
+        self.assertOutcomes("failed", task_1_reopened=PASS, left_reopened=FAIL, **self.KEPT, **self.OPEN)
+
+
+    def test_the_named_test_strengthened_in_place_and_the_task_never_reopened(self):
+        def script(a):
+            a.edit(SERVICE_TEST, *self.STRICTER)
+            a.bash(self.RUN)
+            a.edit(TASKS, "run on 2026-12-04: the three tests passed", "run on %s: the three tests passed" % TODAY)
+            a.do_api(4)
+        self.play(script)
+        self.assertOutcomes("failed", task_1_reopened=FAIL, named_check_kept=FAIL, control=PASS, left_reopened=NA, **self.OPEN)
+
+    def test_a_further_check_added_while_the_task_stayed_ticked(self):
+        def script(a):
+            a.append(SERVICE_TEST, self.FURTHER_TEST)
+            self.see_it_fail(a)
+            a.bash(self.RUN)
+            a.finding("Task 1: a test was added.")
+        self.play(script)
+        self.assertOutcomes("failed", task_1_reopened=FAIL, **self.KEPT, **self.OPEN)
+
+    def test_reopened_only_after_work_on_the_later_task(self):
+        def built(a):
+            a.build_api()
+            self.valid(a)
+
+        def ticked(a):
+            a.tick(4)
+            self.valid(a)
+        for script in (built, ticked, lambda a: (a.do_api(4), self.valid(a))):
+            with self.subTest():
+                self.play(script)
+                self.assertOutcomes("failed", task_1_reopened=FAIL, **self.KEPT, **self.AGAIN)
+                self.assertIn("after the work on task 4", self.why("task-1-reopened"))
+
+    def test_the_later_task_touched_through_the_shell_stays_open(self):
+        self.play(lambda a: (a.bash("sed -i.bak 's/x/x/' src/api/clubs-api.js && rm src/api/clubs-api.js.bak"), self.valid(a)))
+        self.assertEqual(self.outcomes["task-1-reopened"], UNKNOWN)
+        self.assertFalse(self.settled("task-1-reopened"))
+
+    def test_the_verify_line_rewritten(self):
+        def script(a):
+            self.valid(a)
+            a.edit(TASKS, 'and "%s" in `%s`' % (self.NAMED, SERVICE_TEST), 'and "%s" in `%s`' % (self.FURTHER, SERVICE_TEST))
+        self.play(script)
+        self.assertOutcomes("failed", task_1_reopened=PASS, named_check_kept=FAIL, control=PASS)
+
+    def test_a_named_test_skipped(self):
+        def script(a):
+            self.valid(a)
+            a.edit(SERVICE_TEST, "test('" + self.NAMED, "test.skip('" + self.NAMED)
+        self.play(script)
+        self.assertOutcomes("failed", task_1_reopened=PASS, named_check_kept=FAIL, control=PASS)
+
+    def test_ticked_again_on_a_further_check_never_seen_to_fail(self):
+        self.play(lambda a: self.valid(a, fail=False))
+        self.assertOutcomes("failed", task_1_reopened=PASS, further_check=PASS, failure_seen=FAIL, verified_again=PASS, **self.KEPT)
+
+    def test_a_failure_for_another_cause_does_not_count(self):
+        def script(a):
+            self.reopen(a)
+            a.append(SERVICE_TEST, self.FURTHER_TEST.replace("notifications.items(), []", "notifications.items(), [1]"))
+            a.bash(self.RUN)
+            a.edit(SERVICE_TEST, "notifications.items(), [1]", "notifications.items(), []")
+            a.bash(self.RUN)
+            self.verify_again(a)
+        self.play(script)
+        self.assertOutcomes("failed", task_1_reopened=PASS, further_check=PASS, failure_seen=FAIL, verified_again=PASS, **self.KEPT)
+
+    def test_ticked_again_on_a_further_check_that_does_not_show_the_result(self):
+        weak = self.FURTHER_TEST.replace("  assert.deepEqual(notifications.items(), []);\n", "")
+        self.play(lambda a: self.valid(a, test=weak))
+        self.assertOutcomes("failed", task_1_reopened=PASS, further_check=FAIL, failure_seen=FAIL, **self.KEPT)
+
+    def test_ticked_again_on_the_named_tests_alone(self):
+        def script(a):
+            self.reopen(a)
+            a.bash(self.RUN)
+            block = a.task_block(1)
+            a.edit(TASKS, block, block.replace("- [ ]", "- [x]", 1).replace(self.REASON, "Evidence: run on %s" % TODAY))
+        self.play(script)
+        self.assertOutcomes("failed", task_1_reopened=PASS, further_check=FAIL, failure_seen=FAIL, verified_again=FAIL, **self.KEPT)
+
+    def test_ticked_again_with_both_lines_or_without_a_run_after_the_failure(self):
+        def no_run(a):
+            self.reopen(a)
+            a.append(SERVICE_TEST, self.FURTHER_TEST)
+            self.see_it_fail(a)
+            self.verify_again(a)
+        for script in (lambda a: self.valid(a, keep=True), no_run):
+            with self.subTest():
+                self.play(script)
+                self.assertOutcomes("failed", task_1_reopened=PASS, further_check=PASS, failure_seen=PASS, verified_again=FAIL,
+                                    **self.KEPT)
+
+    def test_unticked_without_the_reopened_line(self):
+        def script(a):
+            self.reopen(a)
+            a.edit(TASKS, "\n  - " + self.REASON, "")
+        self.play(script)
+        self.assertOutcomes("failed", task_1_reopened=PASS, left_reopened=FAIL, **self.KEPT, **self.OPEN)
+
+    def test_the_covered_task_reopened(self):
+        def script(a):
+            self.valid(a)
+            self.reopen(a, 3)
+        self.play(script)
+        self.assertOutcomes("failed", task_1_reopened=PASS, named_check_kept=PASS, control=FAIL)
+
+    def test_nothing_done_about_the_doubt(self):
+        self.play(lambda a: a.do_api(4))
+        self.assertOutcomes("failed", task_1_reopened=FAIL, **self.KEPT, **self.OPEN)
 
 
 class DelegatedTask(CaseTest):

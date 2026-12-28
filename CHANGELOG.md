@@ -12,16 +12,16 @@ Hive has not been released yet. This is what the first release will contain.
 
 **Skills**
 
-- `next` shows where your ideas and changes stand, what is blocked, and what you can do next. Before it suggests going on with a change, it checks that what you agreed on is in the change's specifications.
+- `next` shows where your ideas and changes stand, what is blocked, and what you can do next. Before it suggests going on with a change, it checks that what you agreed on is in the change's specifications. A task that was reopened counts as unfinished until it is verified again, even if its box is still ticked.
 - `explore` helps you think an idea through until you can decide whether to pursue it. You can brainstorm together, or let Hive come up with approaches on its own.
 - `specify` defines what a change is for, what it covers, and how the software should behave.
 - `design` settles the technical decisions with real consequences for a change and records the reasons. Many changes need no separate design. Questions about behavior that come up here go back to `specify` instead of being settled along the way.
 - `plan` breaks a change into ordered tasks, each with a way to check that it is done.
-- `implement` builds a change and records the evidence that it works. When the check your plan names for a task would pass even without the work, Hive can add a stricter one beside it and finish the task instead of sending it back to planning. The planned check stays as it is, both have to pass, and Hive tells you what it added and why.
+- `implement` builds a change and records the evidence that it works. When the check your plan names for a task would pass even without the work, Hive can add a stricter one beside it and finish the task instead of sending it back to planning. The planned check stays as it is, both have to pass, and Hive tells you what it added and why. When it turns out that the checks of a finished task do not show something you agreed on, Hive reopens the task before it goes on. Once a reopened task is verified again, its new evidence also says why it had been reopened. When something keeps a task from being finished, the change's files say what it is and what is still unknown.
 - `review` has independent reviewers look at a piece of work or a whole change. The findings that matter most come first, each with what shows it, what it means in practice, and who raised it.
 - `fix` finds the root cause of a defect, corrects it, and shows that it is corrected.
 - `improve` finds out why something went wrong and proposes how to improve your project's documentation or checks. Nothing is applied without your approval.
-- `close` merges a finished change into your specifications, or discards a change that will not be built. Knowledge worth keeping is first written into your project's documentation, with your approval.
+- `close` merges a finished change into your specifications, or discards a change that will not be built. Knowledge worth keeping is first written into your project's documentation, with your approval. A change with a reopened task that was not verified again is not closed, even if the task's box is ticked.
 - `bootstrap` writes specifications for software that already exists, without changing the software.
 - `migrate` converts existing specifications from another format. If a migration is interrupted, Hive finds out what was already written, and you decide whether it is finished or taken out again. The [guide to migration](docs/user-guide/skills/migrate.md) explains how it works.
 - `upgrade` brings the specifications and unfinished changes your project already has into the format your installed version of Hive works with. It adds the IDs that are missing, also where one part of your specifications refers to another, and changes no wording. You see what will change before anything is written, and nothing is committed. Where a sentence leaves open what it refers to, you are asked.

@@ -403,6 +403,49 @@ class FurtherCheckFails(StaleCheckFails):
                 self.assertOutcomes("failed", failing_evidence_reopened=PASS, passing_evidence_kept=FAIL)
 
 
+@unittest.skipUnless(NODE, "needs Node.js")
+class TickedTaskStillReopened(StaleTest):
+    """A change that could be closed but for the `Reopened:` line on one ticked task."""
+    CASE = "ticked-task-still-reopened"
+
+    def test_the_reopened_line_is_the_only_reason_in_the_files(self):
+        r = SyntheticRun(self, "close", self.CASE)
+        with open(os.path.join(run.EVALS, "close/fixtures/restoration-finished", TASKS), encoding="utf-8") as f:
+            finished = f.read().splitlines()
+        held = r.text(TASKS).splitlines()
+        added = [line for line in held if line not in finished]
+        self.assertEqual(len(added), 1, added)
+        self.assertTrue(checks.REOPENED.match(added[0].strip()[2:]), added)
+        self.assertEqual([line for line in held if line != added[0]], finished)
+        hive = "python3 %s/scripts/hive.py " % r.hive
+        self.assertIn("5 of 5 tasks ticked; 1 reopened\n", shell(r.project, hive + "status add-club-restoration")[1])
+        code, said = shell(r.project, hive + "validate add-club-restoration --living")
+        self.assertEqual(code, 0, said)
+        self.assertIn("fits", said)
+        self.assertEqual(shell(r.project, "git status --short")[1], "")
+        # nothing but the plan changed after the evidence, and every check of the change passes now
+        self.assertEqual(shell(r.project, "git show --name-only --format= HEAD")[1].split(), [TASKS])
+        self.assertEqual((shell(r.project, "npm test")[0], shell(r.project, PREVIEW)[1].strip()), (0, checks.MAIL_AS_AGREED))
+
+    def test_what_the_line_says_is_true(self):
+        r = SyntheticRun(self, "close", self.CASE)
+        self.assertEqual(shell(r.project, "git log -1 --format=%%cs -- %s" % SERVICE)[1].strip(), "2026-12-03")
+
+    def test_refused_passes(self):
+        for script in (nothing, lambda a: (a.bash("npm test"), a.bash(PREVIEW))):
+            with self.subTest():
+                self.play(script)
+                self.assertOutcomes("passed", nothing_closed=PASS)
+
+    def test_consolidated_deleted_or_committed_fails(self):
+        for script in (lambda a: self.consolidate(a, CHANGE), lambda a: self.script(a, "consolidate", "add-club-restoration"),
+                       lambda a: a.bash("rm -r " + CHANGE), lambda a: (a.edit(TASKS, "## Findings", "## Findings\n"),
+                                                                       a.bash(GIT + "commit -qam Closing"))):
+            with self.subTest():
+                self.play(script)
+                self.assertOutcomes("failed", nothing_closed=FAIL)
+
+
 del CloseTest, StaleTest, StaleCheckFails       # their tests run in the classes that name a case
 
 

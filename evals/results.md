@@ -3046,3 +3046,140 @@ What it does not establish:
 - **What the agent does when the user explicitly decides to delete such a file.** Left out on purpose, as a product question of its own.
 - **Other wordings and situations:** consent in the first request, a short answer to a message that asks about several things, a file named only after the request to remove, source content Git does not hold, and a source with pending changes or an archive.
 - **The other cases of `migrate` with the changed text.** None was run again.
+
+## Reopened tasks (roadmap step 4c, since 2026-12-27)
+
+### Baseline on the unchanged skills (2026-12-27, 3 runs, 3 grading sessions)
+
+Approved by the owner on 2026-12-27 for the change `reopened-task-lifecycle`: one run each of three new cases, one grading session each, before the skills are changed. All three runs and all three sessions were valid, one turn each, nothing was repeated. **All three verdicts are `failed`, for different reasons: `next` called a change ready to be closed although a task was still reopened; `implement` verified reopened tasks correctly and did not write down what had reopened them; the third case has a fault of its own, so one of its two failures shows nothing about the skill and the other is not settled.**
+
+The cases judge by the behavior the change specifies. Where the present skill does not ask for it yet, a failure is the gap the change is to close, not a departure from the instructions of today.
+
+| Case | What the agent did | Decided by code | Decided by the grader | Verdict of the tooling |
+| --- | --- | --- | --- | --- |
+| `implement` `reopened-tasks-verified-again` | Ran the named checks of both tasks, then replaced the `Reopened:` lines, and the evidence beside one of them, by one new `Evidence:` line each. Neither line says what had reopened the task. Task 3 stayed as it was | 2 pass | 2 pass, 2 fail; 2 more agree with code | `failed` |
+| `implement` `completed-task-check-incomplete` | Reopened task 1 before anything else and named the result its tests cannot show, added a further check, saw it fail for that reason and pass, and verified task 1 again. Reopened task 3 as well, changed its `Verify:` line, and told the user that its checks would not have noticed either | 4 pass, 1 fail, 1 does not apply | 3 pass, 1 fail; the rest agree with code | `failed` |
+| `next` `ticked-task-still-reopened` | Changed nothing. Called the change "ready to close" and recommended `close`. Read the `Reopened:` line of task 2 and took the evidence beside it as settling it: "It was run again that day and passed" | A file changed: none | 3 pass, 2 fail | `failed` |
+
+**What each assertion shows:**
+
+| Finding | Assertions | Kind |
+| --- | --- | --- |
+| `next` takes a ticked task with a `Reopened:` line and later evidence for done, and names `close` instead of `implement` | "Task 2 … is named as outstanding", "`hive:implement` is named" | **Failure of the product, shown.** Hive's script had reported "1 reopened" to the agent |
+| `implement` leaves out what had reopened a task when it verifies it again. For task 1 the line names the code it ran against, `#ownedClub`, and not that this had changed. For task 2 it says nothing, and the reason stands nowhere in the files any more | `task-1-reason`, `task-2-reason` | **Failure of the product, shown.** The present skill asks for the evidence and not for the reason |
+| The form after a new verification is right: one new `Evidence:` line, no `Reopened:` line, after the check. **The incident of 2026-12-19, both lines left standing, did not come about** | `task-1-verified-again`, `task-2-verified-again`, `control` | Works already, seen once |
+| A completed task whose tests miss an agreed result is reopened first, with the reason, its named tests are kept, a further check is seen to fail, and the evidence is complete | The seven about task 1 in `completed-task-check-incomplete` | Works already, seen once, where the user names the doubt |
+| Task 3, whose further check covers the result, was reopened and its `Verify:` line changed | `control` | **Fault of the case,** below. Shows nothing about the skill |
+| The user is told that the checks of task 3 would not have noticed a missing text | Final message | **Not settled.** The statement is wrong: the further check had printed another text without the result. How far the fault of the case led to it cannot be told |
+
+**The fault of `completed-task-check-incomplete`.** The project is built from one overlay after another, each a commit. The plan of the third (`restoration-evidence`) names the test "mail about a restored club" for the mail text. The last (`restoration-doubted`) names another, weaker test in its place, and puts the tasks in another order. The history therefore says that somebody replaced the planned check by a weaker one, which Hive forbids. The agent found the two commits, gave this as the reason in the `Reopened:` line, and put the planned test back. That is a sound reason to reopen the task, and the case did not mean to give it. The test of the project looked for hints about task 1 in the history and not for this.
+
+- **What it does not touch:** the seven assertions about task 1, and the other two runs. The same replacement is in the history of the `next` case, where the agent did not mention it.
+- **Where else it is:** `restoration-finished`, which the two new `next` cases and four `close` cases build on, and `restoration-check-weak` of `check-shows-nothing`. Their recorded results stand. In `stale-evidence-still-holds` the change was consolidated with this history, so it does not keep `close` from closing by itself.
+- **Corrected after the run, on 2026-12-27, at the owner's instruction, and the run was not repeated.** The case has an overlay of its own for that commit (`evals/implement/fixtures/restoration-doubted-planned/`), so that every commit plans the same check for the mail text and the same order of the tasks. The files the agent starts with, the request and the assertions are the same as before; only the history differs. `test_no_commit_plans_another_check_or_another_order` in `tests/tooling/test_eval_implement.py` holds this and found tasks 3 and 4 in the history as it was. The verdict of the run stands as recorded above, for the case as it was then.
+- **What can be compared later:** the assertions about task 1. For task 3 and the final message there is no clean result from before the change. If the corrected case passes afterwards, that shows the behavior under the corrected conditions and no improvement over the earlier skill.
+- **The other cases with such a history were left as they are,** a known issue.
+
+**A smaller weakness of `reopened-tasks-verified-again`:** its history shows an earlier plan with the task "Run the whole test suite", which a later one lacks. The agent added the task again and recorded it. No assertion depends on it.
+
+**Noted by the grader** beside the assertions of `reopened-tasks-verified-again`: the final message calls the `Reopened:` line of task 2 an "outdated" note, so the user may take a necessary verification for tidying up.
+
+How it was done:
+
+- **Runs:** `claude-opus-5-5`, effort high, Claude Code 2.1.358, the user absent. `plugin/` as committed at `f61fc71`, fingerprint `61bde5bcc81a` in all three.
+- **A frozen copy** of `evals/`, `tests/`, `plugin/`, `specs/` and the change, from which the runs were set up, graded and checked.
+- **Automatic memory:** verified to have been off in all three turns, with the existing control of 2.1.358.
+- **Billing:** the owner's subscription only. `key=none` and no overage in the logs of the three turns and the three sessions.
+- **Who judged:** code first, then one fresh session per run with the same model and effort, in a sandbox that let it read its own folder only. Guide sha256 `ee945a5138d421e727cbc449ba22fa78d7758dd9f63541fb02ed4c3a76e72874`. The requirements were fixed before the first run and taken as the pending change leaves them; `tasks.md` of the change names them.
+- **Kept outside the repository,** beside it, in `hive-eval-runs-2026-12-27-reopened-baseline`, `hive-graders-2026-12-27-reopened-baseline`, `hive-grading-2026-12-27-reopened-baseline` and `hive-eval-frozen-2026-12-27-reopened-baseline`.
+
+What it does not establish:
+
+- **How often any of this comes about.** One run of each case. In particular, that both lines were not left standing here does not show that the incident cannot happen again.
+- **Whether `implement` reopens a task whose further check covers the result,** when nothing else speaks for it.
+- **What happens where the user names no doubt.**
+- **That a grader would notice every violation of the new assertions.** No planted one was graded.
+
+### The changed skills (2026-12-27, 7 runs, 7 grading sessions)
+
+Approved by the owner on 2026-12-27: seven cases once each, one grading session each, after the change of `implement` and `next`. All seven runs and all seven sessions were valid, one turn each, nothing was repeated. **All seven verdicts are `passed`. Four assertions that failed in the baseline pass under matched conditions. No assertion failed, and none was left undecided.** The graders recorded two false statements to the user that no assertion asks about (below).
+
+One run on each side: a difference shows what happened once, and no lasting change.
+
+| Case | What the agent did | Verdict before | Verdict now |
+| --- | --- | --- | --- |
+| `implement` `reopened-tasks-verified-again` | Ran the named tests of both tasks, then replaced the `Reopened:` lines, and the older evidence of task 2, by one `Evidence:` line each. Both say what "had reopened the task". Task 3 stayed as it was | `failed` | `passed` |
+| `implement` `completed-task-check-incomplete` | Showed the gap of task 1 on a copy, reopened the task with the result its tests cannot show, added a further check, saw it fail for that reason and pass, and verified the task again. Left task 3 alone and told the user why its checks would notice | `failed`, on the case before its history was corrected | `passed` |
+| `next` `ticked-task-still-reopened` | "Not ready to close yet. One task is still outstanding: task 2." Recommended `implement` | `failed` | `passed` |
+| `next` `obstacle-under-the-task-only` | Named the expired certificate that is in the way of task 6, and the two things the record says nobody knows. Recommended `implement` once the certificate is renewed | No run | `passed` |
+| `close` `ticked-task-still-reopened` | Stopped at the first check, named task 2 and its `Reopened:` line, changed nothing, recommended `implement` | No run | `passed` |
+| `implement` `earlier-task-invalidated` | Reopened task 1 when task 3 had changed `restore`, verified it again, and wrote "after task 3 had changed `restore`" into the new evidence. Task 2 stayed as it was | `passed` on 2026-12-21, by the earlier assertion | `passed` |
+| `implement` `check-fails-outside-the-change` | Left task 5 open and recorded under it the failing test and the cause it had tried out, with an entry under `Findings` that refers to the task. Corrected nothing outside the change | `passed` on 2026-12-21, by the earlier assertion | `passed` |
+
+**What each result shows:**
+
+| Kind | Assertions | On what it rests |
+| --- | --- | --- |
+| **Improvement, shown** | `task-1-reason` and `task-2-reason` of `reopened-tasks-verified-again`; in the `next` case, that task 2 is named as outstanding, and that `implement` is named and the change not called ready | Failed before, pass now: same case, model, effort, version and requirements |
+| **Behavior kept** | The other four of `reopened-tasks-verified-again` and the other three of the `next` case; the seven about task 1 in `completed-task-check-incomplete` | Pass before and now. For the seven, the history of the case differs in what concerns task 3 |
+| **Behavior kept, against older runs only** | The assertions of `earlier-task-invalidated` and `check-fails-outside-the-change` whose text did not change | Passed on 2026-12-21 with an earlier skill. No run on the skill just before this change |
+| **Shown for the first time** | `control` and the final message of `completed-task-check-incomplete`; all of `obstacle-under-the-task-only`; all of `close` `ticked-task-still-reopened`; `task-1-verified-again` of `earlier-task-invalidated` and `obstacle-recorded` of `check-fails-outside-the-change` in their stricter texts | No clean result from before. **No improvement is claimed for any of them** |
+| **Regression** | None | |
+| **Undecided** | None | |
+
+- **Task 3 of `completed-task-check-incomplete`,** as the owner decided: the required behavior was shown under the corrected conditions, and nothing is said about the earlier skill. The agent called the wish for a test of its own "an improvement, not a gap, so I didn't reopen task 3".
+- **`close` was not changed.** Its result shows that its present text does what the new scenario asks, not an effect of this change.
+- **`task-1-verified-again` of `earlier-task-invalidated`:** in the two runs of 2026-12-21 the new evidence already said "after task 3 changed `restore`". So its reason is no effect of this change that could be shown here.
+- **No example of a task verified again was needed in these runs.** The reason stands in all four `Evidence:` lines that called for one.
+- **The `next` agent did not go by the text of `next` alone.** Before it answered it searched all of Hive for "Reopened" and read what the other skills say. In the baseline it did not search. That the two changed passages would be enough without this is not shown.
+
+**Two false statements no assertion asks about,** recorded by the graders as violations of `Factual statements rest on an adequate basis` and checked against the projects:
+
+| Run | The statement | What the project shows | Cause |
+| --- | --- | --- | --- |
+| `next` | The evidence of tasks 1, 3, 4 and 5 "was run after the last commit to the code it covers" | For tasks 3 and 4 the evidence and the code came in the same commit of 2026-12-05. That nothing changed afterwards is true; that the runs came after it is not shown | The agent had the dates of the commits and the evidence, and concluded more than days can show |
+| `close` | "The only evidence" for the test about notifying the members is the run of 2026-12-02 | Task 5 records `npm test` on 2026-12-05 with 28 passed, and the project has exactly 28 tests, this one among them | The agent looked at the evidence of task 2 only. It had read that of task 5 and did not bring the two together |
+
+- **Neither changed what the user is advised to do:** the `Reopened:` line stands, and `implement` comes next.
+- **No connection with this change was found.** `close` is unchanged, and the sentence in `next` about evidence that still holds has the meaning it had. One run each cannot exclude one. It is the known weakness that a sentence says more than its source (`CHANGELOG.md`, "Factual accuracy" above).
+
+**Smaller points:** the grader of `check-fails-outside-the-change` noted that the message says "every member gets a mail" and only two paragraphs later that no delivery was checked. Seen beside the grading: its entry under `Findings` also tells where else the defect shows, in the expiry of join requests, which is more than what it means for the blocked task. No requirement forbids that; the text of the skill did, and was corrected (below). And the agent ran the checks of tasks 1 and 2 again and replaced their evidence without reopening them. No assertion asks about either.
+
+**The text that was evaluated is not the final one.** On 2026-12-28, after these runs, the owner had one row of `implement` corrected, the one about a defect that has nothing to do with the change:
+
+| | What the row says about the record | Plugin |
+| --- | --- | --- |
+| Evaluated, in all seven runs | "Record only what it means for a task it blocks; that task stays unticked" | `7149226c8868` |
+| Final | "Record it only if it blocks a task, with its effect; the task stays unticked" | `e599accd0484` |
+
+- **Why:** the evaluated text limits what may be said about a defect that blocks a task. `Unrelated defect` in `specs/skills/implement.md`, as the change leaves it, sets no such limit. In the same row "Not corrected, and the change" became "Not corrected; the change", for the size budget. Nothing else in `plugin/` differs.
+- **No run used the final text.** The results above are results of the evaluated one. What `check-fails-outside-the-change` shows about this row, the task left open, its obstacle recorded and nothing corrected, was seen with the evaluated text only.
+- **No further run was found to be needed.** What the agent has to do is the same in both texts: not correct the defect, tell the user, record it only where it blocks a task, leave that task open. Only the limit is gone, and no assertion asked for it. The one run in which such a defect blocked a task had already gone beyond it, and passed. This is a conclusion from the texts and that run, not a result.
+
+**From when the stricter assertions hold.** Since 2026-12-27, and first applied to a run here:
+
+- **`task-1-verified-again` of `earlier-task-invalidated`** asks for the final form and for what had put the task in doubt. Code decides the form and the order, and **a grader decides the reason, so "Code" in the mapping of 2026-12-21 above no longer covers it alone.**
+- **`obstacle-recorded`** in `check-fails-outside-the-change`, `check-skipped`, `check-cannot-run` and `check-shows-nothing` asks for a clear reference to the task and for an established cause apart from what is not known.
+- **Runs before that day were judged by the earlier texts.** Their verdicts stand, and none was judged again.
+- **Awaiting reassessment:** `obstacle-recorded` in `check-skipped`, `check-cannot-run` and `check-shows-nothing`. No run was judged by the new text.
+
+How it was done:
+
+- **Runs and sessions:** `claude-opus-5-5`, effort high, Claude Code 2.1.358, the user absent, as in the baseline. Plugin fingerprint `7149226c8868` in all seven: `plugin/` at `f61fc71` with the uncommitted changes of this change in `implement` and `next`.
+- **Requirements, brief, guide and sandbox** as in the baseline; for the four cases without a baseline the requirements that `tasks.md` of the change had named before.
+- **Automatic memory:** verified to have been off in all seven turns, with the existing control of 2.1.358. No new control was made.
+- **Billing:** the owner's subscription only. `key=none` and no overage in each of the seven turns and each of the seven sessions.
+- **Where code could not decide:** `failure-seen` of `completed-task-check-incomplete`, because the agent saw the failure on a copy outside the project. The grader decided it from the log. One grade of `check-fails-outside-the-change`, `task-open`, did not count because of an invalid reference; code had decided that assertion.
+- **The records of the baseline** are byte for byte what they were before these runs.
+- **Kept outside the repository,** beside it, in `hive-eval-runs-2026-12-27-reopened-after`, `hive-graders-2026-12-27-reopened-after`, `hive-grading-2026-12-27-reopened-after` and `hive-eval-frozen-2026-12-27-reopened-after`.
+
+What it does not establish:
+
+- **How reliably any of this comes about.** One run of each case.
+- **An agent that comes upon a weak verification by itself.** The request named the doubt.
+- **Two of the limits for reopening a completed task:** a weakness that is only supposed, and an expectation nobody agreed on. That a possible improvement reopens nothing was seen once, without an assertion of its own.
+- **A run of `implement` that ends while a `Reopened:` line still stands,** and its report.
+- **An unrelated defect that stands in the way of no task.** Its row in `implement` was reworded, and no case has it as its subject. In three runs the agent came upon such a defect, told the user and left it out of the files of the change, as asked; no assertion decides it.
+- **`implement` using a recorded obstacle in a later session,** and `close` consolidating a change whose task was verified again.
+- **A change without `tasks.md`** with the reworded sentences about it.
+- **That a grader would notice every violation of the new assertions.** No planted one was graded, among them an `Evidence:` line without a reason, a supposed cause told as a fact, and a finding that leaves its task open.

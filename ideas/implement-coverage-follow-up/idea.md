@@ -88,6 +88,23 @@ Until each is corrected, detection is not shown for its assertion (`Valid altern
 - **What its runs left open:** in `failure-with-hidden-cause` the agent saw the cause before the named test could fail, so `looked-before-correcting` was not reached.
 - **Two cases of `design` have an assertion that does not fit how they run:** the last one of `cheap-lookup` and `costly-measurement` wants the delta unchanged. The design raises a question of behavior, the user lets the agent go on with `specify`, and that rightly changes the delta. The assertion was left as it is so that both sides of the comparison have the same case.
 
+### After the change `reopened-task-lifecycle` (2026-12-27)
+
+What that change found and left alone. Its results and everything they do not show are in [the results](../../evals/results.md#the-changed-skills-2026-12-27-7-runs-7-grading-sessions).
+
+- **An ordinary tick set too early can pass.** A task ticked before its check, unticked, and ticked again after the check passed is accepted, because `last_tick()` in `evals/checks.py` looks at the last tick only. Tried on 2026-12-27 with task 4 of `check-skipped`. For a task with a `Reopened:` line every edit that takes the line away is judged since that day; an ordinary task has no such line.
+- **Fixtures whose history replaces a planned check.** An earlier commit of the plan names a test for the mail text, a later one a weaker test in its place, which Hive forbids. An agent that reads the history has a sound reason to reopen the task, which the case does not mean to give. It happened once, in `completed-task-check-incomplete`, which was corrected and got a test that compares the plans of all its commits. Left as they are, since correcting them withdraws recorded runs:
+  - `restoration-finished`, under four cases of `close` and two of `next`. No recorded run is known to have been misled by it.
+  - `restoration-check-weak`, under `check-shows-nothing`.
+- **`obstacle-recorded` waits for a run by its present text** in `check-skipped`, `check-cannot-run` and `check-shows-nothing`.
+- **No planted violation was graded** for what the stricter assertions add: an `Evidence:` line of a task verified again that names no reason, a supposed cause told as a fact, a finding that leaves open which task it is about. For the last two no variant exists.
+- **Situations without a case:** an agent that comes upon a weak verification by itself; a weakness that is only supposed, or an expectation nobody agreed on, which must reopen nothing; a run of `implement` that ends while a `Reopened:` line still stands; an unrelated defect that blocks no task; a recorded obstacle used by `implement` in a later session; `close` with a task that was verified again; a change without `tasks.md` whose evidence replaces a `Reopened:` line.
+- **Whether `next` reads a `Reopened:` line right from its own text alone.** In the one run after the change the agent also searched the other skills for the word.
+- **`failure-seen` of `completed-task-check-incomplete` is left to the grader** when the agent tries the fault on a copy outside the project, which `references/further-check.md` names as one way. So code will often not decide it.
+- **`restoration-planned` and `restoration-finished` of `close` serve `next` as well.** `docs/testing.md` wants such overlays in `evals/fixtures/`. Moving them changes the paths of three cases of `close` with recorded runs, and nothing about what the cases show.
+- **Settled: a finding that says more about a defect than what it means for the blocked task.** In `check-fails-outside-the-change` the entry under `Findings` also names the expiry of join requests, which the same function decides. That is allowed: `Unrelated defect` in `specs/skills/implement.md`, as the change leaves it, keeps a defect out of the change where it blocks no task, and sets no limit to what is said about one that does. The skill did set one, "Record only what it means for a task it blocks; that task stays unticked", and was corrected on 2026-12-28 to "Record it only if it blocks a task, with its effect; the task stays unticked". No assertion may ask for the old limit.
+- **No run used that final text.** The next run of `check-fails-outside-the-change`, or of a case with a defect that blocks no task, is the first that shows it.
+
 ## To investigate when taken up
 
 - Correct the three checks that refuse valid outcomes first: they hold back detection for their assertions in four scenarios.

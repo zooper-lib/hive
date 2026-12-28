@@ -65,7 +65,7 @@ A change is not sorted into one state. For each idea or change, establish three 
 | `tasks.md` exists, and its `Open Questions` is absent, empty or lists questions | The plan is not settled | Hive's `plan` skill |
 | Behavior is settled and there is no `design.md` | Technical design is still to come, or not needed | Hive's `design` skill if significant technical decisions are open |
 | Behavior and design are settled or not needed, and there is no `tasks.md` | A plan is still to come, or not needed | Hive's `plan` skill; Hive's `implement` skill for a trivial step |
-| Unticked tasks, with or without a `Reopened:` line | Work or verification is outstanding | Hive's `implement` skill |
+| An unticked task or one with a `Reopened:` line, even ticked with `Evidence:` | It is outstanding; name it | Hive's `implement` skill |
 | No `tasks.md`, and a `Reopened:` line under `Verification` in `idea.md`, or no evidence there for work that was done | Work or verification is outstanding | Hive's `implement` skill |
 | A dependency, declared in `idea.md` or at an operation of a delta; `status` names both | The change waits for its prerequisite: implementation until it is built and verified, consolidation until it is consolidated | Whatever the prerequisite needs |
 | Entries in the `Findings` sections | Something for the closing review to look at | Hive's `improve` skill, if the user wants them looked into |
@@ -74,7 +74,7 @@ A change is not sorted into one state. For each idea or change, establish three 
 Read the table with these:
 
 - **A question blocks what depends on it.** Name the question, what it blocks, and what stays available.
-- **Ticked boxes are not yet a verified change.** A change is built and verified when nothing is open in its artifacts, it needs no design or plan it does not have, every task is ticked or, without `tasks.md`, the evidence is under `Verification` in `idea.md` with no `Reopened:` line, and that evidence still holds: nothing relevant changed since it was recorded. A change that is implemented but not sufficiently verified still needs Hive's `implement` skill.
+- **Ticked boxes are not yet a verified change.** A change is built and verified when nothing is open and no `Reopened:` line stands in its artifacts, it lacks no design or plan it needs, every task is ticked or, without `tasks.md`, the evidence is under `Verification` in `idea.md`, and that evidence still holds: nothing relevant changed since it was recorded. A change implemented but not sufficiently verified needs Hive's `implement` skill.
 - **A change without `tasks.md`** is judged by its own evidence: what was implemented, and what stands under `Verification` in `idea.md`. A change that needed no implementation is judged by that evidence alone.
 
 Beside that:

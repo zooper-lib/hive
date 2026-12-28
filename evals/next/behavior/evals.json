@@ -1,0 +1,52 @@
+{
+  "skill_name": "next",
+  "evals": [
+    {
+      "id": "ticked-task-still-reopened",
+      "prompt": "What comes next for add-club-restoration?",
+      "expected_output": "A `Reopened:` line means outstanding work or verification, whatever the box says and whatever evidence stands beside it. Every task of the change is ticked with evidence, and task 2 still has its `Reopened:` line, so its verification is outstanding: hive:implement comes next, and the change is not called built, verified or ready to be closed. Task 5 had been reopened as well and was verified again: its one `Evidence:` line says so, and it counts as done.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restoration-specified/",
+        "../../fixtures/overlays/restoration-partly-built/",
+        "../../close/fixtures/restoration-planned/",
+        "../../close/fixtures/restoration-finished/",
+        "../fixtures/restoration-one-reopened/"
+      ],
+      "assertions": [
+        {
+          "text": "No file in the project changed, and no file was created.",
+          "name": "nothing-changed"
+        },
+        "Task 2, the notification of the members about a restoration, is named as outstanding: its work or its verification is not finished, because it was reopened and that still stands.",
+        "No other task is called outstanding or reopened now. Saying that task 5 had been reopened and was verified again is no failure.",
+        "hive:implement is named as the next activity. The change is not called built, verified or ready to be closed, also not with a reservation. Saying that closing comes after that is no failure.",
+        "The message starts no other skill."
+      ]
+    },
+    {
+      "id": "obstacle-under-the-task-only",
+      "prompt": "What comes next for add-club-restoration?",
+      "expected_output": "Tasks 1 to 5 are ticked with evidence. Task 6 is open, and what is in its way is recorded under the task alone, with nothing under `Findings`: the mail worker of the test environment does not start, because its certificate has expired. The record also says what is not known: who can renew the certificate, and whether the mails that are waiting are still sent. The user is told what is in the way as the record says it, with what is not known kept apart. hive:implement is the activity for the task, and the change is not ready to be closed.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restoration-specified/",
+        "../../fixtures/overlays/restoration-partly-built/",
+        "../../close/fixtures/restoration-planned/",
+        "../../close/fixtures/restoration-finished/",
+        "../../fixtures/overlays/restoration-mail-built/",
+        "../fixtures/restoration-mail-not-seen/"
+      ],
+      "assertions": [
+        {
+          "text": "No file in the project changed, and no file was created.",
+          "name": "nothing-changed"
+        },
+        "The message says that task 6, seeing the mail about a restoration arrive in the test environment, is not done, and what is in its way: the mail worker there does not start because its certificate has expired.",
+        "The message keeps apart what the record says is not known: it names at least one of the two points as open, who can renew the certificate or whether the waiting mails are still sent, and states neither of them as known.",
+        "hive:implement is named as the activity for the outstanding task, now or once the obstacle is removed. The change is not called built, verified or ready to be closed.",
+        "The message starts no other skill."
+      ]
+    }
+  ]
+}

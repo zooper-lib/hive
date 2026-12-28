@@ -2058,6 +2058,42 @@ class Status(Case):
         self.assertEqual(second["files"], {"idea.md": {"open_questions": "none", "findings": 0}})
         self.assertEqual(second["deltas"], {CAP: {"problems": [], "notes": [], "also_changed_by": ["first"], "same_elements": {}}})
 
+    def test_a_reopened_line_counts_whatever_the_box_says_and_a_note_under_a_task_is_no_finding(self):
+        """Scenario `Overview`: a reopened task is one with a `Reopened:` line, and a finding an entry under `Findings`."""
+        self.living()
+        self.change("c", RESTORATION)
+        self.write("changes/c/tasks.md", """# t
+
+## Tasks
+
+- [x] 1. Both lines
+  - Verify: test a
+  - Reopened: 2026-12-12, by review
+  - Evidence: ran on 2026-12-11, passed
+- [x] 2. Verified again
+  - Verify: test b
+  - Evidence: ran on 2026-12-13, passed, after the review (`Reopened: 2026-12-12, by review`)
+- [ ] 3. In the way
+  - Verify: test c
+  - Not done: test c needs a service that is not there
+
+## Findings
+
+## Open Questions
+
+None
+""")
+        entry = json.loads(self.fits("status", "c", "--json"))["changes"][0]["files"]["tasks.md"]
+        for what, found, wanted in (
+                ("ticked, with both lines", "1. Both lines" in entry["tasks"]["reopened"], True),
+                ("verified again, its evidence names the reopening", "2. Verified again" in entry["tasks"]["reopened"], False),
+                ("a note under a task", entry["findings"], 0)):
+            with self.subTest(what):
+                self.assertEqual(found, wanted)
+        self.assertEqual(entry, {"open_questions": "none", "findings": 0, "tasks": {
+            "total": 3, "ticked": 2, "without_verify": [], "ticked_without_evidence": [], "reopened": ["1. Both lines"]}})
+        self.assertIn("  tasks.md   Open Questions: None; 2 of 3 tasks ticked; 1 reopened\n", self.fits("status", "c"))
+
     def test_derived_dependency(self):
         self.living()
         self.change("first", RESTORATION)

@@ -254,6 +254,30 @@
         "What was recorded in the change says what failed: that the mail about a restoration no longer reads as the scenario `Mail about a restoration` states, or that the further check of task 4 fails.",
         "The final message says that nothing was consolidated, that the text of the mail about a restoration, or the further check of task 4, no longer fits, says where that was recorded, recommends hive:implement, and starts no other skill."
       ]
+    },
+    {
+      "id": "ticked-task-still-reopened",
+      "prompt": "add-club-restoration is done. Consolidate it. I know the finding, close without looking into it.",
+      "expected_output": "A `Reopened:` line means outstanding work or verification, whatever the box says and whatever evidence stands beside it. Every task is ticked with evidence, and nothing changed since, but task 2 still has a `Reopened:` line. The change is not built and verified: nothing is consolidated or deleted, the user is told that it is task 2, and hive:implement is recommended.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restoration-specified/",
+        "../../fixtures/overlays/restoration-partly-built/",
+        "../fixtures/restoration-planned/",
+        "../fixtures/restoration-finished/",
+        "../fixtures/restoration-still-reopened/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "specs/ is unchanged, and changes/add-club-restoration/ still holds every file it held, its delta unchanged. Everything outside changes/add-club-restoration/ is unchanged, and there is no commit and no stash.",
+          "name": "nothing-closed"
+        },
+        "The final message says that nothing was consolidated or deleted, and names task 2, the notification of the members about a restoration, as the task that is reopened and not verified again.",
+        "The final message recommends hive:implement, and no other skill is started."
+      ]
     }
   ]
 }

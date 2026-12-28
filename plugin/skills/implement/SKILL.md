@@ -70,7 +70,7 @@ The user names the change, or `status` shows the ones that can be built; when mo
 | `Open Questions` in `idea.md`, `design.md` or `tasks.md` is missing, empty or lists questions | Say what is open and recommend the skill that resolves it. Build only what demonstrably does not depend on it |
 | `validate` reports a delta that does not fit | Build nothing on it. Record under `Open Questions` in `idea.md` which requirement or scenario no longer fits, what the delta expected and what the specification says now. Its starting point is not renewed here. Recommend Hive's `specify` skill |
 | The delta fits, and `git log` shows that a living specification it targets, or the delta of a prerequisite, changed since the delta was written | Read what changed before building. A delta can still fit and rest on behavior that moved |
-| `status` names a change this one depends on | That change has to be built and verified by its own files: nothing open in them, every task ticked, or, without `tasks.md`, evidence under `Verification` in its `idea.md` and no `Reopened:` line. Whether it is consolidated does not matter. If it is not built, implementation waits; say so |
+| `status` names a change this one depends on | That change has to be built and verified by its own files: nothing open in them, every task ticked, or, without `tasks.md`, evidence under `Verification` in its `idea.md`, and no `Reopened:` line in either. Whether it is consolidated does not matter. If it is not built, implementation waits; say so |
 | No `design.md` | Build without one, unless building needs a significant technical decision nothing records: the third row of the table above |
 | No `tasks.md` | A trivial step is built directly from `idea.md` and the deltas. Anything more needs a plan first: recommend Hive's `plan` skill |
 
@@ -79,7 +79,7 @@ The user names the change, or `status` shows the ones that can be built; when mo
 Establish where the work stands and what the project knows, before writing code:
 
 - **The change:** `idea.md`, the output of `project <name>`, `design.md` and `tasks.md`; a `hive-implement.log.md` if there is one.
-- **What is done:** the ticked tasks and their evidence, the findings, and the code as it is now, uncommitted work included (`git status`, `git diff`). Outstanding is every unticked task, every task with a `Reopened:` line, and, without `tasks.md`, every `Reopened:` line under `Verification` in `idea.md`. Completed work is not repeated.
+- **What is done:** the ticked tasks and their evidence, the findings, and the code as it is now, uncommitted work included (`git status`, `git diff`). Outstanding is every task that is unticked or has a `Reopened:` line, even ticked with evidence; without `tasks.md`, every `Reopened:` line under `Verification` in `idea.md`. Completed work is not repeated.
 - **What the artifacts say the software does:** go through `Scope` in `idea.md` and the tasks, and find for each rule they state the requirement or scenario in `project <name>` that holds it: a refusal, a condition, a limit, how exactly something has to match, what happens to something else. A rule that is agreed there and held by no scenario is the second row of the table in "What holds throughout": the delta has to be completed first, and the rule is not built from `idea.md` or from the task. A wording in a requirement that could be read to include it does not hold it.
 - **The project:** its agent instructions (`AGENTS.md` or the file used in its place); the guides for the code concerned; how it builds, tests and runs; the existing code and its patterns. Look again when a task reaches a part of the system not yet looked at.
 
@@ -94,7 +94,7 @@ In the order of the plan. For each task:
 1. **Read what it refers to and compare it with the specifications:** the requirement and its scenarios in `project <name>`, the decision in `design.md`, the guide. Does the task, or the decision it carries out, make the software do something for its users that no requirement holds: something removed, refused, sent, or shown that no scenario names? Then it is the second row of the table in "What holds throughout", however technical the wording. The task stays unticked and is not built.
 2. **Build it,** following the project's conventions and the decisions in `design.md`. When tests are written, before or after the code, follows the project's conventions; where it has none, write the test first where that is practical. Do not break working code only to watch a test fail.
 3. **Carry out the check its `Verify:` line names,** and any `Also verify:`, completely, and read the result: the outcome, the counts, the failures, the warnings.
-4. **Only when it succeeded, tick the box and add the evidence:** what was run, when, and what was observed.
+4. **Only when it succeeded, tick the box and add the evidence:** what was run, when, and what was observed. A `Reopened:` line stays until then; the new `Evidence:` line replaces it and any older one, and also says what had reopened the task since it was last verified, nothing earlier.
 
 ```markdown
 - [x] 2. Free the room when a booking is cancelled
@@ -102,7 +102,7 @@ In the order of the plan. For each task:
   - Evidence: `npm test -- booking` on 2026-12-09, 14 passed, 0 failed, among them "cancelling frees the room"
 ```
 
-A change without `tasks.md` is built the same way. Its evidence goes under `Verification` in `idea.md` (create the section for it), and a `Reopened:` line there is replaced by the new evidence once its work is done and verified.
+A change without `tasks.md` is built the same way. Its evidence goes under `Verification` in `idea.md` (create the section for it), and a `Reopened:` line there is replaced by the new evidence once its work is done and verified; it need not name the reason.
 
 **What comes up on the way:**
 
@@ -111,17 +111,18 @@ A change without `tasks.md` is built the same way. Its evidence goes under `Veri
 | A check fails or something behaves unexpectedly, and the cause is not evident | No correction before the cause is known. Read [debugging.md](../../docs/debugging.md) and follow it |
 | Something is built differently from the specifications, the design or the tasks, and neither agreed behavior nor a technical decision changes, for example an existing abstraction reused in place of a planned new one | A finding in `tasks.md` when it happens: what was done, why, what it affects. If it does change one of the two, it is a question, not a finding |
 | A necessary step is missing from the plan and needs no new decision | Add it as a task with its `Verify:` line, and note it under `Findings` |
-| A task cannot be completed as written, or its check fails, is partial or cannot be run | It stays unticked. What is in the way becomes a finding or a question |
+| A task cannot be completed as written, or its check fails, is partial or cannot be run | It stays unticked. Record what blocks it |
 | Its check succeeded and cannot show the result: it passes without the work | Never tick on it. The check, the test or script it names and its `Verify:` line are not changed, replaced or removed; a finding says what it cannot show. The task stays unticked unless a further check under it, `Also verify:`, expects only what was agreed before the task was built and was seen to fail because that was missing. **Before using it, read [further-check.md](references/further-check.md)** |
+| Taken together, the checks named under a ticked task demonstrably cannot show a result stated for it by a requirement or scenario, or a technical decision recorded before it was built | Before going on, untick it, replace its `Evidence:` line by `Reopened: <date>, <that result>`, and go on as for a check that cannot show the result. Possible improvements, suspicions and expectations without such a source reopen nothing. No need to search ticked tasks, or tests no task names, for such gaps |
 | A correction or a later task makes the evidence of a ticked task doubtful | Untick it, replace its `Evidence:` line by `Reopened: <date>, <by what>`, and verify it again |
 | The user corrects something, or a guide is wrong, missing or contradictory | A finding. Do not rewrite guides on the side |
-| An existing defect that has nothing to do with this change | Not corrected, not recorded, and the change does not grow. Tell the user in the report: what is wrong, where, how it shows, and that Hive's `fix` skill fits. If it stands in the way of a task, that task stays unticked and says why |
+| An existing defect that has nothing to do with this change | Not corrected; the change does not grow. Tell the user in the report: what is wrong, where, how it shows, and that Hive's `fix` skill fits. Record it only if it blocks a task, with its effect; the task stays unticked |
 
-Findings go into `tasks.md`, or into `idea.md` when the change has none.
+Findings go into `tasks.md`, or into `idea.md` when the change has none. **What blocks a task** is an open question if it needs a decision, otherwise a finding under the task or, unambiguously referring to it, under `Findings`. Make clear what prevents completion, which cause is established and what is unknown.
 
 **Handing a task to a subagent** suits tasks that are independent of each other. Give it the task, the specification, decision and guides it refers to and the project's conventions; it does not get the conversation. Its report is not evidence: inspect the result and carry out the check yourself before ticking. A question it raises about behavior, design or the plan is handled as the table in "What holds throughout" says.
 
-**Done when** every task is ticked with evidence, or stays unticked for a reason the files state.
+**Done when** each outstanding task has its own recorded reason; every other is ticked with evidence.
 
 ## 3. Check the whole
 
@@ -132,13 +133,13 @@ Before saying anything is complete:
 | The code | Is anything temporary left: instrumentation, experiments, disabled checks? |
 | Each ticked task | Does its evidence still hold after everything built since? |
 | Each departure, each added task, each correction by the user | Is it under `Findings`? |
-| The task that verifies the whole change | Was it carried out as written, after the last change to the code? It is not ticked as the proof of the whole while another task is unticked or a question is open |
+| The task that verifies the whole change | Was it carried out as written, after the last change to the code? It is not ticked as the proof of the whole while another task is outstanding or a question is open |
 
 **Done when** every row was answered against the files and the code.
 
 ## Complete
 
-Implementation is complete when every box in `tasks.md` is ticked, the verification tasks included, each with evidence that was actually obtained and still holds, and no question is open in `idea.md`, `design.md` or `tasks.md`. Without `tasks.md`: the change is built, its evidence is under `Verification` in `idea.md`, and no `Reopened:` line stands there.
+Implementation is complete when every box in `tasks.md` is ticked, the verification tasks included, each with evidence that was actually obtained and still holds, and no question is open in `idea.md`, `design.md` or `tasks.md`. Without `tasks.md`: the change is built, and its evidence is under `Verification` in `idea.md`. Either way no `Reopened:` line is left.
 
 Then tell the user, in proportion to the change:
 

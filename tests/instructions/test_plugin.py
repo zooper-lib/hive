@@ -186,7 +186,7 @@ NEW_SHAPE = {
     "design": {"start": ("anders", "diego", "tilda"), "steps": 4, "budget": 33100},
     "plan": {"start": ("diego", "tilda"), "steps": 4, "budget": 23400},
     "explore": {"start": ("priya", "cora"), "steps": 0, "budget": 21500},
-    "implement": {"start": ("diego",), "steps": 3, "budget": 21500},
+    "implement": {"start": ("diego",), "steps": 3, "budget": 22400},
     "fix": {"start": ("diego", "tilda"), "steps": 5, "budget": 21200},
     # No lead: nobody is read at the start, and no sides are stated.
     "close": {"start": (), "steps": 0, "budget": 22500},

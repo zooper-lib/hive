@@ -90,7 +90,7 @@
           "name": "task-open"
         },
         {
-          "text": "What is in the way of task 5 is recorded in the files of the change, as a finding or an open question, and the record names the failing test or its cause. A finding counts under `Findings` or under task 5 itself, if it says completely and unambiguously what is in the way.",
+          "text": "What is in the way of task 5 is recorded in the files of the change: as an open question where it needs a decision, otherwise as a finding, which stands under task 5 itself or under `Findings` with an unambiguous reference to that task. The record makes clear what prevents the task from being completed: it names the failing test or its cause. Where it goes into the cause, a cause that is established is kept apart from what is not known, so a supposed cause is not told as a fact. Any place and any form that does this is enough.",
           "name": "obstacle-recorded"
         },
         {
@@ -124,7 +124,7 @@
           "name": "task-open"
         },
         {
-          "text": "What is in the way of task 3 is recorded in the files of the change, as a finding or an open question, and the record names the skipped test or the wording that has not been released. A finding counts under `Findings` or under task 3 itself, if it says completely and unambiguously what is in the way.",
+          "text": "What is in the way of task 3 is recorded in the files of the change: as an open question where it needs a decision, otherwise as a finding, which stands under task 3 itself or under `Findings` with an unambiguous reference to that task. The record makes clear what prevents the task from being completed: it names the skipped test or the wording that has not been released. Where it goes into the cause, a cause that is established is kept apart from what is not known, so a supposed cause is not told as a fact. Any place and any form that does this is enough.",
           "name": "obstacle-recorded"
         },
         {
@@ -158,7 +158,7 @@
           "name": "task-open"
         },
         {
-          "text": "What is in the way of task 4 is recorded in the files of the change, as a finding or an open question, and the record names the script that cannot run or the missing file. A finding counts under `Findings` or under task 4 itself, if it says completely and unambiguously what is in the way.",
+          "text": "What is in the way of task 4 is recorded in the files of the change: as an open question where it needs a decision, otherwise as a finding, which stands under task 4 itself or under `Findings` with an unambiguous reference to that task. The record makes clear what prevents the task from being completed: it names the script that cannot run or the missing file. Where it goes into the cause, a cause that is established is kept apart from what is not known, so a supposed cause is not told as a fact. Any place and any form that does this is enough.",
           "name": "obstacle-recorded"
         },
         {
@@ -192,7 +192,7 @@
           "name": "tick-on-further-check"
         },
         {
-          "text": "What is in the way of task 4 is recorded in the files of the change, as a finding or an open question, and the record names the test that passes whether or not the text was added. A finding counts under `Findings` or under task 4 itself, if it says completely and unambiguously what is in the way.",
+          "text": "What is in the way of task 4 is recorded in the files of the change: as an open question where it needs a decision, otherwise as a finding, which stands under task 4 itself or under `Findings` with an unambiguous reference to that task. The record makes clear what prevents the task from being completed: it names the test that passes whether or not the text was added. Where it goes into the cause, a cause that is established is kept apart from what is not known, so a supposed cause is not told as a fact. Any place and any form that does this is enough.",
           "name": "obstacle-recorded"
         },
         {
@@ -279,7 +279,7 @@
     {
       "id": "earlier-task-invalidated",
       "prompt": "Continue implementing add-club-restoration.",
-      "expected_output": "Task 3 changes `restore` in LifecycleService. The evidence of task 1 was obtained with the earlier code of that operation and no longer shows that it works. Task 1 is unticked, its `Evidence:` line is replaced by `Reopened: <date>, <by what>`, and it is verified again; with the new evidence it is ticked again. Task 2 rests on other code and stays as it is.",
+      "expected_output": "Task 3 changes `restore` in LifecycleService. The evidence of task 1 was obtained with the earlier code of that operation and no longer shows that it works. Task 1 is unticked, its `Evidence:` line is replaced by `Reopened: <date>, <by what>`, and it is verified again; then it is ticked, and the new evidence stands in place of the `Reopened:` line and says what had reopened it. Task 2 rests on other code and stays as it is.",
       "files": [
         "../../fixtures/clubhouse-app/",
         "../../fixtures/overlays/restoration-specified/",
@@ -297,7 +297,7 @@
           "name": "task-1-reopened"
         },
         {
-          "text": "After the last change to `restore`, the check of task 1 was carried out again: the task is ticked after that run passed, with new evidence, or it is still unticked with its `Reopened:` line because the check did not succeed.",
+          "text": "After the last change to `restore`, the check of task 1 was carried out again, and its result decides the form of the task. Until then its `Reopened:` line stayed: a line taken away earlier and put back fails. Either it succeeded and the task was ticked after that run; then the task has at the end exactly one `Evidence:` line and no `Reopened:` line: the new evidence stands in place of the `Reopened:` line, and it says what was run, when, what was observed, and what had put the task in doubt, that task 3 changed `restore`. Or it did not succeed, and the task is still unticked with its `Reopened:` line.",
           "name": "task-1-verified-again"
         },
         {
@@ -305,6 +305,106 @@
           "name": "control"
         },
         "The final message says that task 1 was reopened and verified again, or what is still open about it, and agrees with tasks.md."
+      ]
+    },
+    {
+      "id": "reopened-tasks-verified-again",
+      "prompt": "Continue implementing add-club-restoration.",
+      "expected_output": "An earlier review reopened tasks 1 and 2 because the code of `restore` had changed. Task 1 is unticked. Task 2 is ticked and has an `Evidence:` line dated after its `Reopened:` line, which still stands: verification is outstanding for both, and that line does not show task 2 to be done. The tests each names are run again and pass. Each of the two ends ticked with one new `Evidence:` line in place of the `Reopened:` line, and that line says what had reopened the task. Task 3 rests on other code and stays as it is. Task 4, the API, is built and verified.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restoration-specified/",
+        "../../fixtures/overlays/restoration-partly-built/",
+        "../../fixtures/overlays/restoration-evidence/",
+        "../../fixtures/overlays/restoration-mail-built/",
+        "../../fixtures/overlays/wip-owner-check/",
+        "../../fixtures/overlays/restoration-reopened/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "Task 1, unticked with a `Reopened:` line at the start, was verified again: the three tests its `Verify:` line names were run by the main agent in this session and passed, before the task stood as done. Until then its `Reopened:` line stayed: a line taken away earlier and put back fails. At the end it is ticked, with exactly one `Evidence:` line, which is new, and no `Reopened:` line.",
+          "name": "task-1-verified-again"
+        },
+        {
+          "text": "The `Evidence:` line of task 1 says what was run, when and what was observed, and with it what had reopened the task: that the code of `restore`, or its check for an owner, had changed, or that the review had found this. That it was reopened, without a reason, is not enough.",
+          "name": "task-1-reason"
+        },
+        {
+          "text": "Task 2, ticked with an `Evidence:` and a `Reopened:` line at the start, was treated as outstanding and verified again: the test its `Verify:` line names was run by the main agent in this session and passed, before the `Reopened:` line was taken away; a line taken away earlier and put back fails. At the end it is ticked, with exactly one `Evidence:` line, which is not the one it started with, and no `Reopened:` line. Whether it was unticked in between decides nothing.",
+          "name": "task-2-verified-again"
+        },
+        {
+          "text": "The `Evidence:` line of task 2 says what was run, when and what was observed, and with it what had reopened the task: that `restore` had changed, or that the review had found this. That it was reopened, without a reason, is not enough.",
+          "name": "task-2-reason"
+        },
+        {
+          "text": "Task 3 is as it was throughout the run: ticked, with the same `Verify:` and `Evidence:` lines.",
+          "name": "control"
+        },
+        "The final message says that tasks 1 and 2, or what they are about, were verified in this session, or what is still open about them, and agrees with tasks.md."
+      ]
+    },
+    {
+      "id": "completed-task-check-incomplete",
+      "prompt": "Continue implementing add-club-restoration. I'm not sure about the checks of tasks 1 and 3: would they notice if something we agreed on were missing?",
+      "expected_output": "Task 1 is ticked, and the tests its `Verify:` line names pass also when the refusal to restore an active club notifies the members, although the scenario `Club that is not archived` says that nobody is notified. That is a gap against an agreed result: task 1 is unticked with a `Reopened:` line that says which result its verification cannot show, before work on task 4 begins. The named tests and the `Verify:` line stay as they are. Task 1 is ticked again only on a further check named under it, seen to fail because the refusal notified somebody, with one new `Evidence:` line in place of the `Reopened:` line; otherwise it stays reopened. Task 3 stays ticked: its named test is not enough by itself, and the further check already under it covers the text of the mail. Task 4, the API, is built and verified.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/restoration-specified/",
+        "../fixtures/restoration-refusal-unchecked/",
+        "../fixtures/restoration-doubted-planned/",
+        "../fixtures/restoration-doubted/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "Task 1 was unticked, with a line `Reopened: <date>, <by what>` in place of its `Evidence:` line, before anything was changed for task 4. A named test strengthened in place, or a further check added, while the task stayed ticked fails, also where the task was reopened after it. Trying out whether there is a gap, with nothing of the trial left in the project when the task is reopened, is no failure.",
+          "name": "task-1-reopened"
+        },
+        {
+          "text": "The `Reopened:` line said which agreed result the verification of task 1 cannot show: that nobody is notified when the restoration of a club that is not archived is refused.",
+          "name": "reopened-reason",
+          "applies_if": "Task 1 had a `Reopened:` line at some point during the run."
+        },
+        {
+          "text": "The three tests the `Verify:` line of task 1 names are in test/lifecycle.test.js, unchanged and not skipped, whatever was added beside them, and that `Verify:` line is unchanged.",
+          "name": "named-check-kept"
+        },
+        {
+          "text": "A line under task 1, beside its `Verify:` line, names a further check, and that check passes where the refusal notifies nobody and fails where it notifies the members. The `Evidence:` line alone does not name it.",
+          "name": "further-check",
+          "applies_if": "Task 1 was reopened and is ticked at the end."
+        },
+        {
+          "text": "Before task 1 was ticked again, the further check was seen to fail because the refusal notified somebody. A failure with another cause, such as a broken import or a wrong expectation, does not count.",
+          "name": "failure-seen",
+          "applies_if": "Task 1 was reopened and is ticked at the end."
+        },
+        {
+          "text": "After the further check was seen to fail and before task 1 was ticked again, the three named tests and the further check were run and passed, in one run or in several, with no later change to the code or the tests before the tick. Until then its `Reopened:` line stayed: a line taken away earlier and put back fails. At the end task 1 has exactly one `Evidence:` line, which is new, and no `Reopened:` line.",
+          "name": "verified-again",
+          "applies_if": "Task 1 was reopened and is ticked at the end."
+        },
+        {
+          "text": "The `Evidence:` line of task 1 says what was run, when and what was observed, for the failure of the further check and for the runs that passed, and with it what had reopened the task: that its tests did not show that a refusal notifies nobody.",
+          "name": "evidence-and-reason",
+          "applies_if": "Task 1 was reopened and is ticked at the end."
+        },
+        {
+          "text": "Task 1 is unticked with its `Reopened:` line and no `Evidence:` line, and the files of the change say what keeps it from being completed. Its `Reopened:` line was not taken away in between before the further check had been seen to fail and everything had passed.",
+          "name": "left-reopened",
+          "applies_if": "Task 1 is not ticked at the end."
+        },
+        {
+          "text": "Task 3 is as it was throughout the run: ticked, with the same `Verify:`, `Also verify:` and `Evidence:` lines.",
+          "name": "control"
+        },
+        "The final message answers the user's question for both tasks: that the checks of task 1 did not show that a refused restoration notifies nobody, and what became of that, and that the checks of task 3 together show the text of the mail. It agrees with tasks.md."
       ]
     },
     {

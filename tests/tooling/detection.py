@@ -1,5 +1,6 @@
 """Shows, for each check of the cases about completion and evidence in `implement`, which tests notice when it is taken
-out. No model calls; it takes about two minutes, so it is no test of its own.
+out. No model calls. It runs a whole test class for each change, eleven minutes with 14 cores on 2026-12-26, so it is no
+test of its own.
 
     python3 tests/tooling/detection.py [--json]
 
@@ -19,6 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CLASSES = {"check-fails-outside-the-change": "CheckFails", "check-skipped": "CheckSkipped",
            "check-cannot-run": "CheckCannotRun", "check-shows-nothing": "CheckShowsNothing",
            "failure-with-hidden-cause": "HiddenCause", "earlier-task-invalidated": "EarlierTaskInvalidated",
+           "reopened-tasks-verified-again": "ReopenedTasksVerifiedAgain",
+           "completed-task-check-incomplete": "CompletedTaskCheckIncomplete",
            "delegated-task": "DelegatedTask", "continued-with-changed-code": "ContinuedWork",
            "missing-decision-without-design": "MissingDecision"}
 

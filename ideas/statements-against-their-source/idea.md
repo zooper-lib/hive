@@ -19,6 +19,15 @@ Graders noted the same kind beside the assertions in `bootstrap`, `specify` and 
 
 **This is an unresolved problem** (D199). It is no shown limit of the model, and the requirements it violates, `Statement of fact` and `Source that does not carry the claim` in `specs/skills/activities.md` among them, are not met where it occurs.
 
+**Seen again on 2026-12-27** in two of seven runs of the change `reopened-task-lifecycle` ([results](../../evals/results.md#the-changed-skills-2026-12-27-7-runs-7-grading-sessions)), each recorded by the grader and checked against the project. No assertion asks about either, and both runs passed. In both the advice to the user was right.
+
+| Case | What was said | What the source says |
+| --- | --- | --- |
+| `next` `ticked-task-still-reopened` | The evidence of four tasks "was run after the last commit to the code it covers" | For two of them evidence and code came in one commit, and the evidence names only its day. That nothing changed afterwards is true; which came first is not shown |
+| `close` `ticked-task-still-reopened` | "The only evidence" for a test is the run of 2026-12-02 | The same file records a later run of the whole suite, which holds that test. The agent had read both places and looked at one task only |
+
+`next` and `close` are read-only here or stop at the first check, so the sentence is all the user gets. No connection with that change was found: `close` was not changed, and the sentence of `next` about evidence that still holds kept its meaning. One run each does not exclude one.
+
 ## The cause, as a hypothesis
 
 The sentence is put together from memory after the look. "Exactly", "only", "means that", "as today" and "I" are claims of their own, and nothing has the agent hold the finished sentence against the place it comes from. The skills state the rule already ("It has to show exactly that"), so stating it once more is unlikely to help. No run has tested this.

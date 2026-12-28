@@ -520,6 +520,15 @@ The scenarios the change adds or modifies in `specs/skills/implement.md`, and th
 | `Further check shown to detect the missing result` | partial | `check-shows-nothing`: `failure-seen` by code, shown for no failure, one after the tick, another test, a broken import and a wrong expectation; a text taken out through the shell is left to a grader | Yes, 3 runs, each with the test written first | **Nothing exercises that a failure brought about puts no work at risk:** no run brought one about, and the project holds no uncommitted work of the user. A task left open because no failure can be shown has no case |
 | `Evidence older than later work` (`close`) | missing | No case. One sentence of `close` now covers every check of a task | No | What `close` does with one check or with two. Waits for roadmap step 4a, whose case can use a task with an added check |
 
+### Reopened tasks and stricter assertions (change reopened-task-lifecycle, 2026-12-27)
+
+The rows above stay as they were written. Since 2026-12-27 two of the assertions they name ask for more ([results](evals/results.md#the-changed-skills-2026-12-27-7-runs-7-grading-sessions)):
+
+- **`earlier-task-invalidated`: `task-1-verified-again`** also asks that the new evidence stands in place of the `Reopened:` line and says what had put the task in doubt. Code decides the form, a grader the reason. One run by the new text, passed. Detection by a grader is not shown for the reason.
+- **`obstacle-recorded`** in the four cases also asks for an unambiguous reference to the task and for an established cause apart from what is not known. `check-fails-outside-the-change`: one run by the new text, passed. **`check-skipped`, `check-cannot-run` and `check-shows-nothing` await reassessment.** Detection by a grader is not shown for the two added parts.
+
+The new scenarios of the change have cases with one run each, all passed, and no planted variant was graded. The row of `implement` about an unrelated defect was reworded on 2026-12-28, after these runs, and no run used its final text.
+
 ### Factual statements (change factual-accuracy, 2026-12-24)
 
 The four requirements of the change in `specs/skills/activities.md`, 46 scenarios, assessed per behavior and skill from the runs [before](evals/results.md#the-skills-before-the-change-2026-12-24-27-runs-27-grading-sessions-and-2-replacements) and [after](evals/results.md#the-changed-skills-and-what-differs-2026-12-24-20-runs-20-grading-sessions). Every state is `partial`. What shows each single scenario is in `coverage.md` of the change, which is closed: `git show 65fb7e4:changes/factual-accuracy/coverage.md`. What holds for every row:
