@@ -31,6 +31,11 @@ The skill SHALL establish for each idea or change what is settled, what is outst
 - **WHEN** a session log is found, in a change folder or directly in `changes/`
 - **THEN** it is named as an activity that may have to be continued, and a log directly in `changes/` is not presented as a change
 
+#### Scenario: Task with a Reopened line [SCN-X31N91WP68E1]
+- **WHEN** a task of a change has a `Reopened:` line, also when its box is ticked and it has an `Evidence:` line as well
+- **THEN** the task is named as outstanding, as `Reopened line on a task` [SCN-HK2PX3C0147Q] says, and the change is said to need Hive's `implement` skill
+- **AND** the change is not called built, verified or ready to be closed
+
 ### Requirement: Agreed behavior is compared before an activity is named [REQ-VGKM6HBVB296]
 The skill SHALL compare the behavior a change agrees on with its specifications before it names technical design, planning, implementation or closing as the next activity.
 

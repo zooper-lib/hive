@@ -51,6 +51,10 @@ The skill SHALL consolidate only a change that is built and verified, whose evid
 - **THEN** the evidence holds when a later recorded run of all the checks it rests on covers it, or when all of them pass when run now, and is reopened otherwise
 - **AND** for a task with a further check, as `Further check beside one that cannot show the result` [SCN-S2MKF795EYKV] allows, these are the check its `Verify:` line names and the further one
 
+#### Scenario: Task with a Reopened line [SCN-7E2DT8X828AP]
+- **WHEN** a task of the change has a `Reopened:` line, also when its box is ticked and it has an `Evidence:` line as well
+- **THEN** the change is not built and verified, as `Reopened line on a task` [SCN-HK2PX3C0147Q] says: nothing is consolidated or deleted, the user is told which task it is, and Hive's `implement` skill is recommended
+
 ### Requirement: Closing is one operation [REQ-BAMDVD6JZH4K]
 The skill SHALL work out and confirm every modification before making any, SHALL put the repository back as it was when one fails, and SHALL tell the user exactly what is not as it was where that cannot be done.
 
