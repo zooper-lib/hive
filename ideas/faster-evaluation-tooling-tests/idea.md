@@ -22,11 +22,13 @@ Nothing was measured on Linux.
 
 **`tests/tooling/detection.py` took eight and a half minutes on 2026-12-24,** where its header says about two (change `complete-task-with-added-check`). It runs the tests of a case once for each changed check, and `check-shows-nothing` has 30 tests since that change, 11 before. Neither the time nor the header was corrected.
 
+**On 2026-12-29 the suite had 1,293 tests** (change `establish-skill-authoring`). In one piece it did not finish within ten minutes in any of the five trial turns that ran it. Split by class, with large classes in parts of twelve, and run in parallel processes, it took about six minutes in each of four runs, with no failure. The two tests named above as sensitive to load passed in these runs, so they do not rule this way out; whether they hold on a slower or busier machine is not known. The script for it is `tools/suite.py` in `hive-skill-authoring-trials-2026-12-29`, beside the repository. It compares the number of tests run with the number discovered.
+
 ## Directions, not decided
 
 - Compute a state's fingerprint once per `check` instead of once per use, or read the Git state with fewer commands.
 - Share one set-up project between tests that only read it.
-- Run the modules in parallel.
+- Run the modules in parallel, or the classes, as on 2026-12-29.
 
 Whatever is chosen, the real `node --test` runs and the runs through `run.py` stay: they are what makes the tests show what the maintainer runs.
 

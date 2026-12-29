@@ -15,7 +15,7 @@ The change `readable-communication` (closed 2026-12-26) made it a requirement th
 
 ### In Hive's own instructions for agents
 
-- **`AGENTS.md` and `HIVE-ROADMAP.md` send an agent to `docs/design/`** for decisions and tell it to record new ones there. The owner said on 2026-12-25 that the directory is obsolete, will be removed and is no authority for current behavior.
+- **`AGENTS.md` and `HIVE-ROADMAP.md` still rely on `docs/design/`.** The owner said on 2026-12-25 that the directory is obsolete, will be removed and is no authority for current behavior. Since 2026-12-28 `AGENTS.md` calls it historical and read-only, and no longer tells an agent to record decisions there. What is left: under "Rules for `plugin/`" the shape and conventions of the skills in force are defined by D48 and D69 to D73, principle 8 points to `docs/design/research-findings.md` for prior findings, and `HIVE-ROADMAP.md` still has lasting decisions preserved in the design records. The owner kept this a separate finding on 2026-12-28. Before the directory is removed, the conventions in force need another home.
 
 ### In the evaluation
 

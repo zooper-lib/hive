@@ -1,14 +1,11 @@
-# Skill improvement [DELTA-0EQRP0QWMZ87]
-**Creates:** SPEC-K81RT63TBH7Q
+# Skill improvement [SPEC-K81RT63TBH7Q]
 
 ## Purpose
 What the repository's capability for reviewing and improving Hive's existing skills, and the shared documents they read, reliably does for the maintainer: the improvement work it organizes and performs on a request, what it applies on its own and what it prepares for the maintainer's decision, how it checks and verifies its result, what it hands back, and how the work continues across sessions and into Hive's own process. What holds for any edit to a skill is defined in Skill authoring [SPEC-93CHQHFZE6Q0]; this specification states only what is distinct to the capability. It serves the maintainers of this repository and is no activity of Hive.
 
-## ADDED Requirements
+## Requirements
 
-### Requirement: Use on request [DELTA-A63XT4DDS0KA]
-**Creates:** REQ-ECHYM71QD8W9
-
+### Requirement: Use on request [REQ-ECHYM71QD8W9]
 The capability SHALL do its work when the maintainer asks for a review, an assessment, an improvement or an optimization of an existing skill or shared document, and SHALL take a request in natural language as sufficient.
 
 #### Scenario: Request in the maintainer's words [SCN-EQRN6R9ADNNP]
@@ -31,9 +28,7 @@ The capability SHALL do its work when the maintainer asks for a review, an asses
 - **WHEN** a request asks to improve a persona definition or to create a new skill
 - **THEN** the capability says that this is outside what it does, and changes nothing for it
 
-### Requirement: Review [DELTA-8JM74NR9WVNJ]
-**Creates:** REQ-X9AWT91G68ZC
-
+### Requirement: Review [REQ-X9AWT91G68ZC]
 On a request to review or assess, the capability SHALL give analysis and recommendations, and SHALL change no file of the project unless the maintainer explicitly authorizes recording its results.
 
 #### Scenario: Result of a review [SCN-7TNKXBDZZC7F]
@@ -48,9 +43,7 @@ On a request to review or assess, the capability SHALL give analysis and recomme
 - **WHEN** a review finds that behavioral verification is warranted
 - **THEN** it proposes the evaluation and carries out none
 
-### Requirement: Understanding before changing [DELTA-EAPHJZBX71ZD]
-**Creates:** REQ-YYBB72J1KNAE
-
+### Requirement: Understanding before changing [REQ-YYBB72J1KNAE]
 The capability SHALL establish what a skill has to achieve and what depends on it before it changes or recommends anything, at a depth in proportion to the request.
 
 #### Scenario: What the skill has to achieve [SCN-T3YWPJ21Q0Z1]
@@ -95,9 +88,7 @@ The capability SHALL establish what a skill has to achieve and what depends on i
 - **AND** an overlap between a definition and an instruction of the skill does not by itself establish redundancy
 - **AND** a meaningful opportunity or problem that involves a definition is reported, the definition is not modified, and the work is not widened into an investigation of how personas perform
 
-### Requirement: Opportunities for improvement [DELTA-FMMFCEBYAGR7]
-**Creates:** REQ-8FGWQ5ERBXZG
-
+### Requirement: Opportunities for improvement [REQ-8FGWQ5ERBXZG]
 The capability SHALL be able to identify and address what is worth improving across the respects in which a skill can be improved that this requirement names, SHALL examine in a request what the objective, scope, dependencies, risks and findings of that request call for, and SHALL count as a finding only what the files bear out and what has a concrete consequence.
 
 #### Scenario: Respects in which a skill can be improved [SCN-Q511CBSC6EE6]
@@ -156,9 +147,7 @@ The capability SHALL be able to identify and address what is worth improving acr
 - **THEN** it does not claim to have found every weakness or opportunity
 - **AND** that it supports each kind of improvement this requirement names can be demonstrated
 
-### Requirement: Cause of a weakness [DELTA-4Y5ZMXCVA0B9]
-**Creates:** REQ-Y769J5JKFX9N
-
+### Requirement: Cause of a weakness [REQ-Y769J5JKFX9N]
 The capability SHALL investigate the cause of a weakness itself as far as is reasonably possible within the authorized scope, and SHALL NOT present a correction as established while its cause is a guess.
 
 #### Scenario: Cause unknown at first [SCN-7BZ5502QQA4W]
@@ -169,9 +158,7 @@ The capability SHALL investigate the cause of a weakness itself as far as is rea
 - **WHEN** the cause cannot be established with what is available, or establishing it would need further authorization, evaluation runs, evidence that is not available or disproportionate effort
 - **THEN** the capability explains what remains uncertain and what would help to establish the cause, and recommends a next step
 
-### Requirement: Concrete improvements [DELTA-VK31BHZ24DTE]
-**Creates:** REQ-TTRFW2YPKX8H
-
+### Requirement: Concrete improvements [REQ-TTRFW2YPKX8H]
 The capability SHALL develop each opportunity it pursues into a concrete improvement, and SHALL leave unchanged what no worthwhile improvement was found for.
 
 #### Scenario: Revised text [SCN-M6M7HDJFH92X]
@@ -182,9 +169,7 @@ The capability SHALL develop each opportunity it pursues into a concrete improve
 - **WHEN** no worthwhile improvement is identified for a passage or for a whole skill
 - **THEN** leaving it unchanged is a valid result and is reported as such
 
-### Requirement: Improvements applied on a request [DELTA-8BXVBQ33WA36]
-**Creates:** REQ-KHEJW8QCTVVS
-
+### Requirement: Improvements applied on a request [REQ-KHEJW8QCTVVS]
 On a request to improve or optimize, the capability SHALL apply within the requested scope, as one coherent result, the editorial improvements that preserve what Edit that keeps behavior [REQ-19F9RXAK7B74] requires and that neither a pending change nor a size budget stands against, and SHALL apply nothing else without the maintainer's decision.
 
 #### Scenario: Editorial improvement [SCN-BDCE9KSH3BZB]
@@ -217,9 +202,7 @@ On a request to improve or optimize, the capability SHALL apply within the reque
 - **WHEN** something else is open: a proposal awaits the maintainer's decision, a cause is not established, coverage is missing, or a pending change holds a passage
 - **THEN** the independent improvements the capability is authorized to apply are applied all the same
 
-### Requirement: What waits for the maintainer [DELTA-GZ0WN83ZTKWE]
-**Creates:** REQ-0R5J92KCWH9E
-
+### Requirement: What waits for the maintainer [REQ-0R5J92KCWH9E]
 The capability SHALL prepare, and SHALL NOT apply on its own, whatever needs the maintainer's decision or authorization: a revision of a working method, the correction of an instruction that departs from established behavior, a change of agreed behavior, work beyond the requested scope, and a higher size budget.
 
 #### Scenario: Revision of a working method [SCN-2DSE8M1GMV22]
@@ -283,9 +266,7 @@ The capability SHALL prepare, and SHALL NOT apply on its own, whatever needs the
 - **WHEN** the maintainer authorized an extension of the scope or a higher size budget
 - **THEN** the capability carries that work out without asking for the same authorization again
 
-### Requirement: Limits that always hold [DELTA-6DRXBQD9834E]
-**Creates:** REQ-YEYM4DBFKVEM
-
+### Requirement: Limits that always hold [REQ-YEYM4DBFKVEM]
 The capability SHALL NOT stage or commit anything, change a living specification, or carry out an evaluation run without the maintainer's instruction or approval, and SHALL keep every requirement of the repository that applies to the work it does.
 
 #### Scenario: Result of an improvement [SCN-RK1DG2F5DV10]
@@ -300,9 +281,7 @@ The capability SHALL NOT stage or commit anything, change a living specification
 - **WHEN** work of the capability reaches an activity of Hive, such as a change or the resolution of a defect
 - **THEN** the responsibilities and the limits of authority of that activity hold, also for when a following activity may begin, and the capability replaces none of them
 
-### Requirement: Check of the result [DELTA-ZJM35PRSKS68]
-**Creates:** REQ-R25YC7V4YX3X
-
+### Requirement: Check of the result [REQ-R25YC7V4YX3X]
 The capability SHALL check its own result before it reports, both for what had to be preserved and for whether the intended improvement was achieved, and SHALL correct what the check finds within its authorization.
 
 #### Scenario: Against the specification [SCN-ZBJF0APRVPDP]
@@ -329,9 +308,7 @@ The capability SHALL check its own result before it reports, both for what had t
 - **WHEN** the check is planned
 - **THEN** its depth follows the objective, scope, nature and risk of the revision: a comparison of the earlier with the new text, a reading of the new text in its own right, or both
 
-### Requirement: Behavioral verification [DELTA-4SKYACHF6QPY]
-**Creates:** REQ-7QXKVK5X4EGD
-
+### Requirement: Behavioral verification [REQ-7QXKVK5X4EGD]
 The capability SHALL recognize where verifying behavior by evaluation is required or warranted for an improvement, and SHALL propose it with what it would take, keeping apart whether an improvement is authorized, whether it needs a change, and what verification it calls for.
 
 #### Scenario: Verification that is warranted [SCN-GVMNV67JFRSE]
@@ -362,9 +339,7 @@ The capability SHALL recognize where verifying behavior by evaluation is require
 - **THEN** a baseline that is identifiable and suitable for the comparison is preserved before the edit where required, and a comparison proposed after editorial work uses the preserved earlier version where there is one
 - **AND** neither a commit nor the discarding of work is required for this
 
-### Requirement: Approved evaluation [DELTA-Y4CJ82GBADQZ]
-**Creates:** REQ-NP5FSF72J4JN
-
+### Requirement: Approved evaluation [REQ-NP5FSF72J4JN]
 The capability SHALL carry out the evaluations the maintainer approved with the repository's existing cases, tooling, grading and procedures, and SHALL take the result through to what follows from it.
 
 **References:**
@@ -394,9 +369,7 @@ The capability SHALL carry out the evaluations the maintainer approved with the 
 - **WHEN** the work belongs to a change of Hive's process
 - **THEN** evaluation follows the design, the plan and the implementation of that change, and no evaluation process runs beside them
 
-### Requirement: Handover [DELTA-GTVTZAWJ0GPB]
-**Creates:** REQ-R9K6CY6G2TP6
-
+### Requirement: Handover [REQ-R9K6CY6G2TP6]
 The capability SHALL hand its result over so that the maintainer understands the meaningful improvements, their effects, the decisions still needed and the limits of the evidence, without reconstructing the analysis and without reviewing a list of single wording changes.
 
 #### Scenario: Improvements made [SCN-6JRNHKNK6HEG]
@@ -415,9 +388,7 @@ The capability SHALL hand its result over so that the maintainer understands the
 - **WHEN** the result is handed over
 - **THEN** it says what was modified in the working tree, what was preserved for later and where, and what comes next
 
-### Requirement: Work that continues [DELTA-DB52MATR44CH]
-**Creates:** REQ-NY50GNHGDH3V
-
+### Requirement: Work that continues [REQ-NY50GNHGDH3V]
 The capability SHALL preserve in Hive's ideas, on a request to improve or where the maintainer authorized recording, what has to outlast the conversation, and SHALL carry agreed or authorized work into the process of Hive it belongs to, so that the maintainer neither reconstructs the analysis nor organizes the transition by hand.
 
 #### Scenario: Material that has to survive [SCN-278YD77BJX1T]

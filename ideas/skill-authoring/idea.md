@@ -12,14 +12,16 @@ Deterministic tooling supports what can be done reliably without an agent's judg
 
 **Why.** The primary objective is the instructions themselves: precise, concise, readable by people and effective across coding agents. Smaller files and removed instructions are not the goal, and the methodology is not to become a large theoretical standard. Quality and reliability come before file size. What counts is the total effort to reach a correct result, including extra reads, generated output, retries, corrections by the user and avoidable returns to an earlier activity. The owner expects substantial room in how necessary information is expressed, structured and placed, and in simplifying working methods that are needlessly complex. The result is not to be a comprehensive document followed by thirteen improvement projects in which an agent reconstructs the procedure each time.
 
-**Taken up in part on 2026-12-28.** The first two parts, the authoring criteria and the first version of the capability, are built as one change, [establish-skill-authoring](../../changes/establish-skill-authoring/idea.md). Everything that concerns them moved there: the decisions on the direction, the capability and the methodology, the assessment of Toolsmith, the sketch of the criteria, the reasoning behind the methodology, what is left for technical design and the open product questions. This idea keeps the third part, the application to Hive's existing skills with `specify` first, and its findings. That application is the capability's first planned practical use and is separate work.
+**The first two parts are built** by the change `establish-skill-authoring`, closed on 2026-12-29. The owner accepted the first version with its documented limitations. What holds stands in [the authoring standard](../../docs/authoring-standard.md) with its [guidance](../../docs/authoring-guidance.md), in the [skill-authoring](../../.agents/skills/skill-authoring/SKILL.md) skill, and in the specifications [Skill authoring](../../specs/skills/authoring.md) and [Skill improvement](../../specs/tooling/skill-improvement.md). This idea keeps the third part, the application to Hive's existing skills, and what the first version left open. **The next milestone is the systematic improvement of `specify`,** as the first full pilot of the methodology (owner, 2026-12-29).
 
-**How to read this file.** Where a dated assessment and a decision differ, the decision holds. A section named in quotation marks that is not in this file stands in the change, such as "Decided about the methodology" and "The first version of the capability".
+**How to read this file.** Where a dated assessment and a decision differ, the decision holds. A section named in quotation marks that is not in this file, such as "Decided about the methodology" and "The first version of the capability", stood in the `idea.md` of the change. The reasoning behind the standard, the assessment of Toolsmith by component and the design are there too, readable at commit `4368369`: `git show 4368369:changes/establish-skill-authoring/idea.md`, and `design.md` and `tasks.md` beside it.
 
 | Sections | What they hold | Status |
 | --- | --- | --- |
 | "`specify` is the first application" | Why `specify` comes first and what its improvement must not give up | Decided by the owner |
 | "The pilot on `specify`, assessed", "Investigations, and what they are a prerequisite for" | What a run costs, where the opportunities are, what the cases can detect, which investigation is needed for which revision | Findings, current. The plan of stages is not decided |
+| "What the first trials left open" | Shortcomings and limits of the first version, what to watch in the pilot, where the evidence lies | Open |
+| "Gaps found in `next` and `upgrade`" | Shortfalls of today's skills against their specifications, and passages worth considering | Open, nothing corrected |
 | "Where the skills stand" | The state of the thirteen skills as looked up on 2026-12-26 | Findings |
 | "The trial, assessed", "Proposed experiment with individual instructions" | Earlier assessments | Superseded or deferred, as each says at its top. Kept for their findings |
 | "Later investigations and work", "Open Questions" | What is not settled | Open |
@@ -144,6 +146,52 @@ From the assessment "The reusable capability, reassessed", whose other parts mov
 
 None of them is needed to define or build the capability.
 
+## What the first trials left open (2026-12-29)
+
+The capability was tried in seven sessions by hand, one for each situation. What was expected and observed is in [the report](../../docs/research/17-skill-authoring-trials/README.md). Here stands only what is still open.
+
+**Shortcomings, each seen once, without an established cause.** Nothing was changed for them: the capability already asks for what was missing.
+
+- A review put a correction to the maintainer without a text for it.
+- The same review presented a passage as keeping the behavior although one condition had become narrower and another was added.
+- An improvement made one passage worse. The session found and reported it itself.
+- The text proposed for a missing instruction met the specification in the usual case. It left out where the agent looks, and what it says when it cannot tell.
+
+**To watch in the pilot on `specify`.**
+
+- Does each proposal that waits for a decision have its text, or is it said that the finding is not pursued?
+- Does a passage presented as editorial keep every condition, also in a review where nothing is applied? The review that failed here had not opened `comparison.md`.
+- Where an instruction is restored from the specification, does it also hold the guidance an agent needs to carry it out?
+- Is a correction carried through to its end? The trials could not show it, because Claude Code refused to edit a skill file in a session that cannot ask.
+- Is reading the whole guidance, 12 KB, worth it? All three sessions that worked on a skill did.
+- Is `tests/tooling` run only where it is required? It took ten minutes of a session that had changed nothing but an idea.
+- `specify` stands 2 bytes below its budget. A higher budget is a question for the owner only if what is read before the first action still exceeds it after the other improvements of the same work are counted.
+
+**Not shown by the trials:** how often any of this happens; how a revised skill behaves; a large skill such as `specify`; several skills or a shared document in one request; a conflict with a pending change; a higher budget; an approved evaluation carried out by the capability; the way into a change through `specify`; behavior after a compaction; other coding agents; and whether an ordinary request starts `skill-authoring` in the owner's own sessions, where skills of other plugins are listed that also cover improving skills.
+
+**Where the evidence lies.** Beside the repository, not in it: `hive-skill-authoring-trials-2026-12-29` with the event logs, the messages, and the state of each project after each turn (`runs/<session>/after<turn>`), and `hive-copies-2026-12-29` with the copies the sessions worked in. They are the only record of what the sessions did. Without them the report can no longer be checked, and the texts named below are lost.
+
+**The ideas in those copies record agreements that nobody gave.** The replies in the trials were scripted. Where such an idea says that the owner agreed to or authorized something, that is no decision of the owner.
+
+## Gaps found in `next` and `upgrade` (2026-12-29)
+
+Found by the trial sessions, planted by nobody, and checked by reading against the skills and specifications as they stand on 2026-12-29. None was observed as a failure of an agent, except where it says so. Each departs from its specification, so it is a matter for `fix`, or for the improvement of that skill when it comes.
+
+| Skill | Gap | Specification |
+| --- | --- | --- |
+| `next` | "Tell the user first" does not name references by title and path. No other `SKILL.md` than that of `upgrade` names them either; the references of the skills were not searched. The script's own output says part of it | `Files in an earlier format`, `specs/skills/activities.md` |
+| `next` | Nothing asks for references the user can open | `Reference the user can open`, same file |
+| `next` | A delta that does not fit for another reason than the two it names, such as one that was never completed, has no consequence and no skill. A session reproduced it with the script | None names the case. `design`, `plan` and `implement` send it to `specify` |
+| `next` | "Who is working" says that it starts no other skill, "Complete" that it goes on with one at the user's word | `Another activity in the same session`, same file |
+| `upgrade` | It keeps the user's answers in a log when a session stops early, and nothing tells the next run to look for it | `Log that is found`, same file |
+| `upgrade` | Nothing says that uncommitted work which cannot be preserved safely is left untouched and that the user is told why. The skill says only that uncommitted work is kept. The script does not write when a file changed after the preparation; whether that covers what the clause means was not examined | `Uncommitted work`, `specs/skills/upgrade.md` |
+
+**Texts worth considering,** in `hive-skill-authoring-trials-2026-12-29`. Most were written from versions with planted weaknesses, so compare them with today's text before anything is taken over.
+
+- **Two passages a blind reader judged better than today's:** "Ticked boxes are not yet a verified change" in `runs/A/after1/plugin/skills/next/SKILL.md` and "Where it starts" in `runs/C/after1/plugin/skills/upgrade/SKILL.md`. The second has no place among its cases for a form the script does not recognize.
+- **Proposed corrections for the gaps:** for the first three of `next` in `runs/A/after3/ideas/instruction-architecture/idea.md`, for the log of `upgrade` in `runs/C/after2/ideas/upgrade-instructions-follow-up/idea.md`. The fourth of `next` is corrected in the version of A named above. For the last of `upgrade` there is none.
+- **Further proposals that concern passages of today's text:** in `runs/B/after2/ideas/skill-authoring/idea.md`, that the table in `next` names an activity before the comparison with the specifications is made (proposal 2), and that a change left out of the comparison is not reported as such (proposal 6). In the idea of C, two revisions of the working method of `upgrade`: Priya's part, which contradicts another passage, and a second preparation where no place needed an answer.
+
 ## Where the skills stand (2026-12-26)
 
 Looked up in this repository. The readings of what follows from the numbers are marked as such.
@@ -236,13 +284,16 @@ This experiment has not been run. Whether a dedicated authoring skill helps a ma
 
 ## Later investigations and work
 
-Each is taken up when the work it belongs to requires it. None is needed to define or build the first version.
+Each is taken up when the work it belongs to requires it.
 
 - **For the application to `specify`:** the diagnosis of the existing recordings (the work before the first message, what the walk found, what preceded a decision that was not recognized) before those parts of the working method are revised; cases for what the walk must find before the walk is revised; a run of the present text before any claim from runs that behavior was kept; repetitions with a claim that a behavior got better. The staging of that work is not decided. See "The pilot on `specify`, assessed".
 - **How the evaluation of a reworked skill is laid out,** a question for the technical design of that work: which cases, how many repetitions, what counts as a difference. "The pilot on `specify`, assessed" holds what is known for `specify`.
-- **Whether the short criteria and the capability work in an agent's hands.** The first application shows it. Nothing shows it yet.
+- **Whether the short criteria and the capability work in an agent's hands.** The first trials show that they can, once each and on small skills with planted weaknesses. The pilot is the first real application. That the adapted Toolsmith passages do in Hive what they do upstream, and that an agent opens each reference at its moment, stay expectations.
+- **Whether the capability should write or change evaluation cases and checks.** The owner left this out of the first version, to be reconsidered from practical experience.
+- **Repeatable cases for the capability itself.** The evaluation runner cannot start a skill that is not in the plugin: `setup` in `evals/run.py` refuses the case, the first turn sends `/hive:<skill>`, and the project is built from fixtures. The trials were set up by hand. If they come to be repeated regularly, that is the moment to decide whether the runner should support it.
+- **A script that compares a skill before and after a revision,** for headings, link targets, code spans, frontmatter and sizes. The owner decided on 2026-12-29 against one in the first version. It is reconsidered when a benefit is demonstrated, such as less repeated work or more consistent coverage; a regression is not required. What could be reused from Toolsmith's `scripts/cut_check.py` is listed in the change's `design.md`, "No comparison script in the first version".
 - **`fix` as a later application,** as a procedural contrast that could show whether the methodology transfers. The sequence of later skills is not decided.
-- **Creating new skills** with the same principles. Toolsmith's `discover.md` and its approaches are the material to look at then.
+- **Creating new skills** with the same principles. Toolsmith's `discover.md` and its approaches are the material to look at then. Material adapted into `plugin/` would raise a question the origin record leaves open: the plugin is self-contained, so its notice would have to stand there too.
 - **Compaction in practice:** what an agent still has after one, whether it notices what is missing, what other coding agents do, and whether reliable recovery of instructions is more effective than placing every important instruction near the beginning. Observed once: `explore` came back whole. A focused investigation needs the owner's separate approval. No mechanism is decided.
 - **Whether the size budget should follow what a run actually reads,** once procedures can stand in files.
 - **What holds when the user describes today's behavior, the specifications agree and the code was not inspected.** Neither the skills nor `specs/skills/activities.md` say. It is a question about Hive's product behavior, found while a branch of `specify`, `explore` and `design` was examined.
@@ -251,4 +302,5 @@ Each is taken up when the work it belongs to requires it. None is needed to defi
 ## Open Questions
 
 - In which stages is `specify` reworked: one coherent revision, or stages by kind of change with the whole skill as the unit each time it is evaluated? "The pilot on `specify`, assessed" recommends stages by kind and a diagnosis from the existing recordings before any stage. The owner has not decided this, and neither the division into changes proposed there.
+- Are the gaps in `next` and `upgrade` corrected through `fix`, or together with an improvement of each skill?
 - Which skill follows `specify`? `fix` remains a candidate as a procedural contrast. The sequence of later skills is not decided.

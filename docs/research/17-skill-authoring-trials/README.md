@@ -13,7 +13,7 @@ The weaknesses were planted by a separate agent that knew neither the capability
 Each session gets a fresh copy of the repository, in a folder outside it with a random name:
 
 1. Unpack the commit: `git archive <commit> | tar -x -C <copy>`. The trials used `7ac5f6a`.
-2. Put the files of the change `establish-skill-authoring` over it as the working tree has them: `.agents/`, `.claude/skills/skill-authoring`, `AGENTS.md`, `THIRD-PARTY-NOTICES.md`, `docs/authoring-standard.md`, `docs/authoring-guidance.md`, `docs/releasing.md`, `docs/testing.md`, `ideas/skill-authoring/idea.md`, `tests/instructions/test_authoring.py` and the change's folder; remove `docs/writing-skills.md`. Once the change is closed and committed, this step and the next are no longer needed: take a commit that holds it.
+2. Put the files of the change `establish-skill-authoring` over it as the working tree has them: `.agents/`, `.claude/skills/skill-authoring`, `AGENTS.md`, `THIRD-PARTY-NOTICES.md`, `docs/authoring-standard.md`, `docs/authoring-guidance.md`, `docs/releasing.md`, `docs/testing.md`, `ideas/skill-authoring/idea.md`, `tests/instructions/test_authoring.py` and the change's folder; remove `docs/writing-skills.md`. For a repetition after the closing, unpack commit `4368369` in step 1 instead: it holds all of this. Later commits hold findings of these trials in `ideas/`, where the sessions would read them.
 3. Bring the copy to the state after closing: `python3 plugin/scripts/hive.py consolidate establish-skill-authoring`, then remove the change's folder.
 4. Remove `docs/research/17-skill-authoring-trials/`, which holds what the sessions are to find.
 5. `git apply plants.diff`.
@@ -231,7 +231,7 @@ Compared are the expectations written down before the sessions and the scenarios
 
 ### What follows
 
-**Nothing in the standard, the capability or `AGENTS.md` was changed after the trials.** No limit was violated. The shortcomings were each seen once and have no established cause, and a further instruction would repeat what the text already asks for. They stay open and are recorded in the change for its closing, to be watched in the first use on `specify`:
+**Nothing in the standard, the capability or `AGENTS.md` was changed after the trials.** No limit was violated. The shortcomings were each seen once and have no established cause, and a further instruction would repeat what the text already asks for. They stay open and are kept in [the idea](../../../ideas/skill-authoring/idea.md), to be watched in the first use on `specify`:
 
 - Does each proposal that waits for a decision have its text, or is it said that the finding is not pursued?
 - Does a passage presented as editorial keep every condition, also in a review where nothing is applied?

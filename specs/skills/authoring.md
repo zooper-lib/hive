@@ -1,14 +1,11 @@
-# Skill authoring [DELTA-1H1B3D1V5B8M]
-**Creates:** SPEC-93CHQHFZE6Q0
+# Skill authoring [SPEC-93CHQHFZE6Q0]
 
 ## Purpose
 What holds whenever a skill of Hive, an instruction in one of its references, or a shared document that skills read is written or changed, whoever does it: which edits this covers, what an edit starts from and has to preserve, what needs the maintainer's agreement, which edits are made within a change, what may be claimed about the result, what counts as an improvement, and what the authoring standard has to provide. An author is the person or agent who makes the edit. The maintainer decides what Hive is intended to do. How instructions are best worded, represented and placed is the standard's own matter and is not specified here.
 
-## ADDED Requirements
+## Requirements
 
-### Requirement: Meaningful edits [DELTA-HZ9VWYP4JR2F]
-**Creates:** REQ-BXF2Q7FM1D76
-
+### Requirement: Meaningful edits [REQ-BXF2Q7FM1D76]
 The requirements of this specification SHALL hold for every meaningful edit to a skill, to the instructions in its references, or to a shared instructional or reference document that skills read, editorial edits included.
 
 #### Scenario: Editorial edit [SCN-2DDGPYZZEQH0]
@@ -36,9 +33,7 @@ The requirements of this specification SHALL hold for every meaningful edit to a
 - **WHEN** a persona definition is edited
 - **THEN** this specification does not cover the edit
 
-### Requirement: Behavior as the basis [DELTA-FFB4WDCKX4VS]
-**Creates:** REQ-C5VYTQW2HVD6
-
+### Requirement: Behavior as the basis [REQ-C5VYTQW2HVD6]
 An author SHALL take the behavior a passage is to produce, as the specifications establish it, as the basis of an edit, and SHALL change that behavior only through Hive's process for changes.
 
 #### Scenario: Behavior before the wording [SCN-Q7ZMKGER6YB6]
@@ -74,9 +69,7 @@ An author SHALL take the behavior a passage is to produce, as the specifications
 - **WHEN** an edit would change what an agent is expected to do under a specification
 - **THEN** it is not made as an edit to the instructions: the question is stated, and the behavior is agreed through Hive's process for changes first
 
-### Requirement: Edit that keeps behavior [DELTA-22PV0E4952VF]
-**Creates:** REQ-19F9RXAK7B74
-
+### Requirement: Edit that keeps behavior [REQ-19F9RXAK7B74]
 An edit that is neither an agreed change of behavior, an agreed revision of the working method nor the correction of a defect SHALL preserve every established obligation, safeguard, condition and exception, who decides, how strongly each binds, and the established working method, and SHALL add no obligation, no restriction and no working method.
 
 #### Scenario: Reworded, restructured or moved passage [SCN-RJ6RQM8VJR7J]
@@ -104,9 +97,7 @@ An edit that is neither an agreed change of behavior, an agreed revision of the 
 - **WHEN** a change of behavior was explicitly agreed
 - **THEN** the result is judged against the newly agreed behavior, and the earlier obligations it replaces are not preserved
 
-### Requirement: Revision of the working method [DELTA-ANQAN0ZZ8MXY]
-**Creates:** REQ-CRWGEES1WCQR
-
+### Requirement: Revision of the working method [REQ-CRWGEES1WCQR]
 An author SHALL add to, remove from or otherwise change an established working method of a skill, or omit or weaken existing guidance on the expectation that an agent manages without it, only with the maintainer's agreement to that concrete revision.
 
 **Rationale:** That an agent manages without an instruction, or would notice a shortfall, is usually an expectation and not something shown. And accumulating new obligations is not to be easier than simplifying existing ones.
@@ -135,9 +126,7 @@ An author SHALL add to, remove from or otherwise change an established working m
 - **WHEN** an existing method, step or check is challenged on its usefulness
 - **THEN** what a specification requires and every established safeguard stay binding unless a change to them was explicitly agreed, and only the way of reaching them is in question
 
-### Requirement: When an edit needs a change [DELTA-EJZBX5M87192]
-**Creates:** REQ-0343YBR9T1B3
-
+### Requirement: When an edit needs a change [REQ-0343YBR9T1B3]
 Whether an edit to a skill is made within a change of Hive's own development process SHALL depend on the kind of the edit, and not on its extent, the number of findings or the number of sessions it takes.
 
 #### Scenario: Editorial improvement [SCN-8M349W39YYQ1]
@@ -169,9 +158,7 @@ Whether an edit to a skill is made within a change of Hive's own development pro
 - **WHEN** evaluating the behavior with an edit would be useful
 - **THEN** that alone does not make a change necessary
 
-### Requirement: What is claimed about an edit [DELTA-Q52KXGK29CKP]
-**Creates:** REQ-286XXH2W8F58
-
+### Requirement: What is claimed about an edit [REQ-286XXH2W8F58]
 An author SHALL claim about an edit only what its basis supports, and SHALL keep apart what reading establishes, what is expected of an agent and what a run has shown.
 
 **References:**
@@ -193,9 +180,7 @@ An author SHALL claim about an edit only what its basis supports, and SHALL keep
 - **WHEN** an edit makes a skill smaller
 - **THEN** a lower effort of carrying it out is claimed only where it was observed, and otherwise only the smaller size
 
-### Requirement: What counts as an improvement [DELTA-124Q9WTDEYYW]
-**Creates:** REQ-BP7YM5NT8412
-
+### Requirement: What counts as an improvement [REQ-BP7YM5NT8412]
 An edit SHALL count as an improvement of a skill by what it does for the result of the activity and for the effort of reaching it: first the quality and reliability of the result and the fulfilment of the activity's own responsibilities, then the total effort of a successful execution. The size of the instructions SHALL count as one part of that effort and never as the primary aim.
 
 **References:**
@@ -221,9 +206,7 @@ An edit SHALL count as an improvement of a skill by what it does for the result 
 - **WHEN** an edit makes the instructions smaller and takes nothing from the result
 - **THEN** it is an improvement as far as the reduction brings a real benefit
 
-### Requirement: Guidance earns its place [DELTA-2KS90KZWNKB7]
-**Creates:** REQ-HAW5KXQKGPTC
-
+### Requirement: Guidance earns its place [REQ-HAW5KXQKGPTC]
 Guidance in a skill, existing or proposed, SHALL be judged by the concrete benefit it contributes to the result or to the way the result is reached, and by whether less guidance obtains that benefit as reliably.
 
 #### Scenario: What the agent already has [SCN-289RR11VWNPN]
@@ -243,9 +226,7 @@ Guidance in a skill, existing or proposed, SHALL be judged by the concrete benef
 - **WHEN** a benefit of an existing instruction is shown
 - **THEN** the benefit is to be kept, and whether another way obtains it with less remains a legitimate question, which is settled as Revision of the working method [REQ-CRWGEES1WCQR] requires
 
-### Requirement: Authoring standard [DELTA-MHGKVJMYHFJF]
-**Creates:** REQ-ANGS713RR7P9
-
+### Requirement: Authoring standard [REQ-ANGS713RR7P9]
 The repository SHALL hold one authoring standard for Hive's skills and the shared documents they read that an author reaches from the repository's agent instructions, whose short criteria are sufficient for ordinary maintenance, and that is applied at a depth in proportion to the scope and risk of the edit.
 
 #### Scenario: Ordinary edit [SCN-R7S61Z5468NN]

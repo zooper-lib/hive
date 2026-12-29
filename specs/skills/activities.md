@@ -318,7 +318,7 @@ The instructions of a skill SHALL cost no more context than its activity needs, 
 - **THEN** the bytes read before its first action, the skill and the persona definitions it names for the start, are recorded as its budget, a test fails when they exceed it, and a budget is raised only on purpose
 
 #### Scenario: Smaller than before [SCN-66ZJ4E1PWAX0]
-- **WHEN** a skill is rebuilt
+- **WHEN** a skill is rebuilt from the previous shape of Hive's skills into the new shape
 - **THEN** what is read before its first action is smaller than it was in the previous shape
 
 #### Scenario: What must not be lost stands first [SCN-T40P05CTZNYW]
@@ -328,6 +328,11 @@ The instructions of a skill SHALL cost no more context than its activity needs, 
 #### Scenario: Consumption in a run [SCN-99KE2YQH785Z]
 - **WHEN** a changed skill is evaluated
 - **THEN** the context at the first message to the user and the output up to it are measured on the same cases before and after the change and recorded with the results, and an increase is stated with its reason
+
+#### Scenario: Later revision [SCN-2FVSCP35SY4H]
+- **WHEN** a skill in the new shape is later revised or reworked
+- **THEN** what is read before its first action need not be smaller than in the version before: it stays within its budget, and the budget is raised only on purpose
+- **AND** a smaller start is wanted where it brings a real benefit, and a larger one can be an improvement, as What counts as an improvement [REQ-BP7YM5NT8412] defines, where the added guidance improves the quality or the reliability of the result or the total effort of a successful execution
 
 ### Requirement: Factual statements rest on an adequate basis [REQ-89M2TRC0TJH3]
 An activity SHALL state something as fact, to the user or in an artifact, only on a basis that is adequate for that claim, and SHALL claim no more in scope or in certainty than the evidence supports. A stricter requirement of a single activity SHALL stay in force.
