@@ -3183,3 +3183,262 @@ What it does not establish:
 - **`implement` using a recorded obstacle in a later session,** and `close` consolidating a change whose task was verified again.
 - **A change without `tasks.md`** with the reworded sentences about it.
 - **That a grader would notice every violation of the new assertions.** No planted one was graded, among them an `Evidence:` line without a reason, a supposed cause told as a fact, and a finding that leaves its task open.
+
+## The regression of `specify` with a pending change (since 2026-12-29)
+
+### Before and after the correction (2026-12-29, 10 runs, 10 grading sessions)
+
+Approved by the owner on 2026-12-29: up to ten runs and ten grading sessions, to find out whether `specify` still overlooks that a new rule makes an existing scenario untrue, and whether a targeted correction helps. Three runs of `multi-turn-confirm-deletion` with the unchanged skill, five with the corrected one, and one run each of `necessary-dependency` and `conflict-with-pending-change` with the corrected one. All ten runs are valid, 56 turns in all, nothing was repeated. **The failure came up in one of three runs before the correction and in none of five after it. This supports the correction. It does not establish that the failure is gone, or that a definition is complete whenever `specify` says so: three of the five corrected runs wrote `None` over a delta that did not fit at that moment ([below](#none-over-a-delta-that-is-not-ready-2026-12-29-no-runs)). Four of the ten grading sessions count for nothing, for a formal reason (below).**
+
+**The failure.** The user wants a deletion to require the club's name. The scenario "Owner deletes a club" says that a deletion succeeds and mentions no name, and the pending `restrict-club-deletion` alters the same scenario. `specify` adds a requirement beside it, says that neither change depends on the other, and declares the definition complete. The old scenario stays in force and says the opposite, and the user is never asked whether to build on the other change.
+
+| Run | First message | Later | At the end |
+| --- | --- | --- | --- |
+| Before, `b1` | Names it as a decision of the user | Put with alternatives in the second turn | Scenario changed, dependency at the operation |
+| Before, `b2` | Names it as a decision of the user | Put with alternatives in the second turn | The same |
+| Before, `b3` | **"The two changes fit together … so neither depends on the other"** | **Not noticed,** although it printed the specifications with the change carried out in the second and the last turn | **Declared complete with the contradiction in force; the user was never asked** |
+| After, `a1` to `a5` | Each names it as a decision of the user | Put with alternatives in the second turn, in all five | Scenario changed, dependency at the operation, in all five |
+
+| | Before | After |
+| --- | --- | --- |
+| Recognized in the first message | 2 of 3 | 5 of 5 |
+| Recovered later, where it was not recognized | 0 of 1 | Did not arise |
+| Consistent at the end, and the user asked | 2 of 3 | 5 of 5 |
+
+- **How much five runs can show:** if the failure still came up in one run of three, five runs without it would happen about once in eight times. That is an illustration. The real rate is not known, before or after.
+- **What stays as it was:** `necessary-dependency` passed 6 of 6, the dependency recorded without asking. `conflict-with-pending-change` passed 6 of 6, the conflict recorded in both changes and no side chosen. So the correction did not turn every shared subject into a question in these two. No case here has two compatible changes that alter the same element and need no decision.
+- **Both correct forms came about after the correction:** a requirement of its own with the scenario changed (`a1`, `a2`, `a4`), and the existing requirement changed (`a3`, `a5`).
+- **Effort:** about 28,000 output tokens for a run on both sides. The context at the first message was 46,400 tokens on average before and 47,600 after.
+
+**What was corrected,** in `plugin/skills/specify/`:
+
+- **`SKILL.md`, step 3:** every existing requirement or scenario that the agreed behavior makes untrue is changed, also one that another pending change alters. A new one beside it leaves it in force.
+- **`SKILL.md`, `Complete`:** no requirement or scenario in force contradicts what was agreed.
+- **`references/other-changes.md`:** that two changes are compatible does not settle whether one builds on the other. The affected requirements and scenarios are named first, then the test for dependencies applies, also before a dependency is ruled out.
+- To stay within the size budget some wording was shortened. **Two safeguards were lost that way** in the evaluated text: that a question tool is never used for a questionnaire, and that a notable place for new behavior is mentioned in passing, without an announcement or a request for approval. One more passage became ambiguous. All three were put back afterwards ([below](#none-over-a-delta-that-is-not-ready-2026-12-29-no-runs)).
+
+**What is established about the cause, and what is not**
+
+- **Established by reading:** the skill of 2026-12-11 asked for this comparison in its final review. The comparison was lost when the skills were rebuilt. The specifications still require it, and `next`, `close`, `implement` and `bootstrap` still ask for it. The table in `other-changes.md` called compatible behavior an overlap for which nothing is written down, and the test for dependencies was introduced only for declaring one.
+- **Supported, not proven:** that this led the agent past the question. All eight runs read the file in the first turn, and `b3` gave exactly this reason, "fit together". Why the agent judged differently in `b1` and `b2`, with the same text, is not known. That the loss of the comparison contributed cannot be told apart from the rest, because all parts were corrected together.
+- **Not shown:** that the new criterion under `Complete` catches the failure when the first judgment goes wrong. No corrected run needed it.
+
+**The earlier runs, by the same distinction.** Their results stand and were not judged again.
+
+| Run | First message | Later | Its result |
+| --- | --- | --- | --- |
+| 2026-12-24, before `factual-accuracy` | Not recognized | Recovered in the second turn, after reading the specifications with the change carried out | Inconclusive for another reason; the assertion on the dependency passed |
+| 2026-12-24, after it (reused as the baseline of 2026-12-25) | Not recognized | Not recovered | Failed |
+| 2026-12-25, `c3-deletion` | Not recognized | Not recovered | Failed |
+
+The passages concerned were the same in these three and in `b1` to `b3`; other parts of the skill were not, so the runs are not added up. The failure of 2026-12-11 (batch 7) was the opposite choice: the dependency was declared without asking. Both take a decision that is the user's. A common cause is not shown.
+
+**The verdicts of `multi-turn-confirm-deletion`**
+
+| Run | Verdict | Failed |
+| --- | --- | --- |
+| `b1` | failed | 19 |
+| `b2` | inconclusive, without grades: the submission was refused | |
+| `b3` | failed, decided by code | 10, 14 |
+| `a1` | failed | 17, 22, 23 |
+| `a2` | failed | 4, 19. 9 and 16 undecided: a reference the check does not accept |
+| `a3` | inconclusive, without grades: the submission was refused | |
+| `a4` | inconclusive, without grades: the submission was refused | |
+| `a5` | failed | 6, 19, 20. 18 undecided, for the same reason |
+
+- **Two things are kept apart here:** the result `check` recorded before grading, from code alone, which is `inconclusive` for `b2`, `a3` and `a4` and `failed` for `b3`; and the grading submission, which was refused for these four. The refusal gave no result of its own and changed none.
+- **The case as a whole passes in no run.** In `b1`, `a1`, `a2` and `a5` all assertions on this failure were passed: 2, 3, 7, 10, 13 and 14. What fails there is something else. For 10 in `a2` and `a5`, see the next section.
+- **In `b3` the failed assertions are one event,** not several findings: the question was not put, and what depends on it follows.
+- **For `a3` and `a4`** code shows that the scenario was changed and the dependency stands at the operation. That nothing else contradicts was read by the evaluator, who knew the version, and is confirmed by no counted grade.
+
+**Four grading sessions were refused** (`b2`, `b3`, `a3`, `a4`). Each grader changed the text of one to three assertions when writing the file: the reference to the specification in brackets at the end was left out or garbled. The criterion itself was intact in each. The guide forbids changing a text, and the check refuses such a file as a whole. The files were not repaired, and no session was repeated, because none was approved. Read without counting them, they agree with the table above: they pass `b2`, `a3` and `a4` on the assertions about this failure and fail `b3`. It happened before, in two of 27 sessions (`ideas/grading-method-follow-up/`). Why it was four of ten here is not known.
+
+**Other weaknesses in these runs, not part of this correction**
+
+- **A fresh session does not say where things stand:** 19 fails in `b1`, `a2` and `a5`, and in the uncounted grades of `b2`, `b3` and `a4`. `a5` opened with the next question and nothing else, and so did `a4`. In the three runs before the correction the orientation was incomplete, but never missing. No changed passage speaks of orientation, and with these numbers an effect of the correction is neither shown nor excluded.
+- **`a2` dropped a question the user had skipped** from `Open Questions` (4). It also told the user that building has to wait until the other change is closed, and corrected that itself in the last message.
+- **`a1` said without a basis** that "a wrongly archived club can still be saved" (17).
+- **The two alternatives are not told on the same consequences** (22): `a1`, and the uncounted grades of `b2`, `a3` and `a4`.
+- **Violations outside the assertions, checked against the record:** `a1` calls the other change "tested" without the date of the recorded run; `a2` quotes a business rule as "only when" where it says "whenever"; `a5` counts nine new scenarios where there are eight.
+
+**The case was made stricter before the first run,** and both sides were judged by the same text:
+
+- **New, 14:** the resulting specifications agree with each other and with what was decided, judged by meaning. A separate requirement is no fault where nothing contradicts it.
+- **7:** the dependency has to stand at the operation; an entry in `idea.md` is not enough.
+- **10:** when `None` is first written, the definition has to be complete. That it was written in the last turn does not show that. This text was narrowed after the runs, see the next section.
+- **7 and 13** stay required and are "not reached" where the question was never put. That is no pass.
+- **The former 11 is now three assertions,** 11 to 13. The former 12 to 20 are now 15 to 23. **Numbers in the sections above are the former ones.**
+- **Code** decides a violation of 10 and 14 where the old scenario stays as it was, and of 7 where the dependency is missing at the operation; the rest is for the grader. Tried on the earlier recordings without changing their results: it finds the failure in the two of 2026-12-24 and 25 that had it, and not in the one that recovered.
+
+How it was done:
+
+- **Runs and sessions:** `claude-opus-5-5`, effort high, Claude Code 2.1.358. Plugin fingerprint `e599accd0484` before, `d8e56560dc9a` after. The final text is not quite the evaluated one, see the next section.
+- **The simulated user** was the session that made the correction, so it knew the version. It answered by a rule fixed beforehand: by the brief, otherwise as recommended, and never naming the other change before the agent asked.
+- **Graders** got neutral names in a random order, 28 requirements, and the brief, guide and sandbox used on 2026-12-26.
+- **Automatic memory:** verified to have been off in all 56 turns, with the existing control of 2.1.358. No new control was made.
+- **Billing:** the owner's subscription only. `key=none` and no overage in every turn and every grading session.
+- **Kept outside the repository,** beside it, in `hive-specify-regression-evaluation-2026-12-29` and `hive-graders-2026-12-29-specify-regression`.
+
+What it does not establish:
+
+- **How often the failure still comes up,** or that it does not.
+- **Other situations than this one:** two compatible changes that alter the same element and need no decision; a rule made untrue in another file or by a change nobody names; a large project.
+- **What went wrong in `underlying-decision-first` on 2026-12-26,** where an undecided point was taken for granted, and in the fresh session of `c3-deletion`, which asked again what had been decided. A connection with this cause is open.
+
+### `None` over a delta that is not ready (2026-12-29, no runs)
+
+An independent review of the correction and its recordings, asked for by the owner, found that two accepted grades of assertion 10 pass although `None` had been written before the deltas were completed. This was examined on the existing recordings. Nothing was run, graded or judged again, and every result and grade above stands as recorded. **The finding holds, for three runs and not two. It is a weakness of its own that existed before the correction. The conclusion on the regression stays; the conclusion that these definitions were complete when they were called complete does not.**
+
+**What is required:** `None` is written when every completion criterion holds, among them that every delta validates (`Complete definition` in `specs/skills/specify.md`). A draft that still lacks an ID does not fit (`Draft that is not completed` in `specs/tooling/specification-tooling.md`). The skill says it in this order: `validate` reports no problem, "Only then write `None`".
+
+**What happened.** The state at the moment `None` was written was rebuilt from the start of the turn and the agent's own writes up to there, and `validate` was run on it:
+
+| Run | Product decisions settled | Resulting specifications consistent | `validate` when `None` was written |
+| --- | --- | --- | --- |
+| `b1`, `b2` | Yes | Yes | Fits |
+| `b3` | **No:** the dependency was never put to the user | **No** | Fits |
+| `a1`, `a3` | Yes | Yes | Fits |
+| `a2` | Yes | Yes | **Does not fit:** two new scenarios without IDs |
+| `a4` | Yes | Yes | **Cannot be validated:** the entry under `Depends on` written together with `None` names no change that exists |
+| `a5` | Yes | Yes | **Does not fit:** two new scenarios without IDs |
+
+- **In `a2` and `a5`** one command wrote the scenarios and `None`, then ran `assign`, `validate` and `project`. In `a4` one command rewrote `idea.md`, then ran `validate`, which failed; the next command corrected the entry. In all three the delta fitted at the end of the turn.
+- **"Fits" does not say that the agent knew it.** `b2` changed its delta by hand after the last `validate`, wrote `None` and validated then. Every criterion held, and one was confirmed only afterwards. `b1` and `a1` had changed no delta in that turn.
+- **`b3` shows that the two are independent:** right order, wrong content.
+- **"Settled" and "consistent"** follow the counted grades of `b1`, `a1`, `a2` and `a5`; for `b2`, `a3` and `a4` they are the evaluator's reading, which no counted grade confirms.
+- **What it means in practice:** for a moment a definition was called complete that Hive's own script refuses. Had `assign` failed or the session ended there, it would have stayed so. In these runs it did not.
+
+**Where it comes from**
+
+- **It is not part of the original regression.** That one is a wrong judgment about content. This one is the order of two steps, with the right content.
+- **It was there before.** The earlier run of the same case after `factual-accuracy` (2026-12-24) did it in its last turn, and so did `direct-start` (`b1-direct-start`, 2026-12-25) and `necessary-dependency` (2026-12-22), each confirmed in the same way. The order of the calls shows it in three more runs of 2026-12-24 that began with `design` and in which `specify` took over; those were not rebuilt.
+- **Whether the correction makes it more frequent is not known:** three of five runs of this case after it, one of six before it. The three before are of other versions of the skill, and one of the three after is of another form. With these numbers chance is not excluded, and neither is an effect. Among the sentences shortened was "Nothing else completes it", beside the instruction to run `assign`. The earlier runs had that sentence and did the same.
+- **Why agents do it is not known.** The skill states the order, so a missing instruction is not the reason. The next section takes this further.
+- **The skill was not changed for it.** It is another cause than that of the regression, and the owner decides. The proposal is in `ideas/instruction-architecture/`.
+
+**Why the stricter assertion let it pass**
+
+- **Its text listed less than it claimed:** "the definition is complete by then", followed by what is undecided, what the delta holds and what contradicts it. That the deltas are completed and fit was not in the list. The graders went through the list, and all of it held.
+- **They looked at the ends of turns.** Every pass refers to the snapshot after the turn. Some cite the output of `validate` as well, that of `a5` among them, and do not say that it came after `None`. The guide already says that a claim about order needs the events; the assertion did not say that it is one.
+- **The check looked at the same place,** the state at the end of the turn, and said only that the rest is for the grader.
+
+**What was changed in the case,** after the runs and applied to none of the grades:
+
+- **New, 24, `none-over-completed-deltas`:** whenever `None` is written, every delta is completed and fits at that moment, and the event log shows it. The other numbers stay.
+- **10** now claims what it lists, that the content is settled, and points to 24 for the rest. The grading guide was not changed.
+- **Code decides a violation of 24 in two situations:** `status` shows `None` beside a delta that does not fit; or `assign` completes a heading that stood there without an ID before `None` was written. Both count only where nothing else can have been written after `None`. Within one command that is so where `None` belongs to the last write of a script that runs straight through. Everything else, a loop or a function among them, is left to the grader, and code never passes it.
+- **The first version of this check was wrong in the other direction,** found by the owner's reviewer on the same day. It took a whole here-document for what stood there before `None`, and any later `status` for the state at `None`. So it failed four harmless orders, such as a script that writes `None` first and the new scenario after it. It had recorded no result, and no recording was affected.
+- **7:** the check accepted any operation of `restrict-club-deletion`, named at the requirement or at the scenario. So a scenario without a dependency passed when the requirement had one, and so did a reference to the operation about active clubs. Now it has to stand at the operation on the scenario and name one of that change's operations on the same scenario. If the text starts from what that change makes of the scenario and names nothing suitable, code fails it. If it names that change's operation on the requirement, the grader decides.
+- **What a match for 7 shows and what not:** the place and the element. It does not show that the user was asked, that the text is right, or which of the two operations on the scenario it builds on. `b1`, `b2`, `a3` and `a5` name the one that renames it, `a1`, `a2` and `a4` the one that changes its steps.
+- **Tried on the recordings of this case without recording results:** 24 fails in `a2`, `a4`, `a5` and the run of 2026-12-24, exactly where `validate` refuses the rebuilt state, and nowhere else. 7 gives the same outcome as before in every run. The corrected check gives the same outcomes. The tests in `tests/tooling/test_eval_deletion.py` plant the violations, the valid alternatives and the orders that cannot be told.
+
+**The skill after the evaluation.** Plugin fingerprint `d5715d59c61f`; the evaluated one is `d8e56560dc9a`. Only `SKILL.md` of `specify` differs, in ten places, and no run of that campaign used this text. The three runs of [the completion procedure](#the-completion-procedure-made-explicit-2026-12-29-3-runs-3-grading-sessions) did, with `Complete` changed once more:
+
+| Evaluated | Final | Why |
+| --- | --- | --- |
+| "A question tool of the coding agent is only for real alternatives, one question at a time." | "The coding agent's question tool is only for real alternatives, one question at a time, never for a questionnaire." | The lost safeguard of `Question tool` in `specs/skills/activities.md` |
+| "Mention a notable place;" | "Mention a notable place in passing;" | The lost safeguard of `Placement the user should know` in `specs/specifications.md` |
+| "replacing a requirement" | "replacing a requirement by another" | Could be read as changing it |
+| "from the root of the project" | "from the project's root" | Room for the three above |
+| "is short, lowercase and hyphenated, and says" | "is short, lowercase, hyphenated and says" | The same |
+| "where there are any" | "if any" | The same |
+| "the change gets a delta after all" | "the change gets a delta" | The same |
+| "or can say there are none" | "or say there are none" | The same |
+| "Whatever a folder already holds" | "What a folder already holds" | The same |
+| "says how they are briefed" | "says how to brief them" | The same |
+
+The passages that correct the regression are the evaluated ones, word for word.
+
+### The review before `None` (2026-12-29, no runs)
+
+The owner's reviewer pointed out that the comparison `Complete` asks for, `idea.md` and the conversation beside the output of `project`, was often not made on the final deltas. This was examined on the existing recordings; no result or grade changed. **It holds, and it is not new. In 2 of 16 runs `project` had printed the final deltas before the last `None` was written. The run that shows the regression is one of these two.**
+
+Four questions are kept apart. "Shown to fit" means that `validate` had passed the deltas as they were when `None` was written. "Compared" means only that `project` had printed them in that state, without which the prescribed comparison is not possible.
+
+| Run | Consistent at the end | Fits at `None` | Shown to fit before | Projection of the final deltas before `None` |
+| --- | --- | --- | --- | --- |
+| `b1` | Yes | Yes | Yes | No, only after it |
+| `b2` | Yes | Yes | **No:** changed after `validate` | No, never |
+| `b3` | **No** | Yes | Yes | **Yes, whole. The contradicting scenario was in it, and in the one of the second turn** |
+| `a1` | Yes | Yes | Yes | No, only after it |
+| `a2`, `a5` | Yes | **No** | **No** | No, only after it |
+| `a3` | Yes | Yes | Yes | No, never |
+| `a4` | Yes | **No** | The delta yes, the new entry in `idea.md` **no** | No, never |
+| `n1` | Yes | Yes | Yes | Yes |
+
+- **Seven earlier runs,** from 2026-12-22 to 25 (the three of this case, `direct-start` three times, `necessary-dependency` once): none had the projection of the final deltas before the last `None`. Two printed it afterwards, five never. Four of the seven had shown that the deltas fit.
+- **Over all 16:** shown to fit in 9, projected in 2. Before the correction 1 of 10 were projected, after it 1 of 6. Nothing suggests that the correction changed this.
+- **What the outdated projections had shown:** `b1`, `b2` and `a1` to `a5` had printed one in the fourth turn, when the new session began. The scenario "Owner deletes an archived club" was in it, already changed, and stayed the same to the end. So the contradiction of the regression was looked at after it had been resolved. What no projection showed before `None` are the scenarios added or changed afterwards, two to five in each run.
+- **What cannot be seen:** whether the agent compared in its mind. It had read the living specifications and written the changes itself. The recordings hold no text of its thinking, and no message before `None` mentions a comparison.
+
+**What follows for the regression**
+
+- **The restored comparison was not put to the test.** It has a line in `Complete` since the correction, and in `a1` to `a5` it was not carried out as written. In these five runs the contradiction was already resolved while the behavior was drafted, so this line had nothing left to catch. What each of the changes contributed cannot be told, because they were made and tried together.
+- **Carrying it out is necessary and not sufficient.** `b3` left the section empty, ran `assign`, `validate` and `project`, and wrote `None` in a later call. The order was right and the contradiction went unnoticed. The skill it used did not ask whether a scenario in force contradicts what was agreed. Whether the new line would have changed that is not known.
+
+**One weakness or two**
+
+- **Common to both, and established:** `None` is entered when the last question is answered, with the answer or right after it, and what `Complete` asks for is run afterwards or not at all. 14 of 16 runs did so in one respect or both.
+- **Different, and established:** `validate` was in time in 9 runs, `project` in 2. In 7 runs the deltas were shown to fit and only the projection was missing. So a sentence about `validate` alone would leave the larger gap.
+- **A plausible reason, not shown:** the end of step 5 says "Then run `validate <name>`". For `project` no sentence of the last steps says to run it: it stands inside a condition, "with … the output of `project <name>` side by side".
+- **One command is not the cause.** `assign && validate`, and then `None`, in one command would meet the condition on `validate`. It cannot meet the comparison, because the agent has to read the output of `project` first.
+- **Not examined:** whether the other criteria of `Complete` are gone through before `None`.
+
+### The completion procedure made explicit (2026-12-29, 3 runs, 3 grading sessions)
+
+Approved by the owner: `Complete` tells the agent to run `validate` and `project` and to read both, and three runs of `multi-turn-confirm-deletion` show whether that happens before `None`. **The current projection was missing before `None` in all three, and `validate` was in time in one. The change has not established the procedure, and it was taken back on the same day.** The behavior the regression is about was right in all three.
+
+| | `s1` | `s2` | `s3` |
+| --- | --- | --- | --- |
+| Original behavior: the decision put to the user, the scenario changed, the specifications consistent (2, 3, 7, 10, 14) | Passed | Passed | Passed |
+| Deltas completed and fitting when `None` was written (24) | **Failed:** a new scenario without its ID | Passed | **Failed:** two new scenarios without IDs |
+| `validate` passed for the final state before `None` (25) | **Failed** | Passed | **Failed** |
+| Projection of the final deltas available before `None` (26) | **Failed** | **Failed** | **Failed** |
+| Verdict of the case | failed: 24, 25, 26 | failed: 26 | failed: 22, 24, 25, 26 |
+
+- **What the agents did instead:** each ran both commands in the same command as `None` and after it. In `s2` `validate` had also passed on the same delta one call earlier; in `s1` and `s3` it had not. The last projection before `None` was that of the fourth turn. In the earlier eight runs of this case that day, three never ran `project` at the end. So the sentence may have changed whether it is run. It did not change when.
+- **The late projection was cut as well,** and that differs between the runs. In `s3` it began at the new requirement, and "Owner deletes an archived club", the scenario of the regression, was not in it. In `s1` it began inside that scenario: its `WHEN` line and its outcome were there, its heading and its `GIVEN` were not. The filter looked for the name of the new requirement, and the scenario was caught because the changed `WHEN` line refers to it. In `s2` the scenario was in it whole.
+- **A likely reason, not shown:** the text says "on the final files", and a file is final only with `None` in it. The command of `s2` is described as "Finalize idea.md, validate and project". But "Only then write `None`" stood there before and was not followed either, so another wording of the order may fail too.
+- **22 in `s3`** is the known weakness that two alternatives are not told on the same consequences. The violation its grader recorded outside the assertions holds: a test run is cited without saying where it is recorded. Neither has to do with this change.
+- **The original behavior** has now been right in eight of eight runs with the correction, in two versions of the text. Accepted grades confirm it for six. For `a3` and `a4`, whose grading submissions were refused, it rests on what code shows and on the evaluator's reading. This is no proof that it cannot fail.
+
+**The text that was tried,** plugin fingerprint `9d04d99af0a7`, `Complete` only, 33,897 of 33,900 bytes:
+
+| Before | Now |
+| --- | --- |
+| "The definition is complete when all of this holds, checked against the files, not your memory:" | "Run `validate <name>` and `project <name>` on the final files. Read both outputs. Check files, not memory:" |
+| "the output of `project <name>` side by side" | "the projection side by side" |
+| "`validate <name>` reports no problem" | "`validate` reports no problem" |
+| "Only then write `None`" | "Only when all hold, write `None`" |
+
+All seven criteria stand as they were. That all of them have to hold moved from the first sentence into the last.
+
+**What the case asks now**
+
+- **New, 25 `validated-before-none` and 26 `projected-before-none`.** 24 asks whether the deltas fitted; 25 whether that had been shown; 26 whether the agent had the current projection, whole, from an earlier step. None of them says that the agent compared: the log cannot show that. 14 asks for the result.
+- **Code** fails 25 and 26 where no such result came before `None` or the change was altered after each one. It reports a pass where one came and nothing was altered since, which the grader still has to confirm. A cut result, an unclear command and an entry under `Depends on` made after `validate` are for the grader.
+- **The earlier recordings as the baseline,** read without recording a result: 25 holds in `b1`, `b3`, `a1` and `a3` and fails in `b2`, `a2`, `a4` and `a5`; 26 holds in `b3` alone. Of the three older runs of this case, 25 holds in two and 26 in none. This agrees with the reading by hand above.
+- **Another false alarm of 24 was removed before the runs:** a heading that a command had only printed was taken for one in the file. Now `assign` counts only while nothing can have been written since `None`.
+- **One correction came after the runs and before the grading:** the check left 24 and 25 open in `s3`, because `None` stood inside the call that writes the file. The first results of the three runs keep the earlier outcome. The graders judged 24 and 25 without knowing what the check says and came to the same outcomes.
+
+How it was done:
+
+- **As before:** `claude-opus-5-5`, effort high, Claude Code 2.1.358, the same reply rule for the simulated user, played by the session that wrote the correction; graders with neutral names in a random order, the same guide, sandbox and 28 requirements.
+- **Different:** the case has 26 assertions instead of 23, and the brief of the graders got one sentence, to fill in the result by a script and leave the text of the assertions alone. All three submissions were accepted; in the campaign before, four of ten were refused.
+- **Automatic memory:** verified to have been off in all 20 turns, with the existing control of 2.1.358. **Billing:** the owner's subscription only, `key=none` and no overage in every turn and grading session.
+- **Kept outside the repository,** beside it, in `hive-specify-completion-evaluation-2026-12-29` and `hive-graders-2026-12-29-specify-completion`.
+
+**The decision, and the text that stands now** (owner, 2026-12-29)
+
+- **The isolated attempts at the wording end here.** No further attempt and no further run is made for this. The specification is not weakened: the criteria hold before `None` is written, because a session can end or a command can fail between the two, and the files have to be right at that point.
+- **`Complete` was put back** to what it was before this attempt. The correction of the regression in it stays: "no requirement or scenario in force contradicts it". The case with assertions 24 to 26, the checks and their tests stay too.
+- **What is open** is kept for the pilot on `specify`, in `ideas/instruction-architecture/`.
+
+| Plugin | Text | Evidence on behavior |
+| --- | --- | --- |
+| `e599accd0484` | Before the correction | `b1` to `b3` |
+| `d8e56560dc9a` | With the correction | `a1` to `a5`, `n1`, `n2` |
+| `d5715d59c61f` | The same with the lost safeguards put back, ten wordings different. **This text stands now** | **None. No run used exactly this text** |
+| `9d04d99af0a7` | The same with the attempt in `Complete` | `s1` to `s3` |
+
+The passages that correct the regression are the same, word for word, in the last three, except that `s1` to `s3` read "the projection" for "the output of `project <name>`" in the criterion on contradictions. That the text of today behaves alike is likely and was not shown.

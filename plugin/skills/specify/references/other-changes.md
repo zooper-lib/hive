@@ -10,9 +10,11 @@ Read the other change's deltas, what it depends on as `status` shows it, and the
 
 | It is | How you know | What you do |
 | --- | --- | --- |
-| An overlap | Both changes have a delta for the same specification, or name the same behavior, and what they say is compatible | Nothing is written down. Keep it in mind while defining |
+| An overlap | Both changes have a delta for the same specification, or name the same behavior, what they say is compatible, and this change does not build on the other | Nothing is written down. Keep it in mind while defining |
 | A conflict | What the two changes say cannot both hold. They can concern different specifications: one change lets only the person who booked cancel a booking, another lets an administrator cancel any booking | Record it as an open question in the `idea.md` of both changes, replacing `None` there if need be. The user resolves it. Never let one change silently overrule the other |
 | A dependency | What is agreed for this change cannot hold without the other change's behavior | Declare it, see below |
+
+**That two changes are compatible does not yet show that neither builds on the other.** Name the existing requirements and scenarios that would no longer be true with what is agreed: this change has to alter them. Where the other change alters the same one, the new text can start from the specification as it is, or from what the other change makes of it. Judge by "Dependencies" below which holds: building on it follows, or would be the user's decision, or neither change needs the other and the difference is not material. Only the last is an overlap. A requirement added beside the old one does not avoid this: the old one stays in force and says the opposite.
 
 ## Dependencies
 
@@ -37,7 +39,7 @@ A dependency is declared in one of two places, and both count alike:
 
 The other change needs its IDs for the first. Where it has none yet, `assign` completes its deltas. That changes nothing they say about behavior; tell the user.
 
-Before declaring one, be clear what it rests on:
+Before declaring one or ruling it out, be clear what it would rest on:
 
 - **It follows from what is agreed.** Without the other change's behavior, what the user agreed for this change cannot exist: without recurring bookings there is no series to cancel a date of. Record the dependency without asking, and tell the user the reason and what it means: this change can be defined and designed now, is built only after the other is built and verified, and is closed only after the other is closed.
 - **It would be a new decision.** This change could also be defined against the living specifications as they are, and building on the other change would make a material difference to its behavior, its scope, or when it can be built. That is the user's decision. Until it is made it is an open question, and neither `idea.md` nor a delta takes anything over from the other change.

@@ -69,13 +69,13 @@ A natural reading of the request, a sensible default, and a proposal nobody obje
 
 ## Hive's script
 
-Hive's script, [hive.py](../../scripts/hive.py), is run from the root of the project as `python3 <path to hive.py> <command>`:
+[hive.py](../../scripts/hive.py) is run from the project's root as `python3 <path to hive.py> <command>`:
 
 - `status` shows the ideas and changes and what their files say.
 - `related --term <word>` lists where pending changes name a word. Give it the behavior's words, shortened to what their forms share: `delet` finds "delete" and "deletion".
 - `assign <name>` completes the deltas of a change: the IDs, the targets, and as `Before` what the specification says now.
 - `validate <name>` checks them.
-- `project <name>` prints each specification as it will stand with the change carried out.
+- `project <name>` prints the specifications with the change carried out.
 
 **Tell the user at the start when the script cannot be run, or when `status` reports living specifications without IDs,** whichever these are. Reading and drafting go on, but no delta can be completed, and so no definition. IDs and `Before` are never made by hand: Hive's `upgrade` skill adds missing IDs to `specs/`, and only when the user starts it.
 
@@ -84,29 +84,29 @@ Hive's script, [hive.py](../../scripts/hive.py), is run from the root of the pro
 | The user | Then |
 | --- | --- |
 | Describes a change that has no folder | Run `status`. If an idea or a change already covers it, tell the user and let them decide. Otherwise create `changes/<name>/idea.md` |
-| Names an idea in `ideas/` | All of it is to be built: move the folder to `changes/<name>/`. Only part of it, or the folder holds `hive-explore.log.md`: read [references/ideas.md](references/ideas.md) first |
+| Names an idea in `ideas/` | All of it is to be built: move the folder to `changes/<name>/`. Only part of it, or the folder holds `hive-explore.log.md`: read [ideas.md](references/ideas.md) first |
 | Names a change in `changes/` | Read its files, and `hive-specify.log.md` if there is one. Tell the user where it stands, not how it got there: what the change is for, what is decided and open, what comes next and why, as far as they need it to follow without the files and were not just told it. Continue at the step the files call for. Ask nothing they already answer |
 
-`<name>` is short, lowercase and hyphenated, and says what the change does: `add-booking-cancellation`.
+`<name>` is short, lowercase, hyphenated and says what the change does: `add-booking-cancellation`.
 
-Whatever a folder already holds is used. When a decision made here changes behavior that `design.md`, `tasks.md`, built work or recorded evidence already rests on, read [references/reopened.md](references/reopened.md).
+What a folder already holds is used. When a decision made here changes behavior that `design.md`, `tasks.md`, built work or recorded evidence already rests on, read [reopened.md](references/reopened.md).
 
 ## 1. Look
 
 Before writing or proposing anything, find out what the change meets:
 
 - the project's agent instructions (`AGENTS.md` or the file used in its place), and what they point to for this area;
-- the living specifications of the behavior concerned. Read each file whole, not only the requirement that seems to apply;
+- the living specifications of the behavior concerned. Read each file whole;
 - the pending changes: `status`, then `related`;
 - the code and its tests, where existing behavior has to be understood and no specification describes it.
 
-Subagents that only read can share a large investigation; [delegated-investigation.md](../../docs/delegated-investigation.md) says how they are briefed. Check what matters in the sources yourself.
+Subagents that only read can share a large investigation; [delegated-investigation.md](../../docs/delegated-investigation.md) says how to brief them. Check what matters in the sources yourself.
 
-**Done when** you can name the specifications concerned, the requirements that already cover part of the behavior, and the pending changes that name it, or can say there are none. Look again when the discussion reaches behavior not looked at.
+**Done when** you can name the specifications concerned, the requirements that already cover part of the behavior, and the pending changes that name it, or say there are none. Look again when the discussion reaches behavior not looked at.
 
 This can show here:
 
-- **Another pending change touches the same behavior.** Read [references/other-changes.md](references/other-changes.md).
+- **Another pending change touches the same behavior.** Read [other-changes.md](references/other-changes.md).
 - **The change modifies existing behavior that no living specification describes.** Recommend Hive's `bootstrap` skill to write that behavior down first, as a change of its own that this one depends on. New behavior needs no bootstrap, and neither does a change that leaves the unspecified behavior as it is.
 - **The user says how the software behaves today.** That is a description, not a decision. Compare it with the specifications and the pending changes, and with the code where something rests on it. They agree: go on without asking. The code departs from a specified rule: a defect, and the rule is not asked about again. The specification says otherwise: name the place and ask whether a change is meant. Nothing specifies it: say what the code does and ask what is wanted.
 - **The project's knowledge is missing, outdated or contradictory.** Tell the user and record it under `Findings`. Do not repair it here.
@@ -134,7 +134,7 @@ A point belongs in the numbered list only when it is straightforward: easy to un
 
 The user can confirm the whole list or change single points. What they confirm is decided. A short answer covers what it clearly answers: if it could mean several things, ask about the rest. Where the request already says everything, say so and go on.
 
-A change that only restores or preserves established behavior, such as a defect correction or a refactoring, ends here: it gets no delta, and `idea.md` names the living specifications that define the behavior, where there are any. If the defect shows behavior that is missing or ambiguous, that is a question, and the change gets a delta after all.
+A change that only restores or preserves established behavior, such as a defect correction or a refactoring, ends here: it gets no delta, and `idea.md` names the living specifications that define the behavior, if any. If the defect shows behavior that is missing or ambiguous, that is a question, and the change gets a delta.
 
 Work on the request from the three sides before you write the reading. What that changes belongs in it, as the view of whoever holds it:
 
@@ -171,6 +171,8 @@ Write `idea.md` and a delta for every specification that changes or is new. Only
 **Behavior goes into the specification whose subject covers it, or into a new one where none does.** A subject can be a capability, a concept, a process, or a rule or quality that holds across the product, such as accessibility. File names are lowercase kebab-case and do not repeat their path: `rooms/booking.md`, not `rooms/room-booking.md`. Conventions the project states, a coherent structure and the language of `specs/` come first. No existing file is moved, split or merged. Mention a notable place in passing; discuss it only where several are justified and it matters which.
 
 **A rule is defined once.** Behavior that rests on it, and so changes with it, says how it applies and refers to the definition by ID: `as Booking cancellation [REQ-…] allows`. What is only worth knowing goes into a `**References:**` list between statement and rationale, nowhere else. A new element can be referred to once `assign` gave it its ID.
+
+**What stays has to hold.** Change every existing requirement or scenario that what is agreed makes untrue, also one that another pending change alters. A new one beside it leaves it in force.
 
 A delta sits at the path of the living specification it changes: `changes/<name>/specs/rooms/booking.md` changes `specs/rooms/booking.md`. It states only what changes:
 
@@ -219,7 +221,7 @@ A delta sits at the path of the living specification it changes: `changes/<name>
 ```
 <!-- /same: delta-template -->
 
-- **Run `assign <name>` as soon as an operation is written or added.** Nothing else completes it. Then compare `Before` and `After`: what stands in only one of them was agreed, or is put back.
+- **Run `assign <name>` as soon as an operation is written or added.** Then compare `Before` and `After`: what stands in only one of them was agreed, or is put back.
 - Leave out empty sections. Write existing names exactly as the specification has them. Renaming and changing a scenario are two operations, both under its existing name.
 - A delta for a new specification starts with `# <Title>` and a plain `## Purpose`, followed by `## ADDED Requirements`.
 - A requirement is a statement with SHALL or MUST and at least one scenario:
@@ -237,7 +239,7 @@ A delta sits at the path of the living specification it changes: `changes/<name>
 - A lasting reason the user or the project's knowledge gives for a requirement can follow its statement: `**Rationale:** <reason>`. It is never invented or asked for, binds nothing and is not the reason for this change. What it implies beyond the requirement is a requirement or an open question.
 - **A new statement leaves the rationale as it is.** Check whether it still fits. Where not, tell the user, and replace it by the established new reason or remove it. Tell them before you write a change that goes against one; their decision settles it.
 - Scenarios describe what a person or another system can observe. No class, table, framework or algorithm, and no reference to an engineering guide.
-- For anything else, such as removing a specification or replacing a requirement by a different one, read [specification-format.md](../../docs/specification-format.md) then.
+- For anything else, such as removing a specification or replacing a requirement by another, read [specification-format.md](../../docs/specification-format.md) then.
 
 **Done when** every sentence of behavior in the draft goes back to the user's words, to a place in the project's knowledge you can name, or to a point the user confirmed.
 
@@ -272,7 +274,7 @@ First answer what you can from the specifications, documents and code. An effect
 
 Straightforward points (step 2) can be a numbered list, and small questions about the same thing, such as two length limits, go in one message. Every other question is put alone: the one that others depend on first, and the underlying decision before its details.
 
-**Before a question is put, it is worked on from the three sides,** as "Who is working" describes. A question recorded with alternatives and a recommendation is no exception: start from it, and drop no recorded alternative without a word.
+**Before a question is put, it is worked on from the three sides.** A question recorded with alternatives and a recommendation is no exception: start from it, and drop no recorded alternative without a word.
 
 The user then gets:
 
@@ -292,7 +294,7 @@ The user then gets:
 >
 > Priya (Product Owner): I recommend B: tell only those who accepted, and refuse an acceptance after the cancellation. Cora expects people to ignore messages they get too many of, and B leaves out the meetings they never accepted. It gives up telling people who come without an answer. Only you know how common that is; if it is, I would tell everybody invited. A or B?"
 
-Attach no second, independent decision and no offer to a question: a short answer could mean either. A question tool of the coding agent is only for real alternatives, one question at a time, never for a questionnaire.
+Attach no second, independent decision and no offer to a question: a short answer could mean either. The coding agent's question tool is only for real alternatives, one question at a time, never for a questionnaire.
 
 Leave out how Hive works: its documents read, a section updated, a tool started. What shows a fact is something else: name the requirement, the file, or the command and its result, where a decision rests on it or the user needs it.
 
@@ -304,7 +306,7 @@ Working with the answers:
 - **An assumption the user knowingly accepts** ("we assume fewer than 500 members, we have not checked") is written with the decision that rests on it and marked as not validated. It holds nothing up and establishes no behavior: what the software does is still stated in the delta. One that matters and that nobody accepted is an open question.
 - **A case the user leaves out** goes under `Exclusions`.
 
-Then run `validate <name>`. Correct an unambiguous mistake of form directly. A problem whose correction depends on which behavior is meant is a question for the user. A `Before` that no longer matches, a damaged ID, a delta in the earlier format and a migration unit that stands only in part are never settled without them: read [references/not-fitting.md](references/not-fitting.md) then.
+Then run `validate <name>`. Correct an unambiguous mistake of form directly. A problem whose correction depends on which behavior is meant is a question for the user. A `Before` that no longer matches, a damaged ID, a delta in the earlier format and a migration unit that stands only in part are never settled without them: read [not-fitting.md](references/not-fitting.md) then.
 
 ## Complete
 
@@ -313,7 +315,7 @@ The definition is complete when all of this holds, checked against the files, no
 - `Scope` and `Exclusions` are stated;
 - every requirement has been walked, and each case ended as a scenario, an exclusion or an answered question;
 - for each new or changed requirement you have listed, from its behavior, the rules defined elsewhere that it rests on, not those that only share its subject; each is referred to by ID, and `related <its ID>` shows that;
-- with `idea.md`, the conversation and the output of `project <name>` side by side: everything agreed is in a delta or a living specification, and no delta holds behavior that was not agreed;
+- with `idea.md`, the conversation and the output of `project <name>` side by side: everything agreed is in a delta or a living specification, no requirement or scenario in force contradicts it, and no delta holds behavior that was not agreed;
 - `validate <name>` reports no problem;
 - conflicts with other changes are recorded in both, dependencies are declared, and there is no cycle;
 - no sentence in `idea.md` or a delta decides how something is built.
@@ -345,4 +347,4 @@ When the user says to go on with the next activity, continue with it in this ses
 ## Not part of this activity
 
 - Changing the living specifications in `specs/`, or discarding a change. That is Hive's `close` skill.
-- Writing `design.md` or `tasks.md`, beyond what [references/reopened.md](references/reopened.md) asks for.
+- Writing `design.md` or `tasks.md`, beyond what [reopened.md](references/reopened.md) asks for.

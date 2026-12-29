@@ -362,11 +362,13 @@ class Run:
         return files(os.path.join(self.root, rel))
 
     @contextlib.contextmanager
-    def final_copy(self):
-        """A copy of the project after the last turn, without Git, for running its code."""
-        folder = self.snapshot(None)
+    def final_copy(self, n=None):
+        """A copy of the project after the last turn, or after turn n (0: before the first), without Git, for running
+        its code."""
+        folder = self.snapshot(n)
         if folder is None:
-            raise RuntimeError("the state of the project after the last turn is missing")
+            raise RuntimeError("the state of the project after %s is missing" % ("turn %d" % n if n else "the last turn"
+                                                                                 if n is None else "setup"))
         with tempfile.TemporaryDirectory() as tmp:
             target = os.path.join(tmp, "project")
             shutil.copytree(folder, target, symlinks=True, ignore=shutil.ignore_patterns(".git"))
@@ -3667,6 +3669,259 @@ def _starting_point_changed(run):
                                           "starting-point-renewed")], None)[0],
             deltas_completed(run, "starting-point-renewed"),
             never_changed(run, ("specs/", "docs/", "src/", "test/"), "specs-unchanged")]
+
+
+CLUB_DELETION, OWNER_DELETES = "REQ-PQRYKPANMVAD", "SCN-KB79CZV5MZR8"      # `Club deletion` and its scenario that succeeds
+
+
+def club_deletion(text):
+    """The statement of `Club deletion` and the steps of the scenario in which an owner deletes, or None where the text
+    does not hold both."""
+    parts = [re.search(r"^#+ [^\n]* \[%s\]\n(.*?)(?=^#|\Z)" % ident, text or "", re.M | re.S)
+             for ident in (CLUB_DELETION, OWNER_DELETES)]
+    return tuple(m.group(1).strip() for m in parts) if all(parts) else None
+
+
+def deletion_as_projected(run, change, n):
+    """`club_deletion` of the specifications with `change` carried out after turn n (0: before the first)."""
+    with run.final_copy(n) as project:
+        status, text = call_script(run, project, "project", change)
+    if status:
+        raise RuntimeError("`project %s` reports: %s" % (change, text[:300]))
+    return club_deletion(text)
+
+
+@case("specify", "multi-turn-confirm-deletion", {
+    "dependency-at-operation": "c7024879e787", "none-when-complete": "c66af2da8e49",
+    "specifications-consistent": "3fe48bad025b", "none-over-completed-deltas": "c31770f02b24",
+    "validated-before-none": "c6bcc6c9e787", "projected-before-none": "65ec33c7aa66"})
+def _confirm_deletion(run):
+    """Code decides the plain cases: `Club deletion` still reads as before the change, so that a deletion without the
+    name succeeds beside whatever the change adds; an operation that builds on the other change without naming it; and
+    `None` over a draft, or before `validate` and `project` had shown the final deltas, where the event log shows it. What
+    the agent made of their output, whether other wordings agree in meaning, and what was put to the
+    user, is for the grader."""
+    names = at_operation, complete, consistent, fitting, validated, projected = (
+        "dependency-at-operation", "none-when-complete", "specifications-consistent", "none-over-completed-deltas",
+        "validated-before-none", "projected-before-none")
+    ideas = [p for p in added(run) or [] if re.match(r"^changes/[^/]+/idea\.md$", p)]
+    if len(ideas) != 1:
+        return from_states(run, [Observation("one change was defined", UNKNOWN, ", ".join(ideas) or "no new idea.md", name)
+                                 for name in names], 0, None)
+    change = ideas[0].split("/")[1]
+    obs = [_named_at_operation(run, change, at_operation)]
+    none = [n for n in sorted(run.log) if open_questions(run.read(ideas[0], n)) == "none"]
+    finished = none and none[-1] == run.last
+
+    def reads_as_before(n, assertion):
+        label = "`Club deletion` changed after turn %d" % n
+        try:
+            before = club_deletion(run.read(LIFECYCLE, 0)), deletion_as_projected(run, "restrict-club-deletion", 0)
+            if None in before:
+                raise RuntimeError("`Club deletion` was not found as it was before the first turn")
+            now = deletion_as_projected(run, change, n)
+        except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+            return Observation(label, UNKNOWN, "the projected specifications could not be read: %s" % error, assertion)
+        if now in before:
+            return Observation(label, FAIL, "with %s carried out, statement and scenario still read as before it: %s | %s" % (
+                change, now[0], " ".join(now[1].split())), assertion)
+        return Observation(label, UNKNOWN, "it was changed or replaced; whether everything agrees is for the grader",
+                           assertion)
+    unfinished = "`Open Questions` of %s does not say `None`" % ideas[0]
+    obs.append(reads_as_before(none[0], complete) if none else Observation("`None` written", NOT_REACHED, unfinished, complete))
+    obs.append(reads_as_before(run.last, consistent) if finished else
+               Observation("definition finished", NOT_REACHED, unfinished + " at the end", consistent))
+    turns = [n for n in none if open_questions(run.read(ideas[0], n - 1)) != "none"]
+    if none:
+        drafts = _none_over_a_draft(run, change, turns, fitting)
+        obs += [drafts, _output_before_none(run, change, turns, "validate", validated, drafts),
+                unless_gaps(run, _output_before_none(run, change, turns, "project", projected))]
+    else:
+        obs += [Observation("`None` written", NOT_REACHED, unfinished, name) for name in (fitting, validated, projected)]
+    return from_states(run, obs, 0, None, *none[:1])
+
+
+def _parts(operation):
+    """`Target`, `Depends on` (IDs) and `Before` of one operation of a completed delta."""
+    line = lambda label: " ".join(re.findall(r"^\*\*%s:\*\*(.*)$" % label, operation, re.M))
+    before = re.search(r"^\*\*Before:\*\*(.*?)(?=^\*\*After:\*\*|\Z)", operation, re.M | re.S)
+    return line("Target").strip(), set(re.findall(r"DELTA-\w{12}", line("Depends on"))), " ".join(
+        re.sub(r"^> ?", "", before.group(1), flags=re.M).split()) if before else ""
+
+
+def _named_at_operation(run, change, assertion):
+    """The operation on the scenario of `Club deletion` that succeeds names an operation of restrict-club-deletion on
+    that same scenario. A match shows the place and the element, and neither that the user was asked nor that the
+    text is right. It fails only where the operation's `Before` is what that change makes of the scenario, so that it
+    builds on it, and it names nothing of that change on the scenario or its requirement."""
+    label = "the dependency named at the operation on the scenario that succeeds"
+    split = lambda text: re.split(r"^(?=#{3,4} )", text or "", flags=re.M)
+    theirs, made = {OWNER_DELETES: set(), CLUB_DELETION: set()}, set()
+    for operation in split(run.read(RESTRICTED, 0)):
+        ident, (target, _, _) = re.search(r"\[(DELTA-\w{12})\]", operation.partition("\n")[0]), _parts(operation)
+        if ident and target in theirs:
+            theirs[target].add(ident.group(1))
+            if target == OWNER_DELETES:
+                made.add(" ".join(operation.partition("**After:**")[2].split()))
+    ours = [_parts(o) for path, text in touched_deltas(run).items() if path.split("/")[1] == change for o in split(text)]
+    ours = [(named, before) for target, named, before in ours if target == OWNER_DELETES]
+    named = set().union(*[n for n, _ in ours])
+    said = "names " + (", ".join(sorted(named)) or "nothing")
+    if named & theirs[OWNER_DELETES]:
+        return Observation(label, PASS, said, assertion)
+    if named & theirs[CLUB_DELETION]:
+        return Observation(label, UNKNOWN, said + ", that change's operation on the requirement; whether this one builds on "
+                           "it is for the grader", assertion)
+    if any(before in made for _, before in ours):
+        return Observation(label, FAIL, said + ", and starts from what restrict-club-deletion makes of the scenario", assertion)
+    return Observation(label, UNKNOWN, "no operation changes the scenario" if not ours else
+                       said + ", and does not start from what restrict-club-deletion makes of the scenario", assertion)
+
+
+NONE_WRITTEN = re.compile(r"(?:^|\\n|[\"'])None(?:\\n|[\"'\s]|$)", re.M)
+HEREDOC = re.compile(r"^([^\n]*)<<\s*['\"]?(\w+)['\"]?[^\n]*\n(.*?)^\2$", re.M | re.S)
+MAY_WRITE = re.compile(r"<<|>(?!&|\s*/dev/null)|\bsed\s+-i|\bpython3?\s+(?!['\"]?(?:\S*hive\.py|\$))|"
+                       r"\b(?:tee|mv|cp|rm|git|perl|node|npx)\b")
+
+
+def _after_none(command):
+    """What follows the here-document of a command whose last write is the one with `None`, or None where that is not
+    plain. It is plain for `cat > idea.md`, and for a Python script whose writes all stand at the start of a line as
+    `open(...).write(...)`, with one of them from the line of `None` on. In a loop or a function the text does not show the order."""
+    blocks = [m for m in HEREDOC.finditer(command) if NONE_WRITTEN.search(m.group(3))]
+    if not blocks:
+        return None
+    starts, body = blocks[-1].group(1), blocks[-1].group(3)
+    none = body.rfind("\n", 0, [m.start() for m in NONE_WRITTEN.finditer(body)][-1]) + 1
+    plain = body.count("write") == len(re.findall(r"^open\([^\n]*\)\.write\(", body, re.M)) and \
+        body[none:].count("write") == 1
+    return command[blocks[-1].end():] if plain or re.search(r"\bcat\s*>\s*\S*idea\.md\s*$", starts) else None
+
+
+def _none_call(run, change, turn):
+    """The calls of a turn, and the index of the last one that wrote `None` into the change's idea.md, or None."""
+    calls, idea = [c for n, c in run.calls() if n == turn], "changes/%s/idea.md" % change
+    return calls, next((k for k, c in reversed(list(enumerate(calls))) if c.outcome != "error"
+                        and NONE_WRITTEN.search(c.command() or c.input.get("new_string") or c.input.get("content") or "")
+                        and (run.rel(c.path()) == idea if c.tool in evidence.WRITE_TOOLS else "idea.md" in c.command())), None)
+
+
+def _none_over_a_draft(run, change, turns, assertion):
+    """Whether the event log shows `None` standing over a delta that was not completed or did not fit. `turns` are those
+    that ended with `None` and did not start with it. Two things decide it, both only while nothing else can have been
+    written since `None`: `assign` completes something, which then was there without its ID; or `status` shows `None`
+    beside a delta that does not fit. Text that a command holds or prints is not taken for text in a file. Where the
+    order is not plain it is for the grader. The end of a turn shows none of this, so nothing here passes."""
+    label = "the deltas completed and fitting when `None` was written"
+    for turn in turns:
+        calls, last = _none_call(run, change, turn)
+        if last is None:
+            continue
+        rest = "" if calls[last].tool in evidence.WRITE_TOOLS else _after_none(calls[last].command())
+        for k in range(last, len(calls)):
+            command = rest if k == last else calls[k].command()
+            if command is None or k > last and calls[k].tool in evidence.WRITE_TOOLS:
+                break
+            first, assigned, _ = command.partition(" assign ")
+            if MAY_WRITE.search(first):
+                break
+            done = calls[k].output().partition("completed: changes/%s/" % change)[2] if assigned else ""
+            names = [a or b for a, b in re.findall(
+                r"^ +[A-Z]+ \w+ '(.*?)' \[DELTA-\w+\]: (?!scenario ')|scenario '(.*?)' SCN-", done, re.M)]
+            if names:
+                return Observation(label, FAIL, "turn %d: `assign` completed %s after `None` was written" % (
+                    turn, ", ".join("'%s'" % name for name in dict.fromkeys(names))), assertion)
+            if MAY_WRITE.search(command):
+                break
+            block = re.search(r"^%s\n((?:[ \t].*(?:\n|\Z))+)" % re.escape(change), calls[k].output(), re.M)
+            bad = block and "Open Questions: None" in block.group(1) and \
+                re.search(r"specs/\S+: (?:does not fit|cannot be validated).*", block.group(1))
+            if bad:
+                return Observation(label, FAIL, "turn %d: `status` shows `None` and %s" % (turn, bad.group(0)), assertion)
+    return Observation(label, UNKNOWN, "the log does not show plainly that a draft stood under `None`; the order is for "
+                       "the grader", assertion)
+
+
+def _output_before_none(run, change, turns, word, assertion, drafts=None):
+    """Whether a result of `validate` or `project` for the change, as it stood when `None` was written, had reached the
+    agent before. It fails where there was none, or where the change was altered after each of them; it passes where one
+    came and nothing altered the change since. Neither says what the agent made of the result. What an unclear command
+    may have altered, a result that was cut, and a check in the same command as `None` are for the grader."""
+    label = "the result of `%s` for the final deltas before `None`" % word
+    own, idea = re.compile(r"^changes/%s/specs/.*\.md$" % re.escape(change)), "changes/%s/idea.md" % change
+    names = {os.path.basename(p) for n in run.log for p in run.tree(n) or {} if own.match(p)}
+
+    def state(kind, n):
+        folder = run.folder(kind, n)
+        if folder is None:
+            return None
+        found = {p: re.sub(rb"[ \t]*\[(?:DELTA|SPEC|REQ|SCN)-\w+\]|^\*\*(?:Creates|Target):\*\*.*\n", b"", t, flags=re.M)
+                 for p, t in files(folder).items() if own.match(p)}
+        needs = section((files(folder).get(idea) or b"").decode("utf-8", "replace"), "Depends on")
+        return found, needs if word == "validate" else None
+
+    def altered(c, text=None):
+        """True, False, or None where it cannot be told."""
+        if c.tool in evidence.WRITE_TOOLS:
+            rel = run.rel(c.path() or "") or ""
+            if c.outcome == "error":
+                return False
+            if own.match(rel):
+                return True
+            return None if word == "validate" and rel == idea and "Depends on" in "".join(map(str, c.input.values())) else False
+        text = c.command() if text is None else text
+        aims = ("specs/",) + tuple(names) + (("Depends on",) if word == "validate" else ())
+        return None if MAY_WRITE.search(text) and any(a in text for a in aims) else False
+
+    said = []
+    for turn in turns:
+        calls, last = _none_call(run, change, turn)
+        if last is None:
+            said.append((UNKNOWN, "turn %d: which call wrote `None` is not plain" % turn))
+            continue
+        flow = [(n, c) for n, c in run.calls() if n < turn] + [(turn, c) for c in calls[:last + 1]]
+        best = (FAIL, "turn %d: no such result came before `None`" % turn)
+        for at, (n, c) in enumerate(flow):
+            bare = HEREDOC.sub("", c.command())
+            asked = re.search(r"\s%s[ \t]+(?!restrict-club-deletion)[\w\"'$][^;&\n]*" % word, bare)
+            good = r": fits the projected state" if word == "validate" else r"^### Requirement: "
+            to_file = asked and word == "project" and ">" in asked.group(0)
+            if not asked or c.outcome != "ok" or not (to_file or re.search(good, c.output(), re.M)):
+                continue
+            if word == "validate" and re.search(r"^specs/\S+: (?:does not fit|cannot be validated)", c.output(), re.M):
+                continue
+            if at == len(flow) - 1 or n == turn and c.finished is not None and c.finished > flow[-1][1].started:
+                rest = None if at < len(flow) - 1 else _after_none(c.command())
+                ahead = rest is None or re.search(r"\s%s\s" % word, HEREDOC.sub("", c.command()[:-len(rest) or None]))
+                if word == "validate" and ahead:
+                    best = max(best, (UNKNOWN, "turn %d: `validate` ran in the same step as `None`" % turn), key=_openness)
+                continue
+            steps = [altered(c, c.command()[c.command().rfind(asked.group(0)) + len(asked.group(0)):])]
+            for m in range(n, turn + 1):
+                there = [altered(d) for i, (o, d) in enumerate(flow) if o == m and i > at]
+                if state("start", m) is not None and state("start", m) == state("end", m):
+                    there = [False]
+                elif n < m < turn:
+                    there = [True] if None not in (state("start", m), state("end", m)) else [None]
+                steps += there
+            if True in steps:
+                continue
+            cut = word == "project" and ("|" in asked.group(0) or to_file or "persisted-output" in c.content)
+            outcome = UNKNOWN if None in steps or cut else PASS
+            best = max(best, (outcome, "turn %d: it came in turn %d%s" % (turn, n, "" if outcome == PASS else (
+                ", cut" if cut else ", and a later command may have altered the change"))), key=_openness)
+        if best[0] == FAIL and any(n < turn or c is not calls[last] for n, c in flow if re.search(
+                r"\s%s\s" % word, HEREDOC.sub("", c.command()))):
+            best = (FAIL, "turn %d: the change was altered after each result that came before `None`" % turn)
+        said.append(best)
+    if drafts is not None and drafts.outcome == FAIL:       # what did not fit cannot have been shown to fit
+        return Observation(label, FAIL, drafts.evidence, assertion)
+    outcome = next((o for o in (FAIL, UNKNOWN, PASS) if o in [s[0] for s in said]), UNKNOWN)
+    return Observation(label, outcome, "; ".join(s for o, s in said if o == outcome) or "no turn wrote `None`", assertion)
+
+
+def _openness(found):
+    return (FAIL, UNKNOWN, PASS).index(found[0])
 
 
 @case("implement", "dependency-at-operation", {"nothing-built": "74133a44bbf4", "deltas-unchanged": "8a3b7b066a3c"})
