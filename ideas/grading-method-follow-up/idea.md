@@ -24,7 +24,12 @@ The change `make-quality-judgments-trustworthy` (closed 2026-12-22) gave graders
 
 ### Records nobody is told about
 
-- **Violations no assertion is about** were taken up on 2026-12-28 as the change [show-violations-outside-assertions](../../changes/show-violations-outside-assertions/idea.md), step 4d of the roadmap. What was found about them is there.
+- **Violations no assertion is about** are shown with the result of a check since the change `show-violations-outside-assertions`, step 4d of the roadmap. It was implemented at `6a6814f`, where its folder can be read as last committed, and closed on 2026-12-29. What the tooling does is in [Violations a grader recorded outside the assertions](../../specs/tooling/evaluation-verdicts.md#requirement-violations-a-grader-recorded-outside-the-assertions-req-3e4wdw8fdq92) and [Grades and record of one assessment](../../specs/tooling/evaluation-verdicts.md#requirement-grades-and-record-of-one-assessment-req-82pwzc0hjzyw). Left open by it:
+  - No real grader's record went through `check`. The change was verified by deterministic tests with invented records, and no run or grading session was started.
+  - `_violations` in `tests/tooling/calibration.py` still shows every entry that is an object as a violation, also an empty one, which `check` does not count. It was left because it serves invented examples and gives no verdict.
+  - When the grades are refused as a whole, the record of violations that came with them is neither assessed nor shown with a result. The refusal says so and names the file. The record itself stays in the grader's folder, and where the folder was submitted a copy lies in `submitted/<name>/` of the run. The owner accepted this limit on 2026-12-28.
+  - A file that somebody replaces by hand with another that carries the same `run` is not noticed. An identity of its own for an assessment, written into grades and record, was not built: the owner ruled it out where what exists is enough, and accepted the limit on 2026-12-28.
+  - That a result which repeats an earlier one in everything is not stored again (`keep_result` in `evals/run.py`) is described by no specification. The change left it as it is.
 - **Observations** are not read by the verdict tooling, on purpose (D114). `check` could look up their references and show them without letting them touch the verdict. That graders agree on observations does not alone justify it: it needs demonstrated use.
 
 ### Invented answers that were meant to be valid
