@@ -502,7 +502,7 @@ class RunnerTests(unittest.TestCase):
         text = output.getvalue()
         self.assertIn("validity: valid", text)
         self.assertIn("A3   fail        task 2 reopened: task 2: it is still ticked", text)
-        self.assertTrue(text.rstrip().endswith("verdict: failed"))
+        self.assertTrue(text.rstrip().endswith("verdict: failed (outside the assertions: no violation was recorded)"))
 
     def test_report_marks_invalid_turns(self):
         self.cli("setup", "sample", "fix", "defect-handover")

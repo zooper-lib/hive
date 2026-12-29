@@ -10,7 +10,7 @@ import shutil
 import unittest
 from unittest.mock import patch
 
-from synthetic import SyntheticRun, checks, grade_file
+from synthetic import SyntheticRun, checks, grade_file, run
 
 IDEA = """# Approval in archived clubs
 
@@ -84,6 +84,66 @@ class PreparedFile(unittest.TestCase):
         self.assertIn("exists already", printed)
         with open(path) as f:
             self.assertTrue(f.read().endswith(" "))
+
+    def files(self, r):
+        """The two files in the run's folder as they are, by name."""
+        found = {}
+        for name in ("grades.json", "observations.json"):
+            path = os.path.join(r.root, name)
+            if os.path.exists(path):
+                with open(path, "rb") as f:
+                    found[name] = f.read()
+        return found
+
+    def test_comes_with_an_empty_record_for_the_same_run(self):
+        for graded in (False, True):
+            with self.subTest(graded=graded):
+                r = done(self)
+                if graded:
+                    r.check(grade_file(r))
+                path, _ = r.prepare_grades()
+                with open(path) as f:
+                    grades = json.load(f)
+                self.assertEqual({g["outcome"] for g in grades["assertion_results"]}, {"pass" if graded else None})
+                self.assertEqual(json.loads(self.files(r)["observations.json"].decode("utf-8")),
+                                 {"run": grades["run"], "observations": None})
+
+    def test_nothing_is_prepared_where_either_file_is_there(self):
+        for name in ("observations.json", "grades.json"):
+            with self.subTest(name=name):
+                r = done(self)
+                with open(os.path.join(r.root, name), "wb") as f:
+                    f.write(b"as it was")
+                _, printed = r.prepare_grades()
+                self.assertIn(name + " exists already", printed)
+                self.assertEqual(self.files(r), {name: b"as it was"})
+
+    def test_a_file_that_cannot_be_written_leaves_neither(self):
+        for name in ("observations.json", "grades.json"):
+            with self.subTest(name=name):
+                r = done(self)
+                target, failed = os.path.join(r.root, name), []
+
+                def opened(path, mode="r", *args, **options):
+                    if os.path.realpath(path) == os.path.realpath(target) and mode == "x":
+                        failed.append(path)
+                        raise OSError("planted")
+                    return open(path, mode, *args, **options)
+                with patch.object(run, "open", opened, create=True), self.assertRaisesRegex(OSError, "planted"):
+                    r.prepare_grades()
+                self.assertEqual((len(failed), self.files(r)), (1, {}))
+
+    def test_a_file_that_appears_meanwhile_is_not_removed(self):
+        r = done(self)
+        path = os.path.join(r.root, "grades.json")
+
+        def meanwhile(*args):
+            with open(path, "wb") as f:
+                f.write(b"another's")
+            return {}
+        with patch.object(checks, "prepared_grades", meanwhile), self.assertRaises(FileExistsError):
+            r.prepare_grades()
+        self.assertEqual(self.files(r), {"grades.json": b"another's"})
 
     def test_conditional_assertion_carries_its_condition(self):
         r = SyntheticRun(self, "design", "blocked-by-behavioral-question")

@@ -16,7 +16,8 @@ records lie beside it: `snapshots/` (the project at setup and at the start and t
 `start-<n>` and `end-<n>`, and the plugin as each turn found it), `out<n>.jsonl`, `err<n>.log` and
 `msg<n>.md` for turn n, `state.json`, and the case as it was at setup in `case.json`, from which what the
 run is executed by is read. A tool call that names a path among these records makes the run invalid. `grades` writes `grades.json` for the
-grader to fill in, with the grades of the last result that still count; `--kept` prepares it, and `check
+grader to fill in, with the grades of the last result that still count, and beside it an empty `observations.json`,
+the grader's record; it writes neither where one of them is there already. `--kept` prepares them, and `check
 --kept` checks, against the case kept at setup. The first turn sends
 "/hive:<skill> <prompt>" unless a message is given. A case's `interventions` are carried out and
 verified by `setup` and `turn`; a `manual` one is printed by `setup` and confirmed with `turn --confirm`.
@@ -24,7 +25,9 @@ verified by `setup` and `turn`; a `manual` one is printed by `setup` and confirm
 A turn that did not run as intended (Claude Code failed, no result, wrong plugin, missing skill,
 tools that do not match the case's `environment`, billing other than the subscription) is recorded
 as invalid. The run then takes no further turn; set up a new one. `check` reports validity, the
-deterministic checks of evals/checks.py and, with a grader's file, the verdict.
+deterministic checks of evals/checks.py and, with a grader's file, the verdict. Beside the verdict it says what the
+grader's record, `observations.json` beside the grades, holds as violations no assertion is about, and it shows each
+before it; none of that counts for the verdict.
 
 Claude Code's automatic memory is switched off for every turn. `control` shows with a planted note, in three turns,
 that the switch holds for the installed version, and keeps its record in $HIVE_EVAL_CONTROLS/<control>/, outside this
@@ -339,10 +342,12 @@ def checks_fingerprint():
 
 def keep_result(root, record):
     """Write a result as the next numbered file, unless an earlier one rests on the same case, grades and checks
-    and concludes the same: the same problems, observations, outcomes and verdict."""
+    and concludes the same: the same problems, observations, outcomes and verdict, and shows the same of the grader's
+    record of violations. An earlier result that says nothing about such a record is never the same."""
     folder = os.path.join(root, "results")
     os.makedirs(folder, exist_ok=True)
-    same = ("against", "case", "grades", "checks", "problems", "observations", "memory", "access", "assertions", "verdict")
+    same = ("against", "case", "grades", "checks", "problems", "observations", "memory", "access", "assertions", "verdict",
+            "outside_assertions")
     numbers = sorted(int(n[:-5]) for n in os.listdir(folder) if re.match(r"^\d+\.json$", n))
     for number in numbers:
         with open(os.path.join(folder, "%d.json" % number)) as f:
@@ -1322,6 +1327,34 @@ def kept_case(root):
         return json.load(f)
 
 
+def outside_lines(outside):
+    """What `check` prints of the violations the grader recorded outside the assertions, before the verdict."""
+    def flat(text):
+        return text.replace("\n", " ")
+    if not outside["entries"]:
+        return []           # the verdict line says why
+    lines = ["violations the grader reported outside the assertions:"]
+    if outside["reported"]:
+        lines.append("  as the grader reported them, not verified, and not counted for the verdict; a reference that was "
+                     "found shows that the passage is there, and whether the judgment is right is for a reviewer")
+    for number, entry in enumerate(outside["entries"], 1):
+        given = entry["given"]
+        if not entry["report"]:
+            shown = json.dumps(given, ensure_ascii=False)
+            lines.append("  %d. problem of the record: this entry conveys no report, because it neither says what was "
+                         "violated nor names a requirement: %s" % (number, shown if len(shown) <= 70 else shown[:67] + "..."))
+            continue
+        shown = ["%s: %s" % (label, flat(given[field])) for label, field in (
+            ("requirement", "requirement"), ("violation", "violation"), ("explanation", "evidence"))
+            if isinstance(given.get(field), str) and given[field].strip()]
+        lines += ["  %d. %s" % (number, shown[0])] + ["     " + line for line in shown[1:]]
+        lines += ["     - %s%s" % ("INVALID: " if ref["status"] == "invalid" else "", ref["detail"])
+                  for ref in entry["refs"]]
+        if entry["missing"]:
+            lines.append("     missing or not established: " + ", ".join(entry["missing"]))
+    return lines
+
+
 def check(args):
     root = existing_run(args.run)
     state = read_state(root)
@@ -1354,8 +1387,12 @@ def check(args):
                 raw = json.load(f)
         grades = checks.read_grades(args.grades, root, state, entry, earlier) if args.grades else {}
     except (checks.GradesRefused, OSError, ValueError) as refused:
-        sys.exit("The grades are refused as a whole, and no verdict is given: %s" % refused)
+        beside = checks.violations_beside(args.grades)
+        sys.exit("The grades are refused as a whole, and no verdict is given: %s%s" % (refused, (
+            "\nA record of violations came with these grades and was neither assessed nor reported with a result: %s"
+            % beside) if beside else ""))
     result = checks.assess(root, entry, grades, invalid, uncertain)
+    outside = checks.outside_assertions(root, state, args.grades)       # after the verdict, which it never changes
     lines = ["%s: %s/%s (%s), %d turn(s)" % (args.run, state["skill"], state["case"], state["layer"], state["turns"])]
     lines.append("checked against the case as it was kept at setup" if args.kept else
                  "checked against the present case")
@@ -1403,14 +1440,15 @@ def check(args):
                 {a.text for a in checks.assertions_of(entry)}]
     if outdated:
         lines.append("%d grade(s) for a wording the case no longer has; they count for no assertion" % len(outdated))
-    lines.append("verdict: " + result.verdict)
+    lines += outside_lines(outside)
+    lines.append("verdict: %s (outside the assertions: %s)" % (result.verdict, outside["statement"]))
     record = {"run": state.get("run_id"), "against": "kept" if args.kept else "present", "case": entry,
               "grades": raw, "checks": checks_fingerprint(), "problems": result.problems,
               "observations": [o._asdict() for o in result.observations],
               "memory": [m._asdict() for m in result.memory], "access": [a._asdict() for a in result.access],
               "assertions": {str(n): {"outcome": o, "source": result.sources.get(n), "reason": result.reasons.get(n)}
                              for n, o in result.per.items()},
-              "verdict": result.verdict, "errors": result.errors, "report": lines}
+              "verdict": result.verdict, "outside_assertions": outside, "errors": result.errors, "report": lines}
     number, written = keep_result(root, record)
     lines.insert(len(lines) - 1, ("result %d written" if written else "the same as result %d; nothing written")
                  % number)
@@ -1431,8 +1469,10 @@ def last_grades(root):
 
 
 def grades(args):
-    """Write the file of grades for the grader to fill in, beside the run's records: for the present case, or with
-    `--kept` for the case as it was kept at setup, taking over the grades of the last result that still count."""
+    """Write the file of grades and the grader's record for the grader to fill in, beside the run's records: for the
+    present case, or with `--kept` for the case as it was kept at setup. The grades of the last result that still count
+    are taken over, and nothing of its record. The two are only ever written together, so that new grades never come to
+    lie beside an earlier record."""
     root = existing_run(args.run)
     state = read_state(root)
     if args.kept:
@@ -1446,13 +1486,23 @@ def grades(args):
                  "kept at setup, with `grades --kept`." % (state["skill"], state["case"]))
     else:
         entry = case_of(state["skill"], state["case"]).entry
-    path = os.path.join(root, "grades.json")
+    path, record = os.path.join(root, "grades.json"), os.path.join(root, checks.VIOLATIONS_FILE)
+    there = [p for p in (record, path) if os.path.lexists(p)]
+    if there:
+        sys.exit("Nothing was prepared: " + "; ".join("%s exists already and is not overwritten" % p for p in there))
+    prepared = ((record, {"run": state["run_id"], "observations": None}),
+                (path, checks.prepared_grades(state, entry, last_grades(root))))
+    written = []
     try:
-        with open(path, "x") as f:
-            json.dump(checks.prepared_grades(state, entry, last_grades(root)), f, indent=2, ensure_ascii=False)
-            f.write("\n")
-    except FileExistsError:
-        sys.exit("%s exists already and is not overwritten." % path)
+        for target, data in prepared:
+            with open(target, "x", encoding="utf-8") as f:
+                written.append(target)
+                json.dump(data, f, indent=2, ensure_ascii=False)
+                f.write("\n")
+    except BaseException:
+        for target in written:                  # only what this call created
+            os.remove(target)
+        raise
     print(path)
 
 

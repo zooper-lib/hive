@@ -14,13 +14,15 @@ specifications as that pending change leaves them, for behavior that is not cons
 is prepared for the case as it was kept at setup.
 
 The record of the preparation lies in the run's `prepared/<folder name>.json`, beside the runner's records: the run,
-the case, the exact expected output that applied, the requirements and the fingerprints of the guide, of
-`requirements.md` and of each `prompt<n>.md`.
+the case, the place of the folder, the exact expected output that applied, the requirements and the fingerprints of the
+guide, of `requirements.md` and of each `prompt<n>.md`. `prepared/` holds these records and nothing else.
 
-`submit`, after the grading, writes `prepared/<folder name>.grades.json`: a copy of the grader's `grades.json` with the
-run and that expected output put back. The grader's file is not changed, and the present expected output of the
-catalog is never put in its place. Apply the copy with `run.py check <run> --grades <copy>` (with `--kept` if the
-folder was prepared so); its references resolve against the run, because the paths are the same.
+`submit`, after the grading, writes into the run's `submitted/<folder name>/`: `grades.json`, a copy of the grader's
+file with the run and that expected output put back, and `observations.json`, the grader's record as it is, where the
+folder has one. The grader's files are not changed, and the present expected output of the catalog is never put in its
+place. It takes a folder only from the place it was prepared at, and submitting it again replaces both copies. Apply
+the copy of the grades with `run.py check <run> --grades <copy>` (with `--kept` if the folder was prepared so); its
+references resolve against the run, because the paths are the same. `check` reads the record that lies beside the copy.
 """
 
 import argparse
@@ -41,7 +43,6 @@ import hive  # noqa: E402
 
 checks = run.checks
 GUIDE = os.path.join(HERE, "grading.md")
-PREPARED = "prepared"
 
 
 def _sha(path):
@@ -110,8 +111,9 @@ def named(given):
     return {"spec": spec, "requirement": name}
 
 
-def _record_path(root, folder):
-    return os.path.join(root, PREPARED, os.path.basename(os.path.normpath(folder)) + ".json")
+def _name(folder):
+    """The name of the assessment: the last part of the path to the grader's folder, as it is given."""
+    return os.path.basename(os.path.abspath(folder))
 
 
 def _entry(root, state, kept):
@@ -143,7 +145,8 @@ def prepare(root, folder, wanted, kept=False, guide=GUIDE):
         raise SystemExit("The grader's folder and the run must not lie in each other.")
     if os.path.isdir(folder) and os.listdir(folder):
         raise SystemExit("%s is not empty." % folder)
-    record_path = _record_path(root, folder)
+    name = _name(folder)
+    record_path = os.path.join(root, checks.PREPARED, name + ".json")
     if os.path.exists(record_path):
         raise SystemExit("%s exists already: the run was prepared for a folder of this name." % record_path)
     if not wanted:
@@ -151,7 +154,6 @@ def prepare(root, folder, wanted, kept=False, guide=GUIDE):
     text = requirements(wanted)
     state = run.read_state(root)
     entry = _entry(root, state, kept)
-    name = os.path.basename(os.path.normpath(folder))
     os.makedirs(folder, exist_ok=True)
     for rel in evidence_of(state):
         source, target = os.path.join(root, rel), os.path.join(folder, rel)
@@ -173,7 +175,7 @@ def prepare(root, folder, wanted, kept=False, guide=GUIDE):
     del grades["expected_output"]
     grades["run"] = name
     _write_json(os.path.join(folder, "grades.json"), grades)
-    _write_json(os.path.join(folder, "observations.json"), {"run": name, "observations": None})
+    _write_json(os.path.join(folder, checks.VIOLATIONS_FILE), {"run": name, "observations": None})
     record = {"run": state["run_id"], "folder": folder, "kept": kept, "case": "%s/%s" % (state["skill"], state["case"]),
               "expected_output": entry.get("expected_output"), "requirements": list(wanted),
               "requirements_sha": _sha(os.path.join(folder, "requirements.md")), "guide": _sha(guide),
@@ -183,16 +185,15 @@ def prepare(root, folder, wanted, kept=False, guide=GUIDE):
     return record
 
 
-def submit(root, folder):
-    """Write the copy of the grader's file that `run.py check` takes, with the run and the expected output of the
-    preparation put back. Returns its path, and what differs in the folder from what was prepared."""
-    root, folder = os.path.realpath(root), os.path.abspath(folder)
-    record_path = _record_path(root, folder)
-    if not os.path.isfile(record_path):
-        raise SystemExit("The run has no record of a preparation for %s." % folder)
-    with open(record_path, encoding="utf-8") as f:
-        record = json.load(f)
-    name = os.path.basename(os.path.normpath(folder))
+def _same_folder(one, other):
+    """Whether two paths lead to the same folder on the disk, however they are written."""
+    try:
+        return os.path.isdir(one) and os.path.samefile(one, other)
+    except OSError:
+        return False
+
+
+def _grades_of(folder, name):
     try:
         with open(os.path.join(folder, "grades.json"), encoding="utf-8") as f:
             graded = json.load(f)
@@ -202,14 +203,56 @@ def submit(root, folder):
         raise SystemExit("The grader's grades.json is not the one prepared for %s." % name)
     if "expected_output" in graded:
         raise SystemExit("The grader's grades.json holds an expected output, which the grader was never given.")
-    copy = dict(graded, run=record["run"], expected_output=record["expected_output"])
-    path = record_path[:-len(".json")] + ".grades.json"
-    _write_json(path, copy)
+    return graded
+
+
+def _record_of(folder):
+    """The grader's record byte for byte, or None where the folder has none. What it holds is judged by `check`."""
+    path = os.path.join(folder, checks.VIOLATIONS_FILE)
+    if not os.path.lexists(path):
+        return None
+    try:
+        with open(path, "rb") as f:
+            return f.read()
+    except OSError as error:
+        raise SystemExit("The grader's %s cannot be read: %s" % (checks.VIOLATIONS_FILE, error))
+
+
+def _replace(target, grades, violations):
+    """Put the two files of a submission in the place of an earlier one. The grades go first and come last, so that a
+    complete copy of the grades never lies beside a record that did not come with them, wherever this stops."""
+    os.makedirs(target, exist_ok=True)
+    path, record_path = os.path.join(target, "grades.json"), os.path.join(target, checks.VIOLATIONS_FILE)
+    for earlier in (path, record_path):
+        if os.path.lexists(earlier):
+            os.remove(earlier)
+    if violations is not None:
+        with open(record_path, "wb") as f:
+            f.write(violations)
+    _write_json(path, grades)
+    return path
+
+
+def submit(root, folder):
+    """Copy the grader's grades, with the run and the expected output of the preparation put back, and the grader's
+    record into the run. Returns the path of the copy of the grades, which `run.py check` takes, what differs in the
+    folder from what was prepared, and whether it was prepared for the kept case. Until everything is established and
+    read, nothing is changed."""
+    root, name = os.path.realpath(root), _name(folder)
+    record, why = checks.read_preparation(root, name, run.read_state(root)["run_id"])
+    if why:
+        raise SystemExit("Nothing was submitted: %s." % why)
+    if not _same_folder(folder, record["folder"]):
+        raise SystemExit("Nothing was submitted: %s is not the folder that was prepared, which is %s. Submit a folder "
+                         "from the place it was prepared at." % (
+                             os.path.realpath(folder), os.path.realpath(record["folder"])))
+    copy = dict(_grades_of(folder, name), run=record["run"], expected_output=record["expected_output"])
+    violations = _record_of(folder)
     given = [("grading.md", record["guide"]), ("requirements.md", record["requirements_sha"])]
     given += sorted(record.get("prompts", {}).items())
     changed = [rel for rel, sha in given
                if not os.path.isfile(os.path.join(folder, rel)) or _sha(os.path.join(folder, rel)) != sha]
-    return path, changed
+    return _replace(os.path.join(root, checks.SUBMITTED, name), copy, violations), changed, record["kept"]
 
 
 def main(argv=None):
@@ -232,17 +275,11 @@ def main(argv=None):
         print("%s prepared for %s (%s case), guide sha256 %s" % (
             record["folder"], record["case"], "kept" if record["kept"] else "present", record["guide"]))
     else:
-        path, changed = submit(root, args.folder)
+        path, changed, kept = submit(root, args.folder)
         for rel in changed:
             print("changed in the grader's folder since it was prepared: %s" % rel)
-        print("python3 evals/run.py check %s --grades %s%s" % (args.run, path, " --kept" if _kept(root, args.folder)
-                                                                 else ""))
+        print("python3 evals/run.py check %s --grades %s%s" % (args.run, path, " --kept" if kept else ""))
     return 0
-
-
-def _kept(root, folder):
-    with open(_record_path(os.path.realpath(root), folder), encoding="utf-8") as f:
-        return json.load(f)["kept"]
 
 
 if __name__ == "__main__":

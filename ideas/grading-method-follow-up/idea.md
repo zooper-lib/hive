@@ -24,7 +24,7 @@ The change `make-quality-judgments-trustworthy` (closed 2026-12-22) gave graders
 
 ### Records nobody is told about
 
-- **Violations no assertion is about** go into `violations` in `observations.json`. `calibration.py examine` looks their references up, but neither `run.py check` nor `prepare.py submit` mentions them. Whoever maintains the case has to open the file. 23 of the 53 sessions of the reassessment recorded some.
+- **Violations no assertion is about** were taken up on 2026-12-28 as the change [show-violations-outside-assertions](../../changes/show-violations-outside-assertions/idea.md), step 4d of the roadmap. What was found about them is there.
 - **Observations** are not read by the verdict tooling, on purpose (D114). `check` could look up their references and show them without letting them touch the verdict. That graders agree on observations does not alone justify it: it needs demonstrated use.
 
 ### Invented answers that were meant to be valid
@@ -78,7 +78,6 @@ No agent worked in the runs of that change, so none of its findings shows a defe
 ## Directions, not decided
 
 - A lookup of the references the grader can run before it finishes, or a lookup that accepts a quote with the log's JSON around it. Either would have to keep a wrong reference from passing.
-- `submit` or `check` says that a file of observations holds violations.
 - The prepared folder holds the fixture file an assertion compares with, or the check in code that compares it settles that assertion without a grade.
 - A small command in the repository that starts grading sessions as the results describe, with the sentence on helper files in its brief or with a temporary folder inside the grader's folder.
 

@@ -4762,6 +4762,32 @@ def read_grades(path, root, state, entry, earlier=()):
     return grades
 
 
+PREPARED = "prepared"                    # in a run: the records of its preparations for a grader, and nothing else
+SUBMITTED = "submitted"                  # in a run: a folder for each submitted assessment, by the name of its folder
+VIOLATIONS_FILE = "observations.json"    # the grader's record, beside the `grades.json` of the same assessment
+PREPARATION_FIELDS = {"run": str, "folder": str, "kept": bool, "case": str, "requirements": list,
+                      "requirements_sha": str, "guide": str}    # `prompts` came later and is not asked for
+
+
+def read_preparation(root, name, run_id):
+    """The record of the preparation of this run for a grader's folder called `name`, and None; or None, and why it
+    is not established that the run was prepared for one. Another file in its place is never taken for it."""
+    path = os.path.join(root, PREPARED, name + ".json")
+    if not os.path.lexists(path):
+        return None, "the run has no record of a preparation for a folder called %s: there is no %s" % (name, path)
+    try:
+        with open(path, encoding="utf-8") as f:
+            record = json.load(f)
+    except (OSError, ValueError) as error:
+        return None, "%s cannot be read as the record of a preparation: %s" % (path, error)
+    if not isinstance(record, dict) or "expected_output" not in record or any(
+            not isinstance(record.get(field), kind) for field, kind in PREPARATION_FIELDS.items()):
+        return None, "%s is not the record of a preparation" % path
+    if record["run"] != run_id:
+        return None, "%s is the record of a preparation of another run (%s)" % (path, record["run"])
+    return record, None
+
+
 def evidence_path(root, state, given):
     """The recorded file a reference leads to, or why it leads nowhere that counts."""
     real_root = os.path.realpath(root)
@@ -4861,3 +4887,105 @@ def verify_reference(root, state, ref):
         return Reference(ref, "ambiguous", "%s: %s ambiguous, at lines %s" % (
             given, shown, ", ".join(map(str, lines))))
     return Reference(ref, "found", "%s: reference found at line %d: %s" % (given, lines[0], shown))
+
+
+def violations_beside(path):
+    """The grader's record that lies beside the file of grades at `path`, or None. Only a file named `grades.json` has
+    a place for one: in `prepared/`, where an earlier version put its copies, a name beside another means nothing."""
+    if not path or os.path.basename(os.path.realpath(path)) != "grades.json":
+        return None
+    record = os.path.join(os.path.dirname(os.path.realpath(path)), VIOLATIONS_FILE)
+    return record if os.path.lexists(record) else None
+
+
+def _assessment_of(root, state, folder):
+    """What the record in `folder` has to name as its `run` to belong to the grades beside it, and None; or None, and
+    why nothing establishes that. The grades lie in the run itself, or are those of a submitted assessment."""
+    root = os.path.realpath(root)
+    if folder == root:
+        return state["run_id"], None
+    if os.path.dirname(folder) == os.path.join(root, SUBMITTED):
+        name = os.path.basename(folder)
+        _, why = read_preparation(root, name, state["run_id"])
+        return (None, why) if why else (name, None)
+    return None, "nothing establishes which assessment it belongs to, because it lies neither in the run's folder nor " \
+                 "in that of a submitted assessment"
+
+
+def _recorded_violations(root, state, record_path):
+    """The list of violations in the record, and None; or None, and why the record cannot be used."""
+    expected, why = _assessment_of(root, state, os.path.dirname(record_path))
+    if why:
+        return None, "%s: %s" % (record_path, why)
+    try:
+        with open(record_path, encoding="utf-8") as f:
+            record = json.load(f)
+    except (OSError, ValueError) as error:
+        return None, "%s cannot be read as JSON: %s" % (record_path, error)
+    if not isinstance(record, dict):
+        return None, "%s holds no JSON object" % record_path
+    if record.get("run") != expected:
+        return None, "%s was written for another assessment: its `run` is %r, not %r" % (
+            record_path, record.get("run"), expected)
+    if not isinstance(record.get("violations", []), list):
+        return None, "%s: `violations` is no list" % record_path
+    return record.get("violations", []), None
+
+
+def _filled(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _violation_entry(root, state, given):
+    """One entry of the list: a report where it says what was violated or names a requirement, with the lookup of its
+    references and what is missing from it or could not be established."""
+    if not isinstance(given, dict) or not (_filled(given.get("violation")) or _filled(given.get("requirement"))):
+        return {"report": False, "given": given}
+    listed = given.get("refs") if isinstance(given.get("refs"), list) else []
+    refs = [verify_reference(root, state, ref) for ref in listed]
+    invalid = sum(ref.status == "invalid" for ref in refs)
+    missing = [name for name, field in (("requirement", "requirement"), ("violation", "violation"),
+                                        ("explanation", "evidence")) if not _filled(given.get(field))]
+    if not refs:
+        missing.append("references")
+    elif invalid:
+        missing.append("a reference that resolves (%d of %d does not)" % (invalid, len(refs)))
+    return {"report": True, "given": given, "refs": [ref._asdict() for ref in refs], "missing": missing}
+
+
+def _outside_statement(record, why, reported, no_report):
+    """What stands beside the verdict. It says what was recorded, never what the run shows."""
+    if record == "none":
+        return "there is no record of violations from a grader"
+    if record == "unusable":
+        return "the record of violations cannot be used: %s" % why
+    if not reported and not no_report:
+        return "no violation was recorded"
+    said = "%d violation%s reported by the grader, not verified, not counted for the verdict" % (
+        reported, "" if reported == 1 else "s") if reported else "no violation was reported"
+    if no_report:
+        said += "; %d %s no report" % (
+            no_report, "entry of the record conveys" if no_report == 1 else "entries of the record convey")
+    return said
+
+
+def outside_assertions(root, state, path):
+    """What the grader whose grades lie at `path` recorded as violations no assertion is about, as a result stores it.
+
+    It decides nothing: `assess` and `verdict` never call it. Whatever goes wrong here, an error of this code included,
+    makes the record one that cannot be used, and never costs the check its verdict."""
+    record, why, entries = "none", None, []
+    try:
+        record_path = violations_beside(path)
+        if record_path:
+            listed, why = _recorded_violations(root, state, record_path)
+            record = "unusable" if why else "available"
+            entries = [_violation_entry(root, state, given) for given in listed or []]
+            json.dumps(entries, ensure_ascii=False).encode("utf-8")      # what a result could not store is unusable
+    except Exception as error:      # noqa: BLE001 -- any error, by design
+        record, why, entries = "unusable", "reading it failed with %s: %s" % (
+            type(error).__name__, ascii(str(error))), []
+    reported = sum(entry["report"] for entry in entries)
+    no_report = len(entries) - reported
+    return {"statement": _outside_statement(record, why, reported, no_report), "record": record, "why": why,
+            "reported": reported, "no_report": no_report, "entries": entries}
