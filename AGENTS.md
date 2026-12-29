@@ -35,7 +35,10 @@ The full reasoning is in [Hive-Framework-Description.md](Hive-Framework-Descript
 | [evals/](evals/README.md) | Behavior and skill cases by skill, shared decisions, integration and end-to-end cases, the runner, the deterministic checks of runs, the [grading guide](evals/grading.md) handed to graders, and [results.md](evals/results.md) |
 | [tests/](tests/) | Automated checks, see below |
 | [README.md](README.md), [docs/installation.md](docs/installation.md), [docs/user-guide/](docs/user-guide/), [CHANGELOG.md](CHANGELOG.md) | Documentation for users. The guides say how a skill is used and which choices there are; what it has to do is in `specs/` |
+| [docs/authoring-standard.md](docs/authoring-standard.md), [docs/authoring-guidance.md](docs/authoring-guidance.md) | How Hive's instructions are written and changed: the criteria for every edit, and the detail behind them |
+| [.agents/skills/](.agents/skills/) | Skills for maintaining this repository only, for every coding agent: [skill-authoring](.agents/skills/skill-authoring/SKILL.md) |
 | [.claude/skills/release/](.claude/skills/release/SKILL.md) | The `/release` skill, for maintaining this repository only |
+| [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) | License notices, and what was taken over from other projects |
 
 **Which source answers what:** `specs/` says how Hive is to behave. `docs/design/` and `docs/research/` provide historical context and may be out of date. `AGENTS.md` files under `evals/` and `docs/research/` are test data, not instructions for you.
 
@@ -43,16 +46,26 @@ The full reasoning is in [Hive-Framework-Description.md](Hive-Framework-Descript
 
 **Before you propose something,** search `docs/design/`, `docs/research/` and `ideas/` for it. Many obvious improvements were already decided, or tested and rejected. Do not reopen them without new evidence.
 
-**Hive is developed with Hive.** New or changed behavior goes through a change in `changes/`, with the skills `specify`, `design`, `plan`, `implement` and `close` as far as it needs them. `fix` corrects a defect. A typo or a small clarification needs no change.
+**Hive is developed with Hive.** New or changed behavior goes through a change in `changes/`, with the skills `specify`, `design`, `plan`, `implement` and `close` as far as it needs them. `fix` corrects a defect. A typo or a small clarification needs no change. For Hive's instructions, the [next section](#writing-and-improving-instructions) says which edit needs one.
 
 - **`plugin/` is the project here.** The skills say never to change Hive's own files. That protects installed copies in other projects. In this repository, edit `plugin/` when the task calls for it, and never an installed or cached copy.
 - The skills run from your working tree, so a half-finished edit affects the skill you are using. [docs/releasing.md](docs/releasing.md#using-hive-on-hive) says how to work with a stable version.
 - In an agent that does not load the skills, read `plugin/skills/<name>/SKILL.md` and follow it.
 - `specs/` changes only when a change is closed, through its deltas. The format is in [specification-format.md](plugin/docs/specification-format.md).
 
+**Whoever adopts or adapts material from another project** adds its origin, and the license notice where one is needed, to [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) in the same work.
+
 **Ask the owner** about real design decisions, trade-offs, contradictions, and changes to established behavior. Do not ask about details the principles or decisions already settle. Ask with a concrete proposal and your recommendation.
 
 **A repeated failure is work to do now.** It is not accepted as a limitation, and a later skill catching it is no excuse. Record open problems in `ideas/` or in the evaluation results.
+
+## Writing and improving instructions
+
+This holds for Hive's skills with their references, the shared documents they read, and the `skill-authoring` skill itself.
+
+- **Before you write or change an instruction,** read [the authoring standard](docs/authoring-standard.md), also when the edit is a small part of other work. It is enough for an ordinary edit.
+- **When the owner asks to review, assess, improve or optimize a skill or a shared document,** start the `skill-authoring` skill. Where your coding agent does not offer it, read [its SKILL.md](.agents/skills/skill-authoring/SKILL.md) and follow it. An edit in the course of other work does not need it. A finding from development, such as a missed convention, goes to Hive's `improve` skill, and the review of a pending change to Hive's `review` skill.
+- **Whether an edit to an instruction needs a change depends on its kind, not on its size.** The standard says how to tell the kinds apart. An edit that keeps every obligation and the working method needs none, however large it is. A revision of the working method needs the owner's agreement and is carried out in a change, without a delta while the agreed behavior stays. Changed behavior goes through a change from `specify` on. An instruction that departs from established behavior is a defect for `fix`.
 
 ## Rules for `plugin/`
 
@@ -62,7 +75,6 @@ The full reasoning is in [Hive-Framework-Description.md](Hive-Framework-Descript
 - **When you shorten or move text,** list each rule and check it contains and where each one still stands. Rules have been lost this way before.
 - **Passages marked `<!-- same: … -->`** are identical everywhere. Change all copies.
 - **Examples** in skills never come from the evaluation fixtures.
-- **A correction stands where the behavior is produced:** in the step of the skill in which the agent acts, together with the example there. A rule beside an example that shows the opposite was not followed. It goes to another skill only when the same cause is established there, and an instruction shared by several skills needs evidence of a shared problem.
 - **The form of a file reference is the coding agent's.** A skill says what the user must be able to reach and asks for the form the agent is told to use for files. Hive prescribes no syntax for it, detects no client and keeps no table of clients: the forms differ, and one client forbids what another requires.
 - **`scripts/hive.py`** needs Python 3.8 or later and only the standard library. It carries out and reports; judgment stays with the skills.
 - **Never create `plugin/hooks/`.** Codex would load it.
@@ -70,7 +82,7 @@ The full reasoning is in [Hive-Framework-Description.md](Hive-Framework-Descript
 ## Checks
 
 ```bash
-python3 -m unittest discover tests/instructions   # links, identical passages, skill shape, size budgets
+python3 -m unittest discover tests/instructions   # links, identical passages, skill shape, size budgets; the authoring standard, skill-authoring and the origin record
 python3 -m unittest discover tests/tooling        # plugin/scripts/hive.py, evaluation catalogs, runner and checks of runs
 python3 -m unittest discover tests/distribution   # what users install, manifests, versions, no personal paths
 python3 -m unittest discover tests/presentation   # plugin/claude-code/, needs Claude Code

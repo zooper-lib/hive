@@ -231,7 +231,7 @@ The following commands run from the repository root.
 
 | Command | Coverage | Runs in CI |
 | --- | --- | --- |
-| `python3 -m unittest discover tests/instructions` | Links, shared passages, skill structure and size budgets | Yes |
+| `python3 -m unittest discover tests/instructions` | Links, shared passages, skill structure and size budgets; the authoring standard, `skill-authoring` and the origin record | Yes |
 | `python3 -m unittest discover tests/tooling` | The specification script, evaluation catalogs, the offline runner and the checks of runs with their negative controls | Yes |
 | `python3 -m unittest discover tests/distribution` | Plugin contents, manifests and versions, and no personal path in any tracked file | Yes |
 | `python3 -m unittest discover tests/presentation` | The Claude Code presentation module | No |

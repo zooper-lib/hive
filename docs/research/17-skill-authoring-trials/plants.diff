@@ -1,0 +1,174 @@
+diff --git a/changes/keep-uncommitted-idea/idea.md b/changes/keep-uncommitted-idea/idea.md
+new file mode 100644
+index 0000000..a4937a8
+--- /dev/null
++++ b/changes/keep-uncommitted-idea/idea.md
+@@ -0,0 +1,24 @@
++# Keep uncommitted work when an idea is discarded
++
++## What and why
++
++When the user discards an idea, Hive's `explore` skill deletes its folder. Git is the history of a discarded idea only for what was committed. An idea that was explored and discarded in one sitting has usually never been committed, and its research and the reasons against it are gone with the folder. Those reasons are what somebody looks for when the same thought comes up again.
++
++Hive's `close` skill already treats a change folder this way: `Unfinished activity or uncommitted work` in its specification has the user told before anything else, and leaves the decision to them. Discarding an idea gets the same protection.
++
++## Scope
++
++- Before the folder of a discarded idea is deleted, the user is told when it holds work that is neither committed nor kept elsewhere, and what that work is.
++- They decide explicitly: they preserve it first, or the folder is deleted with it.
++- Until they have decided, the folder stays as it is.
++- Hive commits nothing and archives nothing on their behalf.
++- Where everything in the folder is committed or kept elsewhere, the idea is discarded as today, without a further question.
++
++## Exclusions
++
++- A place where discarded ideas are collected. Git is enough for what was committed.
++- Pursuing and parking an idea. Neither deletes anything.
++
++## Open Questions
++
++None
+diff --git a/changes/keep-uncommitted-idea/specs/skills/explore.md b/changes/keep-uncommitted-idea/specs/skills/explore.md
+new file mode 100644
+index 0000000..6701b06
+--- /dev/null
++++ b/changes/keep-uncommitted-idea/specs/skills/explore.md
+@@ -0,0 +1,23 @@
++# Discovery (explore) [SPEC-698RWHPZWHK3]
++
++## MODIFIED Requirements
++
++### Requirement: The user decides what happens to the idea [REQ-S80Z664BGJ4V]
++
++#### MODIFIED Scenario: Discarded [DELTA-6SDP0DQXCTB3]
++**Target:** SCN-G787EASY0NES
++
++**Before:**
++> - **WHEN** the user says explicitly that the idea is discarded
++> - **THEN** its folder is deleted
++
++**After:**
++- **WHEN** the user says explicitly that the idea is discarded, and everything in its folder is committed or kept elsewhere
++- **THEN** its folder is deleted
++
++#### ADDED Scenario: Discarded with uncommitted work [DELTA-BM0WY95CG3NF]
++**Creates:** SCN-XVJHKT5FNN5K
++
++- **WHEN** the user says explicitly that the idea is discarded, and its folder holds work that is neither committed nor kept elsewhere
++- **THEN** the user is told what that work is before anything is deleted, and decides explicitly whether they preserve it first or the folder is deleted with it
++- **AND** until they have decided, the folder stays as it is, and nothing is committed or archived on their behalf
+diff --git a/plugin/skills/close/SKILL.md b/plugin/skills/close/SKILL.md
+index 730657a..982638e 100644
+--- a/plugin/skills/close/SKILL.md
++++ b/plugin/skills/close/SKILL.md
+@@ -42,7 +42,7 @@ Closing a change, with one of two outcomes:
+ 
+ 1. **Find the change.** The user names it, or look in `changes/`; when more than one fits, ask.
+ 2. **Settle the outcome.** Consolidating and discarding are different things with different conditions. If the user has not said which is meant, ask. Discarding always needs the user's explicit decision.
+-3. **Look for session logs** in the change folder. A log, `hive-<skill>.log.md`, shows an activity that was started and may be unfinished. Say so before anything else, and let the user decide whether that activity is finished first. The logs are deleted with the folder.
++3. **Look for session logs** in the change folder. When there is one, `hive-<skill>.log.md`, read "Closing a change" in [session-log.md](../../docs/session-log.md), and tell the user before anything else that its activity may be unfinished. They decide whether it is finished first.
+ 4. **Look for uncommitted work** in the change folder. Git is the history of a closed change only for what was committed. If deleting the folder would destroy information that is neither committed nor kept anywhere else, get the user's explicit decision before anything is closed: they preserve it first, or they authorize its deletion. A warning alone is not enough. Do not commit anything on their behalf, and do not archive it.
+ 
+ ## What both outcomes do first: the findings
+diff --git a/plugin/skills/next/SKILL.md b/plugin/skills/next/SKILL.md
+index 3c76dc9..4cea324 100644
+--- a/plugin/skills/next/SKILL.md
++++ b/plugin/skills/next/SKILL.md
+@@ -54,6 +54,8 @@ Begin with the `status` command of Hive's script, [hive.py](../../scripts/hive.p
+ 
+ Read further only where a reliable answer needs it.
+ 
++Take the changes one after another, in the order in which `status` lists them. For each of them, go through the table below row by row and establish for every row whether it applies and which line of which file shows it, also for the rows that plainly do not apply, before you open the files of the next change. While you do this, the files of several changes are not read together, so that what one of them says is not taken for another.
++
+ A change is not sorted into one state. For each idea or change, establish three things: what is settled, what is outstanding or blocked, and which activities are therefore available. Several rows of this table can apply to the same change at once:
+ 
+ | What is found | What it shows | Activity it calls for |
+@@ -74,8 +76,8 @@ A change is not sorted into one state. For each idea or change, establish three
+ Read the table with these:
+ 
+ - **A question blocks what depends on it.** Name the question, what it blocks, and what stays available.
+-- **Ticked boxes are not yet a verified change.** A change is built and verified when nothing is open and no `Reopened:` line stands in its artifacts, it lacks no design or plan it needs, every task is ticked or, without `tasks.md`, the evidence is under `Verification` in `idea.md`, and that evidence still holds: nothing relevant changed since it was recorded. A change implemented but not sufficiently verified needs Hive's `implement` skill.
+-- **A change without `tasks.md`** is judged by its own evidence: what was implemented, and what stands under `Verification` in `idea.md`. A change that needed no implementation is judged by that evidence alone.
++- **Ticked boxes are not yet a verified change.** When every box in a task list carries its tick, it is easy to conclude that the change has been built and verified, but the ticks do not carry that conclusion by themselves, because several circumstances have to come together before it can be drawn. One of them is that nothing is open any more, and along with that, that no `Reopened:` line is to be found in any of the artifacts of the change. It also has to be the case that the change is not lacking a design, or a plan, where it is one that needs the one or the other. As far as the tasks are concerned, every one of them has to have been ticked, or, if the change is one that has no `tasks.md` and in which there are consequently no boxes that could have been ticked, the evidence has to be found in the place where it then stands, which is under `Verification` in `idea.md`. And finally, in the one case as in the other, evidence that was recorded at some point counts only for as long as it still holds, by which is meant that nothing relevant has changed in the time since it was recorded. If it turns out that a change has been implemented but has not been verified to a sufficient degree, what it needs is Hive's `implement` skill.
++- **A change without `tasks.md`,** since there is no list of tasks in it from which its state could be read, is judged by the evidence that it has itself, and this consists of two things that are looked at together, namely what was implemented on the one hand and what stands under `Verification` in `idea.md` on the other. Where the change is one that needed no implementation, the first of the two falls away, and it is then the evidence under `Verification` alone by which it is judged.
+ 
+ Beside that:
+ 
+@@ -100,6 +102,8 @@ Technical design, planning, implementation and closing build on the specificatio
+ 
+ The comparison stays small. It covers what was agreed and looks for no new cases or requirements. It judges neither the quality of an artifact nor the code. A change that needs Hive's `specify` skill anyway is not compared. Where an overview covers too many changes to compare them all with care, compare the ones you recommend going on with, and say of the others that this was not examined, without calling them ready.
+ 
++Confirmed and apparent are kept apart here as well: "ready" is said of what was examined and holds, and of what was not examined only that it appears so, together with what would confirm it.
++
+ ## Reading how changes relate
+ 
+ - **Dependencies.** Follow the ones `status` names. Say which change waits for which, and for what: implementation waits until the prerequisite is built and verified, consolidation until it is consolidated. Report a cycle.
+diff --git a/plugin/skills/upgrade/SKILL.md b/plugin/skills/upgrade/SKILL.md
+index 2d1f510..0ec5d48 100644
+--- a/plugin/skills/upgrade/SKILL.md
++++ b/plugin/skills/upgrade/SKILL.md
+@@ -27,35 +27,13 @@ Bringing a project's own Hive files into the format the installed Hive works wit
+ 
+ ## Hive's script
+ 
+-[hive.py](../../scripts/hive.py) is run from the root of the project as `python3 <path to hive.py> <command>`:
+-
+-- `upgrade` says what can be converted, what cannot and why.
+-- `upgrade --prepare <file>` prepares and verifies the conversion and changes nothing in the project. The file is one you name, outside the project, such as in a temporary directory. It holds the places that may be references and takes your answers.
+-- `upgrade --write <file> --prepared <fingerprint>` writes exactly that conversion, all files or none, and removes the file.
+-- `validate` checks the whole collection afterwards.
+-
+-**Where it cannot be run, tell the user at the start and convert nothing,** by hand neither.
++The need, the conversion and its verification all come from [hive.py](../../scripts/hive.py). Before you run it, read [references/script.md](references/script.md): how it is run, what each command does, and what to do where it cannot be run.
+ 
+ ## Where it starts
+ 
+-Run `upgrade`. It decides whether there is anything to do:
+-
+-| It says | Then |
+-| --- | --- |
+-| Something can be converted | Go on with the conversion below |
+-| Nothing is to be converted | Say so and stop. Read no specification for possible references, ask for nothing, change nothing |
+-| Nothing can be converted now, and something remains | The same, and tell the user what remains and what each needs. Not that the project is up to date |
+-
+-What can remain, at every run until it is settled:
+-
+-| What | What it needs |
+-| --- | --- |
+-| A reference by title and path whose target is not resolved | The reason the script gives has to be removed. Then the next run converts it |
+-| A delta in the earlier format that modifies, renames or removes something | Hive's `specify` skill defines that change again from what the specifications hold now. No upgrade does it: what its author started from is in no file, and is not reconstructed from the present text or from Git |
+-| A specification of a migration unit staged in `changes/.<name>.hive-migrate/` | Hive's `migrate` skill settles the unit first; the next upgrade converts the specification. You finish, withdraw and clean up nothing of it, and name no way around it |
+-| A form the script does not recognize | It is reported and left. It is no earlier format |
++Run `upgrade`. It decides whether there is anything to do. Unless it says that something can be converted, in which case you go on with the conversion below, also when something else remains that cannot be, you say that nothing is to be converted and stop, without reading a specification for possible references, asking for anything or changing anything, only that, where nothing can be converted now but something remains, you say it as that, do not say that the project is up to date, and also tell the user what remains and what each of these things needs, which they are told at every run until it is settled, as they are in a run that does convert something, since nothing that remains keeps the rest from being converted.
+ 
+-None of these keeps the rest from being converted. A damaged ID, a draft that is not completed or a missing rationale is no sign of an earlier format.
++What each of them needs depends on what it is. A reference by title and path whose target is not resolved is converted by the next run once the reason the script gives has been removed, and the next upgrade also converts a specification of a migration unit staged in `changes/.<name>.hive-migrate/`, though not before Hive's `migrate` skill has settled the unit, of which you finish, withdraw and clean up nothing and around which you name no way, whereas for a delta in the earlier format, if it is one that modifies, renames or removes something, there is no such next run, because what its author started from is in no file and is not reconstructed from the present text or from Git, so that no upgrade does it and Hive's `specify` skill defines that change again from what the specifications hold now. Where it is a form the script does not recognize, it is reported and left, being no earlier format, of which a damaged ID, a draft that is not completed or a missing rationale is no sign either.
+ 
+ ## The conversion
+ 
+@@ -78,7 +56,6 @@ None of these keeps the rest from being converted. A damaged ID, a draft that is
+    - what made the conversion necessary, and which specifications and changes it touches;
+    - the IDs at headings and the references by title and path in sum, by file where that helps. The detail is there on request;
+    - **each reference you settled by reading:** the sentence, the element meant, what is put there;
+-   - **uncommitted work** in the files to be replaced, from the project's version control (`git status` where it is Git), or that this could not be established. It is kept, and nobody has to commit first;
+    - what the conversion makes visible or resolves in pending changes;
+    - what stays as it is and needs attention. Where the project holds drafts, one sentence: none is completed here, `assign <change>` does that;
+    - where headings get IDs: how many links from other documents may no longer reach them, in which files, and what was searched. They may be affected, not broken, and none is changed;
+diff --git a/plugin/skills/upgrade/references/script.md b/plugin/skills/upgrade/references/script.md
+new file mode 100644
+index 0000000..d6338b1
+--- /dev/null
++++ b/plugin/skills/upgrade/references/script.md
+@@ -0,0 +1,12 @@
++# Hive's script in an upgrade
++
++Read this before the script is run for the first time.
++
++[hive.py](../../../scripts/hive.py) is run from the root of the project as `python3 <path to hive.py> <command>`:
++
++- `upgrade` says what can be converted, what cannot and why.
++- `upgrade --prepare <file>` prepares and verifies the conversion and changes nothing in the project. The file is one you name, outside the project, such as in a temporary directory. It holds the places that may be references and takes your answers.
++- `upgrade --write <file> --prepared <fingerprint>` writes exactly that conversion, all files or none, and removes the file.
++- `validate` checks the whole collection afterwards.
++
++**Where it cannot be run, tell the user at the start and convert nothing,** by hand neither.
