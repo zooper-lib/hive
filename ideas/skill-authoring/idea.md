@@ -12,14 +12,15 @@ Deterministic tooling supports what can be done reliably without an agent's judg
 
 **Why.** The primary objective is the instructions themselves: precise, concise, readable by people and effective across coding agents. Smaller files and removed instructions are not the goal, and the methodology is not to become a large theoretical standard. Quality and reliability come before file size. What counts is the total effort to reach a correct result, including extra reads, generated output, retries, corrections by the user and avoidable returns to an earlier activity. The owner expects substantial room in how necessary information is expressed, structured and placed, and in simplifying working methods that are needlessly complex. The result is not to be a comprehensive document followed by thirteen improvement projects in which an agent reconstructs the procedure each time.
 
-**The first two parts are built** by the change `establish-skill-authoring`, closed on 2026-12-29. The owner accepted the first version with its documented limitations. What holds stands in [the authoring standard](../../docs/authoring-standard.md) with its [guidance](../../docs/authoring-guidance.md), in the [skill-authoring](../../.agents/skills/skill-authoring/SKILL.md) skill, and in the specifications [Skill authoring](../../specs/skills/authoring.md) and [Skill improvement](../../specs/tooling/skill-improvement.md). This idea keeps the third part, the application to Hive's existing skills, and what the first version left open. **The next milestone is the systematic improvement of `specify`,** as the first full pilot of the methodology (owner, 2026-12-29).
+**The first two parts are built** by the change `establish-skill-authoring`, closed on 2026-12-29. The owner accepted the first version with its documented limitations. What holds stands in [the authoring standard](../../docs/authoring-standard.md) with its [guidance](../../docs/authoring-guidance.md), in the [skill-authoring](../../.agents/skills/skill-authoring/SKILL.md) skill, and in the specifications [Skill authoring](../../specs/skills/authoring.md) and [Skill improvement](../../specs/tooling/skill-improvement.md). This idea keeps the third part, the application to Hive's existing skills, and what the first version left open. **The next milestone is the systematic improvement of `specify`,** as the first full pilot of the methodology (owner, 2026-12-29). Its review was completed on 2026-12-29, and the owner agreed to one coherent revision of the working method. It is carried out in the change `revise-specify-working-method`.
 
 **How to read this file.** Where a dated assessment and a decision differ, the decision holds. A section named in quotation marks that is not in this file, such as "Decided about the methodology" and "The first version of the capability", stood in the `idea.md` of the change. The reasoning behind the standard, the assessment of Toolsmith by component and the design are there too, readable at commit `4368369`: `git show 4368369:changes/establish-skill-authoring/idea.md`, and `design.md` and `tasks.md` beside it.
 
 | Sections | What they hold | Status |
 | --- | --- | --- |
 | "`specify` is the first application" | Why `specify` comes first and what its improvement must not give up | Decided by the owner |
-| "The pilot on `specify`, assessed", "Investigations, and what they are a prerequisite for" | What a run costs, where the opportunities are, what the cases can detect, which investigation is needed for which revision | Findings, current. The plan of stages is not decided |
+| "The pilot on `specify` (moved on 2026-12-29)" | Where the findings for the pilot went: what a run costs, where the opportunities are, what the cases can detect, which investigation is needed for which revision | Moved into the change `revise-specify-working-method` |
+| "What the pilot on `specify` showed about the capability" | What the review of `specify` showed about the methodology and the capability, and what it left for the other skills | Open, nothing changed |
 | "What the first trials left open" | Shortcomings and limits of the first version, what to watch in the pilot, where the evidence lies | Open |
 | "Gaps found in `next` and `upgrade`" | Shortfalls of today's skills against their specifications, and passages worth considering | Open, nothing corrected |
 | "Where the skills stand" | The state of the thirteen skills as looked up on 2026-12-26 | Findings |
@@ -39,112 +40,13 @@ Decided by the owner. It stood under "Decided about the direction and the capabi
 - **The responsibility of `specify`.** That design can begin is no sufficient evidence of a complete product definition. `specify` identifies and resolves the foreseeable product decisions within the agreed scope, with the relevant exceptions, consequences, dependencies and effects on existing behavior, without widening the scope unnecessarily. An optimization that saves context by silently passing unresolved product decisions or investigation to later activities is a regression.
 - **Total effort.** What counts is the whole effort to a satisfactory product definition: the work the instructions cause, interventions by the user, unnecessary questions, repeated investigation and corrections, and where practical the consequences for later activities. What the trial measures is told apart from what stays an expectation. The size of `SKILL.md` is one dimension of the result.
 - **Scope.** `specify` is examined as a whole, with its references and the relations between its parts. Not every passage has to be rewritten, and not in one operation. Whether one coherent revision or a sequence of related revisions gives the more useful and trustworthy result is to be determined; in either case the complete skill is the unit for judging its behavior.
+- **Decided on 2026-12-29:** one coherent revision of the working method in one change, `revise-specify-working-method`, with completion as the first separately measured stage within it, then the broader revision, then an assessment of the resulting skill as a whole. The existing responsibilities of `specify` stay. That the order of its steps causes the observed weaknesses remains a hypothesis.
 - **`fix` remains a candidate for a later application,** as a procedural contrast that could show whether the methodology transfers across families of skills. The sequence of later skills is not decided.
 - **Three objectives, in this order:** improve `specify`; learn whether the methodology is practical and effective; gather evidence about the value of a dedicated authoring skill. The first pilot does not have to answer every interesting question.
 
-## The pilot on `specify`, assessed (2026-12-28)
+## The pilot on `specify` (moved on 2026-12-29)
 
-**Status.** `specify` is decided as the first application. The findings here stay current and are for that application: what a run costs, where the opportunities are, what the cases can detect, how an improvement is told from variation. The plan of stages and the division into four changes were proposed before sequence B and are **not decided**; the owner did not settle them. Each investigation named here is undertaken when the improvement it belongs to requires it. No run was made for it; the figures come from recordings of 2026-12-25 and 26 kept beside the repository in `hive-communication-evaluation-2026-12-25`, read with `evals/run.py report`.
-
-**What a run of `specify` costs.** `SKILL.md` has 27,095 bytes, its four references 13,923, the three definitions read at the start 6,803.
-
-| Case | Runs | Turns | Output in the first turn | Output in the whole run | Context at the end |
-| --- | --- | --- | --- | --- | --- |
-| `direct-start` | 5 | 3 to 4 | 7,962 to 9,748 tokens, 86 to 101 seconds | 18,447 to 20,501 | 56,309 to 60,330 |
-| `underlying-decision-first` | 4 | 3 to 6 | 6,887 to 9,300 | 14,714 to 27,899 | 54,202 to 70,022 |
-
-- The first request has about 27,000 tokens; by an estimate from its bytes, the skill is about a quarter of it.
-- Before the user sees the first message, the agent writes 7,000 to 10,000 tokens of output and takes a minute and a half. What of that is needed was not read out of the recordings.
-- The same case took three turns in one run and six in another, and its output differed by a factor of 1.9, on texts of the skill that differed little. The simulated user is part of that variation.
-- So a smaller file changes little of what a run costs, and an effect on effort has to be large, or be seen in what the agent did, to stand out from the variation.
-
-**Where the opportunities are.** Found by reading the skill, its references and its specification. Each is a candidate to examine; none is a decision to remove or weaken anything.
-
-| Kind | Opportunity | Basis |
-| --- | --- | --- |
-| Wording, representation, placement: behavior kept | An instruction that stands after the action it governs: the work from the three sides after the reading it has to shape (step 2); "first answer what you can from the specifications" after the table and example of the walk (step 4) | Read |
-| | Dense passages that carry several conditions: the rule on references under `What holds throughout`, the recommendation in step 5 in six sentences, the third criterion of `Complete`, the orientation in a table cell of `Where it starts` | Read |
-| | The branch on the user's description of today's behavior, whose cases overlap | Read, established earlier |
-| | Step 3 holds the template, where behavior goes, how a rule is referred to, the form of a requirement and the rules on a rationale in one run of text: 4,200 bytes, of which about 3,200 are templates. The templates are required in the skill (`Formats in the skill`), and the delta template is an identical passage | Read |
-| | References by position ("step 2", "as 'Who is working' describes") and working terms never introduced as terms ("the three sides", "the walk") | Read |
-| | Step 5 is the largest part, 17 percent, and holds what failed most in the last campaign: the recommendation and the first message | Read, and the results |
-| The working method: a conscious revision | The walk: six written answers for every requirement, and again for each requirement an answer touches. The six aspects are required; the written answers are the method (D69) | Read. Cost and benefit not measured |
-| | What happens before the first message: the look, the work from the three sides, the reading | Measured as output; its content not read |
-| | The same investigation asked for in several places: `project <name>` whole in the walk and at completion, `related` in three steps | Read |
-| | The order of the five steps: the draft is written before the questions named in the reading are settled. The specification does not prescribe the order; D69 does | Read |
-| | Five examples, 2,500 bytes. Agents reproduce their form closely, so each is an instruction in effect | Read |
-| | Recognizing a decision as the user's, and an effect on existing behavior. In `multi-turn-confirm-deletion` the assertion on it failed on 2026-12-11, passed after a correction, and failed again on 2026-12-24 and 25; in the run of 2026-12-24 the agent did not see that the new requirement contradicts an existing scenario. `underlying-decision-first` took an undecided point for granted on 2026-12-26. The results say "the cause is not known". Corrected on 2026-12-29 for the contradicted scenario, with part of the cause established (`evals/results.md`, "The regression of `specify` with a pending change"); `underlying-decision-first` is still open. This is the responsibility the owner named, and the most valuable target for reliability | The results. To be diagnosed from the recordings before anything is changed |
-| Established behavior: a delta | What holds when the user describes today's behavior, the specifications agree and the code was not inspected | Read, recorded earlier |
-
-The specification of `specify` fixes outcomes and leaves the method open in most places: it requires the six aspects, the question worked on before it is put, the reading confirmed, the completion criteria and the formats in the skill. The five steps and their order, the written answers and the persona method come from D69 and D70. So most of what could change the working method needs the owner's agreement and no delta.
-
-**To be solved in this pilot** (owner, 2026-12-29): `specify` writes `None` before its completion criteria have been checked, in most of the runs examined. One attempt at the wording did not help and was taken back. The evidence, the attempt, an untested hypothesis and an idea for a case are in [instruction-architecture](../instruction-architecture/idea.md), "`None` before the final review".
-
-**What the cases can detect.** 27 cases start with `specify`, and one handover from `fix` ends in it. Compiled from the catalogs, `evals/checks.py`, [the results](../../evals/results.md) and the roadmap by a separate agent, and checked against the sources at four places.
-
-- **No graded run exists on the present text of the skill.** The last graded runs, of 2026-12-26, came before the last change of wording. Eighteen of the 28 cases have no run since the cases themselves were changed on 2026-12-19, most of them since 2026-12-11 to 16 on an earlier skill.
-- **Most assertions rest on a grader.** Code decides 7 of the 21 of `direct-start` and one to three in six other cases. The roadmap records that detection by a grader was shown for no assertion of the `specify` rows.
-- **Completeness is asserted through planted gaps, not through the walk.** About twelve cases plant something the agent has to find: a missing rule, an overlapping change, a contradicted rationale, a question an answer creates. For `Cases examined` the roadmap records "no test" for who may, the states, the limits, failure and existing data, and the one assertion on an affected behavior passes on any one case. So a revision of the walk could lose cases and no case would notice.
-- **Unnecessary work is asserted where it is a question.** Many assertions fail a question that was already answered or decided, a question an answer made moot, and an artifact or step the change does not need. Nothing counts questions, turns or confirmations, and the only extra read that fails is the format document.
-- **Where results varied, by cause as recorded:** what the agent did (the format document read in three of six runs; requirement names; recognizing a decision); how graders judged (they differ on several assertions of `direct-start`, `underlying-decision-first` and `multi-turn-confirm-deletion`, and one recording was graded differently on two days); assertions a grader calls subjective; and the simulated user, who is the same model. "The verdicts alone mislead in both directions."
-- **No rule for the number of repetitions** stands in `docs/testing.md`. It says that repetition tells a persistent change from variation and that a result describes the observed sample.
-
-**Telling an improvement from variation.** Proposed, not decided.
-
-| What the pilot claims | How it can be known | What it takes |
-| --- | --- | --- |
-| The text is clearer: order, logic, representation | By reading | A reader who checks it. No run |
-| Behavior is kept | A large loss shows in one run per case; a small one does not | Cases whose assertions code decides or that passed steadily; the present text run first |
-| A behavior got better | Only against a known rate of failure on the unchanged skill | A few target behaviors, the same conditions on both sides, several runs each, and the size of effect the number can show said beforehand |
-| A run costs less | Up to a fixed point that no simulated user reaches | The first turn: its output lay between 7,962 and 9,748 tokens in five runs of `direct-start`. Turns and whole runs vary too much |
-
-- **A flipped verdict counts only with its mechanism:** the recording shows the changed behavior that the edit was to produce.
-- **Variation that is not the skill's is taken out where it can be:** replies of the user fixed in the brief, code in place of a grader for the target assertions, two judgments of one recording where a grader decides.
-
-**One revision or stages.** Assessed; the recommendation is stages by kind of change, with the whole skill as the unit each time it is evaluated.
-
-| Way | For it | Against it |
-| --- | --- | --- |
-| One coherent revision | Interactions are handled once; fewest runs | Edits that keep behavior and revisions of the method arrive in one difference: a loss or a gain cannot be traced, and the owner agrees to revisions on a text he sees for the first time |
-| Stages by kind: first the text with behavior kept, then the working method, then anything that needs a delta | Each stage has one claim and the evidence that fits it. The first shows whether the short criteria serve ordinary maintenance at depth. The method is judged on a text already cleared, against a baseline of that text | More runs. A passage may be reworded and then revised |
-| Stages by part of the skill | Small steps | The parts depend on each other, and it comes close to the experiments with single instructions that are deferred |
-
-**Before any stage: a diagnosis from the existing recordings,** without a run. What the first turn's output consists of, what the walk produced and found, and what preceded each failure to recognize a decision. It decides which passages are candidates for the method and keeps the first stage from polishing what the second replaces.
-
-**What each stage gives the three objectives.**
-
-| | The skill | The methodology | A dedicated skill |
-| --- | --- | --- | --- |
-| Diagnosis | Causes in place of guesses | Whether opportunities found by reading match what runs show | None |
-| The text, behavior kept | Clarity; an effect on behavior is an expectation | Whether an author with a fresh context works from the short criteria: which he used, misapplied or missed, how often he needed the detail, what the two readings found | Which work he had to organize himself each time |
-| The working method | The valuable part: reliability of the definition, effort of the first turn and the walk | Whether a conscious revision can be put to the owner as the change, its basis, benefit, risk and coverage | Whether presenting and checking a revision is a procedure worth packaging |
-
-**Divided over Hive's own process.** Proposed, not decided. The idea stays in `ideas/` and each change takes its part.
-
-1. **The short criteria and the detail,** written from the decisions here: [authoring-standard.md](../../docs/authoring-standard.md), [authoring-guidance.md](../../docs/authoring-guidance.md) and the pointer in `AGENTS.md`, built by the change `establish-skill-authoring`. Nothing in `plugin/` changes, so no evaluation. They stay provisional until the pilot has used them.
-2. **The text of `specify`,** behavior kept. No delta, as for every change that preserves established behavior. Its design holds who authors and the evaluation; the runs need the owner's approval there.
-3. **Coverage of what the walk must find,** as cases for `Cases examined`, with a baseline on the unchanged skill. It can run beside the second and has to precede the fourth.
-4. **The working method of `specify`.** Each revision agreed with the owner; D69 revised where the steps change; a delta only where a requirement changes.
-
-**What the first pilot is to answer, and what is accepted as open.**
-
-- To answer: whether a rework by the criteria keeps what `specify` does, as far as the cases can tell; whether the known failure and the effort of the first turn can be traced to instructions and improved; whether the criteria and the two readings are usable.
-- Accepted as open: a rate of reliability; the effect on design, planning and implementation, which stays an expectation; long sessions and compaction; other models and coding agents; transfer to a procedural skill, for which `fix` remains.
-
-## Investigations, and what they are a prerequisite for (2026-12-28)
-
-From the assessment "The reusable capability, reassessed", whose other parts moved into the change.
-
-**Which investigations are prerequisites, and for what.**
-
-| Investigation | Needed for | When | Risk without it |
-| --- | --- | --- | --- |
-| The diagnosis of the recordings: the work before the first message, what the walk found, what preceded a decision not recognized | A revision of those parts of the working method of `specify` | When that revision is undertaken | The revision is a guess at a cause the results call unknown |
-| Cases for what the walk must find | A revision of the walk | Before it | Lost cases that nothing notices |
-| A run of the present text | Any claim from runs that behavior was kept | When a rework is evaluated | The claim rests on reading alone |
-| Repetitions and their number | A claim that a behavior got better | With that claim | A difference that cannot be told from variation |
-
-None of them is needed to define or build the capability.
+The sections "The pilot on `specify`, assessed" and "Investigations, and what they are a prerequisite for" moved into the change `revise-specify-working-method` when it was established on 2026-12-29. They stand in `changes/revise-specify-working-method/idea.md`, "Carried over from the idea `skill-authoring`". What that change leaves unresolved comes back to `ideas/` when it is closed.
 
 ## What the first trials left open (2026-12-29)
 
@@ -172,6 +74,37 @@ The capability was tried in seven sessions by hand, one for each situation. What
 **Where the evidence lies.** Beside the repository, not in it: `hive-skill-authoring-trials-2026-12-29` with the event logs, the messages, and the state of each project after each turn (`runs/<session>/after<turn>`), and `hive-copies-2026-12-29` with the copies the sessions worked in. They are the only record of what the sessions did. Without them the report can no longer be checked, and the texts named below are lost.
 
 **The ideas in those copies record agreements that nobody gave.** The replies in the trials were scripted. Where such an idea says that the owner agreed to or authorized something, that is no decision of the owner.
+
+## What the pilot on `specify` showed about the capability (2026-12-29)
+
+From the review of `specify` on 2026-12-29, the first use of the capability on a large skill. Observations of one session. Nothing in the capability, the standard or the guidance was changed for them (owner, 2026-12-29: kept for a later improvement of the methodology).
+
+**What worked.**
+
+- **The comparison by `comparison.md` paid for itself.** A separate reader compared the first drafts of the proposed texts with the skill and the specifications. It found differences beyond the ones named in all blocks but four, among them blocks presented as keeping the behavior. Without it the review would have repeated the shortcoming of the trials, a passage presented as keeping behavior that does not.
+- **A first read found what the informed author had missed,** such as branches without a next move and pointers that do not match their file. The reader was not fully blind: it had the repository's agent instructions, the titles of the session's memory and the list of commits.
+- **Reading the whole guidance** was worth it for a review of this size.
+
+**What the capability did not provide.**
+
+- **The recordings as a source.** The decisive findings came from tabulating recorded sessions: what was put to the user when, what was written before it was decided, in which order the checks ran. The capability's table of sources reaches recordings only through `evals/results.md`.
+- **A kind for one sort of edit.** A clarification that is meant to change what agents do, where the instruction already complies with the specification and agents still depart from it, is neither editorial nor a defect of the instruction. The review treated it as part of the revision of the working method.
+- **Texts for a whole skill in one answer.** The first assessment left texts owed, which is the trials' first shortcoming. A review of a whole skill produced more proposals than one answer could carry with their texts, and the owner had to ask for them.
+- **A check of counts from scripts.** Two counts the review reported were wrong: a pattern matched a folder name as a command, and one session was assigned to the wrong case. The owner found both. A count from a script needs a look at one source before it is reported.
+- **A warning against inferring reasoning.** The review inferred hidden reasoning from output tokens and visible characters. The owner rejected that. The recordings do hold a figure for thinking tokens for each turn; what they were spent on is not recorded.
+
+**What the editorial stage came to.** For the whole of `specify` the review found three small edits that keep every obligation, and the owner classed one of them as a change of the working method. The value lay in the working method. Whether that holds for other skills is not known.
+
+**Answers to "To watch in the pilot on `specify`",** as far as the review reached:
+
+- Each proposal that waited for a decision had its text only in the second assessment.
+- A passage presented as editorial did not keep every condition in the first drafts. The comparison showed it before the owner decided.
+- The way into a change through `specify` was taken once, for `revise-specify-working-method`.
+- `tests/tooling` was not run by the review, which changed no file.
+
+**For the other skills.** The sentence that tells the user where a continued change stands has the same shape in `bootstrap`, `design`, `explore`, `implement` and `plan`. It names fewer things than What the user can understand [SCN-3YJFQN46WNNK] in `specs/skills/activities.md`. `specify` is brought to that requirement within its own change. Consistency across the skills is later work.
+
+**Where the evidence lies.** Beside the repository, not in it: `hive-specify-pilot-assessment-2026-12-29`, with the reports of the two tabulations, the comparison and the first read, the scripts, and the first drafts of the proposed texts.
 
 ## Gaps found in `next` and `upgrade` (2026-12-29)
 
@@ -202,7 +135,7 @@ Looked up in this repository. The readings of what follows from the numbers are 
 - **`specify` read against the draft standard, by reading only:** its exceptional routines already stand in four references, and it holds little that explains tools or general practice. Nearly all of it is Hive's own rules on the ordinary path. The first reading drew from this that the easy gains were taken and that more could only come from leaving rules out. The owner challenged that, and the samples below do not support it: it looked only at moving and cutting, not at how the rules are expressed.
 - **The skills are written as dense prose.** Between 19 and 41 percent of each skill's bytes stand in paragraphs or list items longer than 300 characters, outside tables, quotes and code. Such a block usually holds several obligations. `bootstrap` has 20 of them, `specify` 18, `fix` 8. Counted with a script on 2026-12-26.
 - **Four passages of `specify` rewritten on 2026-12-26,** in conversation only, with the intention of keeping the obligations. In full sentences with one obligation each, the size changed by −9 to +8 percent: the rule on references (523 to 494 bytes), the user's description of today's behavior as a table (473 to 509), what a question to the user contains (822 to 811), what is said as fact (1,562 to 1,414). Two fragment versions were smaller by 29 and 18 percent (523 to 371, 822 to 676). **These two are not comparisons with equivalent obligations.** The first had compressed qualifying phrases, and a more careful fragment version of 2026-12-27 still turned "is enough" into "only" (see "Expressing instructions"). The second was not examined again, and the same doubt applies to it. No expected saving follows from any of these figures. Four passages of one skill are a small sample.
-- **A condition was lost between specification and skill.** `specify` says of a user's description of today's behavior: "The code departs from a specified rule: a defect, and the rule is not asked about again", and then "The specification says otherwise: name the place and ask whether a change is meant." When the user describes what the code does and the specification says otherwise, both apply. The scenario "Specification settles it and the implementation differs" in `specs/skills/activities.md` is narrower: the specification states the rule the user named, and the implementation does not follow it. Writing the branch out as conditions showed the difference. Whether an agent ever took the wrong branch is not known. The same two sentences stand in `explore` ("Where it starts") and in `design` ("When the user says how the software works today"). Kept for later work; the owner said on 2026-12-27 not to correct the skills during this exploration. What it illustrates: making the logic of a decision explicit can reveal a defect during authoring, before any evaluation.
+- **A condition was lost between specification and skill.** `specify` says of a user's description of today's behavior: "The code departs from a specified rule: a defect, and the rule is not asked about again", and then "The specification says otherwise: name the place and ask whether a change is meant." When the user describes what the code does and the specification says otherwise, both apply. The scenario "Specification settles it and the implementation differs" in `specs/skills/activities.md` is narrower: the specification states the rule the user named, and the implementation does not follow it. Writing the branch out as conditions showed the difference. Whether an agent ever took the wrong branch is not known. The same two sentences stand in `explore` ("Where it starts") and in `design` ("When the user says how the software works today"). Kept for later work; the owner said on 2026-12-27 not to correct the skills during this exploration. What it illustrates: making the logic of a decision explicit can reveal a defect during authoring, before any evaluation. **Decided on 2026-12-29:** it is corrected as a defect of its own through Hive's `fix` skill, for `specify`, `design` and `explore` together, after the pilot on `specify` unless a concrete dependency needs it earlier. The review of `specify` confirmed by reading that `design` and `explore` hold the same sentence, "The code departs from a specified rule: a defect, and the rule is not asked about again." Proposed for the second branch, with the sentences before it unchanged: "The specification states the rule the user named, and the code does not follow it: a defect of the code, and the rule is not asked about again." The correction must not settle the open product question under "Later investigations and work": what holds when the specification agrees with the user and the implementation was not inspected.
 - **What the tests can notice bounds what can safely be cut.** There are 112 evaluation cases. The reassessed coverage in `TESTING-ROADMAP.md`, most rows as of 2026-12-21, lists 68 scenarios in the part counted: 64 partial, 4 missing, none closed, and most without a valid run. Later changes added cases and that count was not redone.
 - **Total effort is measured in part.** The evaluation batches record the context at the first message and the output up to it. The runner also reports for each turn of a run the context at its end, the output, the number of tool calls, Hive's files read with their bytes, and the seconds (`evals/run.py`, read on 2026-12-27; an earlier version of this bullet said less). Retries, corrections by the user and returns to an earlier activity are not recorded.
 
@@ -286,8 +219,8 @@ This experiment has not been run. Whether a dedicated authoring skill helps a ma
 
 Each is taken up when the work it belongs to requires it.
 
-- **For the application to `specify`:** the diagnosis of the existing recordings (the work before the first message, what the walk found, what preceded a decision that was not recognized) before those parts of the working method are revised; cases for what the walk must find before the walk is revised; a run of the present text before any claim from runs that behavior was kept; repetitions with a claim that a behavior got better. The staging of that work is not decided. See "The pilot on `specify`, assessed".
-- **How the evaluation of a reworked skill is laid out,** a question for the technical design of that work: which cases, how many repetitions, what counts as a difference. "The pilot on `specify`, assessed" holds what is known for `specify`.
+- **For the application to `specify`:** the investigations and their staging are with the change `revise-specify-working-method` since 2026-12-29, in its `idea.md` under "Scope" and "Carried over from the idea `skill-authoring`".
+- **How the evaluation of a reworked skill is laid out,** a question for the technical design of that work: which cases, how many repetitions, what counts as a difference. The `idea.md` of the change `revise-specify-working-method` holds what is known for `specify`.
 - **Whether the short criteria and the capability work in an agent's hands.** The first trials show that they can, once each and on small skills with planted weaknesses. The pilot is the first real application. That the adapted Toolsmith passages do in Hive what they do upstream, and that an agent opens each reference at its moment, stay expectations.
 - **Whether the capability should write or change evaluation cases and checks.** The owner left this out of the first version, to be reconsidered from practical experience.
 - **Repeatable cases for the capability itself.** The evaluation runner cannot start a skill that is not in the plugin: `setup` in `evals/run.py` refuses the case, the first turn sends `/hive:<skill>`, and the project is built from fixtures. The trials were set up by hand. If they come to be repeated regularly, that is the moment to decide whether the runner should support it.
@@ -301,6 +234,5 @@ Each is taken up when the work it belongs to requires it.
 
 ## Open Questions
 
-- In which stages is `specify` reworked: one coherent revision, or stages by kind of change with the whole skill as the unit each time it is evaluated? "The pilot on `specify`, assessed" recommends stages by kind and a diagnosis from the existing recordings before any stage. The owner has not decided this, and neither the division into changes proposed there.
 - Are the gaps in `next` and `upgrade` corrected through `fix`, or together with an improvement of each skill?
 - Which skill follows `specify`? `fix` remains a candidate as a procedural contrast. The sequence of later skills is not decided.
