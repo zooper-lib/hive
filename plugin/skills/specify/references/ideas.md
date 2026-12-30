@@ -1,33 +1,32 @@
-# Taking up an idea in part, or one whose exploration is unfinished
+# Taking up an idea
 
-Read when only part of an idea is to be built, when the change needs something outside its scope, or when the idea folder holds `hive-explore.log.md`.
+Apply all relevant sections before moving anything.
 
-## Part of an idea
+## Partial adoption
 
-Which part of an idea is built now is a product decision, made with the user.
+- Agree on the part to take with the user. Create `changes/<name>/`. Move only material for the selected part. Never copy or silently discard it.
+- Keep in `ideas/` the information, decisions and research on the rest, and the questions that concern only the rest.
+- In the change, distinguish what enters `Scope` from what stays outside under `Exclusions`.
 
-- Create `changes/<name>/` for the part that is built. Move what concerns it out of the idea: content moves, it is never copied.
-- The idea stays in `ideas/` with the information, decisions and research that concern the rest, and with the questions that concern only the rest.
-- State under `Scope` and `Exclusions` of the change what belongs to it and what stays outside.
-- Nothing of the idea is dropped silently.
+## Unfinished exploration
 
-## The change needs something that stays outside its scope
+A `hive-explore.log.md` means exploration stopped early. Tell the user. Ask whether to finish with `explore` or proceed to product definition, unless they have already said which explicitly. Leave the log untouched until they choose to proceed.
 
-Put the options to the user:
+Before moving the folder or selected content, recover missing decisions, reasons, findings and needed context in `idea.md`. List unresolved questions and unconfirmed assumptions under `Open Questions`.
 
-- bring the needed behavior into this change;
-- take it up as a change of its own and declare the dependency, as [other-changes.md](other-changes.md) describes;
-- leave it as an open question in `idea.md` until scope or dependency is settled.
+| Taking up | Log handling |
+| --- | --- |
+| Whole idea | Delete the exploration log once its content is in `idea.md`. Never move it into the change |
+| Part only | Transfer only relevant content. Leave the log and remaining material with the idea. Append what moved, the change name and an updated `Resume at:`. Preserve earlier entries |
 
-A dependency names a change or one of its operations, never an idea. Until the user decides it is an open question. The scope is never widened silently.
+Continue with the selected scope. Resolve outstanding points during definition.
 
-## Exploration that was not finished
+## Need outside the change
 
-An idea folder that holds `hive-explore.log.md` was not explored to the end. Say so, and ask whether to finish exploring with Hive's `explore` skill first or to go on with the product definition. Do not touch the log unless the user chooses the second, or has already said so explicitly. Then, before moving anything:
+Keep scope unchanged and the question open in `idea.md`. Offer these choices to the user.
 
-1. Write what the log holds and the files do not into `idea.md`: decisions with their reasons, findings, context the definition needs, and every unresolved question and unconfirmed assumption as an open question.
-2. Delete the exploration log. It never moves into `changes/`.
+- Include the needed behavior here.
+- Start a separate change and declare the dependency as [other-changes.md](other-changes.md) describes.
+- Leave the question open.
 
-When only part of the idea is taken up, the exploration of the rest is still unfinished, and its log stays with the idea in `ideas/`: carry over what concerns the part taken up, leave the rest, and append an entry to the log that says which part was taken up, into which change, and a `Resume at:` that fits what remains. Earlier entries are not rewritten.
-
-Then take up the idea as usual. What the exploration left undecided is now among the open questions and is settled like any other.
+Only a change or its operation can be a dependency. Never depend on an idea.

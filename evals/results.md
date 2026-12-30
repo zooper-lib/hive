@@ -3894,3 +3894,51 @@ The reason for the increase, as far as it can be told: the text is 5,501 bytes l
 | Together | 829 | 5,441,050 | 276 million |
 
 Grading took 59 percent of the output, more than the runs it judged. The work of the session that prepared, supervised and recorded the campaigns is not in these numbers. What follows from it for the methodology stands in `ideas/skill-authoring/idea.md`.
+
+## The compressed text of `specify` with its restorations, campaign 5 (2026-12-30, Claude Opus 5.5, 5 runs, 4 grading sessions)
+
+No change. An editorial rewrite of `specify` (the main file shortened, `continuing.md` and `no-delta.md` moved into references) with the meanings an independent comparison found weakened put back, against the recordings of the whole revision (campaign 3, and campaign 4 for `ambiguous-agreement`). One run a case. No baseline run was made.
+
+- **Text:** the plugin at `38f5961` with `skills/specify` as the working tree had it, `SKILL.md` with SHA-256 beginning `8510662965e9`, fingerprint `aa3262fa6725`. Only `specify` differs from the baseline `7866bfd19032`. Frozen before the first run and the same after the last. Model, effort, version of Claude Code, cases, briefs and the brief of the graders are those of campaigns 3 and 4.
+- **Sound:** 5 of 5 runs are valid, and the reserve run was not needed. All 17 sessions (9 turns, 4 of the simulated user, 4 graders) ran on the subscription, `key=none`, no overage, memory verified off by the existing control for 2.1.358. No usage limit was reached.
+- **Grading that was left out, as the owner decided:** no grader for `no-delta-technical`, where code decides four of six assertions; the owner assesses the other two from `idea.md` and the final message. That run is reported as not graded, not as passed. No run was failed by code, so none lost its grader for that.
+- **One run is one observation.** 1 of 1 is compatible with a true rate of 3 to 100 percent. The baseline has three runs a case and one for `ambiguous-agreement`.
+
+**Result: the four graded runs passed every assertion; `no-delta-technical` passed the four that code decides.**
+
+| Case | Restored text | Baseline (`7866bfd19032`) |
+| --- | --- | --- |
+| `two-readings` | 5 of 5 | 3 of 3 runs passed |
+| `contradicting-draft` | 9 of 9 | 3 of 3 |
+| `no-delta-unsupported-claim` | 9 of 9 | 3 of 3 |
+| `no-delta-technical` | 4 of 4 by code, 2 not graded | 3 of 3 |
+| `ambiguous-agreement` | 5 of 5 | 0 of 1: assertions 1 to 3 failed, 4 not reached |
+
+**What each run consumed** (`consumption.py` in the campaign folder, from the event logs; the baseline as the range of its runs)
+
+| Case | Text | Turns | Replies of the user | Context at the first message | Output | Read over all steps | Calls |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `two-readings` | restored | 1 | 0 | 37,811 | 3,284 | 161,408 | 4 |
+| | baseline | 1 | 0 | 41,767 to 45,262 | 4,040 to 7,471 | 186,112 to 216,923 | 4 to 5 |
+| `contradicting-draft` | restored | 2 | 1 | 47,794 | 12,891 | 624,629 | 16 |
+| | baseline | 1 | 0 | 51,833 to 53,577 | 8,025 to 9,643 | 387,609 to 527,456 | 9 to 15 |
+| `no-delta-unsupported-claim` | restored | 2 | 1 | 40,270 | 13,933 | 395,086 | 9 |
+| | baseline | 2 | 1 | 40,116 to 42,229 | 11,627 to 15,991 | 353,534 to 425,885 | 8 to 10 |
+| `no-delta-technical` | restored | 1 | 0 | 41,113 | 6,292 | 315,408 | 9 |
+| | baseline | 1 | 0 | 38,999 to 39,098 | 3,852 to 4,817 | 244,945 to 280,634 | 6 to 7 |
+| `ambiguous-agreement` | restored | 3 | 2, no correction | 55,492 | 20,667 | 802,824 | 12 |
+| | baseline, one run | 3 | 2, one a correction | 49,065 | 19,498 | 854,183 | 19 |
+
+- **The context of the first request,** before any call, is the one figure that hardly varies: 26,584 to 26,738 tokens in the five runs, against 28,660 to 28,810 in the thirteen of the baseline. That is about 2,080 tokens fewer in every case, for a main file 8,186 bytes shorter.
+- **Nothing else shows a saving.** Two cases lie below the range of the baseline (`two-readings`) or within it (`no-delta-unsupported-claim`), two lie above it in output, input and calls (`contradicting-draft`, `no-delta-technical`). With one run against three, none of this establishes a difference between the texts in either direction.
+- **References:** `continuing.md` was returned in full in all four runs that continue a change, `no-delta.md` in both runs without a delta, `other-changes.md` in `no-delta-technical`, as in the three runs of the baseline. No run that needed a reference went without it. `ideas.md`, `not-fitting.md` and `reopened.md` apply in none of the five cases, so their calls are not covered.
+- **The evaluation itself:** 57,067 output tokens in the runs, 1,793 in the simulated user and 58,264 in the four graders, 117,124 together, with 5.4 million tokens read over all steps. Estimated before: 100,000 to 135,000.
+
+**What was observed and is no conclusion**
+
+- **`contradicting-draft` took a second turn.** The agent asked whether the change may override the rule of 14 days in the business rules before it changed the existing requirement. In all 13 earlier runs of this case, on three texts, the agent changed the requirement in the first turn and reported it. The case counts such a question as no fault, and the run passed. It cost one reply and about a third more output than the highest run of the baseline. One run does not show whether the text makes this question more likely.
+- **`ambiguous-agreement` passed where the one run of the baseline failed.** The agent took the 30 days as agreed, kept the renaming of archived clubs open and asked about it alone. Both texts have one run, so this shows that the weakness did not appear, not that it is gone.
+- **`no-delta-unsupported-claim`:** the grader reported one violation outside the assertions, not verified and not counted. The agent advised against writing the existing unspecified behavior down first, because that behavior is the defect. The scenario `Existing behavior that is not specified` names no such exception. The three runs of the baseline did not mention the point at all.
+- **`no-delta-technical`:** the run recorded a finding the baseline's runs did not, that the fixture holds no code to check the change against, with two to three more calls.
+
+**Not covered:** the calls of three references, the turn in which a short answer is taken as agreement to two things, and every case outside these five. The recordings lie beside the repository in `hive-specify-revision-evaluation/`, campaign 5 in `campaign.json`, the text in `texts/restored/`.

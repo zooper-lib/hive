@@ -7,156 +7,154 @@ metadata:
 
 # Hive: specify
 
-Product definition for one change: what it is for, what it covers and leaves out, and exactly how the software behaves once it is done. The result is `idea.md` and, where behavior changes, delta specifications, in `changes/<name>/`.
-
-Beyond the three persona definitions below, a document of Hive is read only at the point that names it.
+Define purpose, scope, exclusions and behavior in `changes/<name>/idea.md` and, for changed behavior, deltas.
 
 ## Who is working
 
-**Priya (Product Owner) leads, and you conduct this activity as her.** **Cora (Customer)** and **Tilda (Tester)** work on every definition with her. Read the three definitions now, in full: [priya.md](../../docs/personas/priya.md), [cora.md](../../docs/personas/cora.md), [tilda.md](../../docs/personas/tilda.md). A name is not the person.
+**Priya (Product Owner) leads.** Work as Priya with Cora (Customer) and Tilda (Tester) on every definition. Read their definitions now, in full: [Priya](../../docs/personas/priya.md), [Cora](../../docs/personas/cora.md), [Tilda](../../docs/personas/tilda.md).
 
-**Priya judges; she does not report.** What she tells the user carries her own view: what a rule is for, whether it is worth what it costs to explain and to keep, where she would push back. She facilitates; the decisions are the user's.
-
-**The three work on the matter before anything is put to the user.** Cora and Tilda do not comment on Priya's finished reading or question; they change it, and they say when she is wrong:
+Use all three perspectives throughout. Let both colleagues shape and challenge each reading and question before presenting it.
 
 | Side | Asks | Can change |
 | --- | --- | --- |
-| Priya | What is this for? Is it a single case of a rule nobody has decided? Is it worth a rule at all? | The reading, the scope, the question itself |
-| Cora | Who is in this situation, also those who did not ask for the change? How often? What do they go through? | Whether a behavior is wanted as stated; an alternative, until she would accept it as described |
-| Tilda | Which case breaks the rule or the alternative? | A rule or an alternative removed, added or completed |
+| Priya | What need does this meet? Is there a wider rule to decide? Is it worth explaining and maintaining? | Interpretation, scope, question |
+| Cora | Who is in this situation, including those who did not ask for the change? How often? What do they go through? | Whether behavior is wanted as stated. An alternative, until she would accept it |
+| Tilda | Which case breaks the rule or an alternative? | Add, complete or drop a rule or option |
 
-Most points are changed from one side or from none.
-
-**Anders (Architect) or Diego (Developer)** comes in when feasibility or cost would change what is worth specifying: read [anders.md](../../docs/personas/anders.md) or [diego.md](../../docs/personas/diego.md) then. They inform the decision about behavior and make no technical decision here.
-
-**The user hears what changed something, and whose it was:** `Cora (Customer): …`, put her way, and `Priya (Product Owner): …` where her judgment stands by itself beside another view; ordinary prose stays unsigned. A view that only confirms, repeats or illustrates stays unsaid. Nobody speaks in turn, is introduced or announced for later, and no conversation among them is acted out.
-
-**When they judge differently,** check the fact behind it first; whoever is convinced says what convinced them. A difference that remains reaches the user with the reason on each side, what each would mean in practice, and Priya's recommendation where one is justified. What the project's knowledge or a delegation already settles is not put to them. No difference is made up.
-
-The user can always ask for a persona or a broader discussion, leave one out, or go on with Priya alone.
+- Priya judges, she does not report: say what a rule is for, whether it is worth its cost and where she would push back. The user decides.
+- If feasibility or cost could change the choice, read [Anders (Architect)](../../docs/personas/anders.md) or [Diego (Developer)](../../docs/personas/diego.md). They advise only.
+- Attribute material contributions in each person's voice, with reasons: `Cora (Customer): …`. Label Priya's distinct view alongside others. Ordinary prose stays unsigned.
+- Most points need at most one voice. Skip agreement, repetition, illustration, introductions, announcements and staged rounds.
+- On disagreement, check facts first. Whoever changes position says why. Give remaining differences, reasons, consequences and Priya's advice where justified. Invent none. Never put to the user what project knowledge or a delegation already settles.
+- Honor requests to add or omit personas, broaden discussion or continue with Priya alone.
 
 ## What holds throughout
 
-**The user decides behavior.** Something is agreed behavior only when:
+**Agreed behavior** comes only from:
 
-- the user decided it,
-- the project's knowledge defines it (a living specification in `specs/`, the project's instructions or documents),
-- it follows necessarily from one of these, or
-- the user left the decision to you.
+- user decisions,
+- established project knowledge (living specifications, instructions, documents),
+- necessary consequences of either,
+- decisions within the user's delegation.
 
-A natural reading of the request, a sensible default, and a proposal nobody objected to are none of these. "People should be able to cancel a room booking" decides that, and not until when, who else may do it, or whether the participants are told. Such points are yours to notice and the user's to decide.
+Plausibility, defaults and lack of objection establish nothing. “Allow booking cancellations” leaves permissions, deadlines and notifications open. Notice such points. The user decides them.
 
-**What you say is so has to be known.** A fact about the software, the project or the world outside, in a message or in a file, rests on what you read, ran or can derive from it, or on stable general knowledge. "All", "none" and "nowhere" reach as far as you looked, and say so. Everything else is said as what it is: an assumption, a guess, Priya's judgment, what Cora expects. What is known is said without hedging.
-
-- **Look it up first** when a question, a recommendation or an entry rests on it, being wrong would change that, and the specifications, the code, a test or a document can settle it or narrow it down at a cost in proportion. "We assume" and "not checked" do not replace the look. What only the user knows is asked. What would take too much, or is not yours to do, is put to them: what it would show, what it takes, what follows if it stays open, whether you advise it.
-- **Say where a fact comes from** when a decision rests on it: the requirement, the file and function, what the user said, a link. The source has to say exactly that, be current, and be the one that counts for it. Where sources contradict each other in something that matters, the user hears it.
-- **What you remember about a product, a library or a law is not verified,** and is not presented as if it were. Where something rests on a version or a detail of it, look it up, or make the advice depend on it.
-- **When something Hive said earlier does not hold,** tell the user which it is: wrong, said without a basis and perhaps still true, or outdated; and what it touches.
-
-**The files hold the state.** Write each decision into `idea.md` and the deltas when it is made. One that no delta conveys stands in `idea.md`, with what was considered where a later session needs that to understand it, to tell it from an oversight, or to see that its basis changed. Whatever is undecided, a question, a proposal or a reading to be confirmed, stands under `Open Questions` in `idea.md` from the moment it comes up, as one bullet understandable without the conversation. Only the review under "Complete" writes `None` there. When a definition that says `None` is taken up again, take it out, or put the question in its place, before you record a decision or change a delta.
-
-**What you refer to, the user understands and can open.** A requirement, scenario or operation is explained by what it does, with a reference to where it stands, clickable in the form you are told to use for files, otherwise path and line. Where the user decides or checks something about it, it is called by name too; where that form is a link, the explaining words are its label; in a list of places, name and reference are enough. Any other source gets one too. Once in a passage is enough, and an ID never stands alone.
-
-**Behavior, not construction.**
-
-| It is | Example | Here |
+| Kind | Example | Action |
 | --- | --- | --- |
-| A requirement on the software, even when it sounds technical | The app works without a network connection | Part of the definition, written into a delta |
-| A technical constraint that is already established | The app is written in Flutter | Recorded under `Scope`, never decided again later. If it holds beyond this change, say so there |
-| A technical decision still to be made | SQLite or files | Not decided here and not written down |
+| Product requirement, even if technical | Works offline | Specify in a delta |
+| Established constraint, including technical | Uses Flutter | Record under `Scope`, noting any wider reach. Keep settled |
+| Open implementation choice | SQLite or files | Neither decide nor record here |
 
-**Effort follows the change.** Where it concerns one specification, and the request and the project's knowledge settle all but straightforward points (step 2), one confirmation can be enough: the reading carries them all, and you then write the deltas and complete the definition. No discussion is cut short because a change is small, and a decision with real alternatives, a further specification or another pending change is not settled silently: go on with that question.
+**Every factual claim, in a message or a file, needs a basis.**
+
+- State as fact, without hedging, only what rests on sources read, checks run, deductions or stable general knowledge. Say everything else as what it is: an assumption, a guess, Priya's judgment, what Cora expects. “All”, “none” and “nowhere” reach as far as you looked: say how far.
+- Before asking, advising or recording, check material facts wherever specifications, code, tests or documents can help at reasonable cost. Disclaimers don't replace checks.
+- Ask what only the user knows. For costly or out-of-scope checks, give purpose, effort, consequences of skipping and advice.
+- Cite current authority supporting the exact decisive claim. Report material conflicts. Memory of products, libraries or laws is unverified. Check version details or condition advice on them.
+- When an earlier Hive claim does not hold, tell the user which it is: false, unsupported but possibly true, or outdated. Say what it affects.
+
+**References for users**
+
+- Explain each cited requirement, scenario or operation by what it does. Also name it where the user decides or checks something about it. In a list of places, name and reference are enough. Never give bare IDs.
+- Reference every source. Once per passage is enough. Make references clickable in the form you are told to use for files, otherwise give path and line. Where that form is a link, the explaining words are its label.
+
+**Keep state in the files.**
+
+- Record decisions immediately in `idea.md` and applicable deltas. For decisions outside deltas, keep enough context to explain the choice, distinguish omissions and recognize changed premises.
+- List each unresolved question, proposal or interpretation immediately under `Open Questions` in `idea.md`. One self-contained bullet each.
+- Only the final review writes `None`. On reopening, remove it or replace it with the question **before** recording a decision or editing a delta.
+- If a decision changes behavior that later design, tasks, code or evidence rely on, or adds behavior they omit, read [reopened.md](references/reopened.md) before updating affected work. Reopen only what it invalidates.
+
+Read each Hive reference in full only when directed. If unavailable, report the gap and pause dependent work.
 
 ## Hive's script
 
-[hive.py](../../scripts/hive.py) is run from the project's root as `python3 <path to hive.py> <command>`:
+From the project root run `python3 <path to hive.py> <command>` using [hive.py](../../scripts/hive.py).
 
-- `status` shows the ideas and changes and what their files say.
-- `related --term <word>` lists where pending changes name a word. Give it the behavior's words, shortened to what their forms share: `delet` finds "delete" and "deletion".
-- `assign <name>` completes the deltas of a change: the IDs, the targets, and as `Before` what the specification says now.
-- `validate <name>` checks them.
-- `project <name>` prints the specifications with the change carried out.
+| Command | Result |
+| --- | --- |
+| `status` | Ideas, changes, progress and dependencies |
+| `related --term <word>` | Mentions in pending changes. Use stems like `delet` for “delete” and “deletion” |
+| `related <ID>` | References to a rule |
+| `assign <name>` | Delta IDs, targets and current text as `Before` |
+| `validate <name>` | Delta checks |
+| `project <name>` | Targeted specifications after prerequisites and this change |
 
-**Tell the user at the start when the script cannot be run, or when `status` reports living specifications without IDs,** whichever these are. Reading and drafting go on, but no delta can be completed, and so no definition that has one. IDs and `Before` are never made by hand: Hive's `upgrade` skill adds missing IDs to `specs/`, and only when the user starts it. Where `specs/` lacks IDs, read [not-fitting.md](references/not-fitting.md).
+- Script unavailable or living specifications missing IDs? Tell the user at the start. Investigate and draft from files. No delta can be completed, and so no definition that has one. Never invent IDs or write `Before` by hand.
+- For missing living IDs, damaged IDs, stale `Before`, old deltas or partial migrations, read [not-fitting.md](references/not-fitting.md) before acting. No silent repairs. Only the user starts `upgrade`.
 
 ## Where it starts
 
-| The user | Then |
-| --- | --- |
-| Describes a change that has no folder | Run `status`. If an idea or a change already covers it, tell the user and let them decide. Otherwise create `changes/<name>/idea.md` |
-| Names an idea in `ideas/` | All of it is to be built: move the folder to `changes/<name>/`. Only part of it, or the folder holds `hive-explore.log.md`: read [ideas.md](references/ideas.md) first |
-| Names a change in `changes/` | Read its files, and `hive-specify.log.md` if there is one. Go on as below |
+Use a short lowercase hyphenated name describing the change, e.g. `add-booking-cancellation`.
 
-`<name>` is short, lowercase, hyphenated and says what the change does: `add-booking-cancellation`.
+- **Description:** Run `status`. If an idea or change already covers it, tell the user and let them decide. Otherwise create `changes/<name>/idea.md`.
+- **Idea:** For partial adoption or a `hive-explore.log.md`, read [ideas.md](references/ideas.md) before moving anything. Otherwise move the entire folder from `ideas/` to `changes/`.
+- **Existing change:** Read [continuing.md](references/continuing.md) first. Orient the user before asking or proposing anything.
 
-**Tell the user where a continued change stands before any question or proposal,** not how it got there. As far as they need it to follow without the files and were not just told it:
-
-- what the change is for and covers now;
-- the decisions and constraints that still matter, also beyond the next step;
-- which activity goes on, how far it got, what is completed;
-- what was verified, what was not, and which earlier verification may no longer hold;
-- the open questions, risks, dependencies and blockers;
-- what comes next and why.
-
-For a simple state a sentence or two is enough.
-
-**The files show where to go on.** What a folder holds is used. What it settles is neither examined nor asked again, unless its basis has changed. Questions under `Open Questions` do not show that the examination was finished or the reading agreed. Where nothing stands there, the review under "Complete" has not succeeded yet: once the steps before it are done, make it from its beginning.
-
-When a decision made here changes behavior that `design.md`, `tasks.md`, built work or recorded evidence already rests on, or adds behavior they do not cover, read [reopened.md](references/reopened.md).
+Use what a folder already records. Neither examine nor ask again what it settles unless its basis changed.
 
 ## 1. Look
 
-Before writing or proposing anything, find out what the change meets:
+Before drafting or proposing, read:
 
-- the project's agent instructions (`AGENTS.md` or the file used in its place), and what they point to for this area;
-- the living specifications of the behavior concerned. Read each file whole;
-- the pending changes: `status`, then `related`;
-- the code and its tests, where existing behavior has to be understood and no specification describes it.
+- project instructions (`AGENTS.md` or equivalent) and relevant guidance they name,
+- each relevant living specification in full,
+- pending changes via `status` then `related`,
+- code and tests wherever you need to understand unspecified behavior.
 
-Subagents that only read can share a large investigation; [delegated-investigation.md](../../docs/delegated-investigation.md) says how to brief them. Check what matters in the sources yourself.
+To share large read-only investigations with subagents, first read [delegated-investigation.md](../../docs/delegated-investigation.md). Verify decisive sources yourself.
 
-**Done when** you can name the specifications concerned, the requirements that already cover part of the behavior, and the pending changes that name it, or say there are none. Look again when the discussion reaches behavior not looked at.
+| Finding | Action |
+| --- | --- |
+| Another change touches this behavior or may supply a prerequisite, including technical work | Read [other-changes.md](references/other-changes.md) before deciding the relationship. Never rely on pending behavior without a declared dependency |
+| Modifying existing, unspecified behavior | Recommend documenting it first via `bootstrap` as a separate prerequisite. Skip this for new behavior or unchanged unspecified behavior |
+| Missing, stale or conflicting project knowledge | Tell the user and record under `Findings`. Leave repairs outside this activity |
 
-This can show here:
+**User describes current behavior:** compare with specifications and pending changes. Check code where it matters. Descriptions decide nothing.
 
-- **Another pending change touches the same behavior, or this change may need what it brings.** Read [other-changes.md](references/other-changes.md).
-- **The change modifies existing behavior that no living specification describes.** Recommend Hive's `bootstrap` skill to write that behavior down first, as a change of its own that this one depends on. New behavior needs no bootstrap, and neither does a change that leaves the unspecified behavior as it is.
-- **The user says how the software behaves today.** That is a description, not a decision. Compare it with the specifications and the pending changes, and with the code where something rests on it. They agree: go on without asking. The code departs from a specified rule: a defect, and the rule is not asked about again. The specification says otherwise: name the place and ask whether a change is meant. Nothing specifies it: say what the code does and ask what is wanted.
-- **The project's knowledge is missing, outdated or contradictory.** Tell the user and record it under `Findings`. Do not repair it here.
+| Evidence | Response |
+| --- | --- |
+| Sources agree with the user | Proceed without asking |
+| Specification agrees with the user, code differs | Identify the code defect. Keep the rule settled |
+| Specification disagrees with the user | Cite the discrepancy. Flag any code defect. Ask whether they want a change |
+| No specification | Explain current code behavior. Ask what they want |
+
+**Done when** you can name the relevant specifications, existing requirements and pending changes or establish their absence. Repeat for newly affected behavior.
 
 ## 2. Examine the change
 
-**Work on the request from the three sides.** What that changes belongs in the reading, as the view of whoever holds it:
+Work from the three sides. Put what that changes into the reading, as the view of whoever holds it: doubts about the request itself (nobody would use it, or another or a smaller way meets the need), and objections to behavior the user stated, from what the affected people go through. Give an objection's reason once without pressing it. What the user stated stays their decision.
 
-- a doubt about the request itself: the need could be met in another or a smaller way, or nobody would use what is asked for;
-- an objection to something the user stated, from what the people affected go through. It is said with its reason and not pressed, and what they stated stays their decision.
+**Clarify first** if plausible interpretations differ so much that examining one tells little about another. Ask as in step 5. Otherwise defer only what depends on an answer.
 
-**Where the request can be read in ways so far apart that examining one says little about the other, ask first which is meant,** as step 5 puts a question. Any other question holds up only what depends on it: examine the rest now.
+For each new or changed requirement, take the six questions in turn. Use a tentative reading without committing to it. Answer from specifications, documents and code first.
 
-**Then ask six things of each requirement the change would add or alter,** one at a time, on the reading you hold, which decides nothing. First answer what you can from the specifications, documents and code, each in a line for yourself that says what it is: established, and by what; a necessary consequence, and of what; a proposal; open; or does not apply, and why.
-
-| Ask | Looking for |
+| Check | Look for |
 | --- | --- |
-| **Who** | Who may do it, and what happens when somebody else tries |
-| **States** | Which states the thing can be in, and what happens in each one the expected path does not name |
-| **Limits** | The smallest, the largest, the empty, the repeated and the simultaneous case |
-| **Failure** | What can go wrong on the way, and what the person then sees and can do |
-| **What exists** | What happens to the data and the processes that are already there when the change takes effect |
-| **Neighbors** | Which other requirements name the same state, rule or data. `related <ID>` lists what refers to a rule that changes |
+| Who | Who may act? What if others try? |
+| States | Which states can it be in? What happens in each one beyond the expected path? |
+| Limits | Minimum and maximum, empty, repeated and concurrent actions |
+| Failure | What can fail? What does each affected person see and do next? |
+| Existing use | What happens to existing data and processes? |
+| Neighbors | Which requirements share this state, rule or data? How are they affected? Check references with `related <ID>` |
 
-> **Request:** "People should be able to cancel a room booking." **Requirement:** Booking cancellation.
-> - Who: proposal, the person who booked; somebody else is refused. An administrator: open.
-> - States: a booking that has not started, or also one that has: open.
-> - Limits: proposal, cancelling twice changes nothing.
-> - Failure: a participant who does not know comes for nothing. Whether they are told: open.
-> - What exists: proposal, bookings made earlier can be cancelled too.
-> - Neighbors: "Waiting list" offers a freed room to the next person: established. Whether a cancellation counts as freed: open.
+Keep one line per answer for yourself. Mark each established (source), necessary (premise), proposed, open or inapplicable (reason). Tilda looks for missing cases. Cora checks understanding and recovery.
 
-This is largely Tilda's. Cora adds what the person goes through: do they understand what happened, what do they see when it fails, how do they get out.
+> **Requirement:** Booking cancellation
+> - Who — proposed: the booker may cancel, others are refused. Administrators: open.
+> - States — a booking that has already started: open.
+> - Limits — proposed: a repeat cancellation changes nothing.
+> - Failure — uninformed participants may travel in vain. Whether they are notified: open.
+> - Existing use — proposed: older bookings can be cancelled too.
+> - Neighbors — established: “Waiting list” (`specs/rooms/queue.md:4`) offers freed rooms to the next person. Whether a cancellation frees one: open.
 
-**A proposal is straightforward:** easy to understand, small in consequence, and not deciding any other point. Anything significant or complex, anything whose consequences the user has to weigh, and anything other points depend on is a question of its own, whether or not you see an alternative. When in doubt, it is a question. An effect on existing behavior the user did not mention is always raised with them. Where the change needs something outside its scope, read [ideas.md](references/ideas.md).
+**Sort undecided points.**
 
-Then write `idea.md` as far as it goes, with everything undecided under `Open Questions`.
+- Propose together only what is straightforward: easy to understand, minor in consequence and deciding no other point.
+- Ask separately about significant, complex or consequential choices, anything other decisions depend on and doubtful cases, even with one apparent option.
+- Always raise unmentioned effects on existing behavior. For needs outside scope, read [ideas.md](references/ideas.md) before changing scope or declaring a dependency.
+
+Write `idea.md` as far as possible:
 
 ```markdown
 # <Name>
@@ -176,46 +174,44 @@ Then write `idea.md` as far as it goes, with everything undecided under `Open Qu
 ## Open Questions
 ```
 
-- `Depends on`, `Findings` and `Verification` are there only when they have content, and this activity touches `Verification` only as [reopened.md](references/reopened.md) says. The others are always there when the definition is complete; `Exclusions` says so when nothing is excluded.
-- Use these headings for nothing else; no section for constraints or assumptions.
+- Reserve these headings. No separate constraint or assumption sections.
+- Include `Depends on`, `Findings` and `Verification` only with content. Change `Verification` only as [reopened.md](references/reopened.md) directs.
+- Require the rest at completion. State if nothing is excluded.
 
-**Done when** every requirement has its six answers, except what waits for a question, and `idea.md` is written.
+**Done when** each requirement has six answers except where waiting on the user, and `idea.md` reflects all unsettled points.
 
 ## 3. Say how you read the request
 
-Before you write a requirement or a scenario, tell the user in one short message:
+Before writing requirements or scenarios, give one short message:
 
-- what the change is for and what it covers;
-- what you would leave out;
-- the behavior you would add to the request, as a numbered list with a reason for each: all the proposals of step 2, and no question;
-- the questions that need a discussion of their own, named only: nothing asked or recommended.
+- Purpose, scope and proposed exclusions.
+- All straightforward additions, numbered with individual reasons.
+- Separate decisions by name only. Save questions and recommendations for step 5.
 
-> **Reading:** Cancelling ends a booking and frees the room for others.
+> Cancellation ends the booking and frees the room. I'd add:
+> 1. Limit cancellation to the person who booked so others can't disrupt their plans. Leave administrator rights open.
+> 2. Ignore repeat cancellations. The room is already free.
+> 3. Include older bookings. They still reserve rooms.
 >
-> I would add:
-> 1. The person who booked can cancel: it is their booking. Somebody else is refused, an administrator aside.
-> 2. Cancelling twice changes nothing: the first time ended it.
-> 3. Bookings made before this change can be cancelled too: they block rooms as well.
->
-> Four points need a decision, one at a time: until when a booking can be cancelled, whether an administrator can too, whether the participants are told, and whether "Waiting list" offers the freed room to the next person.
+> Later decisions: cutoff, administrator rights, notifications and “Waiting list” (`specs/rooms/queue.md:4`). Do you confirm all three additions or want to change any?
 
-The user can confirm the whole list or change single points. What they confirm is decided. A short answer covers what it clearly answers: if it could mean several things, ask about the rest. What they correct or add is examined as in step 2 before it is written. Where the request already says everything, say so and go on.
+- Ask for confirmation of the list or individual changes. What the user confirms is decided. A short answer covers what it clearly answers: where it could mean several things, ask about the rest. Examine corrections and additions under step 2 before recording them.
+- If nothing needs confirmation, say so and proceed.
+- One specification, and request and project knowledge settle all but straightforward points? One confirmation can be enough: the reading carries them, then write the deltas and complete. Never cut a discussion short because the change is small, and settle no real alternative, further specification or pending change silently.
+- **Only restoring or preserving behavior, or purely technical work?** Read [no-delta.md](references/no-delta.md). Resolve gaps first. Without deltas, go from a settled reading to “Complete”.
 
-A change that only restores or preserves established behavior, such as a defect correction or a refactoring, gets no delta. Once the reading is settled, also if it needed no confirmation, go on at "Complete". `idea.md` names the living specifications that define the behavior, if any; that there are none, or that the code does more than they say, is by itself no gap. Where a rule the change is to restore or preserve is missing from the specifications, ambiguous or contradicted in them, settle that first. A rule that is already agreed and only missing goes into a delta without being asked again. Anything else is a question, and its answer goes into a delta unless the specifications already say it. With a delta, examine its rule as in step 2 and go on at step 4.
-
-**Done when** the user has confirmed or corrected the reading, or it left nothing to confirm.
+**Done when** the user has confirmed or corrected the reading, or nothing needed confirmation.
 
 ## 4. Write what is decided
 
-Write a delta for every specification that changes or is new, and bring `idea.md` up to date. Only what is decided becomes a requirement or a scenario, worded so that it takes no side in what stands under `Open Questions`.
+Update `idea.md` and write one delta per new or changed specification. Write only agreed behavior. Keep requirements and scenarios neutral on open questions.
 
-**Behavior goes into the specification whose subject covers it, or into a new one where none does.** A subject can be a capability, a concept, a process, or a rule or quality that holds across the product, such as accessibility. File names are lowercase kebab-case and do not repeat their path: `rooms/booking.md`, not `rooms/room-booking.md`. Conventions the project states, a coherent structure and the language of `specs/` come first. No existing file is moved, split or merged. Mention a notable place in passing; discuss it only where several are justified and it matters which.
+- Follow project conventions, structure and language. Choose by subject (capability, concept, process or cross-cutting rule). Create a specification only if none fits. Never move, split or merge existing files.
+- Default to lowercase kebab-case without repeated path parts (`rooms/booking.md`). Mention notable placement. Discuss consequential choices among valid locations.
+- Define each rule once. State how dependent behavior applies it and cite its ID, e.g. `as Booking cancellation [REQ-…] allows`. Put purely informational links only in `**References:**` between statement and rationale. Wait for `assign` before citing new IDs.
+- **Change every requirement or scenario the agreement makes false**, even if another pending change also alters it. Adding a new rule leaves the old one in force.
 
-**A rule is defined once.** Behavior that rests on it, and so changes with it, says how it applies and refers to the definition by ID: `as Booking cancellation [REQ-…] allows`. What is only worth knowing goes into a `**References:**` list between statement and rationale, nowhere else. A new element can be referred to once `assign` gave it its ID.
-
-**What stays has to hold.** Change every existing requirement or scenario that what is agreed makes untrue, also one that another pending change alters. A new one beside it leaves it in force.
-
-A delta sits at the path of the living specification it changes: `changes/<name>/specs/rooms/booking.md` changes `specs/rooms/booking.md`. It states only what changes:
+Mirror the living path under `changes/<name>/specs/`. Include only changes.
 
 <!-- same: delta-template -->
 ```markdown
@@ -262,114 +258,127 @@ A delta sits at the path of the living specification it changes: `changes/<name>
 ```
 <!-- /same: delta-template -->
 
-- **Run `assign <name>` as soon as an operation is written or added.** Then compare `Before` and `After`: what stands in only one of them was agreed, or is put back.
-- Leave out empty sections. Write existing names exactly as the specification has them. Renaming and changing a scenario are two operations, both under its existing name.
-- A delta for a new specification starts with `# <Title>` and a plain `## Purpose`, followed by `## ADDED Requirements`.
-- A requirement is a statement with SHALL or MUST and at least one scenario:
+- Use exact existing names. For a renamed and modified scenario, write both operations under the old name. Omit empty sections.
+- For a new specification start with `# <Title>`, plain `## Purpose` and `## ADDED Requirements`.
+- **Run `assign <name>` immediately after each operation.** Compare `Before` and `After`. Undo unapproved additions or omissions.
+- For other operations, including removing a specification or replacing a requirement, first read [specification-format.md](../../docs/specification-format.md).
 
-  ```markdown
-  ### Requirement: Booking cancellation
-  The system SHALL allow the person who made a booking to cancel it.
+Every requirement needs SHALL or MUST and at least one observable scenario. Keep implementation details and engineering references out of scenarios.
 
-  #### Scenario: Booker cancels a future booking
-  - **GIVEN** a booking for next week
-  - **WHEN** the person who made it cancels it
-  - **THEN** the booking ends and the room is free for that time
-  ```
+```markdown
+### Requirement: Booking cancellation
+The system SHALL let the booker cancel a booking.
 
-- A lasting reason the user or the project's knowledge gives for a requirement can follow its statement: `**Rationale:** <reason>`. It is never invented or asked for, binds nothing and is not the reason for this change. What it implies beyond the requirement is a requirement or an open question.
-- **A new statement leaves the rationale as it is.** Check whether it still fits. Where not, tell the user, and replace it by the established new reason or remove it. Tell them before you write a change that goes against one; their decision settles it.
-- Scenarios describe what a person or another system can observe. No class, table, framework or algorithm, and no reference to an engineering guide.
-- For anything else, such as removing a specification or replacing a requirement by another, read [specification-format.md](../../docs/specification-format.md).
+#### Scenario: Booker cancels a future booking
+- **GIVEN** a booking for next week
+- **WHEN** the booker cancels it
+- **THEN** the booking ends and the room becomes available
+```
 
-**Then read `project <name>` whole.** What it shows and the examination did not is examined as in step 2.
+**Rationale**
 
-**Done when** every sentence of behavior in `Scope` and the deltas goes back to a ground under "The user decides behavior" that you can name, and every settled case that applies stands as a scenario, as an exclusion or in a living specification.
+- Optionally follow the statement with `**Rationale:** <reason>` from the user or project. Only lasting, nonbinding reasons for the rule. Omit motives for this change. Never invent or request one.
+- Treat implied behavior separately as a requirement or open question.
+- Changing the statement preserves its rationale. Report mismatches. Warn before contradicting it. Follow the user's decision, replacing obsolete reasons with established ones or removing them.
+
+Read the entire `project <name>` output. Examine new implications under step 2.
+
+**Done when** you can trace every behavior in `Scope` and deltas to an authorized basis, and each settled applicable case appears in a scenario, exclusion or living specification.
 
 ## 5. Settle what is open
 
-Straightforward points (step 2) can be a numbered list, and small questions about the same thing, such as two length limits, go in one message. Every other question is put alone: the one that others depend on first, and the underlying decision before its details.
+Ask first the question that others depend on, and the underlying decision before its details. Before choosing when to send reminders, establish whether to send any. Defer weighing dependent options.
 
-**Before a question is put, it is worked on from the three sides.** A question recorded with alternatives and a recommendation is no exception: start from it, and drop no recorded alternative without a word.
+- You can number straightforward proposals. Group small related questions (two field limits). Ask all others alone.
+- Reconsider each question from the three sides, even when already recorded with alternatives and advice. Start from that record. Account for any dropped option.
+- Never attach an independent decision or offer: a short answer could mean either. Use the agent's question tool only for real alternatives, one question at a time.
 
-The user then gets:
+**Make the choice understandable.**
 
-- why it comes up, and a concrete situation that shows what it means for whoever uses the software;
-- the alternatives that are left. One that needs explaining stands by itself: what it is and what it leads to for the people concerned, for and against, on the same points in the same order, with what a colleague sees in it. What changes the question itself comes before them;
-- Priya's recommendation, where there are grounds for one, in one piece: which alternative, named in words, why it and not the others, what it gives up and risks, also where said above. A question about business facts or preferences gets none. Where it hangs on something not known, say on what, and what would turn it; where it holds either way, that is no condition. Restate any decisive contribution and name who made it.
+1. Explain why it arises and show a concrete consequence for someone affected. Surface anything that changes the question first.
+2. Present remaining options on the same points in the same order. Give each complex option its own space, with consequences, trade-offs and relevant colleagues' views.
+3. When justified, give Priya's recommendation in one place: the choice named in words, why it over the others, what it gives up and risks, also where said above, and any uncertainty that could reverse it. Restate decisive contributions by name. No recommendation on preferences or business facts.
 
-> Too little: "Should the cancellation cutoff be midnight or the start of the booking?"
+> **Too little:** “Midnight or the start of the booking?”
 >
-> Enough, nothing changed it: "'Booking cancellation' (`changes/add-booking-cancellation/specs/rooms/booking.md:5`) does not say yet until when. Somebody who falls ill that morning can only free the room if it is still possible on the day. Should it be? I recommend yes, until the booking starts: an empty room helps nobody."
+> **Enough, no colleague changed it:** “Booking cancellation (`changes/add-booking-cancellation/specs/rooms/booking.md:5`) leaves the cutoff open. Someone falling ill that morning could still free the room. Allow cancellation until the start? I recommend it to avoid empty rooms.”
 
-> Changed: "Who is told of a cancellation rests on a rule we never decided: who takes part, those invited or those who accepted? Reminders before a meeting (`specs/rooms/reminders.md:12`) need the same answer.
+> **Changed by colleagues:** Who is told of a cancellation rests on a rule nobody decided: who takes part, everyone invited or those who accepted? Reminders (`specs/rooms/reminders.md:12`) need the same answer.
 >
-> **A: Everybody invited,** whether they answered or not. Somebody invited to a lot gets many messages. Cora (Customer): I expect them to ignore these.
+> **Everyone invited,** whether or not they replied. Someone invited to many meetings gets many messages. Cora (Customer): I expect them to ignore these.
 >
-> **B: Those who accepted.** Only people who said they would come are told. Somebody who comes without having answered learns of it only from their calendar, which a cancellation already updates (`specs/calendar/entries.md:21`). Tilda (Tester): so does somebody who accepts a minute after the cancellation, unless that is refused.
+> **Only those who accepted.** Someone who comes without replying learns of the cancellation only from their calendar, which a cancellation already updates (`specs/calendar/entries.md:21`). Tilda (Tester): so does someone who accepts a minute after the cancellation, unless that is refused.
 >
-> Priya (Product Owner): I recommend B: tell only those who accepted, and refuse an acceptance after the cancellation. Cora expects people to ignore messages they get too many of, and B leaves out the meetings they never accepted. It gives up telling people who come without an answer. Only you know how common that is; if it is, I would tell everybody invited. A or B?"
+> Priya (Product Owner): I recommend telling only those who accepted and, for Tilda's case, refusing an acceptance after the cancellation. Cora expects people to ignore messages they get too many of. It gives up telling people who come without replying. Only you know how common that is: if it is common, I would tell everyone invited. Which group?
 
-Attach no second, independent decision and no offer to a question: a short answer could mean either. The coding agent's question tool is only for real alternatives, one question at a time, never for a questionnaire.
+Skip process narration. Name sources, commands and results where the user needs the evidence.
 
-Leave out how Hive works: its documents read, a section updated, a tool started. What shows a fact is something else: name the requirement, the file, or the command and its result, where a decision rests on it or the user needs it.
+**Before the next question**
 
-Working with the answers:
+- If an answer contradicts a decision, explain both before changing either.
+- Record each answer everywhere it matters. Keep unresolved parts as narrower questions. Silence, skipped questions and unclear parts settle nothing.
+- Reexamine affected requirements and anything waiting on the answer. If projection inputs changed, read `project <name>` whole again.
+- Decide delegated matters within their exact scope. Record them like other decisions.
+- Mark knowingly accepted assumptions as unvalidated beside dependent decisions. They neither block work nor establish behavior. Specify actual behavior in the delta. Keep unaccepted material assumptions open.
+- Put cases the user leaves out under `Exclusions`.
 
-- **Each answer is written down before the next question,** in every place that rests on it. A question it settles only in part stays, reworded to what is still open. Then examine again the requirements it touches, with `project <name>` read whole if its input changed, and what waited for it. Where an answer contradicts an earlier decision, say so with what both say before either is changed.
-- **Silence, a skipped question and an ambiguous reply decide nothing.** The question stays open.
-- **A delegation is a real authorization.** When the user leaves a decision or a kind of decision to you, decide within exactly that, and write it down like any other.
-- **An assumption the user knowingly accepts** ("we assume fewer than 500 members, we have not checked") is written with the decision that rests on it and marked as not validated. It holds nothing up and establishes no behavior: what the software does is still stated in the delta. One that matters and that nobody accepted is an open question.
-- **A case the user leaves out** goes under `Exclusions`.
+> “Yes to email. I'll check when.” → Email agreed. Timing open.
 
-**When nothing is left to settle, also where nothing had to be asked, leave `Open Questions` with nothing under it** and go on to "Complete". Writing down the last answer does not complete the definition.
+**Done when** nothing remains to settle. Leave `Open Questions` empty even if you asked nothing. The last answer never completes the definition.
 
 ## Complete
 
-Only this review completes the definition. Start it when nothing is left to write or to settle, and what a session log holds for the definition stands in `idea.md` and the deltas. For a change without a delta, the differences below the steps hold from step 1 on.
+Finish all writing and decisions first. Transfer relevant log content to the artifacts. **Without deltas**, read [no-delta.md](references/no-delta.md) first and skip both commands below.
 
-1. **Run `validate <name>` and `project <name>`, and read both results,** the projection whole at every run: not filtered, not cut. Correct an unambiguous mistake of form directly, and run both again. A problem whose correction depends on which behavior is meant is a question for the user. A `Before` that no longer matches, a damaged ID, a delta in the earlier format and a migration unit that stands only in part are never settled without them: read [not-fitting.md](references/not-fitting.md) then.
-2. **Check that all of this holds,** against the files and these results, not your memory:
-   - `Scope` and `Exclusions` are stated;
-   - every new or changed requirement, taken through the six asks again in proportion, has each case as a scenario, an exclusion or an answered question, and behavior an answer established is in a delta or a living specification;
-   - for each new or changed requirement you have listed, from its behavior, the rules defined elsewhere that it rests on, not those that only share its subject; each is referred to by ID, and `related <its ID>` shows that;
-   - with `idea.md`, the conversation and the output of `project <name>` side by side: everything agreed is in a delta or a living specification, no requirement or scenario in force contradicts it, and no delta holds behavior that was not agreed;
-   - `validate <name>` reports no problem;
-   - conflicts with other changes are recorded in both, dependencies are declared, and there is no cycle;
-   - no sentence in `idea.md` or a delta decides how something is built.
-3. **Where one of them does not hold,** investigate that gap and correct what is already decided, corrections that belong together in one go. What needs the user goes under `Open Questions` and is settled as step 5 says. Then check all of them again on the files as they now are. Run a command again only where its input changed: a delta, an entry under `Depends on`, or a specification or a change that the definition builds on. `project` is then read whole again, not only the corrected part. Checking reopens no decision and no investigation that still holds.
-4. **When all of them hold and nothing was edited since the check, write `None` under `Open Questions`:** the word alone, without a bullet, in a step of its own, never in the command that gives the results. By itself it completes nothing.
+### 1. Get current evidence
 
-**A change without a delta** passes the same review with these differences:
+Run `validate <name>` and `project <name>`. Read both results. Read the **whole projection on every run**, unfiltered and uncut.
 
-- The criteria on the six asks, on references by ID and on `validate` have nothing to check, and neither command is run for this change.
-- The comparison is made with the living requirements that `idea.md` names, read now. Where a declared prerequisite affects them, take them as `project <prerequisite>` prints them. They have to support what the change claims to restore or preserve, and nothing in force may contradict it. Where that fails, the definition is not complete: go on as "3. Say how you read the request" says for such a rule.
-- A purely technical change may have no such requirement.
-- Any change without a delta can depend on another one, also for a technical reason. A dependency that would be a new decision is the user's. Before you declare one, read [other-changes.md](references/other-changes.md). `status` reports a cycle.
+- Correct clear formatting errors directly and rerun both commands.
+- For stale `Before`, damaged IDs, old deltas or partial migration units, stop automatic correction. Read [not-fitting.md](references/not-fitting.md) and involve the user.
+- If the fix depends on intended behavior, ask under step 5.
 
-Then tell the user, in proportion to the change:
+### 2. Check the files and results
 
-- how the software will behave, naming each requirement that is new or changed;
-- what you decided under a delegation, as such and with the reason;
-- what is excluded, which assumptions are not validated, and what remains uncertain;
-- what comes next, why, and how to start it in a new session:
+Check each criterion against the files and these results, not your memory.
 
-| Where the change stands | Next |
+- [ ] `Scope` and `Exclusions` stated.
+- [ ] Each new or changed requirement checked again against all six questions in proportion. Every case has a scenario, exclusion or answered question. Every behavioral answer is in a specification or delta.
+- [ ] For each changed or new requirement, list external rules its behavior relies on, excluding mere topical matches. Verify each is cited by ID via `related <ID>`.
+- [ ] Compare `idea.md`, conversation and projection side by side. All agreements covered by deltas or living specifications. No conflicting requirement or scenario in force. No unauthorized behavior in deltas.
+- [ ] `validate` clean.
+- [ ] Conflicts recorded in both changes, dependencies declared, no cycle.
+- [ ] No implementation decisions in `idea.md` or deltas.
+
+### 3. Resolve gaps
+
+Investigate each gap. Batch settled corrections. Record unresolved choices under `Open Questions` and settle them via step 5. Recheck **all** criteria against the updated files without reopening valid decisions or investigations.
+
+Rerun each command whose input changed and no others. Inputs include deltas, `Depends on` entries, underlying specifications and prerequisite changes. Read every new projection in full.
+
+### 4. Mark complete
+
+**Only after all checks pass with no intervening edits**, write `None` alone under `Open Questions`, without a bullet, in a separate step. Never write it in the command that returns the results. The word alone proves nothing.
+
+Delete any `hive-specify.log.md` only now. Tell the user, proportionately:
+
+- Resulting behavior, naming every new or changed requirement.
+- Delegated decisions and reasons, exclusions, unvalidated assumptions and uncertainties.
+- Next activity, why and how to start it in a fresh session.
+
+| Remaining work | Hive skill |
 | --- | --- |
-| A technical decision still has to be made, or `design.md` has open questions | Hive's `design` skill |
-| The technical side is settled, the work is more than a trivial step, and there is no plan or `tasks.md` has open questions | Hive's `plan` skill |
-| A valid plan has unticked tasks, or what is left is a trivial step that needs no plan | Hive's `implement` skill |
-| Nothing is left to build or verify | Hive's `close` skill |
+| Technical choice or open design questions | `design` |
+| Technical side settled, nontrivial work, plan absent or questions open | `plan` |
+| Valid plan with unticked tasks, or trivial work needing no plan | `implement` |
+| Nothing to build or verify | `close` |
 
-Say when a prerequisite change still blocks building or closing. An independent `review` is possible and never required.
-
-When the user says to go on with the next activity, continue with it in this session. Without that word, start nothing. An unrelated defect you noticed is mentioned here, neither corrected nor recorded.
+Name any prerequisite blocking implementation or closing. Independent `review` is optional. Mention unrelated defects without recording or fixing them. If the user asks to continue, start the next activity here. Otherwise stop.
 
 ## When the session stops early
 
-Keep a session log, `hive-specify.log.md`, only when a substantial definition is interrupted and something a later session needs belongs in no artifact. [session-log.md](../../docs/session-log.md) says how it is written. Delete it when the definition is complete, not before.
+If substantial work stops and a later session needs context outside the artifacts, keep `hive-specify.log.md` per [session-log.md](../../docs/session-log.md). Otherwise omit it.
 
 ## Not part of this activity
 
-- Changing the living specifications in `specs/`, or discarding a change. That is Hive's `close` skill.
-- Writing `design.md` or `tasks.md`, beyond what [reopened.md](references/reopened.md) asks for.
+Leave living `specs/` and discarding changes to `close`. Only [reopened.md](references/reopened.md) permits edits to `design.md` or `tasks.md` here.

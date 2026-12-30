@@ -1,54 +1,55 @@
-# Other pending changes: overlap, conflict, dependency
+# Other pending changes
 
-Read when another pending change touches the same behavior, or when this change may need what another one brings, also for a technical reason.
+Read the other change's deltas, dependencies from `status` and matches from `related`. Include technical prerequisites and work across specifications.
 
-A pending change is not established behavior. Its delta says what the software may do one day. Never build on it, and never copy behavior from it, unless a dependency on it is declared.
+**Pending behavior is unconfirmed.** Never copy or build on it without a declared dependency.
 
-## What the relation is
+## Classify the relationship
 
-Read the other change's deltas, what it depends on as `status` shows it, and the places `related` listed.
+Identify every existing requirement and scenario the agreement makes false. Amend each. Adding a rule alongside an incompatible scenario leaves both in force.
 
-| It is | How you know | What you do |
-| --- | --- | --- |
-| An overlap | Both changes have a delta for the same specification, or name the same behavior, what they say is compatible, and this change does not build on the other | Nothing is written down. Keep it in mind while defining |
-| A conflict | What the two changes say cannot both hold. They can concern different specifications: one change lets only the person who booked cancel a booking, another lets an administrator cancel any booking | Record it as an open question in the `idea.md` of both changes, replacing `None` there if need be. The user resolves it. Never let one change silently overrule the other |
-| A dependency | What is agreed for this change cannot hold without the other change's behavior | Declare it, see below |
+If both changes alter the same element, compare starting from the living version with starting from the other change's result. Even compatible edits may depend on each other.
 
-**That two changes are compatible does not yet show that neither builds on the other.** Name the existing requirements and scenarios that would no longer be true with what is agreed: this change has to alter them. Where the other change alters the same one, the new text can start from the specification as it is, or from what the other change makes of it. Judge by "Dependencies" below which holds: building on it follows, or would be the user's decision, or neither change needs the other and the difference is not material. Only the last is an overlap. A requirement added beside the old one does not avoid this: the old one stays in force and says the opposite.
+| Situation | Action |
+| --- | --- |
+| Both cannot hold | Record the conflict under `Open Questions` in both `idea.md` files, replacing `None` where present. The user resolves it |
+| Agreed behavior requires the other change | Declare the dependency without asking. Explain why and what waits |
+| Either basis works but the choice materially affects behavior, scope or timing | Ask the user. Keep it open. Adopt nothing from the other change in either artifact until decided |
+| Compatible overlap only, no dependency or material choice | Keep it in mind. Record nothing |
+| Unclear | Check whether the agreement can hold on the living specifications alone before deciding |
 
-## Dependencies
+A dependency settles no conflict or open question. Shared files, convenience and the other's progress, even completion, never suffice.
 
-A dependency is declared in one of two places, and both count alike:
+> **Conflict:** Only bookers may cancel vs. administrators may cancel anyone's booking.
+>
+> **Necessary dependency:** Cancelling one date of a recurring booking requires recurring bookings.
+>
+> **Choice:** If both changes revise cancellation, should this one also assume the proposed shorter cutoff? That choice affects users.
 
-- **At the operation,** wherever one of this change's operations builds on what an operation of the other change introduces or alters. The line stands directly below the heading of the operation, or below `Target` or `Creates` once `assign` has run, and names the other operation by the ID in its heading:
+## Declare a dependency
 
-  ```markdown
-  #### ADDED Scenario: One date of a series is cancelled
-  **Depends on:** DELTA-8J3S7C0VF4PM
-  ```
+Tell the user the consequences. Definition and design can proceed. Building waits for the prerequisite to be built and verified. Closing waits for it to close.
 
-  The change then depends on the other one as a whole, and `idea.md` needs no entry.
+**At each dependent operation**, name the other operation's heading ID directly below the heading or below `Target` or `Creates`. If the prerequisite lacks IDs, run `assign` on it and tell the user. This completes its deltas without changing behavior.
 
-- **In `idea.md`,** only where no operation shows the reason, such as a technical preparation. The entry names the other change by its folder name and gives what this change builds on:
+```markdown
+#### ADDED Scenario: One date of a series is cancelled
+**Depends on:** DELTA-8J3S7C0VF4PM
+```
 
-  ```markdown
-  ## Depends on
+This binds the entire change. No duplicate entry in `idea.md`.
 
-  - replace-calendar-storage: a series can only be cancelled in part once each date is stored by itself
-  ```
+**In `idea.md` only when no operation expresses the reason**, use the folder name and what this change needs.
 
-The other change needs its IDs for the first. Where it has none yet, `assign` completes its deltas. That changes nothing they say about behavior; tell the user.
+```markdown
+## Depends on
 
-Before declaring one or ruling it out, be clear what it would rest on:
+- replace-calendar-storage: cancelling individual dates requires separate storage for each date
+```
 
-- **It follows from what is agreed.** Without the other change's behavior, what the user agreed for this change cannot exist: without recurring bookings there is no series to cancel a date of. Record the dependency without asking, and tell the user the reason and what it means: this change can be defined and designed now, is built only after the other is built and verified, and is closed only after the other is closed.
-- **It would be a new decision.** This change could also be defined against the living specifications as they are, and building on the other change would make a material difference to its behavior, its scope, or when it can be built. That is the user's decision. Until it is made it is an open question, and neither `idea.md` nor a delta takes anything over from the other change.
-- **You cannot tell which.** Find out first: can what is agreed be specified on the living specifications alone, and does it hold there?
+Both forms count equally. Once declared, deltas can build on added, modified or renamed elements and cite their IDs. `assign <name>` and `validate <name>` use the prerequisite's result. The script flags undeclared references but never declares dependencies.
 
-No dependency follows from two changes touching the same specification, from the other change being finished or already built, or from convenience. A dependency settles nothing else: a conflict or an open question stays what it is.
+## Broken dependencies
 
-With a dependency declared, this change's delta may build on what the other's delta adds, changes or renames, and refer to it by ID. `assign <name>` takes its targets and starting points from the specifications with the other change carried out, and `validate <name>` checks against the same. A reference to something only another pending change introduces, without a dependency, is reported and never declared by the script.
-
-**An operation that is named and no longer exists** does not count as fulfilled. Its change was closed or discarded, or the operation was taken out. Read in the living specifications whether they hold what this change builds on. Where they do, remove the line. Where they do not show it, the user decides.
-
-**Cycles.** Where the dependencies lead from change to change back to this one, no change of the cycle could be built first. `status` reports it, over both kinds. Resolve it with the user before going on.
+- **Missing operation:** Closure, discard or removal alone proves nothing. Remove the dependency line only if living specifications now provide what was needed. Otherwise the user decides.
+- **Cycle:** `status` checks both forms. No member can go first. Resolve with the user before continuing.

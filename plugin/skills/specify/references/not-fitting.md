@@ -1,36 +1,42 @@
-# What the script reports and only the user can settle
+# Problems requiring the user
 
-Read when `assign`, `validate` or `status` reports a starting point that no longer matches, a damaged ID, a delta in the earlier format, a migration unit that stands only in part, or living specifications without IDs.
+Use when `status`, `assign` or `validate` reports any case below. Never repair these silently, even when the answer looks obvious.
 
-None of these is corrected on the way, also not when the correction looks obvious.
+## Stale starting point
 
-## The starting point no longer matches
+`Before` describes a version that has changed since agreement.
 
-The specification no longer holds what `Before` says: somebody changed it after the operation was written. This change was agreed for a text that is gone.
+1. Read the whole current requirement and any recorded cause of the change.
+2. Explain the expected, current and proposed behavior, even if compatible. For invisible differences such as trailing spaces, name the kind and location in one sentence and ask as usual.
+3. Keep the issue under `Open Questions` until settled with the user.
+4. Revise `After` to preserve intervening changes that should stand. Run `assign <name> --renew <DELTA-…>` for that operation alone. It updates `Before` to the current text and shows both versions.
 
-1. Read the whole requirement as it stands now, and where the project keeps it, what changed it.
-2. Tell the user three things in plain words: what this change expected, what holds now, and what it wants. Say it also when both changes seem to hold together: "The cutoff for cancelling a booking was the day before when this was agreed. It is now two hours. This change wants to let administrators cancel at any time. Is that still meant?"
-3. Settle with them what is to hold, like any other question. Until then it stands under `Open Questions`.
-4. Revise `After` so that it keeps what was changed since and is to stay. Then run `assign <name> --renew <DELTA-…>` for that one operation. It writes the present text into `Before` and shows both.
+> “We agreed on administrator cancellations at any time when the cutoff was the previous day. It's now two hours. Should administrators still be exempt?”
 
-`--renew` is never the way to make a report disappear. A difference that cannot be seen, such as spaces at the end of a line that an editor removed, is reported with its kind and place. It is put to the user as well, in one sentence.
+Never renew just to clear a warning.
 
-## A damaged ID
+## Damaged ID
 
-The ID in a heading is malformed or of the wrong kind. Tell the user which element it is and what stands there. It is neither replaced nor guessed, because the original can be referred to elsewhere; the history of the file can show what it was. It holds up this change only where an operation or a reference uses it.
+Report the element and actual heading value for malformed or wrong-kind IDs. Never replace or guess an ID. Other files may reference it. History may reveal the original.
 
-A name that ends in brackets with exactly 12 characters of the kind an ID has is reported the same way. If it is a name, it has to be written differently.
+- The damaged ID blocks this change only if an operation or reference uses it.
+- A name ending in brackets around 12 valid ID characters triggers the same report. If intentional as a name, reword it.
 
-## A delta in the earlier format
+## Earlier delta format
 
-It was written before elements had IDs, and nothing in it says what its author started from. Do not rewrite it in the present format, and give it no `Before` from what the specification says today: an outdated delta would look current. Tell the user. What it is meant to change is defined again with them, from what holds now.
+The starting point is unknown. Never convert the delta or fill `Before` from today's text. That could disguise stale work. Explain this and redefine the intended change with the user from current specifications.
 
-A colon outside the bold, as in `**Reason**:`, in a draft of this session is a slip. Correct it.
+A misplaced colon like `**Reason**:` in this session's draft is a formatting slip. Correct it.
 
-## A migration unit that stands only in part
+## Partial migration
 
-A migration was cut off while it wrote, and only some of its specifications are in `specs/`. Tell the user. They can be read and investigated, but nothing is built on the unit being complete. A change that targets or refers to one of them, or takes a path of one that is missing, waits until Hive's `migrate` skill has settled it with them. Every other change goes on.
+Tell the user which migration stopped partway. Investigation can continue. Do not assume the unit is complete.
+
+- Wait for `migrate` to resolve it with the user if this change targets or references the unit or uses a missing member's path.
+- Continue unrelated changes.
 
 ## Living specifications without IDs
 
-One format is in use at a time, so a change to specifications waits as a whole, also when it concerns none of those that lack IDs. Reading, discussing and drafting go on. Tell the user that Hive's `upgrade` skill adds the missing IDs and converts the references that were written without them, and changes nothing else. They start it; it is not run on the way.
+Tell the user that `upgrade` adds missing IDs and converts earlier references without other changes. They start it. Never run it as a side effect.
+
+Only one format may be active. Reading, discussion and drafting continue. All changes to specifications wait, even those targeting other files.

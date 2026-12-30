@@ -169,6 +169,70 @@ Found by the trial sessions, planted by nobody, and checked by reading against t
 - **Proposed corrections for the gaps:** for the first three of `next` in `runs/A/after3/ideas/instruction-architecture/idea.md`, for the log of `upgrade` in `runs/C/after2/ideas/upgrade-instructions-follow-up/idea.md`. The fourth of `next` is corrected in the version of A named above. For the last of `upgrade` there is none.
 - **Further proposals that concern passages of today's text:** in `runs/B/after2/ideas/skill-authoring/idea.md`, that the table in `next` names an activity before the comparison with the specifications is made (proposal 2), and that a change left out of the comparison is not reported as such (proposal 6). In the idea of C, two revisions of the working method of `upgrade`: Priya's part, which contradicts another passage, and a second preparation where no place needed an answer.
 
+## The rework of `design` (2026-12-30)
+
+The owner asked twice on this day for a comprehensive editorial rework of `design` with substantial compression, without evaluation runs. The baseline of both is `plugin/skills/design/SKILL.md` at commit `38f5961`. The skill has no references.
+
+**The first rework left the size unchanged: 25,842 to 25,802 bytes.** It kept the tables and the examples word for word and gave chained obligations their own bullets. It was not committed. The second rework replaced it in the working tree.
+
+**The second rework came to 23,156 bytes and 3,959 words, from 25,842 and 4,542:** 10.4% fewer bytes in the skill, and 8.1% fewer in what is read before the first action (33,100 to 30,414, of which 7,258 are the three persona definitions). The owner's aim was 25% to 35%. Four full drafts came to 24,777, 24,006, 23,488 and 22,909 bytes, and restoring what the comparison found cost about 250. What reading showed:
+
+- The prose went from about 19,450 to about 16,500 bytes. The tables, the examples, the template and the frontmatter are about 6,700 bytes and hardly compress: their cells and sentences are conditions, formats or the output the skill teaches.
+- Nearly every remaining phrase fails the deletion test of the authoring guidance: without it an agent could act earlier, on less, or on weaker evidence.
+- Little belongs to one path only: pieces of 100 to 700 bytes. Moving one out saves about half of it in the skill and adds a file, a read and a case for the read that fails.
+- What the usual path needs cannot move out: Usual path [SCN-P3CE0HMZCC62] in `specs/skills/activities.md` has it carried out with the skill and the starting personas alone.
+
+**Applied, all in `plugin/skills/design/SKILL.md`:** every section reworded in shorter, direct sentences; "Hive's script" folded into "Where it starts", with its three failure cases as rows of the start table and `status <name>` and `validate <name>` named as the runs of every start; what `project <name>` prints said in step 1, where it is read; a question about behavior defined once, with four numbered actions, and no longer referred to by the heading of its section; the template of `design.md` in step 2, where the file is created, and the `### <Decision>` heading in step 3, where a decision is written; what the user gets for a decision as three numbered parts; what the user's account of today's software leads to as a table; the two things done after each decision as numbered steps; the completion criteria as a checklist inside numbered phases; `None` written "where the change has one"; the overview example now shows the question about behavior that its own rule asks for; the examples shortened.
+
+**Left out as a restatement:** "so that the list does not live in the conversation alone", "Do not create one to have one" of the session log, "He facilitates" beside "The user decides", and what `status <name>` and `validate <name>` show. The comparison judged none of them a loss.
+
+**How it was checked.** A separate agent compared the result with the baseline sentence by sentence and replayed two cases. It reported no lost rule, safeguard, condition, exception or format, and nine differences, all restored or corrected afterwards: three dropped reasons, the operation a design adds, the rule on a decision nothing changed, a numbered list in the overview example, the telling of a contribution, the limit of the orientation, and three phrases that were hard to follow. A second agent made a first read of the result. The corrections after both were not read again by a separate agent. No evaluation was run, so how an agent behaves with the shorter text is an expectation.
+
+**What would shorten it further, not decided.** Each needs the owner's word.
+
+| Proposal | Saves in the skill | What it changes |
+| --- | --- | --- |
+| Fold step 4 into "Complete": the two passes become the check, and the two criteria that repeat them go | About 700 bytes | The working method, and the number of steps the shape test expects. The walk became a step because the check after it was missed |
+| Move the reopening of built work and the dependent change to `references/reopened.md`, as `specify` has it | About 350 bytes | Placement only, once it is settled whether the dependent change is bound to that condition, and what holds when the file cannot be read |
+| Drop one example of each pair: the four answers or the overview, and "Enough, nothing changed it" | 400 to 650 bytes each | Guidance is weakened on the assumption that an agent manages without it. Needs a case before and after |
+| Read the second half of the skill, from step 3 on, only when a decision is put | About 9,600 bytes before the first action, nothing in total | Agreed behavior: the usual path would no longer be carried out from the skill alone. A change from `specify` on |
+
+**Taken back after the comparison,** because each changed what an agent does and none was agreed: the branch for a change without a significant decision placed before the overview, "of the change" in steps 2 and 4, a stricter wording on the question tool, a separate message for an incomplete design, and `references/reopened.md`.
+
+**Departures from the specifications, found by reading and left as they are.** Each is a matter for `fix`:
+
+| Gap | Specification | Text that would correct it |
+| --- | --- | --- |
+| The completion criteria name neither that no question is open in `design.md` nor that it is clear how the behavior will be verified | `Complete design`, `specs/skills/design.md` | Two more criteria: "`Open Questions` in `design.md` names no decision that is still to be made." and "It is clear how each requirement will be verified." |
+| Evidence of a change without `tasks.md` has no form for reopening | `Design changed after work was built on it`, same file | "Without `tasks.md`, replace the entry under `Verification` in `idea.md` by the same `Reopened:` line." `specify` has this row in its reference |
+| Nothing asks for a reference the user can open, in the form the agent is told to use for files | `Reference the user can open`, `specs/skills/activities.md` | The sentence `specify` has under its rule on references. Other skills were not examined for it |
+
+Already recorded: the overlapping branches of "When the user says how the software works today" (above, decided for `fix`), the orientation on continuing (above, "For the other skills") and the persona the skill does not link (`ideas/instruction-architecture/idea.md`).
+
+**Questions about the working method, not decided.** Both first reads met the first three.
+
+- **Does the overview of step 2 end the turn?** "The user can correct the list" suggests it, and "Done when the user has seen" does not require it.
+- **May the design go on with what depends on a question about behavior once the user answered it there?** "Design nothing that depends on it" and "do not ask again" pull apart. It belongs to [decisions across activities](../decisions-across-activities/idea.md).
+- **A decision the user makes in the request, or a delegation given at the start,** is listed as open and put again when "`Decisions` stays empty" is read literally.
+- **When is a pending change that depends on this one looked at?** The sentence stands inside the bullet on `tasks.md`, built work and evidence, and can be read as bound to that condition or as holding at any decision. The specifications name no dependent change. With that settled, the passage can move to a reference: about 450 bytes less in every first design. The text that was written and taken back:
+
+  > **A decision changes what later work rests on:** `tasks.md`, built work or recorded evidence the change already has, or a pending change that depends on this one, which `related <name>` shows. Read `references/reopened.md` in full, then reopen only what no longer holds and tell the user what is affected. Do not replan.
+
+  The reference held the two actions as a table, an example of a reopened task, and the two sentences on the dependent change. What happens when it cannot be read was not solved: leaving the files as they are keeps evidence that no longer holds.
+- **Which requirements step 4 walks.** The skill says "each requirement and scenario of `project <name>`", which prints whole specifications. `Design is complete when the change can be built` says "every requirement of the change".
+- **Step 4 asks whether the answers of step 2 still hold,** and step 2 says they are not kept. A later session has none.
+- **Step 4 and "Complete" make two of the same checks in a row,** about 350 bytes. Folding them changes the number of steps the shape test expects. Not proposed: the walk became a step of its own because the check afterwards was missed.
+
+**Met by the first reads and left:** what happens when a persona cannot be read; "the file that holds it" for a constraint that stands in a project guide; where a finding of step 1 goes before `design.md` exists; the rule to settle the expected load first beside an example that makes it a condition of the recommendation; that nothing records the conclusion that a change needs no design; that an incomplete design has no report of its own, and the table of what comes next no row for an open technical decision. The first read of the second rework met these in addition, each in the committed text too: a decision that is made is never taken out of `Open Questions` in `design.md`; the row "The code departs from a specified rule" names no action for the defect; the fallback for a script that cannot be run covers the start and not `project <name>` and `related <name>` in the later steps; the session log is deleted by a sentence under "When the session stops early" that "Complete" does not repeat; no row covers a request for a change that has no folder; "finding" has three meanings, so when Priya's definition is read is open.
+
+### Third rewrite of `design`
+
+The owner requested a further rewrite including corrections to the established behavior. The preceding notes describe the first two drafts. The current [skill](../../plugin/skills/design/SKILL.md) keeps the four steps, both review passes and the three starting personas. The owner wants to discuss the role of personas in a main session and possible separate sessions. No change to persona loading was agreed.
+
+The text now distinguishes a change needing no design before creating a file, scopes short answers to what they settle, and keeps product questions open for `specify` even after an answer. It distinguishes conflicting sources, requires usable references and checks both verification and unresolved questions at completion. The [reopening procedure](../../plugin/skills/design/references/reopened.md) covers dependent changes and evidence without a plan. Step 4 reconstructs checks from current sources on resumption. The examples assume decisive prerequisites are known before recommending an alternative.
+
+These are changes to the instructions. Agent behavior remains unverified. Compare with `38f5961`, including a change needing no design, an interrupted design, and invalidated verification without tasks. The earlier discussion of whether an overview requires a separate turn and how far to narrow the projection remains open.
+
 ## Where the skills stand (2026-12-26)
 
 Looked up in this repository. The readings of what follows from the numbers are marked as such.
@@ -279,4 +343,5 @@ Each is taken up when the work it belongs to requires it.
 ## Open Questions
 
 - Are the gaps in `next` and `upgrade` corrected through `fix`, or together with an improvement of each skill?
+- For `design`, which remaining questions about its working method warrant a change after the [third rewrite](#third-rewrite-of-design)?
 - Which skill follows `specify`? `fix` remains a candidate as a procedural contrast. The sequence of later skills is not decided.

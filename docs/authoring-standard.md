@@ -1,129 +1,178 @@
 # Writing and changing Hive's instructions
 
-The authoring standard. It is complete as the method for an ordinary edit. [Authoring guidance](authoring-guidance.md) applies the same criteria in more depth: where a point below sends you there, read that section before you go on. For the rework of a whole skill or document, read all of it. The rules for the repository and for `plugin/` stand in [AGENTS.md](../AGENTS.md) and hold as well.
+Use this standard for new skills and meaningful edits to skills, their references and the documents they read. It covers `skill-authoring`, the standard itself and even a single rule added during other work. It excludes persona definitions and mechanical fixes such as typos.
 
-**It holds for every meaningful edit** to a skill of Hive, the instructions in its references, a shared document that skills read, and this repository's own `skill-authoring` skill. That includes an edit that only improves wording, and one rule added in the course of other work.
+This page gives the method for ordinary edits. Follow [AGENTS.md](../AGENTS.md) for repository rules and checks. Read [Authoring guidance](authoring-guidance.md) where directed. For a full rework of a skill or document, read all of it.
 
-**It does not hold for** persona definitions, or for a mechanical correction with no effect on how the text is interpreted, structured or carried out, such as a typo.
-
-**A shared document keeps its own job.** What is said below about steps and paths concerns skills, and applies to a document only where it has them. In a document that defines a format you may improve the words and the order. The format and its meaning stay.
+[Skill structure](#anatomy-of-a-plugin-skill) · [Writing](#when-you-word-it) · [Lists and examples](#which-form) · [References](#where-it-stands) · [Editing rules](#before-you-edit) · [Final checklist](#before-you-finish)
 
 ## What makes an edit an improvement
 
-Judge it by what it does, in this order:
+1. **Preserve quality and reliability first.** The activity must meet its own responsibilities. Losing a safeguard or leaving a required decision or investigation to a later activity is a regression, even if that activity can start.
+2. **Minimize total effort to a correct result.** Count instructions and other reads, investigation, tool calls, generated output, retries, user questions and corrections, and work that comes back later.
 
-1. **The result:** its quality and reliability, and whether the activity fulfils its own responsibilities. That the next activity can begin does not show that.
-2. **The total effort of a successful run:** what the agent reads, investigates and produces, its retries, what the user has to supply or correct, and work that comes back from a later activity.
+Prefer shorter instructions at equal quality, reliability and effort. Extra text earns its place if it improves the result or saves clearly more work than it costs. Only the maintainer raises a size budget.
 
-Size is one part of that effort and never the aim. A shorter text that loses a required outcome or a safeguard, or leaves a decision to a later activity, is a regression. More text can be an improvement where it makes the result better or saves clearly more work than it costs. It still has to fit the skill's size budget, which only the maintainer raises.
+## Anatomy of a plugin skill
 
-## Before you edit
+Write `plugin/skills/<name>/SKILL.md` in English. Before writing, read the relevant [activity requirements](../specs/skills/activities.md) and the [skill's own specification](../specs/skills/). Keep the installed instructions independent of this repository, the coding agent and the user's technology stack.
 
-- Start from the behavior the passage is to produce: the decisions, actions, checks and outcomes. Read what the specification requires of it.
-- Tell what is required from how the skill gets there. Required is what a specification or another authoritative source establishes, and every established safeguard. The rest is the **working method**.
-- Read what depends on the passage: its step's criterion, its example, and the other paths that use it.
-
-If the instruction and what is established for it differ, or seem to, reword neither before you know which case it is:
-
-| You find | Then |
+| Part, in reading order | What belongs here |
 | --- | --- |
-| The instruction departs from what the sources establish | It is a defect. Its correction goes through Hive's `fix` skill, and needs no change in `changes/` unless `fix` turns it into one |
-| The instruction asks for more than the specification states | Establish whether that is a safeguard, working method or an unintended restriction. That no requirement states it does not make it a defect |
-| The specification says nothing | Look in the project's knowledge, and at what the failure itself shows. Only where a real product decision remains, put it to the maintainer |
+| YAML frontmatter | `name` matching the folder. `description` saying what the skill does and when to use it. Keep procedure in the body. Include `metadata.hive-lead` only for a lead and match the name below. |
+| `# Hive: <name>` | State the purpose and concrete result in a sentence. |
+| `## Who is working` | Say who leads and contributes, or that nobody leads. Give the activity's perspectives as described below. |
+| `## What holds throughout` | Put who decides, the limits of the activity, and safeguards shared by its paths here. Include how the agent supports claims and keeps state where applicable. |
+| Entry and work | Cover supported starting states, prerequisites, sources, decisions, actions and outputs. Reuse recorded work. Put the required format where the agent writes it. |
+| `## Complete` | Give observable completion criteria, how to resolve gaps, what the user learns and what can happen next. |
+| `## When the session stops early` | Say what a later session needs, where it survives and when a log is needed or unnecessary. |
+| `## Not part of this activity` | Identify boundaries easy to cross and who handles that work. |
 
-## Which edit is it?
+Always open with `Who is working` and `What holds throughout` as the first two sections. After compaction the agent may retain only the beginning. Organize the middle around the activity. Number ordered steps and end each with **Done when** and an observable result. Use named sections for independent tasks or alternative paths.
 
-The kind decides, not the size of the edit, the number of findings or the number of sessions. An edit can be several of these; each part follows its own row.
+- **With a lead**, name the lead as in `**Priya (Product Owner) leads.**` Instruct the agent to read the lead's and usual colleagues' definitions now, in full. Link them in that instruction. Use one `Side | Asks | Can change` table. Apply those perspectives before presenting a choice.
+- **Without a lead**, explicitly say no persona is read at the start. Omit the table.
+- **In either case**, read any additional persona only when needed. Keep its definition in one place.
 
-| The edit | Then |
-| --- | --- |
-| Improves wording, structure, form or placement, and keeps everything named under "What an edit keeps" | Make it, however large it is. It needs no change in `changes/` |
-| Removes an instruction, or a part of one, because another one says the same | Make it only if every path still reaches the other one, and what is removed added nothing at its place: no concrete application, no safeguard for that situation, no independent check, no context needed there |
-| Makes established guidance easier to understand or apply: a clarification, a reason, an example, an obligation stated that already applies | Make it, as "When you add guidance" says |
-| Adds, removes or changes something the agent has to do, check, investigate, decide, produce or document, or a restriction on how it may work, also in the service of an agreed goal; or weakens guidance because the agent probably manages without it | It is a revision of the working method, see below |
-| Changes what is agreed that the agent does | Do not make it. State the question; the behavior is agreed first, through a change that starts with Hive's `specify` skill |
+The [shape and budget checks](../tests/instructions/test_plugin.py) give each skill's starting personas, numbered step count and byte budget.
 
-**A revision of the working method is never made in passing.**
-
-- Leave the passage as it is. You may question any method, step or check; what is required stays until a change to it is agreed.
-- If you judge the revision worth a decision, propose it to the maintainer apart from your other work: the concrete alternative, its basis, the expected benefit, the risks, and what the existing evaluation cases could detect. Put revisions that hang on one decision together. Otherwise let it go.
-- Once it is agreed, it is carried out within a change, without asking again. The change has no delta while the agreed behavior stays as it is.
-
-**A change in `changes/`** is used where the edit already belongs to one, and made where the maintainer wants it. That an evaluation would be useful does not by itself call for one.
-
-## What an edit keeps
-
-Every obligation, safeguard, condition and exception, for the same cases; who decides; how strongly each binds; and the working method. It adds no obligation, no restriction and no method.
-
-- Keep the words that carry this: each, only, before, until, unless, must, may, is enough.
-- Do not turn what is enough into the only thing allowed. "Name and reference are enough" is not "name and reference only".
-
-Where a change of behavior was agreed, judge the result by what was agreed. The obligations it replaces are not kept.
-
-## When you add guidance
-
-The same questions hold for guidance that is already there.
-
-- **Name its benefit to yourself,** for the result or for the way to it: a better or more consistent result, a mistake prevented, less investigation, less work for the user. Give the least guidance that obtains it reliably. What goes beyond that restricts a capable agent, and that is a cost.
-- **Leave out** what the agent or its host does reliably and what the agent can readily establish from the project. **Keep** what is Hive's own: its definitions, who decides, its safeguards and the distinctions the agent needs.
-- **State the outcome and how to tell that it is reached.** Add a method, an order or an exact operation only where the result needs it. If you are unsure how much to prescribe, read ["How much to prescribe"](authoring-guidance.md#how-much-to-prescribe).
-- **Extend an existing instruction** where that is clearer and its scope stays the same. A distinct obligation gets its own sentence.
-- **State a rule that holds throughout once,** under `What holds throughout`. At the step, write its concrete application. Repeat the rule itself only where leaving it out there is a real risk.
-
-**A correction stands where the behavior is produced:**
-
-- in the step in which the agent acts, together with the example there;
-- never as a rule beside an example that shows the opposite: such a rule was not followed. Correct the example too;
-- in another skill only when the same cause is established there;
-- in an instruction that several skills share only with evidence that they share the problem.
+**Shared documents** keep their own purpose. Apply step and path guidance only where relevant. Preserve established formats and their meaning when improving the words or order.
 
 ## When you word it
 
-- Write short, direct instructions. Use an imperative for an action. Name who acts when it is not the agent.
-- Use one name for one thing. Shorten an established term only where nobody has to guess.
+- Write short, direct instructions. Use the imperative for actions. Name the actor if someone else acts.
+- Give independent obligations separate bullets under their shared condition. Use fragments only when a heading, header or shared phrase supplies the missing words.
+- Use one name per concept. Shorten a term only if it stays unambiguous.
 - Prefer literal actions, domain terms and stable names. Replace coined jargon, metaphors, aphorisms, ambiguous pronouns and vague qualifiers with plain words.
-- Use a fragment only where a heading, a table header or a shared phrase supplies what it leaves out.
-- Where conditions meet, say how they combine: all, at least one, exactly one, the first that matches, or every one that matches.
+- State how conditions combine. Distinguish all, at least one, exactly one, first match and every match.
 
-If a passage stays hard to read, or you doubt that a rewording says the same, read ["Rewording a passage"](authoring-guidance.md#rewording-a-passage).
+> **Wordy** — “In the event that one or more files cannot be opened, it is important that the user be informed about which files could not be opened before work on the remaining files continues.”
+>
+> **Compact** — “Report every unreadable file to the user before continuing with the rest.”
+
+If a passage stays hard to read or its meaning is uncertain, read [Rewording a passage](authoring-guidance.md#rewording-a-passage).
 
 ## Which form?
 
-Choose by how the things said relate to each other. These are preferences; combine them where that is clearer.
+Choose the shortest form that makes the relationship clear. Combine forms as needed.
 
-| What is said | Form |
+| Purpose | Preferred form |
 | --- | --- |
 | One action | Short imperative |
-| Independent obligations under one scope or condition | Bullets under a shared phrase |
-| A meaningful order or precedence | Numbered steps |
-| A simple branch | Explicit condition |
-| A later decision that depends on an earlier condition | The later one nested under the earlier one |
-| Comparable cases with recurring properties, or facts that decide together | Table |
+| Independent items | Bullets |
+| Order or precedence | Numbered steps |
+| One branch | Explicit condition before the action |
+| Dependent decision | Nest it under its prerequisite |
+| Comparable cases or several facts deciding together | Decision table |
 | Nested or prioritized logic | Structured conditions or simple pseudocode |
-| Criteria to verify | Checklist |
-| Professional judgment | Concise prose with its reason |
-| A distinction that rules do not convey | A focused example beside the decision |
+| Several checks | Checklist at the point of verification |
+| Professional judgment | Concise prose with the reason |
+| A distinction easy to miss | Small example beside the decision |
 
-If several conditions interact, or a table or list strains, read ["Choosing a form"](authoring-guidance.md#choosing-a-form).
+If conditions interact or a list or table strains, read [Choosing a form](authoring-guidance.md#choosing-a-form).
+
+### Make examples teach the decision
+
+Show the smallest case where two plausible actions differ. Include the consequence that explains the choice. Use original situations outside the evaluation fixtures. Examples illustrate a rule without limiting it or settling an open decision.
+
+> **Rule** — Record what a reply clearly settles. Ask only about the rest.
+>
+> **One proposal** — “Send a receipt by email?” → “Yes.” Record email delivery.
+>
+> **An earlier message mixed a question with an offer** — “Send a receipt by email? I can also save the address.” → “Yes.” Record email delivery. Ask about saving the address before storing it.
+
+### Make completion verifiable
+
+Prefer a short checklist for independent criteria under `Complete`. Name the evidence and what must hold. Keep prerequisites before the action they protect. Where order matters, number the phases around the checklist. A checkmark alone proves nothing.
+
+For example, a report that must cover every requested item could finish like this.
+
+> 1. Compare the request with the finished report.
+>    - [ ] Every requested item has a result.
+>    - [ ] Each result cites evidence for that item.
+> 2. Resolve gaps and repeat the comparison before reporting completion.
 
 ## Where it stands
 
-- An instruction stands before the action it governs, on every path that reaches the action.
-- A skill's usual path is complete in the skill itself.
-- Where the skill sends the agent to a file, it says before the action that depends on it: how to recognize that the file is needed, that it has to be read, which safeguards hold, and what to do when it cannot be read. It gives no summary that would seem to replace the reading.
+| Needed by | Location |
+| --- | --- |
+| The usual path | `SKILL.md`, including necessary safeguards, examples and templates. The agent can finish using this file, the starting personas and project files. |
+| A distinct path with a recognizable trigger | Consider `references/<topic>.md` beside `SKILL.md`. Move only the procedure specific to that path. |
+| Several skills | Keep the common definition once in `plugin/docs/`. State what the usual path needs in each skill's own words. |
 
-Read ["Loading on demand"](authoring-guidance.md#loading-on-demand) before you move text into or out of a file that is read on demand, and before you change an existing arrangement: when the file is read, what has to be known before, where a safeguard stands, or what depends on it. Read ["Compaction"](authoring-guidance.md#compaction) before you change what stands at the beginning of a skill or how it resumes work.
+- Put every instruction before the action it governs on every applicable path. State a continuing rule once under `What holds throughout`. Show its concrete application where needed. Repeat the rule only to address a real risk.
+- Link every local reference directly from `SKILL.md` using a relative path. State the observable trigger, what to read in full, when to read it, what to protect and what to do if the read fails.
+- Avoid chains of references. Omit summaries that invite skipping a required read.
+- Weigh saved reading against the extra lookup and the risk of missing a condition. Moving text everyone reads adds work.
+
+> **Weak** — “See the recovery guide for details.”
+>
+> **Specific** — “If a batch stops midway, leave completed items intact. Read `references/recovery.md` in full before retrying. If unavailable, report the gap and pause the retry.”
+
+Before changing what loads on demand, read [Loading on demand](authoring-guidance.md#loading-on-demand). Before changing the opening or resumption, read [Compaction](authoring-guidance.md#compaction).
+
+## Before you edit
+
+Start from the decisions, actions, checks and outcomes the passage must produce. Read the relevant requirements, step criteria, examples and other paths that depend on it.
+
+Specifications, other authoritative sources and established safeguards bind. The remaining means of achieving the result are the **working method**. If sources and instructions appear to disagree, establish why before rewording either.
+
+| Finding | Action |
+| --- | --- |
+| An instruction departs from established behavior | Use Hive's `fix` skill. A change in `changes/` is needed only if `fix` turns it into one. |
+| An instruction goes beyond its specification | Determine whether it is a safeguard, working method or unintended restriction. Silence alone establishes no defect. |
+| The specification is silent | Consult project knowledge and what the failure shows. Ask the maintainer only about a remaining product decision. |
+
+## Which edit is it?
+
+Each part follows the row that fits its effect, regardless of size, findings or sessions.
+
+| Effect | Action |
+| --- | --- |
+| Improves wording, structure, form or placement while keeping the meaning and method | Apply directly, even for a whole skill. |
+| Removes a duplicate | Remove only if every affected path still reaches the rule in time and loses no application, local safeguard, independent check or needed context. |
+| Clarifies existing guidance, including a reason, example or explicit statement of an existing obligation | Apply under [When you add guidance](#when-you-add-guidance). |
+| Changes required actions, checks, investigations, decisions, outputs, records or restrictions, or weakens guidance on the assumption that agents can cope | Treat as a revision of the working method, even if the goal stays the same. |
+| Changes agreed behavior | Leave it unchanged. State the product question and agree the behavior through a change starting with Hive's `specify` skill. |
+
+**For a revision of the working method**, leave the passage in place until agreed. Any method, step or check may be questioned. If worth pursuing, propose the alternative separately to the maintainer with its basis, expected benefit, risks and what existing cases could detect. Group proposals that share a decision. Otherwise drop the proposal.
+
+Once agreed, carry out the revision within a change without asking again. It needs no delta while agreed behavior stays the same.
+
+Use an existing change where the work belongs to it. Create one if the maintainer requests it. An evaluation alone does not require a change folder.
+
+## What an edit keeps
+
+Unless an agreed change, agreed method revision or defect correction replaces it, preserve every obligation, safeguard, condition, exception and the working method. Keep the same scope, decision maker and strength. Add no new obligation, restriction or method.
+
+**Compress wording first.** Cut filler, repeated explanations and process narration. Combine items under a shared condition only if it applies to every item. Keep timing, evidence, recovery, reasons that prevent a likely mistake and examples that teach a boundary. Watch words such as `each`, `only`, `before`, `until`, `unless`, `must`, `may` and `enough`.
+
+> “Name and reference are enough” permits an explanation. “Name and reference only” forbids one.
+
+## When you add guidance
+
+Apply these criteria to existing guidance too.
+
+- Identify the benefit. Use the least guidance that reliably achieves it. Extra restrictions can rule out a valid approach.
+- Omit what the agent or host reliably provides or the project readily reveals. Keep Hive's definitions, authority, safeguards and necessary distinctions.
+- State the outcome and how to recognize it. Prescribe a method, order or exact operation only where necessary. If unsure, read [How much to prescribe](authoring-guidance.md#how-much-to-prescribe).
+- Extend an existing instruction when clearer and its scope stays the same. Give a distinct obligation its own sentence or bullet.
+- Correct the step and any conflicting example together. Extend the correction to other skills only within scope and for the same established cause. Change shared guidance only with evidence of a shared problem.
 
 ## Before you finish
 
-Read what you touched once more in its place. The example beside an instruction shows what the instruction says.
+Read the edited passage in place. Use the applicable items below. No separate checklist record is required.
 
-- **Text was shortened or moved:** make the account that `AGENTS.md` asks for: each rule and check, and where it now stands. An edit that only rewords needs no account. An ordinary edit needs no separate comparison of the old and the new meaning.
-- **Another skill states the same rule:** find out whether it has the same problem, and report it if so. Change that skill only where the same cause is established and it is within the agreed scope.
+- [ ] The skill still meets its own responsibilities. Each example follows the rule it illustrates.
+- [ ] Conditions, exceptions, order, authority and recovery survive the edit. No valid path gained an unnecessary question, stop or restriction.
+- [ ] The usual path is self-contained. A reader can recognize each special path and reach its instructions before acting.
+- [ ] Completion criteria point to evidence. Required formats, commands, links and passages marked `<!-- same: … -->` still agree.
+- [ ] For shortened or moved text, account for each rule and check and where it remains, as [AGENTS.md](../AGENTS.md) requires. Rewording alone needs no account. Ordinary edits need no separate comparison of meaning.
+- [ ] Where another skill states the same rule, check for the same problem. Report it if present.
+- [ ] The plugin skill fits its budget. When comparing sizes, distinguish the main file, the starting read including personas, and the whole skill folder. Count additional reads on the paths that use them.
 
 ## What you may claim
 
-- **Reading** shows what the text says and that it keeps what it has to. What an agent does with it is an **expectation** until a **run** has shown it under conditions that matter. Say which of the three you have.
-- A case that passes is evidence only for behavior whose loss it could have detected. If a claim rests on cases, read ["What a case shows"](authoring-guidance.md#what-a-case-shows).
-- If a skill only got smaller, claim only that. Less effort has to be observed.
-- Say which checks ran and which did not.
+- Distinguish what reading establishes, what you expect and what a run demonstrated. Name checks run and checks omitted.
+- A smaller file establishes a size reduction. Claim lower token use or effort only from observed consumption. When evaluating, compare the same cases before and after. Record context and output up to the first message to the user and explain increases. Assess total effort through a comparable correct result.
+- A passing case protects only behavior whose loss it could detect. If a claim rests on cases, read [What a case shows](authoring-guidance.md#what-a-case-shows).
