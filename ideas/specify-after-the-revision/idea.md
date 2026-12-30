@@ -6,6 +6,8 @@ The change `revise-specify-working-method` revised how `specify` works. The owne
 
 Each finding stands by itself. None is explained by another, and for none is a cause established. The evidence is in [the results](../../evals/results.md), in the four sections "Revision of `specify`, campaign 1" to "campaign 4". The recordings lie beside the repository in `hive-specify-revision-evaluation`.
 
+The change was closed on 2026-12-30. Its folder is readable at commit `611007a`: `git show 611007a:changes/revise-specify-working-method/idea.md`, with `design.md` and `tasks.md` beside it. `design.md` gives the reason for each decision about the revision and what was not chosen, such as a lasting record of the examination or a script that writes `None`. Read it before one of these is proposed again.
+
 **Severity** says what the failure does to a user when it happens. It says nothing about how often it happens.
 
 | Finding | Severity | Seen |
@@ -70,6 +72,17 @@ None was observed as a failure.
 - A coding agent can cut long output by itself. The text does not say that reading it in parts counts as whole.
 - What follows when the user declines the recommended `bootstrap` is not said. Neither does the specification, so it is a question about behavior.
 - What holds for a user who wants all questions at once, or wants to go on to `design` with questions open, is covered only by the rules for skipped questions and for a session that stops.
+- `related <ID>` is used in two places and is not listed under "Hive's script".
+- The example of the reading does not end by asking for a confirmation, and it names "Waiting list" without a reference. The text stands one byte below its budget, so there was no room for the reference.
+
+## Taken up by the change, and not shown to be solved
+
+These came from [instruction-architecture](../instruction-architecture/idea.md) and [skill-authoring](../skill-authoring/idea.md) into the change.
+
+- **Where a continued change stands** has a passage of its own now. In `multi-turn-confirm-deletion` a fresh session told it in full in 2 of 3 runs. It was 3 of 3 on the text before the revision and 2 of 3 on the review alone.
+- **The context of a decision** is now written down where a later session needs it. That this keeps a fresh session from asking again is a hypothesis. No case was built to test it.
+- **A question the user skipped** was once dropped from `Open Questions` (2026-12-29). The evaluation of the revision did not look for it.
+- **Six written answers for each requirement** stayed as they were. What they cost and what they bring was not measured.
 
 ## The specification names three grounds, the skill four
 
@@ -79,6 +92,9 @@ None was observed as a failure.
 
 - `necessary-dependency`: the last assertion wants the files of other changes unchanged, and fails a run in which the user asked for an entry there.
 - `script-cannot-run`: its description blocks Python by name only. An agent can use the full path, and the situation does not come about.
+- `multi-turn-confirm-deletion`, the assertions on `None` and the results (24 and 25): they do not say what holds when `None` is written and the delta altered after it in the same step. Two graders judged that differently in one run.
+- `six-asks`: `rejected-proposal` is reached only where the agent proposes that a maximum can be removed again, or asks about it. Otherwise the run is at best inconclusive, so its results are counted by assertion.
+- **No case covers** an examination interrupted before the reading, a session of `specify` stopped from outside, or `None` taken out and written again in a reopened definition.
 
 ## Open Questions
 

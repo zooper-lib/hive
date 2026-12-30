@@ -41,7 +41,7 @@ The [boundaries between activities](../../specs/skills/activities.md) still matt
 ## Where Hive stands
 
 - [Explore](../../specs/skills/explore.md) already calls for examining a favored approach and what could make it fail. The [shared rules for questions](../../specs/skills/activities.md) require following each answer through to its consequences. Neither requirement by itself shows how far an agent will pursue a weak premise in a reply.
-- [Specify](../../specs/skills/specify.md) explicitly limits one kind of objection. When reading back a request, a colleague who sees a problem for the people affected explains it without pressing it. A change to that boundary needs a product decision. The pending work on `revise-specify-working-method` keeps the agreed behavior.
+- [Specify](../../specs/skills/specify.md) explicitly limits one kind of objection. When reading back a request, a colleague who sees a problem for the people affected explains it without pressing it. A change to that boundary needs a product decision. The change `revise-specify-working-method`, closed on 2026-12-30, kept the agreed behavior.
 
 ## What would show an improvement
 

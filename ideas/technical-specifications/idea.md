@@ -20,7 +20,7 @@ The concept as the owner decided it on 2026-12-29 and 2026-12-30, each point wit
 
 Nothing of this is built or evaluated. Taking it up changes D64 and sections 11.1 and 11.3 of the framework description.
 
-**The owner decided on 2026-12-30 to pursue the idea.** Product definition divides it into several cohesive changes, and the open questions below are resolved in the change each belongs to. It is not taken up while the change `revise-specify-working-method` is in progress, because that change revises the skill that takes it up.
+**The owner decided on 2026-12-30 to pursue the idea.** Product definition divides it into several cohesive changes, and the open questions below are resolved in the change each belongs to. It waited for the change `revise-specify-working-method`, which revised the skill that takes it up and was closed on 2026-12-30.
 
 ## What was decided
 
