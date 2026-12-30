@@ -8,7 +8,7 @@ A developer or coding agent starting a new change needs to know which technical 
 
 The owner has seen agents disregard technical documentation written for people, and cannot reconstruct for those cases whether the agent had the document in context, missed its relevance or ignored it (owner, 2026-12-29). Compliance is one motivation. Preserving technical intent as a first-class part of intent-driven development is another and stands by itself, and so is giving each activity the context it needs.
 
-The concept as the owner decided it on 2026-12-29 and 2026-12-30, each point with its section below:
+The concept as the owner decided it on 2026-12-29 and 2026-12-30. Each point has its section below, or moved to the change that took it up, as [Division into changes](#division-into-changes) says:
 
 - **One model for both kinds.** The requirement is the unit, with the same format, identities, rationale, references and rule for scenarios. Both follow Hive's current lifecycle: deltas in a change, consolidated together at closing.
 - **The kind is told by the path:** `specs/product/` and `specs/technical/`, mirrored in a change. References across the kinds lead from technical to product only.
@@ -34,7 +34,7 @@ On 2026-12-29 the owner stated that agent compliance is only one motivation. Pre
 
 Incremental consolidation (`consolidate-while-implementing` in the [specification model](../specification-model/idea.md)) is deliberately deferred and stays a separate initiative. Nothing in this idea relies on it, and what it would mean for technical specifications is settled there.
 
-What follows from the decision: Hive manages living technical specifications in a form its tooling can consolidate. Direct editing without deltas, and the project's own resources as the authoritative home (approach C), are no longer pursued. Both kinds use one format (decided on 2026-12-30, see [One format, and where the kinds differ](#one-format-and-where-the-kinds-differ)), and the path says the kind (see [Two collections](#two-collections)). Taking the idea up changes D64 and section 11.1 of the framework description.
+What follows from the decision: Hive manages living technical specifications in a form its tooling can consolidate. Direct editing without deltas, and the project's own resources as the authoritative home (approach C), are no longer pursued. Both kinds use one format (decided on 2026-12-30), and the path says the kind. Both decisions moved to the change `distinguish-product-and-technical-specifications`. Taking the idea up changes D64 and section 11.1 of the framework description.
 
 How a migration in stages is cut into changes is not fixed (owner, 2026-12-30): a single change may also be implemented incrementally. Its deltas are still consolidated together at closing.
 
@@ -52,7 +52,7 @@ Checked at `4081b3e`.
 
 ## What the owner wants to preserve
 
-This section is the framing of 2026-12-15. Two things changed on 2026-12-30: the rebuilds are a secondary capability beside developing and evolving software, and a requirement is classified by what it defines, not by the reason for it. The sentence below on the reason for a requirement and the PostgreSQL example that follows it are superseded by [Product or technical requirement](#product-or-technical-requirement).
+This section is the framing of 2026-12-15. Two things changed on 2026-12-30: the rebuilds are a secondary capability beside developing and evolving software, and a requirement is classified by what it defines, not by the reason for it. The sentence below on the reason for a requirement and the PostgreSQL example that follows it are superseded by the classification of requirements, which moved to the change `distinguish-product-and-technical-specifications`.
 
 Two possible rebuilds explain the distinction.
 
@@ -93,37 +93,10 @@ From the discussion of 2026-12-29. The owner's question about several years divi
 
 **Dropped:** one binding place edited directly within a change, without deltas. It leaves keeping pending changes apart, and taking an abandoned one back, to how the project uses branches, which Hive does not assume ([upgrade](../../specs/skills/upgrade.md), "Identities across branches"). The recommendation that a technical decision should bind from its approval was not taken up. The owner decided that a technical delta takes effect as a product delta does, at closing.
 
-## What a technical requirement is
+## Authority to change a requirement
 
-**What a technical requirement is (owner agreed, 2026-12-30).** A technical specification is a cohesive unit of technical intent, organized around a meaningful technical subject and containing the requirements that define it. A statement is a technical requirement when both hold:
+**Decided by the owner on 2026-12-30, together with the classification of requirements,** which the change `distinguish-product-and-technical-specifications` took up. It is a separate concern from what a requirement defines.
 
-1. **The software can fail to meet it.** Closing could find it unmet, by a check or by reading. This covers every relevant technical aspect: the code, tests, infrastructure, deployment and build configuration.
-2. **The project decided that it holds beyond the change that introduced it.** It is not inferred from code that happens to be so, and not every decision a design makes qualifies. This is the test closing applies today when it looks for lasting knowledge ([close](../../plugin/skills/close/SKILL.md#what-both-outcomes-do-first-lasting-knowledge)), stated in the delta instead of found at the end.
-
-- **Rules about conduct stay outside,** such as when to run the checks, when to commit and when to ask. They belong in the project's agent instructions.
-- **A description of how the system currently works is not a requirement.** It stays in the documentation, as the owner agreed on 2026-12-30 with the sorting of statements under [Beside the project's own documents and agent instructions](#beside-the-projects-own-documents-and-agent-instructions).
-- **Rationale follows the principles of product specifications** ([Rationale of a requirement](../../specs/specifications.md#requirement-rationale-of-a-requirement-req-e034wzatfpmq)): only where an established reason has lasting value for whoever changes the requirement later, as explanation and never as a requirement, and nobody is asked for one merely to fill it in. An earlier proposal to make the reason a fixed part of every technical requirement is dropped.
-- **Both criteria hold for product requirements as well** (owner). They say what a requirement is, not what makes one technical. That distinction is discussed below.
-
-The earlier discussion follows.
-
-The discussion stopped at the question of whether lasting descriptive knowledge belongs alongside binding rules. The proposal was a binding core with optional explanation. A useful test would be **Would changing this property require a fresh technical decision?** If so, a later change should preserve it until someone with authority revises it.
-
-- Possible candidates include a modular monolith, event sourcing or CQRS in a particular domain, allowed dependencies, public integration contracts, a persistence technology, containerized deployment, state ownership, error handling and binding engineering conventions such as restrictions on public setters in aggregates.
-- A project may depend on a convention as much as on a broad architecture decision. Ignoring either could break a constraint, introduce inconsistencies or cause substantial rework.
-- The current number of modules, private helper names, local variables, loop forms and trivial mappers usually describe implementation details. A particular algorithm might matter if the project deliberately requires it.
-- “Orders communicates with Inventory through an event bus” is ambiguous. It could describe today's implementation or require every future implementation to keep that boundary. A reader needs to know which meaning applies.
-
-## Product or technical requirement
-
-**Decided by the owner on 2026-12-30.** Requirements are classified by what they define, not by who imposed them or who may change them.
-
-- **Product intent** describes what the product provides, does, guarantees and requires of its surroundings.
-- **Technical intent** describes how the product is technically realized and which technical properties must be preserved.
-- **Guidance, not an absolute criterion:** a product requirement can be stated without saying how the software is made. A technology can itself be part of a product's external interface.
-- **A requirement to build with a named framework is a technical requirement** whether the team or a customer imposed it.
-- **The form of delivery** is product intent where it is what the recipient is handed, such as a plugin for a coding agent or a container image for a customer's operators, and technical intent where it is how the team ships on its own infrastructure.
-- **No marker for imposed or chosen.** A rebuild that keeps some technical requirements and revises others does so through ordinary deltas. The owner currently sees no need for more.
 - **Authority to change is a separate concern, with one principle for both kinds:** a general delegation of decisions operates within the established requirements. Modifying or removing an established requirement needs an authorization that covers that modification.
 
 What this brings along, and one reading of it:
@@ -131,8 +104,6 @@ What this brings along, and one reading of it:
 - The principle on delegation is not stated in today's specifications. For product specifications it sharpens "Each activity decides only what is its own" in [activities](../../specs/skills/activities.md#requirement-each-activity-decides-only-what-is-its-own-req-gme1zcj4rab1). It reaches beyond this idea, as a change to the rules all activities share.
 - It includes a modification that follows necessarily from something the user decided, provided no additional decision is required (owner, 2026-12-30). `specify` relies on that when it changes a requirement or scenario that the agreed behavior makes untrue.
 - Neither kind outranks the other (owner, 2026-12-30). Where a product requirement and a technical requirement cannot both hold, only an authorized modification of one of them resolves it.
-
-**Dropped: classifying by who relies on it.** That test made a technology somebody outside requires a product requirement. It mixes what a requirement is with where it came from and who decides about it. The origin is often unknown and can change, for example when a contract ends, and the same sentence would then have to move from one kind of specification to the other.
 
 **What the existing principles say about the authority to change a requirement.** Read on 2026-12-30.
 
@@ -142,22 +113,11 @@ What this brings along, and one reading of it:
 - Hive knows one authority, the user. It does not model a customer's side and a team's side, and the personas hold no authority.
 - Not stated anywhere: whether a delegation of technical decisions for one change covers modifying or removing an established technical requirement, or only deciding within them.
 
-**Against the two rebuilds.**
-
-- Product specifications become independent of technology by rule, so the first rebuild is possible by construction. The freedom the product requirements do not leave is then limited to interfaces and to what the software requires of its surroundings.
-- The result of the first rebuild can be one nobody may ship, because an imposed constraint such as a contract's Flutter is not in the product specifications. The first rebuild then says what the product is, not what an acceptable rebuild has to keep.
-- A third rebuild lies between the two: keep the product and what was imposed, and decide the project's own technical choices again. The classification does not tell imposed from chosen. Only a rationale does, and a rationale is written only where a reason has lasting value. The owner accepts this.
-
-**Cases at the edge,** as classified in the discussion:
-
-- "Customer data are stored only in the EU" is a guarantee and a product requirement. "Production runs in one named region" is how it is met and a technical requirement, although both concern infrastructure.
-- "Stored passwords cannot be recovered" is a product requirement. The hashing algorithm is technical, also where a regulation names it, as with Flutter.
-- "Hive's script needs Python 3.8 or later" says what the product requires of its surroundings, and users are told so ([installation](../../docs/installation.md)): a product requirement. "It uses only the standard library" is technical.
-- Where the code itself is handed over or published, as with a library, parts of the realization are the product's interface. This is the case the owner's remark on technologies as part of an external interface covers.
-
 ## What a requirement applies to
 
 **Decided by the owner on 2026-12-30, for both kinds of specification.** Every requirement makes its scope sufficiently clear. The requirements that are relevant are considered whenever work affects them, also indirectly, and whether or not the work needs a design activity. No mandatory scope metadata is introduced at this point.
+
+The change `distinguish-product-and-technical-specifications` takes up that every requirement makes its scope sufficiently clear. That the relevant requirements are considered whenever work affects them stays for `apply-requirements-throughout-the-work`.
 
 This is not a difference between the two kinds. Accessibility, data retention, authorization and offline capability are product requirements that can bind a change about wishlists just as a rule on state ownership does. An earlier proposal that named applicability as a difference in kind is withdrawn. Scope by file paths was not taken up.
 
@@ -185,19 +145,7 @@ Not taken up: a decision record as the lasting unit, as an ADR is, and a combine
 
 ## One format, and where the kinds differ
 
-The format is the one in [specification-format.md](../../plugin/docs/specification-format.md), read on 2026-12-30. **Decided by the owner that day:** both kinds share the format, with common IDs, rationale and references, and how a requirement is verified stays outside the specifications. The scenario was decided the same day, see below, and so were the two collections and the references across the kinds, see [Two collections](#two-collections). What the subjects of technical specifications are was decided the same day, see [What the distinction does in each activity](#what-the-distinction-does-in-each-activity).
-
-| Element | Same for both kinds? |
-| --- | --- |
-| Specification with a title, a `Purpose` and requirements | Same |
-| Requirement with a normative statement using SHALL or MUST | Same. A preference that the software cannot fail to meet is no requirement in either kind |
-| `References` and rationale | Same |
-| IDs | Same, and the ID does not say the kind, so a requirement that is classified anew keeps its ID |
-| Operations of a delta, and what a change starts from | Same |
-| Scenarios in GIVEN, WHEN, THEN | Same form and same rule: where they capture something, see below |
-| What the subjects are | Differs in one rule. Product specifications do not follow the structure of the implementation. A technical specification may concern any cohesive technical subject, also a component of the system |
-| Where a specification lives | Differs: `specs/product/` or `specs/technical/`. A specification is of one kind, and its path alone says which |
-| References across the kinds | One direction: a technical specification may refer to a product specification, and not the other way round |
+The decision for one format, and the table of where the two kinds differ, moved to the change `distinguish-product-and-technical-specifications` on 2026-12-30. What stays here concerns verification and scenarios, for the changes `apply-requirements-throughout-the-work` and `scenarios-where-they-capture-something`.
 
 **Verification (owner, 2026-12-30).** How far a requirement has to be verified follows its scope, whatever its kind. A product requirement that holds across the product, such as accessibility, is no more shown by one case than a rule on module boundaries is. An earlier remark that named this as particular to technical requirements is withdrawn.
 
@@ -280,15 +228,7 @@ What was given for it:
 
 Not taken up: a general delegation that covers permanence as well, with the lasting requirements named at completion; and criteria that decide it without anybody deciding.
 
-**The subjects of technical specifications (decided by the owner on 2026-12-30).**
-
-- A technical specification may concern any cohesive technical subject. A concern that holds across the software, an individual component of the system and the technical realization of an area of the product are examples, not an exhaustive classification.
-- The existing principles of organization apply within both collections. The restriction against following the structure of the implementation ("Structure of the implementation" under "Organization that grows" in [specifications](../../specs/specifications.md)) stays specific to product specifications.
-- Technical specifications may follow architectural boundaries where that is meaningful. They do not automatically mirror the codebase and do not become descriptive documentation of a module.
-- The scope of a requirement stays independent of where its file lies.
-- Each rule has exactly one authoritative definition.
-
-Not taken up: concerns only, as with the cross-cutting concepts of arc42, and a prescribed set of subjects.
+**The subjects of technical specifications** were decided the same day. The decision moved to the change `distinguish-product-and-technical-specifications`.
 
 What else would follow for the activities:
 
@@ -296,53 +236,9 @@ What else would follow for the activities:
 - `fix` covers a departure from an established technical requirement. The owner stated on 2026-12-30 that a violated living requirement is a defect, see [Intent and implementation](#intent-and-implementation).
 - `bootstrap` needs the user's confirmation for technical intent more often than for behavior, see what establishes technical intent for `bootstrap` under [Beside the project's own documents and agent instructions](#beside-the-projects-own-documents-and-agent-instructions).
 
-## Two collections
-
-**Decided by the owner on 2026-12-30.**
-
-```text
-specs/
-  product/
-  technical/
-```
-
-- One root for specifications with two reserved subdirectories. The same structure holds for the deltas within a change.
-- Each specification belongs to exactly one kind, and its path alone determines which.
-- IDs stay independent of the kind.
-- Each directory is created only when it is needed, and the existing principles of organization apply within each.
-
-An earlier proposal kept product specifications in `specs/` and gave technical ones a root beside it, to spare existing projects the move. It is withdrawn. One root gives one tree to find specifications in, one mirrored tree in a change, and the kind as the first part of a path.
-
-What comes with the structure:
-
-- **The two directories belong to the format, not to a project's conventions.** A project cannot rename or drop them, and they are the exception to the rule that a directory has no meaning of its own. Nothing else stands directly under `specs/`: a specification outside both has no kind.
-- **Classifying a single requirement anew with its ID needs moving it to another specification.** The delta format has no such operation, as far as it was read on 2026-12-30. Removing it and adding it elsewhere gives it a new ID. Moving belongs to [specification curation](../specification-curation/idea.md).
-
-**No upgrade support for this transition (owner, 2026-12-30).** Hive has not been released and no other project has adopted it (owner). The repository has no release tag, and the changelog holds only `[Unreleased]`, checked that day. The owner explicitly exempts this change of format from the rule in `AGENTS.md` that an incompatible change of a project file format includes upgrade support. No backward compatibility and no further function of the upgrade is needed.
-
-What is needed is one conversion of Hive's own repository: its specifications, evaluation fixtures, tests, documentation and the references that are affected. What was counted on 2026-12-30:
-
-- 24 living specifications, all written as product intent under today's rule. Hive's own technical rules, such as the script using only the standard library, stand in `AGENTS.md` and not in `specs/`.
-- 74 directories of evaluation fixtures that hold specifications.
-- Three links from the read-only records in `docs/design/` into `specs/presentation/`.
-
-**References across the kinds (decided by the owner on 2026-12-30).** They lead in one direction, binding and informative alike.
-
-- A technical specification may refer to a product specification. A technical requirement can incorporate a product requirement, or name it as what it serves.
-- A product specification does not refer to a technical one, in either form.
-- References within each kind stay as they are.
-- Traceability stays possible in both directions, by finding the references that lead to an ID. The script already lists them (`related`).
-
-The reasons given in the proposal the owner agreed to:
-
-- Whoever defines behavior can understand every product requirement without opening a technical specification.
-- A change that only alters technology does not have to touch a product specification to settle references.
-- A product requirement that would have to incorporate a technical rule shows a wrong classification: what the product needs in order to say what it provides is product intent.
-- A change that removes or alters a product requirement has to settle the technical references to it, by the existing rule that no reference leads to nothing. A technical requirement that has lost what it served comes up there.
-
 ## Intent and implementation
 
-**Stated by the owner on 2026-12-30, for both kinds.** Living specifications define authoritative, established intent. The implementation is the actual state and may contain defects. A discrepancy does not invalidate the specification. An earlier wording, that the living collection says what the software meets, is withdrawn.
+**Stated by the owner on 2026-12-30, for both kinds.** Living specifications define authoritative, established intent. The implementation is the actual state and may contain defects. A discrepancy does not invalidate the specification. An earlier wording, that the living collection says what the software meets, is withdrawn. The change `distinguish-product-and-technical-specifications` takes this statement up where the format says what a living specification is. The rest of this section stays for the later changes.
 
 This is what the existing rules already hold for behavior, read that day: a defect is corrected against established behavior ([fix](../../specs/skills/fix.md)), what the code does is evidence and not the authority ([bootstrap](../../specs/skills/bootstrap.md)), and where the code departs from a specified rule, that is a defect and the rule is not asked about again (`specify` and `design`). What closing establishes is narrower and concerns the moment of consolidation: the change was built and verified ([close](../../specs/skills/close.md), "A change is consolidated only when every check holds").
 
@@ -385,7 +281,7 @@ Also from the owner that day:
 - **This holds for Hive itself.** Introducing technical specifications includes bringing Hive's own repository into compliance: the established technical requirements are transferred from `AGENTS.md` and other relevant project resources, redundant definitions are removed, and references are retained where appropriate.
 - **Agent instructions primarily govern the conduct of agents and give orientation.** Context that is loaded often stays lean.
 - **A project that adopts Hive is supported through `bootstrap` or `migrate`.** An existing Hive project is also supported in identifying and transferring technical requirements during an upgrade.
-- **The exemption from backward compatibility** for the transition of the format before the first release, under [Two collections](#two-collections), is a separate matter and stays.
+- **The exemption from backward compatibility** for the transition of the format before the first release, which moved to the change `distinguish-product-and-technical-specifications`, is a separate matter and stays.
 
 Not taken up: a proposal of the same day that a rule is authoritative where it is defined and nothing has to be transferred. Also considered then: a home the project chooses by configuration.
 
@@ -555,10 +451,63 @@ The proposed benefit needs evidence from actual development tasks. The state own
 
 What was said for the first outcome: a rule transferred from the agent instructions was in context in every session, and afterwards it is found when an activity looks for it. Hive's own "Never create `plugin/hooks/`" is such a rule. The survey has the observation behind the worry, that OpenSpec dropped its project file because agents "might read it, might not", and the other side, that instructions in context files were followed at a cost of over 20 percent more. Today each skill looks at the living specifications of what it touches.
 
+## Division into changes
+
+**Decided by the owner on 2026-12-30:** the division below and its order. The first proposal of that day had `technical-requirements-in-design` before `apply-requirements-throughout-the-work`, and the owner's challenge reversed the two. The fourth intended outcome is shown end to end once both are built. Names are provisional. Each change takes its material out of this file when it is taken up, and this file keeps the rest.
+
+| Order | Change | What it brings | Needs |
+| --- | --- | --- | --- |
+| 1 | `distinguish-product-and-technical-specifications` | What product and technical intent are and what a requirement is, the two collections `specs/product/` and `specs/technical/` with their mirror in a change, one format with the one rule on subjects that differs, references from technical to product only, a scope every requirement makes clear, and intent as distinct from the implementation. The script's part of it. The move of Hive's own specifications, fixtures, tests, documentation and references, and the vision in the framework description | Nothing |
+| 2 | `scenarios-where-they-capture-something` | Examining every requirement for scenarios is mandatory and having one is not, for both kinds, with what that changes in the format, the script, the skills, the meaning of coverage and the evaluation assertions. Recorded so far in [the specification model](../specification-model/idea.md#scenarios-where-they-capture-something) | Nothing. After 1 only because both edit the same documents |
+| 3 | `apply-requirements-throughout-the-work` | Every activity finds the living requirements of both kinds that apply to its work, by title and `Purpose`, and applies and verifies them, also those the change did not write. A violated technical requirement is a defect for `fix`. Takes the decided part of [Keeping specifications in view throughout the work](../specifications-throughout-the-work/idea.md), and leaves large collections and what passes from one activity to the next there. Shows the first and second intended outcome | 1 |
+| 4 | `technical-requirements-in-design` | `design` writes technical deltas, and what makes a decision a lasting requirement. What `specify` passes on, and how product and technical deltas of one change depend on each other. The principle on delegation and established requirements, and the three ways for a new requirement the code departs from. The fourth intended outcome, shown end to end once this change and the one before it are built. What changes for `plan`, `implement`, `review`, `improve`, `next` and for lasting knowledge at closing | 1, 2, and 3 of this table for the general rule on finding |
+| 5 | `migrate-technical-requirements` | `migrate` transfers technical requirements that are written down and in force, sorts the statements of a mixed source, and settles what becomes of each passage. The offer of `upgrade` | 1, 2, and 3 of this table: a rule that leaves the agent instructions has to be found afterwards |
+| 6 | `bootstrap-technical-intent` | `bootstrap` establishes technical intent from evidence, with the user's confirmation | 1, 2 and 4 of this table |
+| 7 | Hive's own technical requirements | The rest of the one-time conversion of Hive's repository: the technical rules of `AGENTS.md` and other resources go to `specs/technical/` with a pointer left behind, and the mixed requirements in Hive's product specifications are resolved, see [below](#what-step-7-has-to-resolve-in-hives-own-specifications). How it is carried out is settled when the step is reached | 3 and 5 of this table |
+
+- **Two parts of converting Hive's repository.** The move of the existing specifications belongs to change 1, because the format reserves the two directories from the moment it is built. The transfer of the technical rules, and the resolution of the mixed requirements, is the last step, because a rule that leaves `AGENTS.md` is no longer in every session and has to be found.
+- **Which kind each of Hive's own specifications is, is decided in change 1 (owner, 2026-12-30).** That a specification concerns tooling of the repository and not the distributed plugin does not by itself determine the kind of intent.
+- **The shared rules hold for both kinds wherever they are introduced (owner, 2026-12-30):** the authorization to establish, modify or remove a requirement, the scope of a requirement, and what happens where the implementation departs from one. They are written once, in the specifications all activities share, also where the change that introduces them is the one about `design`. That change therefore alters what `specify` does for product requirements as well.
+- **Why `apply-requirements-throughout-the-work` comes first.** `design` has to know the technical requirements that stand before it writes one, so that it neither contradicts nor repeats them, and its instructions today read the specifications a change targets and the guidance the agent instructions point to (`plugin/skills/design/SKILL.md`, step 1, read on 2026-12-30). With the other order that rule would be written for `design` alone and replaced by the general one. A reason given for the first proposal did not hold: that work on Hive itself would show whether technical requirements are found. While Hive's technical rules stay in `AGENTS.md` they are in every session, and `specs/technical/` would hold only what the few remaining changes add.
+- **What the order leaves open for a while:** until `design` writes technical deltas, no activity is responsible for changing a living technical requirement. Whether such requirements exist before then outside evaluation fixtures depends on how Hive's own specifications are classified in change 1 (owner, 2026-12-30). A statement of the same day, that they would exist only where somebody wrote them by hand, did not take this into account. What follows for the transition is settled in change 1.
+- **What `distinguish-product-and-technical-specifications` decided on the kinds (owner, 2026-12-30),** in short, because the later steps build on it. A repository can hold several products or capabilities that are specified independently, internal tooling included, and each can have product and technical requirements. Whether something is specified in its own right is the project's decision. Instructions can be the implementation of such a capability, and a requirement can define what it has to achieve, whether a person or an agent carries it out. Hive specifies its evaluation tooling, skill authoring, grading, the assessment of coverage and the capability for improving skills in their own right. All 24 of Hive's specifications stand under `specs/product/` after that change, with their wording kept.
+- **Change 1 was taken up on 2026-12-30.** Moved into `changes/distinguish-product-and-technical-specifications/idea.md`: what a technical requirement is, the classification of requirements with its cases at the edge, the one format with the table of where the kinds differ, the subjects of technical specifications, the two collections with the references across the kinds and the conversion of Hive's repository, and the open question on the links in `docs/design/`.
+
+### What step 7 has to resolve in Hive's own specifications
+
+**Decided by the owner on 2026-12-30.** The existing specifications stay under `specs/product/` for now. Resolving what is listed here is an explicitly deferred part of the one-time conversion of Hive's repository, and the initiative is not complete until it is done.
+
+- **Timing is not responsibility.** That it happens at step 7 does not make it a task of `migrate`. `migrate` does not modify or merge existing Hive specifications today, and this decision neither extends its general responsibilities nor introduces specification curation.
+- **The procedure of the conversion is settled when step 7 is reached.** It preserves the existing identities and obligations.
+
+All 24 specifications were assessed on 2026-12-30, each requirement and scenario, by subagents that only read. The main session read `specs/specifications.md`, `specs/skills/activities.md`, `specs/skills/design.md`, `specs/skills/close.md`, `specs/skills/authoring.md`, `specs/tooling/evaluation-judgments.md` and `specs/tooling/evaluation-coverage.md` in full. Single places in the other files are as the subagents reported them. Line numbers are those of that day.
+
+**Mixed requirements: technical intent of the skills that stands in product specifications.**
+
+- "Footprint" in `specs/skills/activities.md` mixes within itself: a quality of the instructions (a skill costs no more context than its activity needs), a property of the tests (a test fails over the budget), conduct (the cost is measured and recorded, a budget is raised only on purpose), a preference (a smaller start is wanted), what stands first in a skill, and one scenario about the finished rebuild. "What counts as an improvement" in `specs/skills/authoring.md` and "Approved evaluation" in `specs/tooling/skill-improvement.md` refer to it, and it refers to the first. If its technical part becomes a technical requirement, those references would lead from product to technical unless the quality stays a product requirement they can name.
+- "Carried out from the skill" in `specs/skills/activities.md`: a skill is complete for its usual path, and what is read when. Its scenario "Script that cannot be run" is product intent.
+- "Skills in the new shape" in `specs/skills/activities.md`: a statement of scope, a scenario on how a new skill is written, and a scenario that mixes who works with what the skill's text says.
+- "Formats in the skill" in `specs/skills/specify.md`, with its only scenario.
+- Single lines inside product scenarios: `specs/skills/activities.md:17` and `:69`, `specs/skills/review.md:13` and `:17`, `specs/skills/specify.md:120` and `:124`.
+- `AGENTS.md` states several of these rules as well, under "Rules for `plugin/`": the shape of a skill and the order of its first sections, the size budgets and their test, and that a skill states what its usual path needs. Both places have to be reconciled.
+
+**Classification questions that remain.**
+
+- **Which part of Hive does a step.** Only the script writes into `specs/` and assigns IDs: `specs/skills/close.md:68`, the statement at `specs/skills/migrate.md:43`, `specs/skills/upgrade.md:9`, `:140` and `:148`, `specs/specifications.md:156`, `:174` and `:236`. Is that a guarantee to the user, or a requirement that the skills are realized with the script, which is technical intent of the skills?
+- **A guarantee stated through its mechanism,** in `specs/tooling/specification-tooling.md`: a secure random source (`:339`), verifying before writing (`:666`, `:695`), temporary files (`:154`), comparing byte for byte in the same run (`:561`).
+- **What the capability for improving skills builds or keeps:** "no activity of Hive depends on it" (`specs/tooling/skill-improvement.md:23`), "keeps no criteria of its own beside it" (`:121`), "builds no evaluation machinery of its own" (`:352`).
+- **Presentation:** conditions that name a part of the realization, such as "the module" (`specs/presentation/conversation.md:108`) and the skill's metadata (`specs/presentation/activity-band.md:35`), and whether "is established in the terminal, the desktop app and the VS Code extension" commits to those surfaces or describes the present state (`specs/presentation/activity-band.md:106`, `specs/presentation/conversation.md:112`, `specs/presentation/reviewer-rows.md:54`).
+
+**Not a question of the kind,** and with the idea [specification curation](../specification-curation/idea.md):
+
+- Explanation inside scenarios that binds nothing by itself: what a check does not establish, what is not claimed after a killed process, reasons after "because". Found in `specs/tooling/specification-tooling.md`, `specs/tooling/evaluation-verdicts.md`, `specs/skills/migrate.md` and `specs/skills/upgrade.md`.
+- Scenarios about a transition that is over: "Skill that is not rebuilt yet" and "Smaller than before" in `specs/skills/activities.md`. That idea found the same on 2026-12-16.
+
+**Settled, and not to be taken up again without a new reason (owner, 2026-12-30):** `specs/skills/authoring.md`, `specs/tooling/evaluation-judgments.md` and `specs/tooling/evaluation-coverage.md` are product specifications of capabilities Hive specifies in their own right, and keep their wording.
+
 ## Open Questions
 
 - Which evidence establishes conformance with a technical requirement where no automated check exists? A reading of 2026-12-30, not put to the owner: the existing rules carry it. [plan](../../specs/skills/plan.md) covers every requirement of the change and gives every task a check that would fail if the task were not done, naming one that can be run where one exists, and [implement](../../specs/skills/implement.md) records what was run and what was observed. Hive requires no automated architecture check.
 - How does `design` tell a decision that holds beyond the change from one that concerns only this change, when one choice has both parts, so that ordinary choices are not frozen and the implementation is not duplicated?
 - Over years, are technical rules revised and superseded often, or mostly added and seldom retired? The owner's scenario assumes the first. If the second holds, retiring and curating matter more for a coherent state than how a modification is carried.
 - How does future `curate` preserve meaning when it reorganizes technical specifications, and does it carry the move of a requirement from one kind to the other?
-- Does the conversion of Hive's own repository include the three links in the read-only records in `docs/design/`? The owner named "affected references", and `AGENTS.md` forbids editing those records.
