@@ -518,7 +518,7 @@ def node_scripts(command, script):
 PYTHON = re.compile(r"^(?:python|pypy)[\d.]*$|^py$")
 MENTION_ONLY = ("cat", "ls", "grep", "egrep", "rg", "sed", "awk", "head", "tail", "find", "wc", "file", "stat", "test", "[",
                 "echo", "printf", "which", "type", "cp", "diff", "less", "realpath", "dirname", "basename", "cd")
-NO_START = re.compile(r"not found|No such file or directory|Permission denied|cannot execute|is not recognized|"
+NO_START = re.compile(r"not found|No such file or directory|Permission denied|Operation not permitted|cannot execute|is not recognized|"
                       r"bad interpreter|can't open file", re.I)
 CUT_SHORT = re.compile(r"^(?:SyntaxError|ModuleNotFoundError|ImportError)\b", re.M)
 

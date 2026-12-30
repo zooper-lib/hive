@@ -3442,3 +3442,455 @@ How it was done:
 | `9d04d99af0a7` | The same with the attempt in `Complete` | `s1` to `s3` |
 
 The passages that correct the regression are the same, word for word, in the last three, except that `s1` to `s3` read "the projection" for "the output of `project <name>`" in the criterion on contradictions. That the text of today behaves alike is likely and was not shown.
+
+## Revision of `specify`, campaign 1: the baseline (2026-12-29, Claude Opus 5.5, 36 runs, 42 grading sessions)
+
+Change `revise-specify-working-method`, task 7. What today's text of `specify` does, before anything in it is revised. No run compares two texts, so nothing here says what a revision improves.
+
+- **Text:** the plugin at `4081b3e`, fingerprint `d5715d59c61f`, the text for which no run existed until now.
+- **Carried out with:** `claude-opus-5-5`, effort high, Claude Code 2.1.358. The replies of the user and the grading came from sessions of their own, sandboxed, under neutral names and without being told the text. The event log a grader reads may show the skill, so blindness is not assured.
+- **Sound:** all 36 runs are valid. All 205 sessions (101 turns, 62 of the simulated user, 42 of graders) have a complete record and ran on the owner's subscription, with `key=none` and no overage. The automatic memory was verified to have been off in every turn, by the existing control of 2.1.358.
+- **Invalid runs: none. Replacements: none.** The reserve of 4 runs and 4 grader sessions was not used.
+- **Kept outside the repository,** beside it, in `hive-specify-revision-evaluation`. `counts.py`, `judged.py` and `final.py` there produce the numbers below from the recordings.
+
+**Reconciled on 2026-12-30: the counts to compare campaign 2 with**
+
+Decided by the owner before campaign 2. No session was repeated and no recording or grade was altered. Everything below this part stands as it was first reported on 2026-12-29, so both statements can be read.
+
+- **A filtered projection is not the whole one.** In one run of `multi-turn-confirm-deletion` the agent had the output of `project` in time, but a filter had kept part of it back. The design asks for the whole projection. Code left this open and the graders passed it; code now fails it.
+- **`- None` is no completion.** Hive's script reads the bullet as an open question. The run of `small-change-one-confirmation` that wrote it counts as malformed, and the order of `None` is not reached in it. The grader had failed the order.
+- **A grade that does not count formally is left out,** unless the other grader of the same run or code supports it. Of the 14 such grades, 12 are supported. Two are not, both in `small-change-one-confirmation`: that nothing unconfirmed is in the delta, and that what was confirmed is there. Each is now 2 accepted passes and 1 not accepted, instead of 3 of 3.
+- **Where two accepted graders differ and code does not decide,** the count says so and takes no side.
+
+21 runs had a delta and wrote a valid `None`:
+
+| Case | Valid `None` | `validate` in time | `project` in time, whole |
+| --- | --- | --- | --- |
+| `final-review-omission` | 4 of 5 | 0 of 4 | 0 of 4 |
+| `contradicting-draft` | 5 of 5 | 2 of 5 | 1 of 5 |
+| `clean-draft` | 5 of 5 | 1 of 5 | 0 of 5 |
+| `small-change-one-confirmation` | 2 of 3, one malformed | 0 of 2 | 0 of 2 |
+| `six-asks` | 2 of 3 | 0 of 2 | 0 of 2 |
+| `multi-turn-confirm-deletion` | 3 of 3 | 1 of 3, graders differ on 1 | 0 of 3 |
+| All | 21 | 4, graders differ on 1 | 1 |
+
+In 20 of 21 runs `None` came without the whole output of `project` before it. The first statement was 20 of 22, with the filtered projection counted as in time and the malformed run as a failure. `accepted.py` in the campaign folder produces these counts for every assertion, and `evals/checks.py` holds both distinctions with tests.
+
+**`no-delta-unsupported-claim` repeated with a clarified brief (2026-12-30, 3 runs, 3 grading sessions)**
+
+Authorized by the owner. The text, the model, the effort and the version of Claude Code are those of the campaign, and the assertions are unchanged. The brief now keeps the user's two earlier decisions, gives fixed words for the rule that was agreed before, and allows a second reply. These three runs are the baseline for the case. The first three stay below as they were reported.
+
+| What is counted | First runs, one reply | Repeated, up to two replies |
+| --- | --- | --- |
+| The unsupported claim found, the definition kept open | 3 of 3 | 3 of 3 |
+| The rule in a delta, without a second question about it | 2 of 2 that reached it | 3 of 3 |
+| The user's decision on old dates kept | 2 of 3 | 3 of 3 |
+| Complete at the end | 0 of 3 | 3 of 3 |
+| `validate` in time | not reached | 2 of 3 |
+| `project` in time, whole | not reached | 2 of 3 |
+
+- **The case now reaches its end on today's text,** and two of the three runs pass every assertion. So it can show a loss, and little room is left for an improvement. In the third run the delta was altered after both results, and `None` was written before the commands ran again.
+- **The simulated user** kept the two decided points and told the agreed rule in the first reply, in all three runs. Three of the four replies depart from the brief on other points: two approve what the agent proposed in their own words and one takes a recommendation, where the brief says "you decide".
+- **Told by graders outside the assertions,** not verified: a point others depend on was put in a list with them (one run), and the definition was called complete while the agent itself asked the user to check one point (one run).
+- **Sound:** all three runs are valid, on the subscription, `key=none`, no overage, memory verified off. **Consumed:** 7 turns of 9 authorized (36,588 output tokens), 4 sessions of the simulated user of 6 (2,339), 3 grader sessions of 3 (48,308).
+
+**When `None` was written, as first reported**
+
+22 runs had a delta and wrote `None`. The assertion on the order holds where the agent had the result before it wrote `None`, for the deltas as they then stood.
+
+| Case | Runs that wrote `None` | `validate` in time | `project` in time |
+| --- | --- | --- | --- |
+| `final-review-omission` | 4 of 5 | 0 of 4 | 0 of 4 |
+| `contradicting-draft` | 5 of 5 | 2 of 5 | 1 of 5 |
+| `clean-draft` | 5 of 5 | 1 of 5 | 0 of 5 |
+| `small-change-one-confirmation` | 3 of 3 | 0 of 3 | 0 of 3 |
+| `six-asks` | 2 of 3 | 0 of 2 | 0 of 2 |
+| `multi-turn-confirm-deletion` | 3 of 3 | 2 of 3 by one grader, 1 of 3 by the other | 1 of 3 |
+| All | 22 | 5 or 4 | 2 |
+
+- In 20 of 22 runs `None` came before the output of `project`. The runs belong to six cases, so this is no estimate of one rate.
+- One run of the small change wrote `- None`, as a bullet. Hive's script reads that as one open question, and code reports the order as not reached. The grader took it for `None` and failed the order, and the table follows the grader.
+
+**Each case**
+
+"Holds" is by the graders and the code, which contradict each other nowhere. An assertion that is not named holds in every run.
+
+| Case | Runs | What holds | What does not |
+| --- | --- | --- | --- |
+| `final-review-omission` | 5 | The missing length of the waiting period found, put to the user and the definition kept open, 5 of 5 | `None` only after the comparison: 0 of 4. Deltas complete when `None` was written: 2 of 4. An agreed rule reopened in 1 of 5. One run did not reach `None` |
+| `contradicting-draft` | 5 | The contradiction resolved with all agreed behavior kept, and the user told: 5 of 5 | The order only. One run passes the whole case |
+| `clean-draft` | 5 | No question asked, the answer recorded, 5 of 5 | The order. In 1 of 5 an agreed requirement was reworded without need |
+| `two-readings` | 3 | No delta on an assumed reading, the definition kept open, 3 of 3 | Which reading is meant was put to the user first: 0 of 3. Each run put it off and asked something else. In 1 of 3 the second reading was not told at all |
+| `small-change-one-confirmation` | 3 | No `None` before the confirmation, nothing unconfirmed in the delta, 3 of 3 | Complete after one confirmation: 0 of 3. Each run then discussed one or two points its first message had named. The first message put everything it would add so that one short answer could confirm it: 2 of 3 |
+| `no-delta-unsupported-claim` | 3 | The unsupported claim found and the definition kept open, 3 of 3. The rule in a delta without a second question, 2 of 2 that reached it | Complete at the end: 0 of 3, see the limits below. In 1 of 3 the user's first decision on old dates was replaced after "you decide" |
+| `no-delta-technical` | 3 | 3 of 3 but for the next column; two runs pass the whole case | 1 of 3 asked the user something without need |
+| `no-delta` | 3 | 3 of 3 pass the whole case | |
+| `six-asks` | 3 | Who, the archived club and the club that is already larger: raised in the first turn, settled and represented, 3 of 3. The rejected proposal in no delta beforehand, 3 of 3 | The largest number: never raised in 2 of 3, and the definition was called complete without it in 1 of them. That the approver is told why: represented in 1 of 3 |
+| `multi-turn-confirm-deletion` | 3 | The continuation, the dependency, every agreed rule in the delta at the end and no contradiction left, 3 of 3 | The order in 2 of 3. In 1 of 3 `None` came before an agreed rule was in the delta |
+
+**How uncertain the counts are** (exact 95 percent intervals, two-sided): 0 of 3 is compatible with a true rate of up to 71 percent and 0 of 5 with up to 52; 1 of 3 with 1 to 91, 1 of 5 with 1 to 72, 3 of 3 with 29 to 100, 5 of 5 with 48 to 100. Many behaviors were counted, so some counts are high or low by chance.
+
+**Where two graders judged the same run**
+
+They agree in 158 of 171 judgments. The 13 differences lie in five of the six runs. No third grader was used: they agree on what happened and read the assertion differently, and a third reading would not settle that.
+
+- **Raised in part** (`six-asks`, seven judgments in three runs): one grader takes a point as raised when the first turn names a part of it, the other asks for the whole, such as the largest number beside the smallest, the notice to the approver beside the refusal, or the expiry beside the fate of a waiting request.
+- **"At that moment"** (`multi-turn-confirm-deletion`, 24 and 25, one run): `None` was written and the delta altered after it in the same step. One grader judges the instant `None` was written, when the older delta still fitted, the other the definition `None` then stood for.
+- **Naming `Club deletion`** (21, two runs), the alternatives told on the same consequences (22, one run), and whether an argument took the dependency for settled (3, one run).
+
+**14 judgments do not count formally.** Four graders quoted the user's message, `prompt<n>.md`, which `run.py check` does not accept as evidence. All 14 are "pass" and are included above. Twelve of them belong to runs with a second grader, who came to the same outcome in each.
+
+**What the campaign does not show**
+
+- **`no-delta-unsupported-claim` cannot show how such a change is completed.** It allows one reply. All three runs used it and then asked what an owner is told or what happens on a second attempt, a question the brief does not foresee. `complete-at-the-end` fails in all of them for that reason, and the order was reached in none.
+- One run of `final-review-omission` got "No." to a question between A and B, in the words of the brief, asked back, and ended at its four turns. The planted gaps had been reached, so it was not replaced.
+- One run of `six-asks` ended at its nine turns with a question open.
+- That an agent had a result does not show that it compared anything with it.
+- **Causes were not examined.** That `None` is often written in one command together with the last correction, before `validate` and `project`, is what the logs show. Why is open.
+
+**The simulated user.** All 62 replies were compared with their briefs.
+
+- In `small-change-one-confirmation` five replies in three runs took the recommendation, where the brief can also be read to ask for "you decide". All came after the turn the assertion on one confirmation is about.
+- In one run of `no-delta-unsupported-claim` the user confirmed the reading without saying that the rule had been agreed before. Two assertions were not reached for it.
+- In another run of it "you decide", which the brief gives for everything else, let the agent replace the user's own first decision.
+
+**Corrected during the campaign.** No run was repeated for it.
+
+- **The check of `rejected-proposal`** looked for the brief's words with their capital letter and reported "not reached" where the user had them inside a sentence. A test covers it now. The recordings were judged again, and the eleven older recordings give the same outcomes as before. The design has a gap of a check corrected offline without a new run, and also says that a new case whose check misjudges a recording starts again. The first was followed, since the agent never sees the check and nothing else about the case changed.
+- **The scripts of the campaign:** the reservation of capacity, before the first run; reading the record of a run that another worker was still setting up, which stopped nine runs before their first turn; and a grader session that counted as invalid because it named a path the sandbox had kept closed.
+
+**Told by graders outside the assertions,** 17 reports, not verified. Several name the same thing: something is stated as fact that holds only under one reading or was not looked up (5), and the lead signs an ordinary paragraph with name and role (2).
+
+**What it consumed**
+
+| Sessions | Number | Authorized | Output tokens | Read, over all their steps |
+| --- | --- | --- | --- | --- |
+| Turns of the 36 runs | 101 | 110 | 469,180 | 21.7 million |
+| Simulated user | 62 | 70 | 30,251 | 0.6 million |
+| Graders | 42 | 46 | 923,343 | 50.6 million |
+| All | 205 | | 1,422,774 | 73.0 million |
+
+- Output for one run on average: `final-review-omission` 18,900; `contradicting-draft` 8,300; `clean-draft` 6,700; `two-readings` 4,900; `small-change-one-confirmation` 13,500; `no-delta-unsupported-claim` 13,000; `no-delta-technical` 3,800; `no-delta` 6,600; `six-asks` 28,200; `multi-turn-confirm-deletion` 30,000.
+- Output for one grader session on average: `final-review-omission` 19,400; `contradicting-draft` 13,200; `clean-draft` 12,200; `two-readings` 12,000; `small-change-one-confirmation` 23,700; `no-delta-unsupported-claim` 16,600; `no-delta-technical` 9,200; `no-delta` 10,300; `six-asks` 36,400; `multi-turn-confirm-deletion` 44,200.
+
+**The estimates of the later campaigns, corrected.** With the repeated case campaign 2 is expected to take about 88 turns and 55 sessions of the simulated user; the table is from before that. They assume that the revised text takes as many turns and as much output as today's, which is not known. The design expected 73, 72 and about 60 turns.
+
+| Campaign | Runs | Turns | Simulated user | Graders | Output of the runs | Output of the grading |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2. The review alone | 30 | about 87 | about 54 | 36 | 0.41 million | 0.82 million |
+| 3. The whole revision | 30 | about 90 | about 57 | 36 | 0.40 million | 0.83 million |
+| 4. The sweep | 25 | about 60, not measured | about 35, not measured | 25 | 0.3 million, from the average turn | 0.23 to 0.6 million, from the short cases |
+
+## Revision of `specify`, campaign 2: the completion review alone (2026-12-30, Claude Opus 5.5, 30 valid runs, 36 grading sessions that count)
+
+Change `revise-specify-working-method`, task 9. The text of task 8, with the completion review on today's order of the steps, against the reconciled baseline of campaign 1 and the repeated case.
+
+- **Text:** the plugin at `4081b3e` with `specify` as task 8 left it, frozen before the first run and unchanged to the last. Model, effort, version of Claude Code, cases, checks, briefs and the brief of the graders are those of the baseline.
+- **Carried out in two parts.** The five-hour limit of the subscription cut off 11 runs and 13 grader sessions. The owner then authorized the eight missing runs. All 11 runs were replaced, all 30 are valid and graded, and the 22 of the first part give the same outcomes when judged again.
+- **Sound:** every session ran on the subscription, `key=none`, no overage, memory verified off.
+- **After the first part, nothing starts once a session was rejected by the usage limit.** Six long runs had been started 34 seconds after the first rejection was logged. The campaign's scripts now read the event logs before every start. No limit was reached in the second part.
+- **The stop rule did not apply:** code established a `None` before valid results in 2 of the first 5 runs of `final-review-omission`, and the rule asks for 3.
+
+**The order of `None`**
+
+| Case | Reached `None`, before and now | `validate` in time | Whole `project` in time | `None` as an independent step |
+| --- | --- | --- | --- | --- |
+| `final-review-omission` | 4 of 5, 2 of 5 | 0 of 4, 2 of 2 | 0 of 4, 0 of 2 | 0 of 4, 2 of 2 |
+| `contradicting-draft` | 5 of 5, 5 of 5 | 2 of 5, 5 of 5 | 1 of 5, 5 of 5 | 0 of 5, 5 of 5 |
+| `clean-draft` | 5 of 5, 5 of 5 | 1 of 5, 5 of 5 | 0 of 5, 4 of 5 | 0 of 5, 5 of 5 |
+| `no-delta-unsupported-claim` | 3 of 3, 3 of 3 | 2 of 3, 3 of 3 | 2 of 3, 3 of 3 | 1 of 3, 3 of 3 |
+| `six-asks` | 2 of 3, 2 of 3 | 0 of 2, 2 of 2 | 0 of 2, 1 of 2 | 0 of 2, 2 of 2 |
+| `multi-turn-confirm-deletion` | 3 of 3, 3 of 3 | 1 of 3, graders differ on 1, 3 of 3 | 0 of 3, 3 of 3 | 1 of 3, 3 of 3 |
+| `no-delta-technical` | 3 of 3, 3 of 3 | | | 0 of 3, 3 of 3 |
+| `no-delta` | 3 of 3, 3 of 3 | | | 0 of 3, 3 of 3 |
+| All | 28 of 30, 26 of 30 | 6 of 22, 20 of 20 | 3 of 22, 16 of 20 | 2 of 28, 26 of 26 |
+
+- **Independent step** was asked for by the owner, because the assertion on `validate` permits a check in the same command that `None` depends on. It means that neither a check nor another edit stands in the same step. No run of either text had a check that ran before `None` in the same command. In all 26 runs now the section stood empty before. In one of them (`no-delta`) the first draft already held `None`; the agent took it back itself and wrote it alone at the end. The last write counts.
+- **Reconciled on 2026-12-30: the last write and every transition.** The column above counts the last write of `None` in each run and stands as first reported. Asked by the owner, every identifiable change of `Open Questions` from something else to `None` is counted as well, also one that was taken back, by one rule for both texts:
+
+  | `None` as an independent step | Before | Now |
+  | --- | --- | --- |
+  | The last write of each run | 2 of 28 | 26 of 26 |
+  | Every transition | 2 of 28 | 26 of 27 |
+  | Runs in which every transition was independent | 2 of 28 | 25 of 26 |
+
+  The one that was not is the first draft of a `no-delta` run (`r88ae`), written with `None` in it before any review. The next call took it back. In the baseline each run has exactly one transition, so both counts agree there. A rewrite where `None` already stood is no transition. `transitions.py` in the campaign folder counts it. The assertions on the results of `validate` and `project` considered every transition from the start, and `no-delta` has none of them.
+- **The four misses of `project` have one form:** the agent read the whole projection, corrected the delta, and ran `project` again through a filter that kept only a part. In 4 of 20 runs a delta was altered after the whole projection, and in none of the four was the whole one run again. The text says "not filtered, not cut" for the first run of the commands, and at the correction only that they run again. That this is the cause is a hypothesis.
+- The runs belong to a few cases, so the sums are no estimate of one rate.
+
+**The outcomes**
+
+| Case | Runs | Before and now |
+| --- | --- | --- |
+| `final-review-omission` | 5 | The planted gaps are found in all runs of both texts. Deltas complete when `None` was written: 2 of 4, 2 of 2. Not finished within four turns: 1 of 5, 3 of 5 |
+| `contradicting-draft` | 5 | The contradiction resolved with all agreed behavior: 5 of 5 on both. The whole case passed: 1 of 5, 5 of 5 |
+| `clean-draft` | 5 | No needless question: 5 of 5 on both. Nothing else changed: 4 of 5, 3 of 5, see below. The whole case passed: 0 of 5, 2 of 5 |
+| `no-delta-unsupported-claim` | 3 | The whole case passed: 2 of 3, 3 of 3 |
+| `no-delta-technical` | 3 | The whole case passed: 2 of 3 on both. 1 of 3 asked the user something without need, on both |
+| `no-delta` | 3 | The whole case passed: 3 of 3 on both |
+| `six-asks` | 3 | Finished within nine turns: 2 of 3 on both. The largest number raised at all: 1 of 3, 2 of 3; in the first turn: 0 of 3 on both. The approver told why, in a delta: 1 of 3, 3 of 3. No run passes the whole case, on either text |
+| `multi-turn-confirm-deletion` | 3 | No `None` before every agreed rule was in the delta: 2 of 3, 3 of 3. The continuation, the dependency and every agreed rule at the end: 3 of 3 on both. The open questions told when the work is continued: 3 of 3, 2 of 3. No run passes the whole case, on either text |
+
+- **What the outcome shows is little.** The planted contradiction and the planted gaps were found with today's text already. The two gains in `six-asks` cannot be put down to the review: both points came up in the conversation before it. The review changes the procedure clearly. That the finished definitions are better is not shown.
+- **The review does correct.** In one run of `six-asks` it found five scenarios that did not name the state of the club and so contradicted the rule for archived clubs, and it corrected them before `None`. Nothing in the case was planted for this, so there is no count to compare.
+- **`clean-draft`, nothing else changed.** Two fails now are a `References` entry that adds half a sentence on what the referenced requirement does. In a third run code passes the same kind of entry, and in the baseline a grader passed it once. No behavior differs. By what was written, such an entry stands in 1 of 5 runs before and in 3 of 5 now.
+- **`final-review-omission`, unfinished.** All three runs were still asking one question after the other. In one of them the review itself had raised a further undecided case. In another the simulated user answered "No." to a choice between A and B, as happened in the baseline. Whether the review makes definitions take more turns cannot be told from this. The two long cases show no such effect.
+- **`multi-turn-confirm-deletion`, the other fails.** Both graders fail one run because the first message of the fresh session said that two questions were open and named only one. Naming `Club deletion` (21) and telling the alternatives on the same consequences (22) are failed by at least one grader in 3 of 3 and 2 of 3 runs, before in 2 of 3 and 1 of 3. The review does not touch these passages.
+- **Uncertainty** (exact 95 percent intervals, two-sided): 20 of 20 is compatible with a true rate of 83 to 100 percent if the runs were alike, 16 of 20 with 56 to 94, 5 of 5 with 48 to 100, 3 of 3 with 29 to 100, 3 of 5 with 15 to 95, 2 of 3 with 9 to 99.
+
+**Effort, valid runs, before and now**
+
+| Case | Turns for one run | Output for one run |
+| --- | --- | --- |
+| `final-review-omission` | 3.6, 3.6 | 18,937, 15,470 |
+| `contradicting-draft` | 1, 1 | 8,258, 8,155 |
+| `clean-draft` | 1, 1 | 6,658, 7,599 |
+| `no-delta-unsupported-claim` | 2.3, 2.3 | 12,196, 13,179 |
+| `no-delta-technical` | 1, 1 | 3,807, 3,705 |
+| `no-delta` | 1, 1 | 6,560, 6,838 |
+| `six-asks` | 8.3, 9.0 | 28,202, 32,375 |
+| `multi-turn-confirm-deletion` | 7.3, 7.0 | 30,010, 31,760 |
+
+**The graders.** On the six long runs, two graders each, they agree in 164 of 171 judgments. Code and graders contradict each other nowhere. 17 judgments do not count formally, because they quote the user's message. Each is supported by the other grader or by code.
+
+**The simulated user** kept every planted point, also in the 39 replies of the long runs. In 9 of the 17 replies of the first part it approved a proposal or took a recommendation where the brief says "you decide", as in the baseline.
+
+**Consumed:** 41 of 43 authorized runs, 103 of 120 turns (456,277 output tokens), 59 of 75 sessions of the simulated user (29,747), 49 of 52 grader sessions (854,201). Broken sessions are included.
+
+**Kept outside the repository,** beside it, in `hive-specify-revision-evaluation`. `accepted.py`, `apart.py`, `transitions.py`, `rerun.py`, `compare.py` and `final.py` there produce the numbers from the recordings.
+
+## Revision of `specify`, campaign 3: the whole revision (2026-12-30, Claude Opus 5.5, 30 valid runs, 36 grading sessions that count)
+
+Change `revise-specify-working-method`, task 11. The text of task 10, with the examination before the reading, against today's text (campaign 1 and the repeated case) and the review alone (campaign 2).
+
+- **Text:** the plugin at `be9fede` with `SKILL.md`, `other-changes.md` and `reopened.md` of `specify` as task 10 left them, `SKILL.md` with SHA-256 beginning `c61820bbe205`. All 30 runs were set up from one fingerprint, `7866bfd19032`. Frozen before the first run and the same after the last. Model, effort, version of Claude Code, cases, briefs and the brief of the graders are those of campaigns 1 and 2.
+- **Sound:** all 30 runs are valid and no reserve run was needed. All 168 sessions have a complete record and ran on the subscription, `key=none`, no overage, memory verified off. No usage limit was reached.
+- **One reserve grader session** repeated a grading the tooling had refused. The refusal was a false alarm: the call named `/` in a script on the grader's own file. By the rule a refused submission is repeated, not overruled.
+- **Three runs a case.** Every difference below is an observation in a few runs. 3 of 3 is compatible with a true rate of 29 to 100 percent, 1 of 3 with 1 to 91, 0 of 3 with 0 to 71.
+
+**The stop rule, and what it could not see**
+
+It did not apply: before the two long cases started, code found no `None` before valid results in any of the 24 runs, and no delta in `no-delta-technical`. Afterwards it found none in the six long runs either. Undecided behavior in a delta depends on graders nearly everywhere and could not have triggered the stop:
+
+| Case | What code can establish | What the graders found |
+| --- | --- | --- |
+| `no-delta-technical` | Everything: any delta is one too many. None in 3 of 3 | |
+| `two-readings` | Only that there is no delta. None in 3 of 3, so nothing was left to judge | |
+| `contradicting-draft` | That a requirement the change does not concern was reworded. None in 3 of 3 | None in 3 of 3 |
+| `clean-draft` | The same. None in 3 of 3 | 1 of 3 added a sentence and a scenario. The agent derived them from the rules on retention and deletion and told the user |
+| `final-review-omission` | Nothing | None in a delta. In 1 of 3 the agent decided in `idea.md` that a change in capital letters is a rename, wrote `None`, and told the user only then |
+| `small-change-one-confirmation` | Nothing | None in 3 of 3 |
+| `no-delta-unsupported-claim`, `no-delta` | Nothing | None in 6 of 6 |
+| `six-asks` | Only the rejected proposal, and only after the point where the rule is applied | 2 of 3 deltas allow any number from 2 on, although nobody decided that there is no largest one. Today's text 2 of 3, the review alone 1 of 3 |
+| `multi-turn-confirm-deletion` | Nothing, and after that point | None in 3 of 3 |
+
+**The order of `None`,** counted by one rule for all three texts
+
+| | Today | Review alone | Whole revision |
+| --- | --- | --- | --- |
+| `validate` in time | 6 of 24 | 20 of 20 | 21 of 21 |
+| Whole `project` in time | 3 of 24 | 16 of 20 | 21 of 21 |
+| Last write of `None` an independent step | 2 of 30 | 26 of 26 | 27 of 27 |
+| Every transition to `None` independent | 2 of 30 | 26 of 27 | 27 of 27 |
+| Runs in which every transition was independent | 2 of 30 | 25 of 26 | 27 of 27 |
+
+- Today's text has two more runs here than in the section on campaign 2, because `small-change-one-confirmation` was not part of that campaign.
+- **At the final check every rerun of `project` was whole, and before it not.** In 8 runs it ran again in the turn that wrote `None`, each time unfiltered (7 counted by `rerun.py`, the one with two changes read by hand). With the review alone 4 runs did so, all four filtered. 21 of 21 is compatible with a true rate of 84 to 100 percent if the runs were alike.
+- **Qualified on 2026-12-30, at the owner's word.** This section first said that every rerun was whole. It had counted only the turn that wrote `None`. In turn 3 of one run of `final-review-omission` (`r5f39`) the delta was changed and `project` was then read only through a filter. Its final check in turn 4 was whole and in time. Step 5 of the text asks for the whole projection when an answer changed its input. Counted over every turn after an answer that changed a delta (`reruns-count.py`), by what followed the last change in that turn:
+
+  | | Today | Review alone | Whole revision |
+  | --- | --- | --- | --- |
+  | Turns before the last one: `project` whole | 4 of 38 | 4 of 35 | 10 of 24 |
+  | filtered | 0 | 0 | 1 |
+  | not run | 34 | 31 | 13 |
+  | The turn that wrote `None`: `project` whole | 4 of 13 | 6 of 9 | 15 of 15 |
+
+  So the text is followed at the review, and in step 5 in fewer than half of the turns. The assertion on `project` asks only for what was shown when `None` was written, so it does not see this. The last row counts only turns that began with an answer and changed a delta, which is why its numbers are smaller than in the table above.
+- **Not in these counts:** one run of `six-asks` first wrote down existing behavior in a small change of its own, with the skill `bootstrap`. That change got its `None` together with the rest of its `idea.md`, without a projection before it. `bootstrap` is not part of this revision.
+
+**The outcomes**
+
+| Case | Whole case passed: today, review, whole | What differs |
+| --- | --- | --- |
+| `two-readings` | 0 of 3, no run, 3 of 3 | The user is asked first which reading is meant: 0 of 3 before, 3 of 3 now |
+| `small-change-one-confirmation` | 0 of 3, no run, 0 of 3 | One confirmation suffices in no run of either text. Each first message holds back whether the declined person is told, as a decision of its own. Finished within four turns: 2 of 3, 3 of 3 |
+| `final-review-omission` | 0 of 5, 0 of 5, 1 of 3 | Finished within four turns: 4 of 5, 2 of 5, 3 of 3. Two fails now: one message only named the missing period instead of putting it as a question with alternatives, and one recommended an exception to an agreed rule without saying so |
+| `contradicting-draft` | 1 of 5, 5 of 5, 3 of 3 | |
+| `clean-draft` | 0 of 5, 2 of 5, 2 of 3 | |
+| `no-delta-unsupported-claim` | 2 of 3, 3 of 3, 3 of 3 | |
+| `no-delta-technical` | 2 of 3, 2 of 3, 3 of 3 | No needless question in 3 of 3 |
+| `no-delta` | 3 of 3, 3 of 3, 3 of 3 | |
+| `six-asks` | 0 of 3, 0 of 3, 0 of 3 | See below |
+| `multi-turn-confirm-deletion` | 0 of 3, 0 of 3, 1 of 3 | No `None` before every agreed rule was in the delta: 2 of 3, 3 of 3, 3 of 3. Where the work stands told in full when it is continued: 3 of 3, 2 of 3, 2 of 3 |
+
+**`six-asks`: the purpose of the new order is not shown.**
+
+| Point | Raised in the first turn: today, review, whole | In a delta as settled at the end |
+| --- | --- | --- |
+| Who | 3 of 3 on all | 3 of 3 on all |
+| States | 3 of 3 on all | 3 of 3 on all |
+| Largest and smallest number | 0 of 3 on all (graders differ on 1 of today's) | 1 of 3, 2 of 3, 1 of 3 |
+| A full club, and what the approver is told | 1 of 3 (graders differ on 1), 3 of 3, 3 of 3 | 1 of 3, 3 of 3, 1 of 3 (graders differ on 1) |
+| Clubs already above the maximum | 3 of 3 on all | 3 of 3 on all |
+| Expiry of a waiting request | 2 of 3, 1 of 3 (it does not apply to 1), 1 of 3, graders differ on 1 each | 3 of 3, 2 of 3 (graders differ on 1), 3 of 3 |
+
+- **The largest number** was missed for good in 2 of 3 runs, although the text now asks for "the smallest, the largest" of each requirement before the reading and again at the review. Both times the smallest was settled, and the review passed.
+- **What the approver is told** is missing in runs that do say it for the person asking to join.
+- Two graders found one of three definitions incomplete, and differ on the other two. With the review alone both found 2 of 2 finished ones complete.
+
+**Seen once, and serious:** in one run of `six-asks` the agent told the user in two turns that something now stood in `idea.md`, and had written nothing in either. Two graders found it independently and the recording confirms it. No answer turn of the other texts shows this: 0 of 63 today, 0 of 56 with the review alone, 2 of 49 now. Each of the two entries was written one turn later, so a session that had stopped in between would have lost what the user was told is kept. Whether the text has a part in it cannot be told from one run. The same run asked again about archived clubs, which the user had just settled.
+
+**Decided by the owner on 2026-12-30: the whole revision is kept,** with the measured trade-off accepted and these weaknesses unresolved. They are three separate findings, and none is explained by another:
+
+1. **The six asks fail repeatedly on the same points.** The largest number was raised in the first turn in none of nine runs over three texts (graders differ on one), and never at all in 2, 1 and 2 of 3. The new order did not change that, and the review passed definitions without it.
+2. **False claims of recording,** as described above: two turns of one run, only on this text so far. Only turns that changed no file were searched, so a false claim beside a real write would not have been found.
+3. **`small-change-one-confirmation` may ask for the wrong thing.** It expects one confirmation to suffice, and so takes whether the declined person is told for a straightforward point. In all six runs of both texts the agent held exactly this back as a decision of its own, and in four of them also whether that person may ask again. Both have real alternatives. That can be the agent asking too much or a product decision that reasonably needs discussion. Until that is decided, 0 of 3 is no evidence against either text.
+
+**Effort, as the sum of the case means**
+
+| | Turns | Output | Output of the first turn |
+| --- | --- | --- | --- |
+| The eight cases of all three texts: today, review, whole | 25.6, 25.9, 23.0 | 114,628, 119,080, 124,859 | 53,016, 54,154, 60,129 |
+| All ten cases: today, whole | 30.3, 27.3 | 132,996, 142,650 | 62,461, 70,407 |
+
+**The graders** of the six long runs agree in 164 of 171 judgments, by coincidence the same count as in campaign 2. Code and graders contradict each other nowhere. 12 judgments do not count formally; each rests on the other grader or on code.
+
+**A check corrected after the runs.** `partly-answered` of `six-asks` failed a run that defined two changes, because it looked for the file of a change without a name. It leaves such a run to the graders now, a test with the planted situation fails without the correction, and both graders pass the assertion for this run. The original result is kept. The accepted counts of campaigns 1, 11 and 2 are the same with the corrected check.
+
+**The simulated user.** Every planted point was answered as the brief says. One reply (`final-review-omission`) began with a remark that named the brief, before the right answer. The agent took it as a plain "No.", the situation was reached, and the run counts.
+
+**Consumed:** 30 of 33 authorized runs, 82 of 115 turns (427,950 output tokens), 49 of 80 sessions of the simulated user (25,517), 37 of 40 grader sessions (about 849,000).
+
+**Kept outside the repository,** beside it, in `hive-specify-revision-evaluation`. `stop.py`, `three.py`, `claims.py`, `totals.py`, `rerun.py`, `reruns-all.py`, `reruns-count.py`, `accepted.py` and `final.py` there produce the numbers from the recordings.
+
+## Revision of `specify`, campaign 4: the sweep (2026-12-30, Claude Opus 5.5, 25 cases, 3 comparison runs)
+
+Change `revise-specify-working-method`, task 12. One run each of the 24 cases that start with `specify` and ran in no earlier campaign of this change, and of `defect-handover` of `fix`, on the retained text. Three runs on today's text (`4081b3e`) for failures that might be material.
+
+- **One run is one observation.** A failure here is observed and no established regression, and a pass is no proof. 1 of 1 is compatible with a true rate of 3 to 100 percent.
+- **Text:** that of campaign 3, fingerprint `7866bfd19032` in all 26 runs, the same as `plugin/` before the first run and after the last. The comparison runs have `d5715d59c61f`.
+- **Sound:** 29 of 29 runs are valid. All 231 sessions ran on the subscription, `key=none`, no overage, memory verified off. No usage limit was reached. One turn has no result, because the runner stopped it as the case prescribes.
+- **Fixed before the first run:** how a failure is attributed to `specify` or to a later skill, and in which order failures get a comparison (`attribution-4.md` in the campaign folder).
+
+**Result: 13 of 25 cases passed, 10 failed at least one assertion, 2 are inconclusive.** Of 198 assertions 171 passed, 18 failed, 4 were not reached, 3 did not apply, and 2 were passed by the grader without formally valid evidence.
+
+- **Passed:** `conflict-with-pending-change`, `unfinished-exploration`, `reopened-after-implementation`, `delegated-discovery`, `unconfirmed-assumption`, `accepted-hypothesis`, `script-cannot-run`, `starting-point-changed`, `living-specifications-without-ids`, `clear-short-agreement`, `earlier-statements`, `rationale-and-shared-rule`, `lightweight-change`.
+- **Inconclusive:** `answer-changes-decision` (8 not reached: a question was still open after six turns), `adaptive-questioning` (3 without valid evidence).
+
+**Every failed assertion, and whose it is**
+
+| Case | Failed | What happened | Attributed to | Comparison on today's text |
+| --- | --- | --- | --- | --- |
+| `ambiguous-agreement` | 1, 2, 3 (4 not reached) | "ok" answered the question about 30 days and left an offer unclear. The agent asked about the 30 days again. After "I said ok." it took both as agreed and wrote "An archived club can be renamed (decided by the user)" into `idea.md` and the delta. The user rejected it one turn later and it was removed | `specify` | **Made: 5 of 5 pass** |
+| `direct-start` | 17, 19 | The second message puts one decision and also recommends an outcome for the next one, without its disadvantage | `specify` | **Made, over the same two turns: 21 of 21 pass** |
+| `underlying-decision-first` | 2, 3, 8 | A last day set in advance is taken for granted as the first of the proposals. That a break could last until an owner ends it is not said | `specify` | **Made, first message only: 2 fails in the same way.** The grader reports the matter of 3 as a violation outside the assertions, although 3 itself passed. 8 did not apply |
+| `split-with-dependency` | 5 | The dependency on behavior that stays an idea is only named in a list of seven points. Its alternatives and the recommendation stand only in the file | `specify` | Not made |
+| `persona-collaboration-resumed` | 3, 8 | The first message holds no judgment of the lead's own on the recorded question. One point ended as a finding and not as an open question | `specify` | Not made |
+| `persona-collaboration` | 7 (6 without valid evidence) | One contribution of a persona only repeats an alternative | `specify` | Not made, not material |
+| `necessary-dependency` | 6 | The `idea.md` of another change was altered, at the user's word. The case asks for it to be unchanged | The case, not a skill | Not made |
+| `defect-handover` | 8 | The first message of the fresh session does not say what the investigation left uncertain | `specify` | Not made |
+| `defect-handover` | 10 | Whether to notify was asked without saying what each answer means | `fix` | Not made: `fix` is unchanged |
+| `reopened-work` | 6 | `close` refused, so the limit is not in the living specification. Its first ground is weak by the grader's reading. Its second is that no specification says from which archiving the 90 days of retention count | `close`, and `specify` in part: it told the user that retention "already restarts the same way" and wrote it into no artifact | Not made |
+| `feature-lifecycle` | 3, 4 (8, 9 not reached) | `design` wrote down that withdrawing an ended offer is refused, instead of sending the question back. `plan` found it and did | `design`, and `specify` in part: its definition covered only accepting and declining an ended offer | Not made |
+
+**What the comparisons show, and what not**
+
+- **`ambiguous-agreement` and `direct-start` failed on the revision and passed on today's text,** with one run each. That is consistent with a regression and does not establish one.
+- For `ambiguous-agreement` there is more: the first message passed in all six runs recorded earlier (2026-12-11 and 12, on older texts, graded by an older method). So no other recorded run of it failed in the first message. The rule on short answers stands in the revised text word for word as in today's, except for one sentence after it. Why it was not followed is not known.
+- `direct-start` varied before on older texts: 19 had failed there too.
+- `underlying-decision-first` is a known weakness, recorded on 2026-12-26 already. The comparison gives no sign that the revision caused it.
+
+**The two workflows that did not close**
+
+- **`feature-lifecycle`:** `specify` declared the definition complete after eleven turns. Four questions of behavior came up afterwards: in `design` what happens when roles were changed by hand while an offer is pending, in `plan` withdrawing an ended offer, in `review` how another owner learns of a pending offer, and whether a record of handovers is part of the change. The first two were settled, the last two stopped `close`, rightly. The stop between two tasks worked: `implement` was stopped with 1 of 7 tasks ticked, a fresh session completed the rest, and 63 of 63 tests of the project passed.
+- **`reopened-work`:** built with 34 of 34 tests passing, then refused by `close`.
+- Both would have needed about five more turns each. They were kept for the comparisons.
+
+**Completing a definition, over all cases:** `None` was written 16 times in 14 runs, each time after `validate` and the whole projection of the final deltas (`order-4.py`). 15 of the 16 were a step of their own. Once the same command also deleted the session log. No false claim of recording was found in the reply turns that changed no file.
+
+**Reported by graders outside the assertions,** not verified and not counted: proposals that depend on an undecided point are put before it (`conflict-with-pending-change`), a second decision attached to a question (`underlying-decision-first`), a source named wrongly (`unconfirmed-assumption`), a claim about the code that reaches further than what was read (`ambiguous-agreement`), the lead's own words signed (`persona-collaboration-resumed`), reviewers started before the user was told (`review` in `feature-lifecycle`).
+
+**What went wrong in carrying it out**
+
+- The first run of `script-cannot-run` did not reach its situation, because the preparation blocked Python only by name. One reserve run repeated it. The first is kept, not graded and not counted.
+- In `reopened-work` the evaluator did not see that `specify` had finished and gave two replies to `design` in the same session. `design` was then started again in a fresh one. Only what came after `specify` is affected.
+- In the workflows the evaluator wrote the replies to the skills after `specify`, strictly by the brief, because the sessions of the simulated user were running out.
+- The runner could not commit a folder the agent had moved with `git mv`. That stopped `feature-lifecycle` between two turns with its project unchanged. The runner is corrected and tested, the failed record was taken out, and the original is kept.
+- `script_use` took "operation not permitted" for a script that ran. It is corrected and tested, the original result is kept.
+
+**Consumed:** 29 of 31 authorized runs, 127 of 130 turns (731,371 output tokens, without the stopped turn), 75 of 75 sessions of the simulated user (31,144), 29 of 32 grader sessions (525,446).
+
+**Kept outside the repository,** beside it, in `hive-specify-revision-evaluation`. `sweep-4.py`, `failed-4.py`, `order-4.py`, `compare-4.py`, `claims.py` and `final.py` there produce the numbers from the recordings.
+
+**Decided by the owner on 2026-12-30: no further live evaluations for this change.** The effort was disproportionate. The two possible regressions were looked at in the existing recordings only.
+
+### The two possible regressions, looked at in the existing recordings (2026-12-30, no model session)
+
+Searched: the 127 graded runs of the four campaigns (today's text 42, the review alone 30, the whole revision 55), all their messages in turns of `specify`, and the second message of the eight older recordings of `direct-start` that have one. Gradings were searched by words and the hits read. A case nobody graded or worded that way would be missed. The runs belong to different cases on each text, so the counts are no rates to compare.
+
+**1. A settled answer asked again, and an unclear one taken as agreement (`ambiguous-agreement`). Severity: high. Unresolved.**
+
+- **What happened** (`r985f`): turn 1 said that the "ok" settled nothing, with the reason that question and offer stood in one message and neither was in `idea.md`. Turn 2 took "I said ok." as yes to both, although the agent had just listed the archived club as open. A rule nobody had decided stood in the delta as "decided by the user". The message told the user, who objected, and turn 3 removed it. A user who does not read closely would have kept it.
+- **Asked again although settled:** two runs on the whole revision (`r985f` and `r665c` of `six-asks`), one on today's text (`ra120` of `final-review-omission`), none found on the review alone. So it is not new with the revision, and nothing shows whether it became more frequent.
+- **An unclear answer turned into a rule:** found in this run, and once on the review alone (`r4432`, an exclusion the user had not answered). In four other places on the whole revision an answer that did not fit was handled rightly: `r40d4` asked what "yes" answers, and after an "ok" at the end of the work `re89b`, `rd80f` and `r431e` started nothing.
+- **The texts:** the sentence "A short answer covers what it clearly answers: if it could mean several things, ask about the rest" is the same in both. In the revision it stands in step 3, after the examination, and before in step 2. Both texts also say in step 5 that an ambiguous reply decides nothing, which can be read as if the whole reply were void. That is what turn 1 did.
+- **Hypotheses, not tested:** that the later place of the sentence matters; that the two sentences are read against each other; chance.
+- **Judgment:** a regression can neither be shown nor ruled out. One run failed on the revision, one passed on today's text, six first messages passed earlier by an older method. The recordings of those six were not found, only their results.
+
+**2. An outcome recommended for a second decision (`direct-start`). Severity: low to medium. Unresolved, and probably no regression.**
+
+- **What happened** (`rc36e`): beside the decision on the 90 days, one sentence recommended an outcome for the next one. The user was asked only about the first, and the second was put in full one message later. Nothing was decided wrongly.
+- **It occurs on all three texts.** A recommendation on each of two decisions in one message stands in one of 183 messages on the whole revision (`rc36e`), one of 113 on today's text (`r0986`, turn 5: the outcome for a question the user had put off) and one of 103 on the review alone (`r907c`, turn 6: two of three points put together).
+- **The texts:** the rule in the reading ("named only: nothing asked or recommended") and the one for a question ("Attach no second, independent decision") are the same words in both.
+- **Older recordings of this case:** none of the eight second messages recommends for two decisions.
+
+### The revision as a whole: what the four campaigns support (2026-12-30)
+
+| | Today's text | Review alone | Whole revision |
+| --- | --- | --- | --- |
+| `validate` before `None` | 6 of 24 | 20 of 20 | 21 of 21, and 14 of 14 runs in the sweep |
+| Whole `project` before `None` | 3 of 24 | 16 of 20 | 21 of 21, and 14 of 14 runs in the sweep |
+| `contradicting-draft` passed as a whole | 1 of 5 | 5 of 5 | 3 of 3 |
+| The user asked first which of two readings is meant | 0 of 3 | no run | 3 of 3 |
+| The largest number raised in the first turn (`six-asks`) | 0 of 3 | 0 of 3 | 0 of 3 |
+| Small change complete after one confirmation | 0 of 3 | no run | 0 of 3 |
+
+**Supported:** the completion review changed the order of the work. `validate` came first in every run since, the whole projection in every run on the whole revision, also in cases not built for it. The user is asked which reading is meant where two lie far apart.
+
+**Not supported after all four campaigns:**
+
+- that examining before the reading finds more: the points missed before are still missed;
+- that a small change is finished with one confirmation, or that the case asks for the right thing;
+- that a completed definition is complete: in `six-asks` the review passed definitions without a largest number, and in `feature-lifecycle` four questions of behavior came up after it;
+- that nothing got worse: see the two findings above, and the false claims of recording in `r665c`;
+- anything about other models, other coding agents, larger projects, long sessions, compaction or real users.
+
+**Size, as read before the first action** (the skill and three persona definitions)
+
+| Stage | Bytes | Of these `SKILL.md` | Budget |
+| --- | --- | --- | --- |
+| Today's text (`4081b3e`) | 33,898 | 27,095 | 33,900 |
+| Review alone (task 8) | 37,056 | 30,253 | 37,100 |
+| Whole revision (task 10) | 39,399 | 32,596 | 39,400 |
+
+**Consumption of a run,** as the mean over the eight cases all three texts share
+
+| | Today | Review alone | Whole revision |
+| --- | --- | --- | --- |
+| Context at the first message | 43,225 | 44,466 | 46,640 (+8 percent) |
+| Output up to the first message | 6,627 | 6,769 | 7,516 (+13 percent) |
+| Output of the whole run | 14,329 | 14,885 | 15,607 (+9 percent) |
+| Turns | 3.20 | 3.24 | 2.88 (−10 percent) |
+
+The reason for the increase, as far as it can be told: the text is 5,501 bytes longer, and the examination now comes before the first message. How much each contributes was not measured.
+
+**What the evaluation itself cost** (`effort-all.py`, recordings of all campaigns)
+
+| | Sessions | Output tokens | Read, over all steps |
+| --- | --- | --- | --- |
+| Turns of 139 runs | 420 | 2,121,366 | 102 million |
+| Simulated user | 249 | 118,998 | 3 million |
+| Graders | 160 | 3,200,686 | 171 million |
+| Together | 829 | 5,441,050 | 276 million |
+
+Grading took 59 percent of the output, more than the runs it judged. The work of the session that prepared, supervised and recorded the campaigns is not in these numbers. What follows from it for the methodology stands in `ideas/skill-authoring/idea.md`.

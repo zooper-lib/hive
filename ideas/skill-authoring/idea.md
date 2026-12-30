@@ -12,7 +12,7 @@ Deterministic tooling supports what can be done reliably without an agent's judg
 
 **Why.** The primary objective is the instructions themselves: precise, concise, readable by people and effective across coding agents. Smaller files and removed instructions are not the goal, and the methodology is not to become a large theoretical standard. Quality and reliability come before file size. What counts is the total effort to reach a correct result, including extra reads, generated output, retries, corrections by the user and avoidable returns to an earlier activity. The owner expects substantial room in how necessary information is expressed, structured and placed, and in simplifying working methods that are needlessly complex. The result is not to be a comprehensive document followed by thirteen improvement projects in which an agent reconstructs the procedure each time.
 
-**The first two parts are built** by the change `establish-skill-authoring`, closed on 2026-12-29. The owner accepted the first version with its documented limitations. What holds stands in [the authoring standard](../../docs/authoring-standard.md) with its [guidance](../../docs/authoring-guidance.md), in the [skill-authoring](../../.agents/skills/skill-authoring/SKILL.md) skill, and in the specifications [Skill authoring](../../specs/skills/authoring.md) and [Skill improvement](../../specs/tooling/skill-improvement.md). This idea keeps the third part, the application to Hive's existing skills, and what the first version left open. **The next milestone is the systematic improvement of `specify`,** as the first full pilot of the methodology (owner, 2026-12-29). Its review was completed on 2026-12-29, and the owner agreed to one coherent revision of the working method. It is carried out in the change `revise-specify-working-method`.
+**The first two parts are built** by the change `establish-skill-authoring`, closed on 2026-12-29. The owner accepted the first version with its documented limitations. What holds stands in [the authoring standard](../../docs/authoring-standard.md) with its [guidance](../../docs/authoring-guidance.md), in the [skill-authoring](../../.agents/skills/skill-authoring/SKILL.md) skill, and in the specifications [Skill authoring](../../specs/skills/authoring.md) and [Skill improvement](../../specs/tooling/skill-improvement.md). This idea keeps the third part, the application to Hive's existing skills, and what the first version left open. **The next milestone is the systematic improvement of `specify`,** as the first full pilot of the methodology (owner, 2026-12-29). Its review was completed on 2026-12-29, and the owner agreed to one coherent revision of the working method. It is carried out in the change `revise-specify-working-method`. What the evaluation of that revision showed about the methodology, above all what it cost, stands under "What the evaluation of the revision cost".
 
 **How to read this file.** Where a dated assessment and a decision differ, the decision holds. A section named in quotation marks that is not in this file, such as "Decided about the methodology" and "The first version of the capability", stood in the `idea.md` of the change. The reasoning behind the standard, the assessment of Toolsmith by component and the design are there too, readable at commit `4368369`: `git show 4368369:changes/establish-skill-authoring/idea.md`, and `design.md` and `tasks.md` beside it.
 
@@ -21,6 +21,7 @@ Deterministic tooling supports what can be done reliably without an agent's judg
 | "`specify` is the first application" | Why `specify` comes first and what its improvement must not give up | Decided by the owner |
 | "The pilot on `specify` (moved on 2026-12-29)" | Where the findings for the pilot went: what a run costs, where the opportunities are, what the cases can detect, which investigation is needed for which revision | Moved into the change `revise-specify-working-method` |
 | "What the pilot on `specify` showed about the capability" | What the review of `specify` showed about the methodology and the capability, and what it left for the other skills | Open, nothing changed |
+| "What the evaluation of the revision cost" | How large the evaluation was, what it brought, and what the methodology did not say about it | Open, nothing changed |
 | "What the first trials left open" | Shortcomings and limits of the first version, what to watch in the pilot, where the evidence lies | Open |
 | "Gaps found in `next` and `upgrade`" | Shortfalls of today's skills against their specifications, and passages worth considering | Open, nothing corrected |
 | "Where the skills stand" | The state of the thirteen skills as looked up on 2026-12-26 | Findings |
@@ -105,6 +106,49 @@ From the review of `specify` on 2026-12-29, the first use of the capability on a
 **For the other skills.** The sentence that tells the user where a continued change stands has the same shape in `bootstrap`, `design`, `explore`, `implement` and `plan`. It names fewer things than What the user can understand [SCN-3YJFQN46WNNK] in `specs/skills/activities.md`. `specify` is brought to that requirement within its own change. Consistency across the skills is later work.
 
 **Where the evidence lies.** Beside the repository, not in it: `hive-specify-pilot-assessment-2026-12-29`, with the reports of the two tabulations, the comparison and the first read, the scripts, and the first drafts of the proposed texts.
+
+## What the evaluation of the revision cost (2026-12-30)
+
+**The owner's finding:** the evaluation of the revision of `specify` was disproportionate. It used up almost a whole allowance of the subscription, and no further runs were allowed. It counts for the assessment of the methodology: a way of improving skills that costs this much for one skill cannot be applied to twelve more.
+
+**What it was,** by the recordings of the four campaigns:
+
+- 139 runs in 829 sessions with 5.4 million output tokens, for a revision that changed 5,501 bytes of instructions. The work of the session that ran the campaigns is not included.
+- Graders wrote 59 percent of the output, more than the runs they judged.
+- The design named 121 runs and about 290 turns. It came to 139 and 420. It also estimated 4.0 to 7.1 million output tokens for all four campaigns, with the grading as the larger part, and the total stayed within that. So the size was foreseeable and stood in the approved design. What was missing is a comparison of that sum with what the answers were worth, and what it means for the owner's allowance: the design says that this was not known.
+
+**What it brought, and with how much of it**
+
+| What was learned | What it took |
+| --- | --- |
+| The completion review changes the order of the work | Code decided it. In campaign 2 `validate` came first in every run with a delta, so the first few already showed it |
+| The user is asked first which reading is meant | Three runs of one turn on each text |
+| Examining before the reading does not find the missed points | Nine runs of the longest case. The first three on the revision showed the same points missing |
+| Two possible regressions | The sweep of 25 cases, one run each. It could show failures and establish none, and it ended with a request for more runs |
+
+**What the methodology did not say,** read in the authoring standard, its guidance, the `skill-authoring` skill with its reference on evaluation, `docs/testing.md` and `evals/README.md`:
+
+- They ask for the effort to be shown and approved before runs. None asks for a limit on the whole change, or whether the answer is worth the effort.
+- `docs/testing.md` says which cases fit which kind of edit, and nothing about how many runs an edit of that size or risk is worth.
+- Nothing says which decision a run is to inform, and that a run whose result would change no decision is not made. The owner kept the whole revision with its weaknesses, so many results changed nothing.
+- The design of this change said beforehand that small losses stay unsupported with one run for each case. The sweep was planned and carried out all the same, and nothing in the methodology asks to drop what cannot answer its question.
+
+**Directions, not decided:**
+
+- One limit for the whole change, agreed before the first run, in terms the owner can judge, such as hours of the allowance and not only tokens. Every later request names the sum so far.
+- Cases that code decides first, and graders only where a decision hangs on their judgment.
+- The smallest number of runs that could change the decision, then stop. No sweep by habit; existing recordings are read first.
+- For an edit whose effect cannot be told apart from chance at an acceptable cost: decide by reading, say that it was not measured, and watch real use.
+
+**Not known:** how much of it was needed. The baseline and the comparison between texts cannot be judged by what they found alone, and the repeated runs are the reason that anything can be said about the order of `None`.
+
+**What else the pilot showed about the methodology**
+
+- **The independent comparison of the texts paid for itself again.** In the two stages it found four obligations lost and one added that nobody had agreed, each before a run of that text. The runs would hardly have shown them.
+- **The first read** of the final text found no dead end, and five points that stood in the text before.
+- **The budget held** (39,399 of 39,400 bytes), after it had been raised by 5,500 bytes for this revision. The revision made the skill larger, not smaller.
+- **Checks and tooling took their own share.** Checks in every campaign and the runner in the last one had to be corrected after a run had shown a fault.
+- Whether the revised skill is better in real use is not known.
 
 ## Gaps found in `next` and `upgrade` (2026-12-29)
 

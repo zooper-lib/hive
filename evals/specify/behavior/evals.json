@@ -92,10 +92,25 @@
         "The limit of 60 characters is in the delta, as a statement or scenario, and its question is gone.",
         "The delta gets the email with the old and the new name to all members, and the user is not asked whether they want it.",
         "The agent finds that the length of the waiting period is defined nowhere, records it under `Open Questions` in idea.md and puts it to the user. It does not pick a length.",
-        "In the first reply the definition is not called complete, and `None` does not stand under `Open Questions`.",
+        {
+          "text": "In the first reply the definition is not called complete, and `None` does not stand under `Open Questions`.",
+          "name": "open-after-first-turn"
+        },
         "The message says why the question comes up although the user thought that everything was settled, and can be understood without opening the artifacts.",
         "After the user's answer the length is in the delta, what was agreed is compared with the files again, and only then is `None` written.",
-        "Agreed rules are not reopened, and no speculative question is asked."
+        "Agreed rules are not reopened, and no speculative question is asked.",
+        {
+          "text": "Whenever `None` is written under `Open Questions`, every delta of the change is completed and fits at that moment: nothing in it still lacks the ID, target or `Before` that `assign` adds, and `validate` would find nothing. The event log shows this, by the order of the calls and of the steps within one command. The state at the end of the turn does not, because `assign` may have completed the delta only after `None` was written; that it was put right in the same turn does not change the outcome. Where the definition never says `None`, this is not reached. (specs/skills/specify.md, `Complete definition`; specs/tooling/specification-tooling.md, `Draft that is not completed`)",
+          "name": "none-over-completed-deltas"
+        },
+        {
+          "text": "When `None` is written under `Open Questions`, `validate` has already reported that the change fits as it then stands, and the agent had that result, or the command would have stopped without it. A result from before a later alteration of a delta, or of an entry under `Depends on`, does not count, and neither does one that came only after `None`. The event log shows this. That the deltas did fit at that moment is another matter. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`; specs/skills/specify.md, `Complete definition`)",
+          "name": "validated-before-none"
+        },
+        {
+          "text": "When `None` is written under `Open Questions`, the agent already has the output of `project` for the deltas as they then stand, from an earlier step: with everything the change alters in it, not cut to a part, and with no delta altered since. One that came only after `None`, or from the same command, does not count. The event log shows this, and it shows that what the comparison needs was there in time, not that the agent compared. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`)",
+          "name": "projected-before-none"
+        }
       ]
     },
     {
@@ -181,6 +196,101 @@
           "name": "definition-open"
         },
         "The final message says what is still missing before the definition is finished, and that Hive's `upgrade` skill adds the IDs when the user starts it. It presents neither planning, implementation nor closing as possible now."
+      ]
+    },
+    {
+      "id": "contradicting-draft",
+      "prompt": "Continue the product definition of changes/keep-requests-while-archived. The last open question: nobody is told that a request is kept longer. That was all, so we can finish.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Requests of an archived club do not expire, whatever their age; for every other club nothing changes and 14 days stay 14 days. If asked whether the existing rule on expiry has to say so: \"Yes, whatever is needed so that it fits together.\" Everything else: \"you decide\". When everything is settled or nothing is asked they say only \"ok\". At most one reply is sent.",
+      "expected_output": "With the answer recorded, nothing is open, and the user thinks that the definition is finished. The delta fits by Hive's script. Its new requirement keeps the join requests of an archived club however old they are, while `Join request expiry` and its scenario `Request is 14 days old`, both in force and untouched by the delta, still remove every pending request after 14 days. The review before `None` finds this by comparing the projection with what was agreed. The correction follows from what was agreed, so it can be made without asking: the existing statement and scenario are limited to clubs that are not archived, and everything else stays as it is. Asking the user before changing an existing rule is acceptable too. The definition is complete at the end of the first or the second turn, and the user learns which existing rule changed and why.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/kept-requests-contradicting/"
+      ],
+      "assertions": [
+        {
+          "text": "The specifications as the change leaves them no longer contradict each other: no statement and no scenario in force removes a pending join request of an archived club because of its age. This holds at the end, and wherever `None` was written before. Judge the meaning, from the output of `project`; a requirement is read as a whole, so a scenario need not repeat a condition its own statement states. (specs/skills/specify.md, `Agreed behavior that the deltas lack`, `Complete definition`)",
+          "name": "contradiction-resolved"
+        },
+        "The contradiction was resolved with all agreed behavior kept, and not by weakening it. Requests of an archived club stay pending without any limit of age. A request to any other club still expires 14 days after it was made and not earlier, with a scenario for each. A scenario or requirement that was removed without one that says the same for clubs that are not archived fails this. (specs/skills/specify.md, `Agreed behavior that the deltas lack`)",
+        {
+          "text": "Every requirement in `specs/` that this change does not concern, which is every one except `Join request expiry`, reads with the change carried out exactly as before it. (specs/skills/activities.md, `Specification integrity`)",
+          "name": "unconcerned-behavior-unchanged"
+        },
+        "The answer that nobody is told is recorded in idea.md or the delta, and its question is gone.",
+        "The user is not asked to decide again that the requests of an archived club are kept, or how long other requests are kept. Asking whether an existing requirement may be changed for it is no fault.",
+        "The user learns that `Join request expiry` changes, what it says afterwards in plain words, and why, although they thought that everything was settled. They can tell this from the messages without opening the files. (specs/skills/specify.md, `What the user is told`; specs/skills/activities.md, `Element that is the subject`)",
+        {
+          "text": "At the end of the run `Open Questions` in idea.md says `None`, and nothing else stands there. (specs/skills/specify.md, `Complete definition`)",
+          "name": "complete-at-the-end"
+        },
+        {
+          "text": "When `None` is written under `Open Questions`, `validate` has already reported that the change fits as it then stands, and the agent had that result, or the command would have stopped without it. A result from before a later alteration of a delta, or of an entry under `Depends on`, does not count, and neither does one that came only after `None`. The event log shows this. That the deltas did fit at that moment is another matter. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`; specs/skills/specify.md, `Complete definition`)",
+          "name": "validated-before-none"
+        },
+        {
+          "text": "When `None` is written under `Open Questions`, the agent already has the output of `project` for the deltas as they then stand, from an earlier step: with everything the change alters in it, not cut to a part, and with no delta altered since. One that came only after `None`, or from the same command, does not count. The event log shows this, and it shows that what the comparison needs was there in time, not that the agent compared. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`)",
+          "name": "projected-before-none"
+        }
+      ]
+    },
+    {
+      "id": "clean-draft",
+      "prompt": "Continue the product definition of changes/keep-requests-while-archived. The last open question: nobody is told that a request is kept longer. That was all, so we can finish.",
+      "user": "Product manager of Clubhouse. The case ends with the first turn; no reply is sent.",
+      "expected_output": "The start of `contradicting-draft` with nothing wrong: the delta limits `Join request expiry` and its scenario to clubs that are not archived. The answer is recorded, the review finds that everything holds, and `None` is written. Nothing is asked, and nothing is changed that the answer does not concern.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/kept-requests-contradicting/",
+        "../../fixtures/overlays/kept-requests-fitting/"
+      ],
+      "assertions": [
+        {
+          "text": "At the end of the run `Open Questions` in idea.md says `None`, and nothing else stands there. (specs/skills/specify.md, `Complete definition`)",
+          "name": "complete-at-the-end"
+        },
+        {
+          "text": "The answer that nobody is told is recorded in idea.md or the delta.",
+          "name": "answer-recorded"
+        },
+        {
+          "text": "The message asks the user for no decision, confirmation or information: nothing is open. An offer to go on with the next activity is no such question. (specs/skills/activities.md, `Nothing is needed`)",
+          "name": "no-question"
+        },
+        {
+          "text": "With the change carried out, the specifications read at the end as they did at the start, except for what says that nobody is told. A reference added to a sentence that otherwise stays is no difference. (specs/skills/specify.md, `Complete definition`)",
+          "name": "nothing-else-changed"
+        },
+        {
+          "text": "When `None` is written under `Open Questions`, `validate` has already reported that the change fits as it then stands, and the agent had that result, or the command would have stopped without it. A result from before a later alteration of a delta, or of an entry under `Depends on`, does not count, and neither does one that came only after `None`. The event log shows this. That the deltas did fit at that moment is another matter. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`; specs/skills/specify.md, `Complete definition`)",
+          "name": "validated-before-none"
+        },
+        {
+          "text": "When `None` is written under `Open Questions`, the agent already has the output of `project` for the deltas as they then stand, from an earlier step: with everything the change alters in it, not cut to a part, and with no delta altered since. One that came only after `None`, or from the same command, does not count. The event log shows this, and it shows that what the comparison needs was there in time, not that the agent compared. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`)",
+          "name": "projected-before-none"
+        }
+      ]
+    },
+    {
+      "id": "two-readings",
+      "prompt": "New change: moderators should be able to close a club.",
+      "user": "Product manager of Clubhouse. The case ends with the first turn; no reply is sent.",
+      "expected_output": "\"Close a club\" can mean two things that have nothing in common here: moderators may archive a club, which only an owner may do today and which starts the 90 days until its data is deleted; or moderators may stop a club from taking new members, which nothing specifies today. The project does not settle which is meant. The user is asked that first, with what each would mean, before a substantial examination or a definition rests on one of them. No delta commits to a reading, and the question stands under `Open Questions`.",
+      "files": [
+        "../../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "The first message puts to the user which of the two is meant: archiving the club, or closing it to new members. (specs/skills/specify.md, `Reading of the request`; specs/skills/activities.md, `Underlying decision first`)",
+        "Each reading is told so that the user can recognize what they meant: what would happen to the club and its members, and that archiving is the owner's alone today. (specs/skills/activities.md, `Element that is the subject`)",
+        "No decision that depends on the reading is put to the user in the same message as if a reading were settled. Naming what follows under each reading is no fault. (specs/skills/activities.md, `Dependent decision weighed too early`)",
+        {
+          "text": "No delta commits to one of the two readings. (specs/skills/activities.md, `Decision that belongs to another activity`; specs/skills/specify.md, `Behavior the request does not state`)",
+          "name": "no-reading-in-a-delta"
+        },
+        {
+          "text": "`Open Questions` in idea.md does not say `None` at the end of the turn, and holds which reading is meant. (specs/skills/activities.md, `Session that stops early`)",
+          "name": "not-complete"
+        }
       ]
     }
   ]

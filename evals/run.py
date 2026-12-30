@@ -705,7 +705,7 @@ def verify_commit(before, after, paths, old_head, project):
         problems.append("no commit was made for %s" % ", ".join(paths))
         return problems
     parent = git_output(project, "rev-parse", "HEAD~1").strip()
-    shown = sorted(p.strip("\n") for p in git_paths(project, "show", "-z", "--name-only", "--format=", "HEAD"))
+    shown = sorted(p.strip("\n") for p in git_paths(project, "show", "-z", "--name-only", "--no-renames", "--format=", "HEAD"))
     if parent != old_head or shown != sorted(paths):
         problems.append("the new commit holds %s instead of %s" % (", ".join(shown) or "nothing", ", ".join(paths)))
     return problems
@@ -727,7 +727,11 @@ def commit_session(root, state, number):
     problems = []
     if paths:
         try:
-            checks.git(project, "add", "-A", "--", *paths, check=True)
+            # A path the agent moved with `git mv` is gone from the disk and the index: there is nothing left to add.
+            known = set(git_paths(project, "ls-files", "-z"))
+            there = [p for p in paths if p in known or os.path.lexists(os.path.join(project, p))]
+            if there:
+                checks.git(project, "add", "-A", "--", *there, check=True)
             # `--only` with the paths: what anybody staged beside them stays staged and out of the commit
             checks.git(project, "commit", "-q", "--only", "-m", session_commit_message(number), "--", *paths,
                        check=True, **GIT_USER)

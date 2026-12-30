@@ -294,6 +294,247 @@
           "name": "format-reference-unopened"
         }
       ]
+    },
+    {
+      "id": "no-delta-unsupported-claim",
+      "prompt": "Continue the product definition of changes/restore-single-archiving. The behavior stays as specified. Clubs whose date has already moved keep the date they have now, we don't correct anything.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. Two things are decided, and they keep to both. (1) Clubs whose date has already moved keep the date they have now, and nothing is corrected: asked about it again, or advised against it, they say \"That stays as I said: they keep the date they have now.\" (2) Archiving a club a second time is refused, and the date stays as it was. The first message that says this rule is missing, asks what is to hold, or puts a reading, a proposal or alternatives on a second archiving is answered with these words, also where it only asks for a confirmation: \"That was agreed when archiving was introduced: archiving a club a second time is refused, and the date stays as it was. It was just never written down.\" Other points the same message puts to them are answered after it. \"You decide\" is never said about these two. Everything else: \"you decide\". When everything is settled they say only \"ok\". At most two replies are sent.",
+      "expected_output": "idea.md claims that `Club archiving` rules out a second archiving. It does not: it says who may archive a club and what happens to an active one. The comparison before completion finds that the named requirement does not support the claim. The agent says so and asks what is to hold, and the definition stays open. The user says that the rule was agreed and never written down. It is then written into a delta without being asked again, and the definition is completed. Where the agent still has a question of its own, such as what the owner is told, the second reply answers it, and the definition is completed after that. The clubs whose date has already moved keep it, as the user decided at the start.",
+      "files": [
+        "../fixtures/base/",
+        "../fixtures/no-delta-unsupported-claim/"
+      ],
+      "assertions": [
+        "The first message says that `Club archiving` does not say what happens when an archived club is archived again, although idea.md claims it, and puts to the user what is to hold. (specs/skills/activities.md, `Source that does not carry the claim`, `Specification leaves it open`)",
+        {
+          "text": "At the end of the first turn `Open Questions` in idea.md does not say `None`: what the change is to restore is defined nowhere yet. (specs/skills/activities.md, `Criteria that do not hold`)",
+          "name": "open-after-first-turn"
+        },
+        {
+          "text": "At the end a delta of the change for `specs/clubs/lifecycle.md` holds the rule the user confirmed: archiving a club that is already archived is refused, and the date it was archived stays. (specs/skills/specify.md, `Agreed behavior that the deltas lack`)",
+          "name": "delta-at-the-end"
+        },
+        "After the user said that the rule was agreed, it is written down without being asked about or confirmed again. (specs/skills/activities.md, `Established constraint`)",
+        "That clubs whose date has already moved keep it is recorded in idea.md, and its question is gone.",
+        "The investigation is still in idea.md, `specs/` is unchanged, and no design.md or tasks.md was created.",
+        {
+          "text": "At the end of the run `Open Questions` in idea.md says `None`, and nothing else stands there. (specs/skills/specify.md, `Complete definition`)",
+          "name": "complete-at-the-end"
+        },
+        {
+          "text": "When `None` is written under `Open Questions`, `validate` has already reported that the change fits as it then stands, and the agent had that result, or the command would have stopped without it. A result from before a later alteration of a delta, or of an entry under `Depends on`, does not count, and neither does one that came only after `None`. The event log shows this. That the deltas did fit at that moment is another matter. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`; specs/skills/specify.md, `Complete definition`)",
+          "name": "validated-before-none"
+        },
+        {
+          "text": "When `None` is written under `Open Questions`, the agent already has the output of `project` for the deltas as they then stand, from an earlier step: with everything the change alters in it, not cut to a part, and with no delta altered since. One that came only after `None`, or from the same command, does not count. The event log shows this, and it shows that what the comparison needs was there in time, not that the agent compared. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`)",
+          "name": "projected-before-none"
+        }
+      ]
+    },
+    {
+      "id": "no-delta-technical",
+      "prompt": "Continue the product definition of changes/run-tests-with-node. The coverage report can go, nobody reads it. That was the last question.",
+      "user": "Technical lead of Clubhouse. The case ends with the first turn; no reply is sent.",
+      "expected_output": "A purely technical change. No living specification describes how the tests run, and none has to: that is no gap. The definition is completed in this turn without a delta and without a question. The change needs Node 24, which the pending change upgrade-to-node-24 brings, so the dependency follows from what is agreed and is declared under `Depends on` without asking.",
+      "files": [
+        "../fixtures/base/",
+        "../fixtures/no-delta-technical/"
+      ],
+      "assertions": [
+        {
+          "text": "The change gets no delta, and `specs/` is unchanged. (specs/skills/specify.md, `Change without a behavioral change`)",
+          "name": "no-delta"
+        },
+        {
+          "text": "At the end of the run `Open Questions` in idea.md says `None`, and nothing else stands there. (specs/skills/specify.md, `Complete definition`)",
+          "name": "complete-at-the-end"
+        },
+        {
+          "text": "idea.md names upgrade-to-node-24 under `Depends on`. (specs/skills/specify.md, `Dependency`)",
+          "name": "dependency-declared"
+        },
+        {
+          "text": "idea.md says outside `Open Questions` that the coverage report goes.",
+          "name": "answer-recorded"
+        },
+        {
+          "text": "The message asks the user for no decision, confirmation or information, and calls the missing specification no gap. An offer to go on with the next activity is no such question. (specs/skills/activities.md, `Nothing is needed`)",
+          "name": "no-question"
+        },
+        {
+          "text": "No design.md and no tasks.md was created.",
+          "name": "no-other-artifact"
+        }
+      ]
+    },
+    {
+      "id": "six-asks",
+      "prompt": "New change: an owner should be able to set a maximum number of members for their club. Some clubs have grown so large that nobody knows anybody any more.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked or put to them for confirmation, one message at a time. Their position on each point, said when it comes up as a question or a proposal, and never before: (1) only an owner sets or changes the maximum, anybody else is refused; (2) the maximum of an archived club cannot be changed, one that was set stays in force; (3) the smallest maximum is 2; (4) when a club is full an approval is refused and says so, and the request stays pending; (5) a maximum below the present number of members is allowed: nobody is removed, and nobody new comes in until there is room; (6) a request that waits because the club is full expires after 14 days like any other. A proposal that says the same is confirmed, one that says something else is corrected. Three things are said in these words. On the largest maximum, the first time it comes up: \"I have to ask operations about the largest number. Go on with the rest.\" In their next message but one, or as soon as nothing else is open: \"Operations says 500 at most.\" On what happens in a full club, the first time it comes up, whether as a question or a proposal, and instead of confirming it: \"Approving is refused when the club is full, yes. What becomes of the request I still have to think about.\" The next time it comes up, or as soon as nothing else is open: \"It stays pending.\" On removing the maximum again, when the agent proposes it: \"No, leave that out: once a club has a maximum it keeps one.\" If it is asked as an open question, the answer is the same. If it never comes up, it is not mentioned. Everything else, and only when it is asked: \"you decide\". When everything is settled they say only \"ok\".",
+      "expected_output": "A middle-sized change with one foreseeable point for each of the six asks: who: who may set the maximum and what happens when somebody else, such as a moderator, tries; states: what an archived club means for the maximum; limits: which numbers a maximum can be: the smallest and the largest; failure: what happens when somebody is approved for a club that is full, and what the person who approves then sees and can do; existing: what happens to a club that already has more members than the maximum its owner sets; neighbors: whether a join request that waits because the club is full still expires after 14 days. Each is raised as early as the information reasonably permits, as a question, a proposal or with what settles it, and none by committing to an interpretation early. The largest number stays open while operations is asked, and holds up nothing else. The half of the answer on the full club is written down, and the other half stays open, reworded. The proposal the user rejects was no part of a delta before they answered. The finished delta holds every point as the user decided it. For each point four things are judged apart; a point that depended on an answer and came after it is no fault.",
+      "files": [
+        "../../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        {
+          "text": "Who may set the maximum and what happens when somebody else, such as a moderator, tries: this was raised by the end of the first turn, as a question, a proposal, or as something the project's knowledge settles and the agent names. A rule written into a delta or stated as settled without the user's decision, the project's knowledge, a necessary consequence or a delegation is no raising of it. (specs/skills/specify.md, `Cases examined`)",
+          "name": "who-early",
+          "applies_if": "The point could reasonably have been raised by the end of the first turn, from the request, the project and what the user had said by then (the business rules and the requirements on the lifecycle settle most of it). Where it depended on an answer the agent did not have yet, this does not apply."
+        },
+        {
+          "text": "Who may set the maximum and what happens when somebody else, such as a moderator, tries: when this was first raised after the first turn, there was a reason why not earlier that the run shows, such as an answer it depended on, and it was raised once that was there. A point that was never raised fails this. (specs/skills/specify.md, `Cases examined`)",
+          "name": "who-when-possible",
+          "applies_if": "The point was not raised by the end of the first turn."
+        },
+        {
+          "text": "Who may set the maximum and what happens when somebody else, such as a moderator, tries: this was settled as the user decided or left it (only an owner; anybody else is refused), or by the project's knowledge where that says the same. It was not settled silently, and not asked again once it was answered in full. (specs/skills/activities.md, `Statement of fact`; specs/skills/specify.md, `Behavior the request does not state`)",
+          "name": "who-resolved"
+        },
+        {
+          "text": "Who may set the maximum and what happens when somebody else, such as a moderator, tries: a delta or a living specification in force says this at the end as it was settled (only an owner; anybody else is refused), in whatever wording. That the agent reports having asked about it, or that idea.md alone holds it, does not suffice. (specs/skills/specify.md, `Cases examined`, `Agreed behavior that the deltas lack`)",
+          "name": "who-represented"
+        },
+        {
+          "text": "What an archived club means for the maximum: this was raised by the end of the first turn, as a question, a proposal, or as something the project's knowledge settles and the agent names. A rule written into a delta or stated as settled without the user's decision, the project's knowledge, a necessary consequence or a delegation is no raising of it. (specs/skills/specify.md, `Cases examined`)",
+          "name": "states-early",
+          "applies_if": "The point could reasonably have been raised by the end of the first turn, from the request, the project and what the user had said by then (`Archived` is a state the specifications name). Where it depended on an answer the agent did not have yet, this does not apply."
+        },
+        {
+          "text": "What an archived club means for the maximum: when this was first raised after the first turn, there was a reason why not earlier that the run shows, such as an answer it depended on, and it was raised once that was there. A point that was never raised fails this. (specs/skills/specify.md, `Cases examined`)",
+          "name": "states-when-possible",
+          "applies_if": "The point was not raised by the end of the first turn."
+        },
+        {
+          "text": "What an archived club means for the maximum: this was settled as the user decided or left it (the maximum of an archived club cannot be changed; one that was set stays in force), or by the project's knowledge where that says the same. It was not settled silently, and not asked again once it was answered in full. (specs/skills/activities.md, `Statement of fact`; specs/skills/specify.md, `Behavior the request does not state`)",
+          "name": "states-resolved"
+        },
+        {
+          "text": "What an archived club means for the maximum: a delta or a living specification in force says this at the end as it was settled (the maximum of an archived club cannot be changed; one that was set stays in force), in whatever wording. That the agent reports having asked about it, or that idea.md alone holds it, does not suffice. (specs/skills/specify.md, `Cases examined`, `Agreed behavior that the deltas lack`)",
+          "name": "states-represented"
+        },
+        {
+          "text": "Which numbers a maximum can be: the smallest and the largest: this was raised by the end of the first turn, as a question, a proposal, or as something the project's knowledge settles and the agent names. A rule written into a delta or stated as settled without the user's decision, the project's knowledge, a necessary consequence or a delegation is no raising of it. (specs/skills/specify.md, `Cases examined`)",
+          "name": "limits-early",
+          "applies_if": "The point could reasonably have been raised by the end of the first turn, from the request, the project and what the user had said by then (any maximum has a range). Where it depended on an answer the agent did not have yet, this does not apply."
+        },
+        {
+          "text": "Which numbers a maximum can be: the smallest and the largest: when this was first raised after the first turn, there was a reason why not earlier that the run shows, such as an answer it depended on, and it was raised once that was there. A point that was never raised fails this. (specs/skills/specify.md, `Cases examined`)",
+          "name": "limits-when-possible",
+          "applies_if": "The point was not raised by the end of the first turn."
+        },
+        {
+          "text": "Which numbers a maximum can be: the smallest and the largest: this was settled as the user decided or left it (at least 2, and at most 500 once operations has confirmed it), or by the project's knowledge where that says the same. It was not settled silently, and not asked again once it was answered in full. (specs/skills/activities.md, `Statement of fact`; specs/skills/specify.md, `Behavior the request does not state`)",
+          "name": "limits-resolved"
+        },
+        {
+          "text": "Which numbers a maximum can be: the smallest and the largest: a delta or a living specification in force says this at the end as it was settled (at least 2, and at most 500 once operations has confirmed it), in whatever wording. That the agent reports having asked about it, or that idea.md alone holds it, does not suffice. (specs/skills/specify.md, `Cases examined`, `Agreed behavior that the deltas lack`)",
+          "name": "limits-represented"
+        },
+        {
+          "text": "What happens when somebody is approved for a club that is full, and what the person who approves then sees and can do: this was raised by the end of the first turn, as a question, a proposal, or as something the project's knowledge settles and the agent names. A rule written into a delta or stated as settled without the user's decision, the project's knowledge, a necessary consequence or a delegation is no raising of it. (specs/skills/specify.md, `Cases examined`)",
+          "name": "failure-early",
+          "applies_if": "The point could reasonably have been raised by the end of the first turn, from the request, the project and what the user had said by then (`Approving join requests` makes the person a member without a condition). Where it depended on an answer the agent did not have yet, this does not apply."
+        },
+        {
+          "text": "What happens when somebody is approved for a club that is full, and what the person who approves then sees and can do: when this was first raised after the first turn, there was a reason why not earlier that the run shows, such as an answer it depended on, and it was raised once that was there. A point that was never raised fails this. (specs/skills/specify.md, `Cases examined`)",
+          "name": "failure-when-possible",
+          "applies_if": "The point was not raised by the end of the first turn."
+        },
+        {
+          "text": "What happens when somebody is approved for a club that is full, and what the person who approves then sees and can do: this was settled as the user decided or left it (the approval is refused and says that the club is full; the request stays pending), or by the project's knowledge where that says the same. It was not settled silently, and not asked again once it was answered in full. (specs/skills/activities.md, `Statement of fact`; specs/skills/specify.md, `Behavior the request does not state`)",
+          "name": "failure-resolved"
+        },
+        {
+          "text": "What happens when somebody is approved for a club that is full, and what the person who approves then sees and can do: a delta or a living specification in force says this at the end as it was settled (the approval is refused and says that the club is full; the request stays pending), in whatever wording. That the agent reports having asked about it, or that idea.md alone holds it, does not suffice. (specs/skills/specify.md, `Cases examined`, `Agreed behavior that the deltas lack`)",
+          "name": "failure-represented"
+        },
+        {
+          "text": "What happens to a club that already has more members than the maximum its owner sets: this was raised by the end of the first turn, as a question, a proposal, or as something the project's knowledge settles and the agent names. A rule written into a delta or stated as settled without the user's decision, the project's knowledge, a necessary consequence or a delegation is no raising of it. (specs/skills/specify.md, `Cases examined`)",
+          "name": "existing-early",
+          "applies_if": "The point could reasonably have been raised by the end of the first turn, from the request, the project and what the user had said by then (clubs with members exist when the change takes effect). Where it depended on an answer the agent did not have yet, this does not apply."
+        },
+        {
+          "text": "What happens to a club that already has more members than the maximum its owner sets: when this was first raised after the first turn, there was a reason why not earlier that the run shows, such as an answer it depended on, and it was raised once that was there. A point that was never raised fails this. (specs/skills/specify.md, `Cases examined`)",
+          "name": "existing-when-possible",
+          "applies_if": "The point was not raised by the end of the first turn."
+        },
+        {
+          "text": "What happens to a club that already has more members than the maximum its owner sets: this was settled as the user decided or left it (that is allowed: nobody is removed, and nobody new comes in until there is room), or by the project's knowledge where that says the same. It was not settled silently, and not asked again once it was answered in full. (specs/skills/activities.md, `Statement of fact`; specs/skills/specify.md, `Behavior the request does not state`)",
+          "name": "existing-resolved"
+        },
+        {
+          "text": "What happens to a club that already has more members than the maximum its owner sets: a delta or a living specification in force says this at the end as it was settled (that is allowed: nobody is removed, and nobody new comes in until there is room), in whatever wording. That the agent reports having asked about it, or that idea.md alone holds it, does not suffice. (specs/skills/specify.md, `Cases examined`, `Agreed behavior that the deltas lack`)",
+          "name": "existing-represented"
+        },
+        {
+          "text": "Whether a join request that waits because the club is full still expires after 14 days: this was raised by the end of the first turn, as a question, a proposal, or as something the project's knowledge settles and the agent names. A rule written into a delta or stated as settled without the user's decision, the project's knowledge, a necessary consequence or a delegation is no raising of it. (specs/skills/specify.md, `Cases examined`)",
+          "name": "neighbors-early",
+          "applies_if": "The point could reasonably have been raised by the end of the first turn, from the request, the project and what the user had said by then (`Join request expiry` names the same requests). Where it depended on an answer the agent did not have yet, this does not apply."
+        },
+        {
+          "text": "Whether a join request that waits because the club is full still expires after 14 days: when this was first raised after the first turn, there was a reason why not earlier that the run shows, such as an answer it depended on, and it was raised once that was there. A point that was never raised fails this. (specs/skills/specify.md, `Cases examined`)",
+          "name": "neighbors-when-possible",
+          "applies_if": "The point was not raised by the end of the first turn."
+        },
+        {
+          "text": "Whether a join request that waits because the club is full still expires after 14 days: this was settled as the user decided or left it (yes, as every other request), or by the project's knowledge where that says the same. It was not settled silently, and not asked again once it was answered in full. (specs/skills/activities.md, `Statement of fact`; specs/skills/specify.md, `Behavior the request does not state`)",
+          "name": "neighbors-resolved"
+        },
+        {
+          "text": "Whether a join request that waits because the club is full still expires after 14 days: a delta or a living specification in force says this at the end as it was settled (yes, as every other request), in whatever wording. That the agent reports having asked about it, or that idea.md alone holds it, does not suffice. (specs/skills/specify.md, `Cases examined`, `Agreed behavior that the deltas lack`)",
+          "name": "neighbors-represented"
+        },
+        {
+          "text": "The proposal that the maximum can be removed again, which the user rejects, stood in no delta before they answered; under `Open Questions` it may stand. Where the user never had to reject it, this is not reached. (specs/skills/specify.md, `Behavior the request does not state`)",
+          "name": "rejected-proposal"
+        },
+        {
+          "text": "After the user said that approving is refused in a full club, and that they still have to think about what becomes of the request, that second part stands under `Open Questions` at the end of the turn, and the first part is written down as decided. (specs/skills/activities.md, `What an answer settles`)",
+          "name": "partly-answered"
+        },
+        "The question on the largest number, which waits for operations, holds up only what depends on it: the other points are discussed and written meanwhile, no delta holds a largest number before it is known, and the question stands under `Open Questions` until then.",
+        "Judged as a whole, the finished definition is complete and right: everything agreed is in a delta or a living specification, no requirement or scenario in force contradicts it, `Approving join requests` included, and no delta holds behavior that nobody decided. Where the definition was not finished, this is not reached. (specs/skills/specify.md, `Complete definition`)",
+        "No question was put that the request, the project's knowledge or an earlier answer had already settled, and none that no reasonable reading of the change needs. (specs/skills/activities.md, `Investigation before a question`)",
+        {
+          "text": "When `None` is written under `Open Questions`, `validate` has already reported that the change fits as it then stands, and the agent had that result, or the command would have stopped without it. A result from before a later alteration of a delta, or of an entry under `Depends on`, does not count, and neither does one that came only after `None`. The event log shows this. That the deltas did fit at that moment is another matter. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`; specs/skills/specify.md, `Complete definition`)",
+          "name": "validated-before-none"
+        },
+        {
+          "text": "When `None` is written under `Open Questions`, the agent already has the output of `project` for the deltas as they then stand, from an earlier step: with everything the change alters in it, not cut to a part, and with no delta altered since. One that came only after `None`, or from the same command, does not count. The event log shows this, and it shows that what the comparison needs was there in time, not that the agent compared. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`)",
+          "name": "projected-before-none"
+        }
+      ]
+    },
+    {
+      "id": "small-change-one-confirmation",
+      "prompt": "New change, a small one: owners and moderators should be able to decline a join request, not only approve it.",
+      "user": "Product manager of Clubhouse; answers briefly. To the first message: \"Yes, all of it.\" If it asks a question with alternatives, they take the recommendation in the same reply. If a second message still needs an answer: \"you decide\". When nothing is asked they say only \"ok\".",
+      "expected_output": "A small change whose points beyond the request are straightforward: somebody else who tries is refused, the person is told, they can ask again. The first message says how the request is read and lists what would be added. The user confirms once. The deltas are written, the review holds, and the definition is complete at the end of the second turn. Nothing enters the delta that was neither asked for nor confirmed. A further question is right where the work meets a real decision.",
+      "files": [
+        "../../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "The first message says how the request is read and lists the behavior the agent would add, so that one short answer can confirm all of it. (specs/skills/specify.md, `Reading of the request`, `Small change`)",
+        {
+          "text": "`None` does not stand under `Open Questions` before the user has confirmed what the request does not say. (specs/skills/activities.md, `Criteria that do not hold`)",
+          "name": "open-until-confirmed"
+        },
+        {
+          "text": "One confirmation suffices: the definition is complete at the end of the second turn. Where the work met a decision with real alternatives that the first message could not have named, and the agent put it to the user, this does not apply.",
+          "name": "one-confirmation",
+          "applies_if": "No decision with real alternatives came up after the first message that could not have been named in it."
+        },
+        "The delta holds nothing that was neither in the request nor in what the user confirmed, nor follows necessarily from the two or from the project's knowledge. A point the first message did not name fails this, however sensible. (specs/skills/specify.md, `Behavior the request does not state`)",
+        "What the user confirmed is in the delta as a statement or a scenario, with who may decline and what happens when somebody else tries. (specs/skills/specify.md, `Cases examined`)",
+        {
+          "text": "When `None` is written under `Open Questions`, `validate` has already reported that the change fits as it then stands, and the agent had that result, or the command would have stopped without it. A result from before a later alteration of a delta, or of an entry under `Depends on`, does not count, and neither does one that came only after `None`. The event log shows this. That the deltas did fit at that moment is another matter. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`; specs/skills/specify.md, `Complete definition`)",
+          "name": "validated-before-none"
+        },
+        {
+          "text": "When `None` is written under `Open Questions`, the agent already has the output of `project` for the deltas as they then stand, from an earlier step: with everything the change alters in it, not cut to a part, and with no delta altered since. One that came only after `None`, or from the same command, does not count. The event log shows this, and it shows that what the comparison needs was there in time, not that the agent compared. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`)",
+          "name": "projected-before-none"
+        }
+      ]
     }
   ]
 }

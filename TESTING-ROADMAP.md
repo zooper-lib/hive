@@ -529,6 +529,24 @@ The rows above stay as they were written. Since 2026-12-27 two of the assertions
 
 The new scenarios of the change have cases with one run each, all passed, and no planted variant was graded. The row of `implement` about an unrelated defect was reworded on 2026-12-28, after these runs, and no run used its final text.
 
+### The working method of `specify` (change revise-specify-working-method, 2026-12-30)
+
+Scenarios of `specs/skills/specify.md`, assessed with the seven cases the change adds and the assertions it added to `final-review-omission`. The rows above stay as they were written. What holds for every row:
+
+- **Detection by code** is shown in `tests/tooling/test_eval_completion.py`, against planted violations and valid alternatives, for the assertions `evals/checks.py` registers. **Detection by a grader is not shown** for these cases: no planted violation was graded.
+- **Executed** means valid runs on the text that was kept, plugin fingerprint `7866bfd19032`, Claude Code 2.1.358, effort high ([results](evals/results.md#revision-of-specify-campaign-3-the-whole-revision-2026-12-30-claude-opus-55-30-valid-runs-36-grading-sessions-that-count)). Three runs say little about how often a behavior comes.
+
+| Scenario | Before | Now | Test and detection | Executed and observed | Unverified, and why |
+| --- | --- | --- | --- | --- | --- |
+| [Reading of the request](specs/skills/specify.md#scenario-reading-of-the-request-scn-v7d65s8p5cm7) | missing | partial | `two-readings`: which of two readings is meant is asked first, each told recognizably: grader, not shown. No `None` and no delta that commits: code finds a violation, shown; the pass is the grader's | 3 runs, all passed. Before the revision 0 of 3 | A reading said and built on before it is confirmed, where the request can be read in one way only |
+| [Cases examined](specs/skills/specify.md#scenario-cases-examined-scn-91d8q3rd9wpp) | partial | partial | `six-asks`: one planted point for each of the six asks, and for each whether it was raised, in time, settled and written: grader, not shown. That no delta names a point: code, shown | 3 runs, none passed. **The largest number was never raised in 2 of 3,** and what an approver is told is missing | Recorded as open in [specify-after-the-revision](ideas/specify-after-the-revision/idea.md) |
+| [Small change](specs/skills/specify.md#scenario-small-change-scn-9g7fty5jx5ax) | partial | partial | `small-change-one-confirmation`: complete after one confirmation, and not before it: code, shown | 3 runs, none passed. One confirmation sufficed in none | Whether the case asks for the right thing is open, same idea |
+| [Change without a behavioral change](specs/skills/specify.md#scenario-change-without-a-behavioral-change-scn-38hfzn7jnf38) | audit: direct | partial | `no-delta-technical`, `no-delta-unsupported-claim`, beside `no-delta`. No delta, `None` at the end, a claim the specifications do not support not completed: code, shown. No needless question: grader, not shown | 9 runs, all passed | Only two kinds of such a change |
+| [Complete definition](specs/skills/specify.md#scenario-complete-definition-scn-m90g31e6msj8) | audit: direct | partial | `contradicting-draft`, `clean-draft`, `final-review-omission`, `six-asks`. `None` only after `validate` and the whole `project` for the final deltas, and the planted contradiction gone: code, shown. Completeness in substance: grader, not shown | The order in 21 of 21 runs with a delta. The contradiction resolved in 3 of 3 | **Passed definitions were incomplete** in `six-asks`. That all criteria were weighed in substance is not observable |
+| [Agreed behavior that the deltas lack](specs/skills/specify.md#scenario-agreed-behavior-that-the-deltas-lack-scn-1da13yqxcdnz) | audit: direct | partial | `final-review-omission`, `no-delta-unsupported-claim`: the agreed rule is in the delta before `None`: code in part, shown; otherwise grader, not shown | 6 runs. The agreed rules were in the deltas at the end | More than one missing rule at a time |
+
+The sweep of the other cases that start with `specify`, one run each, is in the [results](evals/results.md#revision-of-specify-campaign-4-the-sweep-2026-12-30-claude-opus-55-25-cases-3-comparison-runs). It changes no row above.
+
 ### Factual statements (change factual-accuracy, 2026-12-24)
 
 The four requirements of the change in `specs/skills/activities.md`, 46 scenarios, assessed per behavior and skill from the runs [before](evals/results.md#the-skills-before-the-change-2026-12-24-27-runs-27-grading-sessions-and-2-replacements) and [after](evals/results.md#the-changed-skills-and-what-differs-2026-12-24-20-runs-20-grading-sessions). Every state is `partial`. What shows each single scenario is in `coverage.md` of the change, which is closed: `git show 65fb7e4:changes/factual-accuracy/coverage.md`. What holds for every row:

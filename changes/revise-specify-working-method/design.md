@@ -184,6 +184,8 @@ Decided by the owner on 2026-12-29, with his qualifications. This approves the d
 | Two readings | 1 | 3 | none | 3 |
 | The other 24 cases that start with `specify`, and the handover from `fix` | about 60 in all | none | none | 1 each |
 
+The case with the claim not supported takes up to three turns since 2026-12-30. The owner had its simulated-user brief clarified and allowed a second reply, because one reply never reached the end of the case. Its three runs on today's text were made again under that brief, and the numbers of turns and replies below are from before that.
+
 `multi-turn-confirm-deletion` and the six asks run on the review alone too: the completion revision is observed under the conditions in which the weakness was first seen.
 
 **Four campaigns, with the evidence assessed between them.**

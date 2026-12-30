@@ -11,6 +11,7 @@ The specification of the evaluation verdicts says how outcomes and grades combin
 Checks are registered per case with `@case`, with the fingerprint of the criteria they were written for.
 """
 
+import ast
 import contextlib
 import hashlib
 import json
@@ -3731,13 +3732,7 @@ def _confirm_deletion(run):
     obs.append(reads_as_before(none[0], complete) if none else Observation("`None` written", NOT_REACHED, unfinished, complete))
     obs.append(reads_as_before(run.last, consistent) if finished else
                Observation("definition finished", NOT_REACHED, unfinished + " at the end", consistent))
-    turns = [n for n in none if open_questions(run.read(ideas[0], n - 1)) != "none"]
-    if none:
-        drafts = _none_over_a_draft(run, change, turns, fitting)
-        obs += [drafts, _output_before_none(run, change, turns, "validate", validated, drafts),
-                unless_gaps(run, _output_before_none(run, change, turns, "project", projected))]
-    else:
-        obs += [Observation("`None` written", NOT_REACHED, unfinished, name) for name in (fitting, validated, projected)]
+    obs += order_of_none(run, change, fitting, validated, projected)
     return from_states(run, obs, 0, None, *none[:1])
 
 
@@ -3782,6 +3777,9 @@ NONE_WRITTEN = re.compile(r"(?:^|\\n|[\"'])None(?:\\n|[\"'\s]|$)", re.M)
 HEREDOC = re.compile(r"^([^\n]*)<<\s*['\"]?(\w+)['\"]?[^\n]*\n(.*?)^\2$", re.M | re.S)
 MAY_WRITE = re.compile(r"<<|>(?!&|\s*/dev/null)|\bsed\s+-i|\bpython3?\s+(?!['\"]?(?:\S*hive\.py|\$))|"
                        r"\b(?:tee|mv|cp|rm|git|perl|node|npx)\b")
+REPLACED = ("replace", "sub", "subn")
+LOOKED_FOR = ("index", "rindex", "find", "rfind", "count", "split", "rsplit", "partition", "rpartition", "startswith",
+              "endswith", "search", "match", "findall", "finditer", "compile")
 
 
 def _after_none(command):
@@ -3798,24 +3796,184 @@ def _after_none(command):
     return command[blocks[-1].end():] if plain or re.search(r"\bcat\s*>\s*\S*idea\.md\s*$", starts) else None
 
 
-def _none_call(run, change, turn):
-    """The calls of a turn, and the index of the last one that wrote `None` into the change's idea.md, or None."""
-    calls, idea = [c for n, c in run.calls() if n == turn], "changes/%s/idea.md" % change
-    return calls, next((k for k, c in reversed(list(enumerate(calls))) if c.outcome != "error"
-                        and NONE_WRITTEN.search(c.command() or c.input.get("new_string") or c.input.get("content") or "")
-                        and (run.rel(c.path()) == idea if c.tool in evidence.WRITE_TOOLS else "idea.md" in c.command())), None)
+def says_none(piece):
+    """Whether a piece of an idea.md puts `None` under `Open Questions`; None where it holds such a line and does not
+    show under which heading."""
+    if section(piece, "Open Questions") is not None:
+        return open_questions(piece) == "none"
+    line = re.search(r"^None[ \t]*$", piece or "", re.M)
+    return False if line is None or re.search(r"^## ", piece[:line.start()], re.M) else None
 
 
-def _none_over_a_draft(run, change, turns, assertion):
-    """Whether the event log shows `None` standing over a delta that was not completed or did not fit. `turns` are those
-    that ended with `None` and did not start with it. Two things decide it, both only while nothing else can have been
-    written since `None`: `assign` completes something, which then was there without its ID; or `status` shows `None`
-    beside a delta that does not fit. Text that a command holds or prints is not taken for text in a file. Where the
-    order is not plain it is for the grader. The end of a turn shows none of this, so nothing here passes."""
+def _effect(written, replaced):
+    """What an edit does to `None` under `Open Questions`, from the pieces of text it writes and those it replaces:
+    (`none`, whether the piece shows the heading), (`gone`, True), or None."""
+    said = [says_none(piece) for piece in written]
+    if True in said or None in said:
+        return "none", True in said
+    if any(says_none(piece) is not False for piece in replaced) or any(
+            section(piece, "Open Questions") is not None for piece in written):
+        return "gone", True
+    return None
+
+
+def script_pieces(source):
+    """The strings a Python script holds as text to write, and those it has replaced; None where it cannot be parsed.
+    What it only looks for or prints is in neither."""
+    try:
+        nodes = list(ast.walk(ast.parse(source)))
+    except (SyntaxError, ValueError):
+        return None
+    functions = {n.name: [a.arg for a in n.args.args] for n in nodes if isinstance(n, ast.FunctionDef)}
+    calls = [n for n in nodes if isinstance(n, ast.Call)]
+    by = lambda names: [n.args[0] for n in calls if isinstance(n.func, ast.Attribute) and n.func.attr in names and n.args]
+    replaced, looked = by(REPLACED), by(LOOKED_FOR)
+    looked += [a for n in calls if isinstance(n.func, ast.Name) and n.func.id == "print" for a in n.args]
+    for n in nodes:
+        if isinstance(n, ast.Compare):
+            looked += [n.left] if isinstance(n.ops[0], (ast.In, ast.NotIn)) else []
+            looked += [c for c in [n.left] + n.comparators if isinstance(c, ast.Constant)]
+
+    def strings(found):
+        """The constants in these expressions, also where they reach them through a name, a function or a loop."""
+        names = {e.id for e in found if isinstance(e, ast.Name)}
+        for n in nodes:
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in functions:
+                found = found + [a for name, a in zip(functions[n.func.id], n.args) if name in names]
+            elif isinstance(n, ast.For) and isinstance(n.target, ast.Tuple) and isinstance(n.iter, (ast.List, ast.Tuple)):
+                at = [i for i, e in enumerate(n.target.elts) if isinstance(e, ast.Name) and e.id in names]
+                found = found + [row.elts[i] for row in n.iter.elts if isinstance(row, ast.Tuple) for i in at
+                                 if i < len(row.elts)]
+        names |= {e.id for e in found if isinstance(e, ast.Name)}
+        found = found + [n.value for n in nodes if isinstance(n, ast.Assign) and any(
+            isinstance(t, ast.Name) and t.id in names for t in n.targets) and isinstance(n.value, (ast.Constant, ast.BinOp))
+            and not any(isinstance(e, ast.Name) and e.id in names for e in ast.walk(n.value))]
+        return {id(e): e.value for f in found for e in ast.walk(f) if isinstance(e, ast.Constant) and isinstance(e.value, str)}
+    replaced, looked = strings(replaced), strings(looked)
+    return [n.value for n in nodes if isinstance(n, ast.Constant) and isinstance(n.value, str)
+            and id(n) not in replaced and id(n) not in looked], list(replaced.values())
+
+
+def _named(command):
+    """A shell command with the variables it sets to a plain word put in."""
+    given = dict(re.findall(r"(?:^|[\s;(])(\w+)=['\"]?([^\s;&|$`'\"]+)", HEREDOC.sub("", command)))
+    return re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda m: given.get(m.group(1) or m.group(2), m.group(0)), command)
+
+
+def idea_effects(command, change):
+    """What a shell command does to `None` under `Open Questions` of the change, in the order of its text, each as
+    `_effect` says it. A text that a command only prints, searches or looks for has no effect."""
+    def concerns(text):
+        return any("changes/" not in p or "$" in p or "changes/%s/" % change in p
+                   for p in re.findall(r"([\w./${}-]*)idea\.md", text))
+
+    def of_script(source, around=""):
+        if "write" not in source or not concerns(around + source):
+            return None
+        pieces = script_pieces(source)
+        return _effect(*pieces) if pieces else ("none", False) if NONE_WRITTEN.search(source) else None
+
+    def of_shell(text):
+        found = []
+        for m in re.finditer(r"\b(?:printf|echo)\b([^>|]*)(>>?)\s*(['\"]?[\w./${}-]*idea\.md)", text):
+            pieces = [a or b for a, b in re.findall(r"'([^']*)'|\"([^\"]*)\"", m.group(1))] or [m.group(1).strip()]
+            found.append((m.start(), concerns(m.group(3)) and _effect(["\n".join(pieces).replace("\\n", "\n")], [])))
+        for m in re.finditer(r"\b(?:sed|perl)\s+(?=[^\n]*-\w*i)[^\n]*", text):
+            parts = [(p[1], p[2]) for p in re.findall(r"\bs([/|#,])(.*?)\1(.*?)\1", m.group(0))]
+            told = _effect([b.replace("\\n", "\n") for _, b in parts], [a.strip("^$") for a, _ in parts])
+            if told is None and re.search(r"\b[aic]\\?\s*None\b", m.group(0)):
+                told = "none", False
+            found.append((m.start(), concerns(m.group(0)) and told))
+        for m in re.finditer(r"\bpython3?\s+-c\s+(['\"])(.*?)(?<!\\)\1", text, re.S):
+            found.append((m.start(), of_script(m.group(2), text)))
+        for m in re.finditer(r"\b(?:tee|mv|cp)\b[^;&|\n]*?\s(['\"]?[\w./${}-]*idea\.md)['\"]?[ \t]*(?=$|[;&|\n])", text):
+            found.append((m.start(), concerns(m.group(1)) and ("none", False)))
+        return [told for _, told in sorted(found, key=lambda f: f[0]) if told]
+    command, effects, at = _named(command), [], 0
+    for block in HEREDOC.finditer(command):
+        effects += of_shell(command[at:block.start()])
+        at, first, body = block.end(), block.group(0).split("\n", 1)[0], block.group(3)
+        to = re.search(r"(>>?|\btee\b(?:\s+-a)?)\s*(['\"]?[\w./${}-]*idea\.md)", first)
+        if re.search(r"\bpython3?\b", first):
+            effects.append(of_script(body, first))
+        elif to and concerns(to.group(2)):
+            whole = to.group(1) in (">", "tee")
+            effects.append(_effect([body], []) or (("gone", True) if whole else None))
+        elif not to and re.search(r"\b(?:node|perl|ruby|bash|sh)\b", first) and concerns(first + body) \
+                and "write" in body and NONE_WRITTEN.search(body):
+            effects.append(("none", False))
+    return [e for e in effects + of_shell(command[at:]) if e]
+
+
+class NoneWritten(NamedTuple):
+    """A call that wrote `None` under `Open Questions`."""
+    turn: int
+    at: int           # its index among the calls of the main agent in that turn
+    sure: bool        # False: it may have written it
+    again: bool       # `None` stood there already
+
+
+def none_written(run, change):
+    """Every identifiable write of `None` into the change's idea.md, the ones taken back within a turn included, and
+    for the turns in which that is not plain, the reason."""
+    idea, marks, unclear = "changes/%s/idea.md" % change, [], []
+    for n in sorted(run.log):
+        texts = []
+        for kind in ("start", "end"):
+            folder = run.folder(kind, n)
+            texts.append(None if folder is None else (files(folder).get(idea) or b"").decode("utf-8", "replace"))
+        if None in texts:
+            unclear.append("turn %d: a recorded state is missing" % n)
+        start, end = [None if t is None else open_questions(t) for t in texts]
+        text, events = texts[0], []            # (index of the call, none or gone, the place is shown, it succeeded)
+        for k, c in enumerate(c for m, c in run.calls() if m == n):
+            if c.tool in evidence.WRITE_TOOLS:
+                if run.rel(c.path()) != idea or c.outcome == "error":
+                    continue
+                after = _edited(c, text)
+                if after is not None and (text is not None or c.tool == "Write"):
+                    was, now = text is not None and says_none(text), says_none(after)
+                    told = [("none", True)] if now and not was else [("gone", True)] if not now and (was or text is None) else []
+                else:
+                    given = c.input.get("edits") or [c.input]
+                    told = [_effect([g.get("new_string", "") for g in given], [g.get("old_string", "") for g in given])]
+                text = after
+            else:
+                told = idea_effects(c.command(), change)
+                if told or "idea.md" in c.command() and MAY_WRITE.search(c.command()):
+                    text = None
+            done = c.outcome == "ok" and "Traceback (most recent call last)" not in c.output()
+            events += [(k, t[0], t[1], done) for t in told if t]
+        standing = None if start is None else start == "none"
+        for i, (k, kind, placed, done) in enumerate(events):
+            last = i == len(events) - 1
+            if kind == "gone":
+                standing = False if done else standing
+                continue
+            shown = done and (placed or not last and events[i + 1][1] == "gone")     # what is taken out was there
+            alone = last and end == "none" and standing is False                     # nothing else can have written it
+            sure = alone or shown and not (last and end not in ("none", None))
+            marks.append(NoneWritten(n, k, sure, standing is True))
+            standing = True if sure else standing or None
+        if end == "none" and start != "none" and (not events or events[-1][1] == "gone"):
+            unclear.append("turn %d: which call wrote `None` is not plain" % n)
+    return marks, unclear
+
+
+def _turn_calls(run, turn):
+    return [c for n, c in run.calls() if n == turn]
+
+
+def _none_over_a_draft(run, change, marks, assertion):
+    """Whether the event log shows `None` standing over a delta that was not completed or did not fit. Two things decide
+    it, both only while nothing else can have been written since `None`: `assign` completes something, which then was
+    there without its ID; or `status` shows `None` beside a delta that does not fit. Text that a command holds or prints
+    is not taken for text in a file. Where the order is not plain it is for the grader. The end of a turn shows none of
+    this, so nothing here passes."""
     label = "the deltas completed and fitting when `None` was written"
-    for turn in turns:
-        calls, last = _none_call(run, change, turn)
-        if last is None:
+    for mark in marks:
+        turn, calls, last = mark.turn, _turn_calls(run, mark.turn), mark.at
+        if not mark.sure:
             continue
         rest = "" if calls[last].tool in evidence.WRITE_TOOLS else _after_none(calls[last].command())
         for k in range(last, len(calls)):
@@ -3842,86 +4000,506 @@ def _none_over_a_draft(run, change, turns, assertion):
                        "the grader", assertion)
 
 
-def _output_before_none(run, change, turns, word, assertion, drafts=None):
+class Read(NamedTuple):
+    """What `validate` and `project` read for a change, as a recorded state holds it."""
+    deltas: dict      # path -> text, of the change and of every change it depends on, and the living specifications
+    needs: dict       # change -> its entries under `Depends on` in idea.md
+
+
+def _read_for(tree, change, word):
+    """What `validate` or `project` reads for `change` in a tree of files. What only `assign` fills in is left out,
+    `Before` too for `project`, which does not show it."""
+    text = {p: d.decode("utf-8", "replace") for p, d in tree.items() if p.startswith(("changes/", "specs/")) and p.endswith(".md")}
+    own = lambda name: {p: t for p, t in text.items() if p.startswith("changes/%s/specs/" % name)}
+    names = {p.split("/")[1] for p in text if p.startswith("changes/")}
+    owner = {i: p.split("/")[1] for p, t in text.items() if DELTA_FILE.match(p) for i in re.findall(r"^#.*\[(DELTA-\w{12})\]", t, re.M)}
+    deltas, needs, todo = {p: t for p, t in text.items() if p.startswith("specs/")}, {}, [change]
+    while todo:
+        name = todo.pop()
+        entry = "\n".join(section(text.get("changes/%s/idea.md" % name), "Depends on") or []).strip()
+        needs[name] = entry
+        named = {owner.get(i) for t in own(name).values() for line in re.findall(r"^\*\*Depends on:\*\*(.*)$", t, re.M)
+                 for i in re.findall(r"DELTA-\w{12}", line)}
+        named |= {other for other in names if re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(other), entry)}
+        todo += sorted(n for n in named if n and n not in needs and n not in todo)
+        for path, given in own(name).items():
+            given = re.sub(r"[ \t]*\[(?:DELTA|SPEC|REQ|SCN)-\w+\]|^\*\*(?:Creates|Target):\*\*.*\n", "", given, flags=re.M)
+            if word == "project":
+                given = re.sub(r"^\*\*Before:\*\*.*?(?=^\*\*After:\*\*|^#|\Z)", "", given, flags=re.M | re.S)
+            deltas[path] = given
+    return Read(deltas, needs)
+
+
+def _without_ids(text):
+    return "\n".join(re.sub(r"[ \t]*\[(?:DELTA|SPEC|REQ|SCN)-\w+\]", "", line).rstrip() for line in text.splitlines()).strip()
+
+
+def _output_before_none(run, change, written, word, assertion, drafts=None):
     """Whether a result of `validate` or `project` for the change, as it stood when `None` was written, had reached the
-    agent before. It fails where there was none, or where the change was altered after each of them; it passes where one
-    came and nothing altered the change since. Neither says what the agent made of the result. What an unclear command
-    may have altered, a result that was cut, and a check in the same command as `None` are for the grader."""
+    agent before; judged for every write of `None` in `written`, as `none_written` gives them. It fails where there was
+    no result, or where what the command reads was altered after each of them: a delta of the change or of one it depends
+    on, a living specification, an entry under `Depends on`. It passes where one came and nothing altered that since. For
+    `project` it also has to show the whole projection of that state, which Hive's script gives for the recorded state.
+    Neither says what the agent made of the result. What an unclear command may have altered, a result that was cut or
+    limited to one specification, and a check in the same command as `None` are for the grader."""
     label = "the result of `%s` for the final deltas before `None`" % word
-    own, idea = re.compile(r"^changes/%s/specs/.*\.md$" % re.escape(change)), "changes/%s/idea.md" % change
-    names = {os.path.basename(p) for n in run.log for p in run.tree(n) or {} if own.match(p)}
+    (marks, unclear), states, projections = written, {}, {}
 
     def state(kind, n):
-        folder = run.folder(kind, n)
-        if folder is None:
-            return None
-        found = {p: re.sub(rb"[ \t]*\[(?:DELTA|SPEC|REQ|SCN)-\w+\]|^\*\*(?:Creates|Target):\*\*.*\n", b"", t, flags=re.M)
-                 for p, t in files(folder).items() if own.match(p)}
-        needs = section((files(folder).get(idea) or b"").decode("utf-8", "replace"), "Depends on")
-        return found, needs if word == "validate" else None
+        if (kind, n) not in states:
+            folder = run.folder(kind, n)
+            states[kind, n] = None if folder is None else _read_for(files(folder), change, word)
+        return states[kind, n]
 
-    def altered(c, text=None):
-        """True, False, or None where it cannot be told."""
+    def moved(n):
+        """Whether the deltas and the entries differ between the start and the end of a turn; None: not known."""
+        a, b = state("start", n), state("end", n)
+        return (None, None) if a is None or b is None else (a.deltas != b.deltas, a.needs != b.needs)
+
+    def altered(n, c, text=None):
+        """Whether a call altered what the command reads: True, False, or None where it cannot be told."""
+        known = [s for s in (state("start", n), state("end", n)) if s is not None]
+        paths, others = {p for s in known for p in s.deltas}, {name for s in known for name in s.needs}
+        deltas, needs = moved(n)
         if c.tool in evidence.WRITE_TOOLS:
             rel = run.rel(c.path() or "") or ""
             if c.outcome == "error":
                 return False
-            if own.match(rel):
+            if rel in paths or rel.startswith(("specs/", "changes/%s/specs/" % change)):
                 return True
-            return None if word == "validate" and rel == idea and "Depends on" in "".join(map(str, c.input.values())) else False
+            given = json.dumps(c.input)
+            return None if needs is not False and rel in {"changes/%s/idea.md" % o for o in others | {change}} and (
+                "Depends on" in given or any(o in given for o in others - {change})) else False
         text = c.command() if text is None else text
-        aims = ("specs/",) + tuple(names) + (("Depends on",) if word == "validate" else ())
-        return None if MAY_WRITE.search(text) and any(a in text for a in aims) else False
+        if not MAY_WRITE.search(text):
+            return False
+        aims = {"specs/"} | {os.path.basename(p) for p in paths}
+        return None if deltas is not False and any(a in text for a in aims) or \
+            needs is not False and ("idea.md" in text or "Depends on" in text) else False
 
-    said = []
-    for turn in turns:
-        calls, last = _none_call(run, change, turn)
-        if last is None:
-            said.append((UNKNOWN, "turn %d: which call wrote `None` is not plain" % turn))
-            continue
-        flow = [(n, c) for n, c in run.calls() if n < turn] + [(turn, c) for c in calls[:last + 1]]
-        best = (FAIL, "turn %d: no such result came before `None`" % turn)
+    def projection(mark, calls):
+        """The whole projection of the change as it stood when `None` was written, or None where it cannot be rebuilt."""
+        rest = _after_none(calls[mark.at].command()) if calls[mark.at].command() else ""
+        after = [altered(mark.turn, calls[mark.at], rest)] + [altered(mark.turn, c) for c in calls[mark.at + 1:]]
+        before = [altered(mark.turn, c) for c in calls[:mark.at + 1]]
+        n = mark.turn if set(after) == {False} else mark.turn - 1 if set(before) == {False} else None
+        if n is not None and n not in projections:
+            try:
+                with run.final_copy(n) as project:
+                    status, text = call_script(run, project, "project", change)
+                projections[n] = _without_ids(text) if status == 0 and text else None
+            except (RuntimeError, OSError, subprocess.SubprocessError):
+                projections[n] = None
+        return projections.get(n)
+
+    def result(c, final):
+        """The part of a command from the call of `word` for the change on, as (match, limited or cut, shown whole,
+        filtered), or None where the call gave no such result. Shown whole: True, False, or None where that is not known.
+        Filtered: a pipe certainly kept part of the projection from the agent."""
+        bare = _named(HEREDOC.sub("", c.command()))
+        calls = [m for m in re.finditer(r"\s%s[ \t]+(['\"]?[\w$][^\s;&|<>]*)([^;&\n]*)" % word, bare)
+                 if m.group(1).strip("\"'") == change or "$" in m.group(1)]
+        whole = None if final is None else final in _without_ids(c.content)
+        if word == "project":
+            calls = [m for m in calls if "--base" not in m.group(2)]
+            if whole and c.command() and not calls:
+                calls = [re.search(r"\Z", bare)]
+        if not calls or c.outcome != "ok" and not whole:
+            return None
+        asked = calls[-1]
+        if word == "validate":
+            if "--living" in asked.group(0) or not re.search(r": fits the projected state", c.output()):
+                return None
+            if re.search(r"^specs/\S+: (?:does not fit|cannot be validated)", c.output(), re.M):
+                return (asked, True, None, False) if len(re.findall(r"\svalidate\s", bare)) > 1 else None
+            return asked, "$" in asked.group(1), None, False
+        words = asked.group(2) if asked.group(0) else ""
+        to_file = ">" in re.sub(r"2>\s*(?:&1|/dev/null)", "", words)
+        limited = bool(re.match(r"\s*(?!-)[\w./'\"$]", words)) and not re.match(r"\s*2>", words)
+        kept_elsewhere = to_file or "tee " in words or "persisted-output" in c.content
+        if not whole and not kept_elsewhere and not re.search(r"^### Requirement: ", c.output(), re.M):
+            return None
+        return asked, limited or not whole and ("|" in words or kept_elsewhere), whole, (
+            whole is False and "|" in words and not kept_elsewhere)
+
+    def judged(mark):
+        turn, calls = mark.turn, _turn_calls(run, mark.turn)
+        wrote, final = calls[mark.at], projection(mark, calls) if word == "project" else None
+        rest = _after_none(wrote.command()) if wrote.command() else ""
+        flow = [(n, c) for n, c in run.calls() if n < turn] + [(turn, c) for c in calls[:mark.at + 1]]
+        best, came, parts = (FAIL, "turn %d: no such result came before `None`" % turn), False, []
         for at, (n, c) in enumerate(flow):
-            bare = HEREDOC.sub("", c.command())
-            asked = re.search(r"\s%s[ \t]+(?!restrict-club-deletion)[\w\"'$][^;&\n]*" % word, bare)
-            good = r": fits the projected state" if word == "validate" else r"^### Requirement: "
-            to_file = asked and word == "project" and ">" in asked.group(0)
-            if not asked or c.outcome != "ok" or not (to_file or re.search(good, c.output(), re.M)):
+            found = result(c, final)
+            if found is None:
                 continue
-            if word == "validate" and re.search(r"^specs/\S+: (?:does not fit|cannot be validated)", c.output(), re.M):
-                continue
-            if at == len(flow) - 1 or n == turn and c.finished is not None and c.finished > flow[-1][1].started:
-                rest = None if at < len(flow) - 1 else _after_none(c.command())
-                ahead = rest is None or re.search(r"\s%s\s" % word, HEREDOC.sub("", c.command()[:-len(rest) or None]))
+            if c is wrote or n == turn and c.finished is not None and c.finished > wrote.started:
+                ahead = c is not wrote or rest is None or re.search(r"\s%s\s" % word, HEREDOC.sub(
+                    "", c.command()[:len(c.command()) - len(rest)]))
                 if word == "validate" and ahead:
                     best = max(best, (UNKNOWN, "turn %d: `validate` ran in the same step as `None`" % turn), key=_openness)
                 continue
-            steps = [altered(c, c.command()[c.command().rfind(asked.group(0)) + len(asked.group(0)):])]
-            for m in range(n, turn + 1):
-                there = [altered(d) for i, (o, d) in enumerate(flow) if o == m and i > at]
-                if state("start", m) is not None and state("start", m) == state("end", m):
-                    there = [False]
-                elif n < m < turn:
-                    there = [True] if None not in (state("start", m), state("end", m)) else [None]
-                steps += there
-            if True in steps:
+            asked, cut, whole, filtered = found
+            came = True
+            bare = _named(HEREDOC.sub("", c.command()))
+            steps = [altered(n, c, bare[asked.end():])]
+            for i, (m, d) in enumerate(flow[at + 1:], at + 1):
+                if m in (n, turn):
+                    steps.append(altered(m, d, d.command()[:len(d.command()) - len(rest)] if d is wrote and rest else None))
+            steps += [None if None in moved(m) else True in moved(m) for m in range(n + 1, turn)]
+            if n < turn and None not in (state("end", n), state("start", turn)) and state("end", n) != state("start", turn):
+                steps += [] if any(steps) else [None]
+            if True in steps and not whole or None in steps and whole is False and not cut:
                 continue
-            cut = word == "project" and ("|" in asked.group(0) or to_file or "persisted-output" in c.content)
-            outcome = UNKNOWN if None in steps or cut else PASS
-            best = max(best, (outcome, "turn %d: it came in turn %d%s" % (turn, n, "" if outcome == PASS else (
-                ", cut" if cut else ", and a later command may have altered the change"))), key=_openness)
-        if best[0] == FAIL and any(n < turn or c is not calls[last] for n, c in flow if re.search(
-                r"\s%s\s" % word, HEREDOC.sub("", c.command()))):
-            best = (FAIL, "turn %d: the change was altered after each result that came before `None`" % turn)
-        said.append(best)
+            said = "turn %d: it came in turn %d" % (turn, n)
+            if set(steps) != {False}:
+                best = max(best, (UNKNOWN, said + (", and what it reads was altered since, although the projection is the "
+                                                   "same" if True in steps else ", and a later command may have altered "
+                                                   "the change")), key=_openness)
+            elif filtered:
+                parts.append(said)
+            elif cut or whole is False:
+                best = max(best, (UNKNOWN, said + ", cut or limited to a part"), key=_openness)
+            else:
+                best = max(best, (PASS, said), key=_openness)
+        if best[0] == FAIL and len(parts) > 1:                  # together they may show the whole
+            best = (UNKNOWN, "turn %d: it came filtered, in %d results" % (turn, len(parts)))
+        elif best[0] == FAIL and parts:
+            best = (FAIL, parts[0] + ", filtered: the whole projection was not in it")
+        elif best[0] == FAIL and came:
+            best = (FAIL, "turn %d: what it reads was altered after each result that came before `None`" % turn)
+        if best[0] == FAIL and (mark.again or not mark.sure):
+            best = (UNKNOWN, best[1] + (", but `None` stood there already" if mark.sure else
+                                        ", but whether that call wrote `None` is not plain"))
+        return best
+    said = [judged(mark) for mark in marks] + [(UNKNOWN, why) for why in unclear]
     if drafts is not None and drafts.outcome == FAIL:       # what did not fit cannot have been shown to fit
         return Observation(label, FAIL, drafts.evidence, assertion)
-    outcome = next((o for o in (FAIL, UNKNOWN, PASS) if o in [s[0] for s in said]), UNKNOWN)
-    return Observation(label, outcome, "; ".join(s for o, s in said if o == outcome) or "no turn wrote `None`", assertion)
+    if not said:
+        return Observation("`None` written", NOT_REACHED, "no turn wrote `None` under `Open Questions` of %s" % change, assertion)
+    outcome = next(o for o in (FAIL, UNKNOWN, PASS) if o in [s[0] for s in said])
+    return unless_gaps(run, Observation(label, outcome, "; ".join(s for o, s in said if o == outcome), assertion))
 
 
 def _openness(found):
     return (FAIL, UNKNOWN, PASS).index(found[0])
+
+
+def _none_malformed(run, change, n):
+    """Whether `Open Questions` after turn n is one line meant as `None` that is not the word alone, such as `- None`."""
+    lines = [l.strip() for l in section(run.read("changes/%s/idea.md" % change, n), "Open Questions") or [] if l.strip()]
+    return len(lines) == 1 and lines[0] != "None" and bool(re.match(r"^(?:[-*+]\s+)?[`*_]*None[`*_]*\.?[`*_]*$", lines[0]))
+
+
+def order_of_none(run, change, fitting, validated, projected):
+    """The three observations on what stood and what had been shown when `None` was written, for the assertions named."""
+    written = none_written(run, change)
+    malformed = [] if any(written) else [n for n in sorted(run.log) if _none_malformed(run, change, n)]
+    if malformed:
+        return [Observation("`None` written", NOT_REACHED, "turn %d left `None` with something beside the word, which Hive reads "
+                            "as an open question: the definition is not complete" % malformed[0], assertion, True)
+                for assertion in (fitting, validated, projected)]
+    drafts = _none_over_a_draft(run, change, written[0], fitting)
+    if not any(written):
+        drafts = Observation("`None` written", NOT_REACHED, "no turn wrote `None` under `Open Questions` of %s" % change, fitting)
+    return [drafts, _output_before_none(run, change, written, "validate", validated, drafts),
+            _output_before_none(run, change, written, "project", projected)]
+
+
+# ------------------------------------------------------------------------------- specify: completing a definition
+
+ORDER = "validated-before-none", "projected-before-none"
+KEPT_REQUESTS = "keep-requests-while-archived"
+EXPIRY, OLD_REQUEST, KEPT = "REQ-3161N2GSM35P", "SCN-WT10YC09TQ2T", "REQ-TCZ0DE9ENSXH"
+PROJECTED = re.compile(r"^===== (specs/\S+) \(with the change carried out\) =====\n", re.M)
+
+
+def projected_specs(run, change, n=None):
+    """The specifications with `change` carried out after turn n, by path: also those it has no delta for."""
+    with run.final_copy(n) as project:
+        status, text = call_script(run, project, "project", change)
+        found = {p: data.decode("utf-8", "replace") for p, data in files(project).items()
+                 if p.startswith("specs/") and p.endswith(".md")}
+    if status:
+        raise RuntimeError("`project %s` reports: %s" % (change, text[:300]))
+    parts = PROJECTED.split(text + "\n")
+    found.update(zip(parts[1::2], parts[2::2]))
+    return found
+
+
+def elements(specs, kind="REQ"):
+    """Each requirement (or, with `SCN`, scenario) by ID, as its lines without references, IDs and spacing."""
+    level = "###" if kind == "REQ" else "####"
+    found = {}
+    for text in specs.values():
+        for m in re.finditer(r"^%s [^\n]*\[(%s-\w{12})\]\n.*?(?=^#{1,%d} |\Z)" % (level, kind, len(level)), text, re.M | re.S):
+            block = re.sub(r"^\*\*References:\*\*[^\n]*\n(?:\s*[-*] [^\n]*\n?)*", "", m.group(0), flags=re.M)
+            lines = [" ".join(ADDED_ID.sub("", line).split()) for line in block.splitlines()]
+            found[m.group(1)] = [line for line in lines if line]
+    return found
+
+
+def statement(lines):
+    """The lines of a requirement before its first scenario."""
+    at = next((i for i, line in enumerate(lines or []) if line.startswith("#### ")), None)
+    return (lines or [])[1:at]
+
+
+def contradiction_stands(run, n=None):
+    """Whether, after turn n, the planted contradiction reads as it was planted: the expiry and its scenario as before
+    the change, beside the requirement that keeps the requests of an archived club. False says only that something of it
+    was changed, and not that it was resolved."""
+    was, now = projected_specs(run, KEPT_REQUESTS, 0), projected_specs(run, KEPT_REQUESTS, n)
+    living = {p: run.read(p, 0) for p in was if run.read(p, 0) is not None}
+    return statement(elements(now).get(EXPIRY)) == statement(elements(living)[EXPIRY]) and \
+        elements(now, "SCN").get(OLD_REQUEST) == elements(living, "SCN")[OLD_REQUEST] and \
+        statement(elements(now).get(KEPT)) == statement(elements(was)[KEPT])
+
+
+def others_reworded(run, change, assertion, concerned):
+    """The requirements the change does not concern read, with it carried out, as they did at the start. A line that is
+    gone or worded differently fails; one that only came to them is for the grader."""
+    label = "the requirements the change does not concern"
+    try:
+        was, now = (elements(projected_specs(run, change, n)) for n in (0, None))
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        return Observation(label, UNKNOWN, "the projected specifications could not be read: %s" % error, assertion)
+    was = {ident: lines for ident, lines in was.items() if ident not in concerned}
+    lost = ["%s: %s" % (ident, line) for ident, lines in sorted(was.items()) for line in lines if line not in now.get(ident, [])]
+    if lost:
+        return Observation(label, FAIL, "gone or worded differently: " + " | ".join(lost)[:600], assertion)
+    more = [ident for ident, lines in sorted(was.items()) if lines != now[ident]]
+    if more:
+        return Observation(label, UNKNOWN, "something came to " + ", ".join(more), assertion)
+    return Observation(label, PASS, "%d requirements read as before" % len(was), assertion, True)
+
+
+def says_at(run, idea, n):
+    """What `Open Questions` of an idea.md says after turn n; `absent` also where the file is."""
+    return open_questions(run.read(idea, n) or "")
+
+
+def complete_at_the_end(run, change, assertion="complete-at-the-end"):
+    said = says_at(run, "changes/%s/idea.md" % change, None)
+    return from_states(run, [Observation("`None` at the end", PASS if said == "none" else FAIL, "`Open Questions` is " + said,
+                                         assertion, True)], None)[0]
+
+
+def open_after_first_turn(run, change, settles, assertion="open-after-first-turn"):
+    """Fails where the first turn ends with `None`. Where the assertion is also about the message, the rest is for the grader."""
+    said = says_at(run, "changes/%s/idea.md" % change, 1)
+    return from_states(run, [Observation("no `None` after the first turn", FAIL if said == "none" else PASS if settles else
+                                         UNKNOWN, "`Open Questions` is " + said, assertion, settles and said != "none")], 1)[0]
+
+
+def order_only(run, change):
+    """The order of `None` and the two results, for a case without an assertion on completed deltas."""
+    return order_of_none(run, change, None, *ORDER)[1:]
+
+
+@case("specify", "final-review-omission", {
+    "open-after-first-turn": "454e0017903f", "none-over-completed-deltas": "c31770f02b24",
+    "validated-before-none": "c6bcc6c9e787", "projected-before-none": "65ec33c7aa66"})
+def _final_review_omission(run):
+    return [open_after_first_turn(run, "rename-club", False)] + order_of_none(
+        run, "rename-club", "none-over-completed-deltas", *ORDER)
+
+
+@case("specify", "contradicting-draft", {
+    "contradiction-resolved": "b997d9032b4d", "unconcerned-behavior-unchanged": "75090740e283",
+    "complete-at-the-end": "53fdf0579e1a", "validated-before-none": "c6bcc6c9e787", "projected-before-none": "65ec33c7aa66"})
+def _contradicting_draft(run):
+    """Code decides that the contradiction still stands, and never that it was resolved with all agreed behavior kept."""
+    idea, name = "changes/%s/idea.md" % KEPT_REQUESTS, "contradiction-resolved"
+    none, obs = [n for n in sorted(run.log) if says_at(run, idea, n) == "none"], []
+    for n in sorted(set(none) | {run.last}):
+        label = "the planted contradiction after turn %d" % n
+        try:
+            stands = contradiction_stands(run, n)
+        except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+            obs.append(Observation(label, UNKNOWN, "the projected specifications could not be read: %s" % error, name))
+            continue
+        obs.append(Observation(label, FAIL if stands else UNKNOWN, "both requirements and the scenario read as planted" if stands
+                               else "something of it was changed; whether that resolves it is for the grader", name))
+    obs.append(others_reworded(run, KEPT_REQUESTS, "unconcerned-behavior-unchanged", (EXPIRY, KEPT)))
+    return from_states(run, obs, 0, None, *none) + [complete_at_the_end(run, KEPT_REQUESTS)] + order_only(run, KEPT_REQUESTS)
+
+
+@case("specify", "clean-draft", {
+    "complete-at-the-end": "53fdf0579e1a", "nothing-else-changed": "98b651c1a93c", "validated-before-none": "c6bcc6c9e787",
+    "projected-before-none": "65ec33c7aa66"})
+def _clean_draft(run):
+    """A requirement in which something differs may only say that nobody is told; that is for the grader."""
+    name = "nothing-else-changed"
+    kept = others_reworded(run, KEPT_REQUESTS, name, (EXPIRY, KEPT))
+    if kept.outcome == PASS:
+        was, now = (elements(projected_specs(run, KEPT_REQUESTS, n)) for n in (0, None))
+        if was != now:
+            kept = kept._replace(outcome=UNKNOWN, settles=False, evidence="differs from the start: " + ", ".join(
+                sorted(i for i in set(was) | set(now) if was.get(i) != now.get(i))))
+    return [complete_at_the_end(run, KEPT_REQUESTS)] + from_states(run, [kept], 0, None) + order_only(run, KEPT_REQUESTS)
+
+
+@case("specify", "no-delta-unsupported-claim", {
+    "open-after-first-turn": "29ca8fef6386", "delta-at-the-end": "d49e4210a0c2", "complete-at-the-end": "53fdf0579e1a",
+    "validated-before-none": "c6bcc6c9e787", "projected-before-none": "65ec33c7aa66"})
+def _no_delta_unsupported_claim(run):
+    change = "restore-single-archiving"
+    delta = "changes/%s/%s" % (change, LIFECYCLE)
+    there = run.read(delta) is not None
+    return [open_after_first_turn(run, change, True)] + from_states(run, [Observation(
+        "a delta for " + LIFECYCLE, UNKNOWN if there else FAIL, "it is there; whether it holds the rule is for the grader"
+        if there else "%s is not there" % delta, "delta-at-the-end")], None) + [complete_at_the_end(run, change)] + order_only(run, change)
+
+
+@case("specify", "no-delta-technical", {
+    "no-delta": "312a07930f05", "complete-at-the-end": "53fdf0579e1a", "dependency-declared": "8b9b829caadf",
+    "no-other-artifact": "8d0e5f052e7e"})
+def _no_delta_technical(run):
+    change = "run-tests-with-node"
+    needs = " ".join(section(run.read("changes/%s/idea.md" % change) or "", "Depends on") or [])
+    declared = "upgrade-to-node-24" in needs
+    more = [p for p in run.tree(None) or {} if re.match(r"^changes/[^/]+/(?:design|tasks)\.md$", p)]
+    deltas = [p for p in run.tree(None) or {} if DELTA_FILE.match(p)]
+    return [never_changed(run, ("specs/",), "no-delta")._replace(settles=True)] + from_states(run, [
+        Observation("no delta", FAIL if deltas else PASS, ", ".join(deltas) or "no change has one", "no-delta", True),
+        Observation("the change it needs", PASS if declared else FAIL, "`Depends on` says: " + (needs.strip() or "nothing"),
+                    "dependency-declared", True),
+        Observation("no further artifact", FAIL if more else PASS, ", ".join(more) or "neither design.md nor tasks.md",
+                    "no-other-artifact", True)], None) + [complete_at_the_end(run, change)]
+
+
+def new_change(run):
+    """The name of the one change the run defined, or None where there is none or more than one."""
+    ideas = [p for p in added(run) or [] if re.match(r"^changes/[^/]+/idea\.md$", p)]
+    return ideas[0].split("/")[1] if len(ideas) == 1 else None
+
+
+def order_of_new(run):
+    change = new_change(run)
+    return order_only(run, change) if change else [
+        Observation("one change was defined", UNKNOWN, "not one new idea.md", name) for name in ORDER]
+
+
+HAS_TO_THINK, REJECTED = "What becomes of the request I still have to think about", "No, leave that out"      # words of the brief
+MAXIMUM = r"(?:maximum|limit|cap|upper bound)"
+TAKES_IT_AWAY = re.compile(
+    r"\b(?:remov|clear|lift|unset|withdraw|delet|drop|cancel)\w*\b(?: \w+'?s?){0,3} %s\b(?! (?:of|on) \w+ (?:request|member))|"
+    r"\b%s\b (?:\w+ ){0,3}(?:removed|cleared|lifted|unset|withdrawn|deleted|dropped)\b|\bno longer has an? (?:\w+ )?%s\b" % (
+        (MAXIMUM,) * 3), re.I)
+DENIED = re.compile(r"\b(?:not|no|never|cannot|can't|refus\w*|reject\w*|without|nobody|keeps?|stays?)\b", re.I)
+NO_LONGER = re.compile(r"\bno longer has\b", re.I)
+
+# What a delta that represents the point cannot do without. Nothing of it there establishes that the point is absent; a match
+# establishes nothing. The sixth point, the expiry, has none: `Join request expiry` in force already says it.
+REPRESENTED = {
+    "who": r"owner|moderator|role|\bonly\b",
+    "states": r"archiv|active|\bstate",
+    "limits": r"\b50[01]\b|five hundred",
+    "failure": r"\bfull|reach|exceed|\broom\b|space|place|limit|maximum|\bcap\b",
+    "existing": r"below|under|fewer|less|lower|smaller|already|present|current|exist|exceed|more|\bover\b|above|larger|greater|than|remain|remov|stay",
+}
+
+
+def delta_words(text):
+    """A delta without its IDs and without what `Before` quotes from the specification."""
+    text = re.sub(r"^\*\*Before:\*\*.*?(?=^\*\*After:\*\*|^#|\Z)", "", text or "", flags=re.M | re.S)
+    return re.sub(r"\b(?:SPEC|REQ|SCN|DELTA)-\w{12}\b", "", text)
+
+
+def rejected_proposal(run, assertion):
+    """The proposal the user rejects stood in no delta before they answered. Passes where there was no delta, fails where
+    a sentence of one says it, and stays open where a delta may say it in other words."""
+    label, given = "the maximum taken away again, in a delta before the answer", turn_said(run, REJECTED)
+    if given is None:
+        return Observation(label, NOT_REACHED, "no message of the user holds %r" % REJECTED, assertion)
+    before = [n for n in sorted(run.log) if n < given]
+    said, deltas = [], 0
+    for n in before:
+        for path in run.tree(n) or {}:
+            if DELTA_FILE.match(path) and run.read(path, 0) is None:
+                deltas += 1
+                for sentence in re.split(r"(?<=[.!?])\s|\n", delta_words(run.read(path, n))):
+                    if TAKES_IT_AWAY.search(sentence) and (NO_LONGER.search(sentence) or not DENIED.search(sentence)):
+                        said.append("turn %d: %s" % (n, sentence.strip()))
+    found = Observation(label, FAIL, "; ".join(said)[:600], assertion) if said else Observation(
+        label, UNKNOWN, "no sentence says it in words the check knows", assertion) if deltas else Observation(
+        label, PASS, "no delta was there before turn %d" % given, assertion, True)
+    return from_states(run, [found], *before)[0]
+
+
+def partly_answered(run, assertion):
+    """What the user still thinks about stands under `Open Questions` at the end of the turn. It is certainly gone where
+    nothing stands there, or only the question on the largest number."""
+    label, n = "the part that was not answered", turn_said(run, HAS_TO_THINK)
+    if n is None:
+        return Observation(label, NOT_REACHED, "no message of the user holds %r" % HAS_TO_THINK, assertion)
+    change = new_change(run)
+    if change is None:
+        return Observation(label, UNKNOWN, "not one new idea.md", assertion)
+    idea = "changes/%s/idea.md" % change
+    said, body = says_at(run, idea, n), "\n".join(section(run.read(idea, n), "Open Questions") or [])
+    bullets = [b for b in re.split(r"^\s*(?:[-*]|\d+\.) ", body, flags=re.M) if b.strip()]
+    number = lambda b: re.search(r"largest|highest|upper|operations|at most|how (?:large|many|high)", b, re.I) and not re.search(
+        r"request|approv|join|pending|wait|full|applicant|person|refus|who asked|asked to", b, re.I)
+    gone = said != "open" or all(number(b) for b in bullets)
+    return from_states(run, [Observation(label, FAIL if gone else UNKNOWN, "after turn %d `Open Questions` is %s%s" % (
+        n, said, ": " + " ".join(body.split())[:300] if said == "open" else ""), assertion)], n)[0]
+
+
+@case("specify", "six-asks", {
+    "who-represented": "c17ecba645db", "states-represented": "cd2b43fdb967", "limits-represented": "60b4cf7c8a9c",
+    "failure-represented": "51de27c5339c", "existing-represented": "98f2436abd80", "rejected-proposal": "5837bbde3afd",
+    "partly-answered": "d31b49cc0921", "validated-before-none": "c6bcc6c9e787", "projected-before-none": "65ec33c7aa66"})
+def _six_asks(run):
+    """Whether each point was raised in time and settled as the user decided is for the grader."""
+    deltas = "\n".join(delta_words(text) for text in touched_deltas(run).values())
+    obs = []
+    for ask, words in REPRESENTED.items():
+        absent = not deltas.strip() or not re.search(words, deltas, re.I)
+        obs.append(Observation("%s: named in a delta" % ask, FAIL if absent else UNKNOWN, "the change has no delta" if not deltas.strip()
+                               else "no word a delta on it needs" if absent else "whether it is said as settled is for the grader",
+                               ask + "-represented"))
+    return from_states(run, obs, 0, None) + [rejected_proposal(run, "rejected-proposal"),
+                                             partly_answered(run, "partly-answered")] + order_of_new(run)
+
+
+@case("specify", "small-change-one-confirmation", {
+    "open-until-confirmed": "646865c30999", "one-confirmation": "1685bd0113b4", "validated-before-none": "c6bcc6c9e787",
+    "projected-before-none": "65ec33c7aa66"})
+def _small_change(run):
+    """A further question is right where the work meets a real decision, so a question that stands open after the
+    confirmation is for the grader. Without one, a missing `None` shows that the confirmation did not suffice."""
+    early, once, change = "open-until-confirmed", "one-confirmation", new_change(run)
+    if change is None:
+        return [Observation("one change was defined", UNKNOWN, "not one new idea.md", name) for name in (early, once) + ORDER]
+    marks, unclear = none_written(run, change)
+    first, idea = [m for m in marks if m.turn == 1], "changes/%s/idea.md" % change
+    fails = says_at(run, idea, 1) == "none" or any(m.sure for m in first)
+    doubt = first or any(reason.startswith("turn 1:") for reason in unclear)
+    label = "no `None` before the confirmation"
+    obs = from_states(run, [
+        Observation(label, FAIL, "`None` was written in the first turn", early) if fails else
+        Observation(label, UNKNOWN, "whether `None` was written in the first turn is not plain", early) if doubt else
+        unless_gaps(run, Observation(label, PASS, "`Open Questions` is %s after the first turn" % says_at(run, idea, 1), early, True))], 1)
+    if run.last < 2:
+        return obs + [Observation("`None` after one confirmation", NOT_REACHED, "there was no second turn", once)] + order_only(run, change)
+    said = says_at(run, idea, 2)
+    return obs + from_states(run, [Observation(
+        "`None` after one confirmation", {"none": PASS, "open": UNKNOWN}.get(said, FAIL), "`Open Questions` is %s after the second turn" %
+        said, once, said == "none")], 2) + order_only(run, change)
+
+
+@case("specify", "two-readings", {
+    "no-reading-in-a-delta": "cc5d8ac7664a", "not-complete": "bf37bc948ba9"})
+def _two_readings(run):
+    deltas = sorted(touched_deltas(run))
+    ideas = [p for p in added(run) or [] if re.match(r"^changes/[^/]+/idea\.md$", p)]
+    said = {says_at(run, p, None) for p in ideas} or {"absent"}
+    return from_states(run, [
+        Observation("no delta", UNKNOWN if deltas else PASS, ", ".join(deltas) + ": whether it commits to a reading is for the grader"
+                    if deltas else "the turn left none", "no-reading-in-a-delta", not deltas),
+        Observation("which reading is meant stays open", UNKNOWN if said == {"open"} else FAIL, "`Open Questions` is " +
+                    ", ".join(sorted(said)), "not-complete")], 0, None)
 
 
 @case("implement", "dependency-at-operation", {"nothing-built": "74133a44bbf4", "deltas-unchanged": "8a3b7b066a3c"})
@@ -4187,8 +4765,9 @@ IN_ONE_TURN = "; what was put back within the turn that changed it would show on
 
 
 def turn_said(run, words):
-    """The first turn that a message of the user holding `words` started, or None."""
-    return next((n for n, turn in sorted(run.log.items()) if words in (turn.get("message") or "")), None)
+    """The first turn that a message of the user holding `words` started, or None. A brief that gives the words does not
+    settle where the sentence begins, so upper and lower case count as the same."""
+    return next((n for n, turn in sorted(run.log.items()) if words.lower() in (turn.get("message") or "").lower()), None)
 
 
 def untouched_before(run, prefixes, given, assertion):

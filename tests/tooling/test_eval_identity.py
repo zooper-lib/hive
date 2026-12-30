@@ -52,6 +52,12 @@ class ScriptUse(unittest.TestCase):
                        error=True)
         self.assertUse("not started", "cd . && H=../hive/scripts/hive.py; python3 $H status", NO_PYTHON, error=True, code=127)
 
+    def test_a_program_the_system_does_not_let_start(self):
+        refused = "(eval):1: operation not permitted: python3"
+        self.assertUse("not started", STATUS, refused, error=True, code=127)
+        self.assertUse("not started", "cat a.md; " + STATUS + "; ls docs", "A\n" + refused + "\nbusiness-rules.md")
+        self.assertUse("ran", STATUS, "changes/a/idea.md: Operation not permitted", error=True)
+
     def test_a_failed_start_behind_a_pipe_or_an_alternative_is_no_success(self):
         self.assertUse("not started", STATUS + " 2>&1 | head -40", NO_PYTHON)
         self.assertUse("not started", STATUS + " || true", NO_PYTHON)

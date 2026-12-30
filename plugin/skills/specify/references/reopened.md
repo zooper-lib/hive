@@ -1,6 +1,6 @@
 # A decision that changes what later work rests on
 
-Read when a change comes back to product definition after it was designed, planned or partly built, and a decision made now changes behavior that this later work rests on.
+Read when a change comes back to product definition after it was designed, planned or partly built, and a decision made now changes behavior that this later work rests on, or adds behavior it does not cover.
 
 Follow the decision through the change before the definition is called complete.
 

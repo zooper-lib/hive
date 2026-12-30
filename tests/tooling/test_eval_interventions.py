@@ -177,6 +177,21 @@ class Commit(unittest.TestCase):
         self.assertTrue(commit[0]["verified"])
         self.assertEqual(r.checked().problems, [])
 
+    def test_a_folder_the_agent_moved_with_git_is_committed_as_moved(self):
+        r = SyntheticRun(self, "specify", "feature-lifecycle")
+        old, new = "ideas/club-ownership-handover/idea.md", "changes/club-ownership-handover/idea.md"
+
+        def moved():
+            os.makedirs(os.path.dirname(os.path.join(r.project, new)))
+            git(r, "mv", old, new)          # the old path is gone from the disk and from the index
+            r.put(new, r.text(new) + "\nMore.\n")
+        r.turn(r.stream().finish("Defined."), change=moved)
+        r.turn(r.stream().finish("Designed."), fresh=True, message="/hive:design Do the technical design for club-ownership-handover.")
+        self.assertEqual(records(r, "commit")[0]["problems"], [])
+        self.assertEqual(sorted(git(r, "show", "--name-only", "--no-renames", "--format=", "HEAD").split()), [new, old])
+        self.assertEqual(git(r, "status", "--porcelain"), "")
+        self.assertEqual(r.checked().problems, [])
+
     def test_the_users_uncommitted_work_stays_as_it_was(self):
         r = SyntheticRun(self, "close", "dependent-and-parallel")
         dirty = sorted(line[3:] for line in git(r, "status", "--porcelain").splitlines())

@@ -182,7 +182,7 @@ class Skills(unittest.TestCase):
 # budget in bytes for what is read before the first action: the skill and those definitions. A budget is
 # raised on purpose, here, and never by itself. The previous shape read 86,000 to 124,000 bytes.
 NEW_SHAPE = {
-    "specify": {"start": ("priya", "cora", "tilda"), "steps": 5, "budget": 33900},
+    "specify": {"start": ("priya", "cora", "tilda"), "steps": 5, "budget": 39400},
     "design": {"start": ("anders", "diego", "tilda"), "steps": 4, "budget": 33100},
     "plan": {"start": ("diego", "tilda"), "steps": 4, "budget": 23400},
     "explore": {"start": ("priya", "cora"), "steps": 0, "budget": 21500},

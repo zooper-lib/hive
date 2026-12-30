@@ -1,6 +1,6 @@
 # Other pending changes: overlap, conflict, dependency
 
-Read when the look or the walk shows that another pending change touches the same behavior.
+Read when another pending change touches the same behavior, or when this change may need what another one brings, also for a technical reason.
 
 A pending change is not established behavior. Its delta says what the software may do one day. Never build on it, and never copy behavior from it, unless a dependency on it is declared.
 
