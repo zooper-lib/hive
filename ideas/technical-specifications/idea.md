@@ -145,24 +145,11 @@ Not taken up: a decision record as the lasting unit, as an ADR is, and a combine
 
 ## One format, and where the kinds differ
 
-The decision for one format, and the table of where the two kinds differ, moved to the change `distinguish-product-and-technical-specifications` on 2026-12-30. What stays here concerns verification and scenarios, for the changes `apply-requirements-throughout-the-work` and `scenarios-where-they-capture-something`.
+The decision for one format, and the table of where the two kinds differ, moved to the change `distinguish-product-and-technical-specifications` on 2026-12-30. What stays here concerns verification, for the change `apply-requirements-throughout-the-work`.
 
 **Verification (owner, 2026-12-30).** How far a requirement has to be verified follows its scope, whatever its kind. A product requirement that holds across the product, such as accessibility, is no more shown by one case than a rule on module boundaries is. An earlier remark that named this as particular to technical requirements is withdrawn.
 
-**Scenarios: a trial on three simple requirements.** The owner asked on 2026-12-30 for useful scenarios that do not repeat the statement, for three requirements, without inventing a further requirement, exception or constraint.
-
-| Requirement | The scenario that was offered | What it is |
-| --- | --- | --- |
-| "The mobile application SHALL be built using Flutter." | WHEN a screen is added to the mobile application, THEN it is built with Flutter | The statement for one instance |
-| "`hive.py` SHALL use only the Python standard library." | WHEN `hive.py` is run where Python is installed and no further package is, THEN every command runs | Offered as following from the statement. It does not: using only the standard library does not guarantee that every command runs (owner) |
-| "Domain aggregates SHALL NOT expose public setters." | WHEN code outside an aggregate changes its state, THEN it calls a method of the aggregate | Offered as the prohibition in its positive form. It is not: prohibiting public setters does not require that state is changed through methods of the aggregate (owner) |
-
-- A scenario that stays within the statement repeats it. Two of the three offered went beyond their statement without that being noticed, which shows the risk. Every scenario that would tell a reader something new settles where the rule ends: a device capability Flutter does not provide, third-party code copied into the repository, a persistence framework that needs setters. Each of those is a decision nobody has made here.
-- This follows the shape of a requirement and not its kind. A requirement that holds without a condition across its scope has no situations to tell apart. "Customer data are stored only in the EU" is a product requirement of that shape.
-- An expectation, not counted: this shape is more common among technical requirements. Most of the owner's candidates above have it.
-- The script reports a requirement without a scenario as a problem (`plugin/scripts/hive.py`, "has no scenario"), and the format says that a scenario for every requirement holds in every project.
-
-**Decided by the owner on 2026-12-30, for both kinds.** Examining every requirement for relevant scenarios is mandatory, and having at least one scenario is not. A scenario is included wherever it meaningfully captures an established case, condition, boundary or exception, and nothing is invented to populate one. A requirement without scenarios remains subject to verification. Existing scenarios are not removed automatically. It is recorded, with what it touches in skills, tooling and evaluations, as a change to the shared model in [the specification model](../specification-model/idea.md#scenarios-where-they-capture-something).
+**Scenarios (owner, 2026-12-30, for both kinds).** Examining every requirement for relevant scenarios is mandatory, and having at least one scenario is not. The trial on three simple requirements that led to it, and the decision in full, moved to the change `scenarios-where-they-capture-something` on 2026-12-31.
 
 ## What the distinction does in each activity
 
@@ -460,7 +447,7 @@ What was said for the first outcome: a rule transferred from the agent instructi
 | Order | Change | What it brings | Needs |
 | --- | --- | --- | --- |
 | 1 | `distinguish-product-and-technical-specifications` | What product and technical intent are and what a requirement is, the two collections `specs/product/` and `specs/technical/` with their mirror in a change, one format with the one rule on subjects that differs, references from technical to product only, a scope every requirement makes clear, and intent as distinct from the implementation. The script's part of it. The move of Hive's own specifications, fixtures, tests, documentation and references, and the vision in the framework description | Nothing |
-| 2 | `scenarios-where-they-capture-something` | Examining every requirement for scenarios is mandatory and having one is not, for both kinds, with what that changes in the format, the script, the skills, the meaning of coverage and the evaluation assertions. Recorded so far in [the specification model](../specification-model/idea.md#scenarios-where-they-capture-something) | Nothing. After 1 only because both edit the same documents |
+| 2 | `scenarios-where-they-capture-something` | Examining every requirement for scenarios is mandatory and having one is not, for both kinds, with what that changes in the format, the script, the skills, the meaning of coverage and the evaluation assertions. Taken up on 2026-12-31 | Nothing. After 1 only because both edit the same documents |
 | 3 | `apply-requirements-throughout-the-work` | Every activity finds the living requirements of both kinds that apply to its work, by title and `Purpose`, and applies and verifies them, also those the change did not write. A violated technical requirement is a defect for `fix`. Takes the decided part of [Keeping specifications in view throughout the work](../specifications-throughout-the-work/idea.md), and leaves large collections and what passes from one activity to the next there. Shows the first and second intended outcome | 1 |
 | 4 | `technical-requirements-in-design` | `design` writes technical deltas, and what makes a decision a lasting requirement. What `specify` passes on, and how product and technical deltas of one change depend on each other. The principle on delegation and established requirements, and the three ways for a new requirement the code departs from. The fourth intended outcome, shown end to end once this change and the one before it are built. What changes for `plan`, `implement`, `review`, `improve`, `next` and for lasting knowledge at closing | 1, 2, and 3 of this table for the general rule on finding |
 | 5 | `migrate-technical-requirements` | `migrate` transfers technical requirements that are written down and in force, sorts the statements of a mixed source, and settles what becomes of each passage. The offer of `upgrade` | 1, 2, and 3 of this table: a rule that leaves the agent instructions has to be found afterwards |

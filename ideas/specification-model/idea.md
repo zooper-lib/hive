@@ -77,27 +77,10 @@ Decided with it (owner, 2026-12-16):
 
 ## Scenarios where they capture something
 
-Decided by the owner on 2026-12-30, while exploring [technical specifications](../technical-specifications/idea.md). It changes the shared specification model for product specifications and, should Hive introduce them, for technical specifications alike. It belongs to none of the three changes above and is not cut into a change yet.
+Decided by the owner on 2026-12-30, while exploring [technical specifications](../technical-specifications/idea.md): examining every requirement for relevant scenarios is mandatory, and having at least one scenario is not. It changes the shared specification model for both kinds and belongs to none of the three changes above.
 
-- **Examining every requirement for relevant scenarios is mandatory.** Having at least one scenario is not. Which situations a requirement tells apart is asked for every requirement, and "none" is an allowed answer.
-- **A scenario is included wherever it meaningfully captures an established case, condition, boundary or exception.**
-- **Nothing is invented to populate a scenario:** no additional requirement, exception or constraint. Nobody is asked for a scenario merely to fill one in.
-- **A requirement without scenarios remains subject to verification.**
-- **Existing scenarios are not removed automatically.**
-
-What led to it: a [trial on three simple requirements](../technical-specifications/idea.md#one-format-and-where-the-kinds-differ) found that a scenario which stays within the statement repeats it, and one that tells a reader something new settles where the rule ends, which is a decision. Two of the scenarios offered as faithful went beyond their statement, as the owner pointed out. This follows the shape of a requirement, not its kind: one that holds without a condition across its scope has no situations to tell apart.
-
-What it touches, found on 2026-12-30 by searching for the wording of the present rule. Nothing beyond that search was examined.
-
-- **Format:** `plugin/docs/specification-format.md` says that every requirement has at least one scenario and that a scenario for every requirement holds in every project.
-- **Specifications:** `specs/product/specifications.md` names "a scenario for every requirement" as something a project's convention cannot change. `specs/product/tooling/evaluation-coverage.md` defines coverage for a scenario, so what is covered for a requirement without one has to be said.
-- **Script:** `hive.py` reports "has no scenario" for a requirement, and "has no scenario left" when a delta removes the last one. `tests/tooling/test_hive.py` tests both.
-- **Skills:** `specify`, `bootstrap` and `migrate` state that a requirement has at least one scenario. `specify` already walks every requirement and ends each case as a scenario, an exclusion or an answered question, which is the examination the decision makes mandatory. `plan` and `implement` tie checks to scenarios and have to hold for a requirement without one.
-- **Evaluations:** assertions in `evals/specify/skill/evals.json` and `evals/migrate/skill/evals.json` expect at least one scenario for every requirement.
-- **Existing files:** a specification in which every requirement has a scenario also meets the new rule, so nothing has to be converted. This is an inference from the rule, not a test.
+Taken up on 2026-12-31 as the change `scenarios-where-they-capture-something`. The decision, what it touches and its two open questions moved into that change's `idea.md`.
 
 ## Open Questions
-
-- For scenarios where they capture something: where does it show that a requirement without a scenario was examined, so that it is not taken for one nobody looked at? May a delta remove the last scenario of a requirement, which the script refuses today?
 
 - For `consolidate-while-implementing`, to be settled in that change: does `bootstrap` ask the user before it writes into `specs/`? Today it writes clearly established behavior without asking for each requirement, and the user's decision to close the change is the only point at which they can stop it. Consolidating directly removes that point.
