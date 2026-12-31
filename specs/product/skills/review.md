@@ -24,6 +24,10 @@ The skill SHALL have each reviewer work in a fresh context that received the per
 - **WHEN** a review is about to run
 - **THEN** the user is told in a message what is reviewed, what is left out and who reviews, before the first reviewer starts
 
+#### Scenario: What the work must agree with [SCN-3GWV5HEFZC5V]
+- **WHEN** it is established what a work product must agree with
+- **THEN** that includes the living requirements that apply to it, established as Requirements that apply to the work [REQ-2ASGVPZZM1TV] says: product requirements for a product definition, technical requirements and the product intent of the change for a design, and both kinds for an implementation
+
 ### Requirement: The review covers what belongs to the change [REQ-QZTXRAPQF2VA]
 The skill SHALL establish which work is under review and SHALL say what could not be attributed.
 

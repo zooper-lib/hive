@@ -24,7 +24,7 @@ The skill SHALL design only on behavior that is settled, and SHALL establish tha
 The skill SHALL find the technical decisions by taking the behavior of the change to the existing code, the project's guides and its earlier decisions, and SHALL keep apart what is given, what is significant and still to be decided, and what is an ordinary detail.
 
 #### Scenario: Governed by the project [SCN-24HE02Z4NAXY]
-- **WHEN** a guide, a convention, an earlier decision or an established constraint settles a point
+- **WHEN** a guide, a convention, an earlier decision, an established constraint or a living requirement that applies settles a point
 - **THEN** it is followed and referred to, and it is not decided again or weighed against alternatives
 
 #### Scenario: Significant decision [SCN-ME372V7TNS1F]
@@ -91,7 +91,7 @@ The skill SHALL decide no behavior, and SHALL return every question about what t
 The skill SHALL call a design complete only when every requirement of the change can be built with the decisions made and the project's conventions, without a further significant decision.
 
 #### Scenario: Complete design [SCN-E20JTY8M9A1W]
-- **WHEN** every requirement and scenario was taken through the decisions, each decision agrees with the project's guides and earlier decisions or departs from them openly, it is clear how the behavior will be verified, and no question is open in `idea.md` or `design.md`
+- **WHEN** every requirement and scenario was taken through the decisions, each decision agrees with the project's guides and earlier decisions or departs from them openly, no decision departs from a living requirement that applies, as Work within the requirements that apply [REQ-2P20VMBN8240] says, it is clear how the behavior will be verified, and no question is open in `idea.md` or `design.md`
 - **THEN** `None` is written under `Open Questions` in `design.md`
 
 #### Scenario: Design changed after work was built on it [SCN-MFWTY9Z64MWK]

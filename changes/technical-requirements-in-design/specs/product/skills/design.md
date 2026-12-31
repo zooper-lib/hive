@@ -71,7 +71,6 @@ The skill SHALL call a design complete only when the entire change validates suc
 
 #### MODIFIED Scenario: Complete design [DELTA-TDJCMED6T0ZS]
 **Target:** SCN-E20JTY8M9A1W
-**Depends on:** DELTA-4JM1JDZKG0TD, DELTA-6TBK19GT7TZD
 
 **Before:**
 > - **WHEN** every requirement and scenario was taken through the decisions, each decision agrees with the project's guides and earlier decisions or departs from them openly, no decision departs from a living requirement that applies, as Work within the requirements that apply [REQ-2P20VMBN8240] says, it is clear how the behavior will be verified, and no question is open in `idea.md` or `design.md`

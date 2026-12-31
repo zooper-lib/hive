@@ -30,6 +30,7 @@ For example, consider a design session that ends without a new technical rule. W
 ### In the evaluation
 
 - **`TESTING-ROADMAP.md` does not map the new requirements yet.** It maps scenarios of the living specifications to cases, and these hold the new ones only since the closing. Which assertion carries which scenario is in `tasks.md` of the change, "Which assertion carries what".
+- **Where the coverage of scenarios that a change adds or alters is recorded is not said in one place** (found on 2026-12-31 in the change `apply-requirements-throughout-the-work`). `TESTING-ROADMAP.md` says under "Reassessed coverage" that each piece of work adds a subsection there. The last subsection by date is of 2026-12-30, and the changes `scenarios-where-they-capture-something` and `apply-requirements-throughout-the-work`, both of 2026-12-31, recorded their runs in `evals/results.md` alone. The cause was not investigated.
 - **The check of a grading session takes a text for a path.** `'..'` inside a grader's own Python counts as a path outside its folder (`_outside` in `tests/tooling/calibration.py`). The session was looked through by hand and counts. Similar false alarms are in [grading-method-follow-up](../grading-method-follow-up/idea.md).
 
 ## Set aside by the owner on 2026-12-25

@@ -6,14 +6,14 @@ What Hive's `fix` skill reliably achieves for one defect beyond what `specs/prod
 ## Requirements
 
 ### Requirement: A defect is corrected only against established behavior [REQ-Y70DC8QB0C3H]
-The skill SHALL establish what the software is expected to do before it corrects anything, and SHALL hand the defect over as a regular change as soon as the correction needs a decision.
+The skill SHALL establish what is expected of the software, its behavior or a technical property that a living requirement states, before it corrects anything, and SHALL hand the defect over as a regular change as soon as the correction needs a decision.
 
 #### Scenario: Expected behavior established [SCN-VXB93K4M7Z1S]
 - **WHEN** the living specifications, the project's knowledge, or the nature of the failure (a crash, a leak, a deadlock, an error handled wrongly) establish what is expected
 - **THEN** the defect is corrected here, whether or not a specification states the behavior
 
 #### Scenario: Expected behavior unclear, or the correction changes specified behavior [SCN-NWR2V3FBP488]
-- **WHEN** the expected business behavior needs clarification or a decision, the correction would change specified behavior, a significant technical decision is needed, or the complexity, risks or dependencies call for design or planning of their own
+- **WHEN** the expected business behavior needs clarification or a decision, the correction would change specified behavior or a living technical requirement, a significant technical decision is needed, or the complexity, risks or dependencies call for design or planning of their own
 - **THEN** nothing is corrected, and the defect is handed over as a change as soon as that is clear, also before the cause is established
 
 #### Scenario: Size decides nothing [SCN-JT7KFHG2WA94]
@@ -23,6 +23,11 @@ The skill SHALL establish what the software is expected to do before it corrects
 #### Scenario: Failure that belongs to a change being built [SCN-VD5KC5CGX9RG]
 - **WHEN** the failure belongs to a change that is still being implemented
 - **THEN** it is handled in that implementation and not as a defect
+
+#### Scenario: Departure from a living technical requirement [SCN-AFZ747W4GP3C]
+- **WHEN** the software departs from a living technical requirement
+- **THEN** that is a defect as a departure from established behavior is: the requirement establishes what is expected, and the departure is corrected here under the same conditions
+- **AND** what reproduces it is a check that shows the departure, one that can be run or, where none can, an inspection, as Verification by inspection [SCN-6JXZQGEVSZGE] says
 
 ### Requirement: No correction before the cause is known [REQ-X3WFDDDM84RY]
 The skill SHALL reproduce the failure, establish its cause, and correct it where it starts.

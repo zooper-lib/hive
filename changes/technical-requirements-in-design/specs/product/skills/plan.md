@@ -17,7 +17,6 @@
 
 ### Requirement: The plan covers the change [DELTA-DBE7FAMKXS89]
 **Target:** REQ-AKT6D9HQQ0YC
-**Depends on:** DELTA-PFJEZKK2KKDN, DELTA-HP13JPAQ7PR2
 
 **Before:** The skill SHALL plan all of the work the change needs: every requirement and scenario, every decision in `design.md`, and the verification of each behavior, of the living requirements that apply to the work, and of the whole.
 

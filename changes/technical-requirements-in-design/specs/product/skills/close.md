@@ -4,7 +4,6 @@
 
 ### Requirement: A change is consolidated only when every check holds [DELTA-8FXG7SJFFDV3]
 **Target:** REQ-MSVCTB3SX66Z
-**Depends on:** DELTA-XXNHGZQP8DW8, DELTA-HP13JPAQ7PR2
 
 **Before:** The skill SHALL consolidate only a change that is built and verified, whose evidence still holds and adequately covers the living requirements that apply to its work, whose specifications hold the behavior it agrees on, whose prerequisites are consolidated and whose deltas fit the living specifications.
 
@@ -13,7 +12,6 @@ The skill SHALL consolidate only a change that is built and verified, whose evid
 
 #### ADDED Scenario: New or changed obligation [DELTA-EWHT0SXD6W58]
 **Creates:** SCN-5NZMRNZ5DE02
-**Depends on:** DELTA-HP13JPAQ7PR2
 
 - **WHEN** a change introduces or changes an obligation of either kind
 - **THEN** a known discrepancy within that obligation's agreed scope or missing evidence for any part that How far the verification reaches [SCN-M1AMC19DJ3A7] covers blocks consolidation as Check that fails [SCN-5V9S377QFWGW] says

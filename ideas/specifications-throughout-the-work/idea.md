@@ -18,7 +18,7 @@ These observations give no failure rate across activities. [Statements that depa
 Decided by the owner on 2026-12-30, while exploring [technical specifications](../technical-specifications/idea.md), for product and technical specifications alike. The decisions moved to the changes that took them up:
 
 - **That every requirement makes its scope sufficiently clear:** `distinguish-product-and-technical-specifications`, closed on 2026-12-31. It stands in [Specifications](../../specs/product/specifications.md), `Scope of a requirement`.
-- **That the relevant requirements are considered whenever work affects them, that title and `Purpose` are the first level of finding specifications, that a specification is excluded only when it can reasonably be established that it is not relevant, and that no mandatory scope metadata is introduced:** the change `apply-requirements-throughout-the-work`, taken up on 2026-12-31.
+- **That the relevant requirements are considered whenever work affects them, that title and `Purpose` are the first level of finding specifications, that a specification is excluded only when it can reasonably be established that it is not relevant, and that no mandatory scope metadata is introduced:** `apply-requirements-throughout-the-work`, taken up and closed on 2026-12-31. It stands in [Activities](../../specs/product/skills/activities.md), `Requirements that apply to the work`, and in [Specifications](../../specs/product/specifications.md), `Title and Purpose of a specification`.
 
 The owner left the detailed mechanism, how it scales and how it is evaluated to this initiative. That change works them out for a collection of ordinary size. What stays here, by the [division into changes](../technical-specifications/idea.md#division-into-changes): large collections, and what passes from one activity to the next. The owner's concern about scale: reading the `Purpose` sections of a large collection again and again is already considerable.
 
@@ -35,7 +35,7 @@ Read on 2026-12-30.
 
 ## How a requirement comes to apply
 
-Proposed in the same discussion, not decided. The four routes by which a requirement comes to apply, and what follows from them for finding it, moved to the change `apply-requirements-throughout-the-work` on 2026-12-31. What concerns the size of a collection stays:
+Proposed in the same discussion, not decided. The four routes by which a requirement comes to apply, and what follows from them for finding it, moved to the change `apply-requirements-throughout-the-work` on 2026-12-31. That change is closed, and they can be read in its `idea.md` at commit `45cf79e`, under the same heading. What concerns the size of a collection stays:
 
 - An estimate from Hive's own averages, which need not be typical: 300 specifications would have `Purpose` sections of about 16,000 words together.
 - In a project with ten specifications the first level costs ten paragraphs. Whatever is added for large collections should cost a small one nothing.

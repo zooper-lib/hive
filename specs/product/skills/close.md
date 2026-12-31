@@ -36,7 +36,7 @@ The skill SHALL put the findings of the change to the user, and SHALL make sure 
 - **THEN** nothing is put to the user as lasting knowledge, and closing goes on
 
 ### Requirement: A change is consolidated only when every check holds [REQ-MSVCTB3SX66Z]
-The skill SHALL consolidate only a change that is built and verified, whose evidence still holds, whose specifications hold the behavior it agrees on, whose prerequisites are consolidated and whose deltas fit the living specifications.
+The skill SHALL consolidate only a change that is built and verified, whose evidence still holds and adequately covers the living requirements that apply to its work, whose specifications hold the behavior it agrees on, whose prerequisites are consolidated and whose deltas fit the living specifications.
 
 #### Scenario: Check that fails [SCN-5V9S377QFWGW]
 - **WHEN** one of these checks fails
@@ -54,6 +54,12 @@ The skill SHALL consolidate only a change that is built and verified, whose evid
 #### Scenario: Task with a Reopened line [SCN-7E2DT8X828AP]
 - **WHEN** a task of the change has a `Reopened:` line, also when its box is ticked and it has an `Evidence:` line as well
 - **THEN** the change is not built and verified, as `Reopened line on a task` [SCN-HK2PX3C0147Q] says: nothing is consolidated or deleted, the user is told which task it is, and Hive's `implement` skill is recommended
+
+#### Scenario: Evidence and the requirements that apply [SCN-BK3S58D7JCRR]
+- **WHEN** a change is about to be consolidated
+- **THEN** the skill establishes which living requirements apply to the work of the change, also those the change did not write, as Requirements that apply to the work [REQ-2ASGVPZZM1TV] says, and that the evidence of the change adequately covers them, as Conformance is shown [REQ-CD8DH6NNXTER] requires, and still holds
+- **AND** it does not repeat the entire verification of the implementation for that
+- **AND** where the evidence does not cover a requirement that applies, the check fails, as Check that fails [SCN-5V9S377QFWGW] says
 
 ### Requirement: Closing is one operation [REQ-BAMDVD6JZH4K]
 The skill SHALL work out and confirm every modification before making any, SHALL put the repository back as it was when one fails, and SHALL tell the user exactly what is not as it was where that cannot be done.

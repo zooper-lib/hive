@@ -1,7 +1,7 @@
 # Implementation planning (plan) [SPEC-K57HQC02N7VR]
 
 ## Purpose
-What Hive's `plan` skill reliably achieves for one change beyond what `specs/product/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: tasks that a fresh session can carry out, in order, each with a check that could fail, covering every requirement and every technical decision of the change, as `tasks.md`.
+What Hive's `plan` skill reliably achieves for one change beyond what `specs/product/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: tasks that a fresh session can carry out, in order, each with a check that could fail, covering every requirement and every technical decision of the change and the living requirements that apply to its work, as `tasks.md`.
 
 ## Requirements
 
@@ -35,7 +35,7 @@ The skill SHALL plan only on behavior and technical decisions that are settled, 
 - **THEN** it can be planned on what the prerequisite will provide, and the user is told what has to be built or closed first
 
 ### Requirement: The plan covers the change [REQ-AKT6D9HQQ0YC]
-The skill SHALL plan all of the work the change needs: every requirement and scenario, every decision in `design.md`, and the verification of each behavior and of the whole.
+The skill SHALL plan all of the work the change needs: every requirement and scenario, every decision in `design.md`, and the verification of each behavior, of the living requirements that apply to the work, and of the whole.
 
 #### Scenario: Coverage [SCN-60RM2SPFWHWS]
 - **WHEN** the plan is complete
@@ -48,6 +48,11 @@ The skill SHALL plan all of the work the change needs: every requirement and sce
 #### Scenario: Change that needs no plan [SCN-32ZPE0P56GGB]
 - **WHEN** building and verifying the change is a trivial step
 - **THEN** the user is told so, and no `tasks.md` is written
+
+#### Scenario: Requirement that applies and that the change did not write [SCN-DC7A7P7A002B]
+- **WHEN** a living requirement of either kind applies to the work of the change, and the change did not write it
+- **THEN** the tasks keep to it, as Work within the requirements that apply [REQ-2P20VMBN8240] requires, and the plan holds a check that would fail if the work, or what it affects in components it does not change, departed from it, as Conformance is shown [REQ-CD8DH6NNXTER] requires
+- **AND** that check is examined as every other, as Check examined before it is written [SCN-PAWC84KTH8TY] says
 
 ### Requirement: Tasks can be carried out without the conversation [REQ-EW4H9EMZJ7XA]
 The skill SHALL write tasks that somebody who took no part in the discussion can carry out in a fresh session.

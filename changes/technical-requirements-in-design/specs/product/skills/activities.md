@@ -6,7 +6,6 @@
 
 #### MODIFIED Scenario: Conflict that only a changed requirement resolves [DELTA-M4Z2GYEZBAYK]
 **Target:** SCN-Y175WSAGAR18
-**Depends on:** DELTA-6TBK19GT7TZD
 
 **Before:**
 > - **WHEN** only a change to a living technical requirement would resolve the conflict
@@ -19,7 +18,6 @@
 
 #### MODIFIED Scenario: Change to a requirement that the user has authorized [DELTA-41KEFQ211TJJ]
 **Target:** SCN-CNZ5469PWRD1
-**Depends on:** DELTA-6TBK19GT7TZD
 
 **Before:**
 > - **WHEN** the user has explicitly authorized changing the requirement
@@ -33,7 +31,6 @@
 
 #### MODIFIED Scenario: The rest of the software [DELTA-KPV2BX355ASE]
 **Target:** SCN-3Y4FWDC08WET
-**Depends on:** DELTA-6TBK19GT7TZD
 
 **Before:**
 > - **WHEN** an activity holds work against the requirements that apply
@@ -45,7 +42,6 @@
 
 #### ADDED Scenario: Existing software conflicts with a proposed obligation [DELTA-RED0VEVJMX99]
 **Creates:** SCN-K1HC6B8AGJ9V
-**Depends on:** DELTA-6TBK19GT7TZD
 
 - **WHEN** an activity proposes a new or changed obligation of either kind
 - **THEN** it examines the existing implementation for discrepancies wherever that new or changed obligation would apply
@@ -55,7 +51,6 @@
 
 #### ADDED Scenario: Separate migration [DELTA-4A6BWGJB6H4C]
 **Creates:** SCN-DCA1R2AA4ARP
-**Depends on:** DELTA-6TBK19GT7TZD
 
 - **WHEN** the user chooses a separate migration to introduce the obligation
 - **THEN** the current change leaves that obligation out of its deltas and the separate artifact preserves decisions already made, their intended scope, established rationale and known discrepancies
@@ -65,7 +60,6 @@
 
 #### ADDED Scenario: Discrepancy kept in the current change [DELTA-TRZARYX2DKKG]
 **Creates:** SCN-ZQ40FP2NCSZ4
-**Depends on:** DELTA-6TBK19GT7TZD, DELTA-HP13JPAQ7PR2
 
 - **WHEN** the user chooses to resolve a discrepancy in the current change
 - **THEN** the work and its verification are accounted for in the change, including when the discrepancy comes to light during implementation
@@ -73,7 +67,6 @@
 
 #### ADDED Scenario: Narrower obligation first [DELTA-CZM9ED9QSK6N]
 **Creates:** SCN-5KHS6WEY9JK8
-**Depends on:** DELTA-6TBK19GT7TZD
 
 - **WHEN** the user chooses to establish a narrower obligation first
 - **THEN** the requirement itself states the agreed boundary as Scope of a requirement [REQ-VSVHH38HVH9C] requires, and the narrower scope must still be verified in full for the obligation being introduced
@@ -134,7 +127,6 @@
 
 ### Requirement: Conformance is shown [DELTA-JG9FMBGES84K]
 **Target:** REQ-CD8DH6NNXTER
-**Depends on:** DELTA-HP13JPAQ7PR2
 
 **Before:** The verification of work SHALL show that the work conforms to every living requirement that applies to it, also one the change did not write, and SHALL cover all effects of the work, including its indirect effects on components it does not change.
 
@@ -143,7 +135,6 @@ Verification SHALL show conformance to every living requirement that applies to 
 
 #### MODIFIED Scenario: How far the verification reaches [DELTA-PTR00KH6SPRZ]
 **Target:** SCN-M1AMC19DJ3A7
-**Depends on:** DELTA-HP13JPAQ7PR2
 
 **Before:**
 > - **WHEN** the scope of a requirement reaches beyond the work
@@ -160,7 +151,6 @@ Verification SHALL show conformance to every living requirement that applies to 
 
 #### ADDED Scenario: Meaning changes through a scenario or a reference [DELTA-48NYT2TC2GCH]
 **Creates:** SCN-JZA3ABGNEPCW
-**Depends on:** DELTA-HP13JPAQ7PR2
 
 - **WHEN** an activity assesses the effects of a change to a requirement, including through a scenario or a rule incorporated by a binding reference
 - **THEN** verification follows the change in meaning even where the requirement's own statement is untouched, across both kinds of intent
@@ -168,21 +158,18 @@ Verification SHALL show conformance to every living requirement that applies to 
 
 #### ADDED Scenario: Editorial change [DELTA-RY1GXZF13YPG]
 **Creates:** SCN-G4QXC0H0C97T
-**Depends on:** DELTA-HP13JPAQ7PR2
 
 - **WHEN** only the wording changes and every obligation keeps its meaning
 - **THEN** the edit alone calls for no additional verification of the implementation
 
 #### ADDED Scenario: Relaxation or removal [DELTA-YP96QHXDN3GS]
 **Creates:** SCN-YQP8XHMT1P55
-**Depends on:** DELTA-HP13JPAQ7PR2
 
 - **WHEN** a change relaxes or removes an obligation
 - **THEN** its actual consequences and the obligations that remain determine what needs verification, and no check demands conformance to the part that ceased to apply
 
 #### ADDED Scenario: Nothing yet in scope [DELTA-64M3NC4TM746]
 **Creates:** SCN-Y5C7BS31J2BK
-**Depends on:** DELTA-HP13JPAQ7PR2
 
 - **WHEN** a change introduces or changes an obligation
 - **THEN** its evidence says what fell within scope and what was examined
@@ -192,7 +179,6 @@ Verification SHALL show conformance to every living requirement that applies to 
 
 #### MODIFIED Scenario: State that is read [DELTA-HKND65T3H617]
 **Target:** SCN-T3GTSDSNFG2X
-**Depends on:** DELTA-5HW41SWKY2Z9, DELTA-J3VMJ0JM8V10
 
 **Before:**
 > - **WHEN** a specification is read for a change after it was found
