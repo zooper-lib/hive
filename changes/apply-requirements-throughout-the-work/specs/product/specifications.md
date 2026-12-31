@@ -2,7 +2,6 @@
 
 ## MODIFIED Purpose [DELTA-ZMK4WDT1PKJR]
 **Target:** SPEC-7KE8DAHD7Z6P
-**Depends on:** DELTA-GP8QKMWGZF1X
 
 **Before:** What a specification in Hive is, which two kinds of intent the specifications state and what makes a statement a requirement, how the two collections in `specs/` are organized and grow, how their elements are identified and refer to each other, what a change to them has to state, and what a scenario and a rationale are for. It holds for every activity that writes specifications; the specification of a single skill states only what is distinct to it.
 

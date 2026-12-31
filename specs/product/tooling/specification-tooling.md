@@ -43,7 +43,7 @@ The tooling SHALL report every way in which a delta specification of a change do
 - **THEN** each of these is reported
 
 #### Scenario: Malformed operation [SCN-V9HVN38EPGDJ]
-- **WHEN** an operation lacks its ID, its target, what it introduces, its `Before`, its `After` or the reason for a removal, whichever it needs, or an added requirement lacks a normative statement or a scenario
+- **WHEN** an operation lacks its ID, its target, what it introduces, its `Before`, its `After` or the reason for a removal, whichever it needs, or an added requirement lacks a normative statement
 - **THEN** each of these is reported with the operation
 
 #### Scenario: Identity that is not valid [SCN-W076QBAMTSW6]
@@ -116,6 +116,10 @@ The tooling SHALL report every way in which a delta specification of a change do
 - **THEN** the delta does not fit, and the reference is reported with the operation and the element it leads to
 - **AND** a reference in the `Reason` of a removal is not judged by this, and is checked as Reference in the reason of a removal [SCN-M1SSMGE74CHM] says, with nothing left out
 - **AND** such a reference that was there before, in text the delta does not rewrite, does not keep it from fitting and is reported when the whole collection is checked
+
+#### Scenario: Requirement without a scenario [SCN-2D821HF8KZKV]
+- **WHEN** a delta adds a requirement that has no scenario, removes the last scenario of a requirement, or alters a requirement that has none
+- **THEN** that is a valid state, as Scenarios of a requirement [REQ-QVXMRWYFWKF3] allows: it is neither reported as a problem nor mentioned, and the delta fits where nothing else keeps it from fitting
 
 ### Requirement: Projected state [REQ-8PEBC2WXK94F]
 The tooling SHALL validate a delta against the living specification with the deltas of the change's declared prerequisites carried out, each prerequisite's own prerequisites first, and SHALL count no other pending change.
@@ -215,6 +219,7 @@ The tooling SHALL write back unchanged every part of a living specification that
 - **WHEN** a delta adds requirements and adds scenarios to an existing requirement
 - **THEN** the added requirements follow the last requirement of the specification, in the order the delta lists them
 - **AND** the added scenarios follow the last scenario of their requirement, in the order the delta lists them
+- **AND** where the requirement has no scenario, they follow its statement, its `**References:**` list and its rationale
 
 #### Scenario: Shape of what is rewritten [SCN-5N2H2YH1Y7B1]
 - **WHEN** an operation rewrites a statement, a rationale, the steps of a scenario or the Purpose, or adds a requirement or scenario
@@ -477,6 +482,10 @@ The tooling SHALL check the living specifications and all pending changes togeth
 #### Scenario: Reference from a product specification to a technical one [SCN-9534AVN4D79R]
 - **WHEN** a living specification below `specs/product/` refers to an element that stands below `specs/technical/`
 - **THEN** the reference is reported with the file, the place and the element it leads to
+
+#### Scenario: Requirement without a scenario [SCN-SSSVYAKNH4KS]
+- **WHEN** a requirement of a living specification has no scenario
+- **THEN** that is a valid state, as Scenarios of a requirement [REQ-QVXMRWYFWKF3] allows: it is neither reported as a fault nor mentioned, and it holds up no change
 
 ### Requirement: References [REQ-MP1NB599D9WK]
 The tooling SHALL resolve references by ID wherever the element stands, and SHALL list on request what an element refers to and where it is referred to.

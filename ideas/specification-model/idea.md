@@ -79,7 +79,7 @@ Decided with it (owner, 2026-12-16):
 
 Decided by the owner on 2026-12-30, while exploring [technical specifications](../technical-specifications/idea.md): examining every requirement for relevant scenarios is mandatory, and having at least one scenario is not. It changes the shared specification model for both kinds and belongs to none of the three changes above.
 
-Taken up on 2026-12-31 as the change `scenarios-where-they-capture-something`. The decision, what it touches and its two open questions moved into that change's `idea.md`.
+Taken up on 2026-12-31 as the change `scenarios-where-they-capture-something`. The decision, what it touches and its two open questions moved into that change's `idea.md`. The change was closed on the same day: the rule stands in `Scenarios of a requirement` in [Specifications](../../specs/product/specifications.md), and the rest can be read in its folder at commit `54ca1b5`.
 
 ## Open Questions
 
