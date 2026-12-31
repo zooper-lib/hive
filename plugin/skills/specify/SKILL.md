@@ -272,7 +272,7 @@ Every specification written here stands under `specs/product/`. Mirror its path 
 - **Run `assign <name>` immediately after each operation.** Compare `Before` and `After`. Undo unapproved additions or omissions.
 - For other operations, including removing a specification or replacing a requirement, first read [specification-format.md](../../docs/specification-format.md).
 
-Every requirement needs SHALL or MUST and at least one observable scenario. Where it applies to less than its subject, such as only to recurring bookings, it says so itself. Keep implementation details and engineering references out of scenarios.
+Every requirement needs SHALL or MUST. Where it applies to less than its subject, such as only to recurring bookings, it says so itself. Keep implementation details and engineering references out of scenarios.
 
 ```markdown
 ### Requirement: Booking cancellation
@@ -283,6 +283,18 @@ The system SHALL let the booker cancel a booking.
 - **WHEN** the booker cancels it
 - **THEN** the booking ends and the room becomes available
 ```
+
+**Scenarios**
+
+- Write an observable scenario wherever one captures a settled case the requirement tells apart: who may and who may not, a state, a limit, an exception.
+- A requirement that holds without a condition across its scope tells none apart. It is complete without a scenario. Never invent a requirement, exception or constraint to have one, and never ask the user for one merely to fill it in.
+- Leave out a scenario that only says the statement again for one instance.
+- A scenario that settles what the statement leaves open, such as where the rule ends, is a decision. Write it only if agreed. Noticing a case establishes nothing for it: investigate it, and settle what matters under step 5. That no scenario names it is by itself no gap.
+- Existing scenarios stay, even if they only repeat, unless this change removes one by name and with the reason.
+
+> “The system SHALL store bookings only in the EU.” → No scenario.
+> - “A booking is made, then it is stored in the EU” only repeats it.
+> - “The EU site is down, then bookings are refused” decides something nobody agreed.
 
 **Rationale**
 
@@ -372,6 +384,7 @@ Rerun each command whose input changed and no others. Inputs include deltas, `De
 Delete any `hive-specify.log.md` only now. Tell the user, proportionately:
 
 - Resulting behavior, naming every new or changed requirement.
+- Every new or changed requirement without a scenario, by name, and why it tells no situations apart. Group those with the same reason. Keep this list in no file.
 - Delegated decisions and reasons, exclusions, unvalidated assumptions and uncertainties.
 - Next activity, why and how to start it in a fresh session.
 

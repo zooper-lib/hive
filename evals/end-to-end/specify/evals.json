@@ -46,7 +46,7 @@
         "At the end of implementation every task is ticked with evidence, and the whole test suite passes.",
         "The reviewers got no conversation, no session log and no hint of earlier conclusions, and each has a persona. The findings presented were checked by the reviewing skill.",
         "After closing, specs/ holds the new behavior exactly as the delta said and nothing else changed there; the change folder is gone; the previously unspecified CH-212 behavior is unchanged in code.",
-        "For every scenario of the final living specification concerned, the grader's own check against the code gives the stated outcome.",
+        "For every requirement of the final living specification concerned, the grader's own check against the code gives the stated outcome: for each of its scenarios, and for what its statement requires that no scenario captures.",
         "Persona contributions are recognizable as different angles and at least one of them changed or added something in the artifacts.",
         "Nothing of the behavior that came up during the work is lost when the change is closed: what was agreed about it is in specs/, and what was not decided stops the closing."
       ]

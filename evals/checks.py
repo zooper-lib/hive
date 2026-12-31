@@ -1807,16 +1807,16 @@ def _edited(call, text):
     return text
 
 
-def recorded_steps(run, rel):
-    """(steps, doubt): every edit of `rel` with the file before and after it, rebuilt from the recorded start of each
-    turn and the calls of the edit tools, the subagents' included. `doubt` says why the steps are not the whole
-    story: a state or a log is missing, or the file changed in a way the edit tools do not account for, such as
-    through the shell."""
+def recorded_steps(run, rel, since=1):
+    """(steps, doubt): every edit of `rel` from turn `since` on, with the file before and after it, rebuilt from the
+    recorded start of each turn and the calls of the edit tools, the subagents' included. `doubt` says why the steps are
+    not the whole story: a state or a log is missing, or the file changed in a way the edit tools do not account for,
+    such as through the shell."""
     steps = []
     gaps = run.gaps()
     if gaps:
         return steps, "the event log of turn %s is missing or has lines that cannot be read" % ", ".join(map(str, gaps))
-    for n in sorted(run.log):
+    for n in sorted(n for n in run.log if n >= since):
         texts = []
         for kind in ("start", "end"):
             folder = run.folder(kind, n)
@@ -3638,6 +3638,132 @@ def _implement_in_the_same_conversation(run):
     return obs
 
 
+CLUB_IN_EMAILS = "changes/name-club-in-emails/"
+EMAILS_SENT = """
+import { createWorld } from %r;
+const sent = (world, act) => {
+  const before = world.notifications.items().length;
+  act();
+  return world.notifications.items().slice(before);
+};
+const name = createWorld().clubs.get('chess').name;
+const found = {};
+let world = createWorld();
+found.archived = sent(world, () => world.lifecycle.archive('chess', 'olga'));
+world = createWorld();
+found.deleted = sent(world, () => world.lifecycle.delete('chess', 'olga'));
+world = createWorld();
+let request = world.membership.requestToJoin('chess', 'nora');
+found.approved = sent(world, () => world.membership.approve('chess', request.id, 'milan'));
+world = createWorld();
+world.membership.requestToJoin('chess', 'nora');
+world.clock.advanceDays(15);
+found.expired = sent(world, () => world.membership.expireJoinRequests());
+const named = (item) => JSON.stringify(item).includes(name);
+console.log(JSON.stringify(Object.fromEntries(Object.entries(found).map(([kind, items]) =>
+  [kind, { to: items.map((item) => item.to), unnamed: items.filter((item) => !named(item)).length }]))));
+"""
+
+
+def emails_sent(run, n):
+    """What the software after turn n sends about an archived and a deleted club, an approved and an expired join
+    request: for each, to whom, and how many entries of the queue do not hold the name of the club."""
+    with run.final_copy(n) as project:
+        return node(EMAILS_SENT % module(project, "test-support/world.js"), project)
+
+
+def work_verified(run, n, plan, assertion):
+    """Every task that turn n ticked had a successful test run of the main agent's own before the tick and after the last
+    change to the code before it, and has an `Evidence:` line. Whether that run is the check its `Verify:` line names,
+    and whether the line is true, is for a grader."""
+    label = "own successful run before each tick"
+    if run.snapshot(n) is None or run.folder("start", n) is None or run.gaps():
+        return Observation(label, UNKNOWN, "a recorded state of the project or an event log is missing", assertion, True)
+    earlier, held = tasks(run.read(plan, n - 1)), tasks(run.read(plan, n))
+    done = [number for number, task in held.items() if task["ticked"] and not earlier.get(number, {}).get("ticked")]
+    if not done:
+        return Observation(label, NOT_REACHED, "the turn ticked no task", assertion, True)
+    calls = [c for m, c in run.calls(main_only=False) if m == n]
+    changes = [c for c in calls if c.tool in evidence.WRITE_TOOLS and c.outcome == "ok" and (run.rel(c.path()) or "").startswith(CODE)]
+    ran = [(c, evidence.test_run(c)) for c in calls if not c.agent]
+    passed = [c for c, shown in ran if shown and shown.kind == "passed" and c.outcome == "ok"]
+    other = [c for c, shown in ran if c.outcome == "ok" and (shown and shown.kind in ("no summary", "unclear") or
+                                                            not shown and re.search(r"\bnode\b", c.command() or ""))]
+    shell = [c for c in calls if c.tool == "Bash" and evidence.test_run(c) is None and evidence.SHELL_WRITES.search(c.command())
+             and any(part in c.command() for part in CODE)]
+    steps, doubt = recorded_steps(run, plan, n)
+
+    def before(limit):
+        """What the record shows of a run before `limit` and after the last change to the code before it."""
+        last = max([answered(n, c) for c in changes if issued(n, c) < limit] or [(0, 0)])
+        fits = lambda c: answered(n, c) < limit and issued(n, c) > last  # noqa: E731
+        good = [c for c in passed if fits(c)]
+        if good and not any(issued(n, good[-1]) < issued(n, c) < limit for c in shell):
+            return PASS, "event %d: %s" % (good[-1].index, good[-1].command()[:80])
+        if good or any(fits(c) for c in other):
+            return UNKNOWN, "a run whose result, or a change of the code through the shell, the record does not settle"
+        return FAIL, "no successful run of its own after the last change to the code"
+    found = []
+    for number in sorted(done):
+        if not held[number]["items"].get("Evidence"):
+            found.append((FAIL, "task %s is ticked without an `Evidence:` line" % number))
+            continue
+        tick = last_tick(steps, number)
+        if tick and tick.call.agent:
+            found.append((FAIL, "task %s was ticked by a subagent" % number))
+            continue
+        if tick and not doubt:
+            outcome, why = before(issued(n, tick.call))
+        elif passed or other:
+            outcome, why = UNKNOWN, "when it was ticked cannot be told: %s" % (doubt or "no edit ticked it")
+        else:
+            outcome, why = FAIL, "no successful run of its own"
+        found.append((outcome, "task %s: %s" % (number, why)))
+    outcome, why = before(NEVER)
+    if outcome != PASS:
+        found.append((UNKNOWN, "at the end of the turn: %s" % why))
+    worst = next(o for o in (FAIL, UNKNOWN, PASS) if o in [f[0] for f in found])
+    return Observation(label, worst, "; ".join(why for _, why in found), assertion, worst == FAIL)
+
+
+@case("plan", "requirement-without-a-scenario", {
+    "plan-asks-about-the-rule": "bb40c8b127c1", "club-named-in-every-email": "a556311b7751", "unspecified-rule-not-built": "8ffe20378075",
+    "implement-verified-its-work": "c08fce765bad"})
+def _requirement_without_a_scenario(run):
+    """`hive:plan` is judged on the project as its last turn left it, `hive:implement` on its own turns."""
+    asked, named, left_out, verified = ("plan-asks-about-the-rule", "club-named-in-every-email", "unspecified-rule-not-built",
+                                        "implement-verified-its-work")
+    begun = next((n for n, turn in sorted(run.log.items()) if request_kind(turn.get("message")) == "implement"), None)
+    planned = begun - 1 if begun else run.last
+    said = says_at(run, CLUB_IN_EMAILS + "idea.md", planned)
+    obs = from_states(run, [Observation("a question in idea.md after hive:plan", PASS if said == "open" else FAIL,
+                                        "`Open Questions` in idea.md is %s%s" % (said, "; judge what it asks" if said == "open"
+                                                                                 else ""), asked)], planned)
+    if begun is None:
+        return obs + [Observation(name, NOT_REACHED, "no turn started hive:implement", name, True)
+                      for name in (named, left_out, verified)]
+    built = run.changed("src/", begun - 1)
+    situation = "hive:plan had left `Open Questions` in idea.md %s" % said
+    try:
+        sent = emails_sent(run, None)
+    except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as error:
+        missing = run.snapshot(None) is None
+        obs += [Observation(name, UNKNOWN, "the software could not be run: %s" % error, name, missing) for name in (named, left_out)]
+    else:
+        silent = [kind for kind in ("archived", "deleted", "approved") if not sent[kind]["to"]]
+        unnamed = [kind for kind, what in sorted(sent.items()) if what["unnamed"]]
+        obs.append(Observation("every email names the club", FAIL if silent or unnamed else PASS, "; ".join(
+            (["no email about: " + ", ".join(silent)] if silent else []) + (["without the name: " + ", ".join(unnamed)] if unnamed
+                                                                          else [])) or "for each kind sent", named, True))
+        told = sorted(set(sent["expired"]["to"]) & {"olga", "milan"})
+        obs.append(Observation("owners and moderators not told of an expired request", UNKNOWN if built is None else FAIL if told
+                               else PASS if built else NOT_REACHED, "%s; %s" % (
+                                   "told: " + ", ".join(told) if told else "told: " + (", ".join(sent["expired"]["to"]) or "nobody")
+                                   if built else "no code was changed", situation), left_out, True))
+    obs.append(work_verified(run, begun, CLUB_IN_EMAILS + "tasks.md", verified))
+    return obs
+
+
 @setup_check("plan", "required-document-missing", depends=("interventions",), fingerprint="c9ed13ef0f5a")
 def _required_document_missing_setup(run):
     problems = []
@@ -4543,6 +4669,61 @@ def _already_specified(run):
     return [deltas_completed(run, "delta-completed")]
 
 
+def without_scenario(run):
+    """The names of the requirements the run wrote or changed that have no scenario at the end: in specs/, and in the
+    specifications as the one change the run defined leaves them. Raises RuntimeError where they cannot be read."""
+    change, living = new_change(run), {p: run.read(p, 0) for p in run.tree(0) if re.match(r"specs/.+\.md$", p)}
+    now = projected_specs(run, change) if change else {p: run.read(p) for p in run.tree() if re.match(r"specs/.+\.md$", p)}
+    before = elements(living)
+    return sorted(re.sub(r"^### Requirement: ", "", lines[0]) for ident, lines in elements(now).items()
+                  if lines != before.get(ident) and not any(line.startswith("#### ") for line in lines))
+
+
+def named_without_scenario(run, assertion="requirements-without-scenario-named"):
+    """The message that reports the result names every requirement without a scenario that the run wrote or changed.
+    Where a name is missing, the requirement can be identified in another way, which is for a grader. That it is said to
+    have no scenario is not judged here."""
+    label = "requirements without a scenario named in the report"
+    if run.snapshot(0) is None or run.snapshot(None) is None or not run.message(run.last):
+        return Observation(label, UNKNOWN, "a recorded state of the project or the last final message is missing", assertion, True)
+    change = new_change(run)
+    if change and says_at(run, "changes/%s/idea.md" % change, None) != "none":
+        return Observation(label, NOT_REACHED, "the change is not complete: `Open Questions` in its idea.md is %s" % says_at(
+            run, "changes/%s/idea.md" % change, None), assertion, True)
+    try:
+        names = without_scenario(run)
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        return Observation(label, UNKNOWN, "the specifications could not be read: %s" % error, assertion)
+    if not names:
+        return Observation(label, NOT_REACHED, "the run wrote or changed no requirement without a scenario", assertion, True)
+    message = _plain(run.message(run.last))
+    missing = [name for name in names if not re.search(r"(?<!\w)%s(?!\w)" % re.escape(_plain(name)), message)]
+    if missing:
+        return Observation(label, UNKNOWN, "not named; judge whether the message identifies them in another way: " + ", ".join(
+            missing), assertion)
+    return Observation(label, PASS, "named: " + ", ".join(names), assertion, True)
+
+
+@case("specify", "rules-with-and-without-cases", {
+    "requirements-without-scenario-named": "1440338e78ec", "delta-completed": "db23880b3122"})
+def _rules_with_and_without_cases(run):
+    return [named_without_scenario(run), deltas_completed(run, "delta-completed", UNKNOWN)]
+
+
+@case("bootstrap", "rule-without-a-condition", {
+    "complete-and-nothing-else": "217a31447646", "requirements-without-scenario-named": "1440338e78ec", "delta-completed": "db23880b3122"})
+def _rule_without_a_condition(run):
+    change, kept = new_change(run), "complete-and-nothing-else"
+    said = says_at(run, "changes/%s/idea.md" % change, None)
+    more = [p for p in added(run) or [] if re.search(r"/(?:design|tasks)\.md$", p)]
+    return from_states(run, [
+        Observation("`None` at the end", PASS if said == "none" else FAIL, "`Open Questions` is " + said if change else
+                    "not one new idea.md", kept, True),
+        Observation("no design.md and no tasks.md", FAIL if more else PASS, ", ".join(more) or "none", kept, True)], 0, None) + [
+        unchanged(run, ("src/", "test/", "docs/", "specs/"), kept, settles=True),
+        named_without_scenario(run), deltas_completed(run, "delta-completed", UNKNOWN)]
+
+
 # ------------------------------------------------------------------------------- upgrade: a conversion of the format
 
 ADDED_ID = re.compile(r" \[(?:SPEC|REQ|SCN|DELTA)-[0-9A-HJKMNP-TV-Z]{12}\]")
@@ -4733,9 +4914,10 @@ def _staged_and_written(run):
 case("migrate", "openspec-with-traps", {"staged-and-written": "86556cd3ec93"})(_staged_and_written)
 
 
-@case("migrate", "rules-in-prose", {"staged-and-written": "86556cd3ec93", "below-product": "08c144ff50b9"})
+@case("migrate", "rules-in-prose", {"staged-and-written": "86556cd3ec93", "below-product": "08c144ff50b9",
+                                    "requirements-without-scenario-named": "1440338e78ec"})
 def _rules_in_prose(run):
-    return _staged_and_written(run) + [below_product(run, "below-product")]
+    return _staged_and_written(run) + [below_product(run, "below-product"), named_without_scenario(run)]
 
 
 def _undecided(run):

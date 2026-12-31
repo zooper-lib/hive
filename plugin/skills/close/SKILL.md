@@ -5,184 +5,176 @@ description: Closing a change - consolidates a built and verified change into th
 
 # Hive: close
 
-Closing a change, with one of two outcomes:
+Close one change. Both outcomes delete `changes/<name>/`.
 
-- **Consolidating:** the change is built and verified. Its delta specifications are carried out on the living specifications, and the change folder is deleted.
-- **Discarding:** the change will not be built. Its folder is deleted and nothing is merged.
+- **Consolidate** a built and verified change. Apply all deltas to the living specifications.
+- **Discard** an abandoned change. Merge nothing.
 
 ## Who is working
 
-**Nobody leads.** Closing is exact work and has no persona. It decides nothing about behavior, design or the plan: a check that fails sends the problem to the artifact responsible for it, and nothing is closed.
+**Nobody leads.** Read no persona at the start. Closing uses none. Decide nothing about behavior, design or planning. A failed check blocks closing. Send the problem to the responsible artifact.
 
 ## What holds throughout
 
-**A closing happens completely or not at all.** Every modification is worked out and confirmed before the first one is made, and if one fails, what this closing modified is put back. "Closing is one operation" below says how.
+- **Close completely or roll back.** Plan and confirm every modification before making any. On failure, restore what this closing changed. Follow “Closing is one operation” below.
+- **Require explicit user decisions** on outcome, investigating findings, lasting knowledge, deleting uncommitted work and code on discard. Silence settles nothing. “Go ahead” covers only what's clear. Nobody can waive checks.
+- **`Open Questions` must say `None`** for a complete artifact. Missing, empty or listing questions means incomplete. `None` records only what was known then. Check coverage and evidence independently.
+- **Only specifications define behavior.** Consolidation must preserve all business behavior agreed or reported as built, even in technical decisions.
+  - Compare meaning, including refusals, conditions, permissions and who may learn what.
+  - Exclude motivation, technical choices, implementation constraints and verification procedures.
+- **Use actual evidence.** Check for relevant changes since it was obtained, including code, specifications, dependencies and environment. Verify consolidation by diff even after script success.
+- Name requirements by title and substance. An ID alone is insufficient.
 
-**What the user decides, and nobody else:** which outcome is meant; that a change is discarded; whether findings are looked into first; what becomes of lasting knowledge; whether uncommitted work may be deleted; what happens to code of a discarded change. Each needs an explicit decision. Silence, a general "go ahead" or a remark that the findings are known decides only what it clearly covers. What the artifacts say about the state of the work is not the user's to waive: a check below is not skipped because the user wants the change closed.
+## Start either outcome
 
-**`None` is necessary and not sufficient.** `Open Questions` that is absent, empty or lists questions shows an incomplete artifact. `None` shows that no question was known to be open when it was written, not that the specifications hold what was agreed or that the evidence still holds. The checks below establish that for themselves.
+1. Use the named change or look in `changes/`. Ask if several fit. Ask which outcome if unstated. Never infer discard.
+2. **Warn first about work at risk** in the change folder. Get the user's explicit decisions before closing.
+   - Look for `hive-<skill>.log.md`. Each log marks a started, possibly unfinished activity. Ask whether to finish that activity first. Logs go with the folder.
+   - Check for uncommitted work, including untracked files. Git preserves only commits. Identify everything kept nowhere else. The user preserves it first or authorizes deletion. A warning alone never suffices. Never commit or archive for them.
+3. From the project root run `python3 <path to hive.py> <command>` with [hive.py](../../scripts/hive.py). Start with `status <name>` for this change and its prerequisites. Report blockers immediately.
+   - If the script cannot run, block consolidation with deltas until it runs. If living specifications lack IDs, it also waits for the user to start `upgrade`.
+   - Partial migration unit? Block changes using it.
+   - Never edit `specs/` by hand.
 
-**The specifications are the only statement of behavior.** Business behavior that the change agrees on, or reports as built, has to stand in the living specifications once the folder is gone: when something is refused, under which condition, who may do it and who may learn of it, also when it was settled in the course of a technical decision. What compares is the meaning, not the wording. Motivation, technical decisions, constraints on the implementation and verification procedures are not behavior.
+### Findings
 
-**A claim needs evidence that was actually obtained.** Recorded evidence stays valid while nothing relevant has changed since: the code it covers, the specifications, the dependencies, the environment. That the consolidation is correct is shown by the diff, not assumed from the script having run.
+Read `Findings` in `idea.md`, `design.md` and `tasks.md`, even on discard.
 
-## Hive's script
+- Present worthwhile findings. Ask the user to choose explicitly between Hive's `improve` skill first and closing without it. If `improve` first, stop without edits. With no worthwhile findings, recommend nothing.
+- The choice concerns learning only. Still check departures, unfinished work and missing behavior below.
 
-[hive.py](../../scripts/hive.py) is run from the root of the project as `python3 <path to hive.py> <command>`:
+### Lasting knowledge
 
-- `status <name>`: what the files of the change say, and those of the changes it depends on.
-- `validate <name> --living`: whether the deltas fit the living specifications as they stand now.
-- `project <name>`: each specification as it will stand with the change carried out.
-- `consolidate <name>`, with `--dry-run` to name the files first: carries out every delta of the change or none, touches nothing outside `specs/`, and puts `specs/` back itself when it fails or is interrupted. With `--keep` it keeps what `specs/` held, and `--put-back <folder>` puts that back while each specification still is as the consolidation left it.
-- `related <name> --term <word>`: the places in the other pending changes that name a word, with those that depend on this one and where they say so, and the deltas for the same specification.
+Independently inspect `idea.md`, every decision in `design.md` and `tasks.md` for knowledge that explicitly survives this change or binds other work. On discard, count only what holds independently of the proposal.
 
-**Tell the user at the start** when it cannot be run, or when `status` reports specifications without IDs: a change with deltas is then not consolidated, until the script runs or they have started Hive's `upgrade` skill. `specs/` is never changed by hand. A migration unit that stands only in part holds up a change that uses it. Name a requirement by its title and what it says, never by its ID alone.
+- Established constraints.
+- Significant technical decisions later work needs, such as architecture or a new convention. Include as much rationale as that work needs.
+- Accepted hypotheses still in force.
 
-## Where it starts
+For qualifying items, follow project instructions (`AGENTS.md` or equivalent) to relevant guides, architecture and conventions. Skip knowledge already there or in the resulting specifications. Most local decisions, rejected alternatives and implementation details end with the change.
 
-1. **Find the change.** The user names it, or look in `changes/`; when more than one fits, ask.
-2. **Settle the outcome.** Consolidating and discarding are different things with different conditions. If the user has not said which is meant, ask. Discarding always needs the user's explicit decision.
-3. **Look for session logs** in the change folder. A log, `hive-<skill>.log.md`, shows an activity that was started and may be unfinished. Say so before anything else, and let the user decide whether that activity is finished first. The logs are deleted with the folder.
-4. **Look for uncommitted work** in the change folder. Git is the history of a closed change only for what was committed. If deleting the folder would destroy information that is neither committed nor kept anywhere else, get the user's explicit decision before anything is closed: they preserve it first, or they authorize its deletion. A warning alone is not enough. Do not commit anything on their behalf, and do not archive it.
+> Motivation and `Scope` alone set no precedent. Moving a helper establishes neither where helpers belong nor what its old folder may contain.
 
-## What both outcomes do first: the findings
+A `Findings` entry about missing or incorrect knowledge remains a finding. It never blocks closing here.
 
-Closing deletes the artifacts that hold what was learned. Before that happens:
+If nothing qualifies, continue. Otherwise explain each item and propose an existing home. If none fits, ask where it belongs. Introduce no new structure.
 
-1. Read the `Findings` sections of all artifacts of the change: `idea.md`, `design.md`, `tasks.md`. This holds for a change that is discarded too: abandoned work can hold lessons.
-2. If there are findings worth looking into, put them to the user, who decides explicitly: look into them with Hive's `improve` skill first, or close without. If the user chooses Hive's `improve` skill, stop here and change nothing.
-3. If there are none, recommend nothing.
+| Item | Explicit user decision required |
+| --- | --- |
+| Decision, reason or hypothesis | Approve recording it or let it go |
+| Binding requirement or constraint | Approve recording it or explicitly withdraw or change the rule itself. Permission to delete or close is insufficient |
 
-This choice is about what can be learned. It settles nothing about the change itself: a finding that shows a departure, outstanding work, or behavior the specifications do not hold is dealt with by the checks below, whatever the user decides here.
-
-## What both outcomes do first: lasting knowledge
-
-Closing also deletes what the change established and decided. Go through the artifacts that will be deleted, `idea.md`, every decision in `design.md`, `tasks.md`, for three kinds of knowledge:
-
-- an established constraint that binds beyond the change;
-- a significant technical decision that later work has to know, such as an architectural decision or a new convention, with as much of its reason as that work needs;
-- an accepted hypothesis that stays in force.
-
-Knowledge is of this kind when the change says that it holds beyond it, or records a decision that work outside the change is bound by. Why a change was made and the result its `Scope` describes are not by themselves rules for the future: a change that moved a helper out of a folder has established neither where helpers live nor what that folder may hold. Where nothing of the three kinds is found, closing goes on.
-
-1. Identify what still applies once the change is gone and is held neither by an authoritative resource of the project nor by the living specifications as this closing leaves them. Find the project's resources from its agent instructions (`AGENTS.md` or the file used in its place) and what they point to: guides, architecture documents, conventions. Keep it in proportion: most technical decisions, rejected alternatives and implementation details concern only this change and go with it, a decision that only applies what the project already holds needs nothing, and nothing the project already holds is written again.
-2. When the change is discarded, count only what holds independently of the abandoned proposal.
-3. Tell the user what each one is, and propose where in the project's knowledge it belongs: an existing place where there is one. No new structure is introduced for it; where the project has no fitting resource, the user says where it goes.
-4. The user decides. A decision, its reason or a hypothesis: approve writing it down, or decide that it does not need to be kept. A requirement or constraint that is still binding: approve writing it down, or withdraw or change it by an explicit decision about the constraint itself. Permission to delete the artifact that holds it, or the wish to have the change closed, is not such a decision.
-5. What the user approves is written as one of this closing's modifications. A hypothesis keeps the remark that it is not validated.
-6. While one of them is undecided, nothing is closed.
-
-None of this depends on Hive's `improve` skill or on what the user decided about the findings. An entry under `Findings` that reports a gap or an error in the project's knowledge is a finding and not lasting knowledge, and is never made a condition for closing here.
-
-## Closing is one operation
-
-A closing can modify the living specifications, the project's knowledge where lasting knowledge is written into it, the artifacts of other changes (what they declare as a dependency, open questions, tasks and evidence) and the change folder itself. The repository is not left with part of that done; where a failed closing cannot be put back completely, the user is told exactly what stands.
-
-The living specifications are modified by Hive's script alone: `consolidate <name> --keep`, and `--put-back` when the closing fails. Everything else is modified by hand. Both outcomes below are carried out in this order:
-
-1. **Work out every modification before making any:** each file that will be created, changed or deleted, and what its content will be. For the living specifications, `consolidate <name> --dry-run` names the files and `project <name>` prints their content.
-2. **Confirm that each can be made:** the file and the section it targets exist and are as expected, and nothing in the way of it is undecided.
-3. **Note the present content** of every file outside `specs/` that will be modified, as it is now, the user's uncommitted modifications included. What `specs/` holds is kept by the script in step 4.
-4. **Make the modifications, and verify them:** first those outside `specs/`, then the consolidation by the script, `consolidate <name> --keep`, whose report names the folder, outside the project, in which it kept what `specs/` held. The change folder is deleted last, and only when everything else has been verified.
-5. **If any of it fails,** put the files outside `specs/` that this closing modified back to the content noted in step 3, and remove the files it created. Where the script consolidated, have it put `specs/` back, with `consolidate <name> --put-back <folder>`, and change nothing there yourself, also not from what the script kept. Touch nothing else: modifications that were there before, and unrelated uncommitted work, stay exactly as they were. Do not use Git operations that discard work, such as checking out, restoring, resetting, stashing or cleaning. Say what failed, and that nothing was closed once everything this closing modified is as it was.
-
-   **When the script refuses to put `specs/` back, or fails at it,** leave `specs/` and the folder as they are, and still put the other files back. The closing then ends as "Not closed, and not everything put back" under "Complete", never as "Nothing changed".
-
-Recording why a check failed, as an open question or a reopened task in the responsible artifact, is not part of the closing itself. It is done as described below, and it stays.
+Wait for every decision. Include approved entries in the closing operation. Keep hypotheses marked unvalidated.
 
 ## Consolidating
 
-### 1. Check everything
+### Check before planning any edits
 
-Every check has to succeed before anything else is done. If one fails, nothing is consolidated or deleted.
+Every check must pass. On failure report it, record it as below, recommend the responsible skill and stop. Consolidate and delete nothing. Never fix silently. You may correct an unambiguous delta formatting mistake directly.
 
-| Check | It fails when | The problem goes to |
-| --- | --- | --- |
-| The change is built and verified: `Open Questions` says `None` in `idea.md`, and in `design.md` and `tasks.md` where it has them; where it has none of the two, it needs none; every task is ticked with an `Evidence:` line, or, without `tasks.md`, the evidence is under `Verification` in `idea.md` | An open question, an unticked task, missing evidence, or a `Reopened:` line | The activity whose artifact is incomplete |
-| The recorded evidence still holds: compare what it covers with the code and the specifications as they are now, for example with `git log` since its date. Where the code changed afterwards, the evidence still holds when a later recorded run of all its checks covers it, or when all pass now: run them | The check fails now, or it cannot be run and nothing later covers what changed | The task or the `Verification` entry is reopened; Hive's `implement` skill repeats the verification |
-| The specifications hold the behavior the change agrees on. Compare, statement by statement, what the artifacts that will be deleted say about behavior, `idea.md`, every decision in `design.md`, every task, the `Findings` and a session log that is still there, with the living specifications as the deltas will leave them. Each statement is taken on its own: finding one that is missing does not end the comparison, and every one that is missing is named | Business behavior that one of them agrees on, or reports as built, would be in no living specification once the folder is deleted, or would contradict one | An open question in `idea.md`; Hive's `specify` skill completes the deltas. The delta is not completed here |
-| No recorded departure contradicts the deltas | A `Findings` entry describes behavior that was built differently from what a delta says | An open question in `idea.md`. Either the implementation is corrected, or the behavior is changed through Hive's `specify` skill on its own merits. The delta is never adjusted here to match the code |
-| Every prerequisite is consolidated | `status` names a dependency, declared in `idea.md` or at an operation | Nowhere; the change waits for its prerequisite |
-| The deltas still fit the living specifications as they stand now: `validate <name> --living` | It reports a problem ("Consolidation" in [specification-format.md](../../docs/specification-format.md) lists them) | An open question in `idea.md`, naming the specification, requirement or scenario. Where a starting point no longer matches: also what the delta expected and what holds now. It is never renewed here |
+- [ ] **Built and verified.** Return gaps to the activity owning the incomplete artifact.
+  - Require `None` under `Open Questions` in `idea.md` and, where present, `design.md` and `tasks.md`. A change may need neither optional file.
+  - Require every task ticked with `Evidence:`. Any `Reopened:` fails even alongside a tick and evidence. Identify reopened tasks and recommend `implement`.
+  - Without `tasks.md`, require `Verification` evidence in `idea.md`, including when documenting existing behavior without implementation.
+- [ ] **Evidence still holds.** Compare with current code and specifications, e.g. via `git log` since verification.
+  - After code changes require a later run covering every check, including `Verify:` and any further check. Without a recorded run, run them all now.
+  - If any fails or remains unverified, reopen the task or `Verification` entry for `implement`.
+- [ ] **Behavior survives deletion.** Compare each statement with the resulting specifications (`project <name>`).
+  - Cover `idea.md`, each design decision, each task, `Findings` and remaining session logs.
+  - Name **every** omission and contradiction. Record open questions in `idea.md` for `specify` to complete the deltas.
+- [ ] **No recorded departure contradicts a delta.** If `Findings` reports different behavior built, open a question in `idea.md`. Recommend correcting the implementation or reconsidering behavior on its merits through `specify`. Never adapt a delta here to match code.
+- [ ] **Prerequisites consolidated.** If `status <name>` shows any dependency in `idea.md` or at an operation, wait for consolidation. Record nothing for that wait.
+- [ ] **Deltas still fit.** Run `validate <name> --living`.
+  - For any problem (see “Consolidation” in [specification-format.md](../../docs/specification-format.md)), open a question in `idea.md` naming the specification, requirement or scenario.
+  - For stale starting points include expected and actual state. Never renew them here.
 
-- A problem is reported and recorded, never resolved silently. An unambiguous mistake of form in a delta may be corrected directly.
-- A change that needed no implementation, for example one that writes down existing behavior, passes the first check on the evidence under `Verification` in `idea.md`.
+### Plan consolidation
 
-When a check fails, say what failed, record it where the table says, recommend the responsible skill, and stop.
-
-### 2. Work out what the consolidation changes
-
-- **The living specifications.** `project <name>` prints each as it results. A delta for a new specification creates the file, and the removal of a specification deletes it.
-- **Changes that depend on this one.** What declares it is removed: the entry under `Depends on` in their `idea.md`, and on the `**Depends on:**` line of each of their operations the ID of an operation of this change, the line with its last ID. The dependency is fulfilled.
-- **Other pending changes it affects.** Start from the behavior this consolidation actually changes in the living specifications, and find the places in the other pending changes that name it with `related <name> --term <word>`, giving it the words of that behavior, shortened to what their forms have in common (`delet` finds "delete", "deleted" and "deletion"). Read those places. A change that names none of it is not examined; tell the user which changes were looked at. A change for another specification can be affected: it may rely on the changed behavior in its product definition, a technical decision, a task or recorded evidence. For a change with a delta for a specification that changes, ask also whether what the delta assumes about the surrounding behavior still holds; a delta that still validates can rest on an assumption that no longer does.
-
-  Where something demonstrably no longer holds, it is recorded in that change as part of this closing's modifications: an open question in the responsible artifact, in place of `None`, where something has to be decided again; a task unticked, with its `Evidence:` line replaced by `Reopened: <date>, <by what>`, where work or verification has to be repeated. Where it holds, the change is left alone. Unrelated changes are not examined, and nothing is reopened on speculation; a possible effect that cannot be confirmed is reported.
-
-### 3. Carry it out and verify
-
-Carry out steps 2 to 4 of "Closing is one operation". Before the change folder is deleted, show that the result is correct:
-
-- the script reported the consolidation as done: it has carried out every operation and checked what it wrote;
-- the Git diff of `specs/` holds what this change's deltas say and nothing else, and every living specification the change did not target is untouched;
-- in the other changes, exactly the intended entries were removed and the intended questions and reopenings recorded.
-
-If any of this does not hold, the closing has failed: step 5 of "Closing is one operation" applies.
-
-### 4. Delete the change folder
-
-Delete `changes/<name>/` with everything in it. Nothing is archived. Only once it is gone, and in a command of its own, delete the folder the script kept the earlier specifications in: until then, `specs/` is put back from it.
+- Use `consolidate <name> --dry-run` for target files and `project <name>` for resulting content. Include creation and deletion of specifications.
+- Plan to remove fulfilled dependencies and check effects on pending changes below. Then follow “Closing is one operation”.
 
 ## Discarding
 
-Discarding needs neither a completed implementation nor verification. It needs the user's explicit decision and the findings step above.
+Discard requires the user's explicit decision and the shared findings and knowledge checks. It needs no finished or verified implementation.
 
-### 1. Settle what happens to code that was already written
+Identify the change's code and its effects from artifacts, code and Git history. Present the applicable options and settle each with the user. Never silently revert code or leave business behavior without its delta. Reporting a gap cannot authorize it.
 
-Discarding deletes the delta specifications. It is never a way to bring business behavior into the software outside the specification lifecycle. Establish which code belongs to the change, from its artifacts, the code and the Git history, and what that code does:
-
-| The code | What can happen to it |
+| Code | User options |
 | --- | --- |
-| Is a technical improvement that preserves established behavior | It may stay, or be taken back. The user decides |
-| Is a partial implementation that changes no behavior, for example code nothing uses yet | It may stay, or be taken back. The user decides; say what is left behind |
-| Introduces or changes business behavior | It does not stay once its delta is gone. See below |
+| Technical improvement preserving behavior | Keep or remove |
+| Partial work changing no behavior, e.g. unused code | Keep or remove. Say what remains |
+| New or changed business behavior | Keep through a regular change or authorize removal as below |
 
-For code that introduces or changes business behavior, put the options to the user:
+- **Keep behavior.** Retain the change or first transfer behavior, delta, implementation and outstanding work to another regular change through `specify`. Discard only the remainder.
+- **Remove behavior.** If you cannot reliably identify or cleanly undo it, explain why and stop. Plan authorized reversal to match living specifications. Verify removal during closing with an actual check that could fail.
 
-- **Keep the behavior.** Then the change is not discarded as it is. Either it is kept, or the behavior, its delta, its implementation and its outstanding work are first transferred into another regular change through Hive's `specify` skill. Only what then remains is discarded.
-- **Remove the behavior.** With the user's authorization, take the behavioral changes back so that the software behaves as the living specifications say, and verify that by a check that was run and could have failed. If it cannot be established reliably which code that is, or it cannot be taken back cleanly, the change is not discarded; say what stands in the way.
+Plan for lost dependencies and effects of code removal below. Then follow “Closing is one operation”. Never merge into `specs/`.
 
-Code is never reverted silently, and a difference between what the software does and what the specifications say is never created silently. Reporting that retained behavior is now unspecified is not enough.
+## Plan effects on pending changes
 
-### 2. Work out what the discarding changes
+Prepare these edits now. Apply them only in the closing operation.
 
-- **Changes that depend on this one.** Their dependency is not fulfilled. For each dependent change, work out what it loses: behavior its delta built on, a technical decision its design relied on, work its tasks assumed, evidence that was obtained with the discarded work in place. That is recorded in its responsible artifacts, as an open question or a reopened task as under "Consolidating", and only then is what declares the dependency removed, in `idea.md` and at its operations. The dependent change keeps a clear record of what is now missing.
-- **Other pending changes** that the removal of code affects are treated as under "Consolidating".
+### Declared dependencies
 
-### 3. Carry it out and verify
+- **Consolidate.** The dependency is fulfilled.
+- **Discard.** For each dependent change identify lost behavior its delta assumed, technical decisions, work and evidence relying on discarded work. **Record each loss before removing the dependency**, using questions or reopened tasks below.
+- **Both.** Remove the entry under `Depends on` in each dependent `idea.md`. Remove IDs of this change's operations from each `**Depends on:**` line. Delete the line only when its last ID goes.
 
-Carry out steps 2 to 4 of "Closing is one operation": the records in the other changes, the decision about the code, and last the deletion of `changes/<name>/`. Nothing is merged into `specs/`.
+### Other effects
+
+1. Start from behavior actually changing in living specifications, or code removal on discard. Use `related <name> --term <word>` with shared word stems (`delet` finds “delete”, “deleted” and “deletion”). It shows matches, dependents and their declarations, and deltas targeting the same specification.
+2. Read matches across specifications. Check product definitions, technical decisions, tasks and evidence. For deltas targeting changed specifications, check surrounding assumptions even if validation passes. Skip unrelated changes naming none of it. Say which you examined.
+3. Leave valid work intact. Report unconfirmed effects without reopening. Include only demonstrated losses in the closing operation.
+
+| What no longer holds | Record in the responsible artifact |
+| --- | --- |
+| Decision needs reconsideration | Open question under `Open Questions`, replacing `None` |
+| Work or verification needs repeating | Untick the task. Replace `Evidence:` with `Reopened: <date>, <by what>` |
+
+## Closing is one operation
+
+Records of failed checks above stand independently and survive any rollback. For both outcomes perform these phases in order.
+
+1. **Plan all modifications.** Identify every creation, edit and deletion and the resulting content. Include approved knowledge, affected changes, any code reversal, specifications and the entire change folder.
+2. **Confirm feasibility.** Check that each target file and section exists where expected and that all decisions are settled.
+3. **Preserve current contents** of every file to modify or delete outside `specs/`, including uncommitted edits.
+4. **Apply and verify.** Leave the change folder intact.
+   - Handle edits outside `specs/` manually first. On discard update other changes before carrying out the code decision.
+   - For consolidation with deltas run `consolidate <name> --keep`. The script applies all deltas or none, touches only `specs/` in the project and restores it on failure or interruption. Note the reported folder outside the project holding prior contents.
+   - [ ] Approved knowledge and only intended dependency removals, questions and reopenings are in place.
+   - [ ] On discard the agreed code remains or was removed. The required removal check passed where behavior changed.
+   - [ ] For consolidation with deltas the script reports completion of every operation and verification of its writes.
+   - [ ] On consolidation the Git diff of `specs/` shows exactly the deltas. Untargeted specifications are untouched.
+5. **Delete last.** Only after all applicable checks pass, delete `changes/<name>/` and all contents. Archive nothing. Only once the change folder is gone, delete the script's backup folder in a separate command.
+
+### On any modification or verification failure
+
+- Restore every file this closing modified or deleted outside `specs/` from step 3. Remove files it created. Preserve prior edits and unrelated work exactly. Never discard work through Git (checkout, restore, reset, stash or clean).
+- If this closing consolidated, restore `specs/` **only** through `consolidate <name> --put-back <folder>`. It requires each specification still as consolidated. Never restore by hand, even from the saved files.
+- If refused or unsuccessful, leave `specs/` and the backup folder alone. Still restore the other files. Report incomplete recovery below.
+- Report what failed. Say nothing was closed only after establishing that every modification was undone.
 
 ## Complete
 
-The activity ends in one of four ways. Tell the user which:
+Report one outcome and what lasting knowledge was written where.
 
-| Outcome | Report |
+| Outcome | Include |
 | --- | --- |
-| Consolidated | Which living specifications changed and how; which changes had a dependency resolved; which other changes were looked at, which were reopened and why, and which possible effects could not be confirmed. The result is an ordinary change to the repository, to be reviewed in the Git diff and committed as the project's instructions and the user ask |
-| Discarded | What was deleted; what was recorded in dependent changes; what was decided about the code, and what stays in the software |
-| Nothing changed | Which check or step failed, where the problem was recorded, and which skill takes it up. If modifications were put back, say so |
-| Not closed, and not everything put back | What failed; what was put back; which living specifications still hold the consolidation, and why the script did not put them back; what could not be verified; where the folder with their earlier contents lies. Never that nothing changed, or that the earlier state was restored |
+| Consolidated | Specifications and how they changed, dependencies resolved, changes examined, reopenings and reasons, unconfirmed effects. The result awaits Git diff review and commit as the project and user direct |
+| Discarded | Deletions, losses recorded in dependent changes, code decision and what remains |
+| Nothing changed | Failed check or step, where recorded, responsible skill and any completed rollback |
+| Not closed, and not everything put back | Failure, what was restored, which specifications still hold the consolidation and why the script did not restore them, anything unverified and the backup folder's location. Never claim nothing changed or full recovery |
 
-Say also which lasting knowledge was written where. Name what can come next only where something follows from the closing, and say no more than the files show: that a dependency is resolved does not make the dependent change ready to be built. What it still needs is read from its own files. Start no other skill; when the user says to go on with another activity, continue with it in this session, from its own skill.
+Mention next work only when it follows from closing. Say only what files show. Resolving a dependency alone establishes no readiness. Read remaining needs from the dependent change itself. Start no other skill unless the user requests continuation. Then use that activity's skill in this session.
 
 ## When the session stops early
 
-Nothing is modified before everything is worked out and confirmed, so there is nothing to resume and no session log is kept. What a failed check recorded in an artifact stays there, and a later closing starts from the beginning.
+Keep no session log. Nothing changes before the complete plan is confirmed. Failed check records stay. Restart closing from the beginning.
 
 ## Not part of this activity
 
-- Deciding or changing behavior, or adjusting a delta so that it can be consolidated. That is Hive's `specify` skill.
-- Changing Hive's own files, also when the user asks for it. They are not part of the project: offer a report for Hive's repository instead.
-- Repeating implementation or verification work. That is Hive's `implement` skill.
-- Looking into findings. That is Hive's `improve` skill.
-- Discarding an idea in `ideas/`. That is Hive's `explore` skill.
+- Deciding behavior or adjusting deltas to fit (`specify`).
+- Repeating implementation or verification work (`implement`).
+- Investigating findings (`improve`).
+- Discarding an idea in `ideas/` (`explore`).
+- Editing Hive's own files, even on request. Offer a report for Hive's repository instead.

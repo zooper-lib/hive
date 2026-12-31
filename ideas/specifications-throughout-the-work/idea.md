@@ -15,14 +15,12 @@ These observations give no failure rate across activities. [Statements that depa
 
 ## What was decided
 
-Decided by the owner on 2026-12-30, while exploring [technical specifications](../technical-specifications/idea.md). It holds for product specifications and, should Hive introduce them, for technical specifications alike.
+Decided by the owner on 2026-12-30, while exploring [technical specifications](../technical-specifications/idea.md), for product and technical specifications alike. The decisions moved to the changes that took them up:
 
-- **Every requirement makes its scope sufficiently clear.** The requirements that are relevant are considered whenever work affects them, also indirectly, and whether or not the work needs a design activity.
-- **Title and `Purpose` are the first level of finding specifications.** The `Purpose` communicates the scope of the specification without duplicating its requirements.
-- **A specification is excluded only when it can reasonably be established that it is not relevant.** Uncertainty requires further investigation.
-- **No mandatory scope metadata is introduced at this point.**
+- **That every requirement makes its scope sufficiently clear:** `distinguish-product-and-technical-specifications`, closed on 2026-12-31. It stands in [Specifications](../../specs/product/specifications.md), `Scope of a requirement`.
+- **That the relevant requirements are considered whenever work affects them, that title and `Purpose` are the first level of finding specifications, that a specification is excluded only when it can reasonably be established that it is not relevant, and that no mandatory scope metadata is introduced:** the change `apply-requirements-throughout-the-work`, taken up on 2026-12-31.
 
-The detailed mechanism, how it scales and how it is evaluated are left to this initiative. The owner's concern about scale: reading the `Purpose` sections of a large collection again and again is already considerable.
+The owner left the detailed mechanism, how it scales and how it is evaluated to this initiative. That change works them out for a collection of ordinary size. What stays here, by the [division into changes](../technical-specifications/idea.md#division-into-changes): large collections, and what passes from one activity to the next. The owner's concern about scale: reading the `Purpose` sections of a large collection again and again is already considerable.
 
 ## What Hive does today
 
@@ -37,29 +35,18 @@ Read on 2026-12-30.
 
 ## How a requirement comes to apply
 
-Proposed in the same discussion, not decided.
+Proposed in the same discussion, not decided. The four routes by which a requirement comes to apply, and what follows from them for finding it, moved to the change `apply-requirements-throughout-the-work` on 2026-12-31. What concerns the size of a collection stays:
 
-| Route | Example | What could find it |
-| --- | --- | --- |
-| The subject of the change | A change about wishlists and the specification of wishlists | Title and `Purpose` |
-| What the change builds or handles | A screen and accessibility, personal data and data retention, a view and a rule on who owns state | Only a pass over the whole collection at some level, with a picture of what the change builds |
-| A reference | A requirement that incorporates a shared rule | Following references, which the script can do |
-| Something that turns up during the work | The implementation reaches into payments | Looking again at that moment |
-
-- A requirement that was not found leaves no trace. A search by words, or a choice of subjects made by the agent, therefore shows nothing about what it missed.
-- A pass over every title and `Purpose` establishes that every specification was considered. It does not establish that each judgment about it was right.
-- A requirement that reaches further than the `Purpose` of its specification says is misplaced, or the `Purpose` is wrong.
-- What a change builds is often not known at the start, so one pass at the start does not cover the second route.
 - An estimate from Hive's own averages, which need not be typical: 300 specifications would have `Purpose` sections of about 16,000 words together.
 - In a project with ten specifications the first level costs ten paragraphs. Whatever is added for large collections should cost a small one nothing.
 
 ## Open Questions
 
 - What gives an agent the first level for a large collection without reading every `Purpose` for every change? Whether directories, an overview the script derives, or something else can carry a level above the specification is open.
-- What does further investigation consist of when relevance is uncertain, and how far does it go?
-- How would it be shown that agents find the applicable requirements more reliably this way, and what it costs on a small task?
 - Different activities need different parts of the collection (owner, 2026-12-30, in [technical specifications](../technical-specifications/idea.md#what-the-distinction-does-in-each-activity)): defining behavior seldom needs technical intent, and building needs the applicable requirements of both kinds, rarely the whole product collection. Should what one activity found to apply reach the next through the change, so that it is not found again? Today `design` reads the projected specifications of the change, which hold a requirement that applies across subjects only where a delta touches it.
 
+
+The four questions that follow are those the idea started with, on 2026-12-29. The change `apply-requirements-throughout-the-work` answers them for a collection of ordinary size as far as its scope reaches: finding at the start and when something turns up during the work, and checking the result against the requirements that apply. They stay here for what it leaves out.
 
 - At the start of a task or on resuming it, how can the agent identify the applicable requirements, scenarios and shared rules, including the effects of pending changes, without routinely reading the entire collection?
 - When an answer, a discovery or a changed decision brings other behavior into scope, how can the agent recognize which specifications to consult and which earlier conclusions to revisit?

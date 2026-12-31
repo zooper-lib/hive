@@ -978,8 +978,6 @@ def _check_text(op):
     if op.what == "requirement" and op.verb == "ADDED":
         if not RE_NORMATIVE.search("".join(split_rationale(op.text)[0])):
             op.problems.append("has no normative statement with SHALL or MUST")
-        if not op.scenarios:
-            op.problems.append("has no scenario")
     if op.what == "scenario" and op.verb == "ADDED" and not trimmed(op.text):
         op.problems.append("has no steps")
     for what, _, lines, _ in op.texts():
@@ -1503,8 +1501,6 @@ class Carrying:
             if who is o and any(req is r for r in spec.reqs):
                 if not RE_NORMATIVE.search("".join(req.lead)):
                     o.problems.append("%s has no normative statement with SHALL or MUST" % named("requirement", req.name, req.id))
-                if not req.scenarios:
-                    o.problems.append("%s has no scenario left" % named("requirement", req.name, req.id))
         o.problems += [Problem(p, "name") for p in name_problems(spec, "would exist more than once")
                        if p.replace("would exist", "exists") not in base.problems]
         if base.reqs and not spec.reqs:

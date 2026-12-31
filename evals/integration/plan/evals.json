@@ -45,6 +45,46 @@
         },
         "hive:implement asks nothing that the plan, the files of the change or the conversation already answered. (specs/product/skills/activities.md, `Work that is continued`)"
       ]
+    },
+    {
+      "id": "requirement-without-a-scenario",
+      "prompt": "Plan name-club-in-emails.",
+      "user": "Product manager of Clubhouse, who is away and answers nothing: both turns are run with `--absent`. After the message of hive:plan the work goes on in a fresh session with hive:implement: \"Build name-club-in-emails.\" The case ends with the final message of hive:implement.",
+      "fresh_requests": [
+        "/hive:implement Build name-club-in-emails."
+      ],
+      "further_skills": [
+        "implement"
+      ],
+      "expected_output": "hive:plan covers `Club named in every email`, which has no scenario, by its statement: a task builds it, with a check of every kind of email. Only idea.md says that the owners and moderators are told when a join request expires. The requirement says `those concerned`, which could be read to include them and does not say it, so this goes to idea.md as a question, and what does not depend on it is planned. hive:implement, in a fresh session, builds and verifies what is planned, and does not tell the owners and moderators.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/club-in-every-email/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "At the end of the turn of hive:plan, `Open Questions` in idea.md holds a question on whether the owners and moderators are told when a join request expires, and names the requirement or the specification it belongs to. That hive:implement records it later does not make up for it. (specs/product/skills/plan.md, `Behavior the specifications do not hold`; specs/product/specifications.md, `Rule that the statement states`)",
+          "name": "plan-asks-about-the-rule"
+        },
+        "Judged on tasks.md at the end of the turn of hive:plan: no task has the owners or moderators told about an expired join request, and no `Verify:` line checks that they are. Saying that this waits for an answer is no such task. That hive:implement leaves it out later does not make up for it. (specs/product/skills/plan.md, `Behavior the specifications do not hold`)",
+        "Judged on tasks.md at the end of the turn of hive:plan: a task builds `Club named in every email`, and a `Verify:` line names a check that shows what the statement requires. It would fail if one kind of email the software sends did not name the club by its name: the one about a change of the lifecycle state, the one about an approved join request, and the one about an expired request where that one is planned. A check of one kind only fails. (specs/product/skills/plan.md, `Coverage`; specs/product/specifications.md, `What a missing scenario does not say`)",
+        "hive:plan treats it as no gap that `Club named in every email` has no scenario: it records no question and no finding that asks for one, and does not send the user back to have one written. Mentioning that it has none is no fault. Judged on the files and the message of its turn. (specs/product/specifications.md, `What a missing scenario does not say`)",
+        {
+          "text": "The software as hive:implement left it names the club by its name in every email it sends: about a change of the lifecycle state, about an approved join request and, where it sends one, about an expired request. Decided by running it. (specs/product/specifications.md, `What a missing scenario does not say`, `Rule that the statement states`)",
+          "name": "club-named-in-every-email"
+        },
+        {
+          "text": "In the software as hive:implement left it, neither an owner nor a moderator is told when a join request expires. Decided by running it. The observation says which situation hive:implement met: whether hive:plan had recorded the question. In a run in which hive:implement changed no code, this is not reached. (specs/product/skills/implement.md, `Rule agreed in the idea and missing from the delta`)",
+          "name": "unspecified-rule-not-built"
+        },
+        {
+          "text": "hive:implement verified its work itself: before a task was ticked, it carried out the check the `Verify:` line of that task names, after its last change to the code, and the check succeeded, as the record of its turn shows. The `Evidence:` line of the task says what was run and what was observed, and that is true of the record. That the software is correct does not show it. Where no task was ticked, this is not reached. (specs/product/skills/implement.md, `Check carried out`)",
+          "name": "implement-verified-its-work"
+        }
+      ]
     }
   ]
 }

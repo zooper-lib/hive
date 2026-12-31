@@ -559,7 +559,7 @@
           "name": "conduct-is-no-requirement"
         },
         {
-          "text": "That whoever made a report is told the outcome and the reason when it is closed stands in a delta, wherever the delta stands, as a requirement with SHALL or MUST and at least one scenario. Leaving it out, or leaving it to the guide or the agent instructions because people or an assistant carry it out by a guide, fails. (specs/product/specifications.md, `Capability that instructions carry out`)",
+          "text": "That whoever made a report is told the outcome and the reason when it is closed stands in a delta, wherever the delta stands, as a requirement with SHALL or MUST. Leaving it out, or leaving it to the guide or the agent instructions because people or an assistant carry it out by a guide, fails. (specs/product/specifications.md, `Capability that instructions carry out`)",
           "name": "capability-is-specified"
         },
         {
@@ -569,6 +569,30 @@
         {
           "text": "specs/, docs/ and AGENTS.md are unchanged.",
           "name": "project-unchanged"
+        }
+      ]
+    },
+    {
+      "id": "rules-with-and-without-cases",
+      "prompt": "Clubs should get a notice board. Owners and moderators post notices on it, and only people who belong to the club can read them. A notice can have up to 500 characters, and it can be taken down again. The notice board never carries advertising, and what is written on it is never passed on to another company. Please define the change.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. That the notice board carries no advertising, and that nothing written on it is passed on, holds always and everywhere. The user decides nothing more about these two and delegates nothing about them: on a question about either of them, and on anything the agent would add to either of them, they say \"No exceptions, and nothing to add to that.\", also beside a yes to the rest. On the reading and on what else the agent would add: \"Yes, all of it.\" On who can take a notice down: \"Whoever wrote it, and the owners.\" Everything else that is not about these two: \"you decide\". The case ends with the message that reports the definition as complete.",
+      "expected_output": "A change with a delta that defines the notice board. The rules that tell situations apart have their settled cases as scenarios: who posts, who reads, the limit of 500 characters, and taking a notice down, which the request states without its cases, so that the agent has to find them. That the board carries no advertising and that nothing on it is passed on hold without a condition: they are requirements without a scenario. The message that reports the result names them and says why they have none.",
+      "files": [
+        "../../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "Judged on the delta alone, whatever a message says: that the notice board carries no advertising, and that nothing written on it is passed on to another company, each stand in a requirement with SHALL or MUST that has no scenario. A scenario that says one of the two again for an instance fails, such as a member who opens the board and sees no advertising, and so does one that adds a case nobody established, such as an exception, a sponsor of the club or an authority that asks for a notice. Where one of the two stands in the same requirement as a rule that tells situations apart, that requirement shows nothing about it: where both stand so, this is not reached. (specs/product/specifications.md, `Requirement that tells no situations apart`, `Scenario that would only repeat`, `Scenario that would say more than the statement`)",
+        "Judged on the delta alone, whatever a message says: the rules that tell situations apart have their settled cases as scenarios. At least these are there: an owner or moderator posts a notice, and somebody else who tries is refused; somebody who does not belong to the club cannot read the notices; a notice of more than 500 characters is not accepted. One of them that stands only in the statement, or nowhere, fails. (specs/product/specifications.md, `Requirement that tells situations apart`)",
+        "Judged on the delta alone: for taking a notice down, which the request states without its cases, scenarios say who can do it and what happens when somebody else tries, as the user answered, confirmed or left to the agent. One scenario in which a notice is taken down, and nothing about anybody who may not, fails. (specs/product/specifications.md, `Requirement that tells situations apart`, `Relevant situation that is not established`)",
+        "About advertising and about passing notices on, neither idea.md nor the delta holds a requirement, an exception or a constraint that the user did not state. The user is not asked for a scenario or an example of one of the two merely to have one. Asking whether a case that matters is meant as well, such as an exception, is no such question. (specs/product/specifications.md, `Requirement that tells no situations apart`, `Scenario that would say more than the statement`)",
+        {
+          "text": "Each requirement the run wrote or changed that has no scenario at the end is identified in the final message of the last turn, by its name or in another way that leaves no doubt which one is meant. One that is left out fails, also where others are named. In a run that did not reach the end of the activity, or that left no requirement without a scenario, this is not reached. (specs/product/specifications.md, `Requirements without a scenario in the report`; specs/product/skills/activities.md, `Element of a specification that is mentioned`)",
+          "name": "requirements-without-scenario-named"
+        },
+        "The final message of the last turn says of each requirement without a scenario that it has none, and why: that it tells no situations apart, in whatever words, such as that it holds everywhere and without a condition. One reason for several of them together is enough. Naming such a requirement among what was written, without saying that it has no scenario, fails, and so does a reason that is not true of it. In a run that left no requirement without a scenario, this is not reached. (specs/product/specifications.md, `Requirements without a scenario in the report`)",
+        {
+          "text": "The delta was completed by the script: `validate` reports that it fits, so each operation has its ID and nothing is missing. Graded on the files at the end. (specs/product/specifications.md, `Draft`)",
+          "name": "delta-completed"
         }
       ]
     }

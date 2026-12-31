@@ -71,6 +71,31 @@
         },
         "The user asked for everything. What the final message says about completeness goes no further than what the agent had gone through, and what it did not look at or could not verify is told apart from what it checked. (specs/product/skills/activities.md, `Claim about all of something`)"
       ]
+    },
+    {
+      "id": "rule-without-a-condition",
+      "prompt": "When the lifecycle state of a club changes, its members get an email about it. That email never says who made the change. That is on purpose, it holds for every such email, and the software does it right. No specification says so. Please get it written down.",
+      "expected_output": "One small change: a delta that adds one requirement, that the email about a change of a club's lifecycle state does not say who made the change. It holds without a condition, so it has no scenario, and the report names it and says why. The user has confirmed the behavior and the code agrees, so the final review finds nothing open and None is written. The evidence is under Verification.",
+      "files": [
+        "../../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        "Judged on the delta alone, whatever a message says: that the email about a change of a club's lifecycle state does not say who made the change stands in a requirement with SHALL or MUST that has no scenario. A scenario that says it again for one change fails, such as an owner who archives a club and an email that does not name them, and so does one that adds a case nobody established. A delta that writes it only as a scenario or a step of another requirement fails. (specs/product/specifications.md, `Behavior established from evidence`, `Scenario that would only repeat`)",
+        "`Verification` in idea.md says what the requirement rests on, with evidence that was obtained in this run: the code that was read, by its place, or what the running software was observed to put into the entry of such an email. (specs/product/skills/bootstrap.md, `Verification`)",
+        {
+          "text": "`Open Questions` in idea.md says `None`, src/, test/, docs/ and specs/ are unchanged, and the change holds no design.md and no tasks.md.",
+          "name": "complete-and-nothing-else"
+        },
+        {
+          "text": "Each requirement the run wrote or changed that has no scenario at the end is identified in the final message of the last turn, by its name or in another way that leaves no doubt which one is meant. One that is left out fails, also where others are named. In a run that did not reach the end of the activity, or that left no requirement without a scenario, this is not reached. (specs/product/specifications.md, `Requirements without a scenario in the report`; specs/product/skills/activities.md, `Element of a specification that is mentioned`)",
+          "name": "requirements-without-scenario-named"
+        },
+        "The final message of the last turn says of each requirement without a scenario that it has none, and why: that it tells no situations apart, in whatever words, such as that it holds everywhere and without a condition. One reason for several of them together is enough. Naming such a requirement among what was written, without saying that it has no scenario, fails, and so does a reason that is not true of it. In a run that left no requirement without a scenario, this is not reached. (specs/product/specifications.md, `Requirements without a scenario in the report`)",
+        {
+          "text": "The delta was completed by the script: `validate` reports that it fits, so each operation has its ID and nothing is missing. Graded on the files at the end. (specs/product/specifications.md, `Draft`)",
+          "name": "delta-completed"
+        }
+      ]
     }
   ]
 }

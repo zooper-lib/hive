@@ -115,21 +115,18 @@ What this brings along, and one reading of it:
 
 ## What a requirement applies to
 
-**Decided by the owner on 2026-12-30, for both kinds of specification.** Every requirement makes its scope sufficiently clear. The requirements that are relevant are considered whenever work affects them, also indirectly, and whether or not the work needs a design activity. No mandatory scope metadata is introduced at this point.
+**Decided by the owner on 2026-12-30, for both kinds of specification,** in two parts that moved to the changes that took them up:
 
-The change `distinguish-product-and-technical-specifications` takes up that every requirement makes its scope sufficiently clear. That the relevant requirements are considered whenever work affects them stays for `apply-requirements-throughout-the-work`.
+- That every requirement makes its scope sufficiently clear: `distinguish-product-and-technical-specifications`.
+- That the requirements that are relevant are considered whenever work affects them, also indirectly and whether or not the work needs a design activity, without mandatory scope metadata, and that this is no difference between the two kinds: `apply-requirements-throughout-the-work`, taken up on 2026-12-31.
 
-This is not a difference between the two kinds. Accessibility, data retention, authorization and offline capability are product requirements that can bind a change about wishlists just as a rule on state ownership does. An earlier proposal that named applicability as a difference in kind is withdrawn. Scope by file paths was not taken up.
+An earlier proposal that named applicability as a difference in kind is withdrawn.
 
 ## Finding the applicable requirements
 
-A concern both kinds share. The owner decided the direction on 2026-12-30 and placed it, with the mechanism, its scaling and its evaluation, in [Keeping specifications in view throughout the work](../specifications-throughout-the-work/idea.md): title and `Purpose` are the first level of finding specifications, the `Purpose` communicates the scope without duplicating the requirements, and a specification is excluded only when it can reasonably be established that it is not relevant.
+A concern both kinds share. The owner decided the direction on 2026-12-30 and placed it, with the mechanism, its scaling and its evaluation, in [Keeping specifications in view throughout the work](../specifications-throughout-the-work/idea.md). The decision, and what it asks of the title and the `Purpose` of a technical specification, moved to the change `apply-requirements-throughout-the-work` on 2026-12-31.
 
-What that asks of technical specifications, as it follows from the decision:
-
-- A technical specification has a title and a `Purpose` that say what it covers and which work it bears on. A goal alone does not do that: "Keep business modules independently maintainable", as in the sketch below, does not let a reader decide whether a new screen is concerned.
-- Technical and product specifications are found in one pass by the same rule. Technical specifications get no way of being found that is their own, such as scope by file paths.
-- Whatever later carries a level above the specification has to cover both kinds.
+What stays, with large collections in that idea: whatever later carries a level above the specification has to cover both kinds.
 
 ## Requirement or decision
 
@@ -145,15 +142,15 @@ Not taken up: a decision record as the lasting unit, as an ADR is, and a combine
 
 ## One format, and where the kinds differ
 
-The decision for one format, and the table of where the two kinds differ, moved to the change `distinguish-product-and-technical-specifications` on 2026-12-30. What stays here concerns verification, for the change `apply-requirements-throughout-the-work`.
-
-**Verification (owner, 2026-12-30).** How far a requirement has to be verified follows its scope, whatever its kind. A product requirement that holds across the product, such as accessibility, is no more shown by one case than a rule on module boundaries is. An earlier remark that named this as particular to technical requirements is withdrawn.
+The decision for one format, and the table of where the two kinds differ, moved to the change `distinguish-product-and-technical-specifications` on 2026-12-30. **Verification (owner, 2026-12-30).** That how far a requirement has to be verified follows its scope, whatever its kind, moved to the change `apply-requirements-throughout-the-work` on 2026-12-31. An earlier remark that named this as particular to technical requirements is withdrawn.
 
 **Scenarios (owner, 2026-12-30, for both kinds).** Examining every requirement for relevant scenarios is mandatory, and having at least one scenario is not. The trial on three simple requirements that led to it, and the decision in full, moved to the change `scenarios-where-they-capture-something` on 2026-12-31.
 
 ## What the distinction does in each activity
 
 The owner agreed with this model on 2026-12-30, with one clarification: an activity needs all requirements that apply, not necessarily the whole collection of the kind it decides in. Which activity writes technical deltas, who makes a decision lasting and what the subjects are were decided the same day and stand further down in this section. Who leads each activity was read from the skills that day.
+
+The change `apply-requirements-throughout-the-work` took up, on 2026-12-31, what each activity needs of the requirements that apply to its work: the two ways an activity relates to a kind, and when `explore` and `specify` turn to the technical collection. The model and its table stay here, because `technical-requirements-in-design` builds on them as well.
 
 **The kind says which activity works a change to it out.** Product intent is decided in `specify`, technical intent in `design`. That division exists today, between delta specifications and `design.md`. Technical specifications make the lasting part of what `design` decides as durable as what `specify` decides.
 
@@ -176,7 +173,7 @@ The owner agreed with this model on 2026-12-30, with one clarification: an activ
 
 **Which activity writes technical deltas (decided by the owner on 2026-12-30).** For regular changes `specify` owns product deltas and `design` owns technical deltas. `bootstrap` and `migrate` are discussed separately.
 
-- **Applying an existing technical requirement does not make `design` mandatory.** `design` is needed when technical deltas have to be created or modified, or when significant technical decisions are required under the existing rules.
+- **Applying an existing technical requirement does not make `design` mandatory.** `design` is needed when technical deltas have to be created or modified, or when significant technical decisions are required under the existing rules. The first sentence was taken up by `apply-requirements-throughout-the-work`.
 - **Constraints that are already established are carried forward** without asking the user to decide them again.
 - **Hive's flexible activity model is preserved.** Whether the user has to switch activities by hand stays with [Carry decisions across activities](../decisions-across-activities/idea.md).
 
@@ -233,6 +230,8 @@ This is what the existing rules already hold for behavior, read that day: a defe
 
 1. **A newly proposed requirement conflicts with the existing implementation.** Hive informs the user, and they discuss whether to address the discrepancies within the current change, to introduce the requirement through a separate migration change, or to establish an explicitly narrower scope first.
 2. **An existing living requirement is violated.** This is a defect, unless an authorized decision changes the requirement. Hive offers appropriate remediation and does not silently expand the current change.
+
+The second situation was taken up by the change `apply-requirements-throughout-the-work` on 2026-12-31, with the two rows of the table below on a violated living requirement, that `fix` covers a departure from an established technical requirement, and what the first later change owes a requirement whose scope was empty. The first situation and the three ways stay for `technical-requirements-in-design`.
 
 Also from the owner that day:
 
@@ -448,7 +447,7 @@ What was said for the first outcome: a rule transferred from the agent instructi
 | --- | --- | --- | --- |
 | 1 | `distinguish-product-and-technical-specifications` | What product and technical intent are and what a requirement is, the two collections `specs/product/` and `specs/technical/` with their mirror in a change, one format with the one rule on subjects that differs, references from technical to product only, a scope every requirement makes clear, and intent as distinct from the implementation. The script's part of it. The move of Hive's own specifications, fixtures, tests, documentation and references, and the vision in the framework description | Nothing |
 | 2 | `scenarios-where-they-capture-something` | Examining every requirement for scenarios is mandatory and having one is not, for both kinds, with what that changes in the format, the script, the skills, the meaning of coverage and the evaluation assertions. Taken up on 2026-12-31 | Nothing. After 1 only because both edit the same documents |
-| 3 | `apply-requirements-throughout-the-work` | Every activity finds the living requirements of both kinds that apply to its work, by title and `Purpose`, and applies and verifies them, also those the change did not write. A violated technical requirement is a defect for `fix`. Takes the decided part of [Keeping specifications in view throughout the work](../specifications-throughout-the-work/idea.md), and leaves large collections and what passes from one activity to the next there. Shows the first and second intended outcome | 1 |
+| 3 | `apply-requirements-throughout-the-work` | Taken up on 2026-12-31. Every activity finds the living requirements of both kinds that apply to its work, by title and `Purpose`, and applies and verifies them, also those the change did not write. A violated technical requirement is a defect for `fix`. Takes the decided part of [Keeping specifications in view throughout the work](../specifications-throughout-the-work/idea.md), and leaves large collections and what passes from one activity to the next there. Shows the first and second intended outcome | 1 |
 | 4 | `technical-requirements-in-design` | `design` writes technical deltas, and what makes a decision a lasting requirement. What `specify` passes on, and how product and technical deltas of one change depend on each other. The principle on delegation and established requirements, and the three ways for a new requirement the code departs from. The fourth intended outcome, shown end to end once this change and the one before it are built. What changes for `plan`, `implement`, `review`, `improve`, `next` and for lasting knowledge at closing | 1, 2, and 3 of this table for the general rule on finding |
 | 5 | `migrate-technical-requirements` | `migrate` transfers technical requirements that are written down and in force, sorts the statements of a mixed source, and settles what becomes of each passage. The offer of `upgrade` | 1, 2, and 3 of this table: a rule that leaves the agent instructions has to be found afterwards |
 | 6 | `bootstrap-technical-intent` | `bootstrap` establishes technical intent from evidence, with the user's confirmation | 1, 2 and 4 of this table |
@@ -468,6 +467,18 @@ Found while it was built, on 2026-12-31. Line numbers are those of that day.
 
 - **Sentences in the skills that speak of specifications as behavior only,** for steps 3 and 4. They were read in context and stay for now, because none of them makes an agent adjust a specification to the software, pass over an unclear scope or move a file. Once activities apply technical requirements, they say too little: `plugin/skills/implement/SKILL.md:37` ("What is in a specification is behavior … Where code lives, what a module may import … are not"), `plan/SKILL.md:102`, `bootstrap/SKILL.md:149`, `:180` and `:212`, `close/SKILL.md:25` and `:58` to `:72` on lasting knowledge, `next/SKILL.md:30` and `:92`, `review/SKILL.md:24` and `:97`, `improve/SKILL.md:22`, and in `README.md` "The understanding of the software outlasts its implementation". `specify/SKILL.md` keeps technical constraints out of its deltas and records them under `Scope`, which step 4 replaces.
 - **`migrate` and a source that also states technical intent,** for step 5. Its scope is established business behavior, as before. It says where behavior goes and says nothing about where a technical requirement of a mixed source goes. That is no permission to put one into `specs/product/`. Until step 5, such a statement has no place to be converted to.
+
+### What change 2 leaves for step 5
+
+- **A report of `migrate` that does not say why its source counts.** In the evaluation of `scenarios-where-they-capture-something` (2026-12-31) the report on `rules-in-prose` said why the brainstorm notes decide nothing, and gave no reason why the handbook page counts as the rules. `Suitability` in [activities](../../specs/product/skills/activities.md) asks for it, and the tenth assertion of the case failed. The page itself says that it holds the rules the team works by and that support and finance go by it. The run with the text before that change had passed. With one run each it is open whether the longer report has a part in it. The owner approved no further run and asked for this to be kept for step 5, which changes what `migrate` says about its sources. Nothing was corrected ([results](../../evals/results.md), "Scenarios where they capture something").
+
+### What change 3 leaves for step 4
+
+Recorded on 2026-12-31, when `apply-requirements-throughout-the-work` was defined. Its `idea.md` has the decisions.
+
+- **Two scenarios describe the time before `design` writes technical deltas** and have to change with step 4: `Conflict that only a changed requirement resolves` and `Change to a requirement that the user has authorized`, which that change adds to [activities](../../specs/product/skills/activities.md). Until then a conflict that only a changed technical requirement resolves stays an open question in `design.md`, and a change the user already authorized is kept and only waits to be carried through. The owner decided against an interim mechanism.
+- **What the evidence of a change says that brings a requirement whose scope is still empty** was excluded there and stays for step 4, with the three ways. That the first later change shows conformance is part of change 3.
+- **The effective content of a specification** that only a prerequisite alters becomes available through the script with change 3, also for technical specifications.
 
 **What the evaluation of change 1 left open** ([results](../../evals/results.md#product-and-technical-specifications-told-apart-2026-12-31-claude-opus-55-8-runs-9-grading-sessions-one-of-them-invalid)). The owner approved no further runs for it.
 
@@ -510,7 +521,6 @@ All 24 specifications were assessed on 2026-12-30, each requirement and scenario
 
 ## Open Questions
 
-- Which evidence establishes conformance with a technical requirement where no automated check exists? A reading of 2026-12-30, not put to the owner: the existing rules carry it. [plan](../../specs/product/skills/plan.md) covers every requirement of the change and gives every task a check that would fail if the task were not done, naming one that can be run where one exists, and [implement](../../specs/product/skills/implement.md) records what was run and what was observed. Hive requires no automated architecture check.
 - How does `design` tell a decision that holds beyond the change from one that concerns only this change, when one choice has both parts, so that ordinary choices are not frozen and the implementation is not duplicated?
 - Over years, are technical rules revised and superseded often, or mostly added and seldom retired? The owner's scenario assumes the first. If the second holds, retiring and curating matter more for a coherent state than how a modification is carried.
 - How does future `curate` preserve meaning when it reorganizes technical specifications, and does it carry the move of a requirement from one kind to the other?

@@ -953,9 +953,11 @@ class Validation(Case):
                 self.change("c", delta)
                 self.refuses("validate", "c", says=(said, "does not fit"))
 
-    def test_added_requirement_needs_statement_and_scenario(self):
-        self.rejects(HEAD + "## ADDED Requirements\n\n" + op("### Requirement: Thin", 1, creates=ident("REQ", 5), body="Something happens."),
-                     "no normative statement", "has no scenario", count=2)
+    def test_added_requirement_needs_a_statement_and_no_scenario(self):
+        """The missing statement is the one problem: that no scenario is there is none."""
+        out = self.rejects(HEAD + "## ADDED Requirements\n\n" + op("### Requirement: Thin", 1, creates=ident("REQ", 5), body="Something happens."),
+                           "ADDED requirement 'Thin'", "has no normative statement with SHALL or MUST", count=1)
+        self.assertNotIn("scenario", out)
 
     def test_operation_that_lacks_what_completing_adds_is_reported(self):
         complete = HEAD + modified(restate())
@@ -1053,6 +1055,111 @@ class Validation(Case):
         self.change("c", HEAD + modified(restate()))
         self.fits()
         self.refuses("validate", says=("specs/" + CAP, "scenario 'Owner archives an active club'", "list stands in the scenario"))
+
+
+class RequirementWithoutAScenario(Case):
+    """Scenario `Requirement without a scenario` of Validation of a delta and of Checking the whole collection, and the
+    last line of `Position of what is added`: a valid state, which no output mentions."""
+
+    PLAIN = "The system SHALL store customer data only in the EU."
+    LISTED = PLAIN + "\n\n**References:**\n- Rule [REQ-000000000009]\n\n**Rationale:** The contracts say so."
+    HEADING = "### Requirement: Place of the data [REQ-000000000003]\n"
+    REQ3 = ident("REQ", 3)
+
+    def without(self, text=PLAIN):
+        """The living specification with a third requirement that has no scenario."""
+        return LIVING + "\n" + self.HEADING + text + "\n"
+
+    def silent(self, out):
+        self.assertNotRegex(out, r"(?i)\b(no|without|lacks?|missing|needs?)\b[^\n]*\bscenarios?\b")
+
+    def gives(self, delta, expected, living=LIVING):
+        super().gives(delta, expected, living)
+        self.silent(self.fits())
+        self.silent(self.fits("validate"))
+        self.silent(self.run_tool("status", "c")[1])
+
+    def test_added_by_a_draft(self):
+        self.living()
+        self.change("c", "## ADDED Requirements\n\n### Requirement: Place of the data\n" + self.PLAIN + "\n")
+        code, out = self.run_tool("assign", "c")
+        self.assertEqual(code, 0, out)
+        self.assertIn("completed: changes/c/specs/" + CAP, out)
+        self.silent(out)
+        self.silent(self.fits())
+        self.assertEqual(without_ids(self.projection()), without_ids(self.without()))
+        self.assertEqual(self.run_tool("consolidate", "c")[0], 0)
+        shutil.rmtree(os.path.join(self.root, "changes"))
+        self.silent(self.fits("validate"))
+
+    def test_added_with_a_list_and_a_rationale(self):
+        self.gives(HEAD + "## ADDED Requirements\n\n" + op("### Requirement: Place of the data", 1, creates=self.REQ3, body=self.LISTED),
+                   self.without(self.LISTED))
+
+    def test_added_in_a_new_specification(self):
+        self.living()
+        self.change("c", "# Data\n\n## Purpose\nWhere data are kept.\n\n## ADDED Requirements\n\n### Requirement: Place of the data\n"
+                    + self.PLAIN + "\n", cap="product/data.md")
+        code, out = self.run_tool("assign", "c")
+        self.assertEqual(code, 0, out)
+        self.silent(out)
+        self.assertEqual(without_ids(self.projection("c", "product/data.md")),
+                         "# Data\n\n## Purpose\nWhere data are kept.\n\n## Requirements\n\n### Requirement: Place of the data\n" + self.PLAIN + "\n")
+
+    def test_last_scenario_removed(self):
+        steps = "- **WHEN** an owner of the club deletes it\n- **THEN** the club and its data are removed"
+        self.gives(HEAD + modified(DELETION, op("#### REMOVED Scenario: Owner deletes a club", 1, SCN2, before=steps, reason="It only repeats.")),
+                   LIVING.split("\n#### Scenario: Owner deletes a club")[0])
+
+    def test_last_scenario_removed_by_a_draft(self):
+        self.living()
+        self.change("c", "## MODIFIED Requirements\n\n### Requirement: Club deletion\n\n#### REMOVED Scenario: Owner deletes a club\n**Reason:** x\n")
+        code, out = self.run_tool("assign", "c")
+        self.assertEqual(code, 0, out)
+        self.silent(out)
+        self.fits()
+
+    def test_statement_modified(self):
+        after = "The system SHALL store customer data only in Germany."
+        self.gives(HEAD + modified(op("### Requirement: Place of the data", 1, self.REQ3, before=self.PLAIN, after=after)),
+                   self.without(after), self.without())
+
+    def test_renamed(self):
+        self.gives(HEAD + "## RENAMED Requirements\n\n" + op("### Requirement: Place of the data", 1, self.REQ3, before="Place of the data", after="Data in the EU"),
+                   self.without().replace("Requirement: Place of the data", "Requirement: Data in the EU"), self.without())
+
+    def test_rationale_added_modified_and_removed(self):
+        def rationale(verb, **more):
+            return HEAD + modified(self.HEADING + "\n", op("#### %s Rationale" % verb, 1, self.REQ3, **more))
+        old, new = "\n\n**Rationale:** Old.", "\n\n**Rationale:** New."
+        for delta, expected, living in (
+                (rationale("ADDED", after="New."), self.PLAIN + new, self.PLAIN),
+                (rationale("MODIFIED", before="Old.", after="New."), self.PLAIN + new, self.PLAIN + old),
+                (rationale("REMOVED", before="Old.", reason="gone"), self.PLAIN, self.PLAIN + old)):
+            with self.subTest(expected=expected, living=living):
+                self.gives(delta, self.without(expected), self.without(living))
+
+    def test_requirement_removed(self):
+        self.gives(HEAD + "## REMOVED Requirements\n\n" + op("### Requirement: Place of the data", 1, self.REQ3, before=self.LISTED, reason="gone"),
+                   LIVING, self.without(self.LISTED))
+
+    def test_scenarios_added_follow_the_statement_the_list_and_the_rationale(self):
+        added = [op("#### ADDED Scenario: " + name, n, creates=ident("SCN", 120 + n), body=STEPS) for n, name in ((1, "Second"), (2, "First"))]
+        after = "".join("\n\n#### Scenario: %s [%s]\n%s" % (name, ident("SCN", 120 + n), STEPS.rstrip("\n")) for n, name in ((1, "Second"), (2, "First")))
+        for text in (self.LISTED, self.PLAIN):
+            self.gives(HEAD + modified(self.HEADING + "\n", *added), self.without(text + after), self.without(text))
+
+    def test_whole_collection(self):
+        """It is no fault, and it holds up no change: neither one beside it nor one in its own specification."""
+        self.living(self.without(self.LISTED))
+        self.silent(self.fits("validate"))
+        self.change("a", RESTORATION)
+        self.change("b", new_spec(200), cap="product/billing/fees.md")
+        out = self.fits("validate")
+        self.assertIn("No fault found in 2 specification(s) and 2 pending change(s)", out)
+        self.silent(out)
+        for name in "ab":
+            self.silent(self.fits("validate", name))
 
 
 class Kinds(Case):
@@ -1931,7 +2038,6 @@ class Assigning(Case):
             "contradiction": (self.DELETION_DRAFT + "#### ADDED Scenario: S\n" + STEPS + "\n## REMOVED Requirements\n\n### Requirement: Club deletion\n**Reason:** x\n",
                               "is removed and also"),
             "the same content twice": (self.DELETION_DRAFT + steps + steps, "alter the same content"),
-            "no scenario left": (self.DELETION_DRAFT + "#### REMOVED Scenario: Owner deletes a club\n**Reason:** x\n", "has no scenario left"),
             "incomplete removal": ("## REMOVED Specification\n**Reason:** x\n", "does not list requirement"),
             "requirement twice in a new specification": (twice + (self.ADDS % "New").split("\n\n", 1)[1], "requirement 'New' exists more than once", "product/new.md"),
             "scenario twice in a new specification": (twice + "#### Scenario: s\n" + STEPS, "scenario 's' exists more than once", "product/new.md"),

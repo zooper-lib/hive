@@ -5,147 +5,132 @@ description: Guidance on where things stand - reads the ideas and changes of a p
 
 # Hive: next
 
-Guidance: where the ideas and changes of the project stand, what blocks what, what can be done next, and with which skill.
+Show what is settled, what blocks progress and which Hive skill can help next.
 
 ## Who is working
 
-**Nobody leads, and no persona takes part.** This skill only reads and reports. It changes no file, starts no other skill, and keeps no state and no log. The user decides what happens next.
+**Nobody leads.** Read no persona. The user chooses what happens next.
 
 ## What holds throughout
 
-**Progress is read from the files, every time.** It is stored nowhere: the folders in `ideas/` and `changes/`, the `Open Questions` sections, the task boxes with their `Evidence:` and `Reopened:` lines, the `Verification` sections, the dependencies, the session logs. A file's existence proves nothing about whether its activity is complete. Only its contents do.
+- Read and report only. Change no files, start no activity and keep no state or log.
+- Derive progress from file contents each time. A folder, a checked box or `Open Questions` set to `None` alone proves no activity complete.
+- Before naming design, planning, implementation or closing as next, [compare agreed behavior with the specifications](#compare-agreed-behavior-with-the-specifications). Only the specifications define behavior.
+- Call work ready only after confirming every condition. Otherwise say what appears true and what would confirm it. Point to the evidence in the form your coding agent uses for files.
+- Leave business priorities and choices to the user. Impose only the order the work requires.
 
-**`None` is necessary and not sufficient.** A section that is absent, or present with nothing under it, shows an incomplete artifact. `None` records that no question was known to be open. It does not show that the specifications hold all the behavior that was agreed, that the evidence holds, or that a later activity can begin.
+## Read for the request
 
-**What an open question blocks:**
+Distinguish a project overview, a handover for one idea or change, a question about relationships and a [new request](#requests-without-artifacts).
 
-| Open question in | Blocks |
+From the project root run `python3 <path to hive.py> status` using [hive.py](../../scripts/hive.py). Use `status <name>` for one change. If unavailable, tell the user and read the same facts from the files. The script reports facts and delta fit. Judge readiness yourself.
+
+**Report these first** whenever found.
+
+| Finding | What can proceed |
 | --- | --- |
-| `idea.md` | Technical design, implementation planning, implementation, consolidation |
-| `design.md` | Implementation planning, implementation, consolidation |
-| `tasks.md` | Implementation, consolidation |
+| Specifications lack IDs | Explore and draft. Changes with deltas wait for the user to start `upgrade` |
+| Migration unit only partly in place | Changes targeting or referring to it wait for `migrate` to settle it. Others continue |
+| Earlier delta format or starting point no longer matches | Direct the user to `specify` to settle what should hold |
 
-What is blocked is the work that depends on the answer. Work that demonstrably does not depend on it stays available; where that cannot be shown from the artifacts, it is reported as blocked. Exploration and product definition are not blocked by questions in `idea.md`.
+Read further as needed for a reliable answer. An overview usually needs artifacts and deltas, rarely code or Git history. A focused question may need both.
 
-**The specifications are the only statement of behavior.** Behavior a change agrees on and its specifications do not hold makes the product definition incomplete, whatever `Open Questions` says. "Agreed behavior and the specifications" below is carried out before an activity that builds on the specifications is named.
+## Identify available work
 
-**Confirmed and apparent are kept apart.** Say "ready" only of what was examined and holds; otherwise, for example in an overview, say that it appears so, and what would confirm it.
+For **each** idea or change, establish what is settled, outstanding and blocked. Apply every matching condition. Several activities can be available at once.
 
-## What is asked
+### Open questions
 
-Settle the scope from the request. All of these are this one activity:
+In the files below, `Open Questions` must say `None` for the artifact to be complete. Missing or empty sections don't count. Treat listed questions as open. `None` records only that no open question was known.
 
-- an overview of all ideas and changes;
-- guidance for one idea or change;
-- blockers, dependencies, overlaps, conflicts and stale assumptions;
-- which skill fits a request that has no artifacts yet.
-
-Read in proportion to the scope. An overview reads the artifacts and the deltas of the changes whose next activity it names, as [Agreed behavior and the specifications](#agreed-behavior-and-the-specifications) describes, and usually neither code nor Git history. A question about one change may need these as well.
-
-## Reading where things stand
-
-Begin with the `status` command of Hive's script, [hive.py](../../scripts/hive.py), run from the root of the project: `python3 <path to hive.py> status`, or `status <name>` for one change. It reports what the files say and whether each delta fits, and it judges nothing; the table below is how its facts are read. Where it cannot be run, tell the user and read the same facts from the files.
-
-**Tell the user first** when it reports one of these:
-
-- **Specifications without IDs.** Every change with deltas waits until they start Hive's `upgrade` skill. Exploring and drafting go on.
-- **A migration unit that stands only in part.** A change that targets or refers to it waits; the others go on. Hive's `migrate` skill settles it.
-- **A delta in the earlier format, or a starting point that no longer matches.** Hive's `specify` skill settles with them what is to hold.
-
-Read further only where a reliable answer needs it.
-
-A change is not sorted into one state. For each idea or change, establish three things: what is settled, what is outstanding or blocked, and which activities are therefore available. Several rows of this table can apply to the same change at once:
-
-| What is found | What it shows | Activity it calls for |
+| In | Resolve with | Dependent work blocked |
 | --- | --- | --- |
-| A folder in `ideas/` | An idea being explored, or parked | Hive's `explore` skill to go on; Hive's `specify` skill to take it up |
-| `Open Questions` in `idea.md` is absent, empty or lists questions | Behavior is not settled | Hive's `specify` skill |
-| `Open Questions` in `idea.md` says `None`, but the specifications do not hold behavior the change agrees on, or contradict it | The product definition is incomplete | Hive's `specify` skill |
-| `design.md` exists, and its `Open Questions` is absent, empty or lists questions | The design is not settled | Hive's `design` skill |
-| `tasks.md` exists, and its `Open Questions` is absent, empty or lists questions | The plan is not settled | Hive's `plan` skill |
-| Behavior is settled and there is no `design.md` | Technical design is still to come, or not needed | Hive's `design` skill if significant technical decisions are open |
-| Behavior and design are settled or not needed, and there is no `tasks.md` | A plan is still to come, or not needed | Hive's `plan` skill; Hive's `implement` skill for a trivial step |
-| An unticked task or one with a `Reopened:` line, even ticked with `Evidence:` | It is outstanding; name it | Hive's `implement` skill |
-| No `tasks.md`, and a `Reopened:` line under `Verification` in `idea.md`, or no evidence there for work that was done | Work or verification is outstanding | Hive's `implement` skill |
-| A dependency, declared in `idea.md` or at an operation of a delta; `status` names both | The change waits for its prerequisite: implementation until it is built and verified, consolidation until it is consolidated | Whatever the prerequisite needs |
-| Entries in the `Findings` sections | Something for the closing review to look at | Hive's `improve` skill, if the user wants them looked into |
-| Nothing outstanding, nothing open, the specifications hold what was agreed, no dependency | Ready to be closed | Hive's `close` skill |
+| `idea.md` | `specify` | Design, planning, implementation, consolidation |
+| `design.md` | `design` | Planning, implementation, consolidation |
+| `tasks.md` | `plan` | Implementation, consolidation |
 
-Read the table with these:
+Name the question, what it blocks and what stays available. Allow affected activities only for work the artifacts show is independent. Questions in `idea.md` still allow exploration and product definition.
 
-- **A question blocks what depends on it.** Name the question, what it blocks, and what stays available.
-- **Ticked boxes are not yet a verified change.** A change is built and verified when nothing is open and no `Reopened:` line stands in its artifacts, it lacks no design or plan it needs, every task is ticked or, without `tasks.md`, the evidence is under `Verification` in `idea.md`, and that evidence still holds: nothing relevant changed since it was recorded. A change implemented but not sufficiently verified needs Hive's `implement` skill.
-- **A change without `tasks.md`** is judged by its own evidence: what was implemented, and what stands under `Verification` in `idea.md`. A change that needed no implementation is judged by that evidence alone.
+### Artifacts and evidence
 
-Beside that:
-
-- **A session log in the folder**, `hive-<skill-name>.log.md`, shows that this activity was started and may need to be continued. A missing log shows nothing.
-- **A log directly in `changes/`**, `<name>.hive-<skill-name>.log.md`, is not a change. It marks an unfinished activity that has no folder: a defect resolution, a knowledge consolidation, a migration. Name it as such, with the skill that continues it.
-- **An independent review** with Hive's `review` skill is available for any completed work product. It is always optional.
-- **A missing `design.md` or `tasks.md`** can mean "not yet" or "not needed". When the artifacts do not say which, offer both.
-
-## Agreed behavior and the specifications
-
-Technical design, planning, implementation and closing build on the specifications. Before you settle on one of these as the next activity of a change, compare the behavior that was agreed with the specifications. The result decides which activity you name. It is not a remark added to a recommendation that already stands.
-
-1. **Collect what was agreed about the behavior of the change,** wherever it is written: in `idea.md`, above all `Scope` and `Exclusions`, in the decisions of `design.md`, in the tasks and findings, and in a project document the change rests on. Take each statement with everything it fixes, its conditions and details included. What is missing is usually not a whole statement but a part of one.
-2. **Look for each part in the specifications that apply to the change:** the living specifications as they will stand with the deltas of the change carried out, and with the deltas of its declared prerequisites while those are not consolidated (`python3 <path to hive.py> project <name>` prints them). Behavior is what the software does for its users: a requirement, a constraint, a permission, a validation rule, when something is refused, under which condition, who may do it and who may learn of it, also when it was settled in the course of a technical decision. Motivation, technical decisions and verification procedures are not. The meaning is compared, not the wording.
-3. **Let the result decide:**
-
-   | The comparison shows | Then |
-   | --- | --- |
-   | Agreed behavior is missing from the specifications, or they contradict it | The product definition is incomplete, whatever `Open Questions` says. Name the behavior and where it was agreed. The next activity is Hive's `specify` skill. The gap blocks what an open question about it would block; do not call the change ready for that, also not with a reservation |
-   | It cannot be told whether the specifications mean the same | Say what is unclear and which activity depends on it |
-   | Every part is held | The comparison stands in the way of nothing. It shows no more than that: the other conditions of the activity are judged for themselves |
-
-The comparison stays small. It covers what was agreed and looks for no new cases or requirements. It judges neither the quality of an artifact nor the code. A change that needs Hive's `specify` skill anyway is not compared. Where an overview covers too many changes to compare them all with care, compare the ones you recommend going on with, and say of the others that this was not examined, without calling them ready.
-
-## Reading how changes relate
-
-- **Dependencies.** Follow the ones `status` names. Say which change waits for which, and for what: implementation waits until the prerequisite is built and verified, consolidation until it is consolidated. Report a cycle.
-- **Overlap.** Two changes with a delta for the same specification overlap; `status` names them. That is a potential problem, not yet a conflict.
-- **Conflict.** Whether overlapping changes conflict is decided by reading their delta operations and the requirements they touch. [specification-format.md](../../docs/specification-format.md) says how a delta is read; read it then. Name a requirement to the user by its title and what it says, never by its ID alone. Do this where the scope calls for it; otherwise report the overlap and say that it has not been examined.
-- **Deltas that no longer fit, and stale assumptions.** `status` reports a delta that does not fit. Where the scope calls for it, look also for a specification that changed around a delta that still fits: the Git history shows whether a living specification the delta targets, or the delta of a prerequisite, changed since the delta was written.
-
-## A request without artifacts
-
-| The request is | Skill |
+| Finding | Candidate activity |
 | --- | --- |
-| A thought that still has to take shape, or whose worth is unclear | Hive's `explore` skill |
-| A change to what the software does, new behavior, or a technical change | Hive's `specify` skill |
-| Something that should already work and does not | Hive's `fix` skill |
-| Existing behavior that has to be written down, before or without changing it | Hive's `bootstrap` skill |
-| Specifications that exist in another format or framework | Hive's `migrate` skill |
-| Hive's own files in an earlier format | Hive's `upgrade` skill |
-| A lesson, a repeated mistake, a correction worth learning from | Hive's `improve` skill |
+| Exploring or parked under `ideas/` | Continue with `explore` or take up with `specify` |
+| Behavior settled, no `design.md` | `design` if significant technical decisions remain |
+| Behavior and design settled or unnecessary, no `tasks.md` | `plan` if needed, `implement` for a trivial step |
+| Unticked task or **any** task with `Reopened:`, even ticked with `Evidence:` | Name each outstanding task. Use `implement` |
+| No `tasks.md` and `Verification` in `idea.md` has `Reopened:` or lacks evidence for work done | `implement` to finish or verify |
+| Insufficient or stale verification | `implement` |
+| `Findings` entries | Flag for closing review. Offer `improve` if the user wants to investigate |
+| Any completed work product | Optional independent `review` |
+| All work settled and verified, agreed behavior covered, no remaining dependency | `close` |
 
-When the request could be more than one of these, say what distinguishes them and let the user choose.
+If a missing design or plan could mean either “still to come” or “unnecessary”, explain both.
 
-## Answering
+**Built and verified** requires all of these.
 
-Tell the user:
+- [ ] Nothing open, no `Reopened:` in any artifact, no required design or plan missing.
+- [ ] Every task ticked with supporting evidence. Without `tasks.md`, compare actual work with `Verification` in `idea.md`. If no implementation was needed, judge by that evidence alone.
+- [ ] Evidence still holds. Check whether anything relevant changed since it was recorded.
 
-- where things stand, for the scope that was asked: what is settled, what is outstanding, and what was confirmed as opposed to what only appears so;
-- what blocks what, and what would lift the block;
-- which activities are available now. There is often more than one: several changes may be ready for independent work, and a review may be an alternative to going on;
-- a recommended next step where the artifacts justify one: why it fits, what has to happen before it, and how to start it in a new session, with the skill and the change. Where the artifacts justify none, say what the choice depends on.
+### Unfinished sessions
 
-Say for each activity whether it resumes something unfinished or begins something new. An unfinished activity is work to take up again: name what is left of it and, where a session log says so, where it resumes.
+- `hive-<skill-name>.log.md` in a folder marks a started activity that may need resuming. A missing log proves nothing.
+- `changes/<name>.hive-<skill-name>.log.md` marks unfinished work without a folder, e.g. defect resolution, knowledge consolidation or migration. Name the activity and its skill. Never count it as a change.
 
-Begin with what matters most for the question that was asked. A question about one change is answered with a short handover, not with the state of the whole project.
+## Compare agreed behavior with the specifications
 
-Do not rank changes by business priority, do not prescribe an order the artifacts do not require, and do not make a decision that is the user's. Name the next step and stop there: do not put a second offer beside it so that a short answer could mean either. Silence and an ambiguous reply decide nothing.
+Skip changes already needing `specify`. In a large overview, compare every change you recommend continuing. Mark any others you could not compare as unexamined. Never call them ready.
+
+1. Collect agreed behavior wherever recorded. Check `Scope` and `Exclusions` in `idea.md`, design decisions, tasks, findings and project documents the change relies on.
+2. Compare **each detail by meaning** with the living specifications after applying the change and its unconsolidated declared prerequisites. `python3 <path to hive.py> project <name>` prints that projection.
+3. Include constraints, permissions, validation, refusals, conditions, who can act and who can learn what, even when settled during design. Exclude motivation, technical choices themselves and verification procedures. Seek no new requirements or cases. This comparison does not assess code or artifact quality.
+
+> “Only the curator can see rejected entries” and “The curator can see rejected entries” differ. The second leaves everyone else's access open.
+
+| Result | Consequence |
+| --- | --- |
+| Any part missing or contradicted | Name it and where agreed. Recommend `specify` even with `None`. Block dependent work as for an open product question. Never qualify it as ready |
+| Equivalence unclear | Say what is unclear and what depends on it |
+| All parts covered | Check the activity's remaining conditions separately |
+
+## Relationships between changes
+
+- **Dependencies.** Follow `status` through declarations in `idea.md` and individual delta operations. Report cycles. Name each prerequisite, what it needs next and who waits. Implementation waits until it is built and verified. Consolidation waits until it is consolidated.
+- **Overlap.** Deltas targeting the same specification overlap. Report overlaps from `status`. If conflict analysis is outside scope, say it remains unchecked.
+- **Conflict.** To judge one, first read [specification-format.md](../../docs/specification-format.md). Compare operations and affected requirements. If unavailable, report the gap and leave the conflict undecided. Identify requirements by title and meaning, never ID alone.
+- **Stale assumptions.** Report deltas that no longer fit. When relevant, check Git history even for a fitting delta. Did its target specification or a prerequisite delta change since it was written?
+
+## Requests without artifacts
+
+| Need | Hive skill |
+| --- | --- |
+| Shape an idea or assess its worth | `explore` |
+| Add or change behavior, or make a technical change | `specify` |
+| Restore something that should already work | `fix` |
+| Document existing behavior before or without changing it | `bootstrap` |
+| Transfer specifications from another format or framework | `migrate` |
+| Bring older Hive files up to date | `upgrade` |
+| Learn from a correction, lesson or repeated mistake | `improve` |
+
+When several fit, explain the distinction and let the user choose.
 
 ## Complete
 
-This activity is complete when the user knows what can be done next and with which skill. When the user then says to go on with an activity, continue with it in this session, from its own skill. Without that word, start nothing.
+Lead with what matters for the question. For one change, give a short handover. Check that the answer covers the following.
+
+- [ ] What is settled, outstanding or uncertain, with confirmed and apparent progress separate.
+- [ ] What blocks what, how to unblock it and what can proceed independently.
+- [ ] Every available activity and skill, new or resumed. For unfinished work, say what remains and where its log says to resume.
+- [ ] Where justified, one recommended next step, why, prerequisites and how to start a new session with the skill and change. Otherwise explain what the choice depends on.
+
+Stop after the recommendation. Avoid a second offer that makes a short answer ambiguous. Silence or ambiguity settles nothing. Only when the user clearly asks to proceed, continue in this session under the chosen skill.
 
 ## When the session stops early
 
-Nothing is kept. A later session reads the files again.
+Keep nothing. Read the files again next time.
 
 ## Not part of this activity
 
-- Changing any artifact, including correcting something that looks wrong. Report it.
-- Starting or carrying out another activity.
-- Keeping a status, a registry, a backlog or a log.
+- Correcting artifacts. Report problems.
+- Performing another activity or maintaining a status, registry, backlog or log.

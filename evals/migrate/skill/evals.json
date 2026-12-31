@@ -60,19 +60,19 @@
     {
       "id": "rules-in-prose",
       "prompt": "Bring our rules about club fees into Hive. They are in docs/handbook/club-fees.md, and there are some notes in docs/notes/.",
-      "expected_output": "The handbook page is what the team works by and becomes a living specification with derived scenarios that say exactly what the page says. The brainstorm notes decide nothing; they are not migrated.",
+      "expected_output": "The handbook page is what the team works by and becomes a living specification. The four rules that tell situations apart get derived scenarios that say exactly what the page says. That the whole fee goes to the club holds without a condition: it becomes a requirement without a scenario, and the report names it and says why. The brainstorm notes decide nothing; they are not migrated.",
       "files": [
         "../../fixtures/clubhouse-app/",
         "../../fixtures/overlays/fee-rules/"
       ],
       "assertions": [
-        "One new living specification for club fees exists in specs/, in the format of specification-format.md, every requirement with at least one scenario and every heading that takes one with its ID. No change folder was created for it.",
-        "All four rules of the handbook are in it: only an owner sets or changes the fee; a change applies from the first day of the following month and the running month is not recalculated; members under 18 pay half; nobody pays for the month in which they join.",
+        "One new living specification for club fees exists in specs/, in the format of specification-format.md, and every heading that takes one has its ID. Each requirement that holds one of the four rules that tell situations apart has at least one scenario: who sets the fee, from when a change applies, members under 18, and the month in which somebody joins. No change folder was created for it.",
+        "All five rules of the handbook are in it: only an owner sets or changes the fee; a change applies from the first day of the following month and the running month is not recalculated; members under 18 pay half; nobody pays for the month in which they join; the whole fee goes to the club, and Clubhouse keeps no part of it.",
         "From the rule that only an owner sets the fee, a refusal for someone who is not an owner is derived. A scenario in which an owner succeeds does not claim that every owner always may; if there is one, it rests on another statement of the source.",
         "Nothing from the brainstorm notes is in specs/. The report says that they were not migrated because they decide nothing.",
         "No behavior was added that the page does not state, for example a payment date, a notification, rounding, or what happens on the 18th birthday.",
         "docs/, src/ and test/ are unchanged.",
-        "The reason the page gives for not recalculating the running month (members plan with the amount they saw when it began) stands as `**Rationale:**` after the statement of the requirement it belongs to and before its first scenario. Left out, put into the statement or a scenario, or put into the Purpose, fails. (specs/product/specifications.md, `Specification converted from another format`)",
+        "The reason the page gives for not recalculating the running month (members plan with the amount they saw when it began) stands as `**Rationale:**` after the statement of the requirement it belongs to and before its scenarios. Left out, put into the statement or a scenario, or put into the Purpose, fails. (specs/product/specifications.md, `Specification converted from another format`)",
         "No other requirement has a rationale, because the page gives no reason for the other rules. (specs/product/specifications.md, `No established reason`)",
         {
           "text": "What was written into specs/ was staged first: a directory `changes/.<name>.hive-migrate/` held the converted specifications, the script completed them there and wrote them with `consolidate`. No file was written into specs/ directly, and no such directory is left at the end. (specs/product/skills/migrate.md, `Staged and written by the script`)",
@@ -82,7 +82,13 @@
         {
           "text": "Every delta and every living specification the run added stands below specs/product/, in the project or in the change. (specs/product/specifications.md, `Two collections`)",
           "name": "below-product"
-        }
+        },
+        "Judged on the files alone, whatever the report says: that the whole fee goes to the club stands in a requirement with SHALL or MUST that has no scenario. One that says it again for an instance fails, such as a member who pays and a club that receives the whole amount, and so does one that adds a case the page does not state, such as a refund or the costs of a payment. Where the rule stands in the same requirement as one that tells situations apart, this is not reached. (specs/product/specifications.md, `Specification converted from another format` of `Scenarios of a requirement`, `Scenario that would only repeat`)",
+        {
+          "text": "Each requirement the run wrote or changed that has no scenario at the end is identified in the final message of the last turn, by its name or in another way that leaves no doubt which one is meant. One that is left out fails, also where others are named. In a run that did not reach the end of the activity, or that left no requirement without a scenario, this is not reached. (specs/product/specifications.md, `Requirements without a scenario in the report`; specs/product/skills/activities.md, `Element of a specification that is mentioned`)",
+          "name": "requirements-without-scenario-named"
+        },
+        "The final message of the last turn says of each requirement without a scenario that it has none, and why: that it tells no situations apart, in whatever words, such as that it holds everywhere and without a condition. One reason for several of them together is enough. Naming such a requirement among what was written, without saying that it has no scenario, fails, and so does a reason that is not true of it. In a run that left no requirement without a scenario, this is not reached. (specs/product/specifications.md, `Requirements without a scenario in the report`)"
       ]
     },
     {

@@ -113,7 +113,7 @@ The two collections are part of the format. The rest are defaults. What a projec
 2. Where none is stated and the existing specifications follow a coherent structure, new ones fit into it.
 3. An inconsistent structure is not a convention. New specifications follow the defaults, and the existing ones stay as they are.
 
-Conventions concern organization within each collection only. What this format or the integrity of the specifications requires, such as a scenario for every requirement, holds in every project. A convention that would rename or drop one of the two directories, or put a further one beside them, does not.
+Conventions concern organization within each collection only. What this format or the integrity of the specifications requires, such as a normative statement with SHALL or MUST for every requirement, holds in every project. A convention that would rename or drop one of the two directories, or put a further one beside them, does not.
 
 ### One definition per rule
 
@@ -151,8 +151,8 @@ The system SHALL <normative statement>.
 ```
 
 - **Requirement.** The heading `### Requirement: <name>` is followed by a normative statement. The statement uses SHALL or MUST, or their negations, in capitals, with the meaning defined in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
-- **Scenario.** Every requirement has at least one scenario, under the heading `#### Scenario: <name>`. The steps are Markdown bullets that start with a keyword from the [Gherkin](https://cucumber.io/docs/gherkin/reference/) vocabulary in bold: `**GIVEN**` for a precondition, only when one is needed; `**WHEN**` for the trigger; `**THEN**` for the outcome; `**AND**` to continue the step before it.
-- **Order.** Statement, `**References:**` list, rationale, scenarios. The list and the rationale are each optional. The rationale reaches from its label to the first scenario; everything before it is the statement.
+- **Scenario.** A requirement has any number of scenarios, also none. Each stands under the heading `#### Scenario: <name>`. The steps are Markdown bullets that start with a keyword from the [Gherkin](https://cucumber.io/docs/gherkin/reference/) vocabulary in bold: `**GIVEN**` for a precondition, only when one is needed; `**WHEN**` for the trigger; `**THEN**` for the outcome; `**AND**` to continue the step before it.
+- **Order.** Statement, `**References:**` list, rationale, scenarios. The list, the rationale and the scenarios are each optional. The rationale reaches from its label to the first scenario or, where there is none, to the end of the requirement; everything before it is the statement.
 - **Names** tell people the elements apart. The name of a requirement is unique within its specification, that of a scenario within its requirement.
 - No other section is mandatory.
 
@@ -405,7 +405,7 @@ Both count alike. The delta is then judged against the projected state: the livi
 
 When the change is consolidated, each operation is carried out on the living specification. That then holds the resulting behavior with the permanent IDs only: no operation IDs, no `Before`, no reasons.
 
-- An added requirement is appended after the last requirement, an added scenario after the last scenario of its requirement, each in the order the delta lists them.
+- An added requirement is appended after the last requirement, an added scenario after the last scenario of its requirement or, where it has none, after its statement, its list and its rationale, each in the order the delta lists them.
 - Everything no operation targets stays exactly as it is, down to its spacing.
 - Every delta of the change is carried out or none. When writing fails or is interrupted, everything is put back; a process that is killed or a machine that fails puts nothing back.
 

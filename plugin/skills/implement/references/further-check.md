@@ -1,43 +1,46 @@
 # A further check beside one that cannot show the result
 
-Read when the check of a task succeeded and would also succeed with the work undone, before you add another check for it.
+Keep the named check, `Verify:` and its test or script unchanged, even if redundant.
 
-The plan's check stays the plan's. You add one beside it, and the task is ticked only when both succeed.
+## Before adding a check
 
-## Whether it may be added
+Both conditions must hold.
 
-- **The named check was carried out completely and succeeded.** Beside one that fails, is skipped or partial, or cannot be run, a further check changes nothing: the task stays unticked.
-- **What the further check expects was agreed before the task was built:** a requirement or a scenario of the specifications states it for this task, or a technical decision recorded before. Find the place and name it. What the code does as you built it is no such place, and neither is a sentence you added to an artifact while building.
+- [ ] The named check ran completely and succeeded but would pass without the work. If failed, skipped, partial or unavailable, leave the task unticked.
+- [ ] Cite the expected result for this task in a requirement, scenario or technical decision recorded before building. Neither new code nor a sentence added while building establishes it.
 
-Where no such place holds the expectation, or the check needs a significant technical decision nobody recorded, add no check. The task stays unticked, and the question goes back as the first table under "What holds throughout" in the skill says.
+If no such source exists or a significant technical decision is missing, add nothing. Leave unticked and send the question back under “What holds throughout” in `implement`.
 
-## How it is added
+## Show the missing result
 
-1. **Leave the named check alone:** its `Verify:` line, and the test or script it names, also when it has become redundant.
-2. **Write the further check** by the project's conventions, with what the requirement, scenario or decision states as the expected result.
-3. **See it fail because the agreed result is missing.** Read the failure: with only that result put in, would the check pass? A broken import, a wrong expectation or another test that fails shows nothing.
-   - The work is not built yet: run the check first, then build.
-   - It already failed for this reason while you built: that is enough. Bring about no second failure.
-   - The work is already there: only here is finished work taken out to see a check fail. Run the check on a copy outside the working tree in which the result is missing, or take out only the lines you wrote for this task and put them back. Do not reset, stash or check out files: work that is not committed can be lost. Afterwards `git diff` shows what it showed before.
-   - It cannot be made to fail for this reason, or not without putting other work at risk: the task stays unticked, and a finding says so.
-4. **Carry out both checks completely,** in one run or in two, with the work in place and after the last change to the code and the checks.
-5. **Record it, then tick:**
-   - the further check on a line of its own, `Also verify:`, under the unchanged `Verify:` line. Whoever verifies the task again carries out both;
-   - one `Evidence:` line: what was run, when and what was observed, for the failure and for each of the two checks;
-   - a finding: which check cannot show the result, why, and what was added.
-6. **Tell the user** the same in the report.
+Write the additional check to project conventions, expecting exactly the agreed result. **See it fail because that result is missing.** Read the failure. Would restoring only that result make it pass? Broken imports, wrong expectations and other failing tests prove nothing.
+
+| Situation | Action |
+| --- | --- |
+| Already saw that failure | Use it. Don't force another |
+| Work still ahead | Run the check before building |
+| Already built, failure still needed | Only here may you temporarily remove finished work. Run on a copy outside the working tree without that result, or remove only lines you wrote for this task, run and restore. Never reset, stash or check out files. Uncommitted work could be lost. Preserve the original `git diff` |
+| Cannot show this failure safely | Leave this task unticked and record why under `Findings`. Stop this check |
+
+With the work in place, run **both** checks completely after the last code or check change, together or separately. Require both to pass.
+
+Before ticking, record:
+
+- `Also verify:` on its own line below `Verify:`. Rerun both whenever verifying again.
+- One `Evidence:` line covering command, date and observation for the failure and each success.
+- A finding naming the insufficient check, why and what you added. Include this in the report.
 
 ## Example
 
-The scenario says that cancelling a booking frees the room. The planned check asks for the answer of the request only.
+Cancellation must free the room. The response alone can't show that.
 
 ```markdown
 - [x] 2. Free the room when a booking is cancelled
-  - Verify: `npm run check:cancel` reports that the request is answered with 200
+  - Verify: `npm run check:cancel` reports 200
   - Also verify: test "cancelling frees the room" in `test/booking.test.js`
-  - Evidence: on 2026-12-09, before the room was freed, `npm test -- booking` failed in "cancelling frees the room" (expected `free`, was `taken`). With the work in place `npm run check:cancel` reported 200, and `npm test -- booking` 14 passed, 0 failed, among them "cancelling frees the room"
+  - Evidence: 2026-12-09, `npm test -- booking` failed in "cancelling frees the room" (expected `free`, got `taken`). After freeing the room, `npm run check:cancel` reported 200 and `npm test -- booking` passed all 14 tests including "cancelling frees the room".
 
 ## Findings
 
-- Task 2: `npm run check:cancel` also reports 200 when the room stays taken, so it does not show the scenario `Booking is cancelled`. The test "cancelling frees the room" was added, which expects what the scenario says.
+- Task 2: `npm run check:cancel` reports 200 even if the room stays taken. Added "cancelling frees the room" to check scenario `Booking is cancelled`.
 ```

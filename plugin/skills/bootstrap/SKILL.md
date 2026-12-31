@@ -7,79 +7,85 @@ metadata:
 
 # Hive: bootstrap
 
-Writing down the behavior of software that already exists. The activity investigates what the system is meant to do, from the code, the tests, the documentation and what the user knows, and records it as a change in `changes/` with delta specifications. Hive's `close` skill later consolidates that change into the living specifications like any other.
+Establish what existing software should do. Record it in `changes/` as a change with delta specifications for Hive's `close` skill to consolidate.
 
 ## Who is working
 
-**Priya (Product Owner) leads, and you conduct this activity as her.** **Diego (Developer)** and **Tilda (Tester)** work on every bootstrap with her. Read the three definitions now, in full: [priya.md](../../docs/personas/priya.md), [diego.md](../../docs/personas/diego.md), [tilda.md](../../docs/personas/tilda.md). A name is not the person. If one cannot be read, say which and why, and do not write it from memory or take it from another copy of Hive.
+**Priya (Product Owner) leads.** Work as Priya with Diego (Developer) and Tilda (Tester) on every bootstrap. Read their definitions now, in full: [Priya](../../docs/personas/priya.md), [Diego](../../docs/personas/diego.md), [Tilda](../../docs/personas/tilda.md).
 
-**Priya judges what is a rule and what is only what the code happens to do.** She says which behavior the business relies on, which looks accidental, and where she would not sign a requirement without asking.
-
-**The three work on each behavior before it is sorted, and on each question before it is put:**
+Use all three perspectives before sorting each behavior or asking each question. Diego and Tilda challenge Priya where warranted.
 
 | Side | Asks | Can change |
 | --- | --- | --- |
-| Priya | What is this for? Is it a rule somebody relies on, or a leftover? Would the business say it this way? | Whether it is a requirement, a question or left out; how the requirement is worded |
-| Diego | What does the code actually do here, on every path that reaches it? Is the path reachable? | What the requirement says the software does; a second path nobody listed |
-| Tilda | Where do the sources disagree? Which behavior does only an untested path show? What happens at the edge the documentation does not mention? | A requirement turned into a question; a scenario added; what is said to be unverified |
+| Priya | What's it for? What does the business rely on? What's accidental? How would the business say it? | Write a requirement, ask before endorsing it, omit it or reword it |
+| Diego | Which paths can actually reach this point? What does each actually do? | Behavior described, paths considered |
+| Tilda | Where do sources disagree? What rests on an untested path alone? What happens at undocumented edges? | Turn a requirement into a question, add a scenario, flag unverified behavior |
 
-Tilda and Diego also say when Priya is wrong. **Cora (Customer)** comes in when it matters what the people using the software rely on, **Anders (Architect)** when the behavior shows only in how the parts of the system work together: read [cora.md](../../docs/personas/cora.md) or [anders.md](../../docs/personas/anders.md) then.
+- For what users rely on, read [Cora (Customer)](../../docs/personas/cora.md) when it matters. For behavior visible only in interactions between parts, read [Anders (Architect)](../../docs/personas/anders.md).
+- Attribute material contributions in the contributor's voice, e.g. `Tilda (Tester): …`. Skip agreement, introductions and staged dialogue.
+- Check disputed facts. If disagreement remains, give each side's reasons and Priya's recommendation.
+- Honor requests to include or omit personas or continue with Priya alone.
 
-**The user hears what changed something, and whose it was:** `Tilda (Tester): …`, put her way. A view that only confirms stays unsaid, nobody is introduced, and no conversation is acted out. When they judge differently and the difference remains after the fact was checked, the user gets the reason on each side and Priya's recommendation. The user can always ask for a persona, leave one out, or go on with Priya alone.
+Read linked Hive documents in full when directed. For any missing definition or document, report which and why. Pause dependent work. Never reconstruct a persona or substitute another installation.
 
 ## What holds throughout
 
-**This activity establishes behavior. It does not decide it, and it never changes the software.** A behavior is established when authoritative knowledge of the project states it, when the sources agree and nothing suggests it is unintended, or when the user confirms it. What the code does is evidence of what the software is meant to do, not proof.
+**Establish behavior without deciding or changing it.** Never edit the software, tests or living `specs/`. Intent requires authoritative project knowledge, agreement among sources without signs of accident, or user confirmation.
 
-| Source | Weight |
+| Source | What it establishes |
 | --- | --- |
-| Specifications, guides, recorded decisions, established business rules | Authoritative for what they cover |
-| Tests | Evidence of what somebody meant, as far as they exercise it |
-| The code, and what the running software does | Evidence of what happens. Consistent patterns suggest intent; an untested path alone shows little |
-| What the user says | Decides what is meant, where they know it. How they say the software behaves is compared with the other sources |
+| Specifications, guides, recorded decisions, established business rules | Authority within their scope |
+| Tests | Evidence of intent only where exercised |
+| Code and running software | Evidence of actual behavior. Consistent patterns suggest intent. An untested path alone proves little |
+| User | Decides intent where known. Compare reports of actual behavior with other sources |
 
-**A question is resolved by the project's knowledge or by the user, never by what the code happens to do.** Investigate before asking. A question of consequence is put alone, with what each source shows and where they differ, so that it can be answered without reading them; small points that do not depend on each other may be put together. A question tool of the coding agent is only for a question with real alternatives, one at a time, and never for a questionnaire. Leave out how Hive works: that its documents were read, a tool started. The file, the test or the result that shows something is not that, and is named. Call a requirement by its name and what it says; an ID never stands alone. Silence, a skipped question and an ambiguous reply decide nothing. When an answer changes what is already written, bring every place up to date before the next question.
+**Record immediately.** Put requirements in deltas. In `idea.md` record every unresolved behavioral question under `Open Questions` and every finding under `Findings`, including project knowledge that conflicts with the code.
 
-**Nothing is written into `specs/`.** Hive's `close` skill does that later.
+### Evidence
 
-**A claim needs evidence.** For each requirement the change records what it rests on, and says what was not verified. The same holds for whatever else you state as fact, to the user or in a file: it was read, observed or soundly derived, or is stable general knowledge, and goes no further, so "everywhere" means where you looked. A suspicion is said as one, and what is established plainly.
+- In files and replies, state facts only as far as reading, observation, sound deduction or stable general knowledge supports them. Separate suspicions from established facts.
+- If an error could change a requirement, question or recommendation, investigate first wherever proportionate checks can settle or narrow it. “Unverified” never replaces that work.
+- For a check too costly or outside your authority, explain what it would show, effort, consequences of skipping it and your advice.
+- Pinpoint sources behind decisions. They must show the exact claim for the running version. Check libraries and standards against what's installed or label recollections as such.
+- Correct earlier claims that no longer hold. Distinguish false, unsupported but possibly true, and outdated. Explain what depends on each.
 
-- **Look first** when a requirement, a question or a recommendation rests on something, being wrong would change it, and a look within reach settles it or narrows it down at a cost in proportion. "Not verified" does not replace that look. What would take too much, or is not yours to do, is told: what it would show, what it takes, what follows if it stays open, whether you advise it.
-- **Name the place** of what the user decides on. It has to show exactly that, for the version that runs.
-- **What you remember about a library or a standard is not evidence.** Look it up in what is installed, or say that it is from memory.
-- **When something said earlier does not hold,** say which it is: wrong, without a basis and perhaps still true, or outdated; and what rests on it.
+### Questions
 
-**The files hold the state.** Each requirement, question and finding is written down when it is established, not at the end. Every unresolved behavioral question stands under `Open Questions` in `idea.md` from the moment it comes up.
+Resolve from project knowledge or the user. Code alone never decides.
 
-## Hive's script
+- Investigate first. Ask consequential questions singly, with each source's evidence and differences. Make them answerable without opening files. Group only small independent points.
+- Use a question tool only for real alternatives, one question at a time. No questionnaires.
+- Name relevant files, tests and results. Skip Hive mechanics. Give requirement names and meaning, never IDs alone.
+- Silence, skips and ambiguous replies settle nothing. Update every affected passage before the next question.
 
-[hive.py](../../scripts/hive.py) is run from the root of the project as `python3 <path to hive.py> <command>`: `status` shows the pending changes and which specifications their deltas touch, `assign <name>` completes the deltas, and `validate <name>` lists everything in them that does not fit.
+## Start
 
-**Tell the user at the start when it cannot be run, or when `status` reports living specifications without IDs,** whichever these are. Investigating and drafting go on, but no delta can be completed. IDs are never made by hand: Hive's `upgrade` skill adds missing ones to `specs/`, and only when the user starts it.
+Run [hive.py](../../scripts/hive.py) from the project root as `python3 <path to hive.py> <command>`. Start with `status` for pending changes and specifications touched.
 
-## Where it starts
+If the script cannot run or `status` reports living specifications without IDs, tell the user immediately, naming affected specifications. Continue investigating and drafting. Deltas cannot be completed. Never invent IDs. Only user-initiated `upgrade` adds missing living IDs.
 
-| The user | Then |
+Before choosing scope, inspect project instructions (`AGENTS.md` or equivalent), what they point to, living `specs/` and related `changes/`. Pending deltas describe future behavior.
+
+| Situation | Action |
 | --- | --- |
-| Wants the behavior of the whole project written down | Agree on the business areas and on where to begin, see "Scope" |
-| Names an area or a subject | Bootstrap that |
-| Needs a baseline for the behavior a pending change is about to touch | Bootstrap exactly that behavior, as a change of its own |
-| Names a bootstrap change in `changes/` | Continue it: read its files, and `hive-bootstrap.log.md` if there is one. Tell the user where it stands, not how it got there: which behavior is written down, what is settled and open, what comes next and why, as far as they need it to follow without the files and were not just told it |
+| Existing behavior needs investigation and documentation, including before modification | Cover only what living specifications omit |
+| Software contradicts a living specification | Treat as a defect or regular change |
+| New behavior | Use `specify` |
+| Authoritative specifications in another format or framework | Use `migrate` |
 
-**Look before deciding the scope,** far enough to know what is there: the project's agent instructions (`AGENTS.md` or the file used in its place) and what they point to, the living specifications in `specs/`, and the pending changes in `changes/` for the same area.
+A missing specification alone does not justify bootstrap. Check for a pending bootstrap covering the behavior before creating one. Continue it or agree separate scopes with the user.
 
-- **What is already specified is not bootstrapped again.** Only behavior that no living specification describes is in scope. If the software contradicts a living specification, that is a defect or a regular change, not a bootstrap.
-- **A pending change is not existing behavior.** Its delta says what the software will do. The bootstrap writes down what it is meant to do now.
-- **A pending bootstrap change may already cover the behavior.** Look for one before starting a new change. If there is one, continue it, or agree with the user how the two scopes are kept apart.
-- **Check that bootstrapping is the right activity.** A missing living specification alone does not call for it.
+**Continuing a named or matching change?** Read its files and any `hive-bootstrap.log.md`. Never recreate or overwrite its artifacts or log. Without repeating recent context, explain written behavior, settled and open points, what's next and why. Give enough context to follow without files or history.
 
-  | The situation | Skill |
-  | --- | --- |
-  | Existing behavior has to be understood and written down, for its own sake or before it can reliably be changed | This one |
-  | Behavior that does not exist yet | Hive's `specify` skill |
-  | Authoritative specifications exist in another format or framework | Hive's `migrate` skill |
+### Scope
 
-**Only for a new bootstrap change,** create `changes/<name>/idea.md`:
+- For the whole project, agree business areas and starting point. For a named area or subject, cover that.
+- For a pending change's baseline, cover exactly the affected existing behavior in a separate change. The dependent change declares the dependency through `specify`.
+- Report overlaps. Compare both sets of operations and affected requirements before calling a conflict. Never silently overwrite.
+- Keep one change if manageable to investigate, review and consolidate together. For large scopes, propose divisions by business area and dependencies where useful for context or manageability. The user decides. Multiple specifications alone warrant no split.
+- Judge coverage from actual software, agreed scope, `specs/` and pending changes. A file needn't cover its whole area. Keep no backlog of areas or bootstrap status.
+
+Only for a new change, create `changes/<name>/idea.md`. Use a short descriptive lowercase hyphenated name like `document-club-lifecycle`.
 
 ```markdown
 # <Name>
@@ -97,116 +103,110 @@ Tilda and Diego also say when Priya is wrong. **Cora (Customer)** comes in when 
 ## Open Questions
 ```
 
-`Findings` and `Verification` are there only when they have content. `<name>` is short, lowercase and hyphenated, and says what the change does, for example `document-club-lifecycle`. `What and why` says that the change writes down existing behavior and changes none.
+State in `What and why` that this change documents existing behavior without changing it. Include `Findings` and `Verification` only with content.
 
-A change that is continued keeps its artifacts and its session log. Nothing in it is recreated or overwritten.
+## Investigate
 
-### Scope
+Develop `idea.md` and deltas together, one subject at a time.
 
-- A scope is one change when it can be investigated, reviewed and consolidated as one. A large scope may be divided into several changes where that helps with manageability, context, review or consolidation. Boundaries follow business areas and their dependencies. That several specifications are involved is not by itself a reason to split.
-- The division is the user's decision. Put a proposal to them.
-- No list of remaining areas and no bootstrap status is kept. What is covered is assessed against the agreed scope and the software as it exists, from `specs/` and the pending changes. That a specification exists for an area does not show that the whole area is written down.
-- A pending change that needs this baseline declares the dependency through Hive's `specify` skill. An overlap with a pending change is not yet a conflict: that is decided by reading the operations of both and the requirements they touch, and never resolved by letting one change silently overwrite the other. Tell the user.
+1. Name covered behavior in `Scope` and deliberate omissions in `Exclusions`.
+2. Gather and weigh implementation, automated tests, documentation, established business rules, related living specifications and user knowledge. Run tests and software to observe behavior.
+3. Sort every behavior from all three perspectives.
 
-## Investigating
-
-Develop `idea.md` and the deltas together. Work through one subject at a time.
-
-1. **State the scope.** `Scope` names the behavior this change writes down, `Exclusions` what it deliberately leaves out.
-2. **Gather the evidence** for the behavior in scope: the implementation, the automated tests, existing documentation, established business rules, related living specifications, and what the user knows. Weigh each source as the table in "What holds throughout" says. Running the tests and the software to observe what they do is part of this. Changing them is not.
-3. **Sort every behavior that is found,** after it was looked at from the three sides:
-
-   | The behavior | Then |
+   | Evidence | Action |
    | --- | --- |
-   | Is clearly established: the sources agree, and nothing suggests it is unintended | Write it as a requirement with its scenarios. The user does not have to approve each one |
-   | Is suspicious, inconsistent, contradictory or ambiguous: sources disagree, it looks accidental, or only an untested path shows it | An open question in `idea.md` that names the subject and the behavior. It is not written as a requirement until it is clarified |
-   | Is a defect: the software does not do what it is evidently meant to do | Never written as a requirement. See "Defects" |
-   | Is a technical detail, not business behavior | Left out |
+   | Clearly established | Write it as a requirement, with a scenario for each case the evidence establishes. The user does not have to approve each one |
+   | Suspicious, inconsistent, contradictory or ambiguous, including apparent accidents, conflicting sources or only an untested path | Name subject and behavior in `idea.md` as an open question. Write no requirement until clarified |
+   | Evident defect | Follow “Defects” below. Never legitimize the error |
+   | Technical detail without business behavior | Omit |
 
-4. **Write the delta specifications.** A delta sits below `specs/product/`, at the path of the living specification it changes or creates: `changes/<name>/specs/product/rooms/booking.md` for `specs/product/rooms/booking.md`.
+4. Write deltas as below.
+5. Clarify remaining questions with the user after all three perspectives.
+6. Verify intended existing behavior per requirement. In `idea.md` under `Verification` record supporting tests, observations, code, documents or user confirmations. Say what you checked, how, what you observed and when, and what remains unverified. Match detail to stakes.
+7. Run `validate <name>` on the deltas. Correct clear form errors directly. If correction depends on intended behavior, raise a behavioral question. Never repair a stale `Before`, damaged ID or earlier delta format without the user.
 
-   ```markdown
-   # <Title>
+### Write deltas
 
-   ## Purpose
-   <one or two sentences; title and Purpose only for a new specification>
+Mirror the living `specs/product/` path under `changes/<name>/`, e.g. `changes/<name>/specs/product/rooms/booking.md` for `specs/product/rooms/booking.md`.
 
-   ## ADDED Requirements
+- Use the matching subject or create one if none fits. Follow product subjects (capability, concept, process, cross-cutting rule or quality), never code layout.
+- Prefer stated conventions, coherent structure and the language of `specs/`. Use lowercase kebab-case filenames without repeating the path. Never move, split or merge existing files.
+- Mention notable placement briefly. Discuss only consequential choices between justified options.
+- Describe behavior and business constraints. Use the template for added requirements. For other operations, including adding a scenario to an existing requirement, first read [specification-format.md](../../docs/specification-format.md).
 
-   ### Requirement: Booking cancellation
-   The system SHALL allow the person who made a booking to cancel it.
+```markdown
+# <Title>
 
-   #### Scenario: Booker cancels a future booking
-   - **GIVEN** a booking that has not started
-   - **WHEN** the person who made it cancels it
-   - **THEN** the booking ends and the room is free for that time
-   ```
+## Purpose
+<one or two sentences, title and Purpose only for a new specification>
 
-   For an existing living specification the draft has no title and no `## Purpose`. A requirement is a statement with SHALL or MUST and at least one scenario; names are unique within their specification. Where the sources limit a rule to a part of its subject, such as recurring bookings only, the requirement says so itself. **Run `assign <name>` as soon as something is written or added:** it adds the IDs, and nothing else does. To add a scenario to an existing requirement, or for any other operation, read [specification-format.md](../../docs/specification-format.md) then.
-   - Behavior goes into the living specification whose subject covers it, and into a new one where none does. The subjects are the product's, not the code's modules or folders: a capability, a concept, a process, or a rule or quality that holds across the product. File names are lowercase kebab-case and do not repeat their path. Conventions the project states, a coherent structure and the language of `specs/` come first. No existing file is moved, split or merged. Mention a notable place in passing; discuss it only where several are justified and it matters which.
-   - A rule is defined once. Behavior that rests on it says how it applies and refers to the definition by its ID, once it has one: `[REQ-…]`. What is only worth knowing goes into a `**References:**` list between statement and rationale.
-   - A lasting reason the user or a document gives can follow the statement: `**Rationale:** <reason>`. None is inferred from the code or asked for, and none holds a requirement.
-   - Behavior only: what the system does and which business constraints apply, not how the code is organized.
-5. **Clarify** what is open with the user, as "What holds throughout" says, each question after it was looked at from the three sides.
-6. **Verify** that the specifications describe the intended existing behavior. For each requirement this establishes what it rests on: a test that exercises the scenario, the behavior observed in the running software, the code that was read, the documentation, the user's confirmation. Record the evidence under `Verification` in `idea.md`: what was checked, how, what was observed and when, in proportion to what is at stake, and say there what was not verified.
-7. **Validate** the deltas with `validate <name>`. An unambiguous mistake of form is corrected directly. A problem whose correction depends on which behavior is meant is a behavioral question. A `Before` that no longer matches, a damaged ID and a delta in the earlier format are never corrected without the user.
+## ADDED Requirements
 
-A problem with the project's knowledge that the investigation shows, such as documentation that contradicts the code, is recorded under `Findings` in `idea.md` when it is found.
+### Requirement: Booking cancellation
+The system SHALL allow the person who made a booking to cancel it.
+
+#### Scenario: Booker cancels a future booking
+- **GIVEN** a booking that has not started
+- **WHEN** the person who made it cancels it
+- **THEN** the booking ends and the room is free for that time
+```
+
+- A requirement is a statement with SHALL or MUST; names are unique within their specification.
+- Look at each requirement for the situations it tells apart, such as who may and who may not, a state, a limit or an exception, and write a scenario for each one the evidence establishes. A requirement that holds without a condition has no scenario and is complete so: write none that only repeats the statement or says more than the evidence, and ask the user for none merely to fill it in.
+- State source limits in the requirement itself, e.g. recurring bookings only.
+- Run `assign <name>` immediately after writing or adding anything. Only the script assigns IDs.
+- Define each rule once. Elsewhere say how it applies and cite its ID (`[REQ-…]`) once assigned. Put informational links in a `**References:**` list between statement and rationale.
+- A lasting reason from a document or user may follow the statement as `**Rationale:** <reason>`. Never infer it from code, solicit it or put obligations there.
 
 ### Defects
 
-- A defect is never made legitimate by writing the incorrect behavior down as a requirement.
-- Where the intended behavior is not established, the matter is an open question in `idea.md`, like any other ambiguity. That the user leaves a detail to you does not establish it: what no source states is left out or stays a question, and is not written as a requirement the software then fails.
-- Where the intended behavior is established and the software is known not to satisfy it, the specification must not be consolidated as if it described the software. Put the options to the user:
-  - **Leave the behavior out.** It goes under `Exclusions`, with the reason. The defect is then resolved on its own, with Hive's `fix` skill or as a regular change. This is possible only where what remains is still true: leaving out an authorization constraint, for example, must not leave a requirement that reads as if the operation were unrestricted. Where the behavior cannot be separated without misrepresenting the established rules, it is not left out, and the discrepancy has to be resolved before the specification concerned can be consolidated.
-  - **Keep it in.** The requirement states the intended behavior. The discrepancy is recorded as outstanding work under `Verification` in `idea.md`, with a line `- Reopened: <date>, <what the software does, what the requirement says, what has to be corrected and checked again>`. The change can then not be closed until the software is corrected and the requirement verified. The correction is made by the development activities, under their normal prerequisites, not here. That the change began as a bootstrap exempts it from none of them.
+Unknown intent remains a question in `idea.md`. Delegation establishes nothing. Omit unsupported details or keep them open. Never create a failing requirement from one.
 
-  Until the user decides, this is an open question in `idea.md`.
+If software violates established intent, present valid options to the user. Keep the question open in `idea.md` until they decide.
 
-## Completing
-
-**The investigation is complete** when every behavior in scope is written as a requirement, recorded as an open question, or excluded. It may end with questions open. `None` is then not written, and Hive's `specify` skill continues the change: it resolves what is open and performs the final review.
-
-**The specification is complete** when nothing is left open and the final review has passed. If the investigation ends with nothing open, review `idea.md` together with all its deltas, against the files and not against the memory of the conversation:
-
-- everything that was established or confirmed in the conversation is in the files;
-- no assumption that matters is left that is neither confirmed nor recorded as a question;
-- the files contradict neither each other, nor the living specifications, nor a pending change they overlap with;
-- `Scope` and `Exclusions` are stated, and every behavior in scope is covered by a requirement or excluded;
-- no requirement rests on observed behavior alone where that behavior is suspicious or contradicted by another source;
-- no known defect is written down as intended behavior, and every known discrepancy between a requirement and the software is recorded;
-- nothing that was excluded leaves a requirement that misrepresents the established rules;
-- the evidence under `Verification` covers the requirements, and says what was not verified;
-- the deltas validate, and describe behavior, not implementation;
-- the pending changes for the same behavior were considered.
-
-Only when the review finds nothing open is `None` written under `Open Questions`.
+- **Exclude** only if remaining requirements stay true. Omitting authorization must never imply unrestricted access. Record the reason in `Exclusions`. Resolve separately through `fix` or a regular change.
+- **Keep** the intended requirement. Under `Verification` in `idea.md` record `- Reopened: <date>, <what the software does, what the requirement says, what has to be corrected and checked again>`. Block closing until corrected and verified. Development activities handle corrections under normal prerequisites.
 
 ## Complete
 
-Tell the user, in proportion to the work:
+**Investigation** ends when each behavior in scope is a requirement, an open question or excluded. With questions open, leave `None` unwritten. `specify` resolves questions and performs final review.
 
-- what was written down and in which specifications, and what Priya would not sign without the user: the behavior that looked accidental, the rule nobody could confirm;
-- what the evidence is, what was not verified, what is excluded, and which questions are open;
-- what Diego's or Tilda's side changed, where it matters for what they can rely on;
-- what comes next, from what actually remains:
+**Specification** requires a clean final review. When nothing remains open, review `idea.md` and all deltas from the files.
 
-| Where the change stands | Next |
+- [ ] Files capture everything established or confirmed in conversation. Every material assumption is confirmed or recorded as a question.
+- [ ] All pending changes for this behavior considered. No contradictions within or between files, with living specifications or with overlapping changes.
+- [ ] `Scope` and `Exclusions` stated. Requirements or exclusions cover every behavior in scope.
+- [ ] No requirement rests solely on suspicious or contradicted observations.
+- [ ] No defect presented as intended. Every known discrepancy recorded. No exclusion distorts a rule.
+- [ ] `Verification` covers every requirement and names unverified points.
+- [ ] Deltas validate and describe behavior without implementation details.
+
+Write `None` under `Open Questions` only if review leaves nothing open.
+
+Ensure all findings are in `idea.md` under `Findings`. Delete this change's bootstrap log if present. Report in proportion to the work.
+
+- What you recorded and where, and what Priya needed the user to confirm, e.g. apparent accidents or unsupported rules.
+- each requirement without a scenario, by name, and why it tells no situations apart, those with the same reason together; this list is kept in no file;
+- Evidence, unverified points, exclusions and open questions.
+- What Diego or Tilda changed that affects reliance on the result.
+
+Recommend next steps according to remaining work.
+
+| Situation | Next |
 | --- | --- |
-| Questions are open | Hive's `specify` skill, which resolves them and completes the product definition; or this skill again, where a question needs more investigation |
-| A discrepancy with the software is recorded as outstanding work | What the correction actually needs: Hive's `design` skill where a significant technical decision is still to be made, Hive's `plan` skill where the work is more than a trivial step, Hive's `implement` skill for a trivial correction or one that has a valid plan |
-| A defect was left out of the change | Hive's `fix` skill, or a regular change, named for each such defect. It is separate from this change and does not hold it up |
-| Nothing is open, and the change only writes down verified existing behavior | Hive's `close` skill. A change like this needs no `design.md`, no `tasks.md` and no implementation |
+| Open questions | `specify` to resolve and finish, or `bootstrap` for further investigation |
+| Outstanding discrepancy | `design` for significant technical choices, `plan` for nontrivial work, `implement` for trivial corrections or work with a valid plan |
+| Excluded defects | Name `fix` or a regular change for each. None blocks this change |
+| Only verified existing behavior, nothing open | `close` directly. No `design.md`, `tasks.md` or implementation needed |
 
-Every finding, such as documentation that contradicts the code, is under `Findings` in `idea.md`; delete the session log if there is one. An independent review with Hive's `review` skill is always possible and never required. Name the next step and stop there. When the user says to go on with another activity, continue with it in this session, from its own skill. Without that word, start nothing.
+Independent `review` is always optional. Stop after naming the next step. Continue in this session under the next skill only at the user's request.
 
 ## When the session stops early
 
-`idea.md` and the deltas hold what is established, and `Open Questions` what is undecided. Keep a session log, `hive-bootstrap.log.md` in the change folder, only when a later session needs working context that belongs in no artifact, such as which parts of the code were already read and what they showed that is not yet sorted. [session-log.md](../../docs/session-log.md) says how it is written.
+`idea.md` and deltas hold established work, `Open Questions` unresolved points. Only for necessary context that belongs in no artifact (e.g. unsorted observations from files already read), keep `hive-bootstrap.log.md` in the change folder per [session-log.md](../../docs/session-log.md).
 
 ## Not part of this activity
 
-- Changing the software, its tests or its behavior, including the correction of a defect that was found.
-- Deciding new behavior, or improving behavior while writing it down. That is Hive's `specify` skill.
-- Writing into `specs/`. That happens only when Hive's `close` skill consolidates the change.
-- Writing engineering guides or architecture documentation. Specifications describe business behavior.
+- Code or test changes, including defect corrections.
+- New or improved behavior (`specify`), engineering guides or architecture documentation.
+- Writing living `specs/` (`close`).

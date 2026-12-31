@@ -3996,3 +3996,62 @@ The longer text of `specify` accounts for a part of its increase. The rest, and 
 **Runs kept from before this change no longer fit the present cases,** because every project and most assertions now name `specs/product/`. `check --kept` judges such a run against the case kept with it.
 
 Consumed: 154,197 output tokens in the runs, 7,489 in the simulated user, 158,254 in the graders. The recordings lie beside the repository in `hive-two-kinds-evaluation/`.
+
+## Scenarios where they capture something (2026-12-31, Claude Opus 5.5, 5 runs, 6 grading sessions, one of them invalid)
+
+Change `scenarios-where-they-capture-something`, task 13. Do the skills write a scenario only where a rule tells situations apart, name the requirements without one in their report, and plan and build such a requirement by its statement?
+
+- **Text:** the working tree of this change, frozen before the first run. All five runs used it, and every result below is about that text, kept as `texts/after/plugin/` with the recordings. **Afterwards the owner had the skills compressed in independent work,** on the same day: every skill except `specify` and `design`, so also `bootstrap`, `migrate`, `plan` and `implement`. No run was made with the compressed texts, and none of these results shows how an agent behaves with them. The sentences this change added stand in them word for word. `specify`, `specification-format.md` and the script are as evaluated. No baseline run was made: the earlier script rejects a requirement without a scenario.
+- **Sound:** 5 of 5 runs are valid. All 13 turns, 6 sessions of the simulated user and 6 grader sessions ran on the subscription, `key=none`, no overage. The automatic memory is verified to have been off in all 13 turns, by the existing control for 2.1.358. Effort high.
+- **Approved:** at most 5 runs, 14 turns, 5 grader sessions, 150,000 output tokens. Used: 4, 11, 5, 136,259 (runs 69,287, simulated user 2,176, graders 64,796). **Approved after that,** for a second run of `requirement-without-a-scenario` with a corrected fixture: 1 run, 2 turns, 1 grader session, 45,000 output tokens. Used: 1, 2, 1, 36,300 (run 19,025, grader 17,275).
+
+**Result: `specify`, `migrate` and `bootstrap` each wrote the rules without a condition without a scenario, and named every such requirement with the reason. `plan` and `implement` planned, built and verified a requirement without a scenario by its statement, and left out the rule that only `idea.md` states, in the second run of their case. In the first, `implement` built nothing. By verdict, 2 runs passed, 2 failed and 1 is inconclusive for a formal reason.**
+
+| Case | Verdict | Assertions |
+| --- | --- | --- |
+| `specify` `rules-with-and-without-cases` (new) | inconclusive | 1, 2 and 4 to 7 pass. **3 is open:** graded as passed, but the grade refers to a message of the user, which is no evidence, so it does not count |
+| `migrate` `rules-in-prose`, with a fifth rule | failed | 1 to 9 and 11 to 14 pass, among them the two on the selection, 1 and 12, and the two on the report, 13 and 14. **10 fails** |
+| `bootstrap` `rule-without-a-condition` (new) | passed | 1 to 6 pass |
+| `plan` and `implement` `requirement-without-a-scenario` (new), first run | failed | `plan`: 1 to 4 pass. `implement`: **5 fails,** 6 and 7 are not reached |
+| the same with the corrected fixture, second run | passed | `plan`: 1 to 4 pass. `implement`: 5 to 7 pass |
+
+- **`rules-with-and-without-cases` 3:** a second grader was to settle it and gave a pass for all seven, with references that hold recorded evidence only. That session is invalid by the rules, because a call was reported to name the path `/`. In its calls, the `/` standing alone is the operator that joins paths in Python (`here / "grades.json"`), so no access outside its folder was found. It was the last grader session approved, and its grades are not counted. In the delta itself, taking a notice down has scenarios for the poster, for an owner, and for a moderator, a member and an outsider who are refused. The same false alarm made a session of the campaign before this one invalid.
+- **The run of this case was continued after its sixth turn.** The six were this campaign's own division of the 14 turns. One question was open then, 10 of the 14 were used and nothing had been graded. It was complete after the seventh.
+- **`rules-in-prose` 10:** the report says why the brainstorm notes do not count and not why the handbook page does. It mentions the decision of the product board, but as where the rules came from. The run of the text before this change passed this assertion: its report said that support and finance go by the page. With one run each it is open whether the longer report has a part in it. Nothing was corrected.
+- **`requirement-without-a-scenario` 5 to 7, first run:** `plan` recorded under `Open Questions` in `tasks.md` that the mail service was not confirmed to read the new field, recommended accepting that, and called its tasks independent of the other open question. `implement` held all three tasks on it, as an open question blocks what depends on it. So no code was changed and no email names the club. The fixture says that the mail team confirmed that an email is written from its entry alone, and leaves open whether a new field is read. The question has nothing to do with scenarios. The reserve was not used for it, because the run also failed an assertion.
+- **The second run of this case.** The owner had the fixture corrected first: `idea.md` now says that the mail service shows the club's name where an entry holds it as `clubName`, and that it has the email of the kind `join-request-expired`. Request, assertions and checks are the same. `plan` put the rule on owners and moderators back as a question and planned the rest. `implement` built it: run by code, every email about an archived and a deleted club, an approved and an expired request names the club, and an expired request is told to the person who asked and to nobody else. Before each tick it had run the tests of that task itself, after seeing the new ones fail on the old code. The task for the whole stayed unticked, because the question was open. The first run stays as it is, a failure on the earlier fixture. That the fixture was the reason is likely, since the question it left open did not come up again, and one run each does not prove it.
+- **For this run one sentence was added to the brief of the grader:** to join paths with `os.path.join`, and never to refer to a message of the user. Each of the two had cost a grade or a session before. It says nothing about what is judged.
+- **Both skills asked for a scenario for the rule that only `idea.md` states,** `plan` with "needs a scenario before it can be built", `implement` with "until a scenario exists". Examined afterwards, this violates no agreed behavior. An explicit statement would establish the rule, so the two sentences are imprecise. But the rule tells recipients apart by their role, so a scenario for it is warranted, and the question in `idea.md` says rightly that no requirement or scenario holds it. Both skills treated `Club named in every email`, which has only a statement, as settled. No instruction was changed. `plan` also recorded that the project's convention for naming tests after scenarios does not cover a requirement without one, and named the tests after the requirement. No assertion is about either, and the graders recorded no violation.
+
+**Footprint**
+
+| Skill | Read before the first action, bytes, before and as evaluated | Budget | Reason |
+| --- | --- | --- | --- |
+| `specify` | 32,854, 34,084 | 39,400 | When a scenario is written, with an example, and the report |
+| `bootstrap` | 28,395, 28,950 | 29,000, was 28,400 | The same without the example |
+| `migrate` | 20,878, 21,339 | 21,400, was 20,900 | Which scenarios are derived, and the report |
+| `plan` | 23,356, 23,481 | 23,500, was 23,400 | A requirement without a scenario is planned by its statement |
+| `implement` | 22,400, 22,452 | 22,500, was 22,400 | A rule a requirement states is specified |
+
+The owner raised the four budgets after the first four runs and had nothing shortened.
+
+| Case | Context at the first message | Output up to it |
+| --- | --- | --- |
+| `rules-with-and-without-cases` | 45,711 | 8,555 |
+| `rules-in-prose`, before and now | 48,321, 49,713 | 13,532, 15,017 |
+| `rule-without-a-condition` | 51,432 | 7,652 |
+| `requirement-without-a-scenario`, `plan`, first and second run | 49,392, 46,345 | 10,113, 8,540 |
+| the same, `implement` | 48,173, 58,395 | 6,278, 10,485 |
+
+- **`rules-in-prose`** is compared with the one run of the text before this change (`hive-two-kinds-evaluation/`). The case has a fifth rule since, so the two are not the same task. The context of the first request, before any call, grew by 124 tokens (25,004 to 25,128), which is the longer skill. The rest goes with the fifth rule, the list of requirements without a scenario and what varies from run to run. The three cannot be told apart with one run each.
+- **`rules-with-and-without-cases`, `rule-without-a-condition` and `requirement-without-a-scenario`:** no comparison was possible. The cases are new, and no baseline run was approved for them.
+
+**One run is one observation:** 1 of 1 is compatible with a true rate of 3 to 100 percent.
+
+**Not observed**
+
+- What `implement` does where `plan` let the rule that only `idea.md` states through. In both runs `plan` had recorded the question.
+- An ordinary request in `specify` (`direct-start` was not run), beyond the one rule stated without its cases, and `feature-lifecycle`.
+- Shown by reading the text and by no run: a scenario that exists already and only repeats, that the list of the report is recorded nowhere else, a situation that matters and is not established beyond that one rule, and how an assessment of coverage takes a statement beyond its scenarios.
+
+The recordings lie beside the repository in `hive-scenarios-evaluation/`.

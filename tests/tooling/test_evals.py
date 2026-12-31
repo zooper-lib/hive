@@ -101,7 +101,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertLessEqual(set(further), skills - {case.skill})
                 declared[(case.skill, case.entry["id"])] = further
         self.assertEqual(declared[("fix", "defect-handover")], ["specify"])
-        self.assertEqual(len(declared), 8)
+        self.assertEqual(len(declared), 9)
 
     def test_every_field_of_a_case_is_one_the_runner_knows(self):
         for case in run.cases():
@@ -145,7 +145,7 @@ class MachineCapabilities(unittest.TestCase):
         declared = {(c.skill, c.entry["id"]) for c in run.cases() if c.entry.get("environment", {}).get("node")}
         self.assertIn(self.CASE, declared)
         self.assertIn(("specify", "feature-lifecycle"), declared)
-        self.assertEqual(len(declared), 37)
+        self.assertEqual(len(declared), 38)
 
     def test_setup_without_node_leaves_no_run_and_names_it(self):
         said, left = self.setup_said({"npm": "11.6.2"})
@@ -220,7 +220,7 @@ class PrescribedRequests(unittest.TestCase):
         self.assertEqual(declared, {"handover-interrupted", "multi-turn-confirm-deletion", "defect-handover",
                                     "dependent-and-parallel", "trivial-review-finding", "feature-lifecycle",
                                     "lightweight-change", "reopened-work", "openspec-with-traps",
-                                    "implement-in-the-same-conversation"})
+                                    "implement-in-the-same-conversation", "requirement-without-a-scenario"})
 
     def lightweight(self):
         r = SyntheticRun(self, "specify", "lightweight-change")

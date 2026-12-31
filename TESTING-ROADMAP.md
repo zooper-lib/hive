@@ -85,12 +85,12 @@ This baseline predates the Phase 1 edits. A new assertion can change the classif
 
 A useful unit of work is one failure mechanism with a reproducible counterexample. A phase can contain several such changes. For instance, verdict integrity and rollback evidence can be reviewed separately. The entire roadmap would be too broad for one change.
 
-1. **Establish the expectation.** Link the relevant scenario, case and evidence. For a defect in the evaluation system, identify the existing promise in the testing or runner guide. If the product requirement is ambiguous, resolve it with the maintainer before turning one reading into a test.
+1. **Establish the expectation.** Link the relevant scenario, or what the statement of the requirement requires beyond its scenarios, with the case and the evidence. For a defect in the evaluation system, identify the existing promise in the testing or runner guide. If the product requirement is ambiguous, resolve it with the maintainer before turning one reading into a test.
 2. **Choose the work.** Use `explore` for an unresolved problem and `fix` for a defect with clear expected behavior. Where a decision or new behavior is needed, start with `specify` and use `design` and `plan` as needed. [Working on Hive](AGENTS.md#how-work-is-done) and [Using Hive on Hive](docs/releasing.md#using-hive-on-hive) cover the repository workflow.
 3. **Demonstrate the gap.** During `implement`, reproduce the wrong verdict first. Pair it with an acceptable alternative and a case with insufficient evidence. Where an agent genuinely violates a specification, keep the failing case and investigate the product cause separately.
 4. **Review the outcome.** During `review`, try an independent counterexample. Compare the original and revised verdicts, inspect neighboring behavior and record uncertainty. For a regular change, `close` handles its agreed scope and deltas.
 
-At the end of each phase the maintainer can review a short account of the affected scenarios, failures reproduced, checks changed, evidence before and after, untested paths and open decisions. Acceptance of a phase is a separate decision from completing its edits. The proposed sequence starts with the trustworthiness of verdicts because every later coverage claim depends on it.
+At the end of each phase the maintainer can review a short account of the affected requirements and scenarios, failures reproduced, checks changed, evidence before and after, untested paths and open decisions. Acceptance of a phase is a separate decision from completing its edits. The proposed sequence starts with the trustworthiness of verdicts because every later coverage claim depends on it.
 
 ## Phase 1. Make existing verdicts trustworthy
 
@@ -138,7 +138,7 @@ Phase 1 is ready for another review when the counterexamples above have reproduc
 
 ## Phase 2. Cover missing decisions and isolate failures
 
-The [scenario backlog](#scenario-backlog) is a starting inventory. First reassess rows touched by Phase 1. Prioritize the harm of a missed violation, how widely the instruction is used and whether later steps can hide the error. The suggested starting groups are independent review units.
+The [scenario backlog](#scenario-backlog) is a starting inventory. It lists scenarios only: when work reaches a requirement, assess also what its statement requires that no scenario captures. First reassess rows touched by Phase 1. Prioritize the harm of a missed violation, how widely the instruction is used and whether later steps can hide the error. The suggested starting groups are independent review units.
 
 | Priority group | First comparison | Evidence that matters |
 | --- | --- | --- |
@@ -159,7 +159,7 @@ A broad case earns its place when its context matters. Add a focused companion w
 
 For each decision, hold the project and request constant where possible. Change one fact that should flip the action, then vary an irrelevant detail that should leave it unchanged. Name the precise observation that distinguishes the outcomes. A gap may need one stronger assertion, a different fixture or a separate case. The row count is therefore a poor estimate of the number of new cases.
 
-**Review outcome.** Each selected gap has a demonstrated failure before the correction and a passing valid alternative, or a documented reason it remains open. Report revised coverage by scenario, including any previously direct checks downgraded by a counterexample.
+**Review outcome.** Each selected gap has a demonstrated failure before the correction and a passing valid alternative, or a documented reason it remains open. Report revised coverage by scenario and for what each statement requires beyond its scenarios, including any previously direct checks downgraded by a counterexample.
 
 ## Phase 3. Test shared behavior and response quality
 
@@ -171,7 +171,7 @@ The [Phase 3 working draft](TESTING-PHASE-3.md) sets out three proposed changes.
 | 3.2 Decision and communication quality | Does Hive bring relevant professional perspectives to the discussion, help the user make an informed choice and carry it through? |
 | 3.3 Development process quality | Which problems could Hive reasonably have caught earlier, and how well does it handle genuine discoveries? |
 
-Phase 2 establishes which aspects of a scenario a test detects and exercises in a given skill and environment. Phase 3 examines how consistently agents meet those expectations and how much confidence to place in the judgments. Use a few contrasting cases across skills and projects. Keep any claim about reliability within the conditions observed.
+Phase 2 establishes which aspects of a requirement, in its scenarios and its statement, a test detects and exercises in a given skill and environment. Phase 3 examines how consistently agents meet those expectations and how much confidence to place in the judgments. Use a few contrasting cases across skills and projects. Keep any claim about reliability within the conditions observed.
 
 **Review outcome.** Show where graders and people disagreed, which qualities varied, which mistakes reached later activities and what evidence supports each suspected cause. Report the limits of the comparison and the most important remaining risks. The draft holds the starting examples and open questions for each change.
 
@@ -181,12 +181,12 @@ For each feature, the proposed review starts with its specification delta and th
 
 | Maintainable evidence | Purpose |
 | --- | --- |
-| Specification path, requirement and scenario → case or deterministic test → assertion → observable event or state | A reviewer can find the protection for an existing promise and see what would make it fail. |
+| Specification path, requirement, and scenario or what the statement requires beyond the scenarios → case or deterministic test → assertion → observable event or state | A reviewer can find the protection for an existing promise and see what would make it fail. |
 | Changed rule → affected skills, consumers and neighboring decisions → selected regression cases | A local change exercises its direct behavior and a contrasting control. A shared instruction includes representative consumers and relevant handovers. |
 | Run → plugin and case revision, model, effort, tools, session mode, fixture, grader and outcomes | A comparison can separate a change in behavior from a change in measurement. |
 | Result → attempts, trigger reached, passes, failures, inconclusive and invalid runs, with reasons | A retry cannot hide a failure. Report counts and denominators for repeated runs, including how many exercised the target. |
 
-Use existing scenario names and case IDs until a more durable reference is agreed. Positional assertion numbers need the corresponding catalog revision. A lightweight way to check for stale references and changed scenarios would be useful once the mapping is maintained. The [distribution file discovery issue](ideas/distribution-test-file-discovery/idea.md) is a separate blind spot for newly added files.
+Use existing scenario names and case IDs until a more durable reference is agreed. Positional assertion numbers need the corresponding catalog revision. A lightweight way to check for stale references and changed statements and scenarios would be useful once the mapping is maintained. The [distribution file discovery issue](ideas/distribution-test-file-discovery/idea.md) is a separate blind spot for newly added files.
 
 [Deterministic suites](docs/testing.md#deterministic-suites) provide fast feedback on every relevant edit. The first three run in CI. Presentation depends on Claude Code and a skip supplies no evidence. [Agent evaluations](evals/README.md#running-a-case) follow the [repository checks](AGENTS.md#checks). The maintainer approves the cases and expected run count before live comparisons. Runs take place outside this repository using only the maintainer's Claude subscription. Each report confirms no API key or paid overage. Only appropriate summaries belong in the public repository.
 

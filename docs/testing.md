@@ -18,17 +18,17 @@ The [living specifications](../specs/) define Hive's expected behavior. For a ch
 | Validation, projection and consolidation | [Specification tooling](../specs/product/tooling/specification-tooling.md) |
 | Claude Code presentation | [Activity band, conversation and reviewer rows](../specs/product/presentation/) |
 
-Behavioral coverage connects a specification scenario to a test case, an assertion and an observation. The scenario defines the conditions and expected behavior. The case creates those conditions. The assertion identifies what would constitute a failure. The observation supplies the evidence at the point where the behavior matters.
+Behavioral coverage connects what a requirement binds to a test case, an assertion and an observation. That is each of its scenarios, and what its statement requires that none of them captures, such as a prohibition no scenario names. For a requirement without a scenario, it is everything the statement requires. What a scenario captures is assessed once, with the scenario. The scenario or the statement defines the conditions and expected behavior. The case creates those conditions. The assertion identifies what would constitute a failure. The observation supplies the evidence at the point where the behavior matters.
 
-A case can cover several scenarios. A shared requirement can also need separate coverage in several skills. Three questions help distinguish a gap in the suite from a gap in the results.
+A case can cover several scenarios and statements. A shared requirement can also need separate coverage in several skills. Three questions help distinguish a gap in the suite from a gap in the results.
 
 | Coverage question | Evidence | Meaning of a gap |
 | --- | --- | --- |
-| Is there a case for the scenario? | A fixture and request that create the specified conditions | The suite has no way to exercise this situation. |
+| Is there a case for the scenario, or for what the statement requires beyond the scenarios? | A fixture and request that create the specified conditions | The suite has no way to exercise this situation or obligation. |
 | Would the check detect a wrong result? | An assertion that distinguishes a correct outcome from a plausible violation | A mistaken decision could still pass. |
 | Did the run exercise the behavior? | An observation at the relevant moment in the intended environment | The case exists, but this run supplies no verdict on the behavior. |
 
-The three questions are a method for finding gaps. What counts as covered is specified in [Evaluation coverage](../specs/product/tooling/evaluation-coverage.md): the [states of coverage](../specs/product/tooling/evaluation-coverage.md#requirement-states-of-coverage-req-4h1ch3kr6ne8), and when [detection](../specs/product/tooling/evaluation-coverage.md#requirement-detection-req-w8vy7r4d737g) and [execution](../specs/product/tooling/evaluation-coverage.md#requirement-execution-req-xvza5cytrdkp) count as shown. An assessment of coverage states what [What an assessment states](../specs/product/tooling/evaluation-coverage.md#requirement-what-an-assessment-states-req-jekg5m05q1t1) lists; the assessments made so far are in [TESTING-ROADMAP.md](../TESTING-ROADMAP.md#reassessed-coverage).
+The three questions are a method for finding gaps. What counts as covered is specified in [Evaluation coverage](../specs/product/tooling/evaluation-coverage.md): the [states of coverage](../specs/product/tooling/evaluation-coverage.md#requirement-states-of-coverage-req-4h1ch3kr6ne8), and when [detection](../specs/product/tooling/evaluation-coverage.md#requirement-detection-req-w8vy7r4d737g) and [execution](../specs/product/tooling/evaluation-coverage.md#requirement-execution-req-xvza5cytrdkp) count as shown. An assessment of coverage states what [What an assessment states](../specs/product/tooling/evaluation-coverage.md#requirement-what-an-assessment-states-req-jekg5m05q1t1) lists; the assessments made so far are in [TESTING-ROADMAP.md](../TESTING-ROADMAP.md#reassessed-coverage). They were made scenario by scenario and stay as they are. What a statement requires beyond its scenarios was not assessed in them, so nothing is claimed for it and it does not count as `closed`.
 
 ## Test layers
 
