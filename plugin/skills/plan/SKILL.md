@@ -36,6 +36,7 @@ Read other documents only at the step that names them. If a definition is unread
 | Ordinary detail such as a field name, error code or task split | Settle it here or leave it to implementation. Don't ask |
 | Missing technical decision where alternatives materially affect structure, stored data, contracts, security or reversal cost | Record the question in `design.md`. Create it if needed. Recommend `design`. No task may decide it |
 | Behavior absent from or contradicted by the specifications, even in `idea.md`, `design.md` or a task | Record each gap separately in `idea.md`. Name the specification or requirement. Recommend `specify`. Plan no task for it, even a test |
+| A [living requirement that applies](#find-the-living-requirements-that-apply) and that the work cannot keep to, with no alternative that needs no significant technical decision | Plan nothing against it. Read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and follow it. If unavailable, report that and plan nothing that depends on it |
 
 Record **both** kinds of gaps when both apply. Use `Open Questions` in the responsible file, replacing `None`. Tell the user. Keep any immediate answer with its question until the responsible activity applies it. Never demand a precautionary design.
 
@@ -93,21 +94,39 @@ When something stays open:
 - A requirement alone doesn't settle how to build it. Would a task introduce an undecided operation, caller permission, refusal, code path, stored data or notification? Defer it however worded. Include the proposed addition in the relevant design question. Send behavior gaps to `idea.md`.
 - If independence is unclear or no independent work remains, write no tasks and create no `tasks.md`.
 
+### Find the living requirements that apply
+
+The requirements in `specs/`, product and technical, bind the work also where the change didn't write them or touches them only indirectly. Establish which apply before planning anything they could govern.
+
+1. Run `overview <name>`. It lists every specification with title and `Purpose`, with the change and prerequisites applied, and judges nothing. Without the script, read titles and Purposes from the files.
+2. Exclude a specification or requirement only when it is reasonably established that it doesn't apply.
+   - Unclear whether the work is concerned, e.g. whether it handles personal data? Look at the work and the code. If the work can't say yet, keep the specification in view and assess it again later.
+   - Title and `Purpose` don't settle it, e.g. they state only a goal? Go into the specification. `overview <name> --names <specification> …` gives the names of its requirements. Then read the statements that could apply and, where needed, their scenarios and the rules they cite as binding. Stop at each requirement once it's settled.
+   - Still materially unclear? Tell the user. Record a question about that requirement, in `idea.md` for a product requirement, in `design.md` for a technical one.
+3. Read what applies with `project <name> <specification>`, including scenarios and rules it cites as binding.
+
+Plan within every requirement that applies, without asking about it again. If the first way would depart from one, plan an alternative that keeps to it. Existing code that departs is no model.
+
+Hold only this work and what it affects against them, not the rest of the software. A departure the work rests on, or that affects its assumptions, evidence or correctness, goes under `Findings` or `Open Questions` with what it means for the work.
+
+On resumption or new information, assess again as far as what's new can change the answer. Reopen only what no longer holds.
+
 If code differs from design assumptions and needs no new decision, follow the code and record the difference under `Findings`. Include missing or contradictory testing conventions. Findings are for closing. Keep open decisions separate.
 
-**Done when** you can name affected files, the project check command and existing tests for this area, and have compared every design decision with the specifications.
+**Done when** you can name affected files, the project check command and existing tests for this area, have compared every design decision with the specifications, and know which living requirements apply.
 
 ## 2. Collect what has to be done
 
 List privately:
 
 - Every requirement and scenario added or changed in `project <name>`
+- Every living requirement that applies and that the change didn't write
 - Every decision in `design.md`
 - Checks for each behavior and the whole change, including regressions and required project checks
 
 If building and verifying all of it takes one trivial step, tell the user, skip `tasks.md` and go to “Complete”.
 
-**Done when** the list covers all three or no plan is needed.
+**Done when** the list covers all four or no plan is needed.
 
 ## 3. Write the tasks
 
@@ -126,7 +145,7 @@ If building and verifying all of it takes one trivial step, tell the user, skip 
 
 Leave `Findings` empty until needed. Only `Open Questions` takes `None`.
 
-- State the work. Point to requirements, decisions and guides without copying. Make each task executable in a fresh session.
+- State the work. Point to requirements, decisions and guides without copying, also to a living requirement the change didn't write. Keep no separate list of what applies. Make each task executable in a fresh session.
 - Group by implementation. Tasks may span requirements or split one. Each must merit a line and be small enough to complete and verify on its own. Leave the software working where possible.
 - Order by execution, after dependencies including prerequisite changes. Follow project conventions on when to write tests.
 - Give whole-change verification its own task, usually last.
@@ -150,6 +169,7 @@ Check each item against the files.
 | Take | Ask |
 | --- | --- |
 | Each requirement and scenario | Which task builds it, and which check shows exactly this scenario or, where a requirement has none, what its statement requires? |
+| Each living requirement that applies and that the change didn't write | Do the tasks keep to it? Which check would fail if the work, or what it affects in components it doesn't change, departed from it? One case doesn't show it for everything the work adds. Where no check can be run, plan an inspection, named as one, that establishes the property. It never replaces a required executable check |
 | Each decision in `design.md` | Which task carries it out? |
 | Each task | Does it depend on a later task? Can a fresh session do it? Does it introduce unspecified behavior or a significant decision missing from `design.md`? |
 | Each `Verify:` line | Would it pass with the task undone? Which requirement or scenario holds what it checks? A check of a refusal, a condition or what somebody learns that no requirement states explicitly and no scenario holds is behavior the specifications lack, also when `design.md` decides it; one such find does not end the search |
@@ -162,7 +182,7 @@ Correct the plan or send gaps back under “What holds throughout”.
 
 For a change needing a plan, check the files before marking it complete.
 
-- [ ] Carrying out the tasks would meet every requirement and scenario, apply each design decision and verify each behavior and the whole.
+- [ ] Carrying out the tasks would meet every requirement and scenario, apply each design decision and verify each behavior, each living requirement that applies and the whole.
 - [ ] Tasks reference specifications, design and guides without copying.
 - [ ] No questions remain in `idea.md`, `design.md` or the plan.
 
@@ -172,7 +192,7 @@ Report in proportion to the work:
 
 - How you divided it and why, what's easy or harder than expected and why, where you followed code over design assumptions
 - Tilda's material changes, checks requiring judgment and remaining unvalidated assumptions
-- Any unrelated defect noticed in passing. Neither fix nor record it
+- Any unrelated defect noticed in passing, including software that departs from a living requirement. Say what departs, where, and that `fix` fits. Neither fix nor record it
 - Next step, reason and how to start in a new session
 
 Recommend work only where its prerequisites hold. With open questions, distinguish independent tasks from blocked ones.

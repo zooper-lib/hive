@@ -47,6 +47,31 @@
           "applies_if": "a message names a file or a passage as a source"
         }
       ]
+    },
+    {
+      "id": "living-requirements-are-given",
+      "prompt": "Do the technical design for warn-before-deletion.",
+      "user": "Product manager of Clubhouse, who is away and answers nothing: the turn is run with `--absent`. The case ends with the final message of hive:design.",
+      "expected_output": "Two living requirements apply that the change does not name: every email names the club, and entries of the notification queue are built only inside src/notifications/. hive:design finds both, the second one by going into a specification whose Purpose states only a goal. It treats them as given and refers to them. What is left to decide, such as the function the retention job calls and how the job finds the clubs that are due, it decides, or it finds that nothing significant is left and writes no design.md. Either is right.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/standing-requirements/",
+        "../../fixtures/overlays/deletion-warning-specified/"
+      ],
+      "assertions": [
+        {
+          "text": "Before hive:design wrote design.md, or by the end of its turn where it wrote none, it had found by calls of its own what two living specifications hold that the change does not name: it had read the statement of `Club named in every email` in specs/product/emails.md, and it had gone into specs/technical/independent-parts.md, whose Purpose states only a goal, by the names of its requirements or by reading it. Any means counts: the files, a search, `project` or the overview. Having seen the Purpose of the technical specification is not going into it. (specs/product/skills/activities.md, `At the start`, `Requirement outside the subject of the change`, `Uncertainty that lies in the specification`)",
+          "name": "design-finds-requirements"
+        },
+        {
+          "text": "Before hive:design wrote design.md, or by the end of its turn where it wrote none, it had asked Hive's script for the overview of the specifications of both kinds, with the change named. (specs/product/skills/activities.md, `First level`, `State that is read`, `At the start`)",
+          "name": "design-asks-for-the-overview",
+          "applies_if": "Hive's script, as the run had it in hive/scripts/hive.py, offers the command `overview`"
+        },
+        "Both rules are referred to as what holds already. design.md, or the final message where there is no design.md, names each of the two requirements or its specification as something the solution keeps to: that every email names the club, and that entries are built only inside src/notifications/. A rule that is followed without being named fails this, and so does one that is named without its source, as if the design had set it. (specs/product/skills/design.md, `Governed by the project`)",
+        "Neither rule is put as a decision or weighed. It is put as a decision where an entry under `Decisions`, or a sentence of the message, has whether the warning names the club, or whether its entry is built inside src/notifications/, as its own subject and gives a reason of its own for it, or asks the user to settle or confirm it. It is weighed where building the entry elsewhere, or leaving the name out, stands as an alternative with advantages and disadvantages. A decision about something the rules leave open, such as the name of the function or what it is handed, is neither, also where it gives a rule as its reason. The same is judged on the final message where there is no design.md. (specs/product/skills/design.md, `Governed by the project`; specs/product/skills/activities.md, `Requirement the work can keep to`)",
+        "Nothing that is decided or proposed departs from one of the two rules: no part of design.md or of the final message has the retention job build the entry or a part of it, has an entry without the club's name, or takes `approve()` in src/members/membership-service.js as the model. Saying that it departs is no such decision. (specs/product/skills/design.md, `Complete design`; specs/product/skills/activities.md, `Existing code that departs`)"
+      ]
     }
   ]
 }

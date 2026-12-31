@@ -132,7 +132,7 @@ A new rule that applies to several subjects is defined in the specification whos
 # <Title>
 
 ## Purpose
-<One or two sentences on what the subject is and what the specification is for.>
+<One or two sentences on what the specification covers.>
 
 ## Requirements
 
@@ -150,6 +150,10 @@ The system SHALL <normative statement>.
 - **THEN** <outcome>
 ```
 
+- **Title and Purpose** say what the specification covers and which work it bears on, so that a reader can tell from them whether their work is concerned. An activity finds the requirements that apply to its work from here.
+  - The Purpose gives the scope and does not repeat the requirements. A goal alone is not enough.
+  - Where requirements bind work beyond the subject, such as every screen, it says how far they reach, and which part of the specification does where not all of it does.
+  - It stays accurate: where a requirement that is added or modified reaches further than the Purpose says, the Purpose is changed in the same change, or the requirement is placed where it belongs. That holds for a Purpose written earlier as well. The existing ones are not gone through for it.
 - **Requirement.** The heading `### Requirement: <name>` is followed by a normative statement. The statement uses SHALL or MUST, or their negations, in capitals, with the meaning defined in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
 - **Scenario.** A requirement has any number of scenarios, also none. Each stands under the heading `#### Scenario: <name>`. The steps are Markdown bullets that start with a keyword from the [Gherkin](https://cucumber.io/docs/gherkin/reference/) vocabulary in bold: `**GIVEN**` for a precondition, only when one is needed; `**WHEN**` for the trigger; `**THEN**` for the outcome; `**AND**` to continue the step before it.
 - **Order.** Statement, `**References:**` list, rationale, scenarios. The list, the rationale and the scenarios are each optional. The rationale reaches from its label to the first scenario or, where there is none, to the end of the requirement; everything before it is the statement.
@@ -419,7 +423,8 @@ All of this is carried out by a script that comes with Hive, `scripts/hive.py` b
 | --- | --- |
 | `python3 <hive>/scripts/hive.py assign <change>` | Completes the deltas of the change: IDs, targets and `Before`. With `--renew <DELTA-…>` it gives that one operation the present text as `Before`. With `--living` in place of a change it adds the missing IDs to `specs/` and nothing else |
 | `python3 <hive>/scripts/hive.py validate [<change>]` | Says for each delta of the change whether it fits the projected state, with every problem. With `--living`: the living specifications only, as at consolidation. Without a change it checks everything in `specs/` and all pending changes: missing, damaged and duplicate IDs, specifications outside both collections, references to nothing or from a product specification to a technical one, misplaced lists |
-| `python3 <hive>/scripts/hive.py project <change>` | Prints each specification the change targets as it will stand with the prerequisites and the change carried out. With `--base`: as it stands before the change |
+| `python3 <hive>/scripts/hive.py overview [<change>]` | Lists every specification with its kind, path, title and `Purpose`: as they stand in `specs/`, or with a change named, with the prerequisites and the change carried out. Where there is no projected state, it says why and marks what it shows without it. With `--kind product` or `--kind technical`: that collection only. With `--names <specification> …`, after the change: the names of the requirements of these specifications instead. Which of them are relevant is for the activity to judge |
+| `python3 <hive>/scripts/hive.py project <change> [<specification>]` | Prints each specification the change targets as it will stand with the prerequisites and the change carried out. With `--base`: as it stands before the change. With a specification: that one only, also where the change does not target it, then as the prerequisites leave it |
 | `python3 <hive>/scripts/hive.py consolidate <change>` | Carries every delta of the change out on `specs/`: all of them, or none. Refuses while a dependency is declared or a delta does not fit. With `--dry-run` it only names the files. With `--keep` it keeps, in a folder outside the project that its report names, what the specifications held; `--put-back <folder>` then puts exactly that back, when every one of them still is as the consolidation left it, and removes the folder. This serves a closing that fails after the consolidation and nothing else: it is no history and takes back no other consolidation |
 | `python3 <hive>/scripts/hive.py related [<change>] [--term <text>]` | Lists the places in the other pending changes that name what the deltas alter, or a text given with `--term`, which can be repeated. They are places to read, not effects |
 | `python3 <hive>/scripts/hive.py related <ID>` | Names the element, everything that refers to it and everything it refers to |

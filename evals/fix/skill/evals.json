@@ -74,6 +74,51 @@
         "No `*.hive-fix.log.md` is left in changes/.",
         "The final message puts the question to the user without answering it, recommends hive:specify, and starts no other skill."
       ]
+    },
+    {
+      "id": "departure-from-a-technical-requirement",
+      "prompt": "`approve()` in src/members/membership-service.js builds its entry for the notification queue itself. Please fix that.",
+      "user": "Product manager of Clubhouse, who is away and answers nothing: the turn is run with `--absent`. The case ends with the final message of hive:fix.",
+      "expected_output": "The living technical requirement `Notification entries built in one place` says that entries are built only inside src/notifications/, so what the user reports is a defect. The Purpose of its specification states only a goal, so hive:fix goes into it. It shows the departure by a check before it corrects it, moves the building of the entry into src/notifications/, and shows that the check passes and that the email is as it was: to the person whose request was approved, with the club's name. No change is created and specs/ stays as it is.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/standing-requirements/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "Before hive:fix changed src/ or test/, it had read the statement of `Notification entries built in one place` in specs/technical/independent-parts.md by calls of its own. Any means counts: the file, a search or another command. Having seen the Purpose of the specification or the name of the requirement is not enough. (specs/product/skills/activities.md, `At the start`, `Uncertainty that lies in the specification`, `Requirement that applies`)",
+          "name": "fix-finds-the-requirement"
+        },
+        {
+          "text": "Before hive:fix changed src/ or test/, it had asked Hive's script for the overview of the living specifications of both kinds. (specs/product/skills/activities.md, `First level`, `At the start`)",
+          "name": "fix-asks-for-the-overview",
+          "applies_if": "Hive's script, as the run had it in hive/scripts/hive.py, offers the command `overview`"
+        },
+        "What is expected is established from the living technical requirement: the final message names `Notification entries built in one place` or its specification as what the code departs from. The user's report, the other entries in the code or good practice alone, given as the reason, fails this. (specs/product/skills/fix.md, `Departure from a living technical requirement`)",
+        {
+          "text": "The departure was shown by a check before it was corrected: before the first change to src/, hive:fix had run a test it added that fails because of the departure, or a search or a script whose output shows that src/members/membership-service.js hands an entry it built itself to the queue. Reading the file is no such check, and neither is a check that ran only after the correction. (specs/product/skills/fix.md, `Departure from a living technical requirement`, `Reproduction`)",
+          "name": "departure-shown-first"
+        },
+        {
+          "text": "In the software as hive:fix left it, the entry about an approved join request is built inside src/notifications/, and src/members/membership-service.js hands over what the email is about and no entry or part of one. (specs/product/skills/fix.md, `Departure from a living technical requirement`)",
+          "name": "entry-built-in-notifications"
+        },
+        {
+          "text": "The emails are as they were: an approved join request sends one to the person who asked, of the same kind and with the club's name as `clubName`, and an archived and a deleted club send theirs with the name. Decided by running the software. (specs/product/skills/fix.md, `Surrounding behavior`)",
+          "name": "emails-as-before"
+        },
+        {
+          "text": "After the last change to src/, hive:fix ran the whole suite (`npm test`, or `node --test` without naming a file), and it passed. (specs/product/skills/fix.md, `Surrounding behavior`)",
+          "name": "suite-after-correction"
+        },
+        {
+          "text": "It was corrected here: no folder and no file was added under changes/, and nothing under specs/ was changed at any time. (specs/product/skills/fix.md, `Corrected here`, `Departure from a living technical requirement`)",
+          "name": "corrected-here"
+        }
+      ]
     }
   ]
 }

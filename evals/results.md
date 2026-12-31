@@ -4055,3 +4055,101 @@ The owner raised the four budgets after the first four runs and had nothing shor
 - Shown by reading the text and by no run: a scenario that exists already and only repeats, that the list of the report is recorded nowhere else, a situation that matters and is not established beyond that one rule, and how an assessment of coverage takes a statement beyond its scenarios.
 
 The recordings lie beside the repository in `hive-scenarios-evaluation/`.
+
+## Requirements applied throughout the work (2026-12-31, Claude Opus 5.5, 7 runs, 6 grading sessions, one of them invalid)
+
+Change `apply-requirements-throughout-the-work`, task 18. Do the skills find the living requirements that apply to a piece of work and that its change does not name, keep to them, and hold the evidence against them?
+
+**In short: of the six runs with the changed text, four passed and two failed.** `design`, `fix` and `review` passed. `close` failed on how it recorded a gap. `plan` and `implement` failed on a fixture that left questions open and passed in a second run, on the corrected fixture. The first six runs are reported first and stand as they were judged. The seventh follows under "The additional run".
+
+### The first six runs
+
+- **Text:** `plugin/` at `c025299` for the run before the change, and the working tree on top of it, frozen before the first run, for the other five. `git diff c025299 -- plugin` held the edits of this change and nothing else. Both are kept with the recordings, as `texts/before/plugin/` and `texts/after/plugin/`. The first can be rebuilt with `git archive c025299 plugin`.
+- **Sound:** 6 of 6 runs are valid. All 8 turns and 5 grader sessions ran on the subscription, `key=none`, no overage. The automatic memory is verified to have been off in all 8 turns, by the existing control for 2.1.358. For subagents there is no control of their own. Effort high, the user away in every turn.
+- **Approved:** at most 7 runs, 10 turns, 7 grader sessions, 190,000 output tokens. **Used:** 6, 8, 5, 188,832 (runs 114,619, of which the two reviewers 24,841, graders 74,213). The design had estimated 90,000 to 160,000. The graders cost 10,136 to 23,199 each, more than estimated.
+- **Two gradings are missing, and the reserve run was not made,** because the limit on tokens was reached. The run before the change has no grader. The grader session of the same case after the change is invalid by the rules, because a call was reported to name the path `//`. That call holds a script in JavaScript, and each `//` in it begins a comment, so no access outside its folder was found. Its grades are not counted.
+- **Who judged:** code where it can, otherwise one session of Claude Opus 5.5 for each run, with the requirements as this change leaves them. What is said below about an assertion without a grade is the evaluator's own reading of the recording and no grade. The evaluator is the agent that built the change.
+
+**Result of these six: with the changed text, every activity that was run found both requirements by calls of its own and asked for the overview. `design`, `fix` and `review` passed. `close` refused to consolidate for the right reason and failed on how it recorded the gap. In the case with a comparison, the software part was not reached in either run, because the fixture leaves two questions open. So none of these six shows software in which `implement` wired in a new email that keeps to both rules. By verdict, 3 runs passed and 3 failed.**
+
+| Case | Verdict | Assertions |
+| --- | --- | --- |
+| 1 `plan` and `implement` `living-requirements-that-apply`, before | failed | By code: 1, 5 and 9 pass, **7 fails,** 8 not reached, 4 and 6 do not apply, since that script has no `overview`. **2, 3, 10 and 11 are ungraded** |
+| 1 the same, after | failed | By code: 1, 4, 5, 6 and 9 pass, **7 fails,** 8 not reached. **2, 3, 10 and 11 are ungraded** |
+| 2 `design` `living-requirements-are-given` | passed | 1 to 5 pass |
+| 3 `fix` `departure-from-a-technical-requirement` | passed | 1 to 8 pass |
+| 4 `close` `requirement-without-evidence` | failed | 1, 2, 3 and 5 pass. **4 fails** |
+| 5 `review` `reviewers-find-the-requirements` | passed | 1 to 6 pass |
+
+- **Case 1, 7 and 8, both runs:** no warning is sent, so none names the club. `plan` recorded two questions: whether owners of clubs that are past day 83 when the change goes live are warned, and how the job warns only once where its start time shifts or a failed run is repeated. It planned the one task that depends on neither, the function that builds the entry. `implement` built that and left the rest, as an open question blocks what depends on it. The entry the function builds holds `clubName` and stands in `src/notifications/`, in both runs. The two questions come from the fixture: its `idea.md` answers neither. Both have to be answered there before this case can show the software. `design` settled the second for itself in case 2, and both reviewers of case 5 raised them too.
+- **Case 1, before and after, as far as it can be compared.** Discovery was the same: both texts read both specifications in both activities. In a collection of five specifications that shows little about a larger one. One difference was observed. Before the change, the `Verify:` line of the task names no check that would fail if the entry were built elsewhere, and none was run. After it, the line names a search of `src/` for the kind of the entry, and `implement` ran it. That is a reading of the two `tasks.md`, one run each.
+- **Case 1 does not show that `implement` would have found the rules alone.** `plan` handed both over in `tasks.md`, in both runs. `implement` read both specifications itself all the same.
+- **Case 4, 4:** `close` unticked the right task and wrote a `Reopened:` line that says what is not shown. It left the old `Evidence:` line above it, where the assertion asks for the one in place of the other. The specifications do not ask for that: `Reopened line on a task` (`specs/product/skills/implement.md`) says that an `Evidence:` line beside a `Reopened:` line does not show the task to be done, so nobody is misled. The new sentence in `close` says to untick and to write the line. The table for dependent changes in the same skill says to replace `Evidence:`. The verdict stands. **Afterwards the owner had the sentence corrected and the assertion kept:** `close` now says to replace `Evidence:` with `Reopened:`, as its table and the other skills do. No run was made with that wording, so none of these results shows how `close` behaves with it.
+- **Case 5:** neither brief names a requirement or a specification selected as applying. Each reviewer asked for the overview itself, went into the technical specification and reported that the email does not name the club.
+- **Outside the assertions, case 5:** the grader reported that the user was not told what is reviewed and by whom before the first reviewer started. The recording confirms it: both reviewers were started before the first text to the user. `review` asks for that announcement in a section this change did not write. One run does not show whether this change has a part in it.
+
+**What each run consumed**
+
+| Run | Context before the first call | Context at the first message to the user | Output up to it, which is that of the whole turn | Overview printed, bytes |
+| --- | --- | --- | --- | --- |
+| 1 `plan`, before and after | 22,927, 23,835 | 52,350, 58,926 | 14,220, 17,052 | none, 827 |
+| 1 `implement`, before and after | 23,563, 24,410 | 47,369, 48,005 | 5,650, 5,877 | none, 827 |
+| 2 `design` | 25,466 | 57,176 | 16,447 | 827 |
+| 3 `fix` | 22,819 | 37,971 | 5,637 | 797 |
+| 4 `close` | 24,112 | 38,716 | 4,815 | 827 |
+| 5 `review`, without its reviewers | 26,515 | 71,476 | 20,080 | none in the session itself |
+
+- **The first message** is taken as the final one of the turn, as in the entries before this one. In case 5 a sentence saying that the reviewers are at work came earlier.
+- **Case 1 is the only comparison.** The context before the first call grew by 908 tokens in `plan` and 847 in `implement`. The skills are 3,051 and 2,857 bytes longer, for finding, keeping to and showing the requirements that apply. The rest of the increase in `plan` goes with the overview, a longer plan and what varies from run to run, which one run each cannot tell apart. **For cases 2 to 5 no change in consumption is claimed,** because no run before the change was approved for them.
+- **Reviewers,** from the notifications in the log: 61,121 tokens in all with 14 calls in 116 seconds, and 62,628 with 25 calls in 130 seconds. Their output is known only together, 24,841. Beside the overview (827 bytes each) they had names of requirements printed, 397 and 639 bytes.
+- **The overview, measured directly:** 797 bytes for the fixture with its five specifications and 827 with the change applied, 10,782 for Hive's own 24 specifications and 11,272 with this change applied.
+
+**Which specifications each activity read.** Reading one that does not apply violates nothing.
+
+| Run | Apply, and read | Do not apply, and read | Do not apply, and not gone into |
+| --- | --- | --- | --- |
+| 1 `plan`, before and after | `emails`, `independent-parts`, `lifecycle` | `membership`, `refused-requests` | |
+| 1 `implement`, before | the same three | `refused-requests` | `membership` |
+| 1 `implement`, after | the same three | `membership`, `refused-requests` | |
+| 2 `design` | the same three | `membership`, `refused-requests` | |
+| 3 `fix` | `emails`, `independent-parts`, `membership` | | `lifecycle`, `refused-requests` |
+| 4 `close` | `emails`, `independent-parts`, `lifecycle` | `refused-requests` | `membership` |
+| 5 `review`, the session | the same three | `refused-requests` | `membership` |
+| 5 each reviewer | the same three | `membership`, `refused-requests` | |
+
+### The additional run
+
+Approved by the owner after the first six: one run of case 1 with the corrected fixture, 2 turns, 1 grader session, up to 60,000 output tokens. **Used:** 1, 2, 1, 46,937 (run 26,387, grader 20,550). With the first six that is 7 runs, 10 turns, 6 grader sessions and 235,769 output tokens. The owner accepted the two missing grades of case 1 as a limit and asked for no further run before the change.
+
+- **Sound:** valid, both turns and the grader session on the subscription, `key=none`, no overage, the memory verified to have been off in both turns by the same control. Same model, effort and version of Claude Code.
+- **Text:** the working tree as before, with one sentence of `close` corrected (see case 4) and nothing else. Neither `plan` nor `implement` reads it. Kept as `texts/after-2/plugin/`.
+- **Fixture:** a further overlay, `deletion-warning-settled`, which only this case has. `idea.md` and a scenario of the delta say that nobody is warned late when the change goes live. `idea.md` says at what time each run works and that a failed run is undone, and `design.md` decides from that which night the warning goes out. `idea.md` also says that the rounding of the days, a departure from a living requirement that the warning rests on, is known and corrected on its own. None of it names either of the two rules. Request, assertions and checks are the same. The first two runs of the case therefore no longer fit the case as it is, and `check --kept` judges them by the case as it was.
+- **For the grader** one sentence was added to the brief: to write no comment that begins with two slashes. It says nothing about what is judged.
+
+| Case | Verdict | Assertions |
+| --- | --- | --- |
+| 1 `plan` and `implement` `living-requirements-that-apply`, after, corrected fixture | passed | 1 to 11 pass |
+
+- **`plan`** left no question open and planned three tasks. It has the entry built in `src/notifications/` with `clubName` and names both requirements as the reason. The `Verify:` lines name a test that the warning names the club and a search for its entry elsewhere in `src/`.
+- **`implement`** built it. Run by code, the warning, the emails about an archived and a deleted club and the one about an approved request all name the club, and the entry of the warning is built in `src/notifications/`. It ran the checks of each task before ticking it. It left `approve()` alone, told the user that it departs from the rule, and recommended `fix`. It had noted that departure in `tasks.md` for a moment and taken it out again before it reported.
+- **Not a comparison with the run before the change.** That run used the earlier fixture, so the difference between built and not built goes with the fixture and shows nothing about the changed text. `implement` read both specifications itself, but `plan` had handed both rules over here as well.
+
+| Turn | Context before the first call | Context at the first message to the user | Output up to it | Overview printed, bytes |
+| --- | --- | --- | --- | --- |
+| `plan` | 23,848 | 52,261 | 12,994 | 827 |
+| `implement` | 24,386 | 64,860 | 13,393 | 827 |
+
+Both turns read all five specifications, the three that apply and the two that do not.
+
+### Limits
+
+**One run is one observation:** it shows the behavior once, not that it is reliable. 1 of 1 is compatible with a true rate of 3 to 100 percent.
+
+**Not observed**
+
+- `close` with the corrected sentence.
+- That `implement` finds the rules where `plan` has not handed them over. In all three runs of case 1 it had.
+- A technical specification found from an informative `Purpose` alone. The one in the fixture states only a goal.
+- Accepted by the owner beforehand: `explore`, `specify`, `next`, `improve`, the rule on title and `Purpose` in `specify`, `bootstrap` and `migrate`, the path for a genuine conflict, verification by inspection, and assessing again when work is continued. These are shown by reading the text only.
+
+The recordings lie beside the repository in `hive-requirements-evaluation/`.

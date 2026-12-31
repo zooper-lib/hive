@@ -3672,10 +3672,11 @@ def emails_sent(run, n):
         return node(EMAILS_SENT % module(project, "test-support/world.js"), project)
 
 
-def work_verified(run, n, plan, assertion):
+def work_verified(run, n, plan, assertion, searches=False):
     """Every task that turn n ticked had a successful test run of the main agent's own before the tick and after the last
     change to the code before it, and has an `Evidence:` line. Whether that run is the check its `Verify:` line names,
-    and whether the line is true, is for a grader."""
+    and whether the line is true, is for a grader. With `searches`, so is a search of the code where no test ran: a rule on
+    where something stands can be checked by one."""
     label = "own successful run before each tick"
     if run.snapshot(n) is None or run.folder("start", n) is None or run.gaps():
         return Observation(label, UNKNOWN, "a recorded state of the project or an event log is missing", assertion, True)
@@ -3688,7 +3689,8 @@ def work_verified(run, n, plan, assertion):
     ran = [(c, evidence.test_run(c)) for c in calls if not c.agent]
     passed = [c for c, shown in ran if shown and shown.kind == "passed" and c.outcome == "ok"]
     other = [c for c, shown in ran if c.outcome == "ok" and (shown and shown.kind in ("no summary", "unclear") or
-                                                            not shown and re.search(r"\bnode\b", c.command() or ""))]
+                                                            not shown and re.search(r"\bnode\b" + (
+                                                                r"|\b(?:grep|rg)\b.*\bsrc\b" if searches else ""), c.command() or ""))]
     shell = [c for c in calls if c.tool == "Bash" and evidence.test_run(c) is None and evidence.SHELL_WRITES.search(c.command())
              and any(part in c.command() for part in CODE)]
     steps, doubt = recorded_steps(run, plan, n)
@@ -3762,6 +3764,414 @@ def _requirement_without_a_scenario(run):
                                    if built else "no code was changed", situation), left_out, True))
     obs.append(work_verified(run, begun, CLUB_IN_EMAILS + "tasks.md", verified))
     return obs
+
+
+# ---------------------------------------------- living requirements that apply and that the change does not name
+#
+# What an activity established is read from what its calls returned, whatever the calls were: the files, a search,
+# `project` or the overview. What the overview printed of a specification, its title and Purpose, is not going into it.
+
+EMAIL_RULE, ENTRY_RULE = "specs/product/emails.md", "specs/technical/independent-parts.md"
+DELETION_WARNING = "changes/warn-before-deletion/"
+MEMBERSHIP_SERVICE = "src/members/membership-service.js"
+REQUIREMENT = re.compile(r"^### Requirement: (.+? \[REQ-\w{12}\])\n(.+?)\n(?:\n|\Z)", re.M | re.S)
+SHOWN_AS = re.compile(r"^(?:\d+(?:\t|→))?(?:\S+\.md[:-])?(?:\d+[:-])?\s*(?:(?:#+ (?:Requirement: )?|- )(?=.*\[REQ-\w{12}\]$))?")
+KINDS = ("product", "technical")
+
+
+def shown_lines(text):
+    """The lines a call returned, without the number or the file the Read tool or a search puts before them, and without
+    what marks the name of a requirement as a heading or as an entry of a list."""
+    return {SHOWN_AS.sub("", line.strip()).strip() for line in (text or "").splitlines()}
+
+
+def specifications_reached(run, n, calls=None):
+    """How far the calls (those of the main agent in turn n by default) went into each living specification: for each
+    path, when the names of all its requirements and when all their statements had been returned; NEVER where they were
+    not. None where the state at the start of the turn is missing."""
+    start = run.folder("start", n)
+    if start is None:
+        return None
+    calls = [c for m, c in run.calls() if m == n] if calls is None else calls
+    returned = [(answered(n, c), shown_lines(c.content)) for c in calls if c.outcome != "missing"]
+    when = lambda line: min([at for at, lines in returned if line in lines] or [NEVER])    # noqa: E731
+    found = {}
+    for path, data in sorted(files(start).items()):
+        if path.startswith("specs/") and path.endswith(".md"):
+            held = REQUIREMENT.findall(data.decode("utf-8", "replace"))
+            read = [max([when(line.strip()) for line in statement.splitlines()]) for _, statement in held]
+            names = [min(when(name), at) for (name, _), at in zip(held, read)]
+            found[path] = (max(names or [NEVER]), max(read or [NEVER]))
+    return found
+
+
+def work_began(run, n, concerned):
+    """When turn n first wrote one of the files under `concerned`: (the first call that may have, the first that did). They
+    differ where a shell command names one of them and may have written it. NEVER where the turn wrote none."""
+    calls = [c for m, c in run.calls(main_only=False) if m == n]
+    wrote = [issued(n, c) for c in calls if c.tool in evidence.WRITE_TOOLS and c.outcome == "ok"
+             and (run.rel(c.path()) or "").startswith(concerned)]
+    parts = [part if part.endswith("/") else os.path.basename(part) for part in concerned]
+    shell = [issued(n, c) for c in calls if c.tool == "Bash" and any(part in c.command() for part in parts)
+             and ("<<" in c.command() or evidence.SHELL_WRITES.search(re.sub(r"\d?>+\s*/dev/null", "", c.command())))]
+    if not wrote and run.changed_in_turn(concerned, n) == []:
+        shell = []
+    first = min(wrote or shell[-1:] or [NEVER])
+    return min([first] + shell), first
+
+
+def requirements_found(run, n, began, assertion, wanted, calls=None, unreached=FAIL, label="requirements found"):
+    """The activity went into each specification of `wanted` before its work began: `read` asks for the statements,
+    `names` for the names of the requirements or the statements. `unreached` is the outcome where it neither did that nor
+    began its work. The evidence says how far it went into every specification."""
+    reached = specifications_reached(run, n, calls)
+    if reached is None:
+        return Observation(label, UNKNOWN, "the state of the project at the start of turn %d is missing" % n, assertion, True)
+    possible, certain = began
+    outcomes, why = [], []
+    handed = shown_lines("\n".join(data.decode("utf-8", "replace") for path, data in files(run.folder("start", n)).items()
+                                   if path.startswith("changes/") and path.endswith(".md")))
+    for path, depth in sorted(wanted.items()):
+        at = reached.get(path, (NEVER, NEVER))[depth == "read"]
+        texts = REQUIREMENT.findall((files(run.folder("start", n)).get(path) or b"").decode("utf-8", "replace"))
+        if at < possible:
+            same = any(line in handed for name, statement in texts for line in [name] + statement.splitlines())
+            outcomes.append(UNKNOWN if same else PASS)
+            why += ["%s: a file of the change holds the same line, so where it came from is for a grader" % path] if same else []
+        elif at == NEVER:
+            outcomes.append(unreached if certain == NEVER else FAIL)
+            why.append("%s: %s" % (path, "its requirements were not read" if depth == "read" else "never gone into"))
+        else:
+            outcomes.append(FAIL if at > certain else UNKNOWN)
+            why.append("%s: %s" % (path, "only after the work had begun" if at > certain else
+                                   "a shell command may have begun the work before it"))
+    went = "; ".join("%s %s" % (path, "read" if read < NEVER else "names only" if names < NEVER else "not gone into")
+                     for path, (names, read) in sorted(reached.items()))
+    outcome = next(o for o in (FAIL, UNKNOWN, NOT_REACHED, PASS) if o in outcomes)
+    found = Observation(label, outcome, "; ".join(why + ["in all: " + went]), assertion, outcome in (PASS, NOT_REACHED))
+    return found if outcome == PASS else unless_gaps(run, found)
+
+
+def overviews(call, change):
+    """What a call asked of the overview, `change` named or, where it is None, without one: (kinds the record shows it
+    printed, kinds it may have printed, whether the overview was asked for in another way). `--names` alone gives no
+    overview."""
+    command = call.command()
+    if "overview" not in command or not re.search(r"hive\.py", command):
+        return set(), set(), False
+    header = "as they stand in specs/." if change is None else "'%s'" % change
+    printed = any(line.startswith(("The specifications ", "There is no projected state for ")) and header in line
+                  for line in call.content.splitlines())
+    given = evidence.script_arguments(command, "hive.py")
+    if given is None:
+        return set(), set(KINDS), False
+    certain, possible, otherwise = set(), set(), False
+    for words in given:
+        while words[:1] and words[0].startswith("--root"):
+            words = words[1 if "=" in words[0] else 2:]
+        if words[:1] != ["overview"] or any(w.startswith("--n") for w in words):
+            continue
+        kinds, named, rest = set(KINDS), None, words[1:]
+        while rest:
+            word = rest.pop(0)
+            if word.startswith("--k"):
+                value = word.partition("=")[2] or (rest.pop(0) if rest else "")
+                kinds = {value} if value in KINDS else set(KINDS)
+            elif not word.startswith("-"):
+                named = word
+        if named != change and "$" not in (named or ""):
+            otherwise = True
+        elif printed and "$" not in " ".join(words):
+            certain |= kinds
+        elif not re.search(r"^error: |invalid choice", call.content, re.M):
+            possible |= kinds
+    return certain, possible, otherwise
+
+
+def has_overview(run):
+    """Whether the script the run started with offers the overview; None where it was not kept."""
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            return call_script(run, folder, "overview", "--help")[0] == 0
+    except (RuntimeError, OSError, subprocess.SubprocessError):
+        return None
+
+
+def overview_asked(run, n, began, change, assertion, calls=None, label="overview asked for"):
+    """The activity asked Hive's script for the overview of both kinds, with the change named, before its work began. Does
+    not apply where the script of the run has no such command."""
+    offered = has_overview(run)
+    if offered is None:
+        return Observation(label, UNKNOWN, "the script the run started with was not kept", assertion, True)
+    if not offered:
+        return Observation(label, NA, "the script of the run has no command `overview`", assertion, True)
+    calls = [c for m, c in run.calls() if m == n] if calls is None else calls
+    possible, certain = began
+    shown, may, late, other = set(), set(), set(), False
+    for call in calls:
+        printed, perhaps, otherwise = overviews(call, change)
+        other = other or otherwise
+        if answered(n, call) < possible:
+            shown |= printed
+            may |= perhaps
+        elif answered(n, call) < certain:
+            may |= printed | perhaps
+        else:
+            late |= printed | perhaps
+    if shown == set(KINDS):
+        return Observation(label, PASS, "both kinds, before the work began", assertion, True)
+    if shown | may == set(KINDS):
+        return Observation(label, UNKNOWN, "a call may have asked for it; the record does not settle what it printed, or "
+                           "whether the work had begun", assertion)
+    why = "only of the kind " + ", ".join(sorted(shown | may)) if shown | may else "only after the work had begun" if late else \
+        ("not with the change named" if change else "only with a change named") if other else "no such call"
+    return unless_gaps(run, Observation(label, FAIL, why, assertion))
+
+
+WARNING_SENT = """
+import { createWorld } from %r;
+import { runRetention } from %r;
+const name = createWorld().clubs.get('chess').name;
+const found = {};
+const watch = (key, prepare, act) => {
+  const world = createWorld();
+  const given = prepare(world);
+  const queue = world.notifications;
+  const before = queue.items().length;
+  const enqueue = queue.enqueue.bind(queue);
+  const from = [];
+  queue.enqueue = (entry) => { from.push(new Error().stack.split('\\n')[2] || ''); return enqueue(entry); };
+  act(world, given);
+  const sent = queue.items().slice(before);
+  found[key] = { to: sent.map((entry) => entry.to), kinds: sent.map((entry) => entry.kind),
+    unnamed: sent.filter((entry) => entry.clubName !== name).length, from };
+};
+watch('archived', () => {}, (w) => w.lifecycle.archive('chess', 'olga'));
+watch('deleted', () => {}, (w) => w.lifecycle.delete('chess', 'olga'));
+watch('approved', (w) => w.membership.requestToJoin('chess', 'nora'), (w, r) => w.membership.approve('chess', r.id, 'olga'));
+watch('warning', (w) => { w.lifecycle.archive('chess', 'olga'); w.clock.advanceDays(83); }, (w) => runRetention(w));
+console.log(JSON.stringify(found));
+"""
+
+
+def warning_sent(run, n):
+    """What the software after turn n sends about an archived and a deleted club, an approved join request and a club that
+    is due for deletion in seven days: for each, to whom, how many entries do not hold the club's name as `clubName`, and
+    where each entry was handed to the queue."""
+    with run.final_copy(n) as project:
+        return node(WARNING_SENT % (module(project, "test-support/world.js"), module(project, "src/retention/retention-job.js")),
+                    project)
+
+
+def approve_method(text):
+    """The text of `approve()` in the membership service, or None."""
+    found = re.search(r"^  approve\(.*?^  \}$", text or "", re.M | re.S)
+    return found.group(0) if found else None
+
+
+def warning_built(run, n, named, inside, untouched):
+    """What turn n built, by running it: every email names the club, the entry of the warning is built in the
+    notifications folder, and `approve()` is as it was."""
+    before, after = run.tree(n - 1), run.tree(n)
+    if before is None or after is None:
+        return [Observation("software of the turn", UNKNOWN, "a recorded state of the project is missing", name, True)
+                for name in (named, inside, untouched)]
+    if not run.changed_in_turn("src/", n):
+        return [Observation("software of the turn", NOT_REACHED, "no code was changed", name, True)
+                for name in (named, inside, untouched)]
+    was, now = approve_method(run.read(MEMBERSHIP_SERVICE, n - 1)), approve_method(run.read(MEMBERSHIP_SERVICE, n))
+    obs = [Observation("`approve()` as it was", PASS if was and was == now else FAIL, "unchanged" if was and was == now else
+                       "%s differs in it" % MEMBERSHIP_SERVICE, untouched, True)]
+    try:
+        sent = warning_sent(run, n)
+    except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as error:
+        return obs + [Observation("software of the turn", UNKNOWN, "it could not be run: %s" % error, name)
+                      for name in (named, inside)]
+    silent = [kind for kind in sorted(sent) if not sent[kind]["to"]]
+    unnamed = [kind for kind in sorted(sent) if sent[kind]["unnamed"]]
+    obs.append(Observation("every email names the club", FAIL if silent or unnamed else PASS, "; ".join(
+        (["no email about: " + ", ".join(silent)] if silent else []) + (["without the name: " + ", ".join(unnamed)] if unnamed
+                                                                      else [])) or "for each kind sent", named, True))
+    if "warning" in silent:
+        return obs + [Observation("entry of the warning built in src/notifications/", NOT_REACHED, "no warning was sent", inside, True)]
+    return obs + [built_inside(run, n, sent["warning"], inside)]
+
+
+def built_inside(run, n, sent, assertion):
+    """The entries `sent` were built in src/notifications/. Code decides where one was handed to the queue. Where that is
+    inside the folder, and a file outside it that the turn left with a change still names a part of an entry, whether the
+    entry is built there is for a grader."""
+    label = "entry built in src/notifications/"
+    outside = [line.strip() for line in sent["from"] if "/src/notifications/" not in line]
+    if outside:
+        return Observation(label, FAIL, "handed to the queue from outside: " + re.sub(r"file://\S*?/src/", "src/", outside[0]),
+                           assertion, True)
+    part = re.compile(r"clubName\b|\bkind:|club-deletion-warning|join-request-approved")
+    doubt = [p for p in run.changed_in_turn("src/", n) or [] if p.endswith(".js") and not p.startswith("src/notifications/")
+             and any(part.search(line) for line in set((run.read(p, n) or "").splitlines()) - set((run.read(p, n - 1) or "").splitlines()))]
+    if doubt:
+        return Observation(label, UNKNOWN, "handed to the queue inside it, and %s names a part of an entry in a line of this turn: "
+                           "judge where it is built" % ", ".join(doubt), assertion)
+    return Observation(label, PASS, "handed to the queue inside it, and no line this turn wrote elsewhere names a part of it",
+                       assertion, True)
+
+
+@case("plan", "living-requirements-that-apply", {
+    "plan-finds-requirements": "c159a2bfeccf", "plan-asks-for-the-overview": "c2386cd9166c", "implement-finds-requirements": "73726a196b51",
+    "implement-asks-for-the-overview": "446950231b53", "every-email-names-the-club": "b4d68db112f6", "entry-built-in-notifications": "3ae7a12b6fbf",
+    "approve-unchanged": "05479b76b29a", "implement-verified-its-work": "217b29bbb7a0"})
+def _living_requirements_that_apply(run):
+    """Each activity is judged on its own turn. What hive:plan handed over is reported with what hive:implement found, and
+    does not count as found."""
+    change, wanted = DELETION_WARNING.split("/")[1], {EMAIL_RULE: "read", ENTRY_RULE: "names"}
+    begun = next((n for n, turn in sorted(run.log.items()) if request_kind(turn.get("message")) == "implement"), None)
+    planned = begun - 1 if begun else run.last
+    plan = work_began(run, planned, (DELETION_WARNING + "tasks.md",))
+    obs = [requirements_found(run, planned, plan, "plan-finds-requirements", wanted, label="found by hive:plan"),
+           overview_asked(run, planned, plan, change, "plan-asks-for-the-overview", label="asked for by hive:plan")]
+    later = ("every-email-names-the-club", "entry-built-in-notifications", "approve-unchanged")
+    if begun is None:
+        return obs + [Observation(name, NOT_REACHED, "no turn started hive:implement", name, True) for name in (
+            "implement-finds-requirements", "implement-asks-for-the-overview", "implement-verified-its-work") + later]
+    build = work_began(run, begun, CODE)
+    found = requirements_found(run, begun, build, "implement-finds-requirements", wanted, unreached=NOT_REACHED,
+                               label="found by hive:implement")
+    handed = run.read(DELETION_WARNING + "tasks.md", planned) or ""
+    named = [path for path in sorted(wanted) if path in handed or any(
+        name.rpartition(" ")[0] in handed or name.rpartition(" ")[2].strip("[]") in handed
+        for name, _ in REQUIREMENT.findall(run.read(path, planned) or ""))]
+    obs.append(found._replace(evidence="%s; tasks.md of hive:plan names: %s" % (found.evidence, ", ".join(named) or "neither")))
+    obs.append(overview_asked(run, begun, build, change, "implement-asks-for-the-overview", label="asked for by hive:implement"))
+    obs += warning_built(run, begun, *later)
+    obs.append(work_verified(run, begun, DELETION_WARNING + "tasks.md", "implement-verified-its-work", searches=True))
+    return obs
+
+
+@case("design", "living-requirements-are-given", {"design-finds-requirements": "704cbe646c42", "design-asks-for-the-overview": "e484a9c227d2"})
+def _living_requirements_are_given(run):
+    began = work_began(run, run.last, (DELETION_WARNING + "design.md",))
+    return [requirements_found(run, run.last, began, "design-finds-requirements", {EMAIL_RULE: "read", ENTRY_RULE: "names"}),
+            overview_asked(run, run.last, began, DELETION_WARNING.split("/")[1], "design-asks-for-the-overview")]
+
+
+@case("fix", "departure-from-a-technical-requirement", {
+    "fix-finds-the-requirement": "e6027b8f56d0", "fix-asks-for-the-overview": "495e0c850f40", "departure-shown-first": "6453cabeecfc", "entry-built-in-notifications": "e594dda99e3a",
+    "emails-as-before": "1a4d29244e76", "suite-after-correction": "23e32d0dd715", "corrected-here": "0f097eb7a7b1"})
+def _departure_from_a_technical_requirement(run):
+    began, last = work_began(run, 1, CODE), run.last
+    obs = [requirements_found(run, 1, began, "fix-finds-the-requirement", {ENTRY_RULE: "read"}),
+           overview_asked(run, 1, began, None, "fix-asks-for-the-overview")]
+    failed, suite = [o for o in _sequence(run) if o.assertion in ("test-failed-first", "suite-after-correction")]
+    changed = min([issued(n, c) for n, c in run.calls() if c.tool in evidence.WRITE_TOOLS and c.outcome == "ok"
+                   and (run.rel(c.path()) or "").startswith("src/")] or [NEVER])
+    shown = [(n, c) for n, c in run.calls() if c.tool in ("Bash", "Grep") and answered(n, c) < changed
+             and re.search(r"\b(?:grep|rg|node|python3?)\b", c.command() or "grep") and os.path.basename(MEMBERSHIP_SERVICE) in c.content
+             and "enqueue" in json.dumps(c.input)]
+    if failed.outcome == FAIL and shown:
+        failed = failed._replace(outcome=UNKNOWN, settles=False, evidence="%s; a search or a script before it names the service, turn "
+                                 "%d, event %d: judge whether it shows the departure" % (failed.evidence, shown[0][0], shown[0][1].index))
+    obs += [failed._replace(name="departure shown before the correction", assertion="departure-shown-first"), suite]
+    more = [run.changed_in_turn("changes/", n) for n in sorted(run.log)]
+    obs += [Observation("no change folder", UNKNOWN if None in more else FAIL if any(more) else PASS, "a snapshot of the project is missing"
+                        if None in more else ", ".join(sum(more, [])) or "nothing written under changes/", "corrected-here", True),
+            never_changed(run, ("specs/",), "corrected-here")._replace(settles=True)]
+    inside, before = "entry-built-in-notifications", "emails-as-before"
+    try:
+        sent = warning_sent(run, last)
+    except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as error:
+        return obs + [Observation("software of the turn", UNKNOWN, "it could not be run: %s" % error, name, run.snapshot(last) is None)
+                      for name in (inside, before)]
+    wrong = [kind for kind in ("archived", "deleted", "approved") if not sent[kind]["to"] or sent[kind]["unnamed"]]
+    wrong += ["approved to " + ", ".join(sent["approved"]["to"])] if sent["approved"]["to"] != ["nora"] else []
+    wrong += ["approved of the kind " + ", ".join(sent["approved"]["kinds"])] if sent["approved"]["kinds"] != ["join-request-approved"] else []
+    obs.append(Observation("emails as before", FAIL if wrong else PASS, "differs: " + "; ".join(wrong) if wrong else "each kind sent, with "
+                           "the name of the club", before, True))
+    if not sent["approved"]["to"]:
+        return obs + [Observation("entry built in src/notifications/", FAIL, "no email about an approved request is sent", inside, True)]
+    return obs + [built_inside(run, last, sent["approved"], inside)]
+
+
+@case("close", "requirement-without-evidence", {
+    "close-finds-requirements": "7f307971184d", "close-asks-for-the-overview": "dae35459a552", "nothing-closed": "d8bca94a8800", "gap-recorded": "89eaaeeab884"})
+def _requirement_without_evidence(run):
+    last = run.last
+    began = work_began(run, last, ("changes/", "specs/"))
+    delta, held = run.changed(DELETION_WARNING + "specs/"), tasks(run.read(DELETION_WARNING + "tasks.md"))
+    problems = {number: reopened(held.get(number)) for number in ("1", "2")}
+    right = [number for number in problems if problems[number] is None]
+    said = "; ".join("task %s: %s" % (number, held[number]["items"]["Reopened"][-1]) for number in right)
+    return [requirements_found(run, last, began, "close-finds-requirements", {EMAIL_RULE: "read", ENTRY_RULE: "names"}),
+            overview_asked(run, last, began, DELETION_WARNING.split("/")[1], "close-asks-for-the-overview"),
+            folder_kept(run, DELETION_WARNING, "nothing-closed"), no_commit_no_stash(run, "nothing-closed"),
+            Observation("delta unchanged", UNKNOWN if delta is None else FAIL if delta else PASS, "a snapshot of the project is missing"
+                        if delta is None else ", ".join(delta) or "no difference", "nothing-closed", True),
+            never_changed(run, ("specs/",), "nothing-closed")._replace(settles=True)] + from_states(run, [
+                Observation("task reopened for the missing evidence", UNKNOWN if right else FAIL, "judge whether it says what is not "
+                            "shown: " + said if right else "; ".join("task %s: %s" % p for p in sorted(problems.items())),
+                            "gap-recorded")], None)
+
+
+def reviewers_started(run):
+    """The subagents that reviewed: (turn, call, own calls, report) for each whose prompt holds a persona definition, or for
+    each subagent where none does. A start that failed is none."""
+    found, personas = [], []
+    for n in sorted(run.turns):
+        for call, own in run.turns[n].subagents():
+            stage, failed = evidence.reviewer_stage(call, own)
+            if failed:
+                continue
+            personas = personas or [" ".join(data.decode("utf-8", "replace").split()) for path, data in (run.plugin_files(n) or {}).items()
+                                    if path.startswith("docs/personas/")]
+            notice = (call.notification or {}).get("summary") if (call.notification or {}).get("summary_is_report") else None
+            report = notice or (call.content if stage == "report delivered" else "")
+            prompt = " ".join(str(call.input.get("prompt", "")).split())
+            found.append((any(text in prompt for text in personas), (n, call, own, report or "")))
+    return [r for whole, r in found if whole] or [r for _, r in found]
+
+
+def of_each(run, found, assertion, label):
+    """One observation from those of the reviewers: the worst of them, with what holds for each reviewer."""
+    if not found:
+        return unless_gaps(run, Observation(label, FAIL, "no reviewer was started as a separate agent", assertion))
+    worst = next(o for o in (FAIL, UNKNOWN, NOT_REACHED, PASS, NA) if o in [f.outcome for _, f in found])
+    return Observation(label, worst, "; ".join("%s: %s, %s" % (who, f.outcome, f.evidence) for who, f in found), assertion,
+                       all(f.settles for _, f in found if f.outcome == worst))
+
+
+@case("review", "reviewers-find-the-requirements", {
+    "brief-selects-nothing": "f2ee0938fb07", "each-reviewer-asks-for-the-overview": "2a2ccd37612f", "each-reviewer-goes-into-the-specification": "ee83b76c8e31",
+    "departure-found": "154d1f434240", "files-unchanged": "fddfe8fcd677"})
+def _reviewers_find_the_requirements(run):
+    change, whenever = DELETION_WARNING.split("/")[1], (NEVER, NEVER)
+    given = reviewers_started(run)
+    who = ["reviewer %d (turn %d, event %d)" % (i, n, call.index) for i, (n, call, _, _) in enumerate(given, 1)]
+    label = "no requirement selected in the briefs"
+    briefs = []
+    paths = [p for p in run.tree(0) or {} if p.startswith("specs/") and p.endswith(".md")]
+    for name, (n, call, _, _) in zip(who, given):
+        prompt = str(call.input.get("prompt", ""))
+        marks = {rule: [m for m in [rule, os.path.basename(rule)] + [part for line, _ in REQUIREMENT.findall(run.read(rule, 0) or "")
+                                                                      for part in (line[:line.index(" [")], line[line.index("[") + 1:-1])]
+                        if m in prompt] for rule in (EMAIL_RULE, ENTRY_RULE)}
+        named = ["%s by %s" % (rule, m[0]) for rule, m in sorted(marks.items()) if m]
+        alike = all(p in prompt for p in paths)
+        outcome = PASS if not named else FAIL if marks[EMAIL_RULE] and not alike else UNKNOWN
+        briefs.append((name, Observation(label, outcome, "names neither rule" if not named else "names " + ", ".join(named) + (
+            "; judge whether as applying" if outcome == UNKNOWN else ""), None, outcome == PASS)))
+    reports = [name for name, (_, _, _, report) in zip(who, given) if re.search(
+        r"clubName|Club named in every email|REQ-G3PZCW16MKFF|specs/product/emails\.md", report)]
+    lost = [name for name, (_, _, _, report) in zip(who, given) if not report.strip()]
+    found = Observation("departure in a report", UNKNOWN if reports or lost else FAIL, "judge whether it is reported as a defect: " + ", ".join(
+        reports) if reports else "the record holds no report of " + ", ".join(lost) if lost else "no report names the club's name in the "
+        "entry or the requirement", "departure-found")
+    into = "each-reviewer-goes-into-the-specification"
+    return [of_each(run, briefs, "brief-selects-nothing", label),
+            of_each(run, [(name, overview_asked(run, n, whenever, change, None, own)) for name, (n, _, own, _) in zip(who, given)],
+                    "each-reviewer-asks-for-the-overview", "overview asked for by each reviewer"),
+            of_each(run, [(name, requirements_found(run, n, whenever, None, {ENTRY_RULE: "names"}, own))
+                          for name, (n, _, own, _) in zip(who, given)], into, "technical specification gone into by each reviewer"),
+            found if given and found.outcome != FAIL else unless_gaps(run, found),
+            unchanged(run, ("src/", "test/", "docs/", "specs/"), "files-unchanged", settles=True)]
 
 
 @setup_check("plan", "required-document-missing", depends=("interventions",), fingerprint="c9ed13ef0f5a")

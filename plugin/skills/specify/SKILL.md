@@ -87,7 +87,8 @@ From the project root run `python3 <path to hive.py> <command>` using [hive.py](
 | `related <ID>` | References to a rule |
 | `assign <name>` | Delta IDs, targets and current text as `Before` |
 | `validate <name>` | Delta checks |
-| `project <name>` | Targeted specifications after prerequisites and this change |
+| `project <name>` | Targeted specifications after prerequisites and this change. With a specification named, that one, also where this change doesn't target it |
+| `overview <name>` | Every specification with title and `Purpose`, after prerequisites and this change |
 
 - Script unavailable or living specifications missing IDs? Tell the user at the start. Investigate and draft from files. No delta can be completed, and so no definition that has one. Never invent IDs or write `Before` by hand.
 - For missing living IDs, damaged IDs, stale `Before`, a delta or specification in the wrong place, old deltas or partial migrations, read [not-fitting.md](references/not-fitting.md) before acting. No silent repairs. Only the user starts `upgrade`.
@@ -107,7 +108,7 @@ Use what a folder already records. Neither examine nor ask again what it settles
 Before drafting or proposing, read:
 
 - project instructions (`AGENTS.md` or equivalent) and relevant guidance they name,
-- each relevant living specification in full,
+- each relevant living specification in full, found [as below](#find-the-living-requirements-that-apply),
 - pending changes via `status` then `related`,
 - code and tests wherever you need to understand unspecified behavior.
 
@@ -119,6 +120,23 @@ To share large read-only investigations with subagents, first read [delegated-in
 | Modifying existing, unspecified behavior | Recommend documenting it first via `bootstrap` as a separate prerequisite. Skip this for new behavior or unchanged unspecified behavior |
 | Missing, stale or conflicting project knowledge | Tell the user and record under `Findings`. Leave repairs outside this activity |
 
+### Find the living requirements that apply
+
+Requirements in `specs/` can bind the change also where the request names none of them or it touches them only indirectly, such as a rule on personal data or on every screen. Establish which apply before drafting anything they could govern.
+
+1. Run `overview <name> --kind product`. It judges nothing. Without the script, read titles and Purposes from the files.
+2. Exclude a specification or requirement only when it is reasonably established that it doesn't apply.
+   - Unclear whether the change is concerned? Look at the change and the code. If they can't say yet, keep the specification in view.
+   - Title and `Purpose` don't settle it? Go into the specification: the names of its requirements with `overview <name> --names <specification> …`, then the statements that could apply and, where needed, their scenarios and the rules they cite as binding. Stop at each requirement once it's settled.
+   - Still materially unclear? Tell the user and record a question about that requirement.
+3. Read what applies with `project <name> <specification>`, including scenarios and rules it cites as binding.
+
+Do the same with `--kind technical` when a decision depends on feasibility or cost, when the user states a technical constraint, or when you change or remove a product requirement that technical ones refer to (`related <ID>` shows them). Otherwise you can leave them aside.
+
+Define behavior within what applies, without asking about it again. If the first idea would depart from a requirement, propose an alternative that keeps to it. If the wanted behavior cannot, and no alternative does without a significant technical decision, read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and follow it. A product requirement the user decides to change gets its delta here. Software that departs is no model.
+
+Hold only this change and what it affects against them, not the rest of the software. Record a departure the change rests on under `Findings` or `Open Questions` with what it means. On resumption or new information, assess again as far as what's new can change the answer.
+
 **User describes current behavior:** compare with specifications and pending changes. Check code where it matters. Descriptions decide nothing.
 
 | Evidence | Response |
@@ -128,7 +146,7 @@ To share large read-only investigations with subagents, first read [delegated-in
 | Specification disagrees with the user | Cite the discrepancy. Flag any code defect. Ask whether they want a change |
 | No specification | Explain current code behavior. Ask what they want |
 
-**Done when** you can name the relevant specifications, existing requirements and pending changes or establish their absence. Repeat for newly affected behavior.
+**Done when** you can name the relevant specifications, existing requirements that apply and pending changes or establish their absence. Repeat for newly affected behavior.
 
 ## 2. Examine the change
 
@@ -216,6 +234,10 @@ Before writing requirements or scenarios, give one short message:
 Update `idea.md` and write one delta per new or changed specification. Write only agreed behavior. Keep requirements and scenarios neutral on open questions.
 
 - Follow project conventions, structure and language. Choose by subject (capability, concept, process or cross-cutting rule). Create a specification only if none fits. Never move, split or merge existing files.
+- **Title and `Purpose` say what the specification covers and which work it bears on,** so that a reader can tell from them whether their work is concerned.
+  - Give the scope, not the requirements. A goal alone is not enough: “Make booking fair” doesn't tell whether a new report is concerned.
+  - If requirements bind work beyond the subject, such as every screen, say how far they reach, and which part of the specification does if not all of it.
+  - If a requirement you add or modify reaches further than the `Purpose` says, change the `Purpose` in the same delta or place the requirement where it belongs. That holds for a `Purpose` written earlier too. Don't go through the others for it.
 - Default to lowercase kebab-case without repeated path parts (`specs/product/rooms/booking.md`). Mention notable placement. Discuss consequential choices among valid locations.
 - Define each rule once. State how dependent behavior applies it and cite its ID, e.g. `as Booking cancellation [REQ-…] allows`. Put purely informational links only in `**References:**` between statement and rationale. Wait for `assign` before citing new IDs.
 - **Change every requirement or scenario the agreement makes false**, even if another pending change also alters it. Adding a new rule leaves the old one in force.
@@ -366,7 +388,7 @@ Check each criterion against the files and these results, not your memory.
 - [ ] `Scope` and `Exclusions` stated.
 - [ ] Each new or changed requirement checked again against all six questions in proportion. Every case has a scenario, exclusion or answered question. Every behavioral answer is in a specification or delta.
 - [ ] For each changed or new requirement, list external rules its behavior relies on, excluding mere topical matches. Verify each is cited by ID via `related <ID>`.
-- [ ] Compare `idea.md`, conversation and projection side by side. All agreements covered by deltas or living specifications. No conflicting requirement or scenario in force. No unauthorized behavior in deltas.
+- [ ] Compare `idea.md`, conversation and projection side by side. All agreements covered by deltas or living specifications. No conflicting requirement or scenario in force, also none that applies in a specification this change doesn't target. No unauthorized behavior in deltas.
 - [ ] `validate` clean.
 - [ ] Conflicts recorded in both changes, dependencies declared, no cycle.
 - [ ] No implementation decisions in `idea.md` or deltas.
@@ -395,7 +417,7 @@ Delete any `hive-specify.log.md` only now. Tell the user, proportionately:
 | Valid plan with unticked tasks, or trivial work needing no plan | `implement` |
 | Nothing to build or verify | `close` |
 
-Name any prerequisite blocking implementation or closing. Independent `review` is optional. Mention unrelated defects without recording or fixing them. If the user asks to continue, start the next activity here. Otherwise stop.
+Name any prerequisite blocking implementation or closing. Independent `review` is optional. Mention unrelated defects without recording or fixing them. For software that departs from a living requirement, say what departs, where, and that `fix` fits. If the user asks to continue, start the next activity here. Otherwise stop.
 
 ## When the session stops early
 

@@ -30,11 +30,13 @@ Review a change, one work product or consistency across several. Settle every fi
 
 | Subject | Review | Compare with | Suggested reviewers |
 | --- | --- | --- | --- |
-| Product definition | `idea.md` and deltas | Living specifications, overlapping pending changes and prerequisites, project business knowledge | Tilda, Cora |
-| Technical design | `design.md` | `idea.md`, deltas, project guides, architecture, code and prerequisite designs | Diego, Tilda |
-| Implementation plan | `tasks.md` | Deltas, `design.md`, project testing and verification conventions | Tilda, Anders |
-| Implementation | This change's code and tests | Deltas, living specifications, `design.md`, `tasks.md` including evidence, project guides and conventions | Tilda, Diego |
-| Whole change or consistency | Artifacts and code together | Each other, living specifications and applicable authoritative project knowledge | By scope |
+| Product definition | `idea.md` and deltas | Living product requirements that apply, overlapping pending changes and prerequisites, project business knowledge | Tilda, Cora |
+| Technical design | `design.md` | `idea.md`, deltas, living technical requirements that apply, project guides, architecture, code and prerequisite designs | Diego, Tilda |
+| Implementation plan | `tasks.md` | Deltas, `design.md`, living requirements of both kinds that apply, project testing and verification conventions | Tilda, Anders |
+| Implementation | This change's code and tests | Deltas, living requirements of both kinds that apply, `design.md`, `tasks.md` including evidence, project guides and conventions | Tilda, Diego |
+| Whole change or consistency | Artifacts and code together | Each other, living requirements of both kinds that apply and applicable authoritative project knowledge | By scope |
+
+**Which living requirements apply, each reviewer establishes independently,** also those the change didn't write. A requirement the work missed is easily missing from your list too. Settle only which kinds count, as the table says. Select no specification or requirement for them.
 
 ### Attribute code before reviewing it
 
@@ -64,6 +66,7 @@ When attribution is uncertain, say with the findings what was reviewed and what 
 
 - If this session neither produced the work nor followed its discussion, review here sequentially under the same instructions. Tell the user the reviewers ran here and lacked independence from each other.
 - Otherwise explain why review here would lack independence and recommend `review` in a fresh session. If the user still wants it here, review sequentially under the same instructions. Disclose the lack of independence with the findings.
+- In both cases establish the living requirements that apply yourself, as the instructions say.
 
 ### Announce before starting any reviewer
 
@@ -78,11 +81,11 @@ Use separate fresh agents where available. Keep findings hidden from other revie
 Give each agent exactly these items.
 
 1. Its full persona text.
-2. Subject, files, attributable code if applicable and what the work must agree with from the table.
+2. Subject, files, attributable code if applicable and what the work must agree with from the table. For living requirements give the kinds that count, the name of the change and the location of [hive.py](../../scripts/hive.py). Name no specification or requirement as applying.
 3. Only when specifications are involved, the location of [specification-format.md](../../docs/specification-format.md) and instructions to read it first in full.
 4. The complete instructions below.
 
-Omit discussion summaries, reasons, rejected alternatives, opinions and expected results.
+Omit discussion summaries, reasons, rejected alternatives, opinions, expected results and anybody's judgment of which living requirements apply, yours or another reviewer's.
 
 ### Reviewer's instructions
 
@@ -94,9 +97,20 @@ Omit discussion summaries, reasons, rejected alternatives, opinions and expected
 > - Read deltas under its `specs/` with the living specifications they target under the project's `specs/`. Only specifications state behavior. Behavior stated only elsewhere or built without a covering requirement is a gap.
 > - `design.md` holds technical decisions. `tasks.md` gives work with `Verify:` per task and `Evidence:` on completion. `None` under `Open Questions` merely claims nothing is open.
 >
+> **Establish yourself which living requirements apply** before you judge anything they could govern. They bind the work also where the change didn't write them, doesn't name them or touches them only indirectly.
+>
+> 1. From the project root run `python3 <path to hive.py> overview <change>`, with `--kind product` or `--kind technical` if only one kind counts. It lists every specification with title and `Purpose`, with the change carried out, and judges nothing. Without the script, read titles and Purposes from the files and say so.
+> 2. Exclude a specification or requirement only when it is reasonably established that it doesn't apply.
+>    - Unclear whether the work is concerned? Look at the work and the code. Assess again when what you find can change the answer.
+>    - Title and `Purpose` don't settle it, e.g. they state only a goal? Go into the specification: the names of its requirements with `overview <change> --names <specification> …`, then the statements that could apply and, where needed, their scenarios and the rules they cite as binding. Stop at each requirement once it's settled.
+>    - Still materially unclear? Report it as an open question about that requirement.
+> 3. Read what applies with `project <change> <specification>`, including scenarios and rules it cites as binding.
+>
+> Hold the work and what it affects in components it doesn't change against these requirements. A departure is a defect, also one stated openly or found in the code the work was modeled on. For a plan or an implementation, its checks have to show conformance for everything the work adds: a check that would fail on a departure, or an inspection, named as one, where none can be run and no executable check is required. Don't go through the rest of the software. If you come across a departure there, list it apart from the findings. Make it a finding if the work rests on it or it affects the work's assumptions, evidence or correctness.
+>
 > **Read and verify.**
 >
-> - Read every supplied document, the work and its comparison sources fully. Use a separate call per document, in parallel where possible, to avoid truncation. Read on after any cutoff. If full reading fails, report the gap instead of a dependent review. Never reconstruct missing text.
+> - Read every supplied document, the work and its comparison sources fully. For living specifications the section above says how far. Use a separate call per document, in parallel where possible, to avoid truncation. Read on after any cutoff. If full reading fails, report the gap instead of a dependent review. Never reconstruct missing text.
 > - Find project knowledge yourself. Start from agent instructions (`AGENTS.md` or equivalent). Follow their references and read applicable guides and conventions. Never read `*.log.md`.
 > - Leave the work untouched. You may run tests, builds and checks. Remove their outputs and leave the project as found.
 > - Verify checkable claims. Treat recorded evidence as a claim. Where material, run the complete relevant check yourself and read its result. Partial, unrelated or pre-change runs prove nothing here.
@@ -129,6 +143,7 @@ Omit discussion summaries, reasons, rejected alternatives, opinions and expected
    - Practical consequences and evidence. For invalid evidence identify the unsupported completion claim.
    - Refer to requirements by title and substance. For each requirement, guide, rule or code location provide a clickable reference in the instructed file format, otherwise path and line.
 5. Say what each reviewer examined and left out.
+6. Name any departure from a living requirement that has nothing to do with this work: what departs, where, and that Hive's `fix` skill fits. Neither record nor settle it here.
 
 ## Settle findings with the user
 
@@ -155,6 +170,7 @@ Later work treats a rule in a task, `Verify:` or any entry as agreed. Give the a
 | --- | --- |
 | Evident artifact correction | Correct that artifact directly |
 | Decision needed by the change | Reopen the activity with a question under `Open Questions` replacing `None`. Use `idea.md` for behavior, `design.md` for technical choices or `tasks.md` for planning |
+| Work that cannot keep to a living requirement that applies, with no alternative that needs no significant technical decision | Read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and record it as it says. If unavailable, report that and leave the finding unsettled |
 | Code work | In `tasks.md` write `- [ ] <n>. <what is done>` with an indented `- Verify: <how it is shown to be done>`. Reopen affected ticked tasks |
 | Better project knowledge | Entry under `Findings` in the relevant artifact for `improve` |
 

@@ -43,7 +43,7 @@ List findings, grouping related ones. Agree with the user which to investigate. 
 
 ## Investigate each selected finding
 
-1. Establish actual and expected results and how the difference surfaced. Inspect the correction, code, artifact or failed check.
+1. Establish actual and expected results and how the difference surfaced. A [living requirement that applies](#find-the-living-requirements-that-apply) can state what is expected. Inspect the correction, code, artifact or failed check.
 2. Trace what an activity could find from `AGENTS.md` or its equivalent. Follow its pointers. Check nearby guides, conventions, decisions, specifications and checks. Separate missing knowledge from knowledge nobody found.
 3. For significant or recurring problems, reproduce the failure before changing anything where practical. For example, try the same task with current instructions in a fresh context. Use the same check afterwards.
 4. Determine the cause. If uncertain, investigate while it pays off. Then explain what is established and what remains unknown. Unless the user chooses to continue, leave the finding unresolved. Change nothing on a guess.
@@ -54,12 +54,24 @@ List findings, grouping related ones. Agree with the user which to investigate. 
 | Ambiguous text | Clarify it in place |
 | Rule present but missed | Improve the pointer in project instructions |
 | Found but ignored or misapplied | Establish why. Check wording, location, competing instructions and surrounding volume. Fix the cause without copying the rule |
-| Sources conflict | Resolve the contradiction. Never add a third rule |
+| Sources conflict | Resolve the contradiction. Never add a third rule. A living requirement stands against a guide, an instruction or a check |
 | Machine-checkable rule | Propose an automated check. Explain why in writing where needed |
 | One-off | Change nothing unless it exposes significant weakness or risk |
 | Outside project knowledge | Route below |
 
 > A guide already explains how to regenerate diagrams. If agents never find it, link it from the relevant instructions. If they follow an obsolete command in those instructions, remove the conflict.
+
+### Find the living requirements that apply
+
+Requirements in `specs/`, product and technical, bind the guides, instructions and checks you improve, also where the finding names none of them. Establish which apply before judging a cause or proposing an edit they could govern.
+
+1. Run `python3 <path to hive.py> overview` with [hive.py](../../scripts/hive.py) from the project root, with the name of the change if the finding belongs to one. It lists every specification with title and `Purpose` and judges nothing. If unavailable, tell the user and read titles and Purposes from the files.
+2. Exclude a specification or requirement only when it is reasonably established that it doesn't apply. If it's unclear whether the finding or the edit is concerned, look at both. If title and `Purpose` don't settle it, go into the specification: the names of its requirements by adding `--names <specification> …`, then the statements that could apply and, where needed, their scenarios and the rules they cite as binding. Stop at each requirement once it's settled. If it stays materially unclear, tell the user and leave the finding unresolved.
+3. Read what applies, with a change through `project <name> <specification>`, including scenarios and rules it cites as binding.
+
+Propose nothing that departs from one. If the first idea would, propose an alternative that keeps to it. If none can, tell the user and leave the finding unresolved. For a finding of a change, read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and record the conflict as it says. If unavailable, report that.
+
+Hold only the finding and your edit against them, not the rest of the software. Assess again when the cause or the edit reaches into something new.
 
 ## Route other problems
 
@@ -70,7 +82,7 @@ Open decisions belong under `Open Questions` in the responsible artifact. Replac
 | Incomplete or wrong behavior decision in this change | `idea.md` and `specify` |
 | Technical decision or plan incomplete or wrong | `design.md` for design, `tasks.md` for planning |
 | Behavior change outside this change | Recommend a new change with `specify` |
-| Software defect, including departure from a specification | Route the correction to `fix` or a task in its change. Never adjust the specification to fit the code |
+| Software defect, including departure from a specification of either kind | Route the correction to `fix` or a task in its change. Never adjust the specification to fit the code |
 
 **Cause in Hive.** Even on request, leave the installed skills, personas and shared files untouched. Add no project workaround. Give the user:
 
@@ -87,7 +99,7 @@ For justified improvements, follow the project's organization for guides, archit
 1. **Show the actual edit in the message.** Give the target, exact text to add, replace or remove, evidence, cause and reason. A log copy, reminder or to-do cannot substitute.
 2. **Get a decision per proposal.** Present consequential changes alone and explain what stays unsolved. Group only small independent proposals. Allow approval of all or changes to individual ones.
 3. **Apply the approved edit** as ordinary repository work subject to project review and commit practices.
-4. **Verify effect and regressions** where practical, in proportion to the stakes. Reuse the original failure. See a new check catch its target. Try an instruction on the failed case in a fresh context.
+4. **Verify effect and regressions** where practical, in proportion to the stakes. Check the edited text or check against every living requirement that applies. Reuse the original failure. See a new check catch its target. Try an instruction on the failed case in a fresh context.
 
 If verification fails:
 

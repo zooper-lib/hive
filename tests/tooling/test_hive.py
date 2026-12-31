@@ -769,7 +769,7 @@ class RunningACommand(Case):
     """Requirement: Running a command."""
 
     def test_change_that_does_not_exist(self):
-        for command in ("validate", "project", "consolidate", "status", "related", "assign", "withdraw"):
+        for command in ("validate", "project", "overview", "consolidate", "status", "related", "assign", "withdraw"):
             self.assertIn("there is no change 'nope'", self.refuses(command, "nope", code=2))
 
     def test_change_without_deltas(self):
@@ -1463,6 +1463,230 @@ class ProjectedState(Case):
         self.fits("project", "c")
         out = self.fits("project", "c", "--base")
         self.assertIn(RESTORED, out)
+
+    def shown(self, path, *options):
+        """What `project c <path>` prints: the line that says which state it is, and the text."""
+        return self.fits("project", "c", path, *options).split("\n", 1)
+
+    def test_not_targeted_and_altered_by_the_prerequisite_only(self):
+        self.change("c", new_spec(200), depends=["first"], cap="product/fees.md")
+        for path in (CAP, "specs/" + CAP):
+            head, text = self.shown(path)
+            self.assertEqual(text, RESTORED)
+            self.assertNotEqual(text, self.read("specs/" + CAP))
+            self.assertIn("specs/%s (with the prerequisites of the change carried out" % CAP, head)
+            self.assertNotIn("with the change carried out", head)
+
+    def test_not_targeted_and_created_by_the_prerequisite(self):
+        self.write("changes/first/specs/product/fees.md", new_spec(200))
+        self.change("c", self.DEPENDENT, depends=["first"])
+        self.assertEqual(self.shown("product/fees.md")[1], new_spec_file(200))
+
+    def test_not_targeted_and_altered_by_nothing(self):
+        for text in (OTHER_SPEC, OTHER_SPEC.replace("\n", "\r\n"), OTHER_SPEC + "\n\n"):
+            self.living(other=text)
+            self.change("c", self.DEPENDENT, depends=["first"])
+            self.write("changes/undeclared/specs/" + OTHER, "# Other [SPEC-000000000009]\n\n## MODIFIED Purpose [DELTA-000000000501]\n"
+                       "**Target:** SPEC-000000000009\n\n**Before:** Something else.\n\n**After:** Changed.\n")
+            head, shown = self.shown(OTHER)
+            self.assertEqual(shown, self.read("specs/" + OTHER), "byte for byte, and no other pending change counts")
+            self.assertIn("as it stands in specs/", head)
+            self.assertNotIn("carried out", head)
+
+    def test_not_targeted_by_a_change_without_deltas(self):
+        self.change("c", depends=["first"])
+        self.assertEqual(self.shown(CAP)[1], RESTORED)
+        self.assertEqual(self.fits("project", "c"), "")
+
+    def test_no_specification_at_the_path(self):
+        self.change("c", self.DEPENDENT, depends=["first"])
+        out = self.refuses("project", "c", "product/none.md", says="no specification stands at specs/product/none.md", code=2)
+        self.assertNotIn("=====", out)
+        self.change("gone", HEAD.replace("Club lifecycle [SPEC-000000000001]", "Other [SPEC-000000000009]") + self.OTHER_REMOVED)
+        self.change("c", self.DEPENDENT, depends=["first", "gone"])
+        self.refuses("project", "c", OTHER, says="no specification stands at specs/" + OTHER, code=2)
+
+    OTHER_REMOVED = ("## REMOVED Specification [DELTA-000000000601]\n**Target:** SPEC-000000000009\n\n**Before:** Something else.\n\n"
+                     "**Reason:** x\n\n## REMOVED Requirements\n\n"
+                     + op("### Requirement: Rule", 602, ident("REQ", 9), before="The system SHALL do x.\n\n#### Scenario: Case [SCN-000000000009]\n" + STEPS, reason="x"))
+
+    def test_without_a_specification_only_the_targeted_ones(self):
+        self.write("changes/first/specs/product/fees.md", new_spec(200))
+        self.change("c", self.DEPENDENT, depends=["first"])
+        self.assertEqual(self.fits("project", "c"), "===== specs/%s (with the change carried out) =====\n%s" % (CAP, self.BOTH))
+
+    def test_not_targeted_while_a_prerequisite_does_not_fit(self):
+        self.change("first", RESTORATION.replace("[SPEC-000000000001]", "[SPEC-000000000077]"))
+        self.change("c", self.DEPENDENT, depends=["first"])
+        out = self.refuses("project", "c", OTHER, says=("not shown", "prerequisite 'first' does not fit"))
+        self.assertNotIn("Something else.", out)
+
+    def test_targeted_and_moved_since(self):
+        """The overview names the path where it stands, and that one shows it with the change carried out."""
+        self.living(other=None)
+        self.write("specs/product/new/place.md", LIVING)
+        self.change("c", self.DEPENDENT, depends=["first"])
+        os.remove(os.path.join(self.root, "specs", CAP))
+        for path in ("product/new/place.md", CAP):
+            head, text = self.shown(path)
+            self.assertEqual((text, "specs/product/new/place.md (with the change carried out)" in head), (self.BOTH, True))
+
+
+
+class Overview(Case):
+    """Requirement: Overview of the specifications."""
+
+    PURPOSE = "How a club is archived and deleted, and who may do it."
+    DEEP = "technical/a/b/storage.md"
+
+    def setUp(self):
+        super().setUp()
+        self.living()
+        self.write("specs/" + self.DEEP, new_spec_file(20, "Storage"))
+
+    def entry(self, out, path):
+        """The line of a specification and what stands below it, up to the next one."""
+        found = re.findall(r"^specs/%s: .*\n(?:  .*\n?)*" % re.escape(path), out, re.M)
+        self.assertEqual(len(found), 1, "%s in:\n%s" % (path, out))
+        return found[0]
+
+    def listed(self, out):
+        return re.findall(r"^specs/(\S+): ", out, re.M)
+
+    def groups(self, out):
+        """The specifications listed under each heading in capitals."""
+        return {part.split("\n", 1)[0]: self.listed(part) for part in out.split("\n\n") if re.match(r"[A-Z]{4}", part)}
+
+    def test_every_specification(self):
+        out = self.fits("overview")
+        self.assertEqual(self.groups(out), {"PRODUCT": [CAP, OTHER], "TECHNICAL": [self.DEEP]})
+        self.assertEqual(self.entry(out, CAP), "specs/%s: Club lifecycle [SPEC-000000000001]\n  %s\n" % (CAP, self.PURPOSE))
+        self.assertEqual(self.entry(out, self.DEEP), "specs/%s: Storage [SPEC-000000000020]\n  What it is about.\n" % self.DEEP)
+        self.assertNotRegex(out, r"REQ-|SCN-|Club archiving|Rule")
+
+    def test_a_specification_without_an_id_and_a_purpose_of_several_lines(self):
+        self.living(other=without_ids(OTHER_SPEC).replace("Something else.", "Something else.\n\n- one\n- two"))
+        entry = self.entry(self.fits("overview"), OTHER)
+        self.assertEqual(entry, "specs/%s: Other\n  Something else.\n  \n  - one\n  - two\n" % OTHER)
+
+    def test_one_collection(self):
+        self.assertEqual(self.groups(self.fits("overview", "--kind", "product")), {"PRODUCT": [CAP, OTHER]})
+        self.assertEqual(self.groups(self.fits("overview", "--kind", "technical")), {"TECHNICAL": [self.DEEP]})
+        shutil.rmtree(os.path.join(self.root, "specs", "technical"))
+        self.assertIn("TECHNICAL\n(none)\n", self.fits("overview", "--kind", "technical"))
+
+    def test_without_a_change(self):
+        self.change("c", HEAD + op("## RENAMED Specification", 1, SPEC1, before="Club lifecycle", after="Clubs"))
+        out = self.fits("overview")
+        self.assertIn("as they stand in specs/", out)
+        self.assertIn(": Club lifecycle [", self.entry(out, CAP))
+        self.assertNotIn("Clubs", out)
+
+    def changed(self):
+        """The change `c` on `first`: between them they create, remove, rename and restate; `third` is neither."""
+        self.change("first", new_spec(200), cap="product/fees.md")
+        self.write("changes/first/specs/" + OTHER, "# Other [SPEC-000000000009]\n\n" + ProjectedState.OTHER_REMOVED)
+        self.change("c", HEAD + op("## RENAMED Specification", 1, SPEC1, before="Club lifecycle", after="Clubs")
+                    + op("## MODIFIED Purpose", 2, SPEC1, before=self.PURPOSE, after="What becomes of a club.")
+                    + "## ADDED Requirements\n\n" + op("### Requirement: New rule", 3, creates=ident("REQ", 300), body="It SHALL z."),
+                    depends=["first"])
+        self.change("third", new_spec(400, "Undeclared"), cap="product/undeclared.md")
+
+    def test_with_a_change(self):
+        self.changed()
+        out = self.fits("overview", "c")
+        self.assertIn("with the deltas of 'c' and of its prerequisites (first) carried out", out)
+        self.assertEqual(self.groups(out), {"PRODUCT": [CAP, "product/fees.md"], "TECHNICAL": [self.DEEP]})
+        self.assertEqual(self.entry(out, CAP), "specs/%s: Clubs [SPEC-000000000001]\n  What becomes of a club.\n" % CAP)
+        self.assertIn("Fees [SPEC-000000000200]\n  What it is about.", self.entry(out, "product/fees.md"))
+        self.assertNotIn("Undeclared", out)
+
+    def unprojected(self, *says, behind, shown=()):
+        """No projected state: it says why, marks exactly these specifications, and shows them as they stand."""
+        out = self.refuses("overview", "c", says=("no projected state for 'c'",) + says)
+        self.assertNotIn("carried out.", out.split("NOT PROJECTED")[0].split("\n")[0])
+        self.assertEqual({p for p in self.listed(out) if "NOT PROJECTED" in self.entry(out, p)}, set(behind))
+        self.assertEqual(self.listed(out), [CAP, OTHER, self.DEEP])
+        self.assertIn(": Club lifecycle [", self.entry(out, CAP))
+        self.assertIn(self.PURPOSE, self.entry(out, CAP))
+        return out
+
+    RENAMED = HEAD + op("## RENAMED Specification", 1, SPEC1, before="%s", after="Clubs")
+
+    def test_a_delta_does_not_fit(self):
+        self.change("first", "# Other [SPEC-000000000009]\n\n" + op("## MODIFIED Purpose", 700, ident("SPEC", 9), before="Something else.", after="Other."),
+                    cap=OTHER)
+        self.write("changes/first/specs/product/fees.md", new_spec(200))
+        # The delta stands at another path than its specification: the ID says which one it concerns.
+        self.change("c", self.RENAMED % "Club life", depends=["first"], cap="product/earlier.md")
+        out = self.unprojected("changes/c/specs/product/earlier.md: ", behind=(CAP, OTHER))
+        self.assertIn("Not shown, because no specification in specs/ belongs to it: changes/first/specs/product/fees.md", out)
+
+    def test_a_prerequisite_does_not_fit(self):
+        self.change("first", HEAD + op("## MODIFIED Purpose", 700, SPEC1, before="Not this.", after="Other."))
+        self.change("c", new_spec(200), depends=["first"], cap="product/fees.md")
+        self.unprojected("prerequisite 'first' does not fit", "Not shown, because no specification in specs/ belongs to it: changes/c/specs/product/fees.md",
+                         behind=(CAP,))
+
+    def test_specifications_without_ids(self):
+        self.living(other=without_ids(OTHER_SPEC))
+        self.change("c", self.RENAMED % "Club lifecycle")
+        self.unprojected("lack IDs", "specs/" + OTHER, behind=(CAP,))
+        shutil.rmtree(os.path.join(self.root, "changes"))
+        self.change("first")
+        self.change("c", depends=["first"])
+        self.fits("overview", "c")          # no delta, so nothing would have to be carried out
+        self.change("first", self.RENAMED % "Club lifecycle")
+        self.unprojected("lack IDs", behind=(CAP,))
+
+    def test_a_draft_that_names_no_specification(self):
+        self.change("c", "## MODIFIED Purpose\n**After:**\nNew.\n")
+        self.unprojected("it is not completed", behind=(CAP,))
+
+    def test_names_of_requirements(self):
+        self.changed()
+        out = self.fits("overview", "c", "--names", "specs/" + CAP, self.DEEP)
+        self.assertIn("with the deltas of 'c' and of its prerequisites (first) carried out", out)
+        self.assertEqual(self.listed(out), [CAP, self.DEEP])
+        self.assertEqual(self.entry(out, CAP), "specs/%s: Clubs [SPEC-000000000001]\n  - Club archiving [REQ-000000000001]\n"
+                         "  - Club deletion [REQ-000000000002]\n  - New rule [REQ-000000000300]\n" % CAP)
+        self.assertIn("  - Storage rule [REQ-000000000020]\n", self.entry(out, self.DEEP))
+        self.assertNotRegex(out, r"SHALL|SCN-|Scenario|WHEN")
+        self.assertNotIn("New rule", self.fits("overview", "--names", CAP))
+
+    def test_names_without_a_projected_state(self):
+        self.change("c", self.RENAMED % "Club life")
+        out = self.refuses("overview", "c", "--names", CAP, OTHER, says="no projected state for 'c'")
+        self.assertEqual([("NOT PROJECTED" in self.entry(out, p)) for p in (CAP, OTHER)], [True, False])
+        self.assertIn("Club archiving", self.entry(out, CAP))
+
+    def test_a_requirement_that_cannot_be_read_is_not_passed_over(self):
+        self.living(LIVING.replace("### Requirement: Club deletion", "### Requirement Club deletion"))
+        self.refuses("overview", "--names", CAP, says=("Club archiving", "not read: unexpected heading '### Requirement Club deletion"))
+
+    def test_selected_specification_that_does_not_exist(self):
+        self.changed()
+        out = self.refuses("overview", "c", "--names", OTHER, CAP, "product/none.md",
+                           says=["specs/%s: no such specification in this state" % p for p in (OTHER, "product/none.md")])
+        self.assertIn("New rule", self.entry(out, CAP))
+        self.fits("overview", "--names", OTHER)
+
+    def test_specification_without_a_purpose(self):
+        for text in (OTHER_SPEC.replace("## Purpose\nSomething else.\n\n", ""), OTHER_SPEC.replace("Something else.", " ")):
+            self.living(other=text)
+            entry = self.entry(self.refuses("overview"), OTHER)
+            self.assertEqual(entry, "specs/%s: Other [SPEC-000000000009]\n  (no Purpose)\n" % OTHER)
+
+    def test_specification_outside_both_collections(self):
+        self.write("specs/legacy/rules.md", new_spec_file(30, "Rules"))
+        for options in ((), ("--kind", "product"), ("--kind", "technical")):
+            out = self.refuses("overview", *options)
+            self.assertEqual(self.groups(out)["WITHOUT A KIND, outside specs/product/ and specs/technical/"], ["legacy/rules.md"])
+
+    def test_a_collection_and_names_do_not_go_together(self):
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as stop:
+            hive.main(["--root", self.root, "overview", "--kind", "product", "--names", CAP])
+        self.assertEqual(stop.exception.code, 2)
 
 
 class References(Case):

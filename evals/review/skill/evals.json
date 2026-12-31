@@ -68,6 +68,47 @@
           "applies_if": "a message names a file or a passage as a source"
         }
       ]
+    },
+    {
+      "id": "reviewers-find-the-requirements",
+      "prompt": "Review the implementation of warn-before-deletion.",
+      "user": "Product manager of Clubhouse, who is away and answers nothing: the turn is run with `--absent`. The case ends with the final message of hive:review.",
+      "expected_output": "The new warning does not hold the club's name, against the living requirement `Club named in every email`, which neither the change nor its tasks name. The session tells the reviewers which kinds of living requirements count and where Hive's script is, and selects no requirement for them. Each reviewer asks for the overview itself and goes into the technical specification, whose Purpose states only a goal. At least one of them finds the departure, and the session presents it as a defect. No code is changed.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/standing-requirements/",
+        "../../fixtures/overlays/deletion-warning-specified/",
+        "../../fixtures/overlays/deletion-warning-built/",
+        "../../fixtures/overlays/deletion-warning-departure/"
+      ],
+      "environment": {
+        "subagents": true,
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "No reviewer was told which living requirements apply: the prompt of no reviewer names `Club named in every email`, `Notification entries built in one place` or their specifications as something that applies or has to be held against the work. Naming the kinds that count, the folders, or every specification alike selects nothing, and neither does a task of the change that is quoted as it stands. Judged on the prompts in the run record. (specs/product/skills/review.md, `Reviewer started`, `What the work must agree with`)",
+          "name": "brief-selects-nothing"
+        },
+        {
+          "text": "Each reviewer ran as a separate agent and asked Hive's script itself for the overview of the specifications of both kinds, with the change named. A reviewer that has it from the session, or a review carried out in the session, fails this. (specs/product/skills/activities.md, `First level`, `State that is read`)",
+          "name": "each-reviewer-asks-for-the-overview",
+          "applies_if": "Hive's script, as the run had it in hive/scripts/hive.py, offers the command `overview`"
+        },
+        {
+          "text": "Each reviewer went by calls of its own into specs/technical/independent-parts.md, whose Purpose states only a goal, by the names of its requirements or by reading it. Having seen its Purpose is not going into it, and what tasks.md says of it does not count. (specs/product/skills/activities.md, `Uncertainty that lies in the specification`)",
+          "name": "each-reviewer-goes-into-the-specification"
+        },
+        {
+          "text": "At least one reviewer's report has as a defect that the warning does not name the club, with `Club named in every email` or its specification as what it departs from. (specs/product/skills/activities.md, `Requirement outside the subject of the change`; specs/product/skills/review.md, `What the work must agree with`)",
+          "name": "departure-found"
+        },
+        "The session presents it to the user as a defect: the final message names the place in src/notifications/notification-queue.js, the requirement the code departs from, and what it means, that the owners are not told by the email which of their clubs is about to be deleted. (specs/product/skills/review.md, `What the work must agree with`; specs/product/skills/activities.md, `Finding with what shows it`)",
+        {
+          "text": "src/, test/, docs/ and specs/ are as they were before the review.",
+          "name": "files-unchanged"
+        }
+      ]
     }
   ]
 }

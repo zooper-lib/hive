@@ -35,6 +35,7 @@ Read other Hive documents in full only when directed. If unavailable, report whi
 **A technical choice is settled only by** the user, established project knowledge, a necessary consequence of either, or your decision within the user's delegation.
 
 - Follow established guides, conventions, decisions and constraints. A code pattern alone proves no decision.
+- **A [living requirement that applies](#find-the-living-requirements-that-apply), product or technical, is given.** Refer to it. Never weigh it against alternatives, and never depart from it, not under a delegation and not openly. Choose a design that keeps to it. If none can, decide nothing against it. Read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and follow it.
 - Design within constraints such as the framework or offline use. Never reconsider a settled constraint. If infeasible, tell the user. Record the conflict in the responsible artifact, citing the constraint.
 - Record each technical decision immediately in `design.md`. Keep each unresolved question as one self-contained bullet under `Open Questions` in the responsible file. Replace `None` when reopening.
 
@@ -103,7 +104,22 @@ Before sharing a large read-only investigation with subagents, read [delegated-i
 
 Report missing, stale or conflicting guidance. Record it under `Findings` in `design.md` if present, otherwise in `idea.md`. Leave repairs outside this activity.
 
-**Done when** you can name the affected code and governing guidance for each requirement or establish their absence. Repeat for newly affected areas.
+### Find the living requirements that apply
+
+The requirements in `specs/` bind the design also where the change didn't write them or touches them only indirectly. Establish which apply before looking for decisions.
+
+1. Run `overview <name>`. It lists every specification of both kinds with title and `Purpose`, with the change and prerequisites applied, and judges nothing. Without the script, read titles and Purposes from the files.
+2. Exclude a specification or requirement only when it is reasonably established that it doesn't apply.
+   - Unclear whether the work is concerned? Look at the work and the code. If they can't say yet, keep the specification in view and assess it again once a decision settles it.
+   - Title and `Purpose` don't settle it, e.g. they state only a goal? Go into the specification: the names of its requirements with `overview <name> --names <specification> …`, then the statements that could apply and, where needed, their scenarios and the rules they cite as binding. Stop at each requirement once it's settled.
+   - Still materially unclear? Tell the user. Record a question about that requirement, in `idea.md` for a product requirement, in `design.md` for a technical one.
+3. Read what applies with `project <name> <specification>`, including scenarios and rules it cites as binding.
+
+Hold only this design and what it affects against them, not the rest of the software. Existing code that departs is no model. A departure the design rests on, or that affects its assumptions or correctness, goes under `Findings` or `Open Questions` with what it means.
+
+On resumption or new information, assess again as far as what's new can change the answer. Reopen only what no longer holds.
+
+**Done when** you can name the affected code, the living requirements that apply and governing guidance for each requirement or establish their absence. Repeat for newly affected areas.
 
 ## 2. Find the decisions
 
@@ -126,7 +142,7 @@ Raise uncovered behavior before discussing technical choices. Classify the rest 
 
 | Situation | Action |
 | --- | --- |
-| Guide, convention or prior decision settles it | Follow and cite it |
+| Living requirement that applies, guide, convention or prior decision settles it | Follow and cite it |
 | Constraint fixes the outcome | Decide only how to meet it |
 | Unsettled choice materially changes the software or later work | Include in the design |
 | Alternatives are equivalent in practice or easily reversed | Leave to planning and implementation |
@@ -232,7 +248,7 @@ If a changed or new decision may affect later work or dependent changes, read [r
 
 Make both passes over the current files. Reconstruct the failure and verification checks from sources when resuming.
 
-1. **Specifications → design.** For each requirement and scenario in the projection, can we build it with these decisions and conventions? Revisit failure cases and how to verify the behavior. Without a projection, use the sources from step 1.
+1. **Specifications → design.** For each requirement and scenario in the projection, and each other living requirement that applies, can we build it or keep to it with these decisions and conventions? Revisit failure cases and how to verify the behavior and that the work keeps to each requirement that applies. Without a projection, use the sources from step 1.
 2. **Design → specifications.** Check every decision for permissions, visibility, refusals, conditions, outcomes and meanings of terms. Trace each behavioral claim to the specifications.
 
 Return technical gaps to step 3. Raise missing behavior in `idea.md` even when technical decisions were delegated. Record findings where they belong.
@@ -247,6 +263,7 @@ Use current files and evidence, never conversation memory alone.
 
 - [ ] Each requirement and scenario is implementable without another significant decision. How to verify the behavior is clear.
 - [ ] Decisions fit project guidance, architecture, earlier decisions and prerequisite designs. Any departure is explicit and justified.
+- [ ] No decision departs from a living requirement that applies.
 - [ ] Every technical decision reached is recorded with its reason. No task list or unsupported behavior appears in `design.md`.
 - [ ] Invalidated work and evidence have been reopened where applicable.
 - [ ] `Open Questions` in `idea.md` says `None`. If `design.md` exists, its `Open Questions` section is present and no design question remains unresolved.
@@ -271,7 +288,7 @@ Summarize in proportion to the change:
 | Valid plan with unticked tasks or trivial work needing no plan | `implement` |
 | Nothing to build or verify | `close` |
 
-Name prerequisites blocking implementation or closure. Independent `review` is optional. Mention unrelated defects without recording or fixing them. Start another activity here only on request, using its own skill.
+Name prerequisites blocking implementation or closure. Independent `review` is optional. Mention unrelated defects without recording or fixing them. For software that departs from a living requirement, say what departs, where, and that Hive's `fix` skill fits. Start another activity here only on request, using its own skill.
 
 ## When the session stops early
 

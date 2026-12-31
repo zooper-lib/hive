@@ -72,6 +72,7 @@ If a missing design or plan could mean either “still to come” or “unnecess
 - [ ] Nothing open, no `Reopened:` in any artifact, no required design or plan missing.
 - [ ] Every task ticked with supporting evidence. Without `tasks.md`, compare actual work with `Verification` in `idea.md`. If no implementation was needed, judge by that evidence alone.
 - [ ] Evidence still holds. Check whether anything relevant changed since it was recorded.
+- [ ] Evidence covers every [living requirement that applies](#find-the-living-requirements-that-apply), also those the change didn't write. A recorded check would fail on a departure, or an inspection, named as one, establishes conformance. Missing coverage is insufficient verification. If you didn't examine this, say so and don't call the change ready.
 
 ### Unfinished sessions
 
@@ -83,16 +84,28 @@ If a missing design or plan could mean either “still to come” or “unnecess
 Skip changes already needing `specify`. In a large overview, compare every change you recommend continuing. Mark any others you could not compare as unexamined. Never call them ready.
 
 1. Collect agreed behavior wherever recorded. Check `Scope` and `Exclusions` in `idea.md`, design decisions, tasks, findings and project documents the change relies on.
-2. Compare **each detail by meaning** with the living specifications after applying the change and its unconsolidated declared prerequisites. `python3 <path to hive.py> project <name>` prints that projection.
+2. Compare **each detail by meaning** with the living specifications after applying the change and its unconsolidated declared prerequisites. `python3 <path to hive.py> project <name>` prints that projection for the specifications the change targets. Compare with the living requirements that apply in any other specification too, found as below.
 3. Include constraints, permissions, validation, refusals, conditions, who can act and who can learn what, even when settled during design. Exclude motivation, technical choices themselves and verification procedures. Seek no new requirements or cases. This comparison does not assess code or artifact quality.
 
 > “Only the curator can see rejected entries” and “The curator can see rejected entries” differ. The second leaves everyone else's access open.
 
 | Result | Consequence |
 | --- | --- |
-| Any part missing or contradicted | Name it and where agreed. Recommend `specify` even with `None`. Block dependent work as for an open product question. Never qualify it as ready |
+| Any part missing, or contradicted by a requirement, also one the change doesn't target | Name it and where agreed. Recommend `specify` even with `None`. Block dependent work as for an open product question. Never qualify it as ready |
 | Equivalence unclear | Say what is unclear and what depends on it |
 | All parts covered | Check the activity's remaining conditions separately |
+
+### Find the living requirements that apply
+
+Requirements in `specs/`, product and technical, bind a change also where it didn't write them, doesn't name them or touches them only indirectly.
+
+1. Run `python3 <path to hive.py> overview <name>`. It lists every specification with title and `Purpose`, with the change and prerequisites applied, and judges nothing. Without the script, read titles and Purposes from the files.
+2. Exclude a specification or requirement only when it is reasonably established that it doesn't apply. If it's unclear whether the change is concerned, look at its artifacts and, where needed, the code. If title and `Purpose` don't settle it, go into the specification: the names of its requirements with `overview <name> --names <specification> …`, then the statements that could apply and, where needed, their scenarios and the rules they cite as binding. Stop at each requirement once it's settled. If it stays materially unclear, say so and what depends on it.
+3. Read what applies with `python3 <path to hive.py> project <name> <specification>`, including scenarios and rules it cites as binding.
+
+If a design decision or a task departs from a technical requirement that applies, report it with where it stands. Recommend `design` for a decision and `plan` for a task, and block dependent work as for an open question. If only a changed technical requirement would resolve it, say exactly that. Neither kind outranks the other. Record nothing.
+
+Don't go through the software for departures. If you come across one that has nothing to do with the change, name what departs, where, and that `fix` fits.
 
 ## Relationships between changes
 

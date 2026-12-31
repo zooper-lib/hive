@@ -56,14 +56,31 @@ Check these sources before weighing the idea and whenever the discussion enters 
 
 - From the project root run `python3 <path to hive.py> status` with [hive.py](../../scripts/hive.py). If unavailable, say so and inspect `ideas/` and `changes/` directly.
 - If another idea or pending change already covers the thought, explain what exists and what it defines. Create nothing.
-- Check project instructions and relevant documents they point to, affected living specifications and code showing current behavior. Flag conflicts with current behavior or established rules early.
+- Check project instructions and relevant documents they point to, [living requirements that apply](#find-the-living-requirements-that-apply) and code showing current behavior. Flag conflicts with current behavior or established rules early.
+
+#### Find the living requirements that apply
+
+Requirements in `specs/` can bind an idea also where nobody mentions them or it touches them only indirectly. Establish which apply before weighing it.
+
+1. Run `python3 <path to hive.py> overview --kind product`. It lists every living product specification with title and `Purpose` and judges nothing. Without the script, read titles and Purposes from the files.
+2. Exclude a specification or requirement only when it is reasonably established that it doesn't apply.
+   - Unclear whether the idea is concerned? Look at the idea and the code. While the idea is too vague to say, keep the specification in view.
+   - Title and `Purpose` don't settle it? Go into the specification: the names of its requirements with `overview --names <specification> …`, then the statements that could apply and, where needed, their scenarios and the rules they cite as binding. Stop at each requirement once it's settled.
+   - Still materially unclear? Tell the user and record it as an open question about that requirement.
+3. Read what applies in `specs/`, including scenarios and rules it cites as binding.
+
+Do the same with `--kind technical` when the idea hinges on feasibility or cost, when the user states a technical constraint, or when the idea would change or remove a product requirement that technical requirements refer to (`related <ID>` shows them). Otherwise you can leave them aside.
+
+Keep the idea within what applies, without asking about it again. If it cannot keep to a requirement and no alternative does without a significant technical decision, tell the user and record the conflict under `Open Questions` in `idea.md`. A decision by the user to change the requirement is recorded there with it. Neither kind outranks the other. Change no requirement here.
+
+Assess again as the idea takes shape, as far as what's new can change the answer. Current software that departs from a requirement is no model. Hold only the idea against the requirements, not the rest of the software.
 
 If the idea relies on the user's account of current behavior, compare it with specifications and pending changes, then code.
 
 | Finding | Response |
 | --- | --- |
 | All agree | Proceed |
-| Code violates a specified rule | Identify the defect. Keep the rule settled |
+| Code violates a specified rule | Identify the defect. Keep the rule settled. If the idea rests on it, record what it means for the idea |
 | User's account differs from the specification | Cite the passage. Ask whether they intend to change the rule |
 | Specification silent | Explain what the code does. Ask what is wanted |
 
@@ -155,4 +172,4 @@ Usually `idea.md` suffices. Keep `hive-explore.log.md` beside it only for substa
 
 - Complete behavior or deltas, moving to `changes/` or choosing what to build now.
 - Technical design, ranking or scheduling ideas.
-- Recording or fixing incidental defects. Mention them only.
+- Recording or fixing incidental defects, including software that departs from a living requirement. Mention what departs, where, and that Hive's `fix` skill fits.

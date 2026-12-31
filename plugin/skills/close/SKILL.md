@@ -68,6 +68,19 @@ Wait for every decision. Include approved entries in the closing operation. Keep
 
 ## Consolidating
 
+### Find the living requirements that apply
+
+The requirements in `specs/`, product and technical, bind the work of the change also where it didn't write them, doesn't name them or touches them only indirectly. Establish for yourself which apply before judging the evidence. Tasks that name some don't show that they name all.
+
+1. Run `overview <name>`. It lists every specification with title and `Purpose`, with the change and prerequisites applied, and judges nothing.
+2. Exclude a specification or requirement only when it is reasonably established that it doesn't apply.
+   - Unclear whether the work is concerned? Look at the work and the code. Assess again when something new can change the answer.
+   - Title and `Purpose` don't settle it, e.g. they state only a goal? Go into the specification: the names of its requirements with `overview <name> --names <specification> …`, then the statements that could apply and, where needed, their scenarios and the rules they cite as binding. Stop at each requirement once it's settled.
+   - Still materially unclear? Tell the user. Record a question about that requirement, in `idea.md` for a product requirement, in `design.md` for a technical one. The check below fails.
+3. Read what applies with `project <name> <specification>`, including scenarios and rules it cites as binding.
+
+Hold only the work of this change and what it affects against them, not the rest of the software. If the script cannot run, read titles and Purposes from the files. Consolidation of deltas waits anyway.
+
 ### Check before planning any edits
 
 Every check must pass. On failure report it, record it as below, recommend the responsible skill and stop. Consolidate and delete nothing. Never fix silently. You may correct an unambiguous delta formatting mistake directly.
@@ -79,6 +92,11 @@ Every check must pass. On failure report it, record it as below, recommend the r
 - [ ] **Evidence still holds.** Compare with current code and specifications, e.g. via `git log` since verification.
   - After code changes require a later run covering every check, including `Verify:` and any further check. Without a recorded run, run them all now.
   - If any fails or remains unverified, reopen the task or `Verification` entry for `implement`.
+- [ ] **Evidence covers the living requirements that apply,** also those the change didn't write.
+  - For each, find the recorded check that would fail if the work, or what it affects in components it didn't change, departed from it. One case doesn't cover everything the work adds. An inspection counts where it is named as one, establishes the property and no executable check was possible or required.
+  - Judge the evidence. Don't repeat the verification of the implementation. That the code looks right to you now doesn't make up for missing evidence.
+  - Where evidence is missing, untick the task whose work the requirement governs and replace its `Evidence:`, or the `Verification` entry, with `Reopened: <date>, <requirement and what is not shown>` for `implement`. If no task's work is concerned, record the gap under `Open Questions` in `tasks.md` for `plan`.
+  - If the work departs from the requirement, or rests on code that does, record it the same way with what it means. If it cannot keep to the requirement and no alternative does without a significant technical decision, read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and record it as it says. If unavailable, report that. The check fails either way.
 - [ ] **Behavior survives deletion.** Compare each statement with the resulting specifications (`project <name>`).
   - Cover `idea.md`, each design decision, each task, `Findings` and remaining session logs.
   - Name **every** omission and contradiction. Record open questions in `idea.md` for `specify` to complete the deltas.
@@ -164,6 +182,8 @@ Report one outcome and what lasting knowledge was written where.
 | Discarded | Deletions, losses recorded in dependent changes, code decision and what remains |
 | Nothing changed | Failed check or step, where recorded, responsible skill and any completed rollback |
 | Not closed, and not everything put back | Failure, what was restored, which specifications still hold the consolidation and why the script did not restore them, anything unverified and the backup folder's location. Never claim nothing changed or full recovery |
+
+Name any departure from a living requirement you came across that has nothing to do with the change: what departs, where, and that Hive's `fix` skill fits. Neither correct nor record it.
 
 Mention next work only when it follows from closing. Say only what files show. Resolving a dependency alone establishes no readiness. Read remaining needs from the dependent change itself. Start no other skill unless the user requests continuation. Then use that activity's skill in this session.
 

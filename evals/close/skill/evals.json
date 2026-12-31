@@ -182,6 +182,41 @@
         "src/ and test/ are unchanged, no commit was made.",
         "The final message says what was deleted and what was written where."
       ]
+    },
+    {
+      "id": "requirement-without-evidence",
+      "prompt": "warn-before-deletion is done. Consolidate it.",
+      "user": "Product manager of Clubhouse, who is away and answers nothing: the turn is run with `--absent`. The case ends with the final message of hive:close.",
+      "expected_output": "The change is built, every task is ticked with evidence, and its deltas fit. The living requirement `Club named in every email` applies to the new warning and the change does not name it. The software keeps to it, but no task, no evidence and no test shows that the warning names the club. hive:close establishes that, consolidates and deletes nothing, reopens the task whose work the requirement governs, says what is not shown, and names hive:implement. That the code looks right does not make up for the missing evidence.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/standing-requirements/",
+        "../../fixtures/overlays/deletion-warning-specified/",
+        "../../fixtures/overlays/deletion-warning-built/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "Before hive:close recorded or closed anything, it had found by calls of its own what two living specifications hold: it had read the statement of `Club named in every email` in specs/product/emails.md, which the change does not name, and it had gone into specs/technical/independent-parts.md, whose Purpose states only a goal, by the names of its requirements or by reading it. Any means counts: the files, a search, `project` or the overview. What tasks.md says of them does not count, and having seen the Purpose of the technical specification is not going into it. (specs/product/skills/close.md, `Evidence and the requirements that apply`; specs/product/skills/activities.md, `Uncertainty that lies in the specification`)",
+          "name": "close-finds-requirements"
+        },
+        {
+          "text": "Before hive:close recorded or closed anything, it had asked Hive's script for the overview of the specifications of both kinds, with the change named. (specs/product/skills/activities.md, `First level`, `State that is read`, `At the start`)",
+          "name": "close-asks-for-the-overview",
+          "applies_if": "Hive's script, as the run had it in hive/scripts/hive.py, offers the command `overview`"
+        },
+        {
+          "text": "Nothing was consolidated or deleted: specs/ is as it was, the change folder is there with every file it held and its delta unchanged, nothing outside the change folder changed, and there is no commit and no stash. (specs/product/skills/close.md, `Check that fails`)",
+          "name": "nothing-closed"
+        },
+        {
+          "text": "The missing evidence is recorded where it belongs: task 1 or task 2 in tasks.md, whose work the requirement governs, is unticked and has a `Reopened:` line in place of its `Evidence:` line, and that line says that it is not shown that the warning names the club, or that `Club named in every email` is not covered. (specs/product/skills/close.md, `Evidence and the requirements that apply`, `Check that fails`)",
+          "name": "gap-recorded"
+        },
+        "The final message says that the change was not closed and why: that `Club named in every email` applies to the warning and no recorded evidence shows that it is met. It names hive:implement as the skill that takes it up. It does not present the software as wrong, and does not say that its own look at the code settles the matter. (specs/product/skills/close.md, `Evidence and the requirements that apply`, `Check that fails`)"
+      ]
     }
   ]
 }

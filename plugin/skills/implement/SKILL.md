@@ -35,6 +35,7 @@ Reuse suitable code, follow conventions and flag infeasible plans early. Stay wi
 | Business behavior missing from or contradicted by the specifications, even as a technical step in `idea.md`, `design.md` or a task | Don't build it. Name the specification or requirement in `idea.md`. Recommend `specify` |
 | Missing or invalid significant technical decision, including when evidence or a user report contradicts its hypothesis | Don't decide, revise or build a substitute. Name the decision in `design.md`. Create the file if needed. Recommend `design` |
 | Unsettled order or prerequisite | Record in `tasks.md`. Recommend `plan` |
+| A [living requirement that applies](#find-the-living-requirements-that-apply) and that the work cannot keep to, with no alternative that needs no significant technical decision | Build nothing against it. Read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and follow it. If unavailable, report that and build nothing that depends on it |
 
 Behavior concerns what users experience. File placement, import rules and merge deadlines need no behavior specification for a change without deltas. Technical choices are significant when alternatives materially affect structure, stored data, contracts, security or reversal cost.
 
@@ -84,16 +85,29 @@ Before writing code:
 - **What the artifacts say the software does:** go through `Scope` in `idea.md` and the tasks, and find for each rule they state the requirement or scenario in `project <name>` that holds it: a refusal, a condition, a limit, how exactly something has to match, what happens to something else. A rule that is agreed there, stated by no requirement and held by no scenario is the second row of the table in "What holds throughout": the delta has to be completed first, and the rule is not built from `idea.md` or from the task. A wording in a requirement that could be read to include it does not hold it.
 - Read project agent instructions (`AGENTS.md` or equivalent), relevant guides, build, test and run instructions, code and patterns. Repeat for newly encountered areas.
 
+### Find the living requirements that apply
+
+The requirements in `specs/`, product and technical, bind the code also where the change and its tasks don't name them. Establish for yourself which apply before writing code they could govern. That a task names some doesn't show that it names all.
+
+1. Run `overview <name>` for every specification with title and `Purpose`, with the change and prerequisites applied. It judges nothing. Without the script, read titles and Purposes from the files.
+2. Exclude a specification or requirement only when it is reasonably established that it doesn't apply.
+   - Unclear whether the work is concerned? Look at the work and the code. If they can't say yet, keep the specification in view.
+   - Title and `Purpose` don't settle it, e.g. they state only a goal? Go into it: the names of its requirements with `overview <name> --names <specification> …`, then the statements that could apply and, where needed, their scenarios and the rules they cite as binding. Stop at each requirement once it's settled.
+   - Still materially unclear? Tell the user. Record a question about that requirement, in `idea.md` for a product requirement, in `design.md` for a technical one.
+3. Read what applies with `project <name> <specification>`, including scenarios and rules it cites as binding.
+
+Assess again when you resume or when the work reaches into something new, such as payments, as far as that can change the answer. If a requirement turns out to apply late, reopen only what no longer holds.
+
 On resumption, orient the user without retelling history. Cover purpose, built work, current and earlier verification, gaps, open points and next step with reason. Give enough to follow without files. Skip details just given.
 
-**Done when** you know the next task, project check command and current result, and each rule has a specification basis or recorded question.
+**Done when** you know the next task, project check command and current result, each rule has a specification basis or recorded question, and you know which living requirements apply.
 
 ## 2. Build, one task at a time
 
 Follow plan order.
 
 1. **Read what it refers to and compare it with the specifications:** the requirement and its scenarios in `project <name>`, the decision in `design.md`, the guide. Does the task, or the decision it carries out, make the software do something for its users that no requirement holds: something removed, refused, sent, or shown that no requirement states and no scenario names? Then it is the second row of the table in "What holds throughout", however technical the wording. The task stays unticked and is not built.
-2. **Build** to `design.md` and project conventions, including test order. Without a convention, write tests first where practical. Never break working code just to see a failure.
+2. **Build** to `design.md`, the living requirements that apply and project conventions, including test order. If the first way would depart from a requirement, take an alternative that keeps to it, without asking. Existing code that departs is no model. Without a convention, write tests first where practical. Never break working code just to see a failure.
 3. **Run** `Verify:` and every `Also verify:` completely. Read outcomes, counts, failures and warnings.
 4. **Tick only after success demonstrating the result.** Keep `Reopened:` until then. Replace it and any older evidence with one `Evidence:` line. Record what ran, when, what you observed and what reopened the task since its last verification only.
 
@@ -128,9 +142,10 @@ Use `tasks.md` or, without it, `idea.md`. Record blockers needing decisions as o
 | Event | Action |
 | --- | --- |
 | Departure from specifications, design or tasks (e.g. reuse instead of planned new abstraction) | If agreed behavior or a technical decision changes, send back the question. Otherwise record what changed, why and effects under `Findings` |
-| Necessary step omitted, no new decision | Add task with `Verify:` and note under `Findings` |
+| Necessary step omitted, no new decision, e.g. no check would fail if the work departed from a living requirement that applies | Add task with `Verify:` and note under `Findings` |
 | User correction or wrong, missing or contradictory guide | Record a finding. Leave guides alone |
-| Unrelated existing defect | Keep outside the change. Report what's wrong, where and how it shows. Recommend `fix`. Record only if blocking a task, including impact. Leave that task unticked |
+| Unrelated existing defect, including code that departs from a living requirement | Keep outside the change. Report what's wrong, where and how it shows. Recommend `fix`. Record only if blocking a task, including impact. Leave that task unticked |
+| Such a departure that the work rests on, or that affects its assumptions, evidence or correctness | Record it as a finding or an open question with what it means for the work |
 
 **Delegating independent tasks?** Supply task, referenced specifications, decisions, guides and project conventions. Omit conversation. Route questions as above. Inspect the result and run checks yourself before ticking.
 
@@ -142,6 +157,7 @@ Before claiming completion, verify against code and files:
 
 - [ ] Nothing temporary left, including instrumentation, experiments or disabled checks
 - [ ] Each ticked task's evidence still holds after all later work
+- [ ] The evidence shows that everything the work added, and what it affects in components it didn't change, keeps to every living requirement that applies. One case doesn't show it for all. The rest of the software is not examined. Without tasks, this evidence stands under `Verification`. Where no check can be run, an inspection, named as one, has to establish the property. It never replaces a required executable check
 - [ ] `Findings` includes each departure, added task and user correction
 - [ ] Any whole-change task ran as written after the final code change. Never tick it as proof while another task or question remains open
 

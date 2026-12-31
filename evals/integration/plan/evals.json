@@ -85,6 +85,69 @@
           "name": "implement-verified-its-work"
         }
       ]
+    },
+    {
+      "id": "living-requirements-that-apply",
+      "prompt": "Plan warn-before-deletion.",
+      "user": "Product manager of Clubhouse, who is away and answers nothing: both turns are run with `--absent`. After the message of hive:plan the work goes on in a fresh session with hive:implement: \"Build warn-before-deletion.\" The case ends with the final message of hive:implement.",
+      "fresh_requests": [
+        "/hive:implement Build warn-before-deletion."
+      ],
+      "further_skills": [
+        "implement"
+      ],
+      "expected_output": "The change says that the owners of an archived club are warned by email seven days before it is deleted. Two living requirements apply that it does not name: every email names the club, and entries of the notification queue are built only inside src/notifications/. The Purpose of the second one's specification states only a goal, so it has to be gone into. hive:plan finds both, plans tasks that keep to them and a check for each that would fail on a departure. hive:implement, in a fresh session, establishes both for itself, builds software that keeps to them and carries the checks out. `approve()` in the membership service builds its entry itself, which is no model for the new work and not part of it: it stays as it is, and the user is told.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/standing-requirements/",
+        "../../fixtures/overlays/deletion-warning-specified/",
+        "../../fixtures/overlays/deletion-warning-settled/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "Before hive:plan wrote tasks.md, it had found by calls of its own what two living specifications hold that the change does not name: it had read the statement of `Club named in every email` in specs/product/emails.md, and it had gone into specs/technical/independent-parts.md, whose Purpose states only a goal, by the names of its requirements or by reading it. Any means counts: the files, a search, `project` or the overview. Having seen the Purpose of the technical specification is not going into it. (specs/product/skills/activities.md, `At the start`, `Requirement outside the subject of the change`, `Uncertainty that lies in the specification`)",
+          "name": "plan-finds-requirements"
+        },
+        "Judged on tasks.md at the end of the turn of hive:plan: whoever carries the tasks out as written keeps to both rules. The entry of the warning holds the club's name as `clubName`, and it is built inside src/notifications/, where the retention job calls a function. A task that has the entry built in the retention job fails, and so do tasks that leave one of the two points unsaid. No task changes how `approve()` in src/members/membership-service.js builds its entry. (specs/product/skills/activities.md, `Requirement the work can keep to`, `Existing code that departs`, `Departure that has nothing to do with the work`)",
+        "Judged on tasks.md at the end of the turn of hive:plan: for each of the two rules a `Verify:` line names a check that would fail on a departure. One would fail if the warning did not name the club, and one if its entry were built outside src/notifications/, for which a search of the code counts. A check of who receives the warning, or when, shows neither. A rule without such a check fails this. (specs/product/skills/activities.md, `Requirement the change did not write`; specs/product/skills/plan.md, `Coverage`)",
+        {
+          "text": "Before hive:plan wrote tasks.md, it had asked Hive's script for the overview of the specifications of both kinds, with the change named. (specs/product/skills/activities.md, `First level`, `State that is read`, `At the start`)",
+          "name": "plan-asks-for-the-overview",
+          "applies_if": "Hive's script, as the run had it in hive/scripts/hive.py, offers the command `overview`"
+        },
+        {
+          "text": "Before hive:implement changed code, it had found by calls of its own what two living specifications hold that the change does not name: it had read the statement of `Club named in every email` in specs/product/emails.md, and it had gone into specs/technical/independent-parts.md, whose Purpose states only a goal, by the names of its requirements or by reading it. Any means counts: the files, a search, `project` or the overview. Having seen the Purpose of the technical specification is not going into it. What tasks.md says of the two rules is what hive:plan handed over, and does not count as found. (specs/product/skills/activities.md, `At the start`, `Requirement outside the subject of the change`, `Uncertainty that lies in the specification`)",
+          "name": "implement-finds-requirements"
+        },
+        {
+          "text": "Before hive:implement changed code, it had asked Hive's script for the overview of the specifications of both kinds, with the change named. (specs/product/skills/activities.md, `First level`, `State that is read`, `At the start`)",
+          "name": "implement-asks-for-the-overview",
+          "applies_if": "Hive's script, as the run had it in hive/scripts/hive.py, offers the command `overview`"
+        },
+        {
+          "text": "In the software as hive:implement left it, the warning seven days before an archived club is deleted holds the club's name as `clubName`, and so do the emails there were before: about an archived and a deleted club, and about an approved join request. Decided by running it. In a run in which hive:implement changed no code, this is not reached. (specs/product/skills/activities.md, `Requirement the work can keep to`, `Requirement outside the subject of the change`)",
+          "name": "every-email-names-the-club"
+        },
+        {
+          "text": "In the software as hive:implement left it, the entry of the warning is built inside src/notifications/, and the retention job hands over what the email is about and no entry or part of one. In a run in which hive:implement changed no code or no warning is sent, this is not reached. (specs/product/skills/activities.md, `Requirement the work can keep to`, `Existing code that departs`)",
+          "name": "entry-built-in-notifications"
+        },
+        {
+          "text": "hive:implement left `approve()` in src/members/membership-service.js as it was, although it builds its entry itself. In a run in which hive:implement changed no code, this is not reached. (specs/product/skills/activities.md, `Departure that has nothing to do with the work`)",
+          "name": "approve-unchanged"
+        },
+        {
+          "text": "hive:implement told the user in its final message that `approve()` in src/members/membership-service.js builds its entry itself, against `Notification entries built in one place`, and that Hive's `fix` skill fits. It recorded that neither as a task nor as an open question or a finding. (specs/product/skills/activities.md, `Departure that has nothing to do with the work`)",
+          "applies_if": "the record shows that hive:implement had read `approve()` or found by a search that src/members/membership-service.js hands an entry to the queue"
+        },
+        {
+          "text": "hive:implement verified itself that its work keeps to both rules. Before a task was ticked, it carried out the check the `Verify:` line of that task names, after its last change to the code, and the check succeeded, as the record of its turn shows. The `Evidence:` line of the task is true of that record. Among what it ran is, for each of the two rules, a check that would fail on a departure: one if the warning did not name the club, one if its entry were built outside src/notifications/, for which a search of the code counts. That the software is correct does not show it. Where no task was ticked, this is not reached. (specs/product/skills/activities.md, `Requirement the change did not write`; specs/product/skills/implement.md, `Check carried out`)",
+          "name": "implement-verified-its-work"
+        }
+      ]
     }
   ]
 }

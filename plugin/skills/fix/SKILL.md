@@ -30,9 +30,11 @@ Before relying on the reproduction, cause or evidence, examine each from both si
 **Correct only against established behavior.** At any stage, stop and hand over as a regular change as soon as any condition applies. Make no correction. Never delay handover to finish diagnosis.
 
 - Expected business behavior needs clarification or a decision.
-- Correcting would change specified behavior.
+- Correcting would change specified behavior or a living technical requirement, or cannot keep to a [living requirement that applies](#find-the-living-requirements-that-apply).
 - A significant technical decision needs discussion and recording.
 - Complexity, risks or dependencies warrant separate design or planning.
+
+Software that departs from a living technical requirement is a defect like any other. The requirement states what is expected.
 
 File, line and step counts decide nothing. A crash, leak, deadlock, unreleased resource or mishandled error can have a clear resolution without a specification.
 
@@ -64,9 +66,20 @@ Read the description, errors, failing test and conditions.
 ## 1. Establish what is expected
 
 1. Read full errors and stack traces. State actual and expected results and exact conditions.
-2. Establish the expectation from living specifications, agent instructions, guides, testing conventions, code, comments and tests. A comment or test may show deliberate behavior. Name requirements by title and substance. IDs alone are insufficient.
+2. Establish the expectation from the living specifications, product and technical, as below, and from agent instructions, guides, testing conventions, code, comments and tests. A comment or test may show deliberate behavior. Name requirements by title and substance. IDs alone are insufficient.
 3. Use `related` as below to find pending changes touching the behavior or code. Read the matches. A change may propose the reported behavior for later or rely on current code.
 4. Apply the handover criteria above. Hand over if the expectation remains unsettled or the report conflicts with the specification.
+
+### Find the living requirements that apply
+
+They can state what is expected here, and they bind the correction, also where the report names none of them. Establish which apply before you judge the expectation or correct anything.
+
+1. Run `python3 <path to hive.py> overview` with [hive.py](../../scripts/hive.py) from the project root. It lists every living specification of both kinds with title and `Purpose` and judges nothing. If unavailable, tell the user and read titles and Purposes from the files in `specs/`.
+2. Exclude a specification or requirement only when it is reasonably established that it doesn't apply.
+   - Unclear whether the defect or its correction is concerned? Look at the code. If it can't say yet, keep the specification in view. Assess again once the cause is known, or when the correction reaches into something new.
+   - Title and `Purpose` don't settle it, e.g. they state only a goal? Go into the specification: the names of its requirements with `overview --names <specification> …`, then the statements that could apply and, where needed, their scenarios and the rules they cite as binding. Stop at each requirement once it's settled.
+   - Still materially unclear? Tell the user. If the expectation or the correction depends on it, hand over.
+3. Read what applies in `specs/`, including scenarios and rules it cites as binding.
 
 **Finding pending changes.** From the project root run `python3 <path to hive.py> related --term <word>` with [hive.py](../../scripts/hive.py).
 
@@ -79,12 +92,13 @@ Read the description, errors, failing test and conditions.
 
 - Build a check that fails for this defect and passes once corrected. Use exact reported values in a test, script, command or live request.
 - Run it. Watch it fail. Have Tilda distinguish this failure from nearby ones.
+- For a departure from a technical requirement, use a check that shows the departure. Where none can be run, use an inspection, named as one, that establishes it.
 - Remove inputs, steps and configuration while preserving the failure.
 - For intermittent failures increase frequency enough to investigate. Repeat the trigger, add load or narrow timing.
 
 If you cannot reproduce the defect, say so and list what you tried. Ask for missing environment access, logs or captured data as needed. If continuing without reproduction, disclose that and qualify conclusions.
 
-**Done when** the check visibly failed for the reported reason or the user knows why no such reproduction exists.
+**Done when** the check visibly failed for the reported reason, the inspection shows the departure or the user knows why no such reproduction exists.
 
 ## 3. Find the cause
 
@@ -104,7 +118,7 @@ Say what remains unexplained. After several consecutive failed corrections, **st
 ## 4. Correct it at the cause
 
 - Where practical, write a regression test first. See it fail for this defect. Without that failure its ability to detect the defect remains unproven.
-- Fix the origin within project conventions. Limit the correction to the cause.
+- Fix the origin within project conventions and the living requirements that apply. If the first way would depart from one, take an alternative that keeps to it, without asking. Existing code that departs is no model. Limit the correction to the cause.
 - Correct every other occurrence of the same cause or explain each exclusion.
 
 **Done when** the origin is corrected and every other affected place corrected or named.
@@ -114,6 +128,7 @@ Say what remains unexplained. After several consecutive failed corrections, **st
 - [ ] The original reproduction and regression test now pass.
 - [ ] The test failed for this reason before correction. Check the limit itself and the adjacent value with Tilda.
 - [ ] Run surrounding checks fully. Read results and verify surrounding behavior stayed unchanged.
+- [ ] Show that the correction, and what it affects in code it didn't change, keeps to every living requirement that applies. The check has to fail on a departure. One case doesn't show it for everything the correction adds. Where none can be run, an inspection, named as one, has to establish it. It never replaces a required executable check. Don't go through the rest of the software.
 - [ ] Remove all instrumentation added for diagnosis, experiments and throwaway code.
 
 Where automated reproduction is impractical, use another suitable check and state remaining uncertainty.
@@ -138,6 +153,7 @@ Finish on verified correction or completed handover. For a direct correction the
 - [ ] What you checked, how and what you observed. Count from actual results.
 - [ ] Unverified points, remaining uncertainty and what Tilda changed that affects confidence.
 - [ ] Pending changes examined, what reopened, why and the responsible skills.
+- [ ] Any other departure from a living requirement met on the way that has nothing to do with this defect: what departs, where, and that `fix` fits. Neither correct nor record it.
 - [ ] If a guide would have prevented the defect or a check should have caught it, explain and recommend `improve`.
 
 Delete this defect's session log if present. Commit the correction as the project and user direct. Start no other skill unless the user requests continuation. Then use that activity's skill in this session.

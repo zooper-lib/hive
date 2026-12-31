@@ -114,7 +114,9 @@ specs/
   technical/
 ```
 
-- **There are two collections.** `specs/product/` holds what your software provides, does and guarantees. `specs/technical/` is the place for lasting technical requirements, such as that offline notes are stored in SQLite. The first folder below `specs/` is all that tells them apart. Hive's skills write product specifications. None of them writes or applies technical ones yet, so you will normally have no `technical/` folder.
+- **There are two collections.** `specs/product/` holds what your software provides, does and guarantees. `specs/technical/` is the place for lasting technical requirements, such as that offline notes are stored in SQLite. The first folder below `specs/` is all that tells them apart. Hive works within both. Its skills write only product specifications so far, so you will have a `technical/` folder only if you add technical requirements yourself.
+- **Requirements apply beyond the change that wrote them.** A rule about all emails also applies to an email that is added a year later. Hive looks for the requirements that apply to a piece of work, also where the change does not name them, keeps to them, and shows that the result meets them. If the work cannot keep to one, you are asked. Software that does not meet a requirement, a technical one included, has a defect, and `fix` corrects it.
+- **The title and the purpose say what a specification covers.** Hive starts from them when it looks for what applies. If you write a specification by hand, name its subject there: "What every email has to say" helps more than "Good communication".
 - **A new rule goes where its subject is.** If a specification already covers the subject, the rule is added there. If none does, a new one is created. Hive mentions a new place when it means something to you, and asks only when several places make sense and the choice matters.
 - **When a specification outgrows its place, new subjects settle beside it.** In the example, `orders.md` came first. Fulfillment became a subject of its own and got its file in `orders/`, while `orders.md` stayed where it was. Hive does not move, split or merge existing specifications. Their size alone is no reason to divide them.
 - **A rule has one home.** Where several parts of the software depend on the same rule, such as a retention period, it is defined once, and the others refer to it. A change to the rule is then made in one place.
@@ -375,7 +377,7 @@ Hive creates three directories at the root of the repository when they are first
 | `ideas/` | Ideas being explored |
 | `changes/` | Changes being specified, designed and built |
 | `specs/product/` | The living product specifications: the authoritative, agreed behavior of the software |
-| `specs/technical/` | The place for living technical specifications. Hive's skills do not write any yet |
+| `specs/technical/` | The living technical specifications: lasting technical requirements that Hive works within. Its skills do not write any yet |
 
 A change is a folder that holds, as far as the change needs them:
 

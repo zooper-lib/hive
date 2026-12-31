@@ -73,6 +73,21 @@ Before choosing scope, inspect project instructions (`AGENTS.md` or equivalent),
 | New behavior | Use `specify` |
 | Authoritative specifications in another format or framework | Use `migrate` |
 
+### Find the living requirements that apply
+
+They say what is already specified, and they bind what you write, also where the request names none of them or your subject touches them only indirectly. Establish which apply before choosing scope or writing a requirement.
+
+1. Run `overview --kind product`, for an existing change `overview <name> --kind product`. It lists every specification with title and `Purpose` and judges nothing. Without the script, read titles and Purposes from the files.
+2. Exclude a specification or requirement only when it is reasonably established that it doesn't apply.
+   - Unclear whether the behavior is concerned? Look at the code. If it can't say yet, keep the specification in view and assess it again as the investigation goes on or is resumed.
+   - Title and `Purpose` don't settle it? Go into the specification: the names of its requirements by adding `--names <specification> …` in place of `--kind`, then the statements that could apply and, where needed, their scenarios and the rules they cite as binding. Stop at each requirement once it's settled.
+   - Still materially unclear? Tell the user and record a question about that requirement.
+3. Read what applies, for an existing change with `project <name> <specification>`, including scenarios and rules it cites as binding.
+
+Do the same with `--kind technical` when a point depends on feasibility or cost, when the user states a technical constraint, or when a product requirement you change is one that technical ones refer to (`related <ID>` shows them). Otherwise you can leave them aside.
+
+Write nothing that contradicts a requirement that applies, and don't ask about it again. If intent that is established cannot hold together with one, read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and follow it. Software in scope that departs from one follows the table above. Anywhere else, only mention it in the report: what departs, where, and that `fix` fits. Don't search for it.
+
 A missing specification alone does not justify bootstrap. Check for a pending bootstrap covering the behavior before creating one. Continue it or agree separate scopes with the user.
 
 **Continuing a named or matching change?** Read its files and any `hive-bootstrap.log.md`. Never recreate or overwrite its artifacts or log. Without repeating recent context, explain written behavior, settled and open points, what's next and why. Give enough context to follow without files or history.
@@ -131,6 +146,7 @@ Mirror the living `specs/product/` path under `changes/<name>/`, e.g. `changes/<
 
 - Use the matching subject or create one if none fits. Follow product subjects (capability, concept, process, cross-cutting rule or quality), never code layout.
 - Prefer stated conventions, coherent structure and the language of `specs/`. Use lowercase kebab-case filenames without repeating the path. Never move, split or merge existing files.
+- **Title and `Purpose` say what the specification covers and which work it bears on,** so that a reader can tell from them whether their work is concerned. Give the scope, not the requirements. A goal alone, like “Make booking fair”, is not enough. If requirements bind work beyond the subject, such as every screen, say how far they reach, and which part of the specification does if not all of it. If a requirement you add to an existing specification reaches further than its `Purpose` says, change the `Purpose` in the same delta or place the requirement where it belongs. Don't go through other existing Purposes for it.
 - Mention notable placement briefly. Discuss only consequential choices between justified options.
 - Describe behavior and business constraints. Use the template for added requirements. For other operations, including adding a scenario to an existing requirement, first read [specification-format.md](../../docs/specification-format.md).
 
@@ -138,7 +154,7 @@ Mirror the living `specs/product/` path under `changes/<name>/`, e.g. `changes/<
 # <Title>
 
 ## Purpose
-<one or two sentences, title and Purpose only for a new specification>
+<one or two sentences on what it covers, title and Purpose only for a new specification>
 
 ## ADDED Requirements
 

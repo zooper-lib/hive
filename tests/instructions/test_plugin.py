@@ -261,6 +261,25 @@ class NewShape(unittest.TestCase):
             self.assertLessEqual(size, shape["budget"])
 
 
+RE_OVERVIEW = re.compile(r"`(?:python3 <path to hive\.py> )?overview\b[^`\n]*`")
+
+
+class RequirementsThatApply(unittest.TestCase):
+    """Each skill whose result has to agree with living requirements says how they are found.
+
+    `upgrade` converts the format of files and looks for none. That a skill names the command shows only that the
+    sentence is there, not that an agent goes by it.
+    """
+
+    def test_every_skill_that_has_to_find_them_names_the_overview(self):
+        for name in NEW_SHAPE:
+            if name == "upgrade":
+                continue
+            with self.subTest(skill=name):
+                named = RE_OVERVIEW.search(read(os.path.join(PLUGIN, "skills", name, "SKILL.md")))
+                self.assertIsNotNone(named, "%s does not name the command `overview`" % name)
+
+
 RE_LEAD = re.compile(r"^\*\*([A-Z][a-z]+) \(([^)]+)\) leads\b", re.M)
 RE_METADATA_LEAD = re.compile(r"^metadata:\n(?:  .*\n)*?  hive-lead: (.*)\n", re.M)
 

@@ -65,6 +65,16 @@ You may extract explicit rules from prose, restructure or reword, normalize term
 
 Until clarified, leave the affected specification unmigrated, unverified and unfinished. Route answers that would change established behavior to `specify`. Never put unconfirmed behavior in `specs/`.
 
+### Living requirements that apply
+
+Requirements already in `specs/` bind what you convert, also under another subject. Establish which apply before converting anything they could govern, and before placing it.
+
+1. Run `overview`. It lists every living specification, product and technical, with title and `Purpose` and judges nothing.
+2. Exclude a specification or requirement only when it is reasonably established that it doesn't apply. If title and `Purpose` don't settle it, go into the specification: the names of its requirements with `overview --names <specification> …`, then the statements that could apply and, where needed, their scenarios and the rules they cite as binding. Stop at each requirement once it's settled. If it stays materially unclear, tell the user.
+3. Read what applies in `specs/`, including scenarios and rules it cites as binding.
+
+If a source statement and such a requirement cannot both hold, treat it as a collision below. Neither outranks the other, and the user decides. For a pending change, name a tension the source didn't raise in your account, without making the artifact incomplete for it. Assess again when you resume or convert a further subject, as far as what's new can change the answer. Don't examine the software for departures. Name one you come across in the report, with Hive's `fix` skill.
+
 ### Existing Hive work
 
 Before converting, compare any existing specification for that subject or same-named change with its source.
@@ -97,7 +107,7 @@ Use one file below `specs/product/` per subject (capability, concept, process, p
 # <Title>
 
 ## Purpose
-<one or two sentences on what it is for>
+<one or two sentences on what it covers>
 
 ## ADDED Requirements
 
@@ -111,6 +121,8 @@ The system SHALL <normative statement>.
 - **WHEN** <trigger>
 - **THEN** <outcome>
 ```
+
+Title and `Purpose` say what the specification covers and which work it bears on, so that a reader can tell from them whether their work is concerned. Take that from the source and its requirements. Give the scope, not the requirements. A goal alone, like “Make booking fair”, is not enough, also where the source states only that. If requirements bind work beyond the subject, such as every screen, say how far they reach, and which part of the specification does if not all of it.
 
 A requirement has a statement with SHALL or MUST, or their negations, and scenarios where the source has them or its rule tells situations apart. A requirement name is unique within its specification, a scenario name within its requirement. The script assigns the IDs, never you.
 

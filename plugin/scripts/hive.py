@@ -7,6 +7,8 @@ Deterministic operations on a project's Hive artifacts:
   assign <change>            complete the deltas of a change: IDs, targets, starting points
   assign --living            add the missing IDs to the living specifications
   validate [change]          does each delta fit? Without a change: the whole collection
+  overview [change]          every specification with its title and its Purpose; with --names, the names of the
+                             requirements of selected ones
   project <change> [spec]    the specifications as they stand with the change carried out
   consolidate <change>       carry the deltas out on the living specifications; with --keep and --put-back,
                              put them back when the closing fails that the consolidation belongs to
@@ -2164,10 +2166,10 @@ def show(problem, indent="  - "):
     print(indent + problem.replace("\n", "\n" + " " * len(indent)))
 
 
-def held_up(project, change):
+def held_up(project, *changes):
     """While a living specification lacks an ID, nothing is done with a change that has deltas. Says so."""
     lacking = project.without_ids()
-    if not lacking or not project.capabilities(change):
+    if not lacking or not any(project.capabilities(change) for change in changes):
         return False
     print("Not done: specifications in specs/ lack IDs. Until they have them, no change to specifications is completed, "
           "judged,\nprojected or consolidated, also when it does not concern them.")
@@ -2314,15 +2316,127 @@ def check_collection(project):
     return 0
 
 
+def below_specs(path):
+    """A path as `project` and `overview` take it: below specs/, or with specs/ in front as the output names it."""
+    return path[len("specs/"):] if path.startswith("specs/") else path
+
+
+def carried(change, order):
+    """In words, which deltas a state holds."""
+    return "with the deltas of '%s'%s carried out" % (
+        change, " and of its prerequisites (%s)" % ", ".join(order) if order else "")
+
+
+def unavailable(project, change):
+    """Why there is no projected state for a change, in one line each; empty where there is one."""
+    order = project.prerequisites(change)[0]
+    lacking = project.without_ids()
+    if lacking and any(project.capabilities(c) for c in order + [change]):
+        return ["specifications in specs/ lack IDs, and no delta is carried out until they have them: "
+                + ", ".join("specs/" + path for path, _ in lacking)]
+    problems = project.base(change)[1]
+    if problems:
+        return problems
+    return ["changes/%s/specs/%s: %s" % (change, cap, p.split("\n")[0].rstrip(":"))
+            for cap, o in sorted(project.carry_out(change).deltas.items()) for p in o.problems]
+
+
+def concerned(project, changes):
+    """What the deltas of these changes are for, read from the deltas alone: the paths of the living specifications, and
+    the deltas whose specification does not stand in specs/. The ID a delta targets says which one it is; its path is
+    asked only where it names none."""
+    paths, elsewhere = set(), []
+    for change in changes:
+        for cap, d in project.deltas(change):
+            found = [e.path for e in project.living().find(d.target)] if d.target else \
+                [cap] if cap in project.living().specs and not d.new else []
+            paths.update(found)
+            if not found:
+                elsewhere.append("changes/%s/specs/%s" % (change, cap))
+    return paths, elsewhere
+
+
+def cmd_overview(project, args):
+    """The first level of finding what applies: titles and Purposes, and on demand the names of requirements."""
+    living, behind, elsewhere, status = project.living(), set(), [], 0
+    if args.change is None:
+        specs = living.specs
+        print("The specifications as they stand in specs/.")
+    else:
+        project.change_dir(args.change)
+        order = project.prerequisites(args.change)[0]
+        reasons = unavailable(project, args.change)
+        if not reasons:
+            specs = project.carry_out(args.change).state.specs
+            print("The specifications %s." % carried(args.change, order))
+        else:
+            status, specs = 1, living.specs
+            behind, elsewhere = concerned(project, order + [args.change])
+            print("There is no projected state for '%s':" % args.change)
+            for reason in reasons:
+                show(reason)
+            print("The specifications are shown as they stand in specs/. Those marked NOT PROJECTED do not hold what the "
+                  "deltas do to them.")
+            for delta in elsewhere:
+                print("Not shown, because no specification in specs/ belongs to it: " + delta)
+
+    def entry(path):
+        spec = specs[path]
+        title = "(no title)" if spec.heading is None else spec.title + (" [%s]" % spec.id if spec.id else "")
+        print("specs/%s: %s%s" % (path, title, " NOT PROJECTED" if path in behind else ""))
+        return spec
+
+    if args.names:
+        for path in dict.fromkeys(below_specs(p) for p in args.names):
+            print()
+            if path not in specs:
+                status = 1
+                print("specs/%s: no such specification in this state" % path)
+                continue
+            spec = entry(path)
+            for r in spec.reqs:
+                print("  - " + r.name + (" [%s]" % r.id if r.id else ""))
+            if not spec.reqs:
+                print("  (no requirements)")
+            for problem in spec.problems:
+                status = 1
+                print("  not read: " + problem)
+        return status
+    groups = [(kind, kind.upper()) for kind in ([args.kind] if args.kind else COLLECTIONS)]
+    for kind, title in groups + [(None, "WITHOUT A KIND, " + OUTSIDE)]:
+        paths = sorted(path for path in specs if collection_of(path) == kind)
+        if not paths and kind is None:
+            continue
+        print("\n" + title + ("" if paths else "\n(none)"))
+        for path in paths:
+            purpose = "".join(entry(path).purpose() or ()).strip()
+            print("  " + purpose.replace("\n", "\n  ") if purpose else "  (no Purpose)")
+            if not purpose or kind is None:
+                status = 1
+    return status
+
+
 def cmd_project(project, args):
     project.change_dir(args.change)
     if held_up(project, args.change):
         return 1
     results = project.carry_out(args.change).deltas
-    if args.capability and args.capability not in results:
-        raise HiveError("%s has no delta for specs/%s" % (args.change, args.capability))
+    chosen = sorted(results)
+    if args.capability:
+        wanted = below_specs(args.capability)
+        chosen = [cap for cap, o in results.items() if o.path == wanted]
+        if not chosen and wanted in results and results[wanted].path is None:
+            chosen = [wanted]           # its delta does not say which specification it is for
+        if not chosen:
+            shown = show_untargeted(project, args.change, wanted)
+            if shown is not None:
+                return shown
+            if wanted not in results:
+                raise HiveError("no specification stands at specs/%s %s" % (
+                    wanted, carried(args.change, project.prerequisites(args.change)[0])))
+            chosen = [wanted]           # the path of the delta, where the specification was moved since
     status = 0
-    for cap in [args.capability] if args.capability else sorted(results):
+    for cap in chosen:
         o = results[cap]
         print("===== specs/%s (%s) =====" % (o.path or cap, "before the change" if args.base else "with the change carried out"))
         if o.problems:
@@ -2337,6 +2451,28 @@ def cmd_project(project, args):
         else:
             print(o.result.render(), end="")
     return status
+
+
+def show_untargeted(project, change, path):
+    """A specification the change has no delta for, as its prerequisites leave it. The status, or None where no
+    specification stands at the path in that state."""
+    order = project.prerequisites(change)[0]
+    if held_up(project, *order):
+        return 1
+    state, problems = project.base(change)
+    if state is None:
+        print("===== specs/%s (not shown: '%s' has no delta for it, and what its prerequisites leave is not known) =====" % (path, change))
+        for p in problems:
+            show(p)
+        return 1
+    if path not in state.specs:
+        return None
+    text = state.specs[path].render()
+    unaltered = path in project.living().specs and text == project.living().specs[path].render()
+    print("===== specs/%s (%s; '%s' has no delta for it) =====" % (
+        path, "as it stands in specs/" if unaltered else "with the prerequisites of the change carried out", change))
+    print(project.read_exact(os.path.join(project.specs, path)) if unaltered else text, end="")
+    return 0
 
 
 def cmd_consolidate(project, args):
@@ -3918,9 +4054,21 @@ def main(argv=None):
                    help="against the living specifications only, as at consolidation")
     p.set_defaults(run=cmd_validate)
 
+    p = sub.add_parser("overview", help="every specification with its title and its Purpose, or the names of the requirements "
+                       "of selected ones")
+    p.add_argument("change", nargs="?", help="show them with the deltas of this change and of its prerequisites carried out")
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--kind", choices=COLLECTIONS, help="one collection only")
+    group.add_argument("--names", nargs="+", metavar="SPECIFICATION",
+                       help="the names of the requirements of these specifications instead, by path, for example "
+                       "specs/product/clubs/lifecycle.md; stands after the change")
+    p.set_defaults(run=cmd_overview)
+
     p = sub.add_parser("project", help="print the specifications with the change carried out")
     p.add_argument("change")
-    p.add_argument("capability", nargs="?", metavar="specification", help="path of its delta, for example clubs/lifecycle.md")
+    p.add_argument("capability", nargs="?", metavar="specification",
+                   help="path of one specification, for example specs/product/clubs/lifecycle.md, also of one the change "
+                   "has no delta for: that is printed as the prerequisites of the change leave it")
     p.add_argument("--base", action="store_true", help="print what the delta is validated against instead")
     p.set_defaults(run=cmd_project)
 

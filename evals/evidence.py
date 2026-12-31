@@ -14,7 +14,7 @@ import json
 import os
 import re
 import shlex
-from typing import NamedTuple
+from typing import NamedTuple, Optional
 
 AGENT_TOOLS = ("Agent", "Task")
 WRITE_TOOLS = ("Edit", "Write", "NotebookEdit", "MultiEdit")
@@ -105,6 +105,7 @@ class Turn:
         self.init, self.result, self.events = None, None, []
         self.inits, self.results, self.notices = [], [], {}      # a turn that waits for background agents has parts
         self.key, self.overage, self.context = None, set(), []
+        self.written = {}       # output tokens recorded with each message of a subagent, by the call that started it
         self.lines, self.unreadable = 0, 0
         calls = {}
         self.recorded = bool(path) and os.path.exists(path)
@@ -134,6 +135,9 @@ class Turn:
                 position = self.lines
                 if kind == "assistant":
                     message = record.get("message") or {}
+                    if agent:
+                        counts, ident = self.written.setdefault(agent, {}), message.get("id") or position
+                        counts[ident] = max(counts.get(ident, 0), (message.get("usage") or {}).get("output_tokens", 0))
                     if not agent:
                         usage = message.get("usage") or {}
                         self.context.append(usage.get("input_tokens", 0) + usage.get("cache_creation_input_tokens", 0)
@@ -176,6 +180,48 @@ class Turn:
         """The calls that started a subagent, with the subagent's own calls."""
         started = [c for c in self.calls() if c.tool in AGENT_TOOLS]
         return [(c, [e for e in self.events if e.kind == "call" and e.agent == c.id]) for c in started]
+
+    def subagent_usage(self):
+        """What the log attributes to each subagent, by the id of the call that started it: a SubagentUsage each."""
+        found = {}
+        for call, _ in self.subagents():
+            given = (call.notification or {}).get("usage") or {}
+            found[call.id] = SubagentUsage(sum(self.written.get(call.id, {}).values()), given.get("total_tokens"),
+                                           given.get("tool_uses"), given.get("duration_ms"))
+        return found
+
+    def subagents_output(self):
+        """The output of all subagents together: what the turn cost by model less what its `result` records count, which is
+        the main agent alone. None where the log does not say."""
+        by_model = [sum(m.get("outputTokens", 0) for m in r["modelUsage"].values()) for r in self.results if r.get("modelUsage")]
+        return max(by_model) - sum((r.get("usage") or {}).get("output_tokens", 0) for r in self.results) if by_model else None
+
+
+class SubagentUsage(NamedTuple):
+    """The form was observed in recordings of Claude Code 2.1.353 and 2.1.358 with subagents in the background.
+
+    `recorded_output` adds up the `output_tokens` of the subagent's messages, and is no measure of what it wrote: a message
+    is recorded with the count at its beginning. For the main agent, whose true output the `result` record has, these counts
+    add up to one or two hundredths of it. `total_tokens` is what the notification of the task calls so.
+    """
+    recorded_output: int
+    total_tokens: Optional[int]
+    tool_uses: Optional[int]
+    duration_ms: Optional[int]
+
+
+def overview_sizes(call):
+    """The bytes of each overview of the specifications that a call returned, without what else its command printed."""
+    sizes, inside = [], False
+    for line in (call.content or "").splitlines():
+        if re.match(r"The specifications (?:as they stand in specs/|with the deltas of ')", line):
+            inside = True
+            sizes.append(0)
+        elif inside and not re.match(r"$|  |specs/\S+\.md: |PRODUCT$|TECHNICAL$|WITHOUT A KIND|\(none\)$", line):
+            inside = False
+        if inside:
+            sizes[-1] += len((line + "\n").encode())
+    return sizes
 
 
 def within(path, base):
@@ -591,6 +637,32 @@ def script_use(call, script):
         if "||" in command or others or re.search(r"\bcd: ", shown):
             return "unclear"
     return "ran"
+
+
+def script_arguments(command, script):
+    """The arguments of each call of a Python script such as `hive.py` in a shell command, also inside a loop and with the
+    script held in a variable the command sets; None where the command cannot be read. A variable it does not set stays
+    as written."""
+    try:
+        pipelines = _simple_commands(command)
+    except ValueError:
+        return None
+    values, found = {}, []
+    for pipeline in pipelines:
+        for words, _ in pipeline:
+            while words[:1] and words[0] in ("do", "then", "else", "{", "("):
+                words = words[1:]
+            for word in words:
+                m = re.match(r"^(\w+)=(.+)$", word)
+                if not m:
+                    break
+                values[m.group(1)] = m.group(2)
+            words = [re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda m: values.get(m.group(1) or m.group(2), m.group(0)), w)
+                     for w in _program(words)]
+            at = next((i for i, w in enumerate(words[:2]) if os.path.basename(w) == script), None)
+            if at == 0 or (at == 1 and PYTHON.match(os.path.basename(words[0]))):
+                found.append(words[at + 1:])
+    return found
 
 
 def _keeps_files(sub, args, branches):
