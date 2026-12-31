@@ -31,12 +31,13 @@
 - **AND** a validation problem can remain only where it is established that resolving it requires solely technical work, the user is told and that work is recorded for Hive's `design` skill in `design.md` as Decision that belongs to another activity [SCN-4RT0RSDQTPTF] requires
 - **AND** uncertainty about that distinction or any gap in the product check keeps product definition open
 
-#### ADDED Scenario: Product projection withheld for a technical reference [DELTA-GB64PWFHZZ5B]
+#### ADDED Scenario: Product result shown for inspection only [DELTA-GB64PWFHZZ5B]
 **Creates:** SCN-YCF89G71WHQH
 
-- **WHEN** removing a product element leaves a technical reference without a target and the resulting product specification is withheld
-- **THEN** the skill must still establish and check the entire resulting product specification as Deltas fit [SCN-H2YJM03N4BSK] requires, including the effects of the removal
-- **AND** neither the unchanged specification nor the operations alone suffice, and a technical reference does not by itself establish that every outstanding problem is technical
+- **WHEN** validation fails and the tooling shows the resulting product specifications for inspection only, as Problems that leave the product specifications untouched [SCN-SN4ASMXBZT1C] says, such as where removing a product element leaves a technical reference without a target
+- **THEN** the skill checks that entire result as Deltas fit [SCN-H2YJM03N4BSK] requires, including the effects of the removal
+- **AND** what is shown is neither a projected state nor a successful validation, and neither that it is shown nor a technical reference establishes by itself that every outstanding problem is technical
+- **AND** a result the tooling withholds excuses no part of the check: neither the unchanged specification nor the operations alone suffice, and product definition stays open until the entire result is checked
 
 ### Requirement: Completion [DELTA-SNW258YFK52G]
 **Target:** REQ-4T9K7Q2MMZBG

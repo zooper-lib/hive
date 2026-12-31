@@ -51,6 +51,7 @@
 - **THEN** it examines the existing implementation for discrepancies wherever that new or changed obligation would apply
 - **AND** if a discrepancy is found then or later, the user is told what departs and where, and decides whether to address it in this change, introduce the obligation through a separate migration or agree on an explicitly narrower scope first
 - **AND** leaving a known discrepancy within the agreed scope for later blocks consolidation as New or changed obligation [SCN-5NZMRNZ5DE02] says
+- **AND** intent that existed before and that Hive's `bootstrap` skill establishes is no such proposal: where the software does not satisfy it, Intended behavior established, software differs [SCN-5KVN7REGXM1D] holds
 
 #### ADDED Scenario: Separate migration [DELTA-4A6BWGJB6H4C]
 **Creates:** SCN-DCA1R2AA4ARP
