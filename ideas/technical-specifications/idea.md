@@ -95,23 +95,7 @@ From the discussion of 2026-12-29. The owner's question about several years divi
 
 ## Authority to change a requirement
 
-**Decided by the owner on 2026-12-30, together with the classification of requirements,** which the change `distinguish-product-and-technical-specifications` took up. It is a separate concern from what a requirement defines.
-
-- **Authority to change is a separate concern, with one principle for both kinds:** a general delegation of decisions operates within the established requirements. Modifying or removing an established requirement needs an authorization that covers that modification.
-
-What this brings along, and one reading of it:
-
-- The principle on delegation is not stated in today's specifications. For product specifications it sharpens "Each activity decides only what is its own" in [activities](../../specs/product/skills/activities.md#requirement-each-activity-decides-only-what-is-its-own-req-gme1zcj4rab1). It reaches beyond this idea, as a change to the rules all activities share.
-- It includes a modification that follows necessarily from something the user decided, provided no additional decision is required (owner, 2026-12-30). `specify` relies on that when it changes a requirement or scenario that the agreed behavior makes untrue.
-- Neither kind outranks the other (owner, 2026-12-30). Where a product requirement and a technical requirement cannot both hold, only an authorized modification of one of them resolves it.
-
-**What the existing principles say about the authority to change a requirement.** Read on 2026-12-30.
-
-- An established constraint binds every activity, "and none asks about it or decides it again" ([Each activity decides only what is its own](../../specs/product/skills/activities.md#requirement-each-activity-decides-only-what-is-its-own-req-gme1zcj4rab1)). A living technical requirement would be project knowledge of that kind.
-- Something counts as decided only by the user's decision, the project's knowledge, a necessary consequence or a delegation, and "a delegation of one kind of decision does not cover another kind" (the same requirement).
-- A change that conflicts with the rationale of a requirement is made visible, and a rationale does not disappear silently ([Changing a requirement that has a rationale](../../specs/product/specifications.md#requirement-changing-a-requirement-that-has-a-rationale-req-078tyc1k3g4y)). A rationale such as "required by the customer's contract" would therefore surface when a design proposes another framework.
-- Hive knows one authority, the user. It does not model a customer's side and a team's side, and the personas hold no authority.
-- Not stated anywhere: whether a delegation of technical decisions for one change covers modifying or removing an established technical requirement, or only deciding within them.
+The decision and its basis moved to `technical-requirements-in-design` on 2026-12-31.
 
 ## What a requirement applies to
 
@@ -130,15 +114,7 @@ What stays, with large collections in that idea: whatever later carries a level 
 
 ## Requirement or decision
 
-**Decided by the owner on 2026-12-30.** The requirement is the fundamental unit of both product and technical specifications.
-
-- `design.md` remains the temporary record of technical decision-making: the context, the alternatives and what concerns only this change.
-- A technical decision may produce no lasting technical requirement, one, or several.
-- A consequence that binds becomes a requirement in its own right.
-- An established reason with lasting value is preserved through the existing rationale mechanism. A rejected alternative that is likely to be proposed again can be such a reason.
-- The existing safeguards against losing lasting knowledge at closing still apply.
-
-Not taken up: a decision record as the lasting unit, as an ADR is, and a combined unit with fixed parts for consequences and verification. A delta can modify what holds, and cannot sensibly modify the fact that something was decided.
+The decision on the lasting unit and its reasons moved to `technical-requirements-in-design` on 2026-12-31.
 
 ## One format, and where the kinds differ
 
@@ -148,7 +124,7 @@ The decision for one format, and the table of where the two kinds differ, moved 
 
 ## What the distinction does in each activity
 
-The owner agreed with this model on 2026-12-30, with one clarification: an activity needs all requirements that apply, not necessarily the whole collection of the kind it decides in. Which activity writes technical deltas, who makes a decision lasting and what the subjects are were decided the same day and stand further down in this section. Who leads each activity was read from the skills that day.
+The owner agreed with this model on 2026-12-30, with one clarification: an activity needs all requirements that apply, not necessarily the whole collection of the kind it decides in. Which activity writes technical deltas, who makes a decision lasting and what the subjects are were decided the same day and are accounted for below. Who leads each activity was read from the skills that day.
 
 The change `apply-requirements-throughout-the-work` took up, on 2026-12-31, what each activity needs of the requirements that apply to its work: the two ways an activity relates to a kind, and when `explore` and `specify` turn to the technical collection. The model and its table stay here, because `technical-requirements-in-design` builds on them as well.
 
@@ -171,52 +147,12 @@ The change `apply-requirements-throughout-the-work` took up, on 2026-12-31, what
 - **No restriction on what is read or taken in.** A user says "it works offline, and it has to be Flutter" in one breath. An activity takes both in, writes what is its own, and passes the other on in `idea.md` for the activity that works it out, as the existing rule for a decision that belongs to another activity has it.
 - **Relation to finding specifications.** Title and `Purpose` stay the first level for both kinds, by one rule. The kind lets an activity begin with the collection it decides in. Whether what one activity found to apply reaches the next through the change, so that `implement` does not find it again, is a question for [Keeping specifications in view throughout the work](../specifications-throughout-the-work/idea.md) and recorded there.
 
-**Which activity writes technical deltas (decided by the owner on 2026-12-30).** For regular changes `specify` owns product deltas and `design` owns technical deltas. `bootstrap` and `migrate` are discussed separately.
-
-- **Applying an existing technical requirement does not make `design` mandatory.** `design` is needed when technical deltas have to be created or modified, or when significant technical decisions are required under the existing rules. The first sentence was taken up by `apply-requirements-throughout-the-work`.
-- **Constraints that are already established are carried forward** without asking the user to decide them again.
-- **Hive's flexible activity model is preserved.** Whether the user has to switch activities by hand stays with [Carry decisions across activities](../decisions-across-activities/idea.md).
-
-The table is the proposal the owner agreed to, read from the specifications of the skills that day. Its third column names what would change and is not worked out.
-
-| Activity | Technical deltas | What carries it today, and what would change |
-| --- | --- | --- |
-| `explore`, `specify` | None. A technical constraint the user states is recorded in `idea.md` as established | Today's rule for an established constraint. `design` words it as a requirement and does not decide it again |
-| `design` | Creates and modifies them, in `specs/technical/` of the change. The part of a decision that holds beyond the change becomes a requirement, and `design.md` keeps the context, the alternatives and what concerns only this change | Replaces "Decision that later work has to know" in [design](../../specs/product/skills/design.md), which names where in the project's knowledge a lasting decision would belong and writes it there with the user's approval |
-| `plan`, `implement` | None. A technical delta that cannot be met or has to change goes back to `design` as a question | Mirrors "Delta that no longer fits" in [implement](../../specs/product/skills/implement.md), which sends a product delta back to `specify` |
-| `review`, `fix` | None. A correction that would change a technical requirement is handed over as a change | `fix`, "Expected behavior unclear, or the correction changes specified behavior" |
-| `close` | Consolidates them and adjusts none. A binding technical constraint in `design.md` that no delta holds is a gap that goes back to `design` | Today closing preserves it in the project's own documents. "Behavior outside the specifications" in [close](../../specs/product/skills/close.md) is the model for a product gap |
-| `improve` | None. A finding that calls for a lasting technical rule becomes a change | Today it can improve the project's knowledge directly, with approval. That stays for what is not a technical requirement, such as rules of conduct |
-| `bootstrap`, `migrate` | Proposed under [Beside the project's own documents and agent instructions](#beside-the-projects-own-documents-and-agent-instructions) | |
-| `upgrade` | Converts the format only | |
-
-- **Why `design` and not the activity in which a rule comes up.** Wording a technical requirement means taking it to the existing code, where discrepancies show ([Intent and implementation](#intent-and-implementation)), checking it against the technical requirements that stand, and stating its scope. That is the working method of `design`.
-- **Why not closing.** The deltas have to exist before the change is built, so that it is built and verified against them. Closing adjusts no delta today.
-- **What it costs.** A change in which the user states a new technical constraint that is to last needs a technical delta, and so `design`, also when nothing else is to be decided there.
-
-**Who makes a technical decision a lasting requirement (decided by the owner on 2026-12-30).**
-
-- **Permanence and scope are kept apart.** Choosing SQLite for this change, requiring SQLite for offline notes in later changes, and requiring SQLite for all local persistence are three different decisions. A lasting requirement does not necessarily hold across the project.
-- **Anders assesses independently** which decisions warrant becoming lasting requirements, and brings only meaningful candidates to the user, with the proposed wording, the scope and, where one applies, the rationale. The user is not asked about every technical decision.
-- **A general delegation covers the implementation choices within the change.** Establishing a lasting requirement needs an authorization that covers its permanence and its scope. An appropriate delegation can give that authorization.
-- **Existing requirements and necessary consequences of established decisions are not decided again.**
-- **A decision that is not made lasting stays in `design.md` and binds no later change.** That the code is so establishes nothing, as today. This was part of the proposal the owner agreed to.
-
-What was given for it:
-
-- It continues today's rule. `design` writes a decision that later work has to know into the project's knowledge "only when the user approves that now" (`plugin/skills/design/SKILL.md`), and names no exception for a delegation, as it was read that day.
-- The costs differ. A rule nobody needed binds every later change, and removing it needs an authorization. A rule that is missing can be added by a later change while the code is still as it was.
-- It works against freezing ordinary choices, the risk the owner named on 2026-12-15.
-- In the frameworks surveyed, rules at the level of the project change by a direct edit or by a command the user starts. None was found whose workflow makes a decision of one change a rule of the project.
-- Under a delegation in `specify` the agent does write requirements that last. Behavior has no reach of "this change only", so whoever delegates a behavioral decision delegates a lasting one. A technical choice can have either.
-
-Not taken up: a general delegation that covers permanence as well, with the lasting requirements named at completion; and criteria that decide it without anybody deciding.
+The decisions on writing technical deltas and authorizing lasting requirements moved to `technical-requirements-in-design` on 2026-12-31.
 
 **The subjects of technical specifications** were decided the same day. The decision moved to the change `distinguish-product-and-technical-specifications`.
 
 What else would follow for the activities:
 
-- A change with technical deltas and no product delta, such as a migration, is defined by `specify` only in its scope and in that behavior stays as it is. Not put to the owner.
 - `fix` covers a departure from an established technical requirement. The owner stated on 2026-12-30 that a violated living requirement is a defect, see [Intent and implementation](#intent-and-implementation).
 - `bootstrap` needs the user's confirmation for technical intent more often than for behavior, see what establishes technical intent for `bootstrap` under [Beside the project's own documents and agent instructions](#beside-the-projects-own-documents-and-agent-instructions).
 
@@ -231,31 +167,13 @@ This is what the existing rules already hold for behavior, read that day: a defe
 1. **A newly proposed requirement conflicts with the existing implementation.** Hive informs the user, and they discuss whether to address the discrepancies within the current change, to introduce the requirement through a separate migration change, or to establish an explicitly narrower scope first.
 2. **An existing living requirement is violated.** This is a defect, unless an authorized decision changes the requirement. Hive offers appropriate remediation and does not silently expand the current change.
 
-The second situation was taken up by the change `apply-requirements-throughout-the-work` on 2026-12-31, with the two rows of the table below on a violated living requirement, that `fix` covers a departure from an established technical requirement, and what the first later change owes a requirement whose scope was empty. The first situation and the three ways stay for `technical-requirements-in-design`.
-
-Also from the owner that day:
-
-- A requirement whose scope is still empty can be established, provided verification accurately tells an absence of violations from demonstrated conformance of the implementation.
-- No status field on a requirement and no baseline of violations, as far as the owner currently sees.
-
-**How this fits the existing mechanisms.** Proposed on 2026-12-30. The owner agreed to the three ways and to the empty scope, and did not object to the rest.
+Change 3 took up the second situation. Change 4 took up the first, including evidence where nothing yet falls within scope. The remaining rows describe the earlier proposal for defects.
 
 | Situation | Where it comes up | What carries it today | What is new |
 | --- | --- | --- | --- |
-| A new requirement meets existing code that departs from it | Where the requirement is proposed and taken to the existing code: `design` for a technical one, `specify` for a product one | For behavior that exists, `bootstrap` gives the user the same three ways ("Intended behavior established, software differs", "Defect left out") | One rule for every activity that proposes a requirement, of either kind, in place of a rule that only `bootstrap` has |
-| A further discrepancy with the new requirement shows while the change is built | `implement` | It affects the change, so it is not incidental (D55, third point): a finding in the change, and the task stays open | Nothing. The user chooses among the same three ways |
 | A living requirement is violated, and the violation has nothing to do with the work at hand | Any activity | D55 and "Unrelated defect" in [implement](../../specs/product/skills/implement.md): reported at completion with `fix` as the activity that fits, not corrected, not recorded, the change does not grow | That a violated technical requirement is a defect as a departure from established behavior is. `fix` speaks of behavior today |
 | A living requirement is violated, and the work at hand rests on it | Any activity | D55, third point: the rules for findings, open questions and evidence apply | Nothing |
 | Correcting it needs a decision, or design and planning of its own | `fix` | It hands the defect over as a regular change ("Expected behavior unclear, or the correction changes specified behavior") | Nothing |
-
-- **The three ways of the first situation each leave a record where Hive keeps records:** tasks of the current change, a change or idea of its own, or the scope stated in the requirement.
-- **Closing stays as it is.** A change that brings a requirement is consolidated when, within the scope the requirement states, the change was built and verified. That is a condition for establishing a requirement, not a claim that the software meets every living requirement afterwards.
-
-**Decided by the owner on 2026-12-30.**
-
-- A newly introduced requirement that the existing code departs from is handled in one of the three ways above. A change is not consolidated with known discrepancies within the agreed scope of a requirement it brings.
-- A way that was considered and is not offered: establish the requirement in its full scope and close with the known discrepancies left for later. `bootstrap` does not offer it for behavior either: there a discrepancy that stays in the requirement blocks closing.
-- **Empty scope.** The evidence of a change says what lay within the scope of a requirement and what was examined. Where nothing lay within it, it says so, and reports no conformance. The first later change that puts something into the scope has to show conformance, by the rule that the requirements that apply are considered whenever work affects them. Whether verification in `plan` and `implement` covers living requirements a change did not write is part of [Keeping specifications in view throughout the work](../specifications-throughout-the-work/idea.md).
 
 **Keeping an unrelated defect for later.** The owner's point about D55 was another one than the fourth way: reporting an unrelated defect and letting the user take it up later is not the same as offering to persist it, for example as an idea. It applies beyond technical specifications and is an idea of its own, [Keeping an unrelated defect for later](../keeping-unrelated-defects/idea.md). D55 stays unchanged for now.
 
@@ -448,7 +366,7 @@ What was said for the first outcome: a rule transferred from the agent instructi
 | 1 | `distinguish-product-and-technical-specifications` | What product and technical intent are and what a requirement is, the two collections `specs/product/` and `specs/technical/` with their mirror in a change, one format with the one rule on subjects that differs, references from technical to product only, a scope every requirement makes clear, and intent as distinct from the implementation. The script's part of it. The move of Hive's own specifications, fixtures, tests, documentation and references, and the vision in the framework description | Nothing |
 | 2 | `scenarios-where-they-capture-something` | Examining every requirement for scenarios is mandatory and having one is not, for both kinds, with what that changes in the format, the script, the skills, the meaning of coverage and the evaluation assertions. Taken up and closed on 2026-12-31 | Nothing. After 1 only because both edit the same documents |
 | 3 | `apply-requirements-throughout-the-work` | Taken up on 2026-12-31. Every activity finds the living requirements of both kinds that apply to its work, by title and `Purpose`, and applies and verifies them, also those the change did not write. A violated technical requirement is a defect for `fix`. Takes the decided part of [Keeping specifications in view throughout the work](../specifications-throughout-the-work/idea.md), and leaves large collections and what passes from one activity to the next there. Shows the first and second intended outcome | 1 |
-| 4 | `technical-requirements-in-design` | `design` writes technical deltas, and what makes a decision a lasting requirement. What `specify` passes on, and how product and technical deltas of one change depend on each other. The principle on delegation and established requirements, and the three ways for a new requirement the code departs from. The fourth intended outcome, shown end to end once this change and the one before it are built. What changes for `plan`, `implement`, `review`, `improve`, `next` and for lasting knowledge at closing | 1, 2, and 3 of this table for the general rule on finding |
+| 4 | `technical-requirements-in-design` | Taken up on 2026-12-31. `design` writes technical deltas, and what makes a decision a lasting requirement. What `specify` passes on, and how product and technical deltas of one change depend on each other. The principle on delegation and established requirements, and the three ways for a new requirement the code departs from. The fourth intended outcome, shown end to end once this change and the one before it are built. What changes for `plan`, `implement`, `review`, `improve`, `next` and for lasting knowledge at closing | 1, 2, and 3 of this table for the general rule on finding |
 | 5 | `migrate-technical-requirements` | `migrate` transfers technical requirements that are written down and in force, sorts the statements of a mixed source, and settles what becomes of each passage. The offer of `upgrade` | 1, 2, and 3 of this table: a rule that leaves the agent instructions has to be found afterwards |
 | 6 | `bootstrap-technical-intent` | `bootstrap` establishes technical intent from evidence, with the user's confirmation | 1, 2 and 4 of this table |
 | 7 | Hive's own technical requirements | The rest of the one-time conversion of Hive's repository: the technical rules of `AGENTS.md` and other resources go to `specs/technical/` with a pointer left behind, and the mixed requirements in Hive's product specifications are resolved, see [below](#what-step-7-has-to-resolve-in-hives-own-specifications). How it is carried out is settled when the step is reached | 3 and 5 of this table |
@@ -479,13 +397,7 @@ Recorded on 2026-12-31, when the change was closed, except the first, which was 
 - **The fixture of its integration case,** the overlay `evals/fixtures/overlays/club-in-every-email/`, holds a requirement without a scenario that binds every email, and is a base for cases on requirements that apply to the work.
 - **Script support for the report is reconsidered if evaluations reveal omissions** (owner, 2026-12-31). The activity builds the list of requirements without a scenario itself, and the script neither reports nor mentions them. An explicit option of the script stays a candidate for the activities that need it. In the one run each of `specify`, `migrate` and `bootstrap`, every such requirement was named ([results](../../evals/results.md), "Scenarios where they capture something").
 
-### What change 3 leaves for step 4
-
-Recorded on 2026-12-31, when `apply-requirements-throughout-the-work` was defined. Its `idea.md` has the decisions.
-
-- **Two scenarios describe the time before `design` writes technical deltas** and have to change with step 4: `Conflict that only a changed requirement resolves` and `Change to a requirement that the user has authorized`, which that change adds to [activities](../../specs/product/skills/activities.md). Until then a conflict that only a changed technical requirement resolves stays an open question in `design.md`, and a change the user already authorized is kept and only waits to be carried through. The owner decided against an interim mechanism.
-- **What the evidence of a change says that brings a requirement whose scope is still empty** was excluded there and stays for step 4, with the three ways. That the first later change shows conformance is part of change 3.
-- **The effective content of a specification** that only a prerequisite alters becomes available through the script with change 3, also for technical specifications.
+Change 3’s handoff to step 4 moved to `technical-requirements-in-design` on 2026-12-31.
 
 **What the evaluation of change 1 left open** ([results](../../evals/results.md#product-and-technical-specifications-told-apart-2026-12-31-claude-opus-55-8-runs-9-grading-sessions-one-of-them-invalid)). The owner approved no further runs for it.
 
@@ -528,6 +440,5 @@ All 24 specifications were assessed on 2026-12-30, each requirement and scenario
 
 ## Open Questions
 
-- How does `design` tell a decision that holds beyond the change from one that concerns only this change, when one choice has both parts, so that ordinary choices are not frozen and the implementation is not duplicated?
 - Over years, are technical rules revised and superseded often, or mostly added and seldom retired? The owner's scenario assumes the first. If the second holds, retiring and curating matter more for a coherent state than how a modification is carried.
 - How does future `curate` preserve meaning when it reorganizes technical specifications, and does it carry the move of a requirement from one kind to the other?

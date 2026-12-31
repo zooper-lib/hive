@@ -6,6 +6,16 @@ The change `readable-communication` (closed 2026-12-26) made it a requirement th
 
 ## What was found
 
+### When a decision is too brief to assess
+
+On 2026-12-31 the owner reported that a Codex reply during `technical-requirements-in-design` left too much for the reader to work out. The owner prefers the fuller explanations they have seen in Claude Code. This is one example from Codex. It does not establish how often either agent does this or whether the question tool affected what the owner saw.
+
+The reply identified both places to keep the instructions for writing technical deltas and gave one advantage of keeping them in the skill. It left out why the choice arose, what the alternative would save and what the recommendation would cost. The design already held relevant facts. Only the writing procedure was in question. The checks would stay in the skill either way. The starting read had 4,239 bytes left in its budget before the proposed edits.
+
+For example, consider a design session that ends without a new technical rule. With the template in the skill, the agent reads it even in that session. With a separate reference, the agent skips it but has to recognize when a rule needs writing and load the instructions in time. The [authoring standard](../../docs/authoring-standard.md#where-it-stands) makes the distinction between routine work and a distinct path decisive. Calling the work routine without explaining why leaves the user unable to judge whether there is a choice at all.
+
+[Decision put to the user](../../specs/product/skills/design.md#scenario-decision-put-to-the-user-scn-g5kjghh5fzbx) and [Present the choice](../../plugin/skills/design/SKILL.md#present-the-choice) already ask for the missing comparison. The owner's concern extends to decisions across activities. A reader should be able to explain when the other option would be worth choosing and what they give up by following the recommendation. A longer status report would leave the same gap.
+
 ### In the skills
 
 - **`implement` still asks for references the way that went wrong elsewhere.** Its passage on references says "clickable the way your coding agent writes them". The same words in `specify` and `review` made Claude Code write links with a relative target, which do not open in the terminal of VS Code. Both now ask for "the form you are told to use for files". `implement` was not part of the owner's approval and wrote no relative link in its runs.
@@ -29,5 +39,6 @@ The change `readable-communication` (closed 2026-12-26) made it a requirement th
 
 ## Open Questions
 
+- What gets lost between the evidence available to the agent and the explanation the user sees when a decision is reduced to option labels and a short recommendation?
 - Which prevails for `fix` when a document of the project states a rule and a deliberate comment in the code departs from it?
 - Does a decision put through a question tool still let the user read what they need in order to make it?
