@@ -33,7 +33,7 @@ Read on 2026-12-30.
 - The script follows the references of an ID and names the places in other pending changes that touch what a change alters. It gives no view of the living collection as a whole.
 - Hive's own collection, counted with a script on 2026-12-30: 24 specifications, 193 requirements, 1,086 scenarios, about 67,000 words. The `Purpose` sections together have about 1,300 words, 2 percent of it, and the requirement titles about 1,100.
 - In that collection the specifications that hold across others say so in their `Purpose`: "whatever its activity", "for every activity that writes specifications", "whoever does it". This is one reading of one collection.
-- The specifications name "being found" among what decides how behavior is divided ([Cohesive unit of product intent](../../specs/product/specifications.md#requirement-cohesive-unit-of-product-intent-req-3m3xnb62eesp), "Size").
+- The specifications name "being found" among what decides how behavior is divided ([Cohesive unit of intent](../../specs/product/specifications.md#requirement-cohesive-unit-of-intent-req-3m3xnb62eesp), "Size").
 
 ## How a requirement comes to apply
 

@@ -75,7 +75,7 @@ The tooling SHALL report every way in which a delta specification of a change do
 - **THEN** this is reported, while a rename and a change of the content of the same element go together
 
 #### Scenario: Specification that was moved [SCN-AZ0NJW2S5B4M]
-- **WHEN** the specification a delta targets stands at another path than the delta
+- **WHEN** the specification a delta targets stands at another path than the delta, within the same collection
 - **THEN** the delta is validated against it, and the different path is mentioned and is no problem
 
 #### Scenario: Place that is taken [SCN-FJT9S68H74DT]
@@ -97,6 +97,25 @@ The tooling SHALL report every way in which a delta specification of a change do
 - **THEN** the delta does not fit, the place is reported with the operation, and nothing is moved
 - **AND** a single reference in the sentences of a rationale, a scenario or the Purpose is no list and is valid
 - **AND** a list in the wrong place that was there before, in text the delta does not rewrite, does not keep it from fitting and is reported when the whole collection is checked
+
+#### Scenario: Delta outside both collections [SCN-9X0EN2XTJS6F]
+- **WHEN** a delta stands in its change at a path that lies neither below `specs/product/` nor below `specs/technical/`, whether it introduces a specification or targets one
+- **THEN** the delta does not fit, this is reported with the path, and nothing is moved
+
+#### Scenario: Delta and target in different collections [SCN-WVYWRY621BAV]
+- **WHEN** the specification a delta targets stands in the other collection than the delta
+- **THEN** the delta does not fit, and the report names both paths and the kind each of them says
+- **AND** the delta does not take the kind of its target, nothing is moved and no ID is changed: settling it is left to the user
+
+#### Scenario: Target outside both collections [SCN-QMTK0VHNZM1M]
+- **WHEN** a delta targets a specification that stands neither below `specs/product/` nor below `specs/technical/`
+- **THEN** the delta does not fit, the specification is reported with its path as one without a kind, and nothing is moved
+
+#### Scenario: Reference from a product specification to a technical one [SCN-S57T0K6G6B93]
+- **WHEN** what a delta adds or rewrites in a product specification refers to an element of a technical specification, in the specifications as they stand with the change carried out
+- **THEN** the delta does not fit, and the reference is reported with the operation and the element it leads to
+- **AND** a reference in the `Reason` of a removal is not judged by this, and is checked as Reference in the reason of a removal [SCN-M1SSMGE74CHM] says, with nothing left out
+- **AND** such a reference that was there before, in text the delta does not rewrite, does not keep it from fitting and is reported when the whole collection is checked
 
 ### Requirement: Projected state [REQ-8PEBC2WXK94F]
 The tooling SHALL validate a delta against the living specification with the deltas of the change's declared prerequisites carried out, each prerequisite's own prerequisites first, and SHALL count no other pending change.
@@ -234,8 +253,9 @@ The tooling SHALL work on the project in the current directory, or on the one na
 
 #### Scenario: What identifies things [SCN-8S0B9R5ZX02G]
 - **WHEN** the tooling reads a project
-- **THEN** a specification, a requirement, a scenario and an operation are identified by their IDs, and the path of a file says only where it stands
-- **AND** a delta for an existing specification stands at the path that specification had when the delta was written
+- **THEN** a specification, a requirement, a scenario and an operation are identified by their IDs
+- **AND** the path of a file says where it stands, and the first part of that path below `specs/`, in the project and in a change alike, says the kind, `product` or `technical`: nothing else in a path has a meaning, a directory of one of these names further down included
+- **AND** a delta for an existing specification stands at the path that specification had when the delta was written, and the ID it targets and the kind its path says have to agree: neither is taken from the other
 - **AND** a declared prerequisite is the text of a bullet under `## Depends on` in `idea.md` up to the first colon
 
 #### Scenario: Living specification without IDs [SCN-FCX70RREXSZ2]
@@ -410,7 +430,7 @@ The tooling SHALL complete the deltas of a change with the IDs, targets and star
 - **AND** completing the change again adds what is still lacking
 
 ### Requirement: Checking the whole collection [REQ-K94YCZV09RPV]
-The tooling SHALL check the living specifications and all pending changes together when no change is named, SHALL report every fault in their identities and references, names that exist twice and headings that are out of place, and SHALL change no file.
+The tooling SHALL check the living specifications and all pending changes together when no change is named, SHALL report every fault in their identities and references, specifications that stand outside the two collections, names that exist twice and headings that are out of place, and SHALL change no file.
 
 #### Scenario: Identities [SCN-WNJK1BSDN9AD]
 - **WHEN** an element of a specification has no ID, an ID is malformed or of the wrong kind for its element, or two elements have the same ID
@@ -448,6 +468,15 @@ The tooling SHALL check the living specifications and all pending changes togeth
 #### Scenario: References list in the wrong place [SCN-W84T22VY0QJR]
 - **WHEN** a living specification holds a `**References:**` list anywhere but after the statement of a requirement and before its rationale and its scenarios, also inside a scenario or in the Purpose
 - **THEN** that is reported with the file and the place, and nothing is moved
+
+#### Scenario: Specification without a kind [SCN-RXRPXQKBQC6S]
+- **WHEN** a living specification stands neither below `specs/product/` nor below `specs/technical/`
+- **THEN** it is reported with its path as a specification without a kind, and nothing is moved
+- **AND** it holds up no change that does not concern it
+
+#### Scenario: Reference from a product specification to a technical one [SCN-9534AVN4D79R]
+- **WHEN** a living specification below `specs/product/` refers to an element that stands below `specs/technical/`
+- **THEN** the reference is reported with the file, the place and the element it leads to
 
 ### Requirement: References [REQ-MP1NB599D9WK]
 The tooling SHALL resolve references by ID wherever the element stands, and SHALL list on request what an element refers to and where it is referred to.

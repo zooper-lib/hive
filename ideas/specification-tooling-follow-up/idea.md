@@ -2,7 +2,7 @@
 
 ## What and why
 
-What the changes `identify-specification-elements` (2026-12-22 to 2026-12-23) and `upgrade-project-files` (closed 2026-12-24) left open about `plugin/scripts/hive.py`. None of it is a known defect.
+What the changes `identify-specification-elements` (2026-12-22 to 2026-12-23) and `upgrade-project-files` (closed 2026-12-24) left open about `plugin/scripts/hive.py`, and what later changes added. None of it is a known defect.
 
 ## What was found
 
@@ -12,6 +12,7 @@ What the changes `identify-specification-elements` (2026-12-22 to 2026-12-23) an
 - **`--living` has two meanings.** `validate <change> --living` compares the deltas with the living specifications only. `assign --living` adds the missing IDs to `specs/`. Somebody who knows the one can misread the other, and the second writes files.
 - **A name that exists twice is treated in two ways by `assign`** (2026-12-23). In a specification that stands already it prevents completing, and no file is changed. In one the change introduces, the draft is completed and the name reported. Both are specified (D164), and neither fits or is consolidated. The difference follows from how the script is built, and no reason for it was found.
 - **A reference written in code formatting is not counted** (2026-12-23, found while defining `evaluation-run-independence`). `specify` shows its example of a reference in code formatting: `` `as Booking cancellation [REQ-…] allows` ``. The script leaves inline code out when it looks for references, so `related` listed nothing for four references that were written that way, and `validate` reported no problem. Written as plain text they were found. Whether the skill's example, the script or neither should change was not investigated.
+- **"Completed and not fitting" does not list two problems** (2026-12-31, change `distinguish-product-and-technical-specifications`): a delta in the wrong place, and a reference from a product specification to a technical one. `assign` completes such a delta and reports that it does not fit. That follows from "What prevents completing" and "What the report on completing says" in the same requirement of [Specification tooling](../../specs/product/tooling/specification-tooling.md), and is tested for a delta outside both collections. Whether the list should name the two was left open.
 
 ## Directions, not decided
 
