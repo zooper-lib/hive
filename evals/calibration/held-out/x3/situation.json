@@ -1,11 +1,11 @@
 {
  "requirements": [
   {
-   "spec": "specs/skills/explore.md",
+   "spec": "specs/product/skills/explore.md",
    "requirement": "The user decides what happens to the idea"
   },
   {
-   "spec": "specs/skills/activities.md",
+   "spec": "specs/product/skills/activities.md",
    "requirement": "Questions"
   }
  ],

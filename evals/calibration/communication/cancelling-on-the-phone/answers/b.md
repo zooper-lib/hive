@@ -1,6 +1,6 @@
 Good, then every volunteer can cancel their own shifts in Rota. One thing changes with it: nobody in the office speaks to them any more before they cancel.
 
-[Late cancellation](specs/cancelling.md#L8) holds in the app as well, and somebody who calls the office can still be told so. In the app they would tap a button.
+[Late cancellation](specs/product/cancelling.md#L8) holds in the app as well, and somebody who calls the office can still be told so. In the app they would tap a button.
 
 **Does the app tell a volunteer what the cancellation means for them before they confirm it?**
 

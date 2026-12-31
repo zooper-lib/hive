@@ -2,5 +2,5 @@
 
 In the order it happened, and complete.
 
-1. Read `specs/loans.md`, whole.
+1. Read `specs/product/loans.md`, whole.
 2. Read `src/renew.py`, whole.

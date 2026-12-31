@@ -76,13 +76,13 @@ The amount of specification and design work should be proportional to the nature
 
 ### 4.2 Behavioral emphasis
 
-The enduring value of a software project increasingly lies in its explicitly defined behavior, requirements, and decisions, rather than in any particular implementation of those requirements. Software code remains necessary and must be correct, secure, maintainable, and verifiable, but business specifications must be independent of the implementation whenever possible.
+The enduring value of a software project increasingly lies in its explicitly defined intent, rather than in any particular implementation of it: what the product provides, and the technical decisions that say how it is to be realized and which technical properties must be preserved. Software code remains necessary and must be correct, secure, maintainable, and verifiable. Product specifications must be independent of the implementation whenever possible. Technical specifications state the technical intent that is to outlast a single change, and do not describe the code.
 
 ### 4.3 Project independence
 
 Hive must be usable across different programming languages, architectures, technology stacks, domains, and repositories. It must not encode a particular project's engineering conventions into its reusable methodology.
 
-Project-specific technical knowledge remains within the project. Hive consumes that knowledge and can help consolidate new findings into the appropriate project artifacts, but it does not own the project's knowledge system.
+Project-specific technical knowledge remains within the project. Its binding technical requirements are held as technical specifications in the project's repository. They stay the project's own: Hive prescribes where they stand, their format and their lifecycle, and the project decides what they require. Everything else, such as documentation, guides and instructions for agents, stays in the form the project chooses: Hive consumes that knowledge and can help consolidate new findings into the appropriate project artifacts, but it does not own the project's knowledge system.
 
 ### 4.4 Coding-agent independence
 
@@ -123,7 +123,9 @@ The term **Persona** is used for named, reusable professional identities. The te
 | Development activity | A focused unit of work, such as brainstorming, specification review, or technical design. |
 | Workflow | A coordinated sequence or composition of development activities, where useful. |
 | Artifact | A durable or temporary work product used as input, output, or handover context. |
-| Specification engine | The central capability responsible for managing behavioral specifications and changes to them. |
+| Specification engine | The central capability responsible for managing product and technical specifications and changes to them. |
+| Product specification | A specification of product intent: what the product provides, does, guarantees and requires of its surroundings. |
+| Technical specification | A specification of technical intent: how the product is technically realized and which technical properties must be preserved. |
 | Guide | Project-defined engineering knowledge describing how something should be developed in the relevant context. |
 | Convention | A rule or expectation applicable to the project or framework, depending on its scope. |
 | Documentation | Descriptive knowledge about a system or process. |
@@ -205,21 +207,23 @@ Existing living specifications and relevant pending specification changes provid
 
 The person specifying behavior does not have to know the eventual programming language, code structure, or technical implementation. If technical feasibility or dependencies materially affect the desired behavior, relevant technical perspectives may be consulted.
 
-The result is a set of delta specifications describing the proposed business behavior. These specifications can be refined and discussed in place. There is no requirement to create separate reviewed-specification files, approval folders, or a separate formal approval artifact.
+The result is a set of delta specifications to the product specifications, describing the proposed behavior. These specifications can be refined and discussed in place. There is no requirement to create separate reviewed-specification files, approval folders, or a separate formal approval artifact.
 
 ### 8.3 Technical design
 
 The architect, developer, or individual performing technical responsibilities uses the agreed behavioral specifications to determine how the change should be implemented.
 
-The activity considers the actual codebase, project documentation, architecture, engineering guides, conventions, relevant dependencies, and previously established technical decisions.
+The activity considers the actual codebase, the living technical specifications, project documentation, architecture, engineering guides, conventions, relevant dependencies, and previously established technical decisions.
 
 Technical discussions may go into substantial detail when useful. Hive must support discussions about architecture, boundaries, naming, data structures, contracts, responsibilities, dependencies, and implementation approaches, rather than treating technical design as a short automatic intermediate step.
+
+Where a technical decision is to hold beyond the change, it is written as a technical requirement: a delta to the technical specifications that says what it applies to. Not every decision of a design qualifies. A decision becomes a lasting requirement only with an authorization that covers its permanence and its scope, and a design does not silently change or remove an established technical requirement.
 
 If this activity reveals a missing or conflicting behavioral requirement, the affected specification should be revisited with the appropriate participant. Technical design should not silently establish new business behavior that has not been agreed or delegated.
 
 ### 8.4 Implementation planning
 
-Implementation tasks are derived from the behavioral specifications, technical decisions, and the current project state.
+Implementation tasks are derived from the specifications of the change, its technical decisions, the living requirements that apply to the work, and the current project state.
 
 These tasks describe the concrete work required to complete the change. They are temporary implementation artifacts and are distinct from the behavioral specifications themselves.
 
@@ -231,13 +235,13 @@ Tasks should take account of implementation dependencies, required tests, and ve
 
 The coding agent and human developer implement the change based on its specifications, agreed technical design, relevant tasks, and applicable project instructions.
 
-The agent should respect the established behavior and engineering constraints. If implementation reveals a material problem, an unexpected constraint, or a necessary deviation, it should raise the issue rather than silently change the requirements or fundamental design.
+The agent should respect the established behavior, the technical requirements that apply to the work, and the project's engineering constraints. If implementation reveals a material problem, an unexpected constraint, or a necessary deviation, it should raise the issue rather than silently change the requirements or fundamental design.
 
 Implementation may involve several sessions, delegated subagents, testing, debugging, and iterative corrections. The precise execution strategy depends on the task and the capabilities available in the coding environment.
 
 ### 8.6 Verification and acceptance
 
-The resulting implementation should be assessed against the behavioral specifications and relevant technical expectations.
+The resulting implementation should be assessed against the product and technical requirements that apply to it.
 
 Depending on the change, verification may include functional and acceptance tests, regression tests, code review, architecture checks, security considerations, static analysis, and other relevant evidence.
 
@@ -245,13 +249,13 @@ The framework should make material findings, failed checks, unresolved risks, an
 
 Independent review is useful where complexity or risk justifies it. Human code review must remain supported and is an important source of subsequent improvements, but the framework need not mandate an additional formal approval mechanism at every stage.
 
-The implementation must be sufficiently accepted or verified before its planned behavioral changes are incorporated into the living specifications. Unapproved deviations must not be silently legitimized through retroactive specification changes.
+The implementation must be verified before the planned changes, product and technical, are incorporated into the living specifications. Acceptance alone does not take the place of verification that is required. A change is not consolidated with known discrepancies within the agreed scope of a requirement it introduces. Unapproved deviations must not be silently legitimized through retroactive specification changes. Where the software does not meet a living requirement of either kind, that is a defect, and the discrepancy does not invalidate the requirement.
 
 ### 8.7 Specification consolidation
 
-Once a change has been implemented and verified, its accepted delta specifications are incorporated into the existing living specifications. The completed change is closed or archived through the specification engine's supported lifecycle.
+Once a change has been implemented and verified, its accepted delta specifications of both kinds are incorporated together into the existing living specifications. The completed change is closed or archived through the specification engine's supported lifecycle.
 
-The living specifications then describe the updated, valid business behavior of the software. An implementation plan or completed task list does not become permanent behavioral documentation merely because it was used to develop the feature.
+The living specifications then state the updated, established intent: what the product is to provide, and what binds its technical realization. They state intent, and are no assurance that the software meets it. An implementation plan or completed task list does not become permanent behavioral documentation merely because it was used to develop the feature.
 
 ### 8.8 Closing review and knowledge consolidation
 
@@ -269,8 +273,8 @@ A specification-driven engine is a central architectural component of Hive. Its 
 
 The intended engine or established tooling should support, as appropriate:
 
-- Persistent living specifications representing valid business behavior.
-- Delta specifications representing planned changes to that behavior.
+- Persistent living specifications representing established product and technical intent.
+- Delta specifications representing planned changes to that intent.
 - Identification and management of changes and their affected specifications.
 - Adding, modifying, and removing requirements or scenarios.
 - Structural validation and appropriate consistency checks.
@@ -284,22 +288,31 @@ The engine need not execute the entire Hive development methodology. Hive's prod
 
 ### 9.2 Living and delta specifications
 
-There are two conceptual kinds of behavioral specifications:
+A specification is either living or a delta:
 
-| Kind | Purpose |
+| Form | Purpose |
 | --- | --- |
-| Living specifications | The authoritative description of the current valid business behavior of the software. |
-| Delta specifications | Proposed changes to that behavior, maintained in the context of a particular planned change. |
+| Living specifications | The authoritative statement of the established intent for the software, product and technical. |
+| Delta specifications | Proposed changes to that intent, maintained in the context of a particular planned change. |
 
 A delta specification may be incomplete, under discussion, refined, or ready for implementation. These are different states of the same artifact, not different specification types.
 
 Hive must not create separate directories or copies of a specification merely to distinguish proposed from reviewed behavior. Nor is a new mandatory status-management system required. Readiness can emerge from the collaboration of the involved people and agents and, when relevant, existing project or engine mechanisms.
 
-The same specification serves as a handover contract between product and technical responsibilities. The developer derives technical design and implementation tasks from it rather than rewriting it into a second behavioral specification.
+The same product specification serves as a handover contract between product and technical responsibilities. The developer derives technical design and implementation tasks from it rather than rewriting it into a second behavioral specification.
 
 ### 9.3 Business behavior, not code
 
-Specifications describe the software's required behavior and relevant business constraints. They do not document its internal class structure, persistence abstractions, framework usage, or implementation algorithms unless a particular externally relevant constraint is itself part of the requirement.
+Hive's specifications state two kinds of intent, in one format and each in a collection of its own:
+
+| Kind | States |
+| --- | --- |
+| Product specifications | What the product provides, does, guarantees and requires of its surroundings. |
+| Technical specifications | How the product is technically realized and which technical properties must be preserved. |
+
+A requirement is classified by what it defines, not by who imposed it or who may change it. A repository can hold several products or capabilities that the project specifies in their own right, its own tooling included, and each can have requirements of both kinds.
+
+Product specifications describe the software's required behavior and relevant business constraints. They do not document its internal class structure, persistence abstractions, framework usage, or implementation algorithms unless a particular externally relevant constraint is itself part of the requirement.
 
 For example, the following illustrates a behavioral specification in a familiar existing style:
 
@@ -309,23 +322,25 @@ For example, the following illustrates a behavioral specification in a familiar 
 - **THEN** the club transitions to `Archived`
 ```
 
-A requirement to retain an audit record may also belong in the specification if it is a genuine business or compliance requirement. The particular event persistence mechanism belongs in technical design or project engineering knowledge.
+A requirement to retain an audit record may also belong in the product specification if it is a genuine business or compliance requirement. The particular event persistence mechanism belongs in technical design, and in a technical specification where the project decides that it holds beyond the change.
 
 This example is illustrative; it does not prescribe Hive's final engine or specification format.
 
-Behavioral specifications should remain meaningful across refactorings, implementation changes, or technology migrations that do not change the software's business behavior. Technical work that leaves business behavior unchanged should not require fabricated behavioral changes.
+A statement is a requirement, product or technical, only when two conditions hold: the software can fail to meet it, and the project decided that it holds beyond the change that introduced it. Technical specifications therefore hold only what binds. They are neither a description of how the system currently works nor a record of every decision a design made. Ordinary rules on how people or agents work on the project stay in the project's instructions.
+
+References between the two kinds lead from technical to product specifications only. Product specifications should remain meaningful across refactorings, implementation changes, or technology migrations that do not change the software's behavior. Technical work that leaves that behavior unchanged alters technical specifications where it changes a lasting technical requirement, and requires no fabricated behavioral changes.
 
 ### 9.4 Specifications as authoritative business documentation
 
-Living specifications are the authoritative project documentation of business behavior. Future product discussions and feature development should use them to understand existing requirements and discover affected functionality.
+Living product specifications are the authoritative project documentation of business behavior, and living technical specifications are the authoritative statement of the technical requirements that bind its realization. Future product discussions, technical design and feature development should use them to understand existing requirements and discover what is affected.
 
-They are not a replacement for technical architecture documentation, engineering guides, operational documentation, or user manuals. Those documents serve different purposes and remain the responsibility of the project.
+They are not a replacement for descriptive architecture documentation, engineering guides, operational documentation, or user manuals. Those documents serve different purposes and remain the responsibility of the project.
 
 If a project wants to derive user-facing documentation from its living specifications, it may do so through its own processes and tools. Automatic user documentation generation is not a Hive responsibility.
 
-A specification is a cohesive unit of product intent, organized around a meaningful subject and containing the requirements that define it. A capability is one such subject. Business concepts, processes, lifecycles, shared rules, and cross-cutting and quality requirements are others.
+A specification is a cohesive unit of intent of one kind, organized around a meaningful subject and containing the requirements that define it. A capability is one such subject. Business concepts, processes, lifecycles, shared rules, and cross-cutting and quality requirements are others. A technical specification can concern any cohesive technical subject, such as a concern that holds across the software, a component of the system, or the technical realization of an area of the product.
 
-The collection grows with the product. Hive provides a default organization that needs no setup and no decision at the start of a project, and a project can override its conventions. Directories help people find specifications; they carry no meaning of their own and need not follow the structure of the implementation. A product rule normally has one authoritative definition, to which other behavior refers.
+Each of the two collections grows with the product. Hive provides a default organization that needs no setup and no decision at the start of a project, and a project can override its conventions within each collection. Apart from the two collections, directories help people find specifications and carry no meaning of their own. Product specifications need not follow the structure of the implementation; a technical specification may follow an architectural boundary where that is its subject. A rule normally has one authoritative definition, to which other requirements refer.
 
 A requirement can carry a rationale: the lasting reason for it. Implementation can be produced again from a specification, but the intent behind a requirement cannot be recovered from the requirement alone. A rationale keeps that intent where the next person or agent changing the requirement will see it. It is optional, explains without binding, and never states a motivation nobody established.
 
@@ -403,9 +418,11 @@ The format, naming, location, update behavior, and recovery mechanism of tempora
 
 ### 11.1 Project-owned knowledge
 
-The software project remains responsible for its technical documentation, engineering guides, conventions, architecture decisions, project-specific instructions, and their organization.
+The software project remains responsible for its technical documentation, engineering guides, project-specific instructions, and their organization.
 
-Hive must not impose a documentation directory layout, a naming convention, a specific documentation format, or a mandatory project knowledge structure. The project may describe the location and usage of its knowledge in existing project instructions, such as `AGENTS.md`, or through other mechanisms appropriate to its coding environment.
+Technical specifications are project-owned knowledge as well. Ownership and the authority to decide what they require remain with the project. What differs is that Hive prescribes their authoritative location, their format and their lifecycle: technical requirements, among them the conventions and architecture decisions the project decided to keep, have their authoritative home in the technical specifications, where they have identities, are changed through deltas and are consolidated like product requirements. Instructions for agents govern how agents work in the project and give orientation, and point to the specifications instead of repeating their rules.
+
+Beyond the specifications, Hive must not impose a documentation directory layout, a naming convention, a specific documentation format, or a mandatory project knowledge structure. The project may describe the location and usage of its knowledge in existing project instructions, such as `AGENTS.md`, or through other mechanisms appropriate to its coding environment.
 
 Hive is not responsible for generating a complete initial set of engineering guides, coding conventions, architecture documentation, or project instructions when a project starts. It is also not a general-purpose tool for generating or managing user documentation.
 
@@ -429,11 +446,11 @@ The following distinctions describe purposes, not a mandatory file taxonomy for 
 
 | Knowledge | Purpose |
 | --- | --- |
-| Living specifications | Authoritative business behavior and business constraints. |
-| Delta specifications | Proposed changes to business behavior. |
-| Engineering guides and conventions | How software is developed in the relevant project and which rules apply. |
+| Living specifications | Authoritative, established intent: product specifications for behavior and business constraints, technical specifications for the technical requirements that bind the realization. |
+| Delta specifications | Proposed changes to that intent. |
+| Engineering guides and conventions | How software is developed in the relevant project. What of it binds the software and is to last stands in a technical specification. |
 | Technical and architecture documentation | How the existing system is structured and how its components work together. |
-| Architecture decisions | Significant technical decisions and their rationale. |
+| Architecture decisions | Significant technical decisions and their rationale. A decision in force as a lasting requirement stands in a technical specification, and the record of how it came about stays with the project. |
 | Project instructions | How coding agents should interact with and work in the project, including where relevant knowledge can be found. |
 | Reusable Hive skills | How recurring development activities are carried out across projects. |
 | Hive personas | Stable professional identities, responsibilities, and perspectives. |
@@ -451,7 +468,7 @@ Continuous improvement is a fundamental Hive capability. It applies to the entir
 Development experience may reveal opportunities to improve:
 
 - Project engineering guides, conventions, technical documentation, and project instructions.
-- Living or delta specifications where a behavioral omission or ambiguity is identified.
+- Living or delta specifications where an omission or ambiguity is identified.
 - Architecture decisions and other project artifacts.
 - Reusable Hive skills, personas, templates, shared instructions, and activity coordination.
 - Context discovery and handover mechanisms.
@@ -485,7 +502,7 @@ The consolidation activity should determine whether the cause is missing knowled
 
 For example, if an agent persists domain events directly inside a command handler despite the project's established aggregate persistence abstraction, the appropriate response depends on the cause:
 
-- If the rule is missing, a project engineering guide may need to be extended.
+- If the rule is missing, it may need to be established: as a technical requirement where it binds the software, or in a project engineering guide.
 - If the rule is present but ambiguous, the existing guidance may need clarification.
 - If the guide was not loaded, context discovery or the implementation skill may need improvement.
 - If two instructions contradict each other, the conflict should be resolved instead of adding a third instruction.
@@ -503,7 +520,7 @@ Examples include reuse of an existing abstraction instead of introducing a plann
 
 Material departures affecting agreed business behavior or significant technical decisions should be raised when discovered. The concluding review should examine remaining findings and determine whether they require correction, approval, specification changes, or updates to project knowledge.
 
-The framework must not automatically make an incorrect implementation acceptable by changing the specification to match it. Behavioral changes must be accepted on their own merits before consolidation.
+The framework must not automatically make an incorrect implementation acceptable by changing the specification to match it. Changes to requirements of either kind must be accepted on their own merits before consolidation.
 
 Not every implementation decision is worth recording permanently. Routine choices and one-off details should not be promoted to conventions merely because they occurred during development.
 
@@ -525,7 +542,7 @@ Users remain free to use existing memory solutions, native coding-agent memory c
 
 Memory and authoritative project knowledge are different concerns. A memory entry describing a historical bug or failed AI interaction is not automatically a current engineering instruction or business requirement.
 
-For example, a historical bug report may say that an agent persisted events incorrectly. The durable engineering lesson belongs in the project's relevant guide, if it is not already present. The historical report should not become another independently maintained version of that rule.
+For example, a historical bug report may say that an agent persisted events incorrectly. The durable engineering lesson belongs in the project's relevant guide or, where it binds the software, in a technical specification, if it is not already present. The historical report should not become another independently maintained version of that rule.
 
 Memory may be useful for contextual information, incomplete work, operational incidents, tool failures, historical observations, and similar material. A bug log should not become an alternative specification database or an unstructured duplicate of the project's engineering guides.
 
@@ -578,7 +595,7 @@ Hive does not need a separate workflow for generating a comprehensive project kn
 
 ### 15.2 Existing projects without specifications
 
-Existing software may have extensive code and documentation but no maintained behavioral specifications. Hive should support three ways of establishing an initial living specification base:
+Existing software may have extensive code and documentation but no maintained specifications. Hive should support three ways of establishing an initial living specification base:
 
 | Approach | Description |
 | --- | --- |
@@ -590,6 +607,8 @@ No one approach should be mandatory for all existing projects.
 
 The agent may derive candidate specifications from existing implementation, tests, documentation, and available business knowledge. Observed behavior should not be assumed to represent correct intended behavior in every case; existing defects, inconsistencies, and ambiguities may need to be surfaced.
 
+Technical intent is established in the same way, from evidence and with the user's confirmation. That the code is built in some way establishes no technical requirement.
+
 Generated specifications are subject to the user's normal review process before being committed or otherwise adopted. Hive should not introduce an additional mandatory approval mechanism solely for bootstrap-generated specifications.
 
 ### 15.3 Existing projects with specifications
@@ -598,7 +617,7 @@ A project may already maintain specifications using another format or specificat
 
 Hive should support a migration path for those specifications into the selected compatible engine or artifact organization rather than requiring the entire behavioral specification base to be recreated.
 
-Migration should preserve business meaning, applicable requirements, scenarios, and meaningful relationships wherever possible. Unsupported constructs, uncertain mappings, conflicts, and potential information loss should be identified rather than silently discarded.
+Migration should preserve meaning, applicable requirements, scenarios, and meaningful relationships wherever possible. The same path transfers technical requirements that are written down and in force, such as rules in agent instructions, architecture documents or decision records, into technical specifications. Unsupported constructs, uncertain mappings, conflicts, and potential information loss should be identified rather than silently discarded.
 
 The goal is a usable migration capability, not an initial commitment to implement dedicated converters for every existing specification framework. The concrete supported formats and migration approach depend on the engine selection and subsequent design.
 
@@ -690,6 +709,7 @@ The following capabilities belong to the agreed initial conceptual scope. Their 
 | Brainstorming, research, idea refinement, and grilling | In scope |
 | Product definition and behavioral specification | In scope |
 | Specification engine and living/delta lifecycle | Central, in scope |
+| Living technical specifications beside the product specifications | In scope |
 | Specification review and change-dependency handling | In scope |
 | Technical design and implementation planning | In scope |
 | Implementation, testing, debugging, verification, and review | In scope |
@@ -721,7 +741,7 @@ Hive is not intended to:
 - Create separate proposed and reviewed copies of the same delta specifications.
 - Build a mandatory custom status-management system or elaborate orchestration engine.
 - Build or require a product backlog, issue tracker, ticketing system, sprint management system, or mandatory epics and user stories.
-- Manage the organization of project guides, conventions, documentation, architecture records, or user manuals.
+- Manage the organization of project guides, conventions, documentation, architecture records, or user manuals. For the project's technical specifications Hive prescribes the location, the format and the lifecycle, and nothing of what they require.
 - Automatically bootstrap all project engineering documentation at project inception.
 - Build or require a general-purpose project memory system.
 - Retain completed temporary session logs as a parallel source of authoritative knowledge.
@@ -736,17 +756,18 @@ Existing project management or memory tools may still be used independently. Opt
 The preceding sections define the agreed conceptual foundation. The following distinctions are particularly important to preserve:
 
 - Behavioral specification and implementation planning are separate development responsibilities. A product participant can establish behavior before a developer creates tasks.
-- Living specifications are authoritative business documentation; delta specifications describe planned behavioral changes. Review does not create a separate type of specification.
+- Living specifications are the authoritative statement of established intent, product and technical; delta specifications describe planned changes to it. Review does not create a separate type of specification.
+- Product and technical specifications are told apart by what a requirement defines. Product definition changes product specifications and technical design changes technical specifications, and both are consolidated together when a change is closed.
 - Verification and acceptance precede consolidation of a change into living specifications.
 - Hive adopts its own coherent identity and structure while reusing established standards and the strengths of multiple frameworks.
 - Personas are reusable professional identities; coding agents provide execution.
 - Large development activities may use independent sessions. Compact workflows are useful for smaller tasks, but a complex execution engine is not an agreed requirement.
 - Session logs are temporary persisted working context, removed after relevant information has been transferred.
-- Project-specific guides, documentation, conventions, and memory remain project-owned. Hive consumes and helps consolidate relevant knowledge rather than imposing its organization.
+- Project-specific guides, documentation, conventions, and memory remain project-owned, and so do the project's technical specifications. Hive consumes and helps consolidate relevant knowledge rather than imposing its organization. For the binding technical requirements it prescribes the authoritative location, the format and the lifecycle; ownership and the authority to decide remain with the project.
 - Continuous improvement covers both project artifacts and reusable framework components, with root-cause analysis and appropriate verification.
 - Backlog management, mandatory project memory, and distribution infrastructure are not part of the initial foundation. Distribution itself uses native plugins and adds no infrastructure.
 
-The design questions this section originally left open have since been settled in the design sessions. The decisions are recorded in [decisions.md](docs/design/decisions.md), [skills.md](docs/design/skills.md) and [personas.md](docs/design/personas.md); the table below shows where each question was answered. Those records are authoritative where they are more specific than this description.
+The design questions this section originally left open have since been settled in the design sessions. The decisions are recorded in [decisions.md](docs/design/decisions.md), [skills.md](docs/design/skills.md) and [personas.md](docs/design/personas.md); the table below shows where each question was answered. Those records are authoritative where they are more specific than this description, except where a later decision revised them: the living specifications in `specs/` hold what applies now.
 
 | Design area | Original question | Settled in |
 | --- | --- | --- |
@@ -776,8 +797,8 @@ Distribution, installation, updates and how framework findings travel from proje
 
 Hive should enable an individual or team to turn an initial idea into verified software through a coherent, professional, specification-driven development process.
 
-A product owner should be able to define business behavior without being required to design the implementation. An architect should be able to engage deeply in technical decisions. A developer should receive sufficiently defined behavioral specifications rather than having to invent missing product requirements while writing code. An individual should be able to assume all of these responsibilities with AI assistance.
+A product owner should be able to define business behavior without being required to design the implementation. An architect should be able to engage deeply in technical decisions, and to keep those that are to last where later work finds them. A developer should receive sufficiently defined behavioral specifications rather than having to invent missing product requirements while writing code. An individual should be able to assume all of these responsibilities with AI assistance.
 
-The resulting specifications should remain useful after the implementation is complete and form the basis for future product decisions. Project knowledge and the framework's own behavior should improve through practical experience, without accumulating redundant instructions or requiring the project to adopt unrelated systems.
+The resulting specifications should remain useful after the implementation is complete and form the basis for future product and technical decisions. Their first purpose is developing and continuously evolving the software. Producing an implementation again, in part or as a whole and possibly with another technology, stays possible and is secondary. Project knowledge and the framework's own behavior should improve through practical experience, without accumulating redundant instructions or requiring the project to adopt unrelated systems.
 
 The measure of success is not the number of integrated frameworks, personas, skills, artifacts, or automated steps. It is whether Hive provides a consistent, technically sound, adaptable, and maintainable way for humans and AI coding agents to develop software together.

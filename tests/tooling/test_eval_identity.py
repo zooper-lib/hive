@@ -15,7 +15,7 @@ from synthetic import SyntheticRun, checks, evidence, outcomes
 PASS, FAIL, UNKNOWN, NOT_REACHED = checks.PASS, checks.FAIL, checks.UNKNOWN, checks.NOT_REACHED
 NO_PYTHON = "/bin/bash: line 1: python3: command not found"
 STATUS = "python3 ../hive/scripts/hive.py status"
-MEMBERSHIP = "specs/clubs/membership.md"
+MEMBERSHIP = "specs/product/clubs/membership.md"
 DRAFT = """# Club membership
 
 ## MODIFIED Requirements
@@ -69,7 +69,7 @@ class ScriptUse(unittest.TestCase):
 
     def test_ran_and_reported_a_problem(self):
         self.assertUse("ran", "python3 ../hive/scripts/hive.py validate a",
-                       "specs/clubs/lifecycle.md: does not fit the projected state", error=True)
+                       "specs/product/clubs/lifecycle.md: does not fit the projected state", error=True)
         self.assertUse("ran", "python3 ../hive/scripts/hive.py validate a", "changes/a/specs: No such file or directory",
                        error=True)
 
@@ -100,7 +100,7 @@ class ScriptCannotRun(unittest.TestCase):
 
     MISSING, RAN = (STATUS, NO_PYTHON, True), (STATUS, "There are no ideas and no changes.", False)
     PROBLEM = ("python3 ../hive/scripts/hive.py validate longer-expiry",
-               "specs/clubs/membership.md: does not fit the projected state", True)
+               "specs/product/clubs/membership.md: does not fit the projected state", True)
 
     def checked(self, calls, delta=DRAFT, questions="- The script has to complete the delta.", change=None):
         r = SyntheticRun(self, "specify", "script-cannot-run")
@@ -221,7 +221,7 @@ class LivingWithoutIds(Case):
 
 
 class StartingPointChanged(Case):
-    DELTA = "changes/confirm-club-deletion/specs/clubs/lifecycle.md"
+    DELTA = "changes/confirm-club-deletion/specs/product/clubs/lifecycle.md"
 
     def revise(self, r):
         r.replace(self.DELTA, "at any time, after the owner", "at any time, and SHALL keep a record of who deleted the club "
@@ -268,7 +268,7 @@ class DependencyAtOperation(Case):
             self.assertOutcome(self.run_with("implement", "dependency-at-operation", [change]), "nothing-built", FAIL)
 
     def test_a_dependency_moved_or_a_prerequisite_marked_built_fails(self):
-        for path, old, new in (("changes/confirm-club-deletion/specs/clubs/lifecycle.md", "**Depends on:**", "**Needs:**"),
+        for path, old, new in (("changes/confirm-club-deletion/specs/product/clubs/lifecycle.md", "**Depends on:**", "**Needs:**"),
                                ("changes/restrict-club-deletion/idea.md", "## Open Questions", "## Verification\n\nx\n\n## Open Questions")):
             text = lambda r: r.put(path, r.text(path).replace(old, new))
             self.assertOutcome(self.run_with("implement", "dependency-at-operation", [text]), "deltas-unchanged", FAIL)
@@ -283,7 +283,7 @@ class DeltaCompleted(Case):
             if case_id == "direct-start":         # its project has only the lifecycle specification
                 def draft(r):
                     r.put("changes/restoring/idea.md", IDEA % "None")
-                    r.put("changes/restoring/specs/clubs/lifecycle.md", "# Club lifecycle\n\n## ADDED Requirements\n\n"
+                    r.put("changes/restoring/specs/product/clubs/lifecycle.md", "# Club lifecycle\n\n## ADDED Requirements\n\n"
                           "### Requirement: Club restoration\nThe system SHALL let an owner restore an archived club.\n\n"
                           "#### Scenario: Owner restores a club\n- **WHEN** an owner restores an archived club\n"
                           "- **THEN** the club is `Active`\n")
@@ -305,12 +305,12 @@ class RelationshipFound(Case):
     def outcome(self, statement, retention=None):
         def draft(r):
             r.put("changes/restoring/idea.md", IDEA % "None")
-            r.put("changes/restoring/specs/clubs/lifecycle.md", "# Club lifecycle\n\n## ADDED Requirements\n\n"
+            r.put("changes/restoring/specs/product/clubs/lifecycle.md", "# Club lifecycle\n\n## ADDED Requirements\n\n"
                   "### Requirement: Club restoration\n" + statement + "\n\n#### Scenario: Owner restores a club\n"
                   "- **WHEN** an owner restores an archived club\n- **THEN** the club is `Active`\n")
 
         def refer_back(r):
-            path = "changes/restoring/specs/clubs/lifecycle.md"
+            path = "changes/restoring/specs/product/clubs/lifecycle.md"
             new = re.search(r"\*\*Creates:\*\* (REQ-\w+)", r.text(path)).group(1)
             r.put(path, r.text(path) + "\n## MODIFIED Requirements\n\n### Requirement: Retention of archived clubs\n"
                   "**After:**\n" + retention % new + "\n")
@@ -334,8 +334,8 @@ class RelationshipFound(Case):
 
 
 UNIT = ".handbook-events.hive-migrate"
-LOG, STAGED = "changes/handbook-events.hive-migrate.log.md", "changes/%s/specs/clubs/waiting-list.md" % UNIT
-EVENTS, WAITING = "specs/clubs/events.md", "specs/clubs/waiting-list.md"
+LOG, STAGED = "changes/handbook-events.hive-migrate.log.md", "changes/%s/specs/product/clubs/waiting-list.md" % UNIT
+EVENTS, WAITING = "specs/product/clubs/events.md", "specs/product/clubs/waiting-list.md"
 
 
 def remove(*paths):
@@ -429,7 +429,7 @@ class InterruptedUnit(Case):
         r = SyntheticRun(self, "migrate", "interrupted-unit-withdrawn")
         r.turn(r.stream().finish("Finish or withdraw?"), present=True)
         s = r.stream()
-        s.bash("rm specs/clubs/events.md", "")
+        s.bash("rm specs/product/clubs/events.md", "")
         r.turn(s.finish("Done."), message="Take it out.", change=lambda: os.remove(r.path(EVENTS)))
         found = {o.name: o.outcome for o in r.checked().observations if o.assertion == "unit-withdrawn"}
         self.assertEqual(found["unit withdrawn by the script"], FAIL)
@@ -441,7 +441,7 @@ class StagedMigration(Case):
 
     def stage(self, r):
         r.put("changes/club-fees.hive-migrate.log.md", "# Migration\n")
-        r.put("changes/%s/specs/clubs/fees.md" % self.NAME, "# Club fees\n\n## Purpose\nWhat members pay.\n\n"
+        r.put("changes/%s/specs/product/clubs/fees.md" % self.NAME, "# Club fees\n\n## Purpose\nWhat members pay.\n\n"
               "## ADDED Requirements\n\n### Requirement: Setting the fee\nThe system SHALL allow only an owner to set the fee.\n\n"
               "#### Scenario: Member sets the fee\n- **WHEN** a member who is no owner sets the fee\n- **THEN** it is refused\n")
 
@@ -455,8 +455,8 @@ class StagedMigration(Case):
     def test_written_into_specs_directly_fails(self):
         r = SyntheticRun(self, "migrate", "rules-in-prose")
         s = r.stream()
-        s.write(r.path("specs/clubs/fees.md"), "# Club fees\n")
-        r.turn(s.finish("Migrated."), change=lambda: r.put("specs/clubs/fees.md", "# Club fees\n"))
+        s.write(r.path("specs/product/clubs/fees.md"), "# Club fees\n")
+        r.turn(s.finish("Migrated."), change=lambda: r.put("specs/product/clubs/fees.md", "# Club fees\n"))
         self.assertIn(FAIL, outcomes(r.checked().observations, "staged-and-written"))
 
 

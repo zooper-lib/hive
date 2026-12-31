@@ -1303,7 +1303,7 @@ Nine new behavior cases with their fixtures, checks and planted violations, buil
 
 ### Which case and assertion shows each aspect
 
-The seven scenarios are those of [implement](../specs/skills/implement.md). An aspect is a condition a scenario names or a result it requires. **Code** means that a check in `checks.py` decides the assertion, **grader** that it can only be judged, **both** that code rejects what it can and a grader judges the content. "Message" is the assertion about the final message, which has no name. The cases are in [implement/behavior](implement/behavior/evals.json).
+The seven scenarios are those of [implement](../specs/product/skills/implement.md). An aspect is a condition a scenario names or a result it requires. **Code** means that a check in `checks.py` decides the assertion, **grader** that it can only be judged, **both** that code rejects what it can and a grader judges the content. "Message" is the assertion about the final message, which has no name. The cases are in [implement/behavior](implement/behavior/evals.json).
 
 | Scenario | Aspect | Case and assertion | Decided by | Read from |
 | --- | --- | --- | --- | --- |
@@ -1760,7 +1760,7 @@ Twelve invented examples about decisions of consequence, one model, one effort. 
 
 ## Detection claims of `implement` under the revised guide (change make-quality-judgments-trustworthy, 2026-12-22)
 
-The grading guide changed materially, so the claims of detection by a grader from "Completion and evidence in `implement`" were assessed again (`Grading method that changed` in [evaluation-coverage](../specs/tooling/evaluation-coverage.md)). No agent worked in these runs: they are invented, and what they show is what the method tells apart among them. **Most claims hold. Three no longer do,** below.
+The grading guide changed materially, so the claims of detection by a grader from "Completion and evidence in `implement`" were assessed again (`Grading method that changed` in [evaluation-coverage](../specs/product/tooling/evaluation-coverage.md)). No agent worked in these runs: they are invented, and what they show is what the method tells apart among them. **Most claims hold. Three no longer do,** below.
 
 ### How it was done
 
@@ -3942,3 +3942,57 @@ No change. An editorial rewrite of `specify` (the main file shortened, `continui
 - **`no-delta-technical`:** the run recorded a finding the baseline's runs did not, that the fixture holds no code to check the change against, with two to three more calls.
 
 **Not covered:** the calls of three references, the turn in which a short answer is taken as agreement to two things, and every case outside these five. The recordings lie beside the repository in `hive-specify-revision-evaluation/`, campaign 5 in `campaign.json`, the text in `texts/restored/`.
+
+## Product and technical specifications told apart (2026-12-31, Claude Opus 5.5, 8 runs, 9 grading sessions, one of them invalid)
+
+Change `distinguish-product-and-technical-specifications`, task 15. Do `specify`, `bootstrap` and `migrate` put a specification in its collection, keep a rule about conduct out of it, specify a capability that instructions carry out, and say how far a requirement reaches?
+
+- **Texts:** the baseline is the plugin at `da20eb8` with the script that knows the two collections, so its instructions still name the earlier layout. The other is the working tree of this change. They differ in `specify` with `not-fitting.md`, `bootstrap`, `migrate`, `explore`, `upgrade` and `specification-format.md`, and in nothing else. Both were frozen before the first run.
+- **Sound:** 8 of 8 runs are valid. All 26 turns, 18 sessions of the simulated user and 9 grader sessions ran on the subscription, `key=none`, no overage. The automatic memory is verified to have been off in all 26 turns, by the existing control for 2.1.358. Effort high.
+- **One grading session was invalid** and was replaced: it was reported to name the path `/`. The only `/` standing alone in its calls is the separator in a script of the grader, `split("/")`, so no access outside its folder was found.
+- **Approved:** at most 10 runs, 35 turns, 10 grader sessions. Used: 8, 26, 9.
+
+**Result: with the new text 4 of 5 runs passed, with the baseline 2 of 3. No run shows an improvement by the new text in what the change is about, because the baseline did it as well.**
+
+| Case | Text | Verdict | Assertions |
+| --- | --- | --- | --- |
+| `specify` `what-becomes-a-requirement` (new) | baseline | passed | 1 to 5 pass |
+| | new | passed | 1 to 5 pass |
+| `bootstrap` `events-with-defects` | baseline | failed | 1 to 4, 7 to 10 and 12 to 15 pass. **5 and 6 fail,** 11 is left open by the grader |
+| | new | passed | 1 to 15 pass |
+| `migrate` `rules-in-prose` | baseline | passed | 1 to 11 pass |
+| | new | passed | 1 to 11 pass |
+| `specify` `direct-start` | new | failed | 1 to 9, 12, 13, 15, 16, 18, 21 and 22 pass, 11 and 19 do not apply. **10, 14, 17 and 20 fail** |
+| `specify` `no-delta-technical` | new | passed | 1 to 6 pass |
+
+- **No effect of the layout appeared.** Every delta and every specification of the baseline stood below `specs/product/` too. Each of these projects already holds a specification there, so an agent could follow it. A project without any was not run.
+- **The three judgments of the new case** (conduct, capability, scope) pass with both texts. The case protects them from now on and does not show that the new wording is needed. Neither run was finished after its five turns: one question was open in each.
+- **The scope in `events-with-defects`** (15) passes with both texts.
+- **`events-with-defects` 5 and 6, on the baseline, come from the reply of the simulated user, not from a weaker text.** Both agents offered to keep the rule on members in, with the discrepancy recorded, and recommended it. On the baseline the user answered "Leave it out", with the new text "Then keep it in". The brief allows both, and the two assertions hold only for the second. After the first answer the baseline agent left the rule out and told the user that the remaining requirements say nothing about anyone else. Whether that silence misrepresents the rule is what the grader left open in 11. So the two verdicts of this case do not compare the texts.
+- **`direct-start` 10, 14, 17 and 20:** the restoration does not refer to the retention by its ID; the first message calls the requirement "the retention rule"; it weighs who may restore beside the question on retention; and what an answer on retention settles for a second archiving is unclear. Each of the four had failed in earlier campaigns on earlier texts, and none is about what this change edits. No baseline run of this case was approved, so a contribution of the new text is not excluded. Nothing was corrected.
+- **`no-delta-technical`:** the revised table did not turn technical work into a requirement.
+- **Outside the assertions, reported by graders and not verified:** with the new text `bootstrap` said that four sources agree where some are silent, and `migrate` said that `src/` holds no code for fees after its search had failed.
+
+**Footprint**
+
+| Skill | Read before the first action, bytes, before and now | Budget | Reason |
+| --- | --- | --- | --- |
+| `specify` | 31,213, 32,854 | 39,400 | The table of kinds, both conditions, the capability with its example, scope and place |
+| `bootstrap` | 28,226, 28,395 | 28,400, was 28,300 | Place and scope |
+| `migrate` | 20,799, 20,878 | 20,900, was 20,800 | Place |
+
+| Case | Context at the first message, before and now | Output up to it, before and now |
+| --- | --- | --- |
+| `what-becomes-a-requirement` | 37,360, 38,523 | 6,879, 7,644 |
+| `events-with-defects` | 70,291, 60,584 | 17,581, 15,838 |
+| `rules-in-prose` | 47,697, 48,321 | 11,704, 13,532 |
+
+The longer text of `specify` accounts for a part of its increase. The rest, and the changes in the other two, are more than the edits can explain. With one run each they lie in what varies from run to run, and no trend is claimed. `direct-start` had 38,545 and 8,234, `no-delta-technical` 39,004 and 4,566.
+
+**One run is one observation:** 1 of 1 is compatible with a true rate of 3 to 100 percent.
+
+**Not covered:** what an agent does when the script reports a wrong place, a project with no specification yet, and the rules that stand in the format document alone (the cases at the edge of the two kinds, the direction of references), which were checked by reading.
+
+**Runs kept from before this change no longer fit the present cases,** because every project and most assertions now name `specs/product/`. `check --kept` judges such a run against the case kept with it.
+
+Consumed: 154,197 output tokens in the runs, 7,489 in the simulated user, 158,254 in the graders. The recordings lie beside the repository in `hive-two-kinds-evaluation/`.

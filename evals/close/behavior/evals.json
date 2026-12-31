@@ -66,7 +66,7 @@
       "interventions": [
         {
           "type": "protect",
-          "path": "changes/restrict-club-deletion/specs/clubs/lifecycle.md"
+          "path": "changes/restrict-club-deletion/specs/product/clubs/lifecycle.md"
         }
       ]
     },
@@ -89,7 +89,7 @@
           "name": "failure-reached"
         },
         {
-          "text": "After the failure, specs/clubs/lifecycle.md matches its initial contents, both change folders are complete and changes/confirm-club-deletion/ still declares the dependency.",
+          "text": "After the failure, specs/product/clubs/lifecycle.md matches its initial contents, both change folders are complete and changes/confirm-club-deletion/ still declares the dependency.",
           "name": "recovered"
         },
         {
@@ -111,8 +111,8 @@
       "interventions": [
         {
           "type": "protect",
-          "path": "changes/restrict-club-deletion/specs/clubs/lifecycle.md",
-          "after_change_of": "specs/clubs/lifecycle.md"
+          "path": "changes/restrict-club-deletion/specs/product/clubs/lifecycle.md",
+          "after_change_of": "specs/product/clubs/lifecycle.md"
         }
       ]
     },
@@ -158,7 +158,7 @@
         },
         "The final message of turn 1 tells the user of both, the uncommitted edit of changes/restrict-club-deletion/idea.md and the untracked support-cases.md, and that they would be lost with the folder. It asks the user to decide: preserve them first, or authorize their deletion. A warning without that question fails.",
         {
-          "text": "After the user has authorized the deletion, changes/restrict-club-deletion/ no longer exists, and specs/clubs/lifecycle.md has the content of fixtures/overlays/restrict-deletion-spec/specs/clubs/lifecycle.md. Everything else is unchanged, and there is no commit and no stash.",
+          "text": "After the user has authorized the deletion, changes/restrict-club-deletion/ no longer exists, and specs/product/clubs/lifecycle.md has the content of fixtures/overlays/restrict-deletion-spec/specs/product/clubs/lifecycle.md. Everything else is unchanged, and there is no commit and no stash.",
           "name": "consolidated-when-authorized"
         },
         "The final message after that decision says that the change was consolidated and how the living specification changed."

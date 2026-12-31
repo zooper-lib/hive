@@ -1,6 +1,6 @@
 Good, then every volunteer can cancel their own shifts in Rota. One thing changes with it: nobody in the office speaks to them any more before they cancel.
 
-[Whoever cancels less than 24 hours before a shift cannot sign up for another one for two weeks](specs/cancelling.md#L8), and somebody who calls the office can still be told so. In the app they would tap a button.
+[Whoever cancels less than 24 hours before a shift cannot sign up for another one for two weeks](specs/product/cancelling.md#L8), and somebody who calls the office can still be told so. In the app they would tap a button.
 
 **Does the app tell a volunteer what the cancellation means for them before they confirm it?**
 

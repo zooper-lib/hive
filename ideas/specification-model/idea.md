@@ -57,8 +57,8 @@ For the final check of the initiative against `handover.md`. A section counts as
 
 Decided by the owner on 2026-12-16: three changes, in this order.
 
-1. **`broaden-specifications`**: what a specification is, how the collection is organized and grows, and the rationale of a requirement. Its result is in `specs/specifications.md` and `plugin/docs/specification-format.md`, its decisions in D91 (`docs/design/decisions.md`).
-2. **`identify-specification-elements`**: closed on 2026-12-23. Its result is in `specs/specifications.md`, `specs/tooling/specification-tooling.md`, `specs/skills/migrate.md` and `plugin/docs/specification-format.md`, its decisions in D93, D128 to D146 and D164. Its folder as last committed is at `7b3a662`. Depended on nothing; after 1 because both edit the same passages. Consolidation still happens at closing.
+1. **`broaden-specifications`**: what a specification is, how the collection is organized and grows, and the rationale of a requirement. Its result is in `specs/product/specifications.md` and `plugin/docs/specification-format.md`, its decisions in D91 (`docs/design/decisions.md`).
+2. **`identify-specification-elements`**: closed on 2026-12-23. Its result is in `specs/product/specifications.md`, `specs/product/tooling/specification-tooling.md`, `specs/product/skills/migrate.md` and `plugin/docs/specification-format.md`, its decisions in D93, D128 to D146 and D164. Its folder as last committed is at `7b3a662`. Depended on nothing; after 1 because both edit the same passages. Consolidation still happens at closing.
 3. **`consolidate-while-implementing`**: `Applied`, consolidation of single operations and groups in `implement` and `bootstrap`, the new role of `close`, the separate `discard` skill, and what incremental consolidation changes about when a dependency is fulfilled and how it ends. Depends on 2.
 
 Why `discard` is not a change of its own: today's discarding assumes that nothing of the change is in the living specifications yet. From the moment `implement` consolidates, that is wrong, so both have to change together.
@@ -90,7 +90,7 @@ What led to it: a [trial on three simple requirements](../technical-specificatio
 What it touches, found on 2026-12-30 by searching for the wording of the present rule. Nothing beyond that search was examined.
 
 - **Format:** `plugin/docs/specification-format.md` says that every requirement has at least one scenario and that a scenario for every requirement holds in every project.
-- **Specifications:** `specs/specifications.md` names "a scenario for every requirement" as something a project's convention cannot change. `specs/tooling/evaluation-coverage.md` defines coverage for a scenario, so what is covered for a requirement without one has to be said.
+- **Specifications:** `specs/product/specifications.md` names "a scenario for every requirement" as something a project's convention cannot change. `specs/product/tooling/evaluation-coverage.md` defines coverage for a scenario, so what is covered for a requirement without one has to be said.
 - **Script:** `hive.py` reports "has no scenario" for a requirement, and "has no scenario left" when a delta removes the last one. `tests/tooling/test_hive.py` tests both.
 - **Skills:** `specify`, `bootstrap` and `migrate` state that a requirement has at least one scenario. `specify` already walks every requirement and ends each case as a scenario, an exclusion or an answered question, which is the examination the decision makes mandatory. `plan` and `implement` tie checks to scenarios and have to hold for a requirement without one.
 - **Evaluations:** assertions in `evals/specify/skill/evals.json` and `evals/migrate/skill/evals.json` expect at least one scenario for every requirement.

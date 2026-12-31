@@ -13,8 +13,8 @@ Nothing is decided beyond exploring it separately. D55 stays unchanged for now (
 Read on 2026-12-30.
 
 - **D55** ([decisions](../../docs/design/decisions.md#d55-a-defect-that-has-nothing-to-do-with-the-activity-2026-12-10)): an unrelated defect is reported when the activity completes, with enough to understand it and the activity that fits. It is not corrected, does not widen the scope and is recorded in no artifact. "The report is sufficient; there is no bug list, backlog or issue store". The user may take it up through `fix` or the regular lifecycle. A defect that affects the current change is not incidental, and the rules for findings and open questions apply to it.
-- **[implement](../../specs/skills/implement.md), "Unrelated defect":** the same, and a defect that stands in the way of a task is recorded in the change as far as it concerns that task.
-- **[fix](../../specs/skills/fix.md), "Handed over":** a defect that cannot be corrected directly becomes a change with an `idea.md` that states the defect, why it was not corrected, the investigation as far as it got and each open question. This is the one place where Hive writes a defect down as an idea today, and it happens after the user started `fix`.
+- **[implement](../../specs/product/skills/implement.md), "Unrelated defect":** the same, and a defect that stands in the way of a task is recorded in the change as far as it concerns that task.
+- **[fix](../../specs/product/skills/fix.md), "Handed over":** a defect that cannot be corrected directly becomes a change with an `idea.md` that states the defect, why it was not corrected, the investigation as far as it got and each open question. This is the one place where Hive writes a defect down as an idea today, and it happens after the user started `fix`.
 - **The [framework description](../../Hive-Framework-Description.md)** lists building or requiring a product backlog or issue tracker among what Hive does not do.
 
 ## Where it came up

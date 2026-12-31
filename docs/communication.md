@@ -4,7 +4,7 @@ When a project resumes after a few weeks, the coding agent can read the specific
 
 **Hive prepares the decision. The user retains the authority to make it.** The aim is for the user to understand the issue, weigh the consequences and challenge the recommendation without first reconstructing the project history.
 
-This guide describes the experience Hive is designed to provide across activities and sessions. It gives users and AI agents a common account of what that experience means in practice. The examples show one good way to put something and prescribe no layout, heading or wording. The [specification of the activities](../specs/skills/activities.md) defines the expected behavior, and [evaluation results](../evals/results.md) describe what has actually been observed in particular cases. The design alone cannot establish how reliably an agent will deliver it.
+This guide describes the experience Hive is designed to provide across activities and sessions. It gives users and AI agents a common account of what that experience means in practice. The examples show one good way to put something and prescribe no layout, heading or wording. The [specification of the activities](../specs/product/skills/activities.md) defines the expected behavior, and [evaluation results](../evals/results.md) describe what has actually been observed in particular cases. The design alone cannot establish how reliably an agent will deliver it.
 
 ## What the user and the agent each contribute
 
@@ -24,7 +24,7 @@ When a subject is fresh in the conversation, a brief reference to what was just 
 
 A project's rules have names and places, and the user rarely remembers either. The explanation gives the substance needed to decide. The reference lets the user check the source. How much of each is useful depends on why something is mentioned.
 
-- **It is what the discussion is about.** The user hears its name, what it says, and where it stands: “*Refund receipt* (`specs/billing/refunds.md:14`) says that whoever requests a refund gets the receipt. Should that change?”
+- **It is what the discussion is about.** The user hears its name, what it says, and where it stands: “*Refund receipt* (`specs/product/billing/refunds.md:14`) says that whoever requests a refund gets the receipt. Should that change?”
 - **It is background.** A natural sentence is enough, such as “Refunds go back to the card that was charged, so nothing changes there.” Its words can be the link to the rule, or the place stands beside them.
 - **It is only a place in a list,** such as the files a conversion touched. The name and the reference are enough.
 
@@ -44,7 +44,7 @@ Consider a team adding the ability for support staff to request refunds on behal
 
 The question “Should the receipt still go to the requester?” sounds straightforward. It leaves the user to discover why the answer might change. A conversation about the same decision could go like this.
 
-> Today, customers request their own refunds, and whoever requests one gets the receipt (`specs/billing/refunds.md:14`). We've agreed that support staff can also submit requests for customers. We haven't decided who gets the receipt then. Suppose Maya calls support and Sam submits the request for her.
+> Today, customers request their own refunds, and whoever requests one gets the receipt (`specs/product/billing/refunds.md:14`). We've agreed that support staff can also submit requests for customers. We haven't decided who gets the receipt then. Suppose Maya calls support and Sam submits the request for her.
 >
 > **A: Sam gets it, as today.** Sam has an email that confirms the refund. Maya has nothing to show for it once the call ends.
 >

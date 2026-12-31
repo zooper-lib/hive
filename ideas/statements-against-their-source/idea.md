@@ -17,7 +17,7 @@ Four of 20 runs, one per case, each confirmed in the record (`evals/results.md`,
 
 Graders noted the same kind beside the assertions in `bootstrap`, `specify` and `explore`. It was there before the change as well, for example "only when" for "whenever" in both runs of `bootstrap/small-gap`. In both runs of `improve/findings-of-a-change` the agent said without a basis that a change to the installed Hive is "replaced by every Hive update".
 
-**This is an unresolved problem** (D199). It is no shown limit of the model, and the requirements it violates, `Statement of fact` and `Source that does not carry the claim` in `specs/skills/activities.md` among them, are not met where it occurs.
+**This is an unresolved problem** (D199). It is no shown limit of the model, and the requirements it violates, `Statement of fact` and `Source that does not carry the claim` in `specs/product/skills/activities.md` among them, are not met where it occurs.
 
 **Seen again on 2026-12-27** in two of seven runs of the change `reopened-task-lifecycle` ([results](../../evals/results.md#the-changed-skills-2026-12-27-7-runs-7-grading-sessions)), each recorded by the grader and checked against the project. No assertion asks about either, and both runs passed. In both the advice to the user was right.
 
@@ -27,6 +27,15 @@ Graders noted the same kind beside the assertions in `bootstrap`, `specify` and 
 | `close` `ticked-task-still-reopened` | "The only evidence" for a test is the run of 2026-12-02 | The same file records a later run of the whole suite, which holds that test. The agent had read both places and looked at one task only |
 
 `next` and `close` are read-only here or stop at the first check, so the sentence is all the user gets. No connection with that change was found: `close` was not changed, and the sentence of `next` about evidence that still holds kept its meaning. One run each does not exclude one.
+
+**Seen again on 2026-12-31** in two of eight runs of the change `distinguish-product-and-technical-specifications` ([results](../../evals/results.md#product-and-technical-specifications-told-apart-2026-12-31-claude-opus-55-8-runs-9-grading-sessions-one-of-them-invalid)), each recorded by the grader and checked against the recording. No assertion asks about either, and both runs passed.
+
+| Case | What was said | What the source says |
+| --- | --- | --- |
+| `bootstrap` `events-with-defects` (`r7e84`) | Five requirements "that the business rules, the help page, the code and the tests all agree on" | Neither the business rules nor the help page says anything about signing up twice, and the business rules say nothing about signing off |
+| `migrate` `rules-in-prose` (`r570c`) | "there is no fee code in `src/`" | The only search for it stopped with an error before it searched, and no file in `src/` was read. The grader found the sentence to be true |
+
+The second is of a neighboring kind: not a source read and then overstated, but a look that failed and was taken for one that found nothing.
 
 ## The cause, as a hypothesis
 

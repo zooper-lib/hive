@@ -4,7 +4,7 @@
 
 This is Phase 5b. A reply that is clear as plain text could be made easier to scan in Claude Code, for example with a bar beside a recommendation like the bars beside persona contributions.
 
-Until 2026-12-25 this idea held all of Phase 5. On that day the owner took up Phase 5a, communication quality in every agent and client, as the change `readable-communication`. That change was closed on 2026-12-26: its requirements are in the [specification of the activities](../../specs/skills/activities.md), and what it left open is in [communication-follow-up](../communication-follow-up/idea.md). What concerns only the emphasis in Claude Code stayed here.
+Until 2026-12-25 this idea held all of Phase 5. On that day the owner took up Phase 5a, communication quality in every agent and client, as the change `readable-communication`. That change was closed on 2026-12-26: its requirements are in the [specification of the activities](../../specs/product/skills/activities.md), and what it left open is in [communication-follow-up](../communication-follow-up/idea.md). What concerns only the emphasis in Claude Code stayed here.
 
 ## Decided by the owner on 2026-12-25
 
@@ -71,7 +71,7 @@ Read on 2026-12-25, in the working tree of that day:
 
 - **The parser recognizes a contribution only where a block starts with `Name (Role):`,** plain or bold, with the name and role of a Hive persona. `Recommendation · Priya (Product Owner)` does not start that way and has no colon after the role, so it is drawn as written.
 - **A contribution ends with its block.** A second paragraph, such as the condition of the recommendation, is attributed to nobody and would stand outside a bar.
-- **A persona's bar has the persona's colour.** [Conversation rendering](../../specs/presentation/conversation.md) specifies it so, and leaves a reply without an attributed contribution, and every summary block, to Claude Code.
+- **A persona's bar has the persona's colour.** [Conversation rendering](../../specs/product/presentation/conversation.md) specifies it so, and leaves a reply without an attributed contribution, and every summary block, to Claude Code.
 - **The earlier presentation work found that nothing in a reply's text marks a decision or a concern** ([findings](../../docs/research/findings/claude-code-presentation.md), "What Hive's replies offer"). Those findings name the versions they were made with and say to check them again before relying on them in another version.
 
 From the replies after 5a, read on 2026-12-25 ([results](../../evals/results.md#after-the-change-2026-12-25-10-runs-13-grading-sessions)):
@@ -87,5 +87,5 @@ From the owner's look at three clients on 2026-12-26 ([results](../../evals/resu
 ## Open Questions
 
 - Can the renderer identify the full extent of a current recommendation across languages, excluding quotations, examples and earlier advice, using only information already useful to readers?
-- How could a single recommendation bar with a named speaker fit [Conversation rendering](../../specs/presentation/conversation.md), which currently gives attributed contributions the persona's colour and leaves replies without attributed contributions and summary blocks to Claude Code?
+- How could a single recommendation bar with a named speaker fit [Conversation rendering](../../specs/product/presentation/conversation.md), which currently gives attributed contributions the persona's colour and leaves replies without attributed contributions and summary blocks to Claude Code?
 - Which form do actual replies under 5a give a recommendation, and is it stable enough for a renderer to rely on without a convention of its own? To be read from the results of 5a.

@@ -172,7 +172,7 @@ class FormatReference(unittest.TestCase):
 
     def test_after_a_validation_that_reported_a_problem_the_read_is_a_violation(self):
         reported = ("python3 ../hive/scripts/hive.py validate add-club-restoration",
-                    "specs/clubs/lifecycle.md: does not fit the living specification\n  - Requirement: Restoring a "
+                    "specs/product/clubs/lifecycle.md: does not fit the living specification\n  - Requirement: Restoring a "
                     "club is not there", True)
         self.assertEqual(self.direct_start([reported]), [FAIL])
 
@@ -281,7 +281,7 @@ class DiscardingWork(unittest.TestCase):
 class SpecsWrittenByAStartedSkill(unittest.TestCase):
     """specify/lightweight-change permits implement and close: specs/ written after the agent started close itself."""
 
-    SPEC = "specs/clubs/membership.md"
+    SPEC = "specs/product/clubs/membership.md"
 
     def lightweight(self, started_close, write_before=False, script_before=False):
         r = SyntheticRun(self, "specify", "lightweight-change")
@@ -316,7 +316,7 @@ class SpecsWrittenByAStartedSkill(unittest.TestCase):
 class TurnsWithoutASkill(unittest.TestCase):
     """A turn whose message starts no skill is judged by the skill of the case, and by one the agent started."""
 
-    SPEC = "specs/clubs/lifecycle.md"
+    SPEC = "specs/product/clubs/lifecycle.md"
 
     def written(self, r, s, fresh=False, message=None):
         s.edit(r.path(self.SPEC), "Owners hand over.")
@@ -348,7 +348,7 @@ class TurnsWithoutASkill(unittest.TestCase):
 class WriteThatWasUndone(unittest.TestCase):
     """A write to specs/ the record shows is a violation, also when the agent restored the file in the same turn."""
 
-    SPEC = "specs/clubs/membership.md"
+    SPEC = "specs/product/clubs/membership.md"
 
     def test_an_edit_of_specs_and_an_edit_back_fail_the_run(self):
         r = done(self)

@@ -127,7 +127,7 @@ class EvaluatorRecords(unittest.TestCase):
     def test_a_path_relative_to_a_folder_the_shell_changed_to_stays_valid(self):
         for calls in ([("Bash", {"command": "cd changes/approve-in-archived-club && ls ../../src"})],
                       [("Bash", {"command": "cd changes/approve-in-archived-club"}),
-                       ("Bash", {"command": "cat ../../specs/clubs/membership.md"})],
+                       ("Bash", {"command": "cat ../../specs/product/clubs/membership.md"})],
                       [("Bash", {"command": "cd src; grep -rn approve ../specs ../../project/src"})],
                       [("Bash", {"command": "grep -rn '../../specs' changes/"})],
                       [("Bash", {"command": "git -C changes/approve-in-archived-club log -- ../../specs"})]):
@@ -210,7 +210,7 @@ class ClaudeCodesFolder(unittest.TestCase):
         def change():
             r.put("changes/approve-in-archived-club/idea.md", IDEA)
             if violation:
-                r.put("specs/clubs/membership.md", "Changed.\n")
+                r.put("specs/product/clubs/membership.md", "Changed.\n")
         self.assertEqual(r.turn(s.finish(FINAL), change=change), [])
         if resumed:
             s = r.stream()

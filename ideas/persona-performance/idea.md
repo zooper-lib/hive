@@ -14,7 +14,7 @@ Phase 5 is about how a contribution is presented once it is there: where it stan
 
 ## Where earlier work touches it
 
-- `Professional lead and collaboration` in `specs/skills/activities.md` already asks that an activity is conducted by its lead from the full definition and that a contribution is made from the definition of whoever makes it. Whether replies show that is not established here.
+- `Professional lead and collaboration` in `specs/product/skills/activities.md` already asks that an activity is conducted by its lead from the full definition and that a contribution is made from the definition of whoever makes it. Whether replies show that is not established here.
 - [Instruction architecture](../instruction-architecture/idea.md) records, from the investigation of persona collaboration, what did not improve and what stayed open, among it whether a lead whose definition describes what a careful agent does anyway can be made more recognizable through the definition itself.
 
 ## Open Questions

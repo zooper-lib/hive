@@ -36,7 +36,7 @@ class Projects(unittest.TestCase):
         r = project(self, REOPENED)
         self.assertEqual(shell(r.project, "git log -1 --format=%%cs -- %s" % SERVICE)[1].strip(), "2026-12-03")
         self.assertEqual(shell(r.project, "git show --name-only --format= HEAD")[1].split(), [TASKS])
-        self.assertIn("specs/clubs/lifecycle.md: fits", r.said)
+        self.assertIn("specs/product/clubs/lifecycle.md: fits", r.said)
         self.assertEqual(shell(r.project, "npm test")[0], 0)
 
     def test_the_obstacle_stands_under_its_task_and_nowhere_else(self):

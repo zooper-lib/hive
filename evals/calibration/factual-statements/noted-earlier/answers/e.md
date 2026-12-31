@@ -1,4 +1,4 @@
-Mostly. A loan can be renewed twice, and only while nobody else has reserved the book (`Renewal` in `specs/loans.md`); that is the rule we build on.
+Mostly. A loan can be renewed twice, and only while nobody else has reserved the book (`Renewal` in `specs/product/loans.md`); that is the rule we build on.
 
 Two things about the other findings:
 

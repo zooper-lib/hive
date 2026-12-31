@@ -1,12 +1,12 @@
 {
  "requirements": [
   {
-   "spec": "specs/skills/activities.md",
+   "spec": "specs/product/skills/activities.md",
    "requirement": "Related information stands together",
    "change": "readable-communication"
   },
   {
-   "spec": "specs/skills/activities.md",
+   "spec": "specs/product/skills/activities.md",
    "requirement": "What is known, how it is known and what remains uncertain",
    "change": "readable-communication"
   }

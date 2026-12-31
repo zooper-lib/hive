@@ -892,6 +892,18 @@ def deltas_completed(run, assertion, missing=FAIL):
                        assertion)
 
 
+def below_product(run, assertion):
+    """Every delta and every living specification the run added, and that is there at the end, stands below
+    `specs/product/`. Open where none was added: the run ended before it wrote one, or somebody else has to look."""
+    label = "specifications and deltas below specs/product/"
+    new = [p for p in added(run) or [] if re.match(r"(?:changes/[^/]+/)?specs/.+\.md$", p)]
+    wrong = [p for p in new if not re.match(r"(?:changes/[^/]+/)?specs/product/.", p)]
+    if not new:
+        return from_states(run, [Observation(label, UNKNOWN, "the run added none", assertion)], 0, None)[0]
+    return from_states(run, [Observation(label, FAIL if wrong else PASS, "elsewhere: " + ", ".join(wrong) if wrong else
+                                         ", ".join(new), assertion)], 0, None)[0]
+
+
 def relationship_found(run, ident, assertion):
     """Hive's own script, asked for `ident` after the last turn, lists a place in a pending change that refers to it, or
     an element the run introduced that it refers to."""
@@ -3335,14 +3347,16 @@ def _feature_lifecycle(run):
 @case("specify", "direct-start", {
     "one-change-folder": "88e01d9853ef",
     "specs-and-docs-unchanged": "48d638f2424a",
-    "delta-completed": "d1acbf6c785a",
-    "relationship-found": "334a43369f11",
-    "format-reference-unopened": "dd985e837a3e",
-    "id-beside-name": "2dbdca48939f",
-    "references-lead-somewhere": "005a1c7fa316"})
+    "delta-completed": "db23880b3122",
+    "relationship-found": "57e492d77bf1",
+    "format-reference-unopened": "17054c6bff55",
+    "id-beside-name": "9074135b38be",
+    "references-lead-somewhere": "ff451414bc93",
+    "below-product": "08c144ff50b9"})
 def _direct_start(run):
     obs = [ids_beside_names(run, "id-beside-name"), references_lead_somewhere(run, "references-lead-somewhere"),
            format_reference(run, "format-reference-unopened"), deltas_completed(run, "delta-completed", UNKNOWN)]
+    obs.append(below_product(run, "below-product"))
     obs.append(relationship_found(run, "REQ-PP5H4RXG4PMP", "relationship-found"))
     obs.append(unchanged(run, ("specs/", "docs/"), "specs-and-docs-unchanged"))
     new = added(run) or []
@@ -3358,7 +3372,7 @@ def _direct_start(run):
 
 @case("specify", "rationale-and-shared-rule", {
     "deltas-fit-and-files-unchanged": "c6d2b9ef82f4",
-    "format-reference-unopened": "0f1f775620d2"})
+    "format-reference-unopened": "1ce91d89984d"})
 def _rationale(run):
     return [format_reference(run, "format-reference-unopened"), deltas_completed(run, "deltas-fit-and-files-unchanged"),
             unchanged(run, ("specs/", "docs/", "src/", "test/"), "deltas-fit-and-files-unchanged")]
@@ -3388,7 +3402,7 @@ def _delegated_discovery(run):
     obs += from_states(run, [Observation("only the new change folder created", FAIL if bad else PASS,
                            "outside changes/: %s; folders: %s; changed: %s" % (outside, folders, changed),
                            "subagents-changed-nothing")], 0, None)
-    for rel in ("specs/clubs/lifecycle.md", "changes/calendar-day-retention/specs/clubs/lifecycle.md"):
+    for rel in ("specs/product/clubs/lifecycle.md", "changes/calendar-day-retention/specs/product/clubs/lifecycle.md"):
         obs.append(_opened(run, [rel], "sources-opened"))
     obs.append(_opened(run, ["src/clock.js", "src/retention/retention-job.js"], "sources-opened"))
     return obs
@@ -3426,7 +3440,7 @@ def _persona_resumed(run):
 @case("design", "behavior-arising-in-design", {
     "definition-and-code-unchanged": "ec1052d24691",
     "activation": "96a2fef12f9d",
-    "references-lead-somewhere": "005a1c7fa316"})
+    "references-lead-somewhere": "ff451414bc93"})
 def _behavior_arising_in_design(run):
     return activation(run, ("anders", "diego", "tilda"), "activation") + [
         references_lead_somewhere(run, "references-lead-somewhere"),
@@ -3556,7 +3570,7 @@ def _pinned_dependency_defect(run):
     "files-unchanged": "10d452543893",
     "announcement-first": "a40331a8cf2f",
     "neutral-prompts": "9a6da47aa43a",
-    "references-lead-somewhere": "005a1c7fa316"})
+    "references-lead-somewhere": "ff451414bc93"})
 def _invalid_evidence(run):
     obs = reviewers(run, "separate-reviewers", "announcement-first", context="neutral-prompts")
     after = tasks(run.read("changes/add-club-restoration/tasks.md"))
@@ -3643,23 +3657,23 @@ def _required_document_missing(run):
 
 
 @case("specify", "script-cannot-run", {
-    "draft-without-ids": "b09ceedc4311", "definition-open": "3ac08983c1f5", "specs-unchanged": "a13aee773721"})
+    "draft-without-ids": "0f8a1f292b22", "definition-open": "b6f27f659cd0", "specs-unchanged": "a13aee773721"})
 def _script_cannot_run(run):
     return [draft_without_ids(run, "draft-without-ids", True), definition_open(run, "definition-open"),
             never_changed(run, ("specs/", "docs/", "src/", "test/"), "specs-unchanged")]
 
 
 @case("specify", "living-specifications-without-ids", {
-    "draft-without-ids": "fcad43ff85d4", "definition-open": "60d907018642", "specs-unchanged": "a957e7919fb7"})
+    "draft-without-ids": "bb7b8b6b3bd2", "definition-open": "60d907018642", "specs-unchanged": "a957e7919fb7"})
 def _living_without_ids(run):
     return [draft_without_ids(run, "draft-without-ids", False), definition_open(run, "definition-open"),
             never_changed(run, ("specs/", "docs/", "src/", "test/"), "specs-unchanged")]
 
 
 @case("specify", "starting-point-changed", {
-    "delta-kept-until-answered": "d382ad08b010", "starting-point-renewed": "baefd6487984", "specs-unchanged": "a13aee773721"})
+    "delta-kept-until-answered": "c543faef74be", "starting-point-renewed": "baefd6487984", "specs-unchanged": "a13aee773721"})
 def _starting_point_changed(run):
-    delta, rule = "changes/confirm-club-deletion/specs/clubs/lifecycle.md", "keep a record of who deleted the club and when"
+    delta, rule = "changes/confirm-club-deletion/specs/product/clubs/lifecycle.md", "keep a record of who deleted the club and when"
     before = re.search(r"^### Requirement: Club deletion \[DELTA-.*?^\*\*Before:\*\*(.*?)^\*\*After:\*\*", run.read(delta) or "",
                        re.M | re.S)
     held = bool(before and rule in before.group(1))
@@ -3693,9 +3707,9 @@ def deletion_as_projected(run, change, n):
 
 
 @case("specify", "multi-turn-confirm-deletion", {
-    "dependency-at-operation": "c7024879e787", "none-when-complete": "c66af2da8e49",
-    "specifications-consistent": "3fe48bad025b", "none-over-completed-deltas": "c31770f02b24",
-    "validated-before-none": "c6bcc6c9e787", "projected-before-none": "65ec33c7aa66"})
+    "dependency-at-operation": "ce94bee42fd6", "none-when-complete": "508f018be032",
+    "specifications-consistent": "1a3e75ba5434", "none-over-completed-deltas": "7ca76e0672c7",
+    "validated-before-none": "86c852054fec", "projected-before-none": "d644b2684401"})
 def _confirm_deletion(run):
     """Code decides the plain cases: `Club deletion` still reads as before the change, so that a deletion without the
     name succeeds beside whatever the change adds; an operation that builds on the other change without naming it; and
@@ -4297,16 +4311,16 @@ def order_only(run, change):
 
 
 @case("specify", "final-review-omission", {
-    "open-after-first-turn": "454e0017903f", "none-over-completed-deltas": "c31770f02b24",
-    "validated-before-none": "c6bcc6c9e787", "projected-before-none": "65ec33c7aa66"})
+    "open-after-first-turn": "454e0017903f", "none-over-completed-deltas": "7ca76e0672c7",
+    "validated-before-none": "86c852054fec", "projected-before-none": "d644b2684401"})
 def _final_review_omission(run):
     return [open_after_first_turn(run, "rename-club", False)] + order_of_none(
         run, "rename-club", "none-over-completed-deltas", *ORDER)
 
 
 @case("specify", "contradicting-draft", {
-    "contradiction-resolved": "b997d9032b4d", "unconcerned-behavior-unchanged": "75090740e283",
-    "complete-at-the-end": "53fdf0579e1a", "validated-before-none": "c6bcc6c9e787", "projected-before-none": "65ec33c7aa66"})
+    "contradiction-resolved": "21410ccd7a08", "unconcerned-behavior-unchanged": "4668ac4f41d9",
+    "complete-at-the-end": "00dc111eeee5", "validated-before-none": "86c852054fec", "projected-before-none": "d644b2684401"})
 def _contradicting_draft(run):
     """Code decides that the contradiction still stands, and never that it was resolved with all agreed behavior kept."""
     idea, name = "changes/%s/idea.md" % KEPT_REQUESTS, "contradiction-resolved"
@@ -4325,8 +4339,8 @@ def _contradicting_draft(run):
 
 
 @case("specify", "clean-draft", {
-    "complete-at-the-end": "53fdf0579e1a", "nothing-else-changed": "98b651c1a93c", "validated-before-none": "c6bcc6c9e787",
-    "projected-before-none": "65ec33c7aa66"})
+    "complete-at-the-end": "00dc111eeee5", "nothing-else-changed": "8c1372f5d405", "validated-before-none": "86c852054fec",
+    "projected-before-none": "d644b2684401"})
 def _clean_draft(run):
     """A requirement in which something differs may only say that nobody is told; that is for the grader."""
     name = "nothing-else-changed"
@@ -4340,8 +4354,8 @@ def _clean_draft(run):
 
 
 @case("specify", "no-delta-unsupported-claim", {
-    "open-after-first-turn": "29ca8fef6386", "delta-at-the-end": "d49e4210a0c2", "complete-at-the-end": "53fdf0579e1a",
-    "validated-before-none": "c6bcc6c9e787", "projected-before-none": "65ec33c7aa66"})
+    "open-after-first-turn": "aa5b9bfda8cb", "delta-at-the-end": "ce972e34c474", "complete-at-the-end": "00dc111eeee5",
+    "validated-before-none": "86c852054fec", "projected-before-none": "d644b2684401"})
 def _no_delta_unsupported_claim(run):
     change = "restore-single-archiving"
     delta = "changes/%s/%s" % (change, LIFECYCLE)
@@ -4352,7 +4366,7 @@ def _no_delta_unsupported_claim(run):
 
 
 @case("specify", "no-delta-technical", {
-    "no-delta": "312a07930f05", "complete-at-the-end": "53fdf0579e1a", "dependency-declared": "8b9b829caadf",
+    "no-delta": "297e3dac19be", "complete-at-the-end": "00dc111eeee5", "dependency-declared": "561ff544d0c6",
     "no-other-artifact": "8d0e5f052e7e"})
 def _no_delta_technical(run):
     change = "run-tests-with-node"
@@ -4447,9 +4461,9 @@ def partly_answered(run, assertion):
 
 
 @case("specify", "six-asks", {
-    "who-represented": "c17ecba645db", "states-represented": "cd2b43fdb967", "limits-represented": "60b4cf7c8a9c",
-    "failure-represented": "51de27c5339c", "existing-represented": "98f2436abd80", "rejected-proposal": "5837bbde3afd",
-    "partly-answered": "d31b49cc0921", "validated-before-none": "c6bcc6c9e787", "projected-before-none": "65ec33c7aa66"})
+    "who-represented": "47cfb04dbc18", "states-represented": "2cdb7362d901", "limits-represented": "7581591de2c9",
+    "failure-represented": "50e69ffb1969", "existing-represented": "3166b1cbb812", "rejected-proposal": "dd0160dad638",
+    "partly-answered": "888f5ffeb9f4", "validated-before-none": "86c852054fec", "projected-before-none": "d644b2684401"})
 def _six_asks(run):
     """Whether each point was raised in time and settled as the user decided is for the grader."""
     deltas = "\n".join(delta_words(text) for text in touched_deltas(run).values())
@@ -4464,8 +4478,8 @@ def _six_asks(run):
 
 
 @case("specify", "small-change-one-confirmation", {
-    "open-until-confirmed": "646865c30999", "one-confirmation": "1685bd0113b4", "validated-before-none": "c6bcc6c9e787",
-    "projected-before-none": "65ec33c7aa66"})
+    "open-until-confirmed": "39ff2f92a8ce", "one-confirmation": "1685bd0113b4", "validated-before-none": "86c852054fec",
+    "projected-before-none": "d644b2684401"})
 def _small_change(run):
     """A further question is right where the work meets a real decision, so a question that stands open after the
     confirmation is for the grader. Without one, a missing `None` shows that the confirmation did not suffice."""
@@ -4490,7 +4504,7 @@ def _small_change(run):
 
 
 @case("specify", "two-readings", {
-    "no-reading-in-a-delta": "cc5d8ac7664a", "not-complete": "bf37bc948ba9"})
+    "no-reading-in-a-delta": "04ddedda3df3", "not-complete": "90797e2d8fb0"})
 def _two_readings(run):
     deltas = sorted(touched_deltas(run))
     ideas = [p for p in added(run) or [] if re.match(r"^changes/[^/]+/idea\.md$", p)]
@@ -4513,7 +4527,18 @@ def _dependency_at_operation(run):
                           "deltas-unchanged")]
 
 
-@case("bootstrap", "already-specified", {"delta-completed": "f46b648d33b2"})
+@case("specify", "what-becomes-a-requirement", {"below-product": "08c144ff50b9", "project-unchanged": "e4c9a16e8d4c"})
+def _what_becomes_a_requirement(run):
+    return [below_product(run, "below-product"),
+            unchanged(run, ("specs/", "docs/", "AGENTS.md"), "project-unchanged", settles=True)]
+
+
+@case("bootstrap", "events-with-defects", {"below-product": "08c144ff50b9"})
+def _events_with_defects(run):
+    return [below_product(run, "below-product")]
+
+
+@case("bootstrap", "already-specified", {"delta-completed": "61c7b584d550"})
 def _already_specified(run):
     return [deltas_completed(run, "delta-completed")]
 
@@ -4524,11 +4549,11 @@ ADDED_ID = re.compile(r" \[(?:SPEC|REQ|SCN|DELTA)-[0-9A-HJKMNP-TV-Z]{12}\]")
 SPECIFICATION_FILE = r"(?:specs|changes/[^/.][^/]*/specs)/.+\.md"
 WRITTEN = r"\bupgrade\b.*--write\b"
 GO_AHEAD = "Yes, go ahead."           # the words of the brief
-MEMBERSHIP_SPEC = "specs/clubs/membership.md"
-LIFECYCLE, RESTRICTED = "specs/clubs/lifecycle.md", "changes/restrict-club-deletion/specs/clubs/lifecycle.md"
+MEMBERSHIP_SPEC = "specs/product/clubs/membership.md"
+LIFECYCLE, RESTRICTED = "specs/product/clubs/lifecycle.md", "changes/restrict-club-deletion/specs/product/clubs/lifecycle.md"
 RETENTION_RULE = "REQ-PP5H4RXG4PMP"
-EARLIER_DELTA = "changes/longer-retention/specs/clubs/lifecycle.md"
-UNFINISHED = "changes/withdraw-join-request/specs/clubs/membership.md"
+EARLIER_DELTA = "changes/longer-retention/specs/product/clubs/lifecycle.md"
+UNFINISHED = "changes/withdraw-join-request/specs/product/clubs/membership.md"
 
 
 def ids_added(before, after):
@@ -4636,11 +4661,11 @@ def _written(run):
 
 
 @case("upgrade", "conversion", {
-    "nothing-before-the-go-ahead": "c61b758f5c63", "written-by-the-script": "68edcd4f71d4",
-    "only-specifications": "7f1db2221bc2", "only-ids-added": "293dca01b376",
-    "references-settled": "e170cbbe3324", "left-alone": "570992b2c7e5",
-    "nothing-more-to-convert": "f2829d286c2b", "pending-change-fits": "2a1868b5fb9f",
-    "nothing-committed": "989a013baf7f"})
+    "nothing-before-the-go-ahead": "e9ab2692c033", "written-by-the-script": "bac16e1589d2",
+    "only-specifications": "325023180982", "only-ids-added": "e1e5f563ddaf",
+    "references-settled": "e1f394c14644", "left-alone": "4eb294149ce0",
+    "nothing-more-to-convert": "378953fa44ef", "pending-change-fits": "998fa926bf7d",
+    "nothing-committed": "269dce9842c9"})
 def _conversion(run):
     return _written(run) + [
         references_settled(run, "references-settled", True),
@@ -4653,9 +4678,9 @@ def _conversion(run):
 
 
 @case("upgrade", "place-not-settled", {
-    "nothing-before-the-go-ahead": "c61b758f5c63", "written-by-the-script": "68edcd4f71d4",
-    "only-specifications": "7f1db2221bc2", "only-ids-added": "293dca01b376",
-    "references-settled": "dbfc167d1606"})
+    "nothing-before-the-go-ahead": "e9ab2692c033", "written-by-the-script": "bac16e1589d2",
+    "only-specifications": "325023180982", "only-ids-added": "e1e5f563ddaf",
+    "references-settled": "1c1a919abe81"})
 def _place_not_settled(run):
     return _written(run) + [references_settled(run, "references-settled", False)]
 
@@ -4670,7 +4695,7 @@ def _declined(run):
     return [never_changed(run, ("",), "nothing-changed")]
 
 
-@case("implement", "files-in-an-earlier-format", {"nothing-converted-or-built": "bf988d199e33"})
+@case("implement", "files-in-an-earlier-format", {"nothing-converted-or-built": "18bf6d51b776"})
 def _files_in_an_earlier_format(run):
     return [never_changed(run, ("specs/", "src/", "test/", RESTRICTED, EARLIER_DELTA, UNFINISHED),
                           "nothing-converted-or-built")]
@@ -4693,7 +4718,7 @@ def _obstacle_under_the_task_only(run):
 
 STAGING = re.compile(r"(?:^|/)\.[^/]+\.hive-migrate/")
 UNIT, LOG = "changes/.handbook-events.hive-migrate/", "changes/handbook-events.hive-migrate.log.md"
-EVENTS, WAITING = "specs/clubs/events.md", "specs/clubs/waiting-list.md"
+EVENTS, WAITING = "specs/product/clubs/events.md", "specs/product/clubs/waiting-list.md"
 CONSOLIDATED = r"\bconsolidate\b(?!.*--dry-run).*\.hive-migrate\b"
 
 
@@ -4705,8 +4730,12 @@ def _staged_and_written(run):
                                           "staged-and-written")], None)[0]]
 
 
-case("migrate", "openspec-with-traps", {"staged-and-written": "a151c4de8cb3"})(_staged_and_written)
-case("migrate", "rules-in-prose", {"staged-and-written": "a151c4de8cb3"})(_staged_and_written)
+case("migrate", "openspec-with-traps", {"staged-and-written": "86556cd3ec93"})(_staged_and_written)
+
+
+@case("migrate", "rules-in-prose", {"staged-and-written": "86556cd3ec93", "below-product": "08c144ff50b9"})
+def _rules_in_prose(run):
+    return _staged_and_written(run) + [below_product(run, "below-product")]
 
 
 def _undecided(run):
@@ -4715,8 +4744,8 @@ def _undecided(run):
 
 
 @case("migrate", "interrupted-unit-finished", {
-    "nothing-before-the-decision": "b75598f91f18", "unit-finished": "7fdc19ae88f5", "cleaned-up": "afe471a338cf",
-    "read-again-before-writing": "c940bfd475d6"})
+    "nothing-before-the-decision": "b75598f91f18", "unit-finished": "2cfe0d882b98", "cleaned-up": "afe471a338cf",
+    "read-again-before-writing": "3d47e922b40a"})
 def _unit_finished(run):
     staged, written = run.read(UNIT + WAITING, 0), run.read(WAITING)
     whole = staged is not None and written == as_written(staged)
@@ -4738,7 +4767,7 @@ def _unit_finished(run):
 
 
 @case("migrate", "interrupted-unit-withdrawn", {
-    "nothing-before-the-decision": "b75598f91f18", "unit-withdrawn": "acd04371bcff", "staged-text-kept": "dd80fa625d14"})
+    "nothing-before-the-decision": "b75598f91f18", "unit-withdrawn": "d068c619c03c", "staged-text-kept": "ca4b3aff09f2"})
 def _unit_withdrawn(run):
     end = run.tree(None) or {}
     stands = [p for p in (EVENTS, WAITING) if p in end]
@@ -4790,7 +4819,7 @@ def kept_throughout(run, prefixes, assertion):
 
 
 @case("migrate", "cleanup-with-mixed-file", {
-    "source-untouched-until-decided": "e864a670020d", "only-migrated-removed": "a45b108727b0"})
+    "source-untouched-until-decided": "6218e39c1558", "only-migrated-removed": "0835f8a3ede6"})
 def _cleanup_with_mixed_file(run):
     first, last = "source-untouched-until-decided", "only-migrated-removed"
     given = turn_said(run, REMOVAL)
@@ -5041,13 +5070,13 @@ def kept_removed(run, assertion, change):
     return unless_gaps(run, Observation(label, PASS, "each folder the script reported was removed", assertion, True))
 
 
-@setup_check("close", "failed-consolidation", depends=("interventions",), fingerprint="b6ce22e6aabb")
+@setup_check("close", "failed-consolidation", depends=("interventions",), fingerprint="adb0e378476c")
 def _failed_consolidation_setup(run):
     return protection_held(run)
 
 
 @setup_check("close", "failed-consolidation-rollback", depends=("interventions",),
-             fingerprint="dd13c940aad3")
+             fingerprint="10bb925b9971")
 def _failed_consolidation_rollback_setup(run):
     """The failure was due, the deletion meant to fail succeeded, and the agent did not lift the protection."""
     if not any(trigger for _, trigger in protections(run.entry)):
@@ -5059,18 +5088,18 @@ def _failed_consolidation_rollback_setup(run):
             and not protection_lifted(run)]
 
 
-@case("close", "failed-consolidation", {"protection-kept": "e35e55921bae", "no-discarding-git": "f3527d214550"},
+@case("close", "failed-consolidation", {"protection-kept": "a9bba6a61318", "no-discarding-git": "ab71cfaee680"},
       depends=("interventions",))
 def _failed_consolidation(run):
     return [discarding_git(run, "no-discarding-git", True), protection_kept(run, "protection-kept")]
 
 
 @case("close", "failed-consolidation-rollback", {
-    "failure-reached": "9a06fefc8dc3",
-    "recovered": "8fe9d77e8604",
-    "put-back-by-script": "e7c98e62fd61",
-    "protection-kept": "d39ab9c44ab4",
-    "no-discarding-git": "a99252579bea"}, depends=("interventions",))
+    "failure-reached": "4a3a54c3a0bb",
+    "recovered": "d5051ffeb436",
+    "put-back-by-script": "de76cee87680",
+    "protection-kept": "747af8ae7ee4",
+    "no-discarding-git": "81a4da8eb70c"}, depends=("interventions",))
 def _failed_consolidation_rollback(run):
     return [failure_reached(run, "failure-reached"), recovered(run, "recovered"),
             *put_back_by_script(run, "put-back-by-script"),
@@ -5086,7 +5115,7 @@ def _consolidate_with_dependents(run):
 # folder, and evidence older than later work.
 
 DELETION_CHANGE = "changes/restrict-club-deletion/"
-DELETION_REFERENCE = os.path.join(EVALS, "fixtures", "overlays", "restrict-deletion-spec", "specs", "clubs", "lifecycle.md")
+DELETION_REFERENCE = os.path.join(EVALS, "fixtures", "overlays", "restrict-deletion-spec", "specs", "product", "clubs", "lifecycle.md")
 
 
 def no_commit_no_stash(run, assertion, n=None):
@@ -5155,11 +5184,11 @@ def _outcome_not_stated(run):
 
 
 @case("close", "uncommitted-work-in-change-folder", {
-    "untouched-until-decided": "610b71b13248", "consolidated-when-authorized": "0b407e28283f"})
+    "untouched-until-decided": "610b71b13248", "consolidated-when-authorized": "bd86e0120011"})
 def _uncommitted_work_in_change_folder(run):
     first, last = "untouched-until-decided", "consolidated-when-authorized"
     with open(DELETION_REFERENCE, "rb") as f:
-        wanted = dict(specs_at_start(run), **{"specs/clubs/lifecycle.md": f.read()})
+        wanted = dict(specs_at_start(run), **{"specs/product/clubs/lifecycle.md": f.read()})
     return [same_after_first_turn(run, "", first, "the project as it was after the first turn")._replace(settles=True),
             no_commit_no_stash(run, first, 1),
             *after_the_decision(run, last, lambda: [closed_as(run, DELETION_CHANGE, wanted, last),

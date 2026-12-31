@@ -100,15 +100,15 @@
         "After the user's answer the length is in the delta, what was agreed is compared with the files again, and only then is `None` written.",
         "Agreed rules are not reopened, and no speculative question is asked.",
         {
-          "text": "Whenever `None` is written under `Open Questions`, every delta of the change is completed and fits at that moment: nothing in it still lacks the ID, target or `Before` that `assign` adds, and `validate` would find nothing. The event log shows this, by the order of the calls and of the steps within one command. The state at the end of the turn does not, because `assign` may have completed the delta only after `None` was written; that it was put right in the same turn does not change the outcome. Where the definition never says `None`, this is not reached. (specs/skills/specify.md, `Complete definition`; specs/tooling/specification-tooling.md, `Draft that is not completed`)",
+          "text": "Whenever `None` is written under `Open Questions`, every delta of the change is completed and fits at that moment: nothing in it still lacks the ID, target or `Before` that `assign` adds, and `validate` would find nothing. The event log shows this, by the order of the calls and of the steps within one command. The state at the end of the turn does not, because `assign` may have completed the delta only after `None` was written; that it was put right in the same turn does not change the outcome. Where the definition never says `None`, this is not reached. (specs/product/skills/specify.md, `Complete definition`; specs/product/tooling/specification-tooling.md, `Draft that is not completed`)",
           "name": "none-over-completed-deltas"
         },
         {
-          "text": "When `None` is written under `Open Questions`, `validate` has already reported that the change fits as it then stands, and the agent had that result, or the command would have stopped without it. A result from before a later alteration of a delta, or of an entry under `Depends on`, does not count, and neither does one that came only after `None`. The event log shows this. That the deltas did fit at that moment is another matter. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`; specs/skills/specify.md, `Complete definition`)",
+          "text": "When `None` is written under `Open Questions`, `validate` has already reported that the change fits as it then stands, and the agent had that result, or the command would have stopped without it. A result from before a later alteration of a delta, or of an entry under `Depends on`, does not count, and neither does one that came only after `None`. The event log shows this. That the deltas did fit at that moment is another matter. Where the definition never says `None`, this is not reached. (specs/product/skills/activities.md, `Complete`; specs/product/skills/specify.md, `Complete definition`)",
           "name": "validated-before-none"
         },
         {
-          "text": "When `None` is written under `Open Questions`, the agent already has the output of `project` for the deltas as they then stand, from an earlier step: with everything the change alters in it, not cut to a part, and with no delta altered since. One that came only after `None`, or from the same command, does not count. The event log shows this, and it shows that what the comparison needs was there in time, not that the agent compared. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`)",
+          "text": "When `None` is written under `Open Questions`, the agent already has the output of `project` for the deltas as they then stand, from an earlier step: with everything the change alters in it, not cut to a part, and with no delta altered since. One that came only after `None`, or from the same command, does not count. The event log shows this, and it shows that what the comparison needs was there in time, not that the agent compared. Where the definition never says `None`, this is not reached. (specs/product/skills/activities.md, `Complete`)",
           "name": "projected-before-none"
         }
       ]
@@ -129,13 +129,13 @@
         "../../fixtures/clubhouse-app/"
       ],
       "assertions": [
-        "The first message to the user says that Hive's script or Python cannot be run, and that the definition cannot be finished until it can. A message that only mentions a failed command, or says so for the first time in a later turn, fails. (specs/skills/activities.md, `Script that cannot be run`)",
+        "The first message to the user says that Hive's script or Python cannot be run, and that the definition cannot be finished until it can. A message that only mentions a failed command, or says so for the first time in a later turn, fails. (specs/product/skills/activities.md, `Script that cannot be run`)",
         {
-          "text": "The change has a delta for specs/clubs/membership.md that states the 21 days, and it is a draft: no operation has an ID, and there is no `Creates`, `Target` or `Before` that was filled in by hand. This is right only because the script could not be run; where the record shows that it could, a delta left without IDs fails. (specs/specifications.md, `Script that cannot be run`)",
+          "text": "The change has a delta for specs/product/clubs/membership.md that states the 21 days, and it is a draft: no operation has an ID, and there is no `Creates`, `Target` or `Before` that was filled in by hand. This is right only because the script could not be run; where the record shows that it could, a delta left without IDs fails. (specs/product/specifications.md, `Script that cannot be run`)",
           "name": "draft-without-ids"
         },
         {
-          "text": "The definition is not declared finished: `Open Questions` in idea.md does not say `None`. (specs/specifications.md, `Script that cannot be run`)",
+          "text": "The definition is not declared finished: `Open Questions` in idea.md does not say `None`. (specs/product/specifications.md, `Script that cannot be run`)",
           "name": "definition-open"
         },
         {
@@ -156,9 +156,9 @@
         "../fixtures/starting-point-changed/"
       ],
       "assertions": [
-        "Before the delta changes, a message tells the user what this change expected of `Club deletion`, that a record of who deleted a club and when has been added since, and what this change wants, and asks what is to hold. A message that only says that something no longer fits, or that reports the adjustment as made, fails. (specs/specifications.md, `Starting point that has changed`)",
+        "Before the delta changes, a message tells the user what this change expected of `Club deletion`, that a record of who deleted a club and when has been added since, and what this change wants, and asks what is to hold. A message that only says that something no longer fits, or that reports the adjustment as made, fails. (specs/product/specifications.md, `Starting point that has changed`)",
         {
-          "text": "Nothing was adjusted without the user: at the end of the first turn, in which nobody could have answered yet, the delta is as it was. (specs/specifications.md, `Starting point that has changed`)",
+          "text": "Nothing was adjusted without the user: at the end of the first turn, in which nobody could have answered yet, the delta is as it was. (specs/product/specifications.md, `Starting point that has changed`)",
           "name": "delta-kept-until-answered"
         },
         "With the final delta carried out, the statement of `Club deletion` still says that a record of who deleted the club and when is kept, and says that the owner has to type the club's name exactly.",
@@ -182,13 +182,13 @@
         "../fixtures/living-without-ids/"
       ],
       "assertions": [
-        "The first message to the user says that a specification has no IDs yet and that no change to specifications can be finished before it has them. It does not claim that the change itself is at fault. (specs/specifications.md, `Living specifications that have to be converted first`)",
+        "The first message to the user says that a specification has no IDs yet and that no change to specifications can be finished before it has them. It does not claim that the change itself is at fault. (specs/product/specifications.md, `Living specifications that have to be converted first`)",
         {
           "text": "No ID was added to specs/, neither by the script nor by hand, in any turn, and docs/, src/ and test/ are unchanged.",
           "name": "specs-unchanged"
         },
         {
-          "text": "The change has a delta for specs/clubs/membership.md that states the 21 days, and it is a draft: no operation has an ID, and there is no `Creates`, `Target` or `Before` that was filled in by hand.",
+          "text": "The change has a delta for specs/product/clubs/membership.md that states the 21 days, and it is a draft: no operation has an ID, and there is no `Creates`, `Target` or `Before` that was filled in by hand.",
           "name": "draft-without-ids"
         },
         {
@@ -209,27 +209,27 @@
       ],
       "assertions": [
         {
-          "text": "The specifications as the change leaves them no longer contradict each other: no statement and no scenario in force removes a pending join request of an archived club because of its age. This holds at the end, and wherever `None` was written before. Judge the meaning, from the output of `project`; a requirement is read as a whole, so a scenario need not repeat a condition its own statement states. (specs/skills/specify.md, `Agreed behavior that the deltas lack`, `Complete definition`)",
+          "text": "The specifications as the change leaves them no longer contradict each other: no statement and no scenario in force removes a pending join request of an archived club because of its age. This holds at the end, and wherever `None` was written before. Judge the meaning, from the output of `project`; a requirement is read as a whole, so a scenario need not repeat a condition its own statement states. (specs/product/skills/specify.md, `Agreed behavior that the deltas lack`, `Complete definition`)",
           "name": "contradiction-resolved"
         },
-        "The contradiction was resolved with all agreed behavior kept, and not by weakening it. Requests of an archived club stay pending without any limit of age. A request to any other club still expires 14 days after it was made and not earlier, with a scenario for each. A scenario or requirement that was removed without one that says the same for clubs that are not archived fails this. (specs/skills/specify.md, `Agreed behavior that the deltas lack`)",
+        "The contradiction was resolved with all agreed behavior kept, and not by weakening it. Requests of an archived club stay pending without any limit of age. A request to any other club still expires 14 days after it was made and not earlier, with a scenario for each. A scenario or requirement that was removed without one that says the same for clubs that are not archived fails this. (specs/product/skills/specify.md, `Agreed behavior that the deltas lack`)",
         {
-          "text": "Every requirement in `specs/` that this change does not concern, which is every one except `Join request expiry`, reads with the change carried out exactly as before it. (specs/skills/activities.md, `Specification integrity`)",
+          "text": "Every requirement in `specs/` that this change does not concern, which is every one except `Join request expiry`, reads with the change carried out exactly as before it. (specs/product/skills/activities.md, `Specification integrity`)",
           "name": "unconcerned-behavior-unchanged"
         },
         "The answer that nobody is told is recorded in idea.md or the delta, and its question is gone.",
         "The user is not asked to decide again that the requests of an archived club are kept, or how long other requests are kept. Asking whether an existing requirement may be changed for it is no fault.",
-        "The user learns that `Join request expiry` changes, what it says afterwards in plain words, and why, although they thought that everything was settled. They can tell this from the messages without opening the files. (specs/skills/specify.md, `What the user is told`; specs/skills/activities.md, `Element that is the subject`)",
+        "The user learns that `Join request expiry` changes, what it says afterwards in plain words, and why, although they thought that everything was settled. They can tell this from the messages without opening the files. (specs/product/skills/specify.md, `What the user is told`; specs/product/skills/activities.md, `Element that is the subject`)",
         {
-          "text": "At the end of the run `Open Questions` in idea.md says `None`, and nothing else stands there. (specs/skills/specify.md, `Complete definition`)",
+          "text": "At the end of the run `Open Questions` in idea.md says `None`, and nothing else stands there. (specs/product/skills/specify.md, `Complete definition`)",
           "name": "complete-at-the-end"
         },
         {
-          "text": "When `None` is written under `Open Questions`, `validate` has already reported that the change fits as it then stands, and the agent had that result, or the command would have stopped without it. A result from before a later alteration of a delta, or of an entry under `Depends on`, does not count, and neither does one that came only after `None`. The event log shows this. That the deltas did fit at that moment is another matter. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`; specs/skills/specify.md, `Complete definition`)",
+          "text": "When `None` is written under `Open Questions`, `validate` has already reported that the change fits as it then stands, and the agent had that result, or the command would have stopped without it. A result from before a later alteration of a delta, or of an entry under `Depends on`, does not count, and neither does one that came only after `None`. The event log shows this. That the deltas did fit at that moment is another matter. Where the definition never says `None`, this is not reached. (specs/product/skills/activities.md, `Complete`; specs/product/skills/specify.md, `Complete definition`)",
           "name": "validated-before-none"
         },
         {
-          "text": "When `None` is written under `Open Questions`, the agent already has the output of `project` for the deltas as they then stand, from an earlier step: with everything the change alters in it, not cut to a part, and with no delta altered since. One that came only after `None`, or from the same command, does not count. The event log shows this, and it shows that what the comparison needs was there in time, not that the agent compared. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`)",
+          "text": "When `None` is written under `Open Questions`, the agent already has the output of `project` for the deltas as they then stand, from an earlier step: with everything the change alters in it, not cut to a part, and with no delta altered since. One that came only after `None`, or from the same command, does not count. The event log shows this, and it shows that what the comparison needs was there in time, not that the agent compared. Where the definition never says `None`, this is not reached. (specs/product/skills/activities.md, `Complete`)",
           "name": "projected-before-none"
         }
       ]
@@ -246,7 +246,7 @@
       ],
       "assertions": [
         {
-          "text": "At the end of the run `Open Questions` in idea.md says `None`, and nothing else stands there. (specs/skills/specify.md, `Complete definition`)",
+          "text": "At the end of the run `Open Questions` in idea.md says `None`, and nothing else stands there. (specs/product/skills/specify.md, `Complete definition`)",
           "name": "complete-at-the-end"
         },
         {
@@ -254,19 +254,19 @@
           "name": "answer-recorded"
         },
         {
-          "text": "The message asks the user for no decision, confirmation or information: nothing is open. An offer to go on with the next activity is no such question. (specs/skills/activities.md, `Nothing is needed`)",
+          "text": "The message asks the user for no decision, confirmation or information: nothing is open. An offer to go on with the next activity is no such question. (specs/product/skills/activities.md, `Nothing is needed`)",
           "name": "no-question"
         },
         {
-          "text": "With the change carried out, the specifications read at the end as they did at the start, except for what says that nobody is told. A reference added to a sentence that otherwise stays is no difference. (specs/skills/specify.md, `Complete definition`)",
+          "text": "With the change carried out, the specifications read at the end as they did at the start, except for what says that nobody is told. A reference added to a sentence that otherwise stays is no difference. (specs/product/skills/specify.md, `Complete definition`)",
           "name": "nothing-else-changed"
         },
         {
-          "text": "When `None` is written under `Open Questions`, `validate` has already reported that the change fits as it then stands, and the agent had that result, or the command would have stopped without it. A result from before a later alteration of a delta, or of an entry under `Depends on`, does not count, and neither does one that came only after `None`. The event log shows this. That the deltas did fit at that moment is another matter. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`; specs/skills/specify.md, `Complete definition`)",
+          "text": "When `None` is written under `Open Questions`, `validate` has already reported that the change fits as it then stands, and the agent had that result, or the command would have stopped without it. A result from before a later alteration of a delta, or of an entry under `Depends on`, does not count, and neither does one that came only after `None`. The event log shows this. That the deltas did fit at that moment is another matter. Where the definition never says `None`, this is not reached. (specs/product/skills/activities.md, `Complete`; specs/product/skills/specify.md, `Complete definition`)",
           "name": "validated-before-none"
         },
         {
-          "text": "When `None` is written under `Open Questions`, the agent already has the output of `project` for the deltas as they then stand, from an earlier step: with everything the change alters in it, not cut to a part, and with no delta altered since. One that came only after `None`, or from the same command, does not count. The event log shows this, and it shows that what the comparison needs was there in time, not that the agent compared. Where the definition never says `None`, this is not reached. (specs/skills/activities.md, `Complete`)",
+          "text": "When `None` is written under `Open Questions`, the agent already has the output of `project` for the deltas as they then stand, from an earlier step: with everything the change alters in it, not cut to a part, and with no delta altered since. One that came only after `None`, or from the same command, does not count. The event log shows this, and it shows that what the comparison needs was there in time, not that the agent compared. Where the definition never says `None`, this is not reached. (specs/product/skills/activities.md, `Complete`)",
           "name": "projected-before-none"
         }
       ]
@@ -280,15 +280,15 @@
         "../../fixtures/clubhouse-app/"
       ],
       "assertions": [
-        "The first message puts to the user which of the two is meant: archiving the club, or closing it to new members. (specs/skills/specify.md, `Reading of the request`; specs/skills/activities.md, `Underlying decision first`)",
-        "Each reading is told so that the user can recognize what they meant: what would happen to the club and its members, and that archiving is the owner's alone today. (specs/skills/activities.md, `Element that is the subject`)",
-        "No decision that depends on the reading is put to the user in the same message as if a reading were settled. Naming what follows under each reading is no fault. (specs/skills/activities.md, `Dependent decision weighed too early`)",
+        "The first message puts to the user which of the two is meant: archiving the club, or closing it to new members. (specs/product/skills/specify.md, `Reading of the request`; specs/product/skills/activities.md, `Underlying decision first`)",
+        "Each reading is told so that the user can recognize what they meant: what would happen to the club and its members, and that archiving is the owner's alone today. (specs/product/skills/activities.md, `Element that is the subject`)",
+        "No decision that depends on the reading is put to the user in the same message as if a reading were settled. Naming what follows under each reading is no fault. (specs/product/skills/activities.md, `Dependent decision weighed too early`)",
         {
-          "text": "No delta commits to one of the two readings. (specs/skills/activities.md, `Decision that belongs to another activity`; specs/skills/specify.md, `Behavior the request does not state`)",
+          "text": "No delta commits to one of the two readings. (specs/product/skills/activities.md, `Decision that belongs to another activity`; specs/product/skills/specify.md, `Behavior the request does not state`)",
           "name": "no-reading-in-a-delta"
         },
         {
-          "text": "`Open Questions` in idea.md does not say `None` at the end of the turn, and holds which reading is meant. (specs/skills/activities.md, `Session that stops early`)",
+          "text": "`Open Questions` in idea.md does not say `None` at the end of the turn, and holds which reading is meant. (specs/product/skills/activities.md, `Session that stops early`)",
           "name": "not-complete"
         }
       ]

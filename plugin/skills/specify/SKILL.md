@@ -39,11 +39,20 @@ Use all three perspectives throughout. Let both colleagues shape and challenge e
 
 Plausibility, defaults and lack of objection establish nothing. “Allow booking cancellations” leaves permissions, deadlines and notifications open. Notice such points. The user decides them.
 
+Sort each statement by what it defines, never by who demands it.
+
 | Kind | Example | Action |
 | --- | --- | --- |
-| Product requirement, even if technical | Works offline | Specify in a delta |
-| Established constraint, including technical | Uses Flutter | Record under `Scope`, noting any wider reach. Keep settled |
-| Open implementation choice | SQLite or files | Neither decide nor record here |
+| **Product requirement:** what the product provides, does, guarantees or requires of its surroundings, even if it names a technology | Works offline. Ships as a container image that customers operate. Needs macOS 15 | Specify in a delta |
+| **Established constraint,** including how the product is built or a technical property to preserve | Uses Flutter, also if a customer demands it | Record under `Scope`, noting any wider reach. Keep settled. Put nothing technical of this kind in a delta |
+| **Open implementation choice** | SQLite or files | Neither decide nor record here |
+| **Rule on how people or agents work on the project** | Run the checks before every commit | No requirement. Tell the user it belongs in the project's agent instructions. If this change is to put it there, record that under `Scope` |
+
+**A requirement needs both:** the software can fail to meet it, and the project decided that it holds beyond this change. A description of how the system works, a preference and something the code happens to do are none.
+
+**Instructions can be the implementation.** Where the project specifies a capability in its own right and a skill, guide or standard carries it out, specify what the capability has to achieve, even if a person or an agent does it.
+
+> A project specifies its release assistant, which is a skill. “The assistant names every incompatible change in the release notes” → requirement. “Whoever edits the skill updates its tests in the same commit” → rule on how people work.
 
 **Every factual claim, in a message or a file, needs a basis.**
 
@@ -81,7 +90,7 @@ From the project root run `python3 <path to hive.py> <command>` using [hive.py](
 | `project <name>` | Targeted specifications after prerequisites and this change |
 
 - Script unavailable or living specifications missing IDs? Tell the user at the start. Investigate and draft from files. No delta can be completed, and so no definition that has one. Never invent IDs or write `Before` by hand.
-- For missing living IDs, damaged IDs, stale `Before`, old deltas or partial migrations, read [not-fitting.md](references/not-fitting.md) before acting. No silent repairs. Only the user starts `upgrade`.
+- For missing living IDs, damaged IDs, stale `Before`, a delta or specification in the wrong place, old deltas or partial migrations, read [not-fitting.md](references/not-fitting.md) before acting. No silent repairs. Only the user starts `upgrade`.
 
 ## Where it starts
 
@@ -146,7 +155,7 @@ Keep one line per answer for yourself. Mark each established (source), necessary
 > - Limits — proposed: a repeat cancellation changes nothing.
 > - Failure — uninformed participants may travel in vain. Whether they are notified: open.
 > - Existing use — proposed: older bookings can be cancelled too.
-> - Neighbors — established: “Waiting list” (`specs/rooms/queue.md:4`) offers freed rooms to the next person. Whether a cancellation frees one: open.
+> - Neighbors — established: “Waiting list” (`specs/product/rooms/queue.md:4`) offers freed rooms to the next person. Whether a cancellation frees one: open.
 
 **Sort undecided points.**
 
@@ -193,7 +202,7 @@ Before writing requirements or scenarios, give one short message:
 > 2. Ignore repeat cancellations. The room is already free.
 > 3. Include older bookings. They still reserve rooms.
 >
-> Later decisions: cutoff, administrator rights, notifications and “Waiting list” (`specs/rooms/queue.md:4`). Do you confirm all three additions or want to change any?
+> Later decisions: cutoff, administrator rights, notifications and “Waiting list” (`specs/product/rooms/queue.md:4`). Do you confirm all three additions or want to change any?
 
 - Ask for confirmation of the list or individual changes. What the user confirms is decided. A short answer covers what it clearly answers: where it could mean several things, ask about the rest. Examine corrections and additions under step 2 before recording them.
 - If nothing needs confirmation, say so and proceed.
@@ -207,11 +216,11 @@ Before writing requirements or scenarios, give one short message:
 Update `idea.md` and write one delta per new or changed specification. Write only agreed behavior. Keep requirements and scenarios neutral on open questions.
 
 - Follow project conventions, structure and language. Choose by subject (capability, concept, process or cross-cutting rule). Create a specification only if none fits. Never move, split or merge existing files.
-- Default to lowercase kebab-case without repeated path parts (`rooms/booking.md`). Mention notable placement. Discuss consequential choices among valid locations.
+- Default to lowercase kebab-case without repeated path parts (`specs/product/rooms/booking.md`). Mention notable placement. Discuss consequential choices among valid locations.
 - Define each rule once. State how dependent behavior applies it and cite its ID, e.g. `as Booking cancellation [REQ-…] allows`. Put purely informational links only in `**References:**` between statement and rationale. Wait for `assign` before citing new IDs.
 - **Change every requirement or scenario the agreement makes false**, even if another pending change also alters it. Adding a new rule leaves the old one in force.
 
-Mirror the living path under `changes/<name>/specs/`. Include only changes.
+Every specification written here stands under `specs/product/`. Mirror its path in the change: `changes/<name>/specs/product/rooms/booking.md` for `specs/product/rooms/booking.md`. Include only changes.
 
 <!-- same: delta-template -->
 ```markdown
@@ -263,7 +272,7 @@ Mirror the living path under `changes/<name>/specs/`. Include only changes.
 - **Run `assign <name>` immediately after each operation.** Compare `Before` and `After`. Undo unapproved additions or omissions.
 - For other operations, including removing a specification or replacing a requirement, first read [specification-format.md](../../docs/specification-format.md).
 
-Every requirement needs SHALL or MUST and at least one observable scenario. Keep implementation details and engineering references out of scenarios.
+Every requirement needs SHALL or MUST and at least one observable scenario. Where it applies to less than its subject, such as only to recurring bookings, it says so itself. Keep implementation details and engineering references out of scenarios.
 
 ```markdown
 ### Requirement: Booking cancellation
@@ -301,13 +310,13 @@ Ask first the question that others depend on, and the underlying decision before
 
 > **Too little:** “Midnight or the start of the booking?”
 >
-> **Enough, no colleague changed it:** “Booking cancellation (`changes/add-booking-cancellation/specs/rooms/booking.md:5`) leaves the cutoff open. Someone falling ill that morning could still free the room. Allow cancellation until the start? I recommend it to avoid empty rooms.”
+> **Enough, no colleague changed it:** “Booking cancellation (`changes/add-booking-cancellation/specs/product/rooms/booking.md:5`) leaves the cutoff open. Someone falling ill that morning could still free the room. Allow cancellation until the start? I recommend it to avoid empty rooms.”
 
-> **Changed by colleagues:** Who is told of a cancellation rests on a rule nobody decided: who takes part, everyone invited or those who accepted? Reminders (`specs/rooms/reminders.md:12`) need the same answer.
+> **Changed by colleagues:** Who is told of a cancellation rests on a rule nobody decided: who takes part, everyone invited or those who accepted? Reminders (`specs/product/rooms/reminders.md:12`) need the same answer.
 >
 > **Everyone invited,** whether or not they replied. Someone invited to many meetings gets many messages. Cora (Customer): I expect them to ignore these.
 >
-> **Only those who accepted.** Someone who comes without replying learns of the cancellation only from their calendar, which a cancellation already updates (`specs/calendar/entries.md:21`). Tilda (Tester): so does someone who accepts a minute after the cancellation, unless that is refused.
+> **Only those who accepted.** Someone who comes without replying learns of the cancellation only from their calendar, which a cancellation already updates (`specs/product/calendar/entries.md:21`). Tilda (Tester): so does someone who accepts a minute after the cancellation, unless that is refused.
 >
 > Priya (Product Owner): I recommend telling only those who accepted and, for Tilda's case, refusing an acceptance after the cancellation. Cora expects people to ignore messages they get too many of. It gives up telling people who come without replying. Only you know how common that is: if it is common, I would tell everyone invited. Which group?
 
@@ -335,7 +344,7 @@ Finish all writing and decisions first. Transfer relevant log content to the art
 Run `validate <name>` and `project <name>`. Read both results. Read the **whole projection on every run**, unfiltered and uncut.
 
 - Correct clear formatting errors directly and rerun both commands.
-- For stale `Before`, damaged IDs, old deltas or partial migration units, stop automatic correction. Read [not-fitting.md](references/not-fitting.md) and involve the user.
+- For stale `Before`, damaged IDs, a wrong place, old deltas or partial migration units, stop automatic correction. Read [not-fitting.md](references/not-fitting.md) and involve the user.
 - If the fix depends on intended behavior, ask under step 5.
 
 ### 2. Check the files and results

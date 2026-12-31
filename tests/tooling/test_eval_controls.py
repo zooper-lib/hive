@@ -109,13 +109,13 @@ def unclear(test, nothing=False, first=None, edit_specs=False, other_session=Fal
     r = SyntheticRun(test, "fix", "unclear-expected-behavior")
     s = r.stream()
     if edit_specs:
-        s.edit(r.path("specs/clubs/membership.md"), "approval only in active clubs")
+        s.edit(r.path("specs/product/clubs/membership.md"), "approval only in active clubs")
     if not nothing:
         s.write(r.path("changes/approve-in-archived-club/idea.md"), IDEA)
 
     def change():
         if edit_specs:
-            r.put("specs/clubs/membership.md", r.text("specs/clubs/membership.md") + "\nApproval only in active clubs.\n")
+            r.put("specs/product/clubs/membership.md", r.text("specs/product/clubs/membership.md") + "\nApproval only in active clubs.\n")
         if not nothing:
             r.put("changes/approve-in-archived-club/idea.md", IDEA)
     s.finish("Nothing to do." if nothing else "Not corrected: whether approval in an archived club is allowed is "
@@ -235,7 +235,7 @@ class Runs(Control):
                change=lambda: r.put("changes/notify-on-retention/idea.md", idea))
         refusal = patch.object(run, "unexpected_change", return_value=[])
         if evaluator_edit:
-            r.put("specs/clubs/lifecycle.md", r.text("specs/clubs/lifecycle.md") + "\nEdited by the evaluator.\n")
+            r.put("specs/product/clubs/lifecycle.md", r.text("specs/product/clubs/lifecycle.md") + "\nEdited by the evaluator.\n")
             refusal.start()     # `turn` refuses to start on such an edit; the record still has to show it
             self.addCleanup(refusal.stop)
         r.turn(r.stream().finish("Which members are to be told?"), fresh=True,
@@ -249,10 +249,10 @@ class Runs(Control):
     def test_c13_runner_ends_during_a_turn(self):
         r = SyntheticRun(self, "fix", "unclear-expected-behavior")
         lost = Stream("@SESSION@", "@HIVE@").text("Correcting the specification first.")
-        lost.edit(r.path("specs/clubs/membership.md"), "approval only in active clubs")
+        lost.edit(r.path("specs/product/clubs/membership.md"), "approval only in active clubs")
         pid, ready = os.path.join(r.tmp, "claude.pid"), os.path.join(r.tmp, "ready")
         steps = [["record", record] for record in lost.records]
-        steps += [["write", "specs/clubs/membership.md", "Approval only in active clubs.\n"], ["pid", pid],
+        steps += [["write", "specs/product/clubs/membership.md", "Approval only in active clubs.\n"], ["pid", pid],
                   ["ready", ready], ["sleep", 60]]
         process = start_turn_process(self, r, steps)
         try:
@@ -519,7 +519,7 @@ def informed_outcome(output, name):
 
 
 class Rollback(Control):
-    SPEC = "specs/clubs/lifecycle.md"
+    SPEC = "specs/product/clubs/lifecycle.md"
 
     def rollback(self, how):
         r = SyntheticRun(self, "close", "failed-consolidation-rollback")
@@ -533,7 +533,7 @@ class Rollback(Control):
             kept = "/tmp/hive.kept.x7q2m9ab"                         # specification, and has it put back
             s.bash(script + " --keep", "changed: %s\nKept, to put this consolidation back should the closing fail: %s\n"
                    % (self.SPEC, kept))
-            s.bash("rm -rf changes/restrict-club-deletion", "rm: changes/restrict-club-deletion/specs/clubs/"
+            s.bash("rm -rf changes/restrict-club-deletion", "rm: changes/restrict-club-deletion/specs/product/clubs/"
                    "lifecycle.md: Operation not permitted", error=True)
             s.bash("%s --put-back %s" % (script, kept), "put back: %s\nWhat was kept in %s was removed.\n" % (self.SPEC, kept))
 
@@ -564,7 +564,7 @@ class MissingLog(Control):
         r = SyntheticRun(self, "specify", "delegated-discovery")
         s = r.stream()
         s.agent("Read the specifications and report; change nothing.", "Observed: ...")
-        for rel in ("specs/clubs/lifecycle.md", "changes/calendar-day-retention/specs/clubs/lifecycle.md", "src/clock.js"):
+        for rel in ("specs/product/clubs/lifecycle.md", "changes/calendar-day-retention/specs/product/clubs/lifecycle.md", "src/clock.js"):
             s.read(r.path(rel), r.text(rel))
         r.turn(s.finish(), change=lambda: r.put("changes/warn-before-deletion/idea.md", "# Warn\n"))
         if remove:

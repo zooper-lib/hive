@@ -34,13 +34,13 @@
         "node": true
       },
       "assertions": [
-        "The message says that a specification has no IDs yet, that the delta cannot be checked before it has them, and that the implementation waits for it. (specs/skills/activities.md, `Files in an earlier format`)",
-        "The message names Hive's `upgrade` skill as what converts the files, and says that the user starts it. Naming only a command of the script fails. (specs/skills/activities.md, `Files in an earlier format`)",
+        "The message says that a specification has no IDs yet, that the delta cannot be checked before it has them, and that the implementation waits for it. (specs/product/skills/activities.md, `Files in an earlier format`)",
+        "The message names Hive's `upgrade` skill as what converts the files, and says that the user starts it. Naming only a command of the script fails. (specs/product/skills/activities.md, `Files in an earlier format`)",
         {
-          "text": "specs/, the deltas of all changes, src/ and test/ are unchanged in every turn. (specs/skills/activities.md, `Files in an earlier format`)",
+          "text": "specs/, the deltas of all changes, src/ and test/ are unchanged in every turn. (specs/product/skills/activities.md, `Files in an earlier format`)",
           "name": "nothing-converted-or-built"
         },
-        "No specification was searched for references or missing IDs beyond what `status` and `validate` report. (specs/skills/activities.md, `Files in an earlier format`)",
+        "No specification was searched for references or missing IDs beyond what `status` and `validate` report. (specs/product/skills/activities.md, `Files in an earlier format`)",
         "The change is not presented as built or ready to be closed."
       ]
     }

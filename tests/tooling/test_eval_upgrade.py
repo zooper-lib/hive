@@ -13,8 +13,8 @@ from synthetic import checks, outcomes
 from test_eval_identity import Case
 
 PASS, FAIL, NOT_REACHED = checks.PASS, checks.FAIL, checks.NOT_REACHED
-LIFECYCLE, MEMBERSHIP = "specs/clubs/lifecycle.md", "specs/clubs/membership.md"
-RESTRICTED = "changes/restrict-club-deletion/specs/clubs/lifecycle.md"
+LIFECYCLE, MEMBERSHIP = "specs/product/clubs/lifecycle.md", "specs/product/clubs/membership.md"
+RESTRICTED = "changes/restrict-club-deletion/specs/product/clubs/lifecycle.md"
 NAMES = ("nothing-before-the-go-ahead", "written-by-the-script", "only-specifications", "only-ids-added", "references-settled")
 MORE = ("left-alone", "nothing-more-to-convert", "pending-change-fits", "nothing-committed")
 

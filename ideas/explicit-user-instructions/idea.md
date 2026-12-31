@@ -2,7 +2,7 @@
 
 ## What and why
 
-What an activity does with an explicit instruction of the user about how to work is not specified. Nothing says, for example, whether `implement` has to delegate a task to a subagent when the user asks for it. The specifications answer this for personas only (`User steers who takes part` in `specs/skills/activities.md`). The owner wants it decided in a change of its own, for all activities (2026-12-19).
+What an activity does with an explicit instruction of the user about how to work is not specified. Nothing says, for example, whether `implement` has to delegate a task to a subagent when the user asks for it. The specifications answer this for personas only (`User steers who takes part` in `specs/product/skills/activities.md`). The owner wants it decided in a change of its own, for all activities (2026-12-19).
 
 ## What was found
 

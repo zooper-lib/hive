@@ -2169,8 +2169,8 @@ plugin/skills/implement/SKILL.md
 plugin/skills/bootstrap/SKILL.md
 plugin/skills/migrate/SKILL.md
 plugin/scripts/hive.py
-specs/tooling/specification-tooling.md
-specs/skills/activities.md
+specs/product/tooling/specification-tooling.md
+specs/product/skills/activities.md
 ```
 
 Historical decisions D14, D23, D27, and D67 are particularly relevant.

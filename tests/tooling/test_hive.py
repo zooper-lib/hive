@@ -1,6 +1,6 @@
 """Tests of plugin/scripts/hive.py. Run: python3 -m unittest discover tests/tooling
 
-Each class names the requirement of specs/tooling/specification-tooling.md it shows.
+Each class names the requirement of specs/product/tooling/specification-tooling.md it shows.
 """
 
 import contextlib
@@ -26,8 +26,8 @@ spec = importlib.util.spec_from_file_location("hive", SCRIPT)
 hive = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hive)
 
-CAP = "clubs/lifecycle.md"
-OTHER = "other.md"
+CAP = "product/clubs/lifecycle.md"
+OTHER = "product/other.md"
 
 
 def ident(kind, n):
@@ -334,7 +334,7 @@ class WritingFiles(Case):
         self.living()
         self.write("changes/c/idea.md", idea())
         for n, name in enumerate(("a", "b", "c")):
-            self.write("changes/c/specs/new/%s.md" % name, new_spec(200 + 10 * n, "New " + name))
+            self.write("changes/c/specs/product/new/%s.md" % name, new_spec(200 + 10 * n, "New " + name))
 
     def fail_at(self, call, act, function="replace"):
         real, calls = getattr(os, function), []
@@ -358,7 +358,7 @@ class WritingFiles(Case):
         self.assertIn(says, out)
         self.assertIn("put back", out)
         self.assertEqual(self.tree(), before)       # a .hive-*.tmp would be in the tree
-        self.assertFalse(self.exists("specs/new"))
+        self.assertFalse(self.exists("specs/product/new"))
 
     def test_ordinary_error(self):
         self.three()
@@ -389,10 +389,10 @@ class WritingFiles(Case):
     def test_every_new_text_is_written_before_the_first_file_is_put_in_place(self):
         self.three()
         seen = []
-        self.fail_at(1, lambda: seen.extend(n for n in os.listdir(os.path.join(self.root, "specs", "new"))))
+        self.fail_at(1, lambda: seen.extend(n for n in os.listdir(os.path.join(self.root, "specs", "product", "new"))))
         self.assertEqual(self.run_tool("consolidate", "c")[0], 0)
         self.assertEqual(len([n for n in seen if n.startswith(".hive-") and n.endswith(".tmp")]), 3)
-        self.assertEqual(sorted(os.listdir(os.path.join(self.root, "specs", "new"))), ["a.md", "b.md", "c.md"])
+        self.assertEqual(sorted(os.listdir(os.path.join(self.root, "specs", "product", "new"))), ["a.md", "b.md", "c.md"])
 
     def test_deletion_that_fails_puts_back_the_file_written_before(self):
         self.living()
@@ -521,7 +521,7 @@ The system SHALL y.
     def test_id_that_is_used_somewhere_is_not_assigned(self):
         self.living(LIVING.replace(" [REQ-000000000002]", ""))
         self.write("ideas/x/idea.md", "It named REQ-111111111111 once.\n")
-        self.write("changes/.x.hive-migrate/specs/a.md", "### Requirement: A [REQ-222222222222]\n")
+        self.write("changes/.x.hive-migrate/specs/product/a.md", "### Requirement: A [REQ-222222222222]\n")
         bodies = ["1" * 12, "2" * 12, "3" * 12]
         real = hive.random_body
         self.addCleanup(setattr, hive, "random_body", real)
@@ -613,9 +613,9 @@ class Operations(Case):
 
     def test_new_specification(self):
         self.living()
-        self.change("c", new_spec(200), cap="billing/fees.md")
+        self.change("c", new_spec(200), cap="product/billing/fees.md")
         self.fits()
-        self.assertEqual(self.projection("c", "billing/fees.md"), new_spec_file(200))
+        self.assertEqual(self.projection("c", "product/billing/fees.md"), new_spec_file(200))
 
     def test_title(self):
         self.gives(HEAD + op("## RENAMED Specification", 1, SPEC1, before="Club lifecycle", after="Clubs"),
@@ -743,14 +743,14 @@ class Operations(Case):
     def test_specification_that_was_moved(self):
         self.living()
         self.change("c", HEAD + modified(restate()))
-        os.rename(os.path.join(self.root, "specs", CAP), os.path.join(self.root, "specs", "moved.md"))
+        os.rename(os.path.join(self.root, "specs", CAP), os.path.join(self.root, "specs", "product", "moved.md"))
         out = self.fits()
-        self.assertIn("note: the specification stands at specs/moved.md now", out)
-        self.assertIn("specs/moved.md", self.run_tool("project", "c")[1].split("\n")[0])
+        self.assertIn("note: the specification stands at specs/product/moved.md now", out)
+        self.assertIn("specs/product/moved.md", self.run_tool("project", "c")[1].split("\n")[0])
         code, out = self.run_tool("consolidate", "c")
         self.assertEqual(code, 0)
-        self.assertIn("specs/moved.md", out)
-        self.assertIn("delete an archived club", self.read("specs/moved.md"))
+        self.assertIn("specs/product/moved.md", out)
+        self.assertIn("delete an archived club", self.read("specs/product/moved.md"))
         self.assertFalse(self.exists("specs/" + CAP))
 
     def test_nothing_of_the_delta_stays_in_specs(self):
@@ -849,11 +849,11 @@ class NotInThePresentFormat(Case):
         self.change("c", RESTORATION)
         self.change("d", DRAFT)
         for command in self.COMMANDS:
-            out = self.refuses(command, "c", says=("specs/other.md: 1 without an ID", "Hive's `upgrade` skill converts them"))
+            out = self.refuses(command, "c", says=("specs/product/other.md: 1 without an ID", "Hive's `upgrade` skill converts them"))
             self.assertNotIn("assign --living", out)
             self.assertNotIn(CAP, out)
         for command in (("assign", "d"), ("assign", "c", "--renew", ident("DELTA", 101))):
-            self.refuses(*command, says="specs/other.md: 1 without an ID")
+            self.refuses(*command, says="specs/product/other.md: 1 without an ID")
 
     def test_damaged_id_does_not_hold_up_a_change_that_does_not_use_it(self):
         self.living(other=OTHER_SPEC.replace("[SCN-000000000009]", "[SCN-00000000009]"))
@@ -916,9 +916,9 @@ class Validation(Case):
     def test_identity_that_is_not_unique(self):
         twice = OTHER_SPEC.replace("[SCN-000000000009]", "[SCN-000000000002]")
         delta = HEAD + modified(DELETION, op("#### RENAMED Scenario: Owner deletes a club", 1, SCN2, before="Owner deletes a club", after="Gone"))
-        self.rejects(delta, "more than one element", "scenario 'Owner deletes a club' [SCN-000000000002] in specs/clubs/lifecycle.md",
-                     "scenario 'Case' [SCN-000000000002] in specs/other.md", other=twice)
-        self.rejects(RESTORATION.replace("SCN-000000000101", "SCN-000000000009"), "already established", "'Case' [SCN-000000000009] in specs/other.md")
+        self.rejects(delta, "more than one element", "scenario 'Owner deletes a club' [SCN-000000000002] in specs/product/clubs/lifecycle.md",
+                     "scenario 'Case' [SCN-000000000002] in specs/product/other.md", other=twice)
+        self.rejects(RESTORATION.replace("SCN-000000000101", "SCN-000000000009"), "already established", "'Case' [SCN-000000000009] in specs/product/other.md")
         self.rejects(HEAD + modified(restate(1), op("#### RENAMED Scenario: Owner deletes a club", 1, SCN2, before="Owner deletes a club", after="Gone")),
                      "'DELTA-000000000001' is the ID of more than one operation", count=2)
 
@@ -1014,14 +1014,14 @@ class Validation(Case):
     def test_same_content_in_two_deltas_of_the_change(self):
         self.living()
         self.change("c", HEAD + modified(restate(1)))
-        self.write("changes/c/specs/copy.md", HEAD + modified(restate(2)))
+        self.write("changes/c/specs/product/copy.md", HEAD + modified(restate(2)))
         self.refuses("validate", "c", says="alter the same content: the statement of")
 
     def test_place_that_is_taken(self):
-        self.rejects(new_spec(200), "a specification stands at specs/clubs/lifecycle.md already: 'Club lifecycle' [SPEC-000000000001]")
+        self.rejects(new_spec(200), "a specification stands at specs/product/clubs/lifecycle.md already: 'Club lifecycle' [SPEC-000000000001]")
 
     def test_new_specification_takes_only_additions(self):
-        self.rejects(new_spec(200) + "\n" + modified(restate()), "only '## ADDED Requirements' is possible", cap="new.md")
+        self.rejects(new_spec(200) + "\n" + modified(restate()), "only '## ADDED Requirements' is possible", cap="product/new.md")
 
     LIST = "**References:**\n- [REQ-000000000009]"
 
@@ -1053,6 +1053,222 @@ class Validation(Case):
         self.change("c", HEAD + modified(restate()))
         self.fits()
         self.refuses("validate", says=("specs/" + CAP, "scenario 'Owner archives an active club'", "list stands in the scenario"))
+
+
+class Kinds(Case):
+    """The kind of intent a path says. Requirements: Validation of a delta (Delta outside both collections, Specification
+    that was moved, Delta and target in different collections, Target outside both collections), Running a command (What
+    identifies things) and Checking the whole collection (Specification without a kind). Each test has a tree that fits
+    and one that does not."""
+
+    CHANGED = HEAD + modified(restate())
+    NO_KIND = ("clubs/lifecycle.md", "lifecycle.md", "x/product/y.md", "x/technical/y.md", "product.md", "products/y.md")
+
+    def at(self, cap, text=LIVING):
+        """The only living specification, at this path below specs/."""
+        shutil.rmtree(os.path.join(self.root, "specs"), True)
+        self.write("specs/" + cap, text)
+
+    def delta(self, cap, text):
+        """The only delta of the change, at this path below its specs/."""
+        shutil.rmtree(os.path.join(self.root, "changes"), True)
+        self.change("c", text, cap=cap)
+
+    def problems(self, out):
+        return len(re.findall(r"^  - ", out, re.M))
+
+    def test_new_specification_outside_both_collections(self):
+        self.living()
+        for cap in ("product/fees.md", "technical/fees.md", "product/x/technical/y.md", "technical/product/y.md"):
+            with self.subTest(cap):
+                self.delta(cap, new_spec(200))
+                self.fits()
+        for cap in self.NO_KIND:
+            with self.subTest(cap):
+                self.delta(cap, new_spec(200))
+                out = self.refuses("validate", "c", says=("changes/c/specs/%s" % cap, "outside specs/product/ and specs/technical/",
+                                                          "Nothing is moved"))
+                self.assertEqual(self.problems(out), 1, out)
+                self.refuses("consolidate", "c", says="Not consolidated")
+
+    def test_delta_for_an_existing_specification_outside_both_collections(self):
+        self.living()
+        self.delta(CAP, self.CHANGED)
+        self.fits()
+        for cap in self.NO_KIND:
+            with self.subTest(cap):
+                self.delta(cap, self.CHANGED)
+                out = self.refuses("validate", "c", says=("changes/c/specs/%s" % cap, "outside specs/product/ and specs/technical/"))
+                self.assertEqual(self.problems(out), 1, out)
+
+    def test_target_outside_both_collections(self):
+        for cap in self.NO_KIND:
+            with self.subTest(cap):
+                self.at(cap)
+                self.delta(CAP, self.CHANGED)
+                out = self.refuses("validate", "c", says=("its specification stands at specs/%s" % cap, "without a kind",
+                                                          "Nothing is moved"))
+                self.assertEqual(self.problems(out), 1, out)
+                self.refuses("consolidate", "c", says="Not consolidated")
+
+    def test_delta_and_target_in_different_collections(self):
+        product, technical = "product/clubs/lifecycle.md", "technical/clubs/lifecycle.md"
+        for living, delta in ((product, technical), (technical, product), ("technical/x/product/y.md", "product/x/technical/y.md")):
+            with self.subTest(living):
+                self.at(living)
+                self.delta(living, self.CHANGED)
+                self.fits()
+                self.delta(delta, self.CHANGED)
+                out = self.refuses("validate", "c", says=(
+                    "changes/c/specs/%s says %s intent" % (delta, delta.split("/")[0]),
+                    "specs/%s says %s intent" % (living, living.split("/")[0]), "nothing is moved"))
+                self.assertEqual(self.problems(out), 1, out)
+                self.refuses("consolidate", "c", says="Not consolidated")
+
+    def test_specification_moved_within_its_collection(self):
+        for living, delta in (("technical/a/b.md", "technical/c.md"), ("product/x/technical/y.md", "product/y.md")):
+            with self.subTest(living):
+                self.at(living)
+                self.delta(delta, self.CHANGED)
+                self.assertIn("note: the specification stands at specs/%s now" % living, self.fits())
+        self.delta("technical/y.md", self.CHANGED)
+        self.assertNotIn("note:", self.refuses("validate", "c"))
+
+    def test_the_whole_collection_reports_a_specification_without_a_kind(self):
+        self.living()
+        self.change("c", RESTORATION)
+        self.fits("validate")
+        for cap in self.NO_KIND:
+            with self.subTest(cap):
+                self.living()
+                self.write("specs/" + cap, OTHER_SPEC.replace("000000000009", "000000000008"))
+                out = self.refuses("validate", says=("specs/%s: " % cap, "without a kind", "Nothing is moved", "1 fault(s) in 1 place(s)"))
+                self.assertNotIn("changes/c", out)
+                self.fits("validate", "c")          # it holds up no change that does not concern it
+                self.assertEqual(self.run_tool("consolidate", "c")[0], 0)
+                self.assertEqual(self.read("specs/" + CAP), RESTORED)
+                os.remove(os.path.join(self.root, "specs", cap))
+
+    def test_one_delta_in_a_wrong_place_keeps_the_whole_change_from_being_consolidated(self):
+        self.living()
+        self.change("c", RESTORATION)
+        self.write("changes/c/specs/fees.md", new_spec(200))
+        out = self.refuses("consolidate", "c", says=("Not consolidated", "changes/c/specs/fees.md"))
+        self.assertFalse(self.exists("specs/fees.md"), out)
+        self.write("changes/c/specs/product/fees.md", new_spec(200))
+        os.remove(os.path.join(self.root, "changes/c/specs/fees.md"))
+        self.assertEqual(self.run_tool("consolidate", "c")[0], 0)
+
+    def test_the_first_technical_specification_creates_its_collection(self):
+        self.living()
+        self.assertFalse(self.exists("specs/technical"))
+        self.change("c", new_spec(200), cap="technical/storage/notes.md")
+        self.assertEqual(self.run_tool("consolidate", "c")[0], 0)
+        self.assertEqual(self.read("specs/technical/storage/notes.md"), new_spec_file(200))
+        shutil.rmtree(os.path.join(self.root, "changes"))
+        self.fits("validate")
+
+    def test_a_draft_outside_both_collections_is_completed_and_reported(self):
+        self.living()
+        draft = "# Fees\n\n## Purpose\nWhat it costs.\n\n" + Assigning.ADDS % "Fee"
+        self.delta("fees.md", draft)
+        before = self.tree()
+        status, out = self.run_tool("assign", "c")
+        self.assertEqual(status, 1, out)
+        for text in ("completed: changes/c/specs/fees.md", "are complete and do not fit yet", "outside specs/product/ and specs/technical/"):
+            self.assertIn(text, out)
+        self.assertEqual({p for p, h in self.tree().items() if before.get(p) != h}, {"changes/c/specs/fees.md"})
+        self.assertRegex(self.read("changes/c/specs/fees.md"), r"\*\*Creates:\*\* SPEC-\w{12}")
+        self.delta("product/fees.md", draft)
+        self.assertEqual(self.run_tool("assign", "c")[0], 0)
+
+    def test_a_draft_at_the_path_of_the_earlier_layout_is_not_completed(self):
+        self.living()
+        self.delta("clubs/lifecycle.md", DRAFT)
+        self.refuses("assign", "c", says=("no file was changed", "there is no specification at specs/clubs/lifecycle.md"))
+        self.delta(CAP, DRAFT)
+        self.assertEqual(self.run_tool("assign", "c")[0], 0)
+
+
+class ReferencesAcrossTheKinds(Case):
+    """Reference from a product specification to a technical one, of the requirements Validation of a delta and Checking
+    the whole collection. `Other` is a technical specification here, and `Club lifecycle` a product specification."""
+
+    TECHNICAL = "technical/other.md"
+    ELEMENTS = (ident("SPEC", 9), ident("REQ", 9), ident("SCN", 9))
+
+    def setUp(self):
+        super().setUp()
+        self.living(other=None)
+        self.write("specs/" + self.TECHNICAL, OTHER_SPEC)
+
+    def refused(self, delta, *says, cap=CAP, count=1):
+        self.change("c", delta, cap=cap)
+        out = self.refuses("validate", "c", says=("a product specification does not refer to a technical one",) + says)
+        self.assertEqual(len(re.findall(r"^  - ", out, re.M)), count, out)
+        self.refuses("consolidate", "c", says="Not consolidated")
+
+    def test_what_a_product_delta_adds_or_rewrites(self):
+        steps = "- **WHEN** x\n- **THEN** y as [%s] says\n"
+        for element in self.ELEMENTS:
+            for delta, n in ((modified(restate(after="It SHALL x as [%s] says." % element)), 1),
+                             (modified(restate(after="It SHALL x.\n\n**References:**\n- Rule [%s]" % element)), 1),
+                             (modified(op("#### MODIFIED Rationale", 2, REQ2, before="A club belongs to the people who run it.",
+                                          after="As [%s] has it." % element)), 2),
+                             (modified(op("#### ADDED Scenario: More", 3, creates=ident("SCN", 103), body=steps % element)), 3)):
+                if "ADDED" in delta or "Rationale" in delta:
+                    delta = delta.replace("## MODIFIED Requirements\n\n", "## MODIFIED Requirements\n\n### Requirement: Club deletion [%s]\n\n" % REQ2)
+                with self.subTest(element, n=n):
+                    self.refused(HEAD + delta, "[%s]" % ident("DELTA", n), "[%s] in specs/technical/other.md" % element)
+        shutil.rmtree(os.path.join(self.root, "changes"))
+        self.refused(new_spec(200, text="The system SHALL x as [%s] says." % ident("REQ", 9)), cap="product/fees.md")
+
+    def test_technical_element_the_same_change_introduces(self):
+        self.write("changes/c/specs/technical/storage.md", new_spec(200, "Storage"))
+        self.change("c", HEAD + modified(restate(after="It SHALL x as [%s] says." % ident("REQ", 200))))
+        out = self.refuses("validate", "c", says=("[%s]" % ident("DELTA", 1), "[%s] in specs/technical/storage.md" % ident("REQ", 200)))
+        self.assertIn("specs/technical/storage.md: fits", out)
+
+    def test_from_technical_to_product_and_within_a_kind(self):
+        self.write("specs/product/third.md", OTHER_SPEC.replace("000000000009", "000000000008"))
+        for cap, element in (("technical/storage.md", REQ1), ("technical/storage.md", ident("REQ", 9)), ("product/fees.md", REQ1),
+                             ("product/fees.md", ident("REQ", 8))):
+            with self.subTest(cap, element=element):
+                shutil.rmtree(os.path.join(self.root, "changes"), True)
+                self.change("c", new_spec(200, text="The system SHALL x as [%s] says." % element), cap=cap)
+                self.fits()
+        self.change("c", "# Other [%s]\n\n" % ident("SPEC", 9) + modified(op(
+            "### Requirement: Rule", 1, ident("REQ", 9), before="The system SHALL do x.", after="It SHALL x as [%s] says." % REQ1)),
+            cap=self.TECHNICAL)
+        self.write("changes/c/specs/product/fees.md", new_spec(200))
+        self.fits()
+
+    def test_reason_of_a_removal(self):
+        removal = HEAD + "## REMOVED Requirements\n\n" + op(
+            "### Requirement: Club deletion", 1, REQ2, before=LIVING.split(DELETION.strip() + "\n")[1], reason="[%s] takes its place.")
+        self.change("c", removal % ident("REQ", 9))
+        self.fits()
+        self.change("c", removal % ident("REQ", 77))
+        self.refuses("validate", "c", says="'%s' leads to nothing" % ident("REQ", 77))
+
+    def test_reference_that_stood_there_before(self):
+        refers = LIVING.replace("**Rationale:** A club belongs to the people who run it.", "**Rationale:** As [%s] has it." % ident("REQ", 9))
+        self.assertNotEqual(refers, LIVING)
+        self.living(refers, other=None)
+        self.change("c", HEAD + modified(restate()))
+        self.fits()
+        self.refuses("validate", says=("specs/%s: rationale of requirement 'Club deletion' [%s]" % (CAP, REQ2),
+                                       "'Rule' [%s] in specs/technical/other.md" % ident("REQ", 9), "1 fault(s) in 1 place(s)"))
+
+    def test_the_whole_collection(self):
+        self.fits("validate")
+        self.write("specs/" + self.TECHNICAL, OTHER_SPEC.replace("do x.", "do x as [%s] says." % REQ1))
+        self.fits("validate")
+        for element in self.ELEMENTS:
+            with self.subTest(element):
+                self.living(LIVING.replace("How a club is archived", "As [%s] has it, how a club is archived" % element), other=None)
+                self.refuses("validate", says=("specs/%s: the Purpose" % CAP, "[%s] in specs/technical/other.md" % element,
+                                               "a product specification does not refer to a technical one", "1 fault(s)"))
 
 
 class ProjectedState(Case):
@@ -1169,15 +1385,15 @@ class References(Case):
     def test_id_inside_a_starting_point(self):
         statement = "The system SHALL x as [REQ-000000000077] says.\n"
         self.judge(HEAD + modified(restate(before=statement, after="It SHALL x.")), living=LIVING.replace(STATEMENT, statement), fits=True)
-        self.assertIn("REFERRED TO IN\n  specs/clubs/lifecycle.md: statement of requirement 'Club deletion' [REQ-000000000002]\n\n",
+        self.assertIn("REFERRED TO IN\n  specs/product/clubs/lifecycle.md: statement of requirement 'Club deletion' [REQ-000000000002]\n\n",
                       self.run_tool("related", ident("REQ", 77))[1])
 
     def test_reference_that_is_not_valid(self):
         for value, said in (("REQ-00000000009", "not a well-formed ID"), ("DELTA-000000000001", "the ID of an operation")):
             self.judge(HEAD + modified(restate(after="It SHALL x as [%s] says." % value)), said)
-        self.write("specs/copy.md", OTHER_SPEC.replace("SPEC-000000000009", "SPEC-000000000008").replace("SCN-000000000009", "SCN-000000000008"))
-        self.judge(HEAD + modified(restate(after="It SHALL x as [REQ-000000000009] says.")), "more than one element", "in specs/other.md", "in specs/copy.md")
-        os.remove(os.path.join(self.root, "specs", "copy.md"))
+        self.write("specs/product/copy.md", OTHER_SPEC.replace("SPEC-000000000009", "SPEC-000000000008").replace("SCN-000000000009", "SCN-000000000008"))
+        self.judge(HEAD + modified(restate(after="It SHALL x as [REQ-000000000009] says.")), "more than one element", "in specs/product/other.md", "in specs/product/copy.md")
+        os.remove(os.path.join(self.root, "specs", "product", "copy.md"))
         self.judge(HEAD + modified(restate(after="It SHALL x as [SCN-000000000008] says.")), "of the wrong kind for the element that holds it",
                    other=OTHER_SPEC.replace("[REQ-000000000009]", "[SCN-000000000008]"))
 
@@ -1202,7 +1418,7 @@ class References(Case):
     def test_reference_that_stays_and_leads_to_something_removed(self):
         other = OTHER_SPEC.replace("SHALL do x.", "SHALL do x as [REQ-000000000002] says.")
         self.judge(HEAD + self.REMOVAL % "x", "the change removes requirement 'Club deletion' [REQ-000000000002]",
-                   "specs/other.md still refers to it: statement of requirement 'Rule' [REQ-000000000009]", other=other)
+                   "specs/product/other.md still refers to it: statement of requirement 'Rule' [REQ-000000000009]", other=other)
         self.refuses("consolidate", "c")
         # The same change settles it.
         self.write("changes/c/specs/" + OTHER, "# Other [SPEC-000000000009]\n\n" + modified(op(
@@ -1222,10 +1438,10 @@ class References(Case):
         out = self.fits("related", ident("REQ", 9))
         head, rest = out.split("\nREFERRED TO IN\n")
         to, frm = rest.split("\nREFERS TO\n")
-        self.assertEqual(head, "requirement 'Rule' [REQ-000000000009] in specs/other.md\n")
-        self.assertEqual(to, "  specs/clubs/lifecycle.md: rationale of requirement 'Club deletion' [REQ-000000000002]\n"
-                             "  changes/c/specs/clubs/lifecycle.md: statement of MODIFIED requirement 'Club archiving' [DELTA-000000000001]\n")
-        self.assertIn("  requirement 'Club archiving' [REQ-000000000001] in specs/clubs/lifecycle.md  (specs/other.md: scenario of scenario 'Case'", frm)
+        self.assertEqual(head, "requirement 'Rule' [REQ-000000000009] in specs/product/other.md\n")
+        self.assertEqual(to, "  specs/product/clubs/lifecycle.md: rationale of requirement 'Club deletion' [REQ-000000000002]\n"
+                             "  changes/c/specs/product/clubs/lifecycle.md: statement of MODIFIED requirement 'Club archiving' [DELTA-000000000001]\n")
+        self.assertIn("  requirement 'Club archiving' [REQ-000000000001] in specs/product/clubs/lifecycle.md  (specs/product/other.md: scenario of scenario 'Case'", frm)
         self.assertIn("changes/c/design.md:3  | Built on REQ-000000000009.", frm)
         self.assertIn("no pending change holds", self.run_tool("related", ident("REQ", 77))[1])
         self.assertIn("introduced by ADDED requirement 'Club restoration'", (self.change("d", RESTORATION), self.fits("related", ident("REQ", 101)))[1])
@@ -1259,10 +1475,10 @@ class Consolidation(Case):
         self.refuses("consolidate", "c", says="Nothing was changed")
 
     def test_new_and_removed_specification(self):
-        self.change("c", new_spec(200), cap="billing/fees.md")
+        self.change("c", new_spec(200), cap="product/billing/fees.md")
         self.write("changes/c/specs/" + OTHER, REMOVE_OTHER)
         self.assertEqual(self.run_tool("consolidate", "c")[0], 0)
-        self.assertEqual(self.read("specs/billing/fees.md"), new_spec_file(200))
+        self.assertEqual(self.read("specs/product/billing/fees.md"), new_spec_file(200))
         self.assertFalse(self.exists("specs/" + OTHER))
 
     def test_dry_run_changes_nothing(self):
@@ -1270,9 +1486,9 @@ class Consolidation(Case):
         self.assertIn("would be changed: specs/" + CAP, self.fits("consolidate", "c", "--dry-run"))
 
     def test_identical_specification_at_the_path_is_refused_for_an_ordinary_change(self):
-        self.change("c", new_spec(200), cap="billing/fees.md")
-        self.write("specs/billing/fees.md", new_spec_file(200))
-        self.refuses("consolidate", "c", says="a specification stands at specs/billing/fees.md already")
+        self.change("c", new_spec(200), cap="product/billing/fees.md")
+        self.write("specs/product/billing/fees.md", new_spec_file(200))
+        self.refuses("consolidate", "c", says="a specification stands at specs/product/billing/fees.md already")
 
 
 class PuttingBack(Case):
@@ -1308,7 +1524,7 @@ hive.main(["--root", root, "consolidate", "c", "--put-back", folder])
         self.addCleanup(patcher.stop)
         self.living(self.noted(LIVING))
         self.change("c", RESTORATION)                                   # changes one specification,
-        self.write("changes/c/specs/billing/fees.md", new_spec(200))    # creates one,
+        self.write("changes/c/specs/product/billing/fees.md", new_spec(200))    # creates one,
         self.write("changes/c/specs/" + OTHER, REMOVE_OTHER)            # and deletes one
 
     def kept(self):
@@ -1330,9 +1546,9 @@ hive.main(["--root", root, "consolidate", "c", "--put-back", folder])
         folder = self.consolidated()
         after = self.tree()
         self.assertEqual({p for p in set(before) | set(after) if before.get(p) != after.get(p)},
-                         {"specs/" + CAP, "specs/billing/fees.md", "specs/" + OTHER})
+                         {"specs/" + CAP, "specs/product/billing/fees.md", "specs/" + OTHER})
         self.assertEqual(self.read("specs/" + CAP), self.noted(RESTORED))
-        self.assertEqual(self.read("specs/billing/fees.md"), new_spec_file(200))
+        self.assertEqual(self.read("specs/product/billing/fees.md"), new_spec_file(200))
         self.assertFalse(self.exists("specs/" + OTHER))
         self.assertFalse(folder.startswith(os.path.realpath(self.root) + os.sep))
 
@@ -1390,7 +1606,7 @@ hive.main(["--root", root, "consolidate", "c", "--put-back", folder])
         code, out = self.run_tool("consolidate", "c", "--put-back", folder)
         self.assertEqual(code, 0, out)
         self.assertEqual(self.tree(), before)                           # byte for byte, the line in no commit included
-        self.assertFalse(self.exists("specs/billing"), "the folder of the created specification stays")
+        self.assertFalse(self.exists("specs/product/billing"), "the folder of the created specification stays")
         self.assertEqual(self.kept(), [])
         self.assertIn("What was kept in %s was removed" % folder, out)
 
@@ -1399,16 +1615,16 @@ hive.main(["--root", root, "consolidate", "c", "--put-back", folder])
             self.write("specs/" + CAP, self.read("specs/" + CAP) + "\nWritten by somebody else since.\n")
 
         def gone():
-            os.remove(os.path.join(self.root, "specs", "billing", "fees.md"))
+            os.remove(os.path.join(self.root, "specs", "product", "billing", "fees.md"))
 
         def there_again():
             self.write("specs/" + OTHER, OTHER_SPEC)
-        for change, path in ((edited, CAP), (gone, "billing/fees.md"), (there_again, OTHER)):
+        for change, path in ((edited, CAP), (gone, "product/billing/fees.md"), (there_again, OTHER)):
             with self.subTest(path):
                 folder = self.consolidated()
                 change()
                 out = self.refuses("consolidate", "c", "--put-back", folder, says=("Not put back", "specs/" + path, folder))
-                for other in {CAP, "billing/fees.md", OTHER} - {path}:
+                for other in {CAP, "product/billing/fees.md", OTHER} - {path}:
                     self.assertNotIn("specs/" + other, out)
                 self.assertEqual(self.kept(), [folder])
                 shutil.rmtree(folder)
@@ -1426,7 +1642,7 @@ hive.main(["--root", root, "consolidate", "c", "--put-back", folder])
                 self.assertEqual(self.specs(), before)
                 self.assertEqual(self.kept(), [])
                 self.change("c", RESTORATION)
-                self.write("changes/c/specs/billing/fees.md", new_spec(200))
+                self.write("changes/c/specs/product/billing/fees.md", new_spec(200))
                 self.write("changes/c/specs/" + OTHER, REMOVE_OTHER)
         folder = self.consolidated()
         shutil.rmtree(os.path.join(self.root, "changes", "c", "specs"))
@@ -1448,7 +1664,7 @@ hive.main(["--root", root, "consolidate", "c", "--put-back", folder])
         self.refuses("consolidate", "c", "--put-back", folder, says=("Not put back", "Nothing was changed"))     # a second request
 
     def test_staging_directory_of_a_migration_unit(self):
-        self.write("changes/%s/specs/u/a.md" % UNIT, new_spec(600, "Part"))
+        self.write("changes/%s/specs/product/u/a.md" % UNIT, new_spec(600, "Part"))
         self.refuses("consolidate", UNIT, "--keep", says=("Not consolidated", "migration unit", "Nothing was changed"))
         self.assertEqual(self.kept(), [])
         folder = self.consolidated()
@@ -1535,13 +1751,13 @@ class Assigning(Case):
     def test_draft_with_every_row_is_completed(self):
         self.living()
         self.change("c", DRAFT)
-        self.write("changes/c/specs/billing/fees.md", without_ids(re.sub(r"\*\*Creates:\*\*.*\n", "", new_spec(200))))
+        self.write("changes/c/specs/product/billing/fees.md", without_ids(re.sub(r"\*\*Creates:\*\*.*\n", "", new_spec(200))))
         self.write("changes/c/specs/" + OTHER, "## REMOVED Specification\n**Reason:** gone\n\n## REMOVED Requirements\n\n### Requirement: Rule\n**Reason:** gone\n")
-        self.write("specs/third.md", OTHER_SPEC.replace("000000000009", "000000000008").replace("- **THEN** y\n", "- **THEN** y\n\n#### Scenario: More [SCN-000000000007]\n" + STEPS)
+        self.write("specs/product/third.md", OTHER_SPEC.replace("000000000009", "000000000008").replace("- **THEN** y\n", "- **THEN** y\n\n#### Scenario: More [SCN-000000000007]\n" + STEPS)
                    .replace("do x.\n", "do x.\n\n**Rationale:** Old.\n"))
         third = "## MODIFIED Requirements\n\n### Requirement: Rule\n\n#### REMOVED Rationale\n**Reason:** gone\n\n#### REMOVED Scenario: More\n**Reason:** gone\n"
-        self.write("changes/c/specs/third.md", third)
-        drafts = {cap: self.read("changes/c/specs/" + cap) for cap in (CAP, "billing/fees.md", OTHER, "third.md")}
+        self.write("changes/c/specs/product/third.md", third)
+        drafts = {cap: self.read("changes/c/specs/" + cap) for cap in (CAP, "product/billing/fees.md", OTHER, "product/third.md")}
         specs = {p: h for p, h in self.tree().items() if p.startswith("specs/")}
         code, out = self.run_tool("assign", "c")
         self.assertEqual(code, 0, out)
@@ -1550,7 +1766,7 @@ class Assigning(Case):
         for cap, draft in drafts.items():
             completed = self.read("changes/c/specs/" + cap)
             self.assertNotEqual(completed, draft)
-            title = [] if cap == "billing/fees.md" else [{CAP: "# Club lifecycle"}.get(cap, "# Other")]
+            title = [] if cap == "product/billing/fees.md" else [{CAP: "# Club lifecycle"}.get(cap, "# Other")]
             self.assertEqual(self.squeezed(self.filled_out(completed)), title + self.squeezed(draft), cap)
         completed = self.read("changes/c/specs/" + CAP)
         for expected in ("# Club lifecycle [SPEC-000000000001]\n\n## RENAMED Specification [DELTA-", "**Target:** SPEC-000000000001\n\n**Before:** Club lifecycle\n\n**After:** Clubs",
@@ -1609,7 +1825,7 @@ class Assigning(Case):
         self.write("changes/c/specs/" + OTHER, "## RENAMED Requirements\n\n### Requirement: Rule\n**After:** Law\n\n"
                    "## REMOVED Requirements\n\n### Requirement: Nope\n**Reason:** x\n")
         self.refuses("assign", "c", says=("no file was changed", "changes/c/specs/%s, line 3: requirement 'Twice' could mean more than one" % CAP,
-                                          "changes/c/specs/other.md, line 8: requirement 'Nope' is not in specs/other.md"))
+                                          "changes/c/specs/product/other.md, line 8: requirement 'Nope' is not in specs/product/other.md"))
 
     def test_name_that_another_pending_change_introduces(self):
         self.living()
@@ -1623,7 +1839,7 @@ class Assigning(Case):
         self.change("c", rename)
         self.refuses("assign", "c", says="holds a malformed ID")
         self.living(LIVING, OTHER_SPEC.replace("[REQ-000000000009]", "[REQ-000000000002]"))
-        self.refuses("assign", "c", says=("more than one element", "in specs/other.md"))
+        self.refuses("assign", "c", says=("more than one element", "in specs/product/other.md"))
 
     def test_starting_point_comes_from_the_prerequisite(self):
         self.living()
@@ -1658,9 +1874,9 @@ class Assigning(Case):
         self.living()
         self.change("c", "# New\n\n## Purpose\nx\n\n" + self.ADDS % "New")
         self.refuses("assign", "c", says="a specification stands at specs/%s already" % CAP)
-        self.change("c", self.ADDS % "New", cap="nowhere.md")
+        self.change("c", self.ADDS % "New", cap="product/nowhere.md")
         os.remove(os.path.join(self.root, "changes/c/specs/" + CAP))
-        self.refuses("assign", "c", says="there is no specification at specs/nowhere.md")
+        self.refuses("assign", "c", says="there is no specification at specs/product/nowhere.md")
 
     def test_title_that_is_not_the_present_one(self):
         self.living()
@@ -1717,8 +1933,8 @@ class Assigning(Case):
             "the same content twice": (self.DELETION_DRAFT + steps + steps, "alter the same content"),
             "no scenario left": (self.DELETION_DRAFT + "#### REMOVED Scenario: Owner deletes a club\n**Reason:** x\n", "has no scenario left"),
             "incomplete removal": ("## REMOVED Specification\n**Reason:** x\n", "does not list requirement"),
-            "requirement twice in a new specification": (twice + (self.ADDS % "New").split("\n\n", 1)[1], "requirement 'New' exists more than once", "new.md"),
-            "scenario twice in a new specification": (twice + "#### Scenario: s\n" + STEPS, "scenario 's' exists more than once", "new.md"),
+            "requirement twice in a new specification": (twice + (self.ADDS % "New").split("\n\n", 1)[1], "requirement 'New' exists more than once", "product/new.md"),
+            "scenario twice in a new specification": (twice + "#### Scenario: s\n" + STEPS, "scenario 's' exists more than once", "product/new.md"),
             "fault that was there before": (self.DELETION_DRAFT + "#### ADDED Scenario: S\n" + STEPS, "unexpected heading '### Notes'", CAP, LIVING + "\n### Notes\nx\n"),
         }
         for what, (delta, says, *more) in remains.items():
@@ -1801,7 +2017,7 @@ class WholeCollection(Case):
         super().setUp()
         self.living()
         self.change("a", RESTORATION)
-        self.change("b", new_spec(200), cap="billing/fees.md")
+        self.change("b", new_spec(200), cap="product/billing/fees.md")
 
     def faults(self, *says, count=1):
         out = self.refuses("validate", says=says)
@@ -1813,38 +2029,38 @@ class WholeCollection(Case):
 
     def test_missing_id(self):
         self.living(other=OTHER_SPEC.replace(" [SCN-000000000009]", ""))
-        out = self.faults("specs/other.md", "scenario 'Case' of 'Rule'", "Waiting", "neither fitting nor not fitting: a, b")
+        out = self.faults("specs/product/other.md", "scenario 'Case' of 'Rule'", "Waiting", "neither fitting nor not fitting: a, b")
         self.assertNotIn("changes/", out)
         self.assertNotIn("specs/" + CAP, out)
 
     def test_earlier_format(self):
         self.living(other=without_ids(OTHER_SPEC))
-        self.change("b", NotInThePresentFormat.EARLIER["'**Reason**:'"], cap="billing/fees.md")
-        self.faults("specs/other.md: is in the earlier format", "changes/b/specs/billing/fees.md: it is written in the earlier format", count=2)
+        self.change("b", NotInThePresentFormat.EARLIER["'**Reason**:'"], cap="product/billing/fees.md")
+        self.faults("specs/product/other.md: is in the earlier format", "changes/b/specs/product/billing/fees.md: it is written in the earlier format", count=2)
         self.living()
         self.assertNotIn("upgrade", self.faults("earlier format", "Hive's `specify` skill defines the change again"))
 
     def test_reference_by_title_and_path(self):
-        self.living(other=OTHER_SPEC.replace("do x.", "do x as `Club deletion` in `specs/clubs/lifecycle.md` says.").replace(
-            "Something else.", "Something else, `Case` in `specs/other.md`.").replace("- **THEN** y", "- **THEN** `Rule`") + self.ANOTHER % "More")
-        out = self.faults("specs/other.md: a reference by title and path", "in line 9: `Club deletion` means requirement 'Club deletion' [REQ-000000000002]",
-                          "in line 4: `Case` with the path specs/other.md: its target cannot be resolved: 2 requirements or scenarios", count=2)
+        self.living(other=OTHER_SPEC.replace("do x.", "do x as `Club deletion` in `specs/product/clubs/lifecycle.md` says.").replace(
+            "Something else.", "Something else, `Case` in `specs/product/other.md`.").replace("- **THEN** y", "- **THEN** `Rule`") + self.ANOTHER % "More")
+        out = self.faults("specs/product/other.md: a reference by title and path", "in line 9: `Club deletion` means requirement 'Club deletion' [REQ-000000000002]",
+                          "in line 4: `Case` with the path specs/product/other.md: its target cannot be resolved: 2 requirements or scenarios", count=2)
         self.assertNotIn("`Rule`", out)
         self.assertIn("Hive's `upgrade` skill converts them", out)
 
     def test_damaged_ids(self):
         for bad in ("[REQ-00000000009]", "[SCN-000000000019]", "[000000000009]"):
             self.living(other=OTHER_SPEC.replace("[REQ-000000000009]", bad))
-            self.faults("specs/other.md: the heading of requirement 'Rule' holds", bad)
+            self.faults("specs/product/other.md: the heading of requirement 'Rule' holds", bad)
             self.fits("validate", "a")
 
     def test_two_elements_with_the_same_id(self):
         self.living(other=OTHER_SPEC.replace("[REQ-000000000009]", "[REQ-000000000002]"))
-        self.faults("'REQ-000000000002' is held by more than one element", "in specs/other.md", "in specs/" + CAP)
+        self.faults("'REQ-000000000002' is held by more than one element", "in specs/product/other.md", "in specs/" + CAP)
 
     def test_reference_to_nothing(self):
         self.living(other=OTHER_SPEC.replace("do x.", "do x [REQ-000000000077]."))
-        self.faults("specs/other.md: statement of requirement 'Rule' [REQ-000000000009]", "'REQ-000000000077' leads to nothing")
+        self.faults("specs/product/other.md: statement of requirement 'Rule' [REQ-000000000009]", "'REQ-000000000077' leads to nothing")
         self.living(other=OTHER_SPEC.replace("do x.", "do x [REQ-000000000101]."))
         self.faults("leads to nothing", "ADDED requirement 'Club restoration' [DELTA-000000000101] of the pending change 'a' introduces it")
 
@@ -1852,9 +2068,9 @@ class WholeCollection(Case):
 
     def test_name_that_exists_twice(self):
         self.living(other=OTHER_SPEC + self.ANOTHER % "Rule")
-        self.faults("specs/other.md: requirement 'Rule' exists more than once")
+        self.faults("specs/product/other.md: requirement 'Rule' exists more than once")
         self.living(other=OTHER_SPEC + "\n#### Scenario: Case [SCN-000000000011]\n" + STEPS)
-        self.faults("specs/other.md: requirement 'Rule': scenario 'Case' exists more than once")
+        self.faults("specs/product/other.md: requirement 'Rule': scenario 'Case' exists more than once")
 
     def test_same_name_elsewhere_is_no_fault(self):
         self.living(other=OTHER_SPEC + (self.ANOTHER % "Club deletion"))     # another specification, and another requirement for 'Case'
@@ -1862,9 +2078,9 @@ class WholeCollection(Case):
 
     def test_heading_that_is_out_of_place(self):
         self.living(other=OTHER_SPEC + "\n### Notes\nx\n")
-        self.faults("specs/other.md: unexpected heading '### Notes' among the requirements")
+        self.faults("specs/product/other.md: unexpected heading '### Notes' among the requirements")
         self.living(other=OTHER_SPEC + "\n#### Notes\nx\n")
-        self.faults("specs/other.md: requirement 'Rule", "unexpected heading '#### Notes'")
+        self.faults("specs/product/other.md: requirement 'Rule", "unexpected heading '#### Notes'")
 
     def test_further_section_and_code_block_are_not_out_of_place(self):
         for more in ("\n## Notes\n\n### More\nx\n", "\n```\n### Notes\n#### Notes\n```\n"):
@@ -1872,15 +2088,15 @@ class WholeCollection(Case):
             self.fits("validate")
 
     def test_pending_change_that_does_not_fit(self):
-        self.change("b", new_spec(200, text="The system SHALL x [REQ-000000000077]."), cap="billing/fees.md")
-        self.faults("changes/b/specs/billing/fees.md: ADDED requirement", "leads to nothing")
+        self.change("b", new_spec(200, text="The system SHALL x [REQ-000000000077]."), cap="product/billing/fees.md")
+        self.faults("changes/b/specs/product/billing/fees.md: ADDED requirement", "leads to nothing")
 
     def test_introduced_and_already_established(self):
-        self.write("specs/moved.md", new_spec_file(200))
-        self.faults("changes/b/specs/billing/fees.md: ", "'REQ-000000000200' is assigned to the requirement 'Fees rule' and is already established", "in specs/moved.md", count=3)
+        self.write("specs/product/moved.md", new_spec_file(200))
+        self.faults("changes/b/specs/product/billing/fees.md: ", "'REQ-000000000200' is assigned to the requirement 'Fees rule' and is already established", "in specs/product/moved.md", count=3)
 
     def test_introduced_by_two_changes(self):
-        self.change("b", new_spec(200).replace("SCN-000000000200", "SCN-000000000101"), cap="billing/fees.md")
+        self.change("b", new_spec(200).replace("SCN-000000000200", "SCN-000000000101"), cap="product/billing/fees.md")
         self.faults("'SCN-000000000101' is introduced more than once", "changes/a/", "changes/b/")
 
     def test_references_list_in_the_wrong_place(self):
@@ -1888,7 +2104,7 @@ class WholeCollection(Case):
                                 ("Something else.", "Something else.\n\n**References:**\n- [REQ-000000000001]", "the Purpose"),
                                 ("do x.", "do x.\n\n**Rationale:** z\n\n**References:** [REQ-000000000001]", "rationale of requirement 'Rule'")):
             self.living(other=OTHER_SPEC.replace(old, new))
-            self.faults("specs/other.md", place, "'**References:**' list stands in")
+            self.faults("specs/product/other.md", place, "'**References:**' list stands in")
 
 
 class RelatedChanges(Case):
@@ -1900,7 +2116,7 @@ class RelatedChanges(Case):
         self.living()
         self.change("first", RESTORATION + "\n" + modified(restate(), op("#### ADDED Scenario: Owner tries to delete", 2, creates=ident("SCN", 5), body=STEPS)))
         self.change("second", ProjectedState.DEPENDENT, depends=["first"])
-        self.change("purge", self.PURGE, cap="clubs/inactivity.md")
+        self.change("purge", self.PURGE, cap="product/clubs/inactivity.md")
         self.write("changes/purge/tasks.md", "# t\n\n## Tasks\n\n- [ ] 1. Reuse what CLUB DELETION does\n")
         self.write("changes/purge/hive-plan.log.md", "club deletion, club restoration\n")
         self.change("unrelated")
@@ -1970,19 +2186,19 @@ class RelatedChanges(Case):
                     cap=OTHER)
         out = self.run_tool("related", "first")[1]
         self.assertIn("unrelated\n  design.md:3  ID REQ-000000000002  | See REQ-000000000002.", out)
-        self.assertRegex(out, r"quoting\n  specs/other\.md:\d+  ID REQ-000000000002  \| > As \[REQ-000000000002\] says\.")
+        self.assertRegex(out, r"quoting\n  specs/product/other\.md:\d+  ID REQ-000000000002  \| > As \[REQ-000000000002\] says\.")
 
     def test_delta_of_the_same_specification_is_listed_by_line_only_for_a_term(self):
         self.project()
-        self.assertNotRegex(self.run_tool("related", "first")[1], r"specs/clubs/lifecycle\.md:\d+  ")
-        self.assertRegex(self.run_tool("related", "first", "--term", "member")[1], r"specs/clubs/lifecycle\.md:\d+  term 'member'")
+        self.assertNotRegex(self.run_tool("related", "first")[1], r"specs/product/clubs/lifecycle\.md:\d+  ")
+        self.assertRegex(self.run_tool("related", "first", "--term", "member")[1], r"specs/product/clubs/lifecycle\.md:\d+  term 'member'")
 
     def test_term_finds_a_change_for_another_specification(self):
         self.project()
         self.write("changes/purge/tasks.md", "# t\n")
         self.assertIn("purge", self.run_tool("related", "first")[1].split("NOT NAMED IN")[1])
         out = self.run_tool("related", "first", "--term", "DELET")[1]
-        self.assertRegex(out.split("NOT NAMED IN")[0], r"purge\n  specs/clubs/inactivity\.md:\d+  term 'DELET'  \| - \*\*THEN\*\* the club is deleted")
+        self.assertRegex(out.split("NOT NAMED IN")[0], r"purge\n  specs/product/clubs/inactivity\.md:\d+  term 'DELET'  \| - \*\*THEN\*\* the club is deleted")
 
     def test_search_without_a_change(self):
         self.project()
@@ -2119,17 +2335,17 @@ None
             out = self.fits(*command)
             self.assertIn("specs/%s: waits: specifications in specs/ lack IDs" % CAP, out)
             self.assertNotIn("fits", out.replace("Whether a delta fits is not said", ""))
-            self.assertIn("specs/other.md: 3 without an ID", out)
+            self.assertIn("specs/product/other.md: 3 without an ID", out)
 
     def test_references_by_title_and_path_are_counted(self):
-        self.living(other=OTHER_SPEC.replace("do x.", "do x as `Club deletion` in `specs/clubs/lifecycle.md` and `None` say, and `Club deletion`."))
-        self.change("c", HEAD + modified(restate(after="It SHALL x as `Rule` in `specs/other.md` says, and `Case` in `specs/other.md`.")))
+        self.living(other=OTHER_SPEC.replace("do x.", "do x as `Club deletion` in `specs/product/clubs/lifecycle.md` and `None` say, and `Club deletion`."))
+        self.change("c", HEAD + modified(restate(after="It SHALL x as `Rule` in `specs/product/other.md` says, and `Case` in `specs/product/other.md`.")))
         out = self.fits("status")
-        self.assertIn("  specs/other.md: 1\n  changes/c/specs/%s: 2\n" % CAP, out)
+        self.assertIn("  specs/product/other.md: 1\n  changes/c/specs/%s: 2\n" % CAP, out)
         self.assertIn("Hive's `upgrade` skill converts it", out)
         self.assertNotIn("line ", out)
         self.assertEqual(json.loads(self.fits("status", "--json"))["references_by_title_and_path"],
-                         {"specs/other.md": {"references": 1, "resolved": 1}, "changes/c/specs/" + CAP: {"references": 2, "resolved": 2}})
+                         {"specs/product/other.md": {"references": 1, "resolved": 1}, "changes/c/specs/" + CAP: {"references": 2, "resolved": 2}})
         self.living()
         self.change("c", RESTORATION)
         self.assertNotIn("BY TITLE", self.fits("status"))
@@ -2145,7 +2361,7 @@ None
         self.living()
         self.write("ideas/some-idea/idea.md", "# Idea\n\n## What and why\nx\n\n## Open Questions\n")
         self.change("first", RESTORATION)
-        self.change("other", new_spec(200), cap="clubs/other.md")
+        self.change("other", new_spec(200), cap="product/clubs/other.md")
 
     def test_one_change_and_json(self):
         self.two_changes()
@@ -2176,7 +2392,7 @@ class Earlier(Case):
     """A project whose texts name elements as they were named before elements had IDs."""
 
     def says(self, text, other=OTHER_SPEC, living=LIVING):
-        """The statement of `Rule` in specs/other.md holds the text; what is found there."""
+        """The statement of `Rule` in specs/product/other.md holds the text; what is found there."""
         self.living(living, other.replace("do x.", "do x: %s." % text))
         return self.lists()
 
@@ -2194,18 +2410,18 @@ class Earlier(Case):
 class ReferenceByTitleAndPath(Earlier):
     """Requirement: Reference by title and path."""
 
-    DELETION = "`Club deletion` in `specs/clubs/lifecycle.md`"
+    DELETION = "`Club deletion` in `specs/product/clubs/lifecycle.md`"
 
     def test_the_form(self):
         self.assertEqual(self.says("as " + self.DELETION), ([("Club deletion", CAP, REQ2)], []))
-        self.assertEqual(self.says("`Owner deletes a club`, `specs/clubs/lifecycle.md`")[0], [("Owner deletes a club", CAP, SCN2)])
-        self.assertEqual(self.says("`` Club deletion `` in `specs/clubs/lifecycle.md`")[0], [("Club deletion", CAP, REQ2)])
+        self.assertEqual(self.says("`Owner deletes a club`, `specs/product/clubs/lifecycle.md`")[0], [("Owner deletes a club", CAP, SCN2)])
+        self.assertEqual(self.says("`` Club deletion `` in `specs/product/clubs/lifecycle.md`")[0], [("Club deletion", CAP, REQ2)])
         self.assertEqual(self.says(self.DELETION + " [SPEC-000000000001]")[0], [("Club deletion", CAP, REQ2)])
-        path = [("specs/clubs/lifecycle.md", "path", [SPEC1])]
+        path = [("specs/product/clubs/lifecycle.md", "path", [SPEC1])]
         for text, places in ((self.DELETION.replace(" in", " [REQ-000000000002] in"), path), (self.DELETION.replace(" in", " [REQ-7] in"), path),
-                             ("`Club deletion`, `x` and `specs/clubs/lifecycle.md`", path), ("`Club deletion`\nin `specs/clubs/lifecycle.md`", path),
-                             ("`club deletion` in `specs/clubs/lifecycle.md`", path), ("Club deletion in `specs/clubs/lifecycle.md`", path),
-                             ("`specs/clubs/lifecycle.md`, `Club deletion`", path), ("`Club deletion` in specs/clubs/lifecycle.md", []),
+                             ("`Club deletion`, `x` and `specs/product/clubs/lifecycle.md`", path), ("`Club deletion`\nin `specs/product/clubs/lifecycle.md`", path),
+                             ("`club deletion` in `specs/product/clubs/lifecycle.md`", path), ("Club deletion in `specs/product/clubs/lifecycle.md`", path),
+                             ("`specs/product/clubs/lifecycle.md`, `Club deletion`", path), ("`Club deletion` in specs/product/clubs/lifecycle.md", []),
                              ("y\n\n##### " + self.DELETION, []), ("y\n\n```\n%s\n```\n" % self.DELETION, []), ("y\n\n    %s\n" % self.DELETION, [])):
             with self.subTest(text):
                 self.assertEqual(self.says(text), ([], places))
@@ -2215,12 +2431,12 @@ class ReferenceByTitleAndPath(Earlier):
         before = "The system SHALL do x: %s.\n" % self.DELETION
         change = "# Other [SPEC-000000000009]\n\n" + modified(op("### Requirement: Rule", 1, ident("REQ", 9), before=before, after="It SHALL y."))
         self.write("specs/" + OTHER, OTHER_SPEC.replace("The system SHALL do x.\n", before))
-        self.assertEqual([r.file for r in (self.in_delta(None, change), found(self)[0])[1]], ["specs/other.md"])
+        self.assertEqual([r.file for r in (self.in_delta(None, change), found(self)[0])[1]], ["specs/product/other.md"])
         self.fits()
 
     def test_column_and_line_are_those_of_the_file(self):
         self.living()
-        for after in ("**After:** It SHALL x, `y`, as `Rule` in `specs/other.md` says.", "**After:**\n\nIt SHALL x, `y`, as `Rule` in `specs/other.md` says."):
+        for after in ("**After:** It SHALL x, `y`, as `Rule` in `specs/product/other.md` says.", "**After:**\n\nIt SHALL x, `y`, as `Rule` in `specs/product/other.md` says."):
             delta = HEAD + modified(restate(after="@")).replace("**After:**\n@", after)
             self.in_delta(delta)
             (r,), _ = found(self)
@@ -2238,11 +2454,11 @@ class ReferenceByTitleAndPath(Earlier):
 
     def test_reason_of_a_removal(self):
         self.living()
-        removal = HEAD + References.REMOVAL % "as `Club deletion` in `specs/clubs/lifecycle.md` said, `Rule` in `specs/other.md` does."
+        removal = HEAD + References.REMOVAL % "as `Club deletion` in `specs/product/clubs/lifecycle.md` said, `Rule` in `specs/product/other.md` does."
         self.assertEqual(self.in_delta(removal)[0], [("Club deletion", CAP, REQ2), ("Rule", OTHER, ident("REQ", 9))])
         rename = "## RENAMED Requirements\n\n" + op("### Requirement: Club archiving", 2, REQ1, before="Club archiving", after="Archiving")
         for name in ("Club archiving", "Archiving"):
-            both = HEAD + rename + References.REMOVAL % ("`%s` in `specs/clubs/lifecycle.md` does." % name)
+            both = HEAD + rename + References.REMOVAL % ("`%s` in `specs/product/clubs/lifecycle.md` does." % name)
             self.assertEqual(self.in_delta(both)[0], [(name, CAP, REQ1)], "before the change or with it carried out")
 
     def test_change_that_cannot_be_carried_out(self):
@@ -2258,22 +2474,22 @@ class ReferenceByTitleAndPath(Earlier):
                 self.assertIn(why, found(self)[0][0].why)
         self.assertEqual(self.in_delta(added % ("Rule", OTHER) + rename)[0], [("Rule", OTHER, ident("REQ", 9))], "the rename is elsewhere")
         self.assertEqual(self.in_delta(added % ("Gone", CAP) + rename)[0], [], "no element of that title: no reference")
-        stale = HEAD + modified(restate(before="Something older.", after="It SHALL x as `Club archiving` in `specs/clubs/lifecycle.md` says."))
+        stale = HEAD + modified(restate(before="Something older.", after="It SHALL x as `Club archiving` in `specs/product/clubs/lifecycle.md` says."))
         self.assertEqual(self.in_delta(stale)[0], [("Club archiving", CAP, REQ1)], "does not fit")
         self.in_delta(added % ("Club deletion", CAP), depends=["nowhere"])
         self.assertIn("there is no state that the change 'c' starts from", found(self)[0][0].why)
 
     def test_other_delta_of_the_change_in_the_earlier_format(self):
         self.living()
-        added = "## ADDED Requirements\n\n### Requirement: New\nIt SHALL x, as `Club deletion` in `specs/clubs/lifecycle.md` says.\n\n#### Scenario: Newest\n" + STEPS
+        added = "## ADDED Requirements\n\n### Requirement: New\nIt SHALL x, as `Club deletion` in `specs/product/clubs/lifecycle.md` says.\n\n#### Scenario: Newest\n" + STEPS
         self.in_delta(NotInThePresentFormat.EARLIER["'**To**:'"], added)
         (r,), _ = found(self)
-        self.assertEqual((r.file, r.target), ("changes/c/specs/other.md", None))
+        self.assertEqual((r.file, r.target), ("changes/c/specs/product/other.md", None))
         self.assertIn("cannot be read", r.why)
 
     def test_target_that_is_not_resolved(self):
         twice = LIVING.replace("#### Scenario: Owner deletes a club", "#### Scenario: Owner archives an active club")
-        self.assertEqual(self.says("`Owner archives an active club` in `specs/clubs/lifecycle.md`", living=twice)[0], [("Owner archives an active club", CAP, None)])
+        self.assertEqual(self.says("`Owner archives an active club` in `specs/product/clubs/lifecycle.md`", living=twice)[0], [("Owner archives an active club", CAP, None)])
         self.assertIn("2 requirements or scenarios", found(self)[0][0].why)
         for bad, why in (("[REQ-00000000002]", "damaged"), ("[SCN-000000000002]", "damaged"), ("[REQ-000000000001]", "held by more than one element")):
             self.assertEqual(self.says(self.DELETION, living=LIVING.replace("[REQ-000000000002]", bad))[0][0][2], None)
@@ -2284,11 +2500,11 @@ class ReferenceByTitleAndPath(Earlier):
         self.assertIn("has no title", found(self)[0][0].why)
 
     def test_path_that_names_no_specification(self):
-        for path in ("specs/clubs/none.md", "clubs/lifecycle.md", "docs/clubs/lifecycle.md", "specs/clubs", "specs/clubs/lifecycle.md#club-deletion"):
+        for path in ("specs/product/clubs/none.md", "clubs/lifecycle.md", "docs/clubs/lifecycle.md", "specs/product/clubs", "specs/product/clubs/lifecycle.md#club-deletion"):
             self.assertEqual(self.says("`Club deletion` in `%s`" % path), ([], []))
 
     def test_inline_code_that_is_no_title(self):
-        self.assertEqual(self.says("what the `specify` skill does beyond `specs/clubs/lifecycle.md`"), ([], [("specs/clubs/lifecycle.md", "path", [SPEC1])]))
+        self.assertEqual(self.says("what the `specify` skill does beyond `specs/product/clubs/lifecycle.md`"), ([], [("specs/product/clubs/lifecycle.md", "path", [SPEC1])]))
         self.fits("validate")
 
 
@@ -2296,12 +2512,12 @@ class PlacesThatMayBeReferences(Earlier):
     """Scenario: Places that may be references; Specification of a staged migration unit."""
 
     def test_what_is_listed(self):
-        self.assertEqual(self.says("`Case`, `Rule` and `specs/clubs/lifecycle.md`"), ([], [
-            ("Case", "title", [ident("SCN", 9)]), ("Rule", "title", [ident("REQ", 9)]), ("specs/clubs/lifecycle.md", "path", [SPEC1])]))
+        self.assertEqual(self.says("`Case`, `Rule` and `specs/product/clubs/lifecycle.md`"), ([], [
+            ("Case", "title", [ident("SCN", 9)]), ("Rule", "title", [ident("REQ", 9)]), ("specs/product/clubs/lifecycle.md", "path", [SPEC1])]))
         places = found(self)[1]
-        self.assertEqual({(p.file, p.at) for p in places}, {("specs/other.md", 8)})
+        self.assertEqual({(p.file, p.at) for p in places}, {("specs/product/other.md", 8)})
         self.assertEqual(len({p.key for p in places}), 3)
-        self.assertEqual(self.says("`Rule` [REQ-000000000009] and `specs/other.md` [SPEC-000000000009]"), ([], []))
+        self.assertEqual(self.says("`Rule` [REQ-000000000009] and `specs/product/other.md` [SPEC-000000000009]"), ([], []))
         self.assertEqual(self.says("`Other`"), ([], []), "the title of the specification is no requirement or scenario")
         self.assertEqual(self.says("y\n\n##### `Rule`\n```\n`Rule`\n```"), ([], []))
 
@@ -2312,15 +2528,15 @@ class PlacesThatMayBeReferences(Earlier):
         self.assertEqual(self.says("`Case`", OTHER_SPEC + WholeCollection.ANOTHER % "More")[1], [("Case", "title", [ident("SCN", 9), ident("SCN", 11)])])
 
     def test_reference_by_title_and_path_is_none(self):
-        self.assertEqual(self.says("`Rule` in `specs/other.md`"), ([("Rule", OTHER, ident("REQ", 9))], []))
+        self.assertEqual(self.says("`Rule` in `specs/product/other.md`"), ([("Rule", OTHER, ident("REQ", 9))], []))
 
     def test_in_a_pending_change(self):
         self.living()
-        self.assertEqual(self.in_delta(HEAD + modified(restate(before="`Rule`", after="It SHALL x, `Club archiving`, `Rule`, `x`, `specs/other.md`.")))[1],
-                         [("Club archiving", "title", [REQ1]), ("specs/other.md", "path", [ident("SPEC", 9)])])
+        self.assertEqual(self.in_delta(HEAD + modified(restate(before="`Rule`", after="It SHALL x, `Club archiving`, `Rule`, `x`, `specs/product/other.md`.")))[1],
+                         [("Club archiving", "title", [REQ1]), ("specs/product/other.md", "path", [ident("SPEC", 9)])])
 
     def test_no_other_command_lists_them(self):
-        self.says("`Case` and `specs/clubs/lifecycle.md`")
+        self.says("`Case` and `specs/product/clubs/lifecycle.md`")
         for command in (("status",), ("validate",)):
             self.assertNotIn("`Case`", self.fits(*command))
 
@@ -2330,21 +2546,21 @@ class StagedUnitInAnEarlierFormat(Case):
 
     def test_neither_list_holds_it_and_it_is_named_apart(self):
         self.living()
-        text = "The system SHALL x as `Rule` in `specs/other.md` and `Case` say."
+        text = "The system SHALL x as `Rule` in `specs/product/other.md` and `Case` say."
         for written in (True, False):       # as staged, and changed by hand since
-            self.write("changes/%s/specs/u/a.md" % UNIT, new_spec(600, "Part", text))
-            self.write("specs/u/a.md", new_spec_file(600, "Part", text) + ("" if written else "\n#### Scenario: By hand\n" + STEPS))
+            self.write("changes/%s/specs/product/u/a.md" % UNIT, new_spec(600, "Part", text))
+            self.write("specs/product/u/a.md", new_spec_file(600, "Part", text) + ("" if written else "\n#### Scenario: By hand\n" + STEPS))
             self.assertEqual(found(self)[1], [])
             out = self.fits("upgrade")
             self.assertIn("Nothing can be converted now, and the project is not up to date", out)
-            self.assertIn("specs/u/a.md: %s1 reference(s) by title and path. It belongs to the migration unit staged in changes/%s/" % (
+            self.assertIn("specs/product/u/a.md: %s1 reference(s) by title and path. It belongs to the migration unit staged in changes/%s/" % (
                 "" if written else "1 without an ID, ", UNIT), out)
             self.assertNotIn("assign --living", out)
-        self.assertIn("specs/u/a.md: 1 without an ID", self.fits("status"))
-        self.assertIn("specs/u/a.md: 1\n", self.fits("status"))
-        self.refuses("validate", says="specs/u/a.md: a reference by title and path")
+        self.assertIn("specs/product/u/a.md: 1 without an ID", self.fits("status"))
+        self.assertIn("specs/product/u/a.md: 1\n", self.fits("status"))
+        self.refuses("validate", says="specs/product/u/a.md: a reference by title and path")
         shutil.rmtree(os.path.join(self.root, "changes", UNIT))
-        self.assertIn("CAN BE CONVERTED\n  specs/u/a.md: 1 without an ID", self.fits("upgrade"))
+        self.assertIn("CAN BE CONVERTED\n  specs/product/u/a.md: 1 without an ID", self.fits("upgrade"))
         self.assertEqual([p.text for p in found(self)[1]], ["Case"])
 
 
@@ -2356,11 +2572,11 @@ class WhatIsInAnEarlierFormat(Earlier):
 
     def test_what_can_be_converted(self):
         self.living(other=OTHER_SPEC.replace(" [SCN-000000000009]", ""))
-        self.change("c", "## ADDED Requirements\n\n### Requirement: New\nIt SHALL x, as `Club deletion` in `specs/clubs/lifecycle.md` says.\n\n#### Scenario: N\n" + STEPS)
+        self.change("c", "## ADDED Requirements\n\n### Requirement: New\nIt SHALL x, as `Club deletion` in `specs/product/clubs/lifecycle.md` says.\n\n#### Scenario: N\n" + STEPS)
         self.change("e", NotInThePresentFormat.EARLIER["'**To**:'"])
         out = self.fits("upgrade")
         can, left = out.split("\nIN AN EARLIER FORMAT, AND NOT CONVERTED NOW\n")
-        self.assertIn("specs/other.md: 1 without an ID", can)
+        self.assertIn("specs/product/other.md: 1 without an ID", can)
         self.assertIn("changes/c/specs/%s, line 4: `Club deletion` means requirement 'Club deletion' [REQ-000000000002]" % CAP, can)
         self.assertNotIn("changes/e/", can)
         self.assertIn("changes/e/: written in the earlier format: specs/%s." % CAP, left)
@@ -2373,9 +2589,9 @@ class WhatIsInAnEarlierFormat(Earlier):
 
     def test_only_what_cannot_be_converted_now(self):
         damaged = LIVING.replace("[REQ-000000000002]", "[REQ-00000000002]")
-        self.says("`Club deletion` in `specs/clubs/lifecycle.md`", living=damaged)
+        self.says("`Club deletion` in `specs/product/clubs/lifecycle.md`", living=damaged)
         out = self.fits("upgrade")
-        self.assertIn("specs/other.md, line 9: `Club deletion` with the path specs/clubs/lifecycle.md: its target cannot be resolved: its ID is damaged", out)
+        self.assertIn("specs/product/other.md, line 9: `Club deletion` with the path specs/product/clubs/lifecycle.md: its target cannot be resolved: its ID is damaged", out)
         self.living()
         self.change("e", NotInThePresentFormat.EARLIER["'**To**:'"])
         for text in (out, self.fits("upgrade")):
@@ -2384,20 +2600,20 @@ class WhatIsInAnEarlierFormat(Earlier):
             self.assertNotIn("CAN BE CONVERTED", text)
 
     def test_what_is_no_sign_of_an_earlier_format(self):
-        self.says("`Case` and `specs/clubs/lifecycle.md`", OTHER_SPEC.replace("[REQ-000000000009]", "[REQ-00000000009]"))
+        self.says("`Case` and `specs/product/clubs/lifecycle.md`", OTHER_SPEC.replace("[REQ-000000000009]", "[REQ-00000000009]"))
         self.change("c", DRAFT)
         self.assertIn(self.UP_TO_DATE, self.fits("upgrade"))
-        self.write("specs/notes.md", "## Something\n\nNo title.\n")
+        self.write("specs/product/notes.md", "## Something\n\nNo title.\n")
         out = self.fits("upgrade")
         self.assertIn(self.UP_TO_DATE, out)
-        self.assertIn("IN A FORM THAT IS NOT RECOGNIZED\n  specs/notes.md: it has no title", out)
+        self.assertIn("IN A FORM THAT IS NOT RECOGNIZED\n  specs/product/notes.md: it has no title", out)
 
 
 class Converting(Earlier):
     """A project in an earlier format, and a request file outside it."""
 
     LACKING = LIVING.replace(" [REQ-000000000002]", "").replace(" [SCN-000000000002]", "")
-    REFERS = OTHER_SPEC.replace("do x.", "do x, as `Club deletion` in `specs/clubs/lifecycle.md` says, `Case`, `Rule`.")
+    REFERS = OTHER_SPEC.replace("do x.", "do x, as `Club deletion` in `specs/product/clubs/lifecycle.md` says, `Case`, `Rule`.")
 
     def setUp(self):
         super().setUp()
@@ -2471,7 +2687,7 @@ class ConversionOfAnEarlierFormat(Converting):
 
     def test_prepared_again_gives_the_same(self):
         self.earlier()
-        first, out = self.prepare(says=("PLACES WITHOUT AN ANSWER: 2 OF 2", "specs/other.md:9:"))
+        first, out = self.prepare(says=("PLACES WITHOUT AN ANSWER: 2 OF 2", "specs/product/other.md:9:"))
         self.assertIsNone(first)
         ids = [h["id"] for h in self.data["headings"]]
         self.assertEqual([i[:4] for i in ids], ["REQ-", "SCN-"])
@@ -2481,15 +2697,15 @@ class ConversionOfAnEarlierFormat(Converting):
         self.assertEqual((a, ids), (b, [h["id"] for h in self.data["headings"]]))
         self.assertIn("what is put into them are the same as in the last preparation", out)
         self.assertIn("| The system SHALL do x, as `Club deletion` in", out)
-        self.assertIn("gets behind `Case` the ID of scenario 'Case' [SCN-000000000009] of 'Rule' in specs/other.md", out)
+        self.assertIn("gets behind `Case` the ID of scenario 'Case' [SCN-000000000009] of 'Rule' in specs/product/other.md", out)
         self.assertIn("1 place(s) stay as they are written", out)
 
     def test_every_file_that_is_read_is_part_of_the_fingerprint(self):
         self.earlier(("c", RESTORATION, CAP))
-        self.write("changes/.old.hive-migrate/specs/u/a.md", new_spec(600))
+        self.write("changes/.old.hive-migrate/specs/product/u/a.md", new_spec(600))
         seen = [self.prepared()[0]]
-        for path, text in (("specs/other.md", self.REFERS + "\n"), ("specs/more.md", new_spec_file(700)), ("changes/c/idea.md", idea() + "\n"),
-                           ("changes/c/specs/" + CAP, RESTORATION + "\n"), ("changes/.old.hive-migrate/specs/u/a.md", new_spec(601))):
+        for path, text in (("specs/product/other.md", self.REFERS + "\n"), ("specs/product/more.md", new_spec_file(700)), ("changes/c/idea.md", idea() + "\n"),
+                           ("changes/c/specs/" + CAP, RESTORATION + "\n"), ("changes/.old.hive-migrate/specs/product/u/a.md", new_spec(601))):
             self.write(path, text)
             fingerprint, out = self.prepare(says="CHANGED SINCE THE REQUEST FILE WAS WRITTEN\n  " + path)
             self.assertNotIn(fingerprint, seen + [None], path)
@@ -2498,15 +2714,15 @@ class ConversionOfAnEarlierFormat(Converting):
     def test_line_endings_and_byte_order_mark(self):
         self.earlier()
         raw = ("\ufeff" + self.REFERS.replace("\n", "\r\n") + "\r\n\r\n").encode()
-        self.write("specs/other.md", raw)
+        self.write("specs/product/other.md", raw)
         self.upgrade("Rule")
         ident_ = re.search(r"Club deletion \[(REQ-\w+)\]", self.read("specs/" + CAP)).group(1)
-        with open(os.path.join(self.root, "specs", "other.md"), "rb") as f:
+        with open(os.path.join(self.root, "specs", "product", "other.md"), "rb") as f:
             self.assertEqual(f.read(), raw.replace(b"`Club deletion`", b"`Club deletion` [%s]" % ident_.encode())
                              .replace(b"`Rule`", b"`Rule` [REQ-000000000009]"))
 
     def test_reference_of_a_delta_to_an_element_that_gets_its_id_now(self):
-        delta = RESTORATION.replace("from the archive.", "as `Club deletion` in `specs/clubs/lifecycle.md` says.")
+        delta = RESTORATION.replace("from the archive.", "as `Club deletion` in `specs/product/clubs/lifecycle.md` says.")
         self.earlier(("c", delta, CAP))
         out = self.upgrade()
         self.assertIn("`Club deletion` [%s] in" % re.search(r"Club deletion \[(REQ-\w+)\]", self.read("specs/" + CAP)).group(1),
@@ -2522,9 +2738,9 @@ class ConversionOfAnEarlierFormat(Converting):
         self.assertNotEqual(change, on_the_label)
         for text in (change, on_the_label):
             self.earlier(("c", RULE % text, OTHER))
-            out = self.upgrade("Case", says="changes/c/specs/other.md: 2 in a Before")
-            now = self.read("specs/other.md").split("Rule [REQ-000000000009]\n")[1].split("\n")[0]
-            self.assertEqual(self.read("changes/c/specs/other.md"), RULE % text.replace(RULE_BEFORE, now))
+            out = self.upgrade("Case", says="changes/c/specs/product/other.md: 2 in a Before")
+            now = self.read("specs/product/other.md").split("Rule [REQ-000000000009]\n")[1].split("\n")[0]
+            self.assertEqual(self.read("changes/c/specs/product/other.md"), RULE % text.replace(RULE_BEFORE, now))
             self.assertIn("in the Before of MODIFIED requirement 'Rule' [DELTA-000000000001]", out)
             self.fits("validate")
 
@@ -2537,36 +2753,36 @@ class ConversionOfAnEarlierFormat(Converting):
         self.refuses("validate", "c", says="lack IDs")
         self.prepare(says="c: could not be judged before, and fits")
         self.upgrade()
-        self.assertRegex(self.read("changes/c/specs/other.md"), r"> #### Scenario: Case \[SCN-\w{12}\]\n")
+        self.assertRegex(self.read("changes/c/specs/product/other.md"), r"> #### Scenario: Case \[SCN-\w{12}\]\n")
         self.fits("validate")
 
     def test_starting_point_that_did_not_match_stays(self):
-        self.earlier(("c", RULE % op("### Requirement: Rule", 1, ident("REQ", 9), before="Older, as `Club deletion` in `specs/clubs/lifecycle.md`.",
+        self.earlier(("c", RULE % op("### Requirement: Rule", 1, ident("REQ", 9), before="Older, as `Club deletion` in `specs/product/clubs/lifecycle.md`.",
                                      after="It SHALL y."), OTHER))
-        before = self.read("changes/c/specs/other.md")
+        before = self.read("changes/c/specs/product/other.md")
         out = self.upgrade(says="does not fit. What is said here can have been so before: the cause is not established")
-        self.assertEqual(self.read("changes/c/specs/other.md"), before)
+        self.assertEqual(self.read("changes/c/specs/product/other.md"), before)
         self.assertNotIn("changes/c", out)
 
     def test_starting_point_that_held_the_id_already(self):
-        held = "The system SHALL do x, as `Club deletion` [REQ-000000000002] in `specs/clubs/lifecycle.md` says, `Case`, `Rule`."
+        held = "The system SHALL do x, as `Club deletion` [REQ-000000000002] in `specs/product/clubs/lifecycle.md` says, `Case`, `Rule`."
         self.living(other=self.REFERS)
         self.change("c", RULE % op("### Requirement: Rule", 1, ident("REQ", 9), before=held, after="It SHALL y."), cap=OTHER)
         self.refuses("validate", "c", says="is not what is there now")
-        before = self.read("changes/c/specs/other.md")
-        self.upgrade(says=("THE ONLY DIFFERENCE WAS AN ID THEIR Before HELD ALREADY\n  changes/c/specs/other.md: MODIFIED requirement 'Rule' [DELTA-000000000001]",
+        before = self.read("changes/c/specs/product/other.md")
+        self.upgrade(says=("THE ONLY DIFFERENCE WAS AN ID THEIR Before HELD ALREADY\n  changes/c/specs/product/other.md: MODIFIED requirement 'Rule' [DELTA-000000000001]",
                            "c: did not fit before, and fits"))
-        self.assertEqual(self.read("changes/c/specs/other.md"), before)
+        self.assertEqual(self.read("changes/c/specs/product/other.md"), before)
         self.fits("validate")
 
     def test_starting_point_with_a_prerequisite(self):
         """The second change quotes what the first writes, and the first quotes what is converted."""
-        after = "The system SHALL y, as `Club deletion` in `specs/clubs/lifecycle.md` says."
+        after = "The system SHALL y, as `Club deletion` in `specs/product/clubs/lifecycle.md` says."
         self.earlier(("a", RULE % op("### Requirement: Rule", 1, ident("REQ", 9), before=RULE_BEFORE, after=after), OTHER))
         self.change("b", RULE % op("### Requirement: Rule", 2, ident("REQ", 9), before=after, after="It SHALL z."), ["a"], OTHER)
         self.upgrade("Rule", says="a, b: could not be judged before, and fits")
         ident_ = re.search(r"Club deletion \[(REQ-\w+)\]", self.read("specs/" + CAP)).group(1)
-        self.assertIn("> " + after.replace("deletion`", "deletion` [%s]" % ident_), self.read("changes/b/specs/other.md"))
+        self.assertIn("> " + after.replace("deletion`", "deletion` [%s]" % ident_), self.read("changes/b/specs/product/other.md"))
         self.fits("validate")
 
     def test_problem_that_becomes_visible(self):
@@ -2574,8 +2790,8 @@ class ConversionOfAnEarlierFormat(Converting):
         self.change("c", HEAD + References.REMOVAL % "gone")
         self.fits("validate", "c")
         self.upgrade(says=("c: is judged differently", "still refers to it", "the conversion made this visible"))
-        self.assertIn("`Club deletion` [REQ-000000000002] in", self.read("specs/other.md"))
-        self.refuses("validate", "c", says="specs/other.md still refers to it")
+        self.assertIn("`Club deletion` [REQ-000000000002] in", self.read("specs/product/other.md"))
+        self.refuses("validate", "c", says="specs/product/other.md still refers to it")
 
     def test_change_that_is_not_judged(self):
         self.earlier(("draft", DRAFT, CAP), ("old", NotInThePresentFormat.EARLIER["'**To**:'"], CAP))
@@ -2597,12 +2813,12 @@ class ConversionOfAnEarlierFormat(Converting):
     def test_fault_content_that_changes(self):
         real = hive.put_in
         self.fault(hive, "put_in", lambda text, puts: real(text, puts).replace("- **WHEN** x", "- **WHEN**  x"),
-                   "specs/other.md: without what is added it is not the file that was read")
+                   "specs/product/other.md: without what is added it is not the file that was read")
 
     def test_fault_wrong_column(self):
         real = hive.put_in
         self.fault(hive, "put_in", lambda text, puts: real(text, [p._replace(column=p.column - 1) if p.why == "place" else p for p in puts]),
-                   "specs/other.md: without what is added", "`Case` does not refer to scenario 'Case'")
+                   "specs/product/other.md: without what is added", "`Case` does not refer to scenario 'Case'")
 
     def test_fault_heading_left_out(self):
         real = hive.Conversion.headings
@@ -2648,24 +2864,24 @@ class ConversionOfAnEarlierFormat(Converting):
 
     def test_places_are_answered_apart(self):
         self.earlier()
-        self.write("specs/other.md", self.REFERS.replace("`Case`, `Rule`", "`Case`, `Case`, `Rule`"))
+        self.write("specs/product/other.md", self.REFERS.replace("`Case`, `Rule`", "`Case`, `Case`, `Rule`"))
         self.prepare()
         self.edit(lambda d: [p.update(answer=a) for p, a in zip(d["places"], (hive.LEAVE, ident("SCN", 9), hive.LEAVE))])
         fingerprint, _ = self.prepare()
         self.assertEqual(self.run_tool("upgrade", "--write", self.request, "--prepared", fingerprint)[0], 0)
-        self.assertIn("`Case`, `Case` [SCN-000000000009], `Rule`.", self.read("specs/other.md"))
+        self.assertIn("`Case`, `Case` [SCN-000000000009], `Rule`.", self.read("specs/product/other.md"))
 
     def test_path_answered_with_its_specification(self):
         self.earlier()
-        self.write("specs/other.md", self.REFERS.replace("Something else.", "More than `specs/clubs/lifecycle.md` says."))
-        self.upgrade("specs/clubs/lifecycle.md")
-        self.assertIn("More than `specs/clubs/lifecycle.md` [SPEC-000000000001] says.", self.read("specs/other.md"))
+        self.write("specs/product/other.md", self.REFERS.replace("Something else.", "More than `specs/product/clubs/lifecycle.md` says."))
+        self.upgrade("specs/product/clubs/lifecycle.md")
+        self.assertIn("More than `specs/product/clubs/lifecycle.md` [SPEC-000000000001] says.", self.read("specs/product/other.md"))
 
     def test_six_places_give_six_additions(self):
         self.earlier()
-        self.write("specs/other.md", self.REFERS.replace("`Case`, `Rule`", "`Case`, " * 6 + "`Rule`"))
+        self.write("specs/product/other.md", self.REFERS.replace("`Case`, `Rule`", "`Case`, " * 6 + "`Rule`"))
         self.upgrade("Case")
-        self.assertEqual(self.read("specs/other.md").count("`Case` [SCN-000000000009]"), 6)
+        self.assertEqual(self.read("specs/product/other.md").count("`Case` [SCN-000000000009]"), 6)
 
     def test_every_place_is_accounted_for_once(self):
         self.earlier()
@@ -2675,7 +2891,7 @@ class ConversionOfAnEarlierFormat(Converting):
         case, rule = [p["place"] for p in sound["places"]]
         fingerprint, _ = self.prepare()
         for act, says in ((lambda p: p.pop(), rule + " has no entry"), (lambda p: p.append(dict(p[0])), case + " is in the request file more than once"),
-                          (lambda p: p.append(dict(p[0], place="specs/other.md:1:1")), "specs/other.md:1:1 is in the request file, and the files hold no such place"),
+                          (lambda p: p.append(dict(p[0], place="specs/product/other.md:1:1")), "specs/product/other.md:1:1 is in the request file, and the files hold no such place"),
                           (lambda p: p[0].update(answer=REQ1), "%s: the answer '%s' is none of the elements" % (case, REQ1)),
                           (lambda p: p[0].update(answer=["x"]), case + ": the answer")):
             with self.subTest(says):
@@ -2693,15 +2909,15 @@ class ConversionOfAnEarlierFormat(Converting):
 
     def test_answers_are_kept_where_the_line_did_not_change(self):
         self.earlier()
-        self.write("specs/other.md", self.REFERS.replace("- **THEN** y", "- **THEN** `Rule` holds"))
+        self.write("specs/product/other.md", self.REFERS.replace("- **THEN** y", "- **THEN** `Rule` holds"))
         fingerprint, _ = self.prepared("Case", "Rule")
         same = "what is put into them are the same as in the last preparation"
-        self.write("specs/other.md", self.read("specs/other.md").replace("Something else.", "Something else.\n\nAnd more."))      # moves the lines
-        self.not_written(fingerprint, "no longer what the conversion was prepared from", "specs/other.md changed")
+        self.write("specs/product/other.md", self.read("specs/product/other.md").replace("Something else.", "Something else.\n\nAnd more."))      # moves the lines
+        self.not_written(fingerprint, "no longer what the conversion was prepared from", "specs/product/other.md changed")
         second, _ = self.prepare(says=same)
         self.assertNotEqual(second, fingerprint)
-        self.write("specs/other.md", self.read("specs/other.md").replace("`Rule` holds", "`Rule` still holds"))
-        self.prepare(says=("PLACES WITHOUT AN ANSWER: 1 OF 3\n  specs/other.md:15:",))
+        self.write("specs/product/other.md", self.read("specs/product/other.md").replace("`Rule` holds", "`Rule` still holds"))
+        self.prepare(says=("PLACES WITHOUT AN ANSWER: 1 OF 3\n  specs/product/other.md:15:",))
         self.assertEqual([p["answer"] for p in self.data["places"]], [ident("SCN", 9), ident("REQ", 9), None])
         self.edit(lambda d: d["places"][2].update(answer=hive.LEAVE))
         self.prepare(says="what is put into them are NOT the same as")
@@ -2709,34 +2925,34 @@ class ConversionOfAnEarlierFormat(Converting):
     # ---- the write
 
     def test_written_as_a_whole_and_nothing_else(self):
-        draft = "## ADDED Requirements\n\n### Requirement: New\nIt SHALL x, as `Club deletion` in `specs/clubs/lifecycle.md` says.\n\n#### Scenario: N\n" + STEPS
+        draft = "## ADDED Requirements\n\n### Requirement: New\nIt SHALL x, as `Club deletion` in `specs/product/clubs/lifecycle.md` says.\n\n#### Scenario: N\n" + STEPS
         self.earlier(("draft", draft, CAP), ("old", NotInThePresentFormat.EARLIER["'**To**:'"], CAP))
         for name in ("design.md", "tasks.md"):
-            self.write("changes/draft/" + name, "As `Club deletion` in `specs/clubs/lifecycle.md` says.\n")
-        self.write("changes/%s/specs/u/a.md" % UNIT, new_spec(600, "Part", "It SHALL x, `Rule` in `specs/other.md`."))
-        self.write("specs/u/a.md", new_spec_file(600, "Part", "It SHALL x, `Rule` in `specs/other.md`.") + "\n#### Scenario: By hand\n" + STEPS)
+            self.write("changes/draft/" + name, "As `Club deletion` in `specs/product/clubs/lifecycle.md` says.\n")
+        self.write("changes/%s/specs/product/u/a.md" % UNIT, new_spec(600, "Part", "It SHALL x, `Rule` in `specs/product/other.md`."))
+        self.write("specs/product/u/a.md", new_spec_file(600, "Part", "It SHALL x, `Rule` in `specs/product/other.md`.") + "\n#### Scenario: By hand\n" + STEPS)
         before = {path: self.read(path) for path in self.tree()}
         out = self.upgrade("Case")
         new = re.findall(r"^  line \d+: (?:requirement|scenario) '.*' ((?:REQ|SCN)-\w{12})$", out, re.M)
         self.assertEqual(len(new), 2, out)
         after = {path: self.read(path) for path in self.tree()}
         changed = {path for path in after if after[path] != before.get(path)}
-        self.assertEqual((set(after), changed), (set(before), {"specs/" + CAP, "specs/other.md", "changes/draft/specs/" + CAP}))
-        self.assertEqual(after["specs/other.md"].count("`Case` [SCN-000000000009]"), 1)
+        self.assertEqual((set(after), changed), (set(before), {"specs/" + CAP, "specs/product/other.md", "changes/draft/specs/" + CAP}))
+        self.assertEqual(after["specs/product/other.md"].count("`Case` [SCN-000000000009]"), 1)
         self.assertEqual(after["changes/draft/specs/" + CAP], draft.replace("`Club deletion`", "`Club deletion` [%s]" % new[0]), "the draft stays one")
         for path in changed:
             text = after[path].replace("`Case` [SCN-000000000009]", "`Case`")
             for ident_ in new:
                 text = text.replace(" [%s]" % ident_, "")
             self.assertEqual(text, before[path])
-        for text in ("scenario 'Owner deletes a club' " + new[1], "`Case` refers to scenario 'Case' [SCN-000000000009] of 'Rule' in specs/other.md, settled by reading",
-                     "changes/draft/specs/" + CAP, "The project is not up to date", "changes/old/: written in the earlier format: specs/" + CAP, "specs/u/a.md: 1 without an ID", "Nothing was committed"):
+        for text in ("scenario 'Owner deletes a club' " + new[1], "`Case` refers to scenario 'Case' [SCN-000000000009] of 'Rule' in specs/product/other.md, settled by reading",
+                     "changes/draft/specs/" + CAP, "The project is not up to date", "changes/old/: written in the earlier format: specs/" + CAP, "specs/product/u/a.md: 1 without an ID", "Nothing was committed"):
             self.assertIn(text, out)
         self.assertFalse(os.path.exists(self.request), "the request file is removed")
         self.assertIn("Nothing can be converted now", self.fits("upgrade"))
 
     def test_run_again_changes_nothing(self):
-        self.earlier(("c", DRAFT, "new.md"))
+        self.earlier(("c", DRAFT, "product/new.md"))
         self.upgrade("Rule")
         self.assertIn(WhatIsInAnEarlierFormat.UP_TO_DATE, self.fits("upgrade"))
         for command in (("--prepare", self.request), ("--write", self.request, "--prepared", "x")):
@@ -2747,11 +2963,11 @@ class ConversionOfAnEarlierFormat(Converting):
     # ---- a reference that is resolved only with what the conversion puts in
 
     HELD = RULE_BEFORE.replace("deletion`", "deletion` [REQ-000000000002]")
-    SAYS = "It SHALL y, as `%s` in `specs/clubs/lifecycle.md` says."
+    SAYS = "It SHALL y, as `%s` in `specs/product/clubs/lifecycle.md` says."
     RENAMING = HEAD + "## RENAMED Requirements\n\n" + op("### Requirement: Club archiving", 7, REQ1, before="Club archiving", after="Archiving")
 
     def rule(self, change, n, before, after, renames=True, depends=()):
-        """A change of `Rule` that, by its Before, fits only when the ID is put into specs/other.md."""
+        """A change of `Rule` that, by its Before, fits only when the ID is put into specs/product/other.md."""
         self.change(change, RULE % op("### Requirement: Rule", n, ident("REQ", 9), before=before, after=after), depends, OTHER)
         if renames:
             self.write("changes/%s/specs/%s" % (change, CAP), self.RENAMING)
@@ -2791,8 +3007,8 @@ class ConversionOfAnEarlierFormat(Converting):
         self.rule("c", 1, self.HELD, self.SAYS % "Club deletion")
         self.assertIn("its target cannot be resolved", self.fits("upgrade"), "before the conversion")
         out = self.once(puts=2, passes=1)
-        self.assertIn("changes/c/specs/other.md: 1 at references by title and path", out)
-        self.assertIn(self.SAYS.replace("%s`", "Club deletion` [REQ-000000000002]"), self.read("changes/c/specs/other.md"))
+        self.assertIn("changes/c/specs/product/other.md: 1 at references by title and path", out)
+        self.assertIn(self.SAYS.replace("%s`", "Club deletion` [REQ-000000000002]"), self.read("changes/c/specs/product/other.md"))
 
     def test_reference_in_a_change_that_builds_on_such_a_change(self):
         self.living(other=self.REFERS)
@@ -2814,11 +3030,11 @@ class ConversionOfAnEarlierFormat(Converting):
         """Places before and behind the reference in the same line, and a title that only the change that then fits gives."""
         self.living(other=self.REFERS)
         self.rule("c", 1, self.HELD.replace("`Case`", "`Case` [SCN-000000000009]"),
-                  "It SHALL y, `Case`, `Case`, `Case`, as `Archiving` in `specs/clubs/lifecycle.md`, `Case`.")
+                  "It SHALL y, `Case`, `Case`, `Case`, as `Archiving` in `specs/product/clubs/lifecycle.md`, `Case`.")
         self.once("Case", puts=7, passes=1)
         case = "`Case` [SCN-000000000009]"
-        self.assertIn("It SHALL y, %s, %s, %s, as `Archiving` [REQ-000000000001] in `specs/clubs/lifecycle.md`, %s." % (case, case, case, case),
-                      self.read("changes/c/specs/other.md"))
+        self.assertIn("It SHALL y, %s, %s, %s, as `Archiving` [REQ-000000000001] in `specs/product/clubs/lifecycle.md`, %s." % (case, case, case, case),
+                      self.read("changes/c/specs/product/other.md"))
 
     ARCHIVING = "\n#### Scenario: Archiving [SCN-000000000008]\n" + STEPS
 
@@ -2826,7 +3042,7 @@ class ConversionOfAnEarlierFormat(Converting):
         """`Archiving` names a scenario of its own specification, and with the change carried out a requirement at the path."""
         self.living(other=self.REFERS + self.ARCHIVING)
         self.rule("c", 1, self.HELD, self.SAYS % "Archiving")
-        return "changes/c/specs/other.md:12:27"
+        return "changes/c/specs/product/other.md:12:27"
 
     def set(self, place, answer):
         self.edit(lambda d: next(p for p in d["places"] if p["place"] == place).update(answer=answer))
@@ -2834,7 +3050,7 @@ class ConversionOfAnEarlierFormat(Converting):
     def test_title_settled_as_the_element_of_its_own_specification(self):
         self.title_of_two()
         self.once("Archiving", puts=2, passes=0)
-        self.assertIn((self.SAYS % "Archiving").replace("g`", "g` [SCN-000000000008]"), self.read("changes/c/specs/other.md"))
+        self.assertIn((self.SAYS % "Archiving").replace("g`", "g` [SCN-000000000008]"), self.read("changes/c/specs/product/other.md"))
 
     def test_decision_to_leave_a_title_is_not_overridden(self):
         """It is said before anything is written, and as long as the decision stands nothing is written, at no run."""
@@ -2862,7 +3078,7 @@ class ConversionOfAnEarlierFormat(Converting):
             out = self.once(puts=2, passes=1)
         self.assertIn("PLACES SETTLED BY READING\n  %s\n    | %s\n    gets behind `Archiving` the ID of requirement 'Archiving' [REQ-000000000001]"
                       % (place, self.SAYS % "Archiving"), out)
-        self.assertIn((self.SAYS % "Archiving").replace("g`", "g` [REQ-000000000001]"), self.read("changes/c/specs/other.md"))
+        self.assertIn((self.SAYS % "Archiving").replace("g`", "g` [REQ-000000000001]"), self.read("changes/c/specs/product/other.md"))
 
     def test_other_element_than_the_one_that_is_resolved(self):
         place = self.title_of_two()
@@ -2877,7 +3093,7 @@ class ConversionOfAnEarlierFormat(Converting):
         self.rule("c", 1, self.HELD, self.SAYS % "Archiving")
         self.prepare()
         entry = next(p for p in self.data["places"] if p["place"].startswith("changes/c/"))
-        self.assertEqual((entry["words"], entry["elements"], entry["answer"]), ("specs/clubs/lifecycle.md", {}, hive.LEAVE))
+        self.assertEqual((entry["words"], entry["elements"], entry["answer"]), ("specs/product/clubs/lifecycle.md", {}, hive.LEAVE))
         self.once(puts=2, passes=1)
 
     def test_title_left_only_because_there_was_nothing_to_choose(self):
@@ -2889,15 +3105,15 @@ class ConversionOfAnEarlierFormat(Converting):
         self.assertEqual((entry["elements"], entry["answer"]), ({}, hive.LEAVE))
         fingerprint, _ = self.prepared()
         self.assertEqual(self.run_tool("upgrade", "--write", self.request, "--prepared", fingerprint)[0], 0)
-        self.assertIn("`Archiving` [REQ-000000000001] in", self.read("changes/c/specs/other.md"))
+        self.assertIn("`Archiving` [REQ-000000000001] in", self.read("changes/c/specs/product/other.md"))
 
     def test_change_that_does_not_fit_with_the_conversion_either(self):
         """The boundary stays: such a reference is named at every run, is not converted, and starts nothing alone."""
         self.living(other=self.REFERS)
         self.rule("c", 1, self.HELD.replace("do x", "do z"), self.SAYS % "Club deletion")
-        delta = self.read("changes/c/specs/other.md")
+        delta = self.read("changes/c/specs/product/other.md")
         self.assertIn("its target cannot be resolved", self.upgrade())
-        self.assertEqual(self.read("changes/c/specs/other.md"), delta)
+        self.assertEqual(self.read("changes/c/specs/product/other.md"), delta)
         for command in ((), ("--prepare", self.request)):
             out = self.fits("upgrade", *command)
             self.assertIn("Nothing can be converted now", out)
@@ -2909,7 +3125,7 @@ class ConversionOfAnEarlierFormat(Converting):
         self.living(other=self.REFERS)
         self.rule("c", 1, self.HELD, self.SAYS % "Club deletion")
         fingerprint, _ = self.prepared()
-        says = "changes/c/specs/other.md, line 12: `Club deletion` would still be a reference by title and path"
+        says = "changes/c/specs/product/other.md, line 12: `Club deletion` would still be a reference by title and path"
         with patch.object(hive.Conversion, "newly_resolved", lambda work: False):
             self.assertIsNone(self.prepare(code=1, says=("Not prepared.", says))[0])
             self.not_written(fingerprint, says)
@@ -2930,7 +3146,7 @@ class ConversionOfAnEarlierFormat(Converting):
     def test_file_that_changed_since(self):
         self.earlier(("c", RESTORATION, CAP))
         fingerprint, _ = self.prepared()
-        for path, text, says in (("specs/other.md", self.REFERS + "\nMore.\n", "specs/other.md changed"), ("specs/new.md", new_spec_file(700), "specs/new.md is new"),
+        for path, text, says in (("specs/product/other.md", self.REFERS + "\nMore.\n", "specs/product/other.md changed"), ("specs/product/new.md", new_spec_file(700), "specs/product/new.md is new"),
                                  ("changes/c/idea.md", idea(["x"]), "changes/c/idea.md changed")):
             old = self.read(path) if self.exists(path) else None
             self.write(path, text)
@@ -2973,27 +3189,27 @@ class ConversionOfAnEarlierFormat(Converting):
     def test_order_of_the_files(self):
         """Headings first, then files with settled places or a Before only, then those with a reference by title and path."""
         self.earlier(("a", RULE % op("### Requirement: Rule", 1, ident("REQ", 9), before=RULE_BEFORE, after="It SHALL y."), OTHER))
-        self.write("specs/zz.md", new_spec_file(700, "Zz", "It SHALL x as `specs/other.md` says."))
-        self.write("specs/zzz.md", new_spec_file(710, "Zzz").replace(" [SCN-000000000710]", ""))
+        self.write("specs/product/zz.md", new_spec_file(700, "Zz", "It SHALL x as `specs/product/other.md` says."))
+        self.write("specs/product/zzz.md", new_spec_file(710, "Zzz").replace(" [SCN-000000000710]", ""))
         self.prepare()
-        self.answer("specs/other.md")
+        self.answer("specs/product/other.md")
         self.prepare()
         work = hive.Conversion(self.root, hive.Request(self.request)).run()
         self.assertEqual([os.path.relpath(p, self.root).replace(os.sep, "/") for p, _ in work.plan()],
-                         ["specs/" + CAP, "specs/zzz.md", "changes/a/specs/other.md", "specs/zz.md", "specs/other.md"])
+                         ["specs/" + CAP, "specs/product/zzz.md", "changes/a/specs/product/other.md", "specs/product/zz.md", "specs/product/other.md"])
 
     def test_links_that_may_be_affected(self):
         self.earlier()
         link = "[d](%s#club-deletion)"
-        for path, to in (("README.md", "specs/clubs/lifecycle.md"), ("docs/a.md", "../specs/clubs/lifecycle.md"), ("docs/b.md", "../specs/other.md"),
-                         (".hidden/c.md", "../specs/clubs/lifecycle.md"), ("docs/d.txt", "../specs/clubs/lifecycle.md")):
+        for path, to in (("README.md", "specs/product/clubs/lifecycle.md"), ("docs/a.md", "../specs/product/clubs/lifecycle.md"), ("docs/b.md", "../specs/product/other.md"),
+                         (".hidden/c.md", "../specs/product/clubs/lifecycle.md"), ("docs/d.txt", "../specs/product/clubs/lifecycle.md")):
             self.write(path, link % to + " and [whole](%s)\n" % to + (link % to if path == "README.md" else ""))
         _, out = self.prepared(says=("LINKS THAT MAY BE AFFECTED: 3 in 2 file(s)\n  README.md: 2\n  docs/a.md: 1\n  Searched were", "is not established"))
         self.assertNotIn("links", self.fits("status") + self.run_tool("validate")[1] + self.fits("upgrade"))
 
 
 UNIT = ".old.hive-migrate"
-PARTS = ("u/a.md", "u/b.md", "u/c.md")
+PARTS = ("product/u/a.md", "product/u/b.md", "product/u/c.md")
 
 
 class Staged(Case):
@@ -3040,6 +3256,13 @@ class StagedUnit(Staged):
         self.staged(text="The system SHALL x [REQ-000000000077].")
         self.refuses("validate", UNIT, says=("nothing of it stands", "leads to nothing"))
 
+    def test_nothing_stands_and_a_delta_stands_outside_both_collections(self):
+        self.staged()
+        self.assertEqual(self.run_tool("consolidate", UNIT, "--dry-run")[0], 0)
+        os.rename(os.path.join(self.root, "changes", UNIT, "specs", PARTS[1]), os.path.join(self.root, "changes", UNIT, "specs", "b.md"))
+        self.refuses("validate", UNIT, says="outside specs/product/ and specs/technical/")
+        self.refuses("consolidate", UNIT, says=("Not consolidated", "changes/%s/specs/b.md" % UNIT))
+
     def test_all_of_it_stands(self):
         self.staged(*PARTS)
         out = self.fits("validate", UNIT)
@@ -3050,9 +3273,9 @@ class StagedUnit(Staged):
         self.fits("validate")
 
     def test_a_part_stands(self):
-        self.staged("u/b.md")
+        self.staged("product/u/b.md")
         self.change("c", RESTORATION)
-        rows = ("specs/u/a.md: is missing", "specs/u/b.md: stands exactly as staged", "specs/u/c.md: is missing", "written in part")
+        rows = ("specs/product/u/a.md: is missing", "specs/product/u/b.md: stands exactly as staged", "specs/product/u/c.md: is missing", "written in part")
         self.refuses("validate", UNIT, says=rows)
         self.refuses("validate", says=rows + ("changes/%s/" % UNIT,))
         for command in (("status",), ("status", "c")):
@@ -3060,7 +3283,7 @@ class StagedUnit(Staged):
             for text in rows + ("changes/%s/" % UNIT,):
                 self.assertIn(text, out)
         data = json.loads(self.run_tool("status", "--json")[1])["migration_units_in_part"]
-        self.assertEqual(data[0]["specifications"], {"u/a.md": "missing", "u/b.md": "stands", "u/c.md": "missing"})
+        self.assertEqual(data[0]["specifications"], {"product/u/a.md": "missing", "product/u/b.md": "stands", "product/u/c.md": "missing"})
 
     def test_differences_nobody_sees(self):
         for change, said in (
@@ -3068,33 +3291,33 @@ class StagedUnit(Staged):
                 (lambda t: "\ufeff" + t, "only specs/ begins with a byte order mark"),
                 (lambda t: t.replace("do 1.", "do 1. "), "line 9 (specs/: line 9)"),
                 (lambda t: t + "\n", "ends with 1 line break(s), specs/ with 2")):
-            self.staged("u/b.md")
-            self.write("specs/u/b.md", change(self.part(1)))
-            out = self.refuses("validate", UNIT, says=("specs/u/b.md: stands there and differs", "differs from what is staged: specs/u/b.md; missing: specs/u/a.md, specs/u/c.md"))
+            self.staged("product/u/b.md")
+            self.write("specs/product/u/b.md", change(self.part(1)))
+            out = self.refuses("validate", UNIT, says=("specs/product/u/b.md: stands there and differs", "differs from what is staged: specs/product/u/b.md; missing: specs/product/u/a.md, specs/product/u/c.md"))
             self.assertIn(said.replace(" (specs/: line 9)", ""), out)
-        self.write("specs/u/b.md", self.part(1).encode().replace(b"do 1.", b"do \xe9."))
+        self.write("specs/product/u/b.md", self.part(1).encode().replace(b"do 1.", b"do \xe9."))
         self.refuses("validate", UNIT, says="a byte that is not UTF-8 (0xE9)")
 
     def test_compared_while_a_specification_lacks_ids(self):
         self.staged(*PARTS)
         lacking = OTHER_SPEC.replace(" [SCN-000000000009]", "")
         self.living(other=lacking)
-        judged = ("Whether its deltas fit was not judged", "specs/other.md: 1 without an ID")
-        out = self.refuses("validate", UNIT, says=("specs/u/b.md: stands exactly as staged", "only the cleanup is outstanding") + judged)
+        judged = ("Whether its deltas fit was not judged", "specs/product/other.md: 1 without an ID")
+        out = self.refuses("validate", UNIT, says=("specs/product/u/b.md: stands exactly as staged", "only the cleanup is outstanding") + judged)
         self.assertNotIn("fits", out)
-        self.write("specs/u/b.md", self.part(1).replace("do 1.", "do 1. ") + "\n#### Scenario: By hand\n" + STEPS)
-        self.refuses("validate", UNIT, says=("specs/u/b.md: stands there and differs", "By hand", "has a space",
-                                             "specs/u/b.md: 1 without an ID") + judged)
+        self.write("specs/product/u/b.md", self.part(1).replace("do 1.", "do 1. ") + "\n#### Scenario: By hand\n" + STEPS)
+        self.refuses("validate", UNIT, says=("specs/product/u/b.md: stands there and differs", "By hand", "has a space",
+                                             "specs/product/u/b.md: 1 without an ID") + judged)
         for command in ("consolidate", "project", "assign"):
             self.assertNotIn("stands", self.refuses(command, UNIT, says="Not done: specifications in specs/ lack IDs"))
 
     def test_changes_that_touch_the_unit_wait(self):
-        self.staged("u/b.md")
+        self.staged("product/u/b.md")
         for name, delta, cap in (
-                ("targets", "# Part 1 [SPEC-000000000610]\n\n" + op("## RENAMED Specification", 1, ident("SPEC", 610), before="Part 1", after="X"), "u/b.md"),
+                ("targets", "# Part 1 [SPEC-000000000610]\n\n" + op("## RENAMED Specification", 1, ident("SPEC", 610), before="Part 1", after="X"), "product/u/b.md"),
                 ("refers", HEAD + modified(restate(2, after="It SHALL x as [REQ-000000000610] says.")), CAP),
                 ("refers-to-what-is-missing", HEAD + modified(restate(3, after="It SHALL x as [REQ-000000000600] says.")), CAP),
-                ("takes-the-place", new_spec(700), "u/c.md")):
+                ("takes-the-place", new_spec(700), "product/u/c.md")):
             with self.subTest(name):
                 self.change("c", delta, cap=cap)
                 self.change("next", RESTORATION, depends=["c"])
@@ -3108,7 +3331,7 @@ class StagedUnit(Staged):
     def test_unit_that_does_not_stand_in_part_holds_up_nothing(self):
         for written in ((), PARTS):
             self.staged(*written)
-            self.change("c", new_spec(700), cap="u/d.md")
+            self.change("c", new_spec(700), cap="product/u/d.md")
             self.fits()
 
     def test_staged_operation_is_none_of_a_pending_change(self):
@@ -3117,7 +3340,7 @@ class StagedUnit(Staged):
         self.refuses("validate", "c", says="'DELTA-000000000601', which no pending change holds")
 
     def test_directory_that_is_gone(self):
-        self.staged("u/b.md")
+        self.staged("product/u/b.md")
         shutil.rmtree(os.path.join(self.root, "changes", UNIT))
         self.assertNotIn("migrat", self.fits("status").replace("old.hive-migrate.log.md", ""))
         self.fits("validate")
@@ -3130,7 +3353,7 @@ class FinishingAndWithdrawing(Staged):
         return {p: h for p, h in self.tree().items() if p.startswith("specs/")}
 
     def rest(self):
-        return {p: h for p, h in self.tree().items() if not p.startswith("specs/u/")}
+        return {p: h for p, h in self.tree().items() if not p.startswith("specs/product/u/")}
 
     def test_whole_unit_is_written(self):
         self.staged()
@@ -3142,8 +3365,8 @@ class FinishingAndWithdrawing(Staged):
         self.fits("validate", UNIT)
 
     def test_only_what_is_missing_is_written(self):
-        self.staged("u/b.md")
-        path = os.path.join(self.root, "specs", "u", "b.md")
+        self.staged("product/u/b.md")
+        path = os.path.join(self.root, "specs", "product", "u", "b.md")
         os.utime(path, (1000000000, 1000000000))
         before, rest = os.stat(path), self.rest()
         code, out = self.run_tool("consolidate", UNIT)
@@ -3151,8 +3374,8 @@ class FinishingAndWithdrawing(Staged):
         after = os.stat(path)
         self.assertEqual((after.st_mtime_ns, after.st_ino), (before.st_mtime_ns, before.st_ino))
         self.assertEqual([self.read("specs/" + cap) for cap in PARTS], [self.part(n) for n in range(3)])
-        self.assertNotIn("created: specs/u/b.md", out)
-        self.assertIn("Untouched, because they stood there exactly as staged: specs/u/b.md", out)
+        self.assertNotIn("created: specs/product/u/b.md", out)
+        self.assertIn("Untouched, because they stood there exactly as staged: specs/product/u/b.md", out)
         self.assertEqual(self.rest(), rest)
 
     def test_unit_that_stands_completely(self):
@@ -3160,23 +3383,23 @@ class FinishingAndWithdrawing(Staged):
         self.assertIn("Nothing remains to be consolidated", self.fits("consolidate", UNIT))
 
     def test_specification_that_differs(self):
-        self.staged("u/b.md")
-        self.write("specs/u/b.md", self.part(1).replace("do 1.", "do 1. "))
+        self.staged("product/u/b.md")
+        self.write("specs/product/u/b.md", self.part(1).replace("do 1.", "do 1. "))
         for command in ("consolidate", "withdraw"):
-            self.refuses(command, UNIT, says=("specs/u/b.md", "differs", "Nothing was changed"))
+            self.refuses(command, UNIT, says=("specs/product/u/b.md", "differs", "Nothing was changed"))
 
     def test_reference_of_what_stands_to_something_that_was_removed_since(self):
-        self.staged("u/a.md", text="The system SHALL x as [REQ-000000000009] says.")
+        self.staged("product/u/a.md", text="The system SHALL x as [REQ-000000000009] says.")
         self.write("specs/" + OTHER, OTHER_SPEC.replace("REQ-000000000009", "REQ-000000000019"))
-        self.refuses("consolidate", UNIT, says=("specs/u/a.md", "requirement 'Part 0 rule'", "'REQ-000000000009' leads to nothing"))
+        self.refuses("consolidate", UNIT, says=("specs/product/u/a.md", "requirement 'Part 0 rule'", "'REQ-000000000009' leads to nothing"))
 
     def test_reference_of_what_stands_to_what_is_missing(self):
-        self.staged("u/a.md", text="The system SHALL x as [REQ-000000000620] says.")
+        self.staged("product/u/a.md", text="The system SHALL x as [REQ-000000000620] says.")
         self.assertEqual(self.run_tool("consolidate", UNIT)[0], 0)
         self.fits("validate")
 
     def test_reference_to_nothing_outside_the_unit(self):
-        self.staged("u/a.md")
+        self.staged("product/u/a.md")
         self.write("specs/" + OTHER, OTHER_SPEC.replace("do x.", "do x [REQ-000000000077]."))
         self.assertEqual(self.run_tool("consolidate", UNIT)[0], 0)
         self.refuses("validate", says="leads to nothing")
@@ -3193,46 +3416,46 @@ class FinishingAndWithdrawing(Staged):
         self.addCleanup(setattr, os, function, real)
 
     def test_second_write_that_fails(self):
-        self.staged("u/b.md")
+        self.staged("product/u/b.md")
         before = self.tree()
         self.failing("replace", 2)
         self.assertEqual(self.run_tool("consolidate", UNIT)[0], 1)
         self.assertEqual(self.tree(), before)
 
     def test_withdrawing_what_was_written(self):
-        self.staged("u/b.md")
+        self.staged("product/u/b.md")
         rest = self.rest()
         code, out = self.run_tool("withdraw", UNIT)
         self.assertEqual(code, 0, out)
-        self.assertIn("removed: specs/u/b.md", out)
+        self.assertIn("removed: specs/product/u/b.md", out)
         self.assertEqual(self.tree(), rest)
-        self.assertFalse(self.exists("specs/u"))
-        self.assertTrue(self.exists("specs/clubs"))
+        self.assertFalse(self.exists("specs/product/u"))
+        self.assertTrue(self.exists("specs/product/clubs"))
         self.refuses("withdraw", UNIT, says="nothing of it stands")
 
     def test_folder_that_holds_something_else_stays(self):
-        self.staged("u/b.md")
-        self.write("specs/u/mine.md", OTHER_SPEC.replace("000000000009", "000000000008"))
+        self.staged("product/u/b.md")
+        self.write("specs/product/u/mine.md", OTHER_SPEC.replace("000000000009", "000000000008"))
         self.assertEqual(self.run_tool("withdraw", UNIT)[0], 0)
-        self.assertEqual(os.listdir(os.path.join(self.root, "specs", "u")), ["mine.md"])
+        self.assertEqual(os.listdir(os.path.join(self.root, "specs", "product", "u")), ["mine.md"])
 
     def test_withdrawing_is_refused(self):
         self.staged(*PARTS)
         self.refuses("withdraw", UNIT, says="is not taken back")
-        self.staged("u/b.md")
-        for cap in ("u/a.md", "u/c.md"):
+        self.staged("product/u/b.md")
+        for cap in ("product/u/a.md", "product/u/c.md"):
             os.remove(os.path.join(self.root, "specs", cap))
         self.change("c", RESTORATION)
         self.refuses("withdraw", "c", says="not the staging directory")
         self.change(".x", RESTORATION)
         self.refuses("withdraw", ".x", says="not the staging directory")
-        self.write("changes/%s/specs/u/c.md" % UNIT, "# Part\n\n## Purpose\nx\n\n" + Assigning.ADDS % "R")
+        self.write("changes/%s/specs/product/u/c.md" % UNIT, "# Part\n\n## Purpose\nx\n\n" + Assigning.ADDS % "R")
         self.refuses("withdraw", UNIT, says="the delta is not completed")
-        self.write("changes/%s/specs/u/c.md" % UNIT, HEAD + modified(restate()))
+        self.write("changes/%s/specs/product/u/c.md" % UNIT, HEAD + modified(restate()))
         self.refuses("withdraw", UNIT, says="does not introduce a specification")
 
     def test_removing_that_fails_midway(self):
-        self.staged("u/a.md", "u/b.md")
+        self.staged("product/u/a.md", "product/u/b.md")
         before = self.tree()
         self.failing("remove", 2)
         code, out = self.run_tool("withdraw", UNIT)
@@ -3292,12 +3515,12 @@ hive.main(["--root", root, "consolidate", unit])
         def unchanged(root):
             self.assertEqual({p: h for p, h in self.tree().items() if UNIT in p} if root == self.root else staged, staged)
         there = [cap for cap in PARTS if self.exists("specs/" + cap)]
-        self.assertEqual(there, ["u/a.md"])
-        self.assertEqual(self.read("specs/u/a.md"), self.part(0))
-        left = [n for n in os.listdir(os.path.join(self.root, "specs", "u")) if n.endswith(".tmp")]
+        self.assertEqual(there, ["product/u/a.md"])
+        self.assertEqual(self.read("specs/product/u/a.md"), self.part(0))
+        left = [n for n in os.listdir(os.path.join(self.root, "specs", "product", "u")) if n.endswith(".tmp")]
         self.assertEqual(len(left), 2, "temporary files stay after a killed process")
 
-        rows = ("specs/u/a.md: stands exactly as staged", "specs/u/b.md: is missing", "specs/u/c.md: is missing", "written in part")
+        rows = ("specs/product/u/a.md: stands exactly as staged", "specs/product/u/b.md: is missing", "specs/product/u/c.md: is missing", "written in part")
         for code, command in ((1, ("validate", UNIT)), (0, ("status",)), (1, ("validate",))):
             status, out = self.run_fresh(self.root, *command)
             self.assertEqual(status, code, out)
@@ -3339,9 +3562,9 @@ hive.main(["--root", root, "consolidate", unit])
             child = self.CHILD.replace('"consolidate", unit', '"upgrade", "--write", %r, "--prepared", %r' % (request, fingerprint))
             self.assertTrue(self.killed(child), "the marker never came: the process was not killed where the test says")
         self.assertEqual(hive.parse_living(self.read("specs/" + CAP)).lacking(), [], "the specification that gets IDs is replaced")
-        self.assertEqual(self.read("specs/other.md"), Converting.REFERS)
+        self.assertEqual(self.read("specs/product/other.md"), Converting.REFERS)
         status, out = self.run_fresh(self.root, "upgrade")
-        self.assertIn("CAN BE CONVERTED\n  specs/other.md, line 9: `Club deletion` means requirement 'Club deletion' [REQ-", out)
+        self.assertIn("CAN BE CONVERTED\n  specs/product/other.md, line 9: `Club deletion` means requirement 'Club deletion' [REQ-", out)
 
     def test_without_the_wrapping_the_marker_never_comes(self):
         """Shows that the kill falls where the test above says: the marker is made by the wrapping alone."""

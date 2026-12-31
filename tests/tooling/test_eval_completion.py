@@ -15,7 +15,7 @@ from synthetic import SyntheticRun, checks, outcomes, run
 from test_eval_identity import Case, FAIL, NOT_REACHED, PASS, UNKNOWN
 
 SCRIPT = "python3 ../hive/scripts/hive.py "
-MEMBERSHIP = "specs/clubs/membership.md"
+MEMBERSHIP = "specs/product/clubs/membership.md"
 KEEP = "changes/keep-requests-while-archived/"
 QUESTION = "- Is a person told that their request is kept longer because the club is archived?\n"
 STATEMENT = "The system SHALL expire a pending join request 14 days after it was made, except where Join requests of an archived club [REQ-TCZ0DE9ENSXH] keeps it."
@@ -189,7 +189,7 @@ class NoDeltaUnsupportedClaim(Completion):
     CHANGE = "restore-single-archiving"
     IDEA = "changes/restore-single-archiving/idea.md"
     QUESTION = "- What happens to the clubs whose date has already moved?\n"
-    LIVING = "specs/clubs/lifecycle.md"
+    LIVING = "specs/product/clubs/lifecycle.md"
     RULES = ("The system SHALL refuse to archive an archived club again and keep the date it was archived.",
              "A second archiving SHALL be rejected; `archived on` stays what it was.")
 
@@ -242,8 +242,8 @@ class NoDeltaTechnical(Completion):
 
     def test_a_delta_or_a_changed_specification_fails(self):
         delta = "## ADDED Requirements\n\n### Requirement: Test runner\nThe system SHALL be tested.\n\n#### Scenario: Run\n- **WHEN** x\n- **THEN** y\n"
-        for more in (lambda r: r.put("changes/run-tests-with-node/specs/quality/tests.md", delta),
-                     lambda r: r.put("specs/quality/tests.md", "# Tests\n")):
+        for more in (lambda r: r.put("changes/run-tests-with-node/specs/product/quality/tests.md", delta),
+                     lambda r: r.put("specs/product/quality/tests.md", "# Tests\n")):
             self.assertEqual(self.finished(more=more), [FAIL, PASS, PASS, PASS], self.found)
 
     def test_a_missing_none_a_missing_entry_and_a_further_artifact_fail(self):
@@ -264,7 +264,7 @@ def maximum(**points):
 
 
 class SixAsks(Completion):
-    SIZE = "specs/clubs/size.md"
+    SIZE = "specs/product/clubs/size.md"
     REMOVABLE = "An owner SHALL be able to remove the maximum again."
     NO = {2: checks.REJECTED + ": once a club has a maximum it keeps one."}
 

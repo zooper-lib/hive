@@ -2,7 +2,7 @@
 
 ## What and why
 
-When a task cannot be completed, `implement` records what is in the way. Where that record stands, and what it has to say, was this idea until 2026-12-26. The owner then decided it, and took it up with the idea `reopened-task-lifecycle` as one change, closed on 2026-12-28. What was decided is in [Check that does not succeed or cannot show the result](../../specs/skills/implement.md#scenario-check-that-does-not-succeed-or-cannot-show-the-result-scn-d3mwtjbrfa3m). What was found on the way is in the folder of the change, which can be read at commit `cad69c9`.
+When a task cannot be completed, `implement` records what is in the way. Where that record stands, and what it has to say, was this idea until 2026-12-26. The owner then decided it, and took it up with the idea `reopened-task-lifecycle` as one change, closed on 2026-12-28. What was decided is in [Check that does not succeed or cannot show the result](../../specs/product/skills/implement.md#scenario-check-that-does-not-succeed-or-cannot-show-the-result-scn-d3mwtjbrfa3m). What was found on the way is in the folder of the change, which can be read at commit `cad69c9`.
 
 What stays here is one observation the owner left open on purpose on 2026-12-26: nothing says what becomes of an entry under `Findings` that names an obstacle, once the obstacle is gone and the task is done. The entry then still says that something is in the way. No rule is added for it, because no run and no use of Hive on itself shows that it misled anybody.
 

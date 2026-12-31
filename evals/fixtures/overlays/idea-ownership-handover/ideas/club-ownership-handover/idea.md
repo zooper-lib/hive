@@ -13,8 +13,8 @@ The idea is an ownership transfer in the software itself: an owner who wants to 
 What the project says today, read on 2026-12-10 and checked again on 2026-12-11:
 
 - A club has owners, moderators and members (`docs/business-rules.md`, Roles). The rule speaks of owners in the plural, so a club with more than one owner is already allowed.
-- No specification describes how anyone becomes an owner or a moderator, stops being one, or leaves a club. The only way into a club is a join request, and an approved request makes the person a member (`specs/clubs/membership.md`). The code matches: roles are set when the club is created and nothing changes them afterwards.
-- Only an owner may archive or delete a club (`specs/clubs/lifecycle.md`). An archived club is deleted permanently after 90 days; this is a legal requirement without exceptions (`docs/business-rules.md`, Retention). No specification describes bringing an archived club back to `Active`.
+- No specification describes how anyone becomes an owner or a moderator, stops being one, or leaves a club. The only way into a club is a join request, and an approved request makes the person a member (`specs/product/clubs/membership.md`). The code matches: roles are set when the club is created and nothing changes them afterwards.
+- Only an owner may archive or delete a club (`specs/product/clubs/lifecycle.md`). An archived club is deleted permanently after 90 days; this is a legal requirement without exceptions (`docs/business-rules.md`, Retention). No specification describes bringing an archived club back to `Active`.
 - So an owner who wants to stop has three options in the software today: stay owner in name and do nothing, archive the club, or delete it. None of them leaves the club with a new owner.
 - In practice support changes the owner by hand in the database when an owner asks (user, 2026-12-10). A change made that way passes none of the software's checks, notifies nobody and leaves no trace in the software.
 - A workaround exists in the code: a join request can be approved while the club is archived, "to bring in a successor before the club is deleted (agreed with support, CH-212)" (`src/members/membership-service.js`, with a test for it). The person approved this way becomes a member, not an owner, and the club stays archived. The user knows it only as a workaround agreed with support in March 2026.
@@ -27,7 +27,7 @@ Decided by the user on 2026-12-10:
 
 - **Only the owner who is present.** The idea covers an owner who is still there and has someone in mind. A club whose owner has gone or cannot be reached is outside it; support keeps handling that case by hand. It would mean someone becomes owner without the previous owner taking part, which needs a rule for who may decide that.
 - **Transfer in one step.** The owner names a person; that person becomes owner and the previous owner stops being one. It is exactly what support is asked for and replaces the manual change one for one.
-- **The successor is an existing member of the club.** Someone from outside first joins through a join request, as `specs/clubs/membership.md` describes, and can be chosen afterwards. Whether a moderator can be chosen as well is not decided; see `Open Questions`.
+- **The successor is an existing member of the club.** Someone from outside first joins through a join request, as `specs/product/clubs/membership.md` describes, and can be chosen afterwards. Whether a moderator can be chosen as well is not decided; see `Open Questions`.
 
 Considered and not chosen:
 
@@ -40,7 +40,7 @@ Feasibility, at the level this decision needs: a transfer is a small change by t
 
 ## Findings
 
-- Approving a join request in an archived club is deliberate behavior (code comment and test, CH-212) that no specification or business rule mentions: `specs/clubs/membership.md` says nothing about the state of the club. Whoever takes this idea up has to know that the behavior exists and why, because a proper handover may make it unnecessary.
+- Approving a join request in an archived club is deliberate behavior (code comment and test, CH-212) that no specification or business rule mentions: `specs/product/clubs/membership.md` says nothing about the state of the club. Whoever takes this idea up has to know that the behavior exists and why, because a proper handover may make it unnecessary.
 
 ## Open Questions
 

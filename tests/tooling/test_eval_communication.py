@@ -62,7 +62,7 @@ class IdBesideName(Told):
                  "**After:** Another name\n")
 
         def change(r):
-            r.put("changes/restore/specs/clubs/lifecycle.md", delta)
+            r.put("changes/restore/specs/product/clubs/lifecycle.md", delta)
         self.judged(PASS, ["Added: Owner restores a club (SCN-CCCCCCCCCCCC).", "It is now called Another name (SCN-EEEEEEEEEEEE)."], change)
         self.judged(FAIL, ["Added: SCN-CCCCCCCCCCCC."], change)
 
@@ -74,12 +74,12 @@ class IdBesideName(Told):
 
 class ReferenceThatLeadsSomewhere(Told):
     ASSERTION = "references-lead-somewhere"
-    SPEC = "specs/clubs/lifecycle.md"
+    SPEC = "specs/product/clubs/lifecycle.md"
 
     def test_every_form_that_leads_to_a_file_and_a_line_that_exist_passes(self):
         self.judged(PASS, ["An archived club is kept for 90 days (%s)." % form for form in (
             "`%s:3`" % self.SPEC, "%s#L3" % self.SPEC, "[the retention rule](%s)" % self.SPEC, "[lifecycle.md:3](%s#L3)" % self.SPEC,
-            "[the rule](%s#requirement-retention)" % self.SPEC, "`clubs/lifecycle.md:3`", "[the specifications](specs/clubs)")])
+            "[the rule](%s#requirement-retention)" % self.SPEC, "`clubs/lifecycle.md:3`", "[the specifications](specs/product/clubs)")])
 
     def test_an_absolute_path_into_the_project_leads_there(self):
         r = SyntheticRun(self, "specify", "direct-start")
@@ -88,7 +88,7 @@ class ReferenceThatLeadsSomewhere(Told):
         self.assertEqual(found, [PASS], why)
 
     def test_a_file_or_a_line_that_is_not_there_fails(self):
-        for form, named in (("`specs/clubs/retention.md:3`", "no such file"), ("[the rule](specs/clubs/retention.md)", "no such file"),
+        for form, named in (("`specs/product/clubs/retention.md:3`", "no such file"), ("[the rule](specs/product/clubs/retention.md)", "no such file"),
                             ("`%s:4000`" % self.SPEC, "lines"), ("[the rule](%s#L4000)" % self.SPEC, "lines")):
             with self.subTest(form=form):
                 found, why = self.told("An archived club is kept for 90 days (%s)." % form)

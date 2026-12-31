@@ -4,7 +4,7 @@
 
 An activity, provisionally `curate`, that keeps the living specifications of a project good over time: it looks at specifications that already exist, says what is wrong or in the way, and carries out maintenance that does not change what the product is meant to do.
 
-Today no activity may do this. `specify` changes behavior, `review` accepts only the work products of a change, `improve` is barred from the specifications, and `specs/specifications.md` forbids every activity to move, split or merge existing specifications or to clean up a duplicate it comes across. Specifications therefore only ever grow.
+Today no activity may do this. `specify` changes behavior, `review` accepts only the work products of a change, `improve` is barred from the specifications, and `specs/product/specifications.md` forbids every activity to move, split or merge existing specifications or to clean up a duplicate it comes across. Specifications therefore only ever grow.
 
 The owner brought the idea with a detailed handover on 2026-12-16 and asked that nothing in it be treated as settled. What is taken from it here is marked as the owner's preference where it is one.
 
@@ -34,11 +34,11 @@ Checked on 2026-12-16 at commit cf95651. Of the three changes of `specification-
 
 None of them calls for moving, renaming, splitting or merging a file. The collection is days old, so this says nothing about how an older one decays. The trial needed no skill: what is missing today is the right and the means to change something, not the ability to look.
 
-**Identical text does not guarantee identical meaning.** The requirements under `specs/skills/` begin "The skill SHALL …" and get their subject from the file they are in. Moved to `skills/activities.md` word for word, such a requirement would bind every skill. A script can show that no text was lost or altered in a move. Whether the text still says the same in its new place has to be read.
+**Identical text does not guarantee identical meaning.** The requirements under `specs/product/skills/` begin "The skill SHALL …" and get their subject from the file they are in. Moved to `skills/activities.md` word for word, such a requirement would bind every skill. A script can show that no text was lost or altered in a move. Whether the text still says the same in its new place has to be read.
 
 **What has to exist first.** Names and paths are the identity today. Moving a specification makes a pending delta for it be read as one for a new specification (reproduced, see `ideas/specification-model/idea.md`). Safe moves, splits and merges therefore need `identify-specification-elements`. Looking and reporting needs nothing.
 
-**What it would change:** in `specs/specifications.md` the requirement "Organization that grows" and the scenario "Duplicate that already exists"; in `specs/skills/activities.md` the scenario "Who writes specifications"; the deferral in D14 of renaming a capability and relocating its file.
+**What it would change:** in `specs/product/specifications.md` the requirement "Organization that grows" and the scenario "Duplicate that already exists"; in `specs/product/skills/activities.md` the scenario "Who writes specifications"; the deferral in D14 of renaming a capability and relocating its file.
 
 ## Research
 

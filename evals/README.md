@@ -1,6 +1,6 @@
 # Hive evaluations
 
-The evaluations exercise Hive's [specified behavior](../specs/skills/) in isolated projects. [Testing Hive](../docs/testing.md) explains the five test layers, the design of a case and the evidence needed for a verdict. This guide covers finding and running cases from the repository root.
+The evaluations exercise Hive's [specified behavior](../specs/product/skills/) in isolated projects. [Testing Hive](../docs/testing.md) explains the five test layers, the design of a case and the evidence needed for a verdict. This guide covers finding and running cases from the repository root.
 
 ## Finding a case
 
@@ -15,7 +15,7 @@ python3 evals/run.py list --layer integration
 | Layer | Catalog under `evals/` | What the case exercises |
 | --- | --- | --- |
 | Behavior | `<skill>/behavior/evals.json` | A decision specific to one skill |
-| Behavior | `shared/behavior/<skill>/evals.json` | A rule from [Activities](../specs/skills/activities.md) in the context of this skill |
+| Behavior | `shared/behavior/<skill>/evals.json` | A rule from [Activities](../specs/product/skills/activities.md) in the context of this skill |
 | Skill | `<skill>/skill/evals.json` | A complete activity |
 | Integration | `integration/<skill>/evals.json` | A handover beginning with this skill |
 | End-to-end | `end-to-end/<skill>/evals.json` | A workflow beginning with this skill |
@@ -108,7 +108,7 @@ python3 evals/run.py check handover-1 --grades "$HIVE_EVAL_RUNS/handover-1/grade
 A grader who is to see nothing but the run's evidence, the requirements that apply and the guide, such as a model in a session of its own, gets a folder of its own from [prepare.py](prepare.py), outside the run and the repository, with the message the user sent to start each turn; earlier results, the case, the brief of the simulated user and the expected output stay out. The requirements are named per case, the same for every run of it, and `--change <name>` takes them as a pending change leaves them; the expected output of the preparation is put back on the copy that is checked. That copy and the grader's record lie in `submitted/g1/` of the run, and the folder is submitted from the place it was prepared at ([Grading](../docs/testing.md#grading)):
 
 ```bash
-python3 evals/prepare.py run handover-1 "$GRADING/g1" --requirement "specs/skills/activities.md#Questions"
+python3 evals/prepare.py run handover-1 "$GRADING/g1" --requirement "specs/product/skills/activities.md#Questions"
 python3 evals/prepare.py submit handover-1 "$GRADING/g1"     # prints the check command for the copy
 ```
 

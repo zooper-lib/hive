@@ -1108,6 +1108,29 @@ def parse_delta(text):
     return d
 
 
+# ------------------------------------------------------- the kinds of intent
+
+COLLECTIONS = ("product", "technical")
+OUTSIDE = "outside specs/product/ and specs/technical/"
+
+
+def collection_of(path):
+    """The collection a path below specs/ lies in, in the project or in a change, which says the kind of intent; None
+    outside both. Only the first part of the path counts."""
+    first, _, rest = path.partition("/")
+    return first if rest and first in COLLECTIONS else None
+
+
+def wrong_direction(path, places):
+    """Why the specification at `path` may not refer to an element that stands at these places, or None."""
+    if collection_of(path) == "product":
+        for place in places:
+            if collection_of(place.path) == "technical":
+                return ("%s: a product specification does not refer to a technical one. A reference across the kinds leads only "
+                        "from a technical specification to a product specification" % place)
+    return None
+
+
 # ------------------------------------------------------- the collection in memory
 
 class Element:
@@ -1249,7 +1272,7 @@ class Carrying:
         for cap, d, o in judged:
             self.identities(d, o)
             for op in d.ops:
-                self.check_references(op, o)
+                self.check_references(cap, op, o)
             self.check_units(cap, d, o)
         self.check_removed(judged)
         if not any(o.problems for o in self.out.deltas.values()):
@@ -1288,8 +1311,24 @@ class Carrying:
             o.problems.append(Problem("%s: %s" % (who, problem), "identity"))
         return None
 
+    def check_kind(self, cap, element, o):
+        """The delta and the specification it targets (None for a new one) each stand in a collection, the same one."""
+        own, there = collection_of(cap), element and collection_of(element.path)
+        delta = "changes/%s/specs/%s" % (self.change, cap)
+        if own is None:
+            o.problems.append(Problem("the delta stands %s, at %s, so nothing says which kind of intent it states. "
+                                      "Nothing is moved" % (OUTSIDE, delta), "kind"))
+        if element and there is None:
+            o.problems.append(Problem("its specification stands at specs/%s, %s: it is one without a kind. Nothing is moved"
+                                      % (element.path, OUTSIDE), "kind"))
+        if own and there and own != there:
+            o.problems.append(Problem("the delta and its specification disagree on the kind: %s says %s intent, and specs/%s "
+                                      "says %s intent. Neither is taken from the other, and nothing is moved: which one holds "
+                                      "is for the user to settle" % (delta, own, element.path, there), "kind"))
+
     def locate(self, cap, d, o):
         if d.new:
+            self.check_kind(cap, None, o)
             o.path = cap
             if cap in self.base.specs:
                 there = self.base.specs[cap]
@@ -1303,7 +1342,8 @@ class Carrying:
         if element is None:
             return
         o.path, o.base = element.path, element.spec
-        if element.path != cap:
+        self.check_kind(cap, element, o)
+        if element.path != cap and collection_of(element.path) == collection_of(cap):
             o.notes.append("the specification stands at specs/%s now, and the delta at the path it had before" % element.path)
         o.problems += ["living specification: " + p for p in element.spec.problems]
         spec = self.edited.get(element.path)
@@ -1500,7 +1540,7 @@ class Carrying:
                 if problem:
                     o.problems.append(Problem("%s depends on %s" % (op.label(), problem), "identity"))
 
-    def check_references(self, op, o):
+    def check_references(self, cap, op, o):
         for what, element, lines, _ in op.texts():
             states = (self.base, self.result) if what == "reason" else (self.result,)
             for ident in dict.fromkeys(i for i, _ in references(lines)):
@@ -1518,6 +1558,11 @@ class Carrying:
                 if problem:
                     o.problems.append(Problem("%s refers to an element in its %s: %s"
                                               % (op.label(), what.replace("the ", ""), problem), "reference"))
+                elif what != "reason":
+                    problem = wrong_direction(o.path or cap, self.result.find(ident))
+                    if problem:
+                        o.problems.append(Problem("%s refers to an element in its %s: %s"
+                                                  % (op.label(), what.replace("the ", ""), problem), "kind"))
 
     def check_removed(self, judged):
         """References that stay in specs/ and lead to something the change removes."""
@@ -2197,6 +2242,8 @@ def check_collection(project):
     lacking = project.without_ids()
     for path, spec in sorted(living.specs.items()):
         here = "specs/" + path
+        if collection_of(path) is None:
+            fault(here, "it stands %s: it is a specification without a kind. Nothing is moved" % OUTSIDE)
         missing = spec.lacking()
         if missing:
             fault(here, "is in the earlier format or incomplete: %d without an ID\n%s" % (
@@ -2227,6 +2274,7 @@ def check_collection(project):
                     problem = "'%s' leads to nothing" % ident + "".join(
                         "; %s of the pending change '%s' introduces it" % (op.label(), change)
                         for change, _, op in introduced.get(ident, ()))
+                problem = problem or wrong_direction(path, ids[ident])
                 if problem:
                     fault("specs/" + path, "%s refers to an element: %s" % (where, problem))
     for ident, places in sorted(introduced.items()):

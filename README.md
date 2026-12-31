@@ -77,7 +77,7 @@ The code in brackets is an [ID](#names-can-change-ids-do-not). Hive adds it; you
 The source code remains essential: it is the executable implementation. It should not be the only place where the knowledge about the business behavior exists. Keeping that knowledge in specifications means:
 
 - **Behavior can be discussed without reading code.** A product owner, a customer or a new team member can understand and review what the software is meant to do.
-- **The understanding of the software outlasts its implementation.** The specifications say nothing about classes, storage or frameworks, so they stay valid when the implementation, the technology stack, the team or the AI provider changes. Sufficiently complete specifications allow the same business behavior to be implemented again in another language, with another architecture, or by another coding agent. They do not by themselves reproduce an identical system: architecture, infrastructure and technical characteristics need technical knowledge of their own.
+- **The understanding of the software outlasts its implementation.** Product specifications say nothing about classes, storage or frameworks, so they stay valid when the implementation, the technology stack, the team or the AI provider changes. Sufficiently complete specifications allow the same business behavior to be implemented again in another language, with another architecture, or by another coding agent. They do not by themselves reproduce an identical system: architecture, infrastructure and technical characteristics need technical knowledge of their own.
 - **The agreed specifications are authoritative.** Code can contain defects, and a specification can turn out to be incomplete or wrong. Either way the difference is resolved deliberately: the implementation is corrected, or the specification is changed through a decision of its own. A specification is not rewritten merely to make an incorrect implementation look right.
 
 ### Living specifications and deltas
@@ -98,25 +98,28 @@ Copy a requirement by hand and its ID comes along, so that two requirements have
 
 ### How specifications are organized
 
-A specification covers one subject of your product and holds the requirements that define it. The subject can be something the software offers, such as booking a room. It can just as well be a business concept, a process, the life of an order from placement to delivery, or something that holds everywhere, such as accessibility or how long personal data is kept.
+A product specification covers one subject of your product and holds the requirements that define it. The subject can be something the software offers, such as booking a room. It can just as well be a business concept, a process, the life of an order from placement to delivery, or something that holds everywhere, such as accessibility or how long personal data is kept.
 
 You do not have to plan an organization. Hive sets nothing up and asks nothing about it when you start. A young project has a few files, and directories appear when they help to find something:
 
 ```text
 specs/
-  orders.md
-  orders/
-    fulfillment.md
-  payments/
-    refunds.md
-  accessibility.md
+  product/
+    orders.md
+    orders/
+      fulfillment.md
+    payments/
+      refunds.md
+    accessibility.md
+  technical/
 ```
 
+- **There are two collections.** `specs/product/` holds what your software provides, does and guarantees. `specs/technical/` is the place for lasting technical requirements, such as that offline notes are stored in SQLite. The first folder below `specs/` is all that tells them apart. Hive's skills write product specifications. None of them writes or applies technical ones yet, so you will normally have no `technical/` folder.
 - **A new rule goes where its subject is.** If a specification already covers the subject, the rule is added there. If none does, a new one is created. Hive mentions a new place when it means something to you, and asks only when several places make sense and the choice matters.
 - **When a specification outgrows its place, new subjects settle beside it.** In the example, `orders.md` came first. Fulfillment became a subject of its own and got its file in `orders/`, while `orders.md` stayed where it was. Hive does not move, split or merge existing specifications. Their size alone is no reason to divide them.
 - **A rule has one home.** Where several parts of the software depend on the same rule, such as a retention period, it is defined once, and the others refer to it. A change to the rule is then made in one place.
 - **The structure follows your product, not your code.** Directories are there for finding things. They need not match modules, services or teams.
-- **Your conventions win.** State your own convention for names or directories in your project's agent instructions, or in a document they refer to, and Hive follows it. If your specifications already follow a clear structure, new ones fit into it.
+- **Your conventions win inside each collection.** State your own convention for names or directories in your project's agent instructions, or in a document they refer to, and Hive follows it. If your specifications already follow a clear structure, new ones fit into it.
 
 ### Why a requirement exists
 
@@ -371,14 +374,15 @@ Hive creates three directories at the root of the repository when they are first
 | --- | --- |
 | `ideas/` | Ideas being explored |
 | `changes/` | Changes being specified, designed and built |
-| `specs/` | The living specifications: the authoritative, agreed behavior of the software |
+| `specs/product/` | The living product specifications: the authoritative, agreed behavior of the software |
+| `specs/technical/` | The place for living technical specifications. Hive's skills do not write any yet |
 
 A change is a folder that holds, as far as the change needs them:
 
 | File | Holds |
 | --- | --- |
 | `idea.md` | What the change is for, its scope and exclusions, and open questions about behavior |
-| `specs/…` | The delta specifications |
+| `specs/product/…` | The delta specifications, at the path of the specification each one changes |
 | `design.md` | The technical decisions with their reasons, and open technical questions |
 | `tasks.md` | The tasks, how each is verified, and the evidence |
 

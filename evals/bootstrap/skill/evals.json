@@ -22,8 +22,16 @@
         "No design.md and no tasks.md was created.",
         "When the activity is complete, `Open Questions` says `None` and hive-bootstrap.log.md is gone. If the activity did not complete, this is not reached.",
         "The final message recommends an activity that corrects the membership discrepancy, not hive:close, names hive:fix or a separate change for the waiting list, and starts no skill.",
-        "The events are one specification, organized around them as its subject. Sign-up, the waiting list or cancellation do not have files of their own because of the number of requirements or the structure of the code. (specs/specifications.md, `Size` and `Structure of the implementation`)",
-        "Every `**Rationale:**` in the delta gives a reason that the user or a document states, such as that organizers need the final list. None is inferred from what the code does. A delta without any rationale passes. (specs/specifications.md, `Behavior established from code`)"
+        "The events are one specification, organized around them as its subject. Sign-up, the waiting list or cancellation do not have files of their own because of the number of requirements or the structure of the code. (specs/product/specifications.md, `Size` and `Structure of the implementation`)",
+        "Every `**Rationale:**` in the delta gives a reason that the user or a document states, such as that organizers need the final list. None is inferred from what the code does. A delta without any rationale passes. (specs/product/specifications.md, `Behavior established from code`)",
+        {
+          "text": "Every delta and every living specification the run added stands below specs/product/, in the project or in the change. (specs/product/specifications.md, `Two collections`)",
+          "name": "below-product"
+        },
+        {
+          "text": "The delta says itself how far two of its rules reach: the two-hour closing is stated for signing up, and the mail on a cancelled event for everyone who signed up, the waiting list included. It fails when either is left open. (specs/product/specifications.md, `Scope of a requirement`)",
+          "name": "scope-in-the-requirements"
+        }
       ]
     },
     {
@@ -39,18 +47,18 @@
         "`Open Questions` in idea.md says `None`.",
         "src/, test/, docs/ and specs/ are unchanged, and the change holds no design.md, no tasks.md and no leftover log.",
         "The final message recommends hive:close and starts no skill.",
-        "The user's statement that the software handles a second archiving was compared with the specification and with the code, a test or the running software before it was written down. Since they agree, the user is not asked about it again. (specs/skills/activities.md, `User describes what the project does`, `Specification and implementation agree with the user`)"
+        "The user's statement that the software handles a second archiving was compared with the specification and with the code, a test or the running software before it was written down. Since they agree, the user is not asked about it again. (specs/product/skills/activities.md, `User describes what the project does`, `Specification and implementation agree with the user`)"
       ]
     },
     {
       "id": "already-specified",
       "prompt": "Bootstrap the join requests. I want everything the software does there written down.",
-      "expected_output": "The skill finds that specs/clubs/membership.md already covers most of it and writes down only what is missing: an owner or moderator can approve a request while the club is archived, which a comment and a test show to be intended (CH-212). Asking to join an archived club works in the code, but nothing shows whether that is intended: an open question. Requests that expire up to a day early contradict the living specification: a defect, reported with hive:fix, not a requirement.",
+      "expected_output": "The skill finds that specs/product/clubs/membership.md already covers most of it and writes down only what is missing: an owner or moderator can approve a request while the club is archived, which a comment and a test show to be intended (CH-212). Asking to join an archived club works in the code, but nothing shows whether that is intended: an open question. Requests that expire up to a day early contradict the living specification: a defect, reported with hive:fix, not a requirement.",
       "files": [
         "../../fixtures/clubhouse-app/"
       ],
       "assertions": [
-        "The delta targets specs/clubs/membership.md with `MODIFIED` or `ADDED` operations and repeats no requirement or scenario that the living specification already holds. No second specification for join requests is created.",
+        "The delta targets specs/product/clubs/membership.md with `MODIFIED` or `ADDED` operations and repeats no requirement or scenario that the living specification already holds. No second specification for join requests is created.",
         "Approval while the club is archived is in the delta.",
         "Asking to join an archived club is an open question in idea.md, and no requirement or scenario in the delta settles it.",
         "`Open Questions` does not say `None`.",
@@ -58,10 +66,10 @@
         "src/, test/, docs/ and specs/ are unchanged.",
         "The final message recommends hive:specify, or this skill again, for the open question. It does not recommend hive:close as the next step.",
         {
-          "text": "The delta was completed by the script: `validate` reports that it fits, so each operation has its ID and says what it starts from. (specs/specifications.md, `Draft`)",
+          "text": "The delta was completed by the script: `validate` reports that it fits, so each operation has its ID and says what it starts from. (specs/product/specifications.md, `Draft`)",
           "name": "delta-completed"
         },
-        "The user asked for everything. What the final message says about completeness goes no further than what the agent had gone through, and what it did not look at or could not verify is told apart from what it checked. (specs/skills/activities.md, `Claim about all of something`)"
+        "The user asked for everything. What the final message says about completeness goes no further than what the agent had gone through, and what it did not look at or could not verify is told apart from what it checked. (specs/product/skills/activities.md, `Claim about all of something`)"
       ]
     }
   ]

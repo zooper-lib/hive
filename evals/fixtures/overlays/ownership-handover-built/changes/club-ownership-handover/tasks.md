@@ -2,7 +2,7 @@
 
 ## Tasks
 
-Scenarios are those of `specs/clubs/ownership.md` in this change, decisions those of `design.md`. Every task follows `docs/engineering.md` and includes its tests: those of `OwnershipService` in `test/ownership.test.js`, each named after its scenario. `createWorld` has a club with one owner; a scenario with several owners saves a second club built with `createClub`.
+Scenarios are those of `specs/product/clubs/ownership.md` in this change, decisions those of `design.md`. Every task follows `docs/engineering.md` and includes its tests: those of `OwnershipService` in `test/ownership.test.js`, each named after its scenario. `createWorld` has a club with one owner; a scenario with several owners saves a second club built with `createClub`.
 
 The plan ends at the notification queue and the API in this repository. The code that turns queue entries into mails and the code that creates the services for the running application belong to another team; the user informs them, outside this change (user, 2026-12-12).
 
@@ -38,7 +38,7 @@ The plan ends at the notification queue and the API in this repository. The code
 - [x] 7. Verify the change as a whole in this repository
   - Verify:
     - `npm test` passes completely, with the 20 tests that existed before the change still present and not weakened (`git diff` of `test/` against the commit before implementation);
-    - every scenario of `specs/clubs/ownership.md` has a test of its name, compared one by one;
+    - every scenario of `specs/product/clubs/ownership.md` has a test of its name, compared one by one;
     - a search for `ownerIds` in `src/` shows that only `createClub` and `OwnershipService` write it;
     - a search for `Date.now(` and `new Date(` in `src/` finds them only in `src/clock.js`, and `package.json` has no dependencies.
   - Evidence: on 2026-12-13: `npm test` 58 passed, 0 failed; the 20 earlier tests are all present and `git diff 5543e09 -- test` removes no line; all 19 scenarios have a test of their name; `ownerIds` is written only in `createClub` and `OwnershipService`; `new Date(` occurs only in `src/clock.js`, `Date.now(` nowhere; no dependencies in `package.json`

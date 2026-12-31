@@ -2,7 +2,7 @@
 
 ## What and why
 
-The change `restore-after-failed-closing` (closed 2026-12-25) lets Hive's script put the living specifications back when a closing fails after its consolidation: `consolidate <name> --keep` and `--put-back`, with `Putting a consolidation back` in `specs/tooling/specification-tooling.md` and `Closing is one operation` in `specs/skills/close.md`. What it found and left alone is kept here. One point is a known risk the owner set aside, the others are gaps in what was verified. The runs and their limits are in `evals/results.md`, "Closing and discarding". What the change `cover-closing-safeguards` (closed 2026-12-25) left open about the safeguards of `close` is kept here as well, in a section of its own.
+The change `restore-after-failed-closing` (closed 2026-12-25) lets Hive's script put the living specifications back when a closing fails after its consolidation: `consolidate <name> --keep` and `--put-back`, with `Putting a consolidation back` in `specs/product/tooling/specification-tooling.md` and `Closing is one operation` in `specs/product/skills/close.md`. What it found and left alone is kept here. One point is a known risk the owner set aside, the others are gaps in what was verified. The runs and their limits are in `evals/results.md`, "Closing and discarding". What the change `cover-closing-safeguards` (closed 2026-12-25) left open about the safeguards of `close` is kept here as well, in a section of its own.
 
 ## What was found
 
@@ -31,7 +31,7 @@ The change `restore-after-failed-closing` (closed 2026-12-25) lets Hive's script
 
 ### After the change `cover-closing-safeguards` (2026-12-25)
 
-The change added five cases to `evals/close/behavior/evals.json`, for an outcome the user did not state, uncommitted work in the change folder, and evidence older than later work, and ran each once. No run departed from `specs/skills/close.md`. Four verdicts are `passed` and one is `inconclusive`. The owner accepted on 2026-12-25 what follows as limits of roadmap step 4a, which needs no further case, run or change of the product. The runs are in `evals/results.md`, "Closing safeguards", and the coverage in `TESTING-ROADMAP.md`, "Closing safeguards", where all four scenarios stay `partial`.
+The change added five cases to `evals/close/behavior/evals.json`, for an outcome the user did not state, uncommitted work in the change folder, and evidence older than later work, and ran each once. No run departed from `specs/product/skills/close.md`. Four verdicts are `passed` and one is `inconclusive`. The owner accepted on 2026-12-25 what follows as limits of roadmap step 4a, which needs no further case, run or change of the product. The runs are in `evals/results.md`, "Closing safeguards", and the coverage in `TESTING-ROADMAP.md`, "Closing safeguards", where all four scenarios stay `partial`.
 
 - **Situations no case brings about:** a session log left in the change folder, a file Git ignores, a check that cannot be run, and evidence that a later recorded run covers.
 - **Whether a grader notices a fault is not shown.** No planted violation was graded. That the user is asked or told, that the record says what failed and that `implement` is recommended each rest on the judgment of one grading session.

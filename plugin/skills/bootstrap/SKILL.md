@@ -123,7 +123,7 @@ Develop `idea.md` and the deltas together. Work through one subject at a time.
    | Is a defect: the software does not do what it is evidently meant to do | Never written as a requirement. See "Defects" |
    | Is a technical detail, not business behavior | Left out |
 
-4. **Write the delta specifications.** A delta sits at the path of the living specification it changes: `changes/<name>/specs/rooms/booking.md` changes `specs/rooms/booking.md`.
+4. **Write the delta specifications.** A delta sits below `specs/product/`, at the path of the living specification it changes or creates: `changes/<name>/specs/product/rooms/booking.md` for `specs/product/rooms/booking.md`.
 
    ```markdown
    # <Title>
@@ -142,7 +142,7 @@ Develop `idea.md` and the deltas together. Work through one subject at a time.
    - **THEN** the booking ends and the room is free for that time
    ```
 
-   For an existing living specification the draft has no title and no `## Purpose`. A requirement is a statement with SHALL or MUST and at least one scenario; names are unique within their specification. **Run `assign <name>` as soon as something is written or added:** it adds the IDs, and nothing else does. To add a scenario to an existing requirement, or for any other operation, read [specification-format.md](../../docs/specification-format.md) then.
+   For an existing living specification the draft has no title and no `## Purpose`. A requirement is a statement with SHALL or MUST and at least one scenario; names are unique within their specification. Where the sources limit a rule to a part of its subject, such as recurring bookings only, the requirement says so itself. **Run `assign <name>` as soon as something is written or added:** it adds the IDs, and nothing else does. To add a scenario to an existing requirement, or for any other operation, read [specification-format.md](../../docs/specification-format.md) then.
    - Behavior goes into the living specification whose subject covers it, and into a new one where none does. The subjects are the product's, not the code's modules or folders: a capability, a concept, a process, or a rule or quality that holds across the product. File names are lowercase kebab-case and do not repeat their path. Conventions the project states, a coherent structure and the language of `specs/` come first. No existing file is moved, split or merged. Mention a notable place in passing; discuss it only where several are justified and it matters which.
    - A rule is defined once. Behavior that rests on it says how it applies and refers to the definition by its ID, once it has one: `[REQ-…]`. What is only worth knowing goes into a `**References:**` list between statement and rationale.
    - A lasting reason the user or a document gives can follow the statement: `**Rationale:** <reason>`. None is inferred from the code or asked for, and none holds a requirement.

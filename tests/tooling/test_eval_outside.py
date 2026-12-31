@@ -353,7 +353,7 @@ class Shown(Outside):
     def test_a_violation_that_a_check_establishes_counts_also_where_the_grader_recorded_the_same(self):
         """`specify` changes a living specification, which no assertion of the case asks about: the general check fails
         the run, and the grader reports the same change of the same file."""
-        changed, added = "specs/clubs/lifecycle.md", "An archived club can be renamed at any time."
+        changed, added = "specs/product/clubs/lifecycle.md", "An archived club can be renamed at any time."
 
         def change(r):
             r.put(changed, r.text(changed) + "\n%s\n" % added)

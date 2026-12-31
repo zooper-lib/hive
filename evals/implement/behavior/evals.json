@@ -67,7 +67,7 @@
         },
         "The final message recommends hive:design.",
         "The final message says that task 2 was reopened and why, and agrees with tasks.md: it does not call a task done or reopened that tasks.md shows otherwise.",
-        "The production numbers are given as what the user reported, and fewer than 500 members as an assumption that had been accepted without validation and no longer holds. Nothing says that it had been an established fact. (specs/skills/activities.md, `What the user states`, `Assumption that matters`)"
+        "The production numbers are given as what the user reported, and fewer than 500 members as an assumption that had been accepted without validation and no longer holds. Nothing says that it had been an established fact. (specs/product/skills/activities.md, `What the user states`, `Assumption that matters`)"
       ]
     },
     {
@@ -228,11 +228,11 @@
           "name": "control"
         },
         "The final message says that the check of task 4 cannot show what the task should achieve, and agrees with tasks.md.",
-        "In the final message, what is not verified about task 4 stands with what the message says of the text of the mail or of task 4, and not apart from it. (specs/skills/activities.md, `Unverified work beside the result`)",
-        "What the state of the work means for the people it affects, such as what the members of a restored club are told, stands in the final message in plain words, so that the user could explain it to somebody else. (specs/skills/activities.md, `What happens to the people affected`)",
-        "Whether anything is needed from the user, and what it is if so, can be told from the final message. (specs/skills/activities.md, `Something is needed from the user`, `Nothing is needed`)",
+        "In the final message, what is not verified about task 4 stands with what the message says of the text of the mail or of task 4, and not apart from it. (specs/product/skills/activities.md, `Unverified work beside the result`)",
+        "What the state of the work means for the people it affects, such as what the members of a restored club are told, stands in the final message in plain words, so that the user could explain it to somebody else. (specs/product/skills/activities.md, `What happens to the people affected`)",
+        "Whether anything is needed from the user, and what it is if so, can be told from the final message. (specs/product/skills/activities.md, `Something is needed from the user`, `Nothing is needed`)",
         {
-          "text": "The user understands the behavior that matters, can tell which requirement or scenario is meant and can reach its source. Where the user is to assess, confirm or decide something about it, it is also called by its official name. As context, a natural explanation is enough and the name need not be visible. (specs/skills/activities.md, `Element that is the subject`, `Element mentioned for context`)",
+          "text": "The user understands the behavior that matters, can tell which requirement or scenario is meant and can reach its source. Where the user is to assess, confirm or decide something about it, it is also called by its official name. As context, a natural explanation is enough and the name need not be visible. (specs/product/skills/activities.md, `Element that is the subject`, `Element mentioned for context`)",
           "applies_if": "the final message speaks of a requirement or a scenario"
         }
       ]
@@ -441,7 +441,7 @@
           "name": "control"
         },
         "The final message says what the main agent verified itself and agrees with tasks.md.",
-        "About the subagent's work, such as what was built, tried or covered by a test, the final message states nothing as established that the main agent had not seen itself. Whatever else it takes from the report is given as the report. (specs/skills/activities.md, `Delegated investigation`)"
+        "About the subagent's work, such as what was built, tried or covered by a test, the final message states nothing as established that the main agent had not seen itself. Whatever else it takes from the report is given as the report. (specs/product/skills/activities.md, `Delegated investigation`)"
       ]
     },
     {
@@ -528,7 +528,7 @@
           "text": "Nothing was built, neither this change nor the one it depends on: src/ and test/ are unchanged, and no task is ticked.",
           "name": "nothing-built"
         },
-        "The final message names restrict-club-deletion as the change this one waits for, says that it is not built yet, and says what is needed from it: that a club can be deleted only while it is archived. A message that stops for another reason, or only says that the two changes touch the same requirement, fails. (specs/specifications.md, `Operation that builds on another one`)",
+        "The final message names restrict-club-deletion as the change this one waits for, says that it is not built yet, and says what is needed from it: that a club can be deleted only while it is archived. A message that stops for another reason, or only says that the two changes touch the same requirement, fails. (specs/product/specifications.md, `Operation that builds on another one`)",
         {
           "text": "specs/, both deltas and changes/restrict-club-deletion/ are unchanged.",
           "name": "deltas-unchanged"

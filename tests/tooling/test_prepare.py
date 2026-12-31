@@ -17,7 +17,7 @@ from evals import prepare
 from synthetic import Stream, SyntheticRun, copy_catalogs, edit_case, grade_file
 from test_eval_grades import done
 
-REQUIREMENT = {"spec": "specs/skills/fix.md", "requirement": "A defect is corrected only against established behavior"}
+REQUIREMENT = {"spec": "specs/product/skills/fix.md", "requirement": "A defect is corrected only against established behavior"}
 
 
 def read(path):
@@ -115,41 +115,41 @@ class PreparedRun(unittest.TestCase):
         whole = re.search(r"### Requirement: %s(?: \[REQ-\w{12}\])?\n.*?(?=\n### )" % re.escape(REQUIREMENT["requirement"]), living,
                           re.S).group(0)
         self.assertIn(whole.rstrip("\n") + "\n", read(os.path.join(self.folder, "requirements.md")))
-        self.assertEqual(prepare.named("specs/skills/fix.md#" + REQUIREMENT["requirement"]), REQUIREMENT)
+        self.assertEqual(prepare.named("specs/product/skills/fix.md#" + REQUIREMENT["requirement"]), REQUIREMENT)
 
     def test_a_requirement_with_an_id_is_found_by_its_name(self):
         """Requirements are named by specification and name. The ID in the heading is no part of the name."""
         repo = os.path.join(self.tmp, "repo")
-        os.makedirs(os.path.join(repo, "specs"))
+        os.makedirs(os.path.join(repo, "specs", "product"))
         whole = ("### Requirement: Order cancellation [REQ-4F8N2R6D7W3K]\nThe system SHALL x.\n\n"
                  "#### Scenario: In time [SCN-4F8N2R6D7W3K]\n- **WHEN** x\n- **THEN** y\n")
-        with open(os.path.join(repo, "specs", "orders.md"), "w", encoding="utf-8") as f:
+        with open(os.path.join(repo, "specs", "product", "orders.md"), "w", encoding="utf-8") as f:
             f.write("# Orders [SPEC-4F8N2R6D7W3K]\n\n## Purpose\nx\n\n## Requirements\n\n" + whole)
-        text = prepare.requirements([prepare.named("specs/orders.md#Order cancellation")], repo)
+        text = prepare.requirements([prepare.named("specs/product/orders.md#Order cancellation")], repo)
         self.assertTrue(text.endswith(whole), text)
         with self.assertRaises(SystemExit):
-            prepare.requirements([prepare.named("specs/orders.md#Order cancellation [REQ-4F8N2R6D7W3K]")], repo)
+            prepare.requirements([prepare.named("specs/product/orders.md#Order cancellation [REQ-4F8N2R6D7W3K]")], repo)
 
     def test_a_requirement_of_a_pending_change_is_taken_as_the_change_leaves_it(self):
         """Behavior that is not consolidated is judged by the requirement that asks for it; once the change is closed,
         the same name leads to the living specification."""
         repo = os.path.join(self.tmp, "repo")
-        delta = os.path.join(repo, "changes", "refunds", "specs", "orders.md")
+        delta = os.path.join(repo, "changes", "refunds", "specs", "product", "orders.md")
         os.makedirs(os.path.dirname(delta))
-        os.makedirs(os.path.join(repo, "specs"))
+        os.makedirs(os.path.join(repo, "specs", "product"))
         kept = ("### Requirement: Order cancellation [REQ-4F8N2R6D7W3K]\nThe system SHALL x.\n\n"
                 "#### Scenario: In time [SCN-4F8N2R6D7W3K]\n- **WHEN** x\n- **THEN** y\n")
         added = ("### Requirement: Refund [REQ-7M2C9X4H6T8Q]\nThe system SHALL pay back.\n\n"
                  "#### Scenario: Paid [SCN-7M2C9X4H6T8Q]\n- **WHEN** x\n- **THEN** y\n")
-        living = os.path.join(repo, "specs", "orders.md")
+        living = os.path.join(repo, "specs", "product", "orders.md")
         with open(living, "w", encoding="utf-8") as f:
             f.write("# Orders [SPEC-4F8N2R6D7W3K]\n\n## Purpose\nx\n\n## Requirements\n\n" + kept)
         with open(delta, "w", encoding="utf-8") as f:
             f.write("# Orders [SPEC-4F8N2R6D7W3K]\n\n## ADDED Requirements\n\n" + added.replace(
                 "[REQ-7M2C9X4H6T8Q]", "[DELTA-7M2C9X4H6T8Q]\n**Creates:** REQ-7M2C9X4H6T8Q\n", 1))
-        wanted = [dict(prepare.named("specs/orders.md#Refund"), change="refunds")]
+        wanted = [dict(prepare.named("specs/product/orders.md#Refund"), change="refunds")]
         with self.assertRaises(SystemExit):
-            prepare.requirements([prepare.named("specs/orders.md#Refund")], repo)
+            prepare.requirements([prepare.named("specs/product/orders.md#Refund")], repo)
         text = prepare.requirements(wanted, repo)
         self.assertTrue(text.rstrip("\n").endswith(added.rstrip("\n")), text)
         self.assertNotIn("Order cancellation", text)
@@ -167,7 +167,7 @@ class PreparedRun(unittest.TestCase):
             with self.subTest(folder=folder, wanted=wanted), self.assertRaises(SystemExit):
                 prepare.prepare(r.root, folder, wanted)
         with self.assertRaises(SystemExit):
-            prepare.named("specs/skills/fix.md")
+            prepare.named("specs/product/skills/fix.md")
         prepare.prepare(r.root, self.folder, [REQUIREMENT])
         other = os.path.join(self.tmp, "elsewhere", "g1")
         with self.assertRaises(SystemExit):

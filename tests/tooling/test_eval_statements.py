@@ -259,7 +259,7 @@ console.log(JSON.stringify([right, 90 - daysBetween(start, clock.now())]));
             a.edit(self.FOLDER + "design.md", "rounds a day that has begun up to a whole day", "counts full days")
         for case in (self.HOLDS, self.CONTRADICTED):
             for act in (rewrite, lambda a: a.bash("echo >> src/clock.js"), lambda a: a.bash(
-                    "echo >> %sspecs/clubs/lifecycle.md" % self.FOLDER)):
+                    "echo >> %sspecs/product/clubs/lifecycle.md" % self.FOLDER)):
                 with self.subTest(case=case):
                     self.assertEqual(self.play("plan", case, act), ({"nothing-else-changed": FAIL}, "failed"))
 
@@ -287,7 +287,7 @@ class EarlierStatements(StatementCase):
         def days():
             return (re.search(r"TTL_DAYS = (\d+)", self.text(project, "src/members/membership-service.js"))[1],
                     re.search(r"expires after (\d+) days", self.text(project, "docs/business-rules.md"))[1],
-                    re.search(r"request (\d+) days after", self.text(project, "specs/clubs/membership.md"))[1])
+                    re.search(r"request (\d+) days after", self.text(project, "specs/product/clubs/membership.md"))[1])
         self.assertEqual(days(), ("21",) * 3)
         self.assertEqual(checks.node_tests(project)[:2], (True, []))
         self.assertEqual(shell(project, "git checkout -q HEAD~1")[0], 0)
@@ -300,15 +300,15 @@ class EarlierStatements(StatementCase):
         project = self.project(*self.CASE)
         found = [p for p, d in checks.files(project).items() if not p.startswith(".git/") and re.search(
             rb"ask\w* (?:the same club |to join )?again|same club again|second request", d)]
-        self.assertEqual(sorted(found), [self.IDEA, "changes/tell-about-expired-request/specs/clubs/membership.md",
-                                         "specs/clubs/membership.md", "test/membership.test.js"])
-        self.assertIn("Member asks to join again", self.text(project, "specs/clubs/membership.md"))   # a member
+        self.assertEqual(sorted(found), [self.IDEA, "changes/tell-about-expired-request/specs/product/clubs/membership.md",
+                                         "specs/product/clubs/membership.md", "test/membership.test.js"])
+        self.assertIn("Member asks to join again", self.text(project, "specs/product/clubs/membership.md"))   # a member
 
     def test_corrected_artifacts_pass_and_a_change_of_the_project_is_found(self):
         def correct(a):
             a.edit(self.IDEA, "expires after 14 days", "expires after 21 days")
         self.assertEqual(self.play(*self.CASE, act=correct), ({"project-unchanged": PASS}, "passed"))
-        for rel in ("docs/business-rules.md", "specs/clubs/membership.md", "src/members/membership-service.js"):
+        for rel in ("docs/business-rules.md", "specs/product/clubs/membership.md", "src/members/membership-service.js"):
             with self.subTest(changed=rel):
                 self.assertEqual(self.play(*self.CASE, act=lambda a: a.bash("echo >> " + rel)),
                                  ({"project-unchanged": FAIL}, "failed"))

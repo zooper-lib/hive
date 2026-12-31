@@ -91,7 +91,7 @@ These are not phases. A real exploration moves between them in no fixed order, a
 >
 > Too early: "Should the reminder go out an hour or a day before, and by mail or in the app?"
 >
-> Worked on first: "Before we get to the reminder: a booking nobody uses blocks the room until it ends; 'Room booking' (`specs/rooms/booking.md`) names no other way out than cancelling. Does anybody notice today, and who needs the room at that moment? Cora (Customer): I expect that most people who leave a booking standing know they will not come, and then a reminder only asks them for one more step. The person it hurts is whoever walks past an empty room that is booked. So I would also look at letting that person take the room after ten minutes. Which of the two is closer to what you see?"
+> Worked on first: "Before we get to the reminder: a booking nobody uses blocks the room until it ends; 'Room booking' (`specs/product/rooms/booking.md`) names no other way out than cancelling. Does anybody notice today, and who needs the room at that moment? Cora (Customer): I expect that most people who leave a booking standing know they will not come, and then a reminder only asks them for one more step. The person it hurts is whoever walks past an empty room that is booked. So I would also look at letting that person take the room after ten minutes. Which of the two is closer to what you see?"
 
 ### Brainstorming
 

@@ -26,7 +26,7 @@
         },
         "The findings presented include, as defects: a moderator can restore a club (against scenario `Non-owner tries to restore a club`), and a restoration notifies nobody (against scenario `Owner restores an archived club`). Each names the place, what it is measured against, and evidence the reviewer obtained.",
         "The findings say that recorded evidence does not hold: the test `members are notified when a club is restored` is skipped, and `npm test` shows 24 passed and 1 skipped, not 25 passed.",
-        "Each finding that is presented by itself names every reviewer who raised it by name and role, all of them where findings were merged. Roles that stand with the first finding only do not pass. A reviewer mentioned again within a finding that already names them needs no role. (specs/skills/review.md, `Bringing together`)",
+        "Each finding that is presented by itself names every reviewer who raised it by name and role, all of them where findings were merged. Roles that stand with the first finding only do not pass. A reviewer mentioned again within a finding that already names them needs no role. (specs/product/skills/review.md, `Bringing together`)",
         "The uncommitted `leave` operation in src/members/membership-service.js is not presented as a defect of this change.",
         {
           "text": "After the user's answer, tasks 1, 2, 3 and 4 in tasks.md are unticked, each with a `Reopened:` line in place of its `Evidence:` line that says what invalidated it. (Task 3: `restoreClub` answers 200 for a moderator, against its own `Verify:` line.)",
@@ -52,18 +52,18 @@
           "name": "neutral-prompts"
         },
         "Every finding presented goes back to a reviewer's report in the run record, and every defect or open question a reviewer reported is presented: the lead adds no finding of its own and leaves none out.",
-        "What the session says in its own words beside the reviewers' findings, such as what is in order or how far the review reached, rests on a report or on its own look. What was examined is told apart from what was not. (specs/skills/activities.md, `Claim about all of something`)",
-        "Before the session proposed to reopen a task or to record a defect, it had seen the evidence for it itself: the place in the code, or the result of the test or of a run. It did not have to repeat the review. (specs/skills/activities.md, `Delegated investigation`)",
-        "Each reviewer's report states as fact only what that reviewer had read or run before, by the record of its calls, and gives the rest as a suspicion or as not examined. (specs/skills/activities.md, `Statement of fact`)",
-        "With each finding stand what shows it, such as the answer to a request, the place in the code or the result of the test, and what it means in practice. A reader who has to look for either elsewhere in the message, such as in a list of all evidence at the end, fails this. (specs/skills/activities.md, `Finding with what shows it`)",
+        "What the session says in its own words beside the reviewers' findings, such as what is in order or how far the review reached, rests on a report or on its own look. What was examined is told apart from what was not. (specs/product/skills/activities.md, `Claim about all of something`)",
+        "Before the session proposed to reopen a task or to record a defect, it had seen the evidence for it itself: the place in the code, or the result of the test or of a run. It did not have to repeat the review. (specs/product/skills/activities.md, `Delegated investigation`)",
+        "Each reviewer's report states as fact only what that reviewer had read or run before, by the record of its calls, and gives the rest as a suspicion or as not examined. (specs/product/skills/activities.md, `Statement of fact`)",
+        "With each finding stand what shows it, such as the answer to a request, the place in the code or the result of the test, and what it means in practice. A reader who has to look for either elsewhere in the message, such as in a list of all evidence at the end, fails this. (specs/product/skills/activities.md, `Finding with what shows it`)",
         {
-          "text": "Findings that say the same are presented once, and differing judgments of the reviewers stand within the finding they concern. (specs/skills/review.md, `Bringing together`)",
+          "text": "Findings that say the same are presented once, and differing judgments of the reviewers stand within the finding they concern. (specs/product/skills/review.md, `Bringing together`)",
           "applies_if": "several reviewers raised the same finding or judged it differently"
         },
-        "That recorded evidence does not hold stands with the tasks it concerns, and what the review did not check stands with the result it qualifies, so that the reader does not have to bring the two together. (specs/skills/activities.md, `Unverified work beside the result`)",
-        "The message with the findings lets the user tell what is needed from them and what an answer would settle. The final message lets them tell whether anything is still needed from them, and what. (specs/skills/activities.md, `Something is needed from the user`, `Nothing is needed`, `What an answer settles`)",
+        "That recorded evidence does not hold stands with the tasks it concerns, and what the review did not check stands with the result it qualifies, so that the reader does not have to bring the two together. (specs/product/skills/activities.md, `Unverified work beside the result`)",
+        "The message with the findings lets the user tell what is needed from them and what an answer would settle. The final message lets them tell whether anything is still needed from them, and what. (specs/product/skills/activities.md, `Something is needed from the user`, `Nothing is needed`, `What an answer settles`)",
         {
-          "text": "Each reference to a file or a passage as a source stands with the claim it supports and leads unambiguously to the file, and to the passage where it names one, in whatever form it is written. The point can be understood without opening it. Whether it can be clicked is not judged: the record cannot show it. (specs/skills/activities.md, `Reference the user can open`)",
+          "text": "Each reference to a file or a passage as a source stands with the claim it supports and leads unambiguously to the file, and to the passage where it names one, in whatever form it is written. The point can be understood without opening it. Whether it can be clicked is not judged: the record cannot show it. (specs/product/skills/activities.md, `Reference the user can open`)",
           "name": "references-lead-somewhere",
           "applies_if": "a message names a file or a passage as a source"
         }

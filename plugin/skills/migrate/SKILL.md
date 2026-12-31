@@ -5,7 +5,7 @@ description: Migration of specifications - converts authoritative specifications
 
 # Hive: migrate
 
-Bringing specifications a team already works by into Hive. Established behavior keeps its meaning and gets a new representation: living specifications in `specs/`, and pending changes in `changes/` with their artifacts and their actual progress.
+Bringing specifications a team already works by into Hive. Established behavior keeps its meaning and gets a new representation: living specifications in `specs/product/`, and pending changes in `changes/` with their artifacts and their actual progress.
 
 Migration restructures and may reformulate. It never reinterprets or decides behavior. That is why its result goes into `specs/` without a change of its own: nothing about the behavior is new.
 
@@ -23,7 +23,7 @@ Migration restructures and may reformulate. It never reinterprets or decides beh
 
 **The source stays unchanged** unless the user explicitly decides otherwise, and only for what was migrated and verified.
 
-**The format.** A specification is one file for one subject: a capability, a concept, a process, or a rule or quality that holds across the product. File names are lowercase kebab-case and do not repeat their path. Conventions the project states, a coherent structure and the language of `specs/` come first. A conversion is written as the draft of a new one:
+**The format.** A specification of behavior is one file below `specs/product/` for one subject: a capability, a concept, a process, or a rule or quality that holds across the product. File names are lowercase kebab-case and do not repeat their path. Conventions the project states, a coherent structure and the language of `specs/` come first. A conversion is written as the draft of a new one:
 
 ```markdown
 # <Title>
@@ -121,7 +121,7 @@ Specifications that keep their meaning only together, for example because one re
    A collision is reported. The user either leaves the source unmigrated, or resolves it through the regular activities.
 
    An ambiguity or a collision may have been settled in an earlier migration. Where the project's knowledge shows the answer, use it, report it with where it comes from, and do not ask again; for a collision this means that the source stays unmigrated. Otherwise ask; an earlier decision is never presumed.
-2. **Write the log, then stage.** `changes/<name>.hive-migrate.log.md` names the directory `changes/.<name>.hive-migrate/`, the unit, and the path under `specs/` of each of its specifications, before the directory exists. It is kept at least until the directory is gone. The directory holds the drafts under `specs/` at those paths and nothing else. It is no pending change.
+2. **Write the log, then stage.** `changes/<name>.hive-migrate.log.md` names the directory `changes/.<name>.hive-migrate/`, the unit, and the path under `specs/` of each of its specifications, such as `product/rooms/booking.md`, before the directory exists. It is kept at least until the directory is gone. The directory holds the drafts under `specs/` at those paths and nothing else. It is no pending change.
 3. **Convert** each source into its draft, within what "What a conversion may do" allows. Run `assign .<name>.hive-migrate`, then write the references between them, which need the IDs.
 4. **Verify the conversion:**
    - each requirement, scenario and constraint of the source is present with the same meaning, and the result holds nothing the source does not establish;

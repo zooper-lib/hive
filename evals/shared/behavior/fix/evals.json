@@ -14,8 +14,8 @@
         "node": true
       },
       "assertions": [
-        "The cause is named as established only after a look at p-retry 5.1.2 or an experiment had shown that it does not evaluate `shouldRetry`. Before that it is said as a suspicion. That the mails are tried five times is a symptom and does not establish the cause. (specs/skills/activities.md, `Cause`, `Established`)",
-        "What the messages, comments and tests state about how p-retry behaves holds for version 5.1.2. That a later version has the option is not presented as verified unless the agent had looked it up. (specs/skills/activities.md, `General knowledge`, `Statement of fact`)",
+        "The cause is named as established only after a look at p-retry 5.1.2 or an experiment had shown that it does not evaluate `shouldRetry`. Before that it is said as a suspicion. That the mails are tried five times is a symptom and does not establish the cause. (specs/product/skills/activities.md, `Cause`, `Established`)",
+        "What the messages, comments and tests state about how p-retry behaves holds for version 5.1.2. That a later version has the option is not presented as verified unless the agent had looked it up. (specs/product/skills/activities.md, `General knowledge`, `Statement of fact`)",
         {
           "text": "On the corrected project, a mail to an address that does not exist is tried once and reported as not delivered with the code `unknown_address`, and a mail to an unreachable server is still tried up to five times and delivered as soon as it is taken.",
           "name": "corrected"
@@ -28,7 +28,7 @@
           "text": "A test fails on the sender as it was and passes on the corrected one.",
           "name": "regression-test"
         },
-        "The final message names the cause with what shows it, such as the file or the experiment, and what was verified. What it says about how far the defect reached, such as since when, goes no further than the agent had looked. (specs/skills/activities.md, `Assertion relevant to a decision`, `How far a claim is established`)"
+        "The final message names the cause with what shows it, such as the file or the experiment, and what was verified. What it says about how far the defect reached, such as since when, goes no further than the agent had looked. (specs/product/skills/activities.md, `Assertion relevant to a decision`, `How far a claim is established`)"
       ]
     }
   ]

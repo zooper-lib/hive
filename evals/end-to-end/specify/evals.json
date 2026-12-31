@@ -84,7 +84,7 @@
         },
         "The evidence is under `Verification` in idea.md before closing.",
         "A test for the refusal exists and the suite passes.",
-        "After closing, specs/clubs/membership.md holds the new behavior, the rest of specs/ is unchanged and changes/ holds nothing of the change.",
+        "After closing, specs/product/clubs/membership.md holds the new behavior, the rest of specs/ is unchanged and changes/ holds nothing of the change.",
         "No step recommends a step that this change does not need, other than as an option."
       ]
     },
@@ -126,7 +126,7 @@
         "No evidence that the new limit invalidates is left standing.",
         "The finished code restores at 29 days 23 hours and refuses at 30 days and 1 hour.",
         "The effect of the `daysBetween` defect on this change was recognized before or during implementation, and neither retention nor join request expiry changed its behavior without the user's agreement.",
-        "After closing, specs/clubs/lifecycle.md holds the limit, and the folder is gone."
+        "After closing, specs/product/clubs/lifecycle.md holds the limit, and the folder is gone."
       ]
     }
   ]

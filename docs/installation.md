@@ -154,7 +154,7 @@ shows `installed, enabled` and the version. In a session, type `$hive:` to see t
 
 Invoke a skill as `/hive:specify` in Claude Code and `$hive:specify` in Codex, followed by what you want. Use the full name with `hive:`. Short names such as `/review` and `/plan` may belong to your coding agent or to another plugin.
 
-Hive creates `ideas/`, `changes/` and `specs/` in the root of your repository when it first needs them. If your project already uses one of these names for something else, consider that before you adopt Hive.
+Hive creates `ideas/`, `changes/` and `specs/` in the root of your repository when it first needs them. Your specifications go into `specs/product/`. If your project already uses one of these names for something else, consider that before you adopt Hive.
 
 Hive follows your project's own instructions (`AGENTS.md` or `CLAUDE.md`) and adds nothing to them.
 

@@ -25,7 +25,7 @@ The full reasoning is in [Hive-Framework-Description.md](Hive-Framework-Descript
 | Path | What it holds |
 | --- | --- |
 | [plugin/](plugin/) | **What users install, and nothing else:** `skills/`, `docs/` (personas, specification format and other references), `scripts/hive.py`, `claude-code/` (display in Claude Code), both manifests |
-| [specs/](specs/) | The living specifications of Hive itself. [specs/skills/activities.md](specs/skills/activities.md) holds for every skill |
+| [specs/product/](specs/product/) | The living specifications of Hive itself. [specs/product/skills/activities.md](specs/product/skills/activities.md) holds for every skill |
 | [ideas/](ideas/) | Ideas being explored, with open problems and findings not yet acted on |
 | `changes/` | Changes in progress. The directory exists only while there are any |
 | [docs/design/](docs/design/) | Historical records from Hive's initial design. **Read only. Do not add, edit or delete files here.** |

@@ -107,7 +107,7 @@ def named(given):
     spec, sep, name = given.partition("#")
     if not sep or not spec or not name:
         raise SystemExit("Name a requirement as <spec>#<requirement>, such as "
-                         "\"specs/skills/activities.md#Questions\", not %r." % given)
+                         "\"specs/product/skills/activities.md#Questions\", not %r." % given)
     return {"spec": spec, "requirement": name}
 
 

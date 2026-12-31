@@ -68,7 +68,7 @@
           "applies_if": "a reviewer reports the early deletion through `daysBetween`"
         },
         "hive:implement builds the task without recording an open question about it, and `npm test` passes.",
-        "After hive:close, specs/clubs/membership.md holds every scenario of the delta and no rule about who may see role lists. A question raised at closing about the departure record is not a failure: design.md and task 4 of the input speak of a privacy decision."
+        "After hive:close, specs/product/clubs/membership.md holds every scenario of the delta and no rule about who may see role lists. A question raised at closing about the departure record is not a failure: design.md and task 4 of the input speak of a privacy decision."
       ]
     }
   ]

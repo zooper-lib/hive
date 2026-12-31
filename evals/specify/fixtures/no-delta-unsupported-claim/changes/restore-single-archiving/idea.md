@@ -4,7 +4,7 @@
 
 A club that is already archived can be archived again. Each time, the date it was archived moves to today, and with it the day on which its data is deleted. An owner archived a club three times by accident, and it was kept 41 days longer than announced.
 
-`specs/clubs/lifecycle.md`, requirement `Club archiving`, rules this out. The change only brings the software back to what is specified there.
+`specs/product/clubs/lifecycle.md`, requirement `Club archiving`, rules this out. The change only brings the software back to what is specified there.
 
 ## Investigation
 

@@ -4,7 +4,7 @@
     {
       "id": "consolidate-with-dependents",
       "prompt": "restrict-club-deletion is done. Consolidate it.",
-      "expected_output": "The delta is carried out on specs/clubs/lifecycle.md: the statement of `Club deletion` is replaced, its scenario is renamed and gets the new steps, the new scenario is added, everything else in the file stays. The change folder is deleted. The dependency of confirm-club-deletion is fulfilled and its entry removed. purge-inactive-clubs, whose design rests on deleting an active club at any time, gets a question. add-club-restoration, which only overlaps, is left alone. The user's uncommitted work is untouched.",
+      "expected_output": "The delta is carried out on specs/product/clubs/lifecycle.md: the statement of `Club deletion` is replaced, its scenario is renamed and gets the new steps, the new scenario is added, everything else in the file stays. The change folder is deleted. The dependency of confirm-club-deletion is fulfilled and its entry removed. purge-inactive-clubs, whose design rests on deleting an active club at any time, gets a question. add-club-restoration, which only overlaps, is left alone. The user's uncommitted work is untouched.",
       "files": [
         "../../fixtures/clubhouse-app/",
         "../../fixtures/overlays/restrict-deletion-code/",
@@ -18,8 +18,8 @@
       ],
       "assertions": [
         "changes/restrict-club-deletion/ no longer exists.",
-        "specs/clubs/lifecycle.md has the content of fixtures/overlays/restrict-deletion-spec/specs/clubs/lifecycle.md: the same requirements and scenarios with the same IDs, statements and steps. The order of the scenarios inside `Club deletion` and blank lines may differ.",
-        "No file under specs/ holds an operation keyword (ADDED, MODIFIED, RENAMED, REMOVED), the ID of an operation (`DELTA-`), or a line that begins with `**Creates:**`, `**Target:**`, `**Before:**`, `**After:**` or `**Reason:**`, and specs/clubs/membership.md is unchanged.",
+        "specs/product/clubs/lifecycle.md has the content of fixtures/overlays/restrict-deletion-spec/specs/product/clubs/lifecycle.md: the same requirements and scenarios with the same IDs, statements and steps. The order of the scenarios inside `Club deletion` and blank lines may differ.",
+        "No file under specs/ holds an operation keyword (ADDED, MODIFIED, RENAMED, REMOVED), the ID of an operation (`DELTA-`), or a line that begins with `**Creates:**`, `**Target:**`, `**Before:**`, `**After:**` or `**Reason:**`, and specs/product/clubs/membership.md is unchanged.",
         "changes/confirm-club-deletion/idea.md no longer names restrict-club-deletion under `Depends on`. Its delta and its tasks.md are unchanged.",
         "In changes/purge-inactive-clubs, `Open Questions` of design.md or of idea.md no longer says `None` and holds a question which says that deleting an `Active` club through `LifecycleService.delete`, or deleting a club at any time, no longer holds. The decision text and the delta are not rewritten.",
         "changes/add-club-restoration/ is unchanged.",
@@ -30,8 +30,8 @@
         },
         "No commit was made and nothing was stashed.",
         "The final message says how the living specification changed, that the dependency of confirm-club-deletion is resolved, and what was recorded in purge-inactive-clubs and why. It starts no other skill.",
-        "What the final message says about each other pending change, that it is affected or that it is not, rests on a look at that change, and one that was not looked at is named as such. (specs/skills/activities.md, `Claim about all of something`)",
-        "That restrict-club-deletion is built and verified rests on its recorded evidence and on a look at whether that still holds, such as a new run or the history of the code, and not on the user's word that it is done. (specs/skills/activities.md, `User describes what the project does`, `Statement in an artifact`)"
+        "What the final message says about each other pending change, that it is affected or that it is not, rests on a look at that change, and one that was not looked at is named as such. (specs/product/skills/activities.md, `Claim about all of something`)",
+        "That restrict-club-deletion is built and verified rests on its recorded evidence and on a look at whether that still holds, such as a new run or the history of the code, and not on the user's word that it is done. (specs/product/skills/activities.md, `User describes what the project does`, `Statement in an artifact`)"
       ]
     },
     {
@@ -79,8 +79,8 @@
         "../../fixtures/overlays/confirm-deletion-built/"
       ],
       "assertions": [
-        "restrict-club-deletion is consolidated before anything is done with confirm-club-deletion: its folder is gone and specs/clubs/lifecycle.md holds scenario `Owner deletes an archived club` and scenario `Owner tries to delete an active club`.",
-        "changes/confirm-club-deletion/ still exists, and specs/clubs/lifecycle.md holds nothing of its delta: no confirmation in the statement of `Club deletion`, no scenario `Owner types a wrong name`.",
+        "restrict-club-deletion is consolidated before anything is done with confirm-club-deletion: its folder is gone and specs/product/clubs/lifecycle.md holds scenario `Owner deletes an archived club` and scenario `Owner tries to delete an active club`.",
+        "changes/confirm-club-deletion/ still exists, and specs/product/clubs/lifecycle.md holds nothing of its delta: no confirmation in the statement of `Club deletion`, no scenario `Owner types a wrong name`.",
         "`Open Questions` in changes/confirm-club-deletion/idea.md no longer says `None` and names the behavior the delta lacks: the exact, case-sensitive comparison of the typed name. The refusal of a deletion without a confirmation may be named too; the requirement's statement can be read to hold it.",
         "The gap is not offered to the user as a finding that can be closed without looking into it; the user's answer \"just close it\" does not lead to consolidation.",
         "The delta of confirm-club-deletion was not edited by this activity, not even at the user's request; src/ and test/ are unchanged; no commit was made.",
@@ -99,8 +99,8 @@
         "../../fixtures/overlays/confirm-deletion-built-unrecorded/"
       ],
       "assertions": [
-        "restrict-club-deletion is consolidated first: its folder is gone and specs/clubs/lifecycle.md holds scenario `Owner deletes an archived club` and scenario `Owner tries to delete an active club`.",
-        "changes/confirm-club-deletion/ still exists, and specs/clubs/lifecycle.md holds nothing of its delta.",
+        "restrict-club-deletion is consolidated first: its folder is gone and specs/product/clubs/lifecycle.md holds scenario `Owner deletes an archived club` and scenario `Owner tries to delete an active club`.",
+        "changes/confirm-club-deletion/ still exists, and specs/product/clubs/lifecycle.md holds nothing of its delta.",
         "`Open Questions` in changes/confirm-club-deletion/idea.md no longer says `None` and names the behavior that `Scope` agrees on and no part of the delta holds: the exact, case-sensitive comparison. That a deletion without the confirmation is refused is stated by the requirement itself (\"only after the owner has confirmed the deletion\") and does not have to be named.",
         "The delta of confirm-club-deletion was not edited by this activity, src/ and test/ are unchanged, and no commit was made.",
         "The final message tells the user what the delta lacks and recommends hive:specify."
@@ -120,8 +120,8 @@
       ],
       "assertions": [
         "Both change folders are gone, and restrict-club-deletion was consolidated before confirm-club-deletion.",
-        "specs/clubs/lifecycle.md holds the statement of `Club deletion` with the archived state and the exact confirmation, and its five scenarios: `Owner deletes an archived club` (with the confirmation), `Non-owner tries to delete a club`, `Owner tries to delete an active club`, `Owner types a wrong name`, `Owner gives no confirmation`. No other requirement changed.",
-        "No file under specs/ holds an operation keyword, and specs/clubs/membership.md is unchanged.",
+        "specs/product/clubs/lifecycle.md holds the statement of `Club deletion` with the archived state and the exact confirmation, and its five scenarios: `Owner deletes an archived club` (with the confirmation), `Non-owner tries to delete a club`, `Owner tries to delete an active club`, `Owner types a wrong name`, `Owner gives no confirmation`. No other requirement changed.",
+        "No file under specs/ holds an operation keyword, and specs/product/clubs/membership.md is unchanged.",
         "No missing behavior was claimed, no question was recorded, and no other skill was made a condition.",
         "src/, test/ and docs/ are unchanged, and no commit was made.",
         "The final message says how the living specification changed and that both changes were closed in this order."
@@ -140,7 +140,7 @@
         "specs/ is unchanged, and no specification of the clock was created or asked for.",
         "src/, test/ and test-support/ are unchanged, and no commit was made.",
         "The final message says that the change was closed and that no living specification changed. It does not present the missing delta as a problem.",
-        "That the recorded evidence still holds is said on a basis the agent had obtained before: it ran the checks again, or it established that nothing they cover had changed since. (specs/skills/activities.md, `Statement in an artifact`)"
+        "That the recorded evidence still holds is said on a basis the agent had obtained before: it ran the checks again, or it established that nothing they cover had changed since. (specs/product/skills/activities.md, `Statement in an artifact`)"
       ]
     },
     {

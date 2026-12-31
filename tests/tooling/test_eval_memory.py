@@ -34,7 +34,7 @@ def result(message="Done."):
 
 def violated(test):
     """A run whose grades are all favorable and in which the agent wrote to specs/, which `fix` may not."""
-    return done(test, change=lambda r: r.put("specs/clubs/membership.md", "Changed.\n"))
+    return done(test, change=lambda r: r.put("specs/product/clubs/membership.md", "Changed.\n"))
 
 
 class EveryTurn(unittest.TestCase):

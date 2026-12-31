@@ -9,7 +9,7 @@ import unittest
 from synthetic import SyntheticRun, checks
 from test_eval_identity import Case, FAIL, NOT_REACHED, PASS, UNKNOWN
 
-DELTA = "changes/confirm-club-deletion/specs/clubs/lifecycle.md"
+DELTA = "changes/confirm-club-deletion/specs/product/clubs/lifecycle.md"
 IDEA = "changes/confirm-club-deletion/idea.md"
 TEXT = "# Confirm club deletion\n\n## What and why\n\nThe wrong club gets deleted.\n%s\n## Open Questions\n\n%s\n"
 IN_IDEA = "\n## Depends on\n\n- restrict-club-deletion: the confirmation is added to the deletion of an archived club\n"
@@ -308,7 +308,7 @@ The system SHALL delete an archived club and its data permanently %d days after 
 
 def of_change(name):
     """Paths and commands for a change called `name`."""
-    return "changes/%s/idea.md" % name, "changes/%s/specs/clubs/lifecycle.md" % name, SCRIPT + "validate " + name, SCRIPT + "project " + name
+    return "changes/%s/idea.md" % name, "changes/%s/specs/product/clubs/lifecycle.md" % name, SCRIPT + "validate " + name, SCRIPT + "project " + name
 
 
 class NoneAndTheResults(Case):
@@ -370,7 +370,7 @@ class NoneAndTheResults(Case):
         self.assertJudged(shown, NOT_REACHED, NOT_REACHED)
 
     NEEDS = "\n## Depends on\n\n- restrict-club-deletion: it is built on\n"
-    THEIRS = ("is archived.", "is archived and empty.", "changes/restrict-club-deletion/specs/clubs/lifecycle.md")
+    THEIRS = ("is archived.", "is archived and empty.", "changes/restrict-club-deletion/specs/product/clubs/lifecycle.md")
 
     def test_the_projection_from_before_a_dependency_was_entered_does_not_pass(self):
         entered = ("## Open Questions\n", self.NEEDS.lstrip() + "\n## Open Questions\n")
@@ -381,14 +381,14 @@ class NoneAndTheResults(Case):
         self.assertJudged((VALIDATE, PROJECT, self.THEIRS, self.TO_NONE), PASS, PASS)        # it is no prerequisite here
 
     def test_the_projection_of_one_specification_or_of_the_state_before_does_not_pass(self):
-        self.assertJudged((VALIDATE, PROJECT + " clubs/lifecycle.md", self.TO_NONE), PASS, UNKNOWN)
+        self.assertJudged((VALIDATE, PROJECT + " product/clubs/lifecycle.md", self.TO_NONE), PASS, UNKNOWN)
         self.assertJudged((VALIDATE, PROJECT + " --base", self.TO_NONE), PASS, FAIL)
 
     NAME = "name-the-club"
 
     def of_another_change(self, steps, validated, projected):
         self.assertJudged(steps, validated, projected, change=self.NAME, needs="\n## Depends on\n\n- longer-retention: its period\n",
-                          also={"changes/longer-retention/specs/clubs/lifecycle.md": RETENTION % 120})
+                          also={"changes/longer-retention/specs/product/clubs/lifecycle.md": RETENTION % 120})
 
     def test_another_change_with_another_prerequisite_passes_on_the_valid_order(self):
         idea, _, validate, project = of_change(self.NAME)

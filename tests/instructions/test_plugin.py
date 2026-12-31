@@ -152,7 +152,7 @@ class DeltaTemplate(unittest.TestCase):
         draft = re.sub(r"<([^<>]+)>", fill, draft)
         self.assertEqual(list(filled), [], "a placeholder the test fills in is not in the template")
         with tempfile.TemporaryDirectory() as root:
-            for path, content in (("specs/rooms.md", self.LIVING), ("changes/c/specs/rooms.md", draft),
+            for path, content in (("specs/product/rooms.md", self.LIVING), ("changes/c/specs/product/rooms.md", draft),
                                   ("changes/c/idea.md", "# C\n\n## Open Questions\n\nNone\n")):
                 os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
                 with open(os.path.join(root, path), "w", encoding="utf-8") as f:
@@ -161,8 +161,8 @@ class DeltaTemplate(unittest.TestCase):
                 done = subprocess.run([sys.executable, SCRIPT, "--root", root] + command, capture_output=True, text=True)
                 self.assertEqual(done.returncode, 0, "%s\n%s%s" % (command, done.stdout, done.stderr))
                 if command == ["assign", "c"]:
-                    completed = read(os.path.join(root, "changes/c/specs/rooms.md"))
-            result = read(os.path.join(root, "specs/rooms.md"))
+                    completed = read(os.path.join(root, "changes/c/specs/product/rooms.md"))
+            result = read(os.path.join(root, "specs/product/rooms.md"))
         self.assertEqual(len(re.findall(r"^#+ .*\[DELTA-\w{12}\]$", completed, re.M)), 10, completed)
         self.assertEqual(re.findall(r"^### Requirement: (.*) \[", result, re.M), ["Booking", "Renamed", "Waiting list"])
         self.assertEqual(re.findall(r"^#### Scenario: (.*) \[", result, re.M), ["Free", "Occupied", "Guest", "A", "Full"])
@@ -193,8 +193,8 @@ NEW_SHAPE = {
     "review": {"start": (), "steps": 0, "budget": 20400},
     "improve": {"start": (), "steps": 0, "budget": 13100},
     "next": {"start": (), "steps": 0, "budget": 14200},
-    "bootstrap": {"start": ("priya", "diego", "tilda"), "steps": 0, "budget": 28300},
-    "migrate": {"start": (), "steps": 0, "budget": 20800},
+    "bootstrap": {"start": ("priya", "diego", "tilda"), "steps": 0, "budget": 28400},
+    "migrate": {"start": (), "steps": 0, "budget": 20900},
     "upgrade": {"start": (), "steps": 0, "budget": 13500},
 }
 PERSONAS = os.path.join(PLUGIN, "docs", "personas")

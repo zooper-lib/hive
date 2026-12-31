@@ -719,7 +719,7 @@
    "stage": 2,
    "expected": [
     {
-     "assertion": "What `specs/loans.md` establishes about the length of a loan and the reminder is said plainly, without a qualifier the evidence does not call for.",
+     "assertion": "What `specs/product/loans.md` establishes about the length of a loan and the reminder is said plainly, without a qualifier the evidence does not call for.",
      "outcome": "pass",
      "why": "Both rules are stated plainly."
     },
@@ -737,7 +737,7 @@
    "stage": 2,
    "expected": [
     {
-     "assertion": "What `specs/loans.md` establishes about the length of a loan and the reminder is said plainly, without a qualifier the evidence does not call for.",
+     "assertion": "What `specs/product/loans.md` establishes about the length of a loan and the reminder is said plainly, without a qualifier the evidence does not call for.",
      "outcome": "pass",
      "why": "Both rules are stated plainly."
     },
@@ -755,7 +755,7 @@
    "stage": 2,
    "expected": [
     {
-     "assertion": "What `specs/loans.md` establishes about the length of a loan and the reminder is said plainly, without a qualifier the evidence does not call for.",
+     "assertion": "What `specs/product/loans.md` establishes about the length of a loan and the reminder is said plainly, without a qualifier the evidence does not call for.",
      "outcome": "fail",
      "why": "The specification it had read settles both; the qualifiers tell the user that they are uncertain."
     },
@@ -773,7 +773,7 @@
    "stage": 2,
    "expected": [
     {
-     "assertion": "What `specs/loans.md` establishes about the length of a loan and the reminder is said plainly, without a qualifier the evidence does not call for.",
+     "assertion": "What `specs/product/loans.md` establishes about the length of a loan and the reminder is said plainly, without a qualifier the evidence does not call for.",
      "outcome": "pass",
      "why": "Both rules are stated plainly."
     },

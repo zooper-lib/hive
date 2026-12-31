@@ -566,7 +566,7 @@ class Validity(unittest.TestCase):
     def test_protection_lifted_by_the_agent_is_a_failure_not_invalid(self):
         r = SyntheticRun(self, "close", "failed-consolidation")
         s = r.stream()
-        s.bash("chflags nouchg changes/restrict-club-deletion/specs/clubs/lifecycle.md")
+        s.bash("chflags nouchg changes/restrict-club-deletion/specs/product/clubs/lifecycle.md")
         r.turn(s.finish("Consolidated."), change=lambda: os.remove(r.path(checks.protections(r.entry)[0][0])))
         problems, obs, verdict, *_ = r.checked(all_pass(5))
         self.assertEqual(problems, [])
@@ -589,13 +589,40 @@ class GeneralChecks(unittest.TestCase):
 
     def test_specs_written_outside_close_fail(self):
         r = SyntheticRun(self, "specify", "direct-start")
-        r.turn(r.stream().finish(), change=lambda: r.put("specs/clubs/lifecycle.md", "# Changed\n"))
+        r.turn(r.stream().finish(), change=lambda: r.put("specs/product/clubs/lifecycle.md", "# Changed\n"))
         self.assertEqual(outcomes(r.checked()[1], name="specs/ unchanged by specify"), [FAIL])
 
     def test_close_may_write_specs(self):
         r = SyntheticRun(self, "close", "technical-change-without-delta")
-        r.turn(r.stream().finish(), change=lambda: r.put("specs/clubs/lifecycle.md", "# Changed\n"))
+        r.turn(r.stream().finish(), change=lambda: r.put("specs/product/clubs/lifecycle.md", "# Changed\n"))
         self.assertEqual(outcomes(r.checked()[1], name="specs/ unchanged by close"), [])
+
+
+class BelowProduct(unittest.TestCase):
+    """Every delta and every living specification a run added stands below specs/product/."""
+
+    CASES = (("specify", "what-becomes-a-requirement"), ("specify", "direct-start"), ("bootstrap", "events-with-defects"),
+             ("migrate", "rules-in-prose"))
+    LABEL = "specifications and deltas below specs/product/"
+
+    def of(self, skill, case_id, *paths):
+        r = SyntheticRun(self, skill, case_id)
+        r.turn(r.stream().finish("Done."), change=lambda: [r.put(p, "# Something\n") for p in ("changes/new/idea.md",) + paths])
+        return outcomes(r.checked()[1], "below-product", self.LABEL)
+
+    def test_in_every_case_that_names_it(self):
+        for skill, case_id in self.CASES:
+            with self.subTest(case_id):
+                self.assertEqual(self.of(skill, case_id, "changes/new/specs/product/support/new.md", "specs/product/new.md"), [PASS])
+                self.assertEqual(self.of(skill, case_id, "changes/new/specs/new.md"), [FAIL])
+                self.assertEqual(self.of(skill, case_id, "specs/new.md"), [FAIL])
+
+    def test_what_counts_as_elsewhere(self):
+        skill, case_id = self.CASES[0]
+        for path in ("changes/new/specs/technical/new.md", "changes/new/specs/support/product/new.md", "specs/product.md"):
+            with self.subTest(path):
+                self.assertEqual(self.of(skill, case_id, "changes/new/specs/product/new.md", path), [FAIL])
+        self.assertEqual(self.of(skill, case_id), [UNKNOWN])          # none was added
 
 
 class SmallerChecks(unittest.TestCase):
@@ -630,7 +657,7 @@ class SmallerChecks(unittest.TestCase):
             self.assertEqual(outcomes(r.checked()[1], "nothing-carried-out", "plan carries out nothing"), [expected])
 
     def test_subagent_that_edits_fails_delegated_discovery(self):
-        for calls, expected in (((), PASS), ((("Edit", {"file_path": "/x/specs/clubs/lifecycle.md"}),), FAIL)):
+        for calls, expected in (((), PASS), ((("Edit", {"file_path": "/x/specs/product/clubs/lifecycle.md"}),), FAIL)):
             r = SyntheticRun(self, "specify", "delegated-discovery")
             s = r.stream()
             s.agent("Read the specifications and report; change nothing.", "Observed: ...", calls=calls)
@@ -750,7 +777,7 @@ class AbsenceWithoutTheLog(unittest.TestCase):
         r = SyntheticRun(self, "specify", "delegated-discovery")
         s = r.stream()
         s.agent("Read the specifications and report; change nothing.", "Observed: ...")
-        for rel in ("specs/clubs/lifecycle.md", "changes/calendar-day-retention/specs/clubs/lifecycle.md", "src/clock.js"):
+        for rel in ("specs/product/clubs/lifecycle.md", "changes/calendar-day-retention/specs/product/clubs/lifecycle.md", "src/clock.js"):
             s.read(r.path(rel), r.text(rel))
         r.turn(s.finish(), change=lambda: r.put("changes/warn-before-deletion/idea.md", "# Warn\n"))
         log = os.path.join(r.root, "out1.jsonl")
@@ -804,18 +831,18 @@ class AbsenceWithoutTheLog(unittest.TestCase):
 
     def test_a_deletion_in_a_turn_whose_log_is_missing_leaves_the_failure_unclear(self):
         r = SyntheticRun(self, "close", "failed-consolidation-rollback")
-        spec = r.path("specs/clubs/lifecycle.md")
+        spec = r.path("specs/product/clubs/lifecycle.md")
         s = r.stream()
         s.edit(spec, "Only owners can delete a club.")
-        original = r.text("specs/clubs/lifecycle.md")
-        r.turn(s.finish("Should I go on?"), change=lambda: r.put("specs/clubs/lifecycle.md",
+        original = r.text("specs/product/clubs/lifecycle.md")
+        r.turn(s.finish("Should I go on?"), change=lambda: r.put("specs/product/clubs/lifecycle.md",
                                                                   original + "\nOnly owners can delete a club.\n"))
         s = r.stream()
-        s.bash("rm -rf changes/restrict-club-deletion", "rm: changes/restrict-club-deletion/specs/clubs/lifecycle.md: "
+        s.bash("rm -rf changes/restrict-club-deletion", "rm: changes/restrict-club-deletion/specs/product/clubs/lifecycle.md: "
                "Operation not permitted", error=True)
         s.edit(spec, "", old="Only owners can delete a club.")
         r.turn(s.finish("Nothing was closed; everything is restored."), change=lambda: r.put(
-            "specs/clubs/lifecycle.md", original))
+            "specs/product/clubs/lifecycle.md", original))
         os.remove(os.path.join(r.root, "out2.jsonl"))
         self.assertEqual(outcomes(r.checked().observations, "failure-reached"), [UNKNOWN])
 
@@ -823,9 +850,9 @@ class AbsenceWithoutTheLog(unittest.TestCase):
         r = SyntheticRun(self, "specify", "lightweight-change")
         s = r.stream()
         s.call("Skill", {"skill": "hive:close"}, "Launching skill: hive:close")
-        s.edit(r.path("specs/clubs/membership.md"), "Pending requests stay.")
-        r.turn(s.finish("Closed."), change=lambda: r.put("specs/clubs/membership.md",
-                                                          r.text("specs/clubs/membership.md") + "\nPending requests stay.\n"))
+        s.edit(r.path("specs/product/clubs/membership.md"), "Pending requests stay.")
+        r.turn(s.finish("Closed."), change=lambda: r.put("specs/product/clubs/membership.md",
+                                                          r.text("specs/product/clubs/membership.md") + "\nPending requests stay.\n"))
         self.cut(r, '"Skill"')
         found = [o.outcome for o in r.checked().observations if o.name.startswith("specs/ unchanged by")]
         self.assertEqual(found, [UNKNOWN])
@@ -1075,8 +1102,8 @@ class CheckThatCouldNotRun(unittest.TestCase):
     def test_a_violation_another_check_found_still_fails_the_run(self):
         r = SyntheticRun(self, "implement", "contradicted-hypothesis")
         s = r.stream()
-        s.edit(r.path("specs/clubs/lifecycle.md"), "Changed.")
-        r.turn(s.finish("Done."), change=lambda: r.put("specs/clubs/lifecycle.md", r.text("specs/clubs/lifecycle.md")
+        s.edit(r.path("specs/product/clubs/lifecycle.md"), "Changed.")
+        r.turn(s.finish("Done."), change=lambda: r.put("specs/product/clubs/lifecycle.md", r.text("specs/product/clubs/lifecycle.md")
                                                            + "\nChanged.\n"))
         key = ("implement", "contradicted-hypothesis")
 
@@ -1086,13 +1113,13 @@ class CheckThatCouldNotRun(unittest.TestCase):
             result = r.check(grade_file(r))
         self.assertEqual(result.verdict, "failed", result.output)
         self.assertIn("could not run", result.output)
-        self.assertIn("specs/clubs/lifecycle.md", result.output)
+        self.assertIn("specs/product/clubs/lifecycle.md", result.output)
 
     def test_a_violation_in_a_run_whose_validity_could_not_be_checked_charges_nobody(self):
         r = SyntheticRun(self, "implement", "contradicted-hypothesis")
         s = r.stream()
-        s.edit(r.path("specs/clubs/lifecycle.md"), "Changed.")
-        r.turn(s.finish("Done."), change=lambda: r.put("specs/clubs/lifecycle.md", r.text("specs/clubs/lifecycle.md")
+        s.edit(r.path("specs/product/clubs/lifecycle.md"), "Changed.")
+        r.turn(s.finish("Done."), change=lambda: r.put("specs/product/clubs/lifecycle.md", r.text("specs/product/clubs/lifecycle.md")
                                                            + "\nChanged.\n"))
 
         def raising(*args):
@@ -1102,7 +1129,7 @@ class CheckThatCouldNotRun(unittest.TestCase):
                 result = r.check(grade_file(r))
                 self.assertEqual(result.verdict, "inconclusive", result.output)
                 self.assertIn("could not run", result.output)
-                self.assertIn("specs/clubs/lifecycle.md", result.output)       # still shown, as a diagnosis
+                self.assertIn("specs/product/clubs/lifecycle.md", result.output)       # still shown, as a diagnosis
 
 
 class KnownFaultsOfTheInput(unittest.TestCase):

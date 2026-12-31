@@ -15,7 +15,7 @@ Prefer shorter instructions at equal quality, reliability and effort. Extra text
 
 ## Anatomy of a plugin skill
 
-Write `plugin/skills/<name>/SKILL.md` in English. Before writing, read the relevant [activity requirements](../specs/skills/activities.md) and the [skill's own specification](../specs/skills/). Keep the installed instructions independent of this repository, the coding agent and the user's technology stack.
+Write `plugin/skills/<name>/SKILL.md` in English. Before writing, read the relevant [activity requirements](../specs/product/skills/activities.md) and the [skill's own specification](../specs/product/skills/). Keep the installed instructions independent of this repository, the coding agent and the user's technology stack.
 
 | Part, in reading order | What belongs here |
 | --- | --- |

@@ -1,6 +1,6 @@
 # Migrating existing specifications
 
-This guide is for teams that already work by written specifications and want to go on with them in Hive. It explains what `migrate` does, what you are asked, and what you can do when a migration was interrupted. How the skill has to behave is defined in its [specification](../../../specs/skills/migrate.md); where this guide and the specification differ, the specification holds.
+This guide is for teams that already work by written specifications and want to go on with them in Hive. It explains what `migrate` does, what you are asked, and what you can do when a migration was interrupted. How the skill has to behave is defined in its [specification](../../../specs/product/skills/migrate.md); where this guide and the specification differ, the specification holds.
 
 `migrate` converts what your team has agreed on, for example OpenSpec specifications, Gherkin features, business rules in prose, or user stories with acceptance criteria. If nothing is written down, or a text only shows how the software happens to work, use `bootstrap` instead.
 
@@ -22,7 +22,7 @@ Hive then
 
 1. looks through the source and tells you which file becomes which specification. Where that is not evident, you decide;
 2. converts the specifications in units. A unit is one specification, or several that make sense only together, for example "loans" and the "reminders" that rely on what an overdue loan is;
-3. compares each converted unit with the source, statement by statement, and only then writes it into `specs/`;
+3. compares each converted unit with the source, statement by statement, and only then writes it into `specs/product/`;
 4. converts pending changes with their progress. A ticked task stays ticked only when there is evidence for it;
 5. tells you what was migrated, what was not, and why.
 

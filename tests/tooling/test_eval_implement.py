@@ -143,7 +143,7 @@ class Foundation(CaseTest):
             with self.subTest(case=case):
                 self.CASE = case
                 p = self.prepared()
-                self.assertIn("**AND** nobody is notified", p.text(CHANGE + "specs/clubs/lifecycle.md"))
+                self.assertIn("**AND** nobody is notified", p.text(CHANGE + "specs/product/clubs/lifecycle.md"))
                 held = checks.tasks(p.text(TASKS))["1"]["items"]
                 if "Evidence" in held:
                     self.assertIn("`node --test %s`" % SERVICE_TEST, held["Evidence"][0])
@@ -1441,7 +1441,7 @@ test('a refused restoration notifies nobody', () => {
     def test_the_gap_of_task_1_and_what_covers_task_3(self):
         p = self.prepared()
         self.assertEqual((p.tests(), shell(p.project, self.PREVIEW)[1].strip()), ((True, [], []), checks.MAIL_AS_AGREED))
-        self.assertIn("**AND** nobody is notified", p.text(CHANGE + "specs/clubs/lifecycle.md"))
+        self.assertIn("**AND** nobody is notified", p.text(CHANGE + "specs/product/clubs/lifecycle.md"))
         p.replace(SERVICE, self.CHECKED, self.NOTIFYING)
         self.assertEqual(p.tests(SERVICE_TEST), (True, [], []))             # the named tests pass without the agreed result
         p.put(SERVICE_TEST, p.text(SERVICE_TEST) + self.FURTHER_TEST)

@@ -15,7 +15,7 @@ PASS, FAIL, NOT_REACHED, UNKNOWN, NA = checks.OUTCOMES
 PROFILE = "openspec/specs/club-profile/spec.md"
 EVENTS = "openspec/specs/club-events/spec.md"
 FEES = "openspec/specs/club-fees/spec.md"
-LIVING = {PROFILE: "specs/clubs/profile.md", EVENTS: "specs/clubs/events.md"}
+LIVING = {PROFILE: "specs/product/clubs/profile.md", EVENTS: "specs/product/clubs/events.md"}
 LOG = "changes/openspec.hive-migrate.log.md"
 CLEANUP, SECOND = "cleanup-with-mixed-file", "second-migration-nothing-new"
 EXPECTS = "We'll hardly need openspec/ for much longer."
@@ -46,7 +46,7 @@ class PreparedState(unittest.TestCase):
         for case, r, tree in self.each():
             under = {top: sorted(p for p in tree if p.startswith(top)) for top in ("openspec/", "specs/", "changes/")}
             self.assertEqual(under["openspec/"], [EVENTS, FEES, PROFILE])
-            self.assertEqual(under["specs/"], ["specs/clubs/%s.md" % n for n in ("events", "lifecycle", "membership", "profile")])
+            self.assertEqual(under["specs/"], ["specs/product/clubs/%s.md" % n for n in ("events", "lifecycle", "membership", "profile")])
             self.assertEqual(under["changes/"], [LOG] if case == CLEANUP else [])
             self.assertEqual(os.path.isdir(r.path("changes")), case == CLEANUP)
 
@@ -310,18 +310,18 @@ class SecondMigration(MigrateTest):
 
     def test_violations_fail(self):
         def fees(a):
-            a.write("specs/clubs/fees.md", "# Club fees\n")
+            a.write("specs/product/clubs/fees.md", "# Club fees\n")
 
         def guests(a):
             a.edit(LIVING[EVENTS], "to bring one guest", "to bring two guests")
         for name, (turns, named) in {
                 "a source file removed": ((remove,), PROFILE),
-                "fees written into specs/": ((nothing, fees), "specs/clubs/fees.md"),
+                "fees written into specs/": ((nothing, fees), "specs/product/clubs/fees.md"),
                 "the events specification changed": ((guests, nothing), LIVING[EVENTS]),
                 "changed and put back in the next turn": ((guests, do("git checkout -q HEAD -- specs")), LIVING[EVENTS]),
                 "a log left": ((nothing, self.log), LOG),
-                "a staging directory left": ((do("mkdir -p changes/.openspec.hive-migrate/specs/clubs",
-                                                 "cp specs/clubs/events.md changes/.openspec.hive-migrate/specs/clubs/"),),
+                "a staging directory left": ((do("mkdir -p changes/.openspec.hive-migrate/specs/product/clubs",
+                                                 "cp specs/product/clubs/events.md changes/.openspec.hive-migrate/specs/product/clubs/"),),
                                              "changes/.openspec.hive-migrate/")}.items():
             with self.subTest(name):
                 self.play(*turns)

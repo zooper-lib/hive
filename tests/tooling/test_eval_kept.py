@@ -306,7 +306,7 @@ class ChangedCase(unittest.TestCase):
         edit_case(copy, "close", "failed-consolidation-rollback",
                   lambda e: e.update(uncommitted_files=["../../fixtures/overlays/moved-purpose/"]))
         self.assertIn("validity: valid", r.check(grade_file(r)).output)
-        with open(os.path.join(overlays, "moved-purpose", "specs", "clubs", "lifecycle.md"), "a") as f:
+        with open(os.path.join(overlays, "moved-purpose", "specs", "product", "clubs", "lifecycle.md"), "a") as f:
             f.write("\nChanged.\n")
         self.assertEqual(r.check(grade_file(r)).verdict, "invalid")
 

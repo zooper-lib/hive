@@ -65,9 +65,9 @@ None of these keeps the rest from being converted. A damaged ID, a draft that is
    | The sentence | Answer |
    | --- | --- |
    | Relies on what the element says, or refers to it: "is refused as `Room taken` says" | The ID |
-   | Rests on what a whole specification establishes: "within the limits of `specs/booking/limits.md`" | The ID of the specification |
+   | Rests on what a whole specification establishes: "within the limits of `specs/product/booking/limits.md`" | The ID of the specification |
    | Uses the words for something else, or only says where a file stands: "the section `Cancellation` of the handbook" | `leave as written` |
-   | Refers to one element that no longer has that title: "as `Late arrival` in `specs/booking/stays.md` says", where nothing is called that | `leave as written`, never the ID of the whole specification. Tell the user the place in the report: the script cannot find it again |
+   | Refers to one element that no longer has that title: "as `Late arrival` in `specs/product/booking/stays.md` says", where nothing is called that | `leave as written`, never the ID of the whole specification. Tell the user the place in the report: the script cannot find it again |
 
    The same sentence in two places can mean two things. Take an answer over only where the meaning and the target are the same.
 3. **Ask what the evidence leaves open.** Look first in the specifications and the project's documents. Then put the question so that it can be answered without looking anything up: the sentence, the element it could mean and what that element says, and what follows. A question of consequence is put alone, simple ones together. "It stays as it is" is an answer.

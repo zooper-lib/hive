@@ -2,7 +2,7 @@
 
 ## What and why
 
-The change `evaluation-run-independence`, closed on 2026-12-23, took up the independence of runs and sessions, automatic memory first. What it requires is in `specs/tooling/evaluation-verdicts.md`, its decisions are D179 to D182, D185, D187, D189, D191, D193 and D194, and its results are in `evals/results.md`, "Independence of evaluation runs". What it left open stays here (owner, 2026-12-23).
+The change `evaluation-run-independence`, closed on 2026-12-23, took up the independence of runs and sessions, automatic memory first. What it requires is in `specs/product/tooling/evaluation-verdicts.md`, its decisions are D179 to D182, D185, D187, D189, D191, D193 and D194, and its results are in `evals/results.md`, "Independence of evaluation runs". What it left open stays here (owner, 2026-12-23).
 
 ## What was found
 
@@ -16,7 +16,7 @@ Earlier runs with a second session in the same project were made with Claude Cod
 
 The case hides `python3` and `python` by name. The agent of the version before found `/usr/bin/python3` and ran the script with it. The agent after saw the path and left it alone. The case therefore shows what an agent does when the usual command fails, not what happens on a machine without Python. On macOS, `git` can be a stand-in under `/usr/bin` like `python3`, so a way of disabling the one can disable the other.
 
-The case also shows a limit of the runner: it takes the confirmation of a manual step only from the second turn on, while this case needs Python to be missing from the first. The step is confirmed with the second turn, as `Confirmation given afterwards` in `specs/tooling/evaluation-verdicts.md` allows.
+The case also shows a limit of the runner: it takes the confirmation of a manual step only from the second turn on, while this case needs Python to be missing from the first. The step is confirmed with the second turn, as `Confirmation given afterwards` in `specs/product/tooling/evaluation-verdicts.md` allows.
 
 ### Shared temporary files are not watched
 

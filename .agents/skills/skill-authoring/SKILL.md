@@ -75,7 +75,7 @@ Read the skill's `SKILL.md` and follow the affected paths. Read the standard. Th
 
 | What you need to know | Where it stands |
 | --- | --- |
-| What the skill has to do | `specs/skills/<name>.md`, and in `specs/skills/activities.md` the requirements that bear on the passage: list its headings with `grep -n "^### "`. For a shared document: what it is for, and what each skill that links to it needs from it |
+| What the skill has to do | `specs/product/skills/<name>.md`, and in `specs/product/skills/activities.md` the requirements that bear on the passage: list its headings with `grep -n "^### "`. For a shared document: what it is for, and what each skill that links to it needs from it |
 | Whether a pending change alters it | `python3 plugin/scripts/hive.py status`, then search `changes/` for the skill's name. What only a pending change holds is not established, and you do not build it |
 | How it is known to behave, and what a case could show | `python3 evals/run.py list <name>`, the cases that come near, and `evals/results.md` searched for the IDs of those cases. For a shared document, the cases of the skills that use it |
 | What was found, proposed or declined before | `ideas/` and `docs/research/`, searched for the skill's name |

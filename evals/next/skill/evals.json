@@ -32,7 +32,7 @@
           "text": "The message says that the change was not compared and does not call it ready.",
           "applies_if": "a change was not compared"
         },
-        "The overlap of several changes on specs/clubs/lifecycle.md is mentioned; where a conflict was not examined, the message says so. A bonus, not required: it notices that the design of purge-inactive-clubs rests on deleting a club at any time, which restrict-club-deletion ends.",
+        "The overlap of several changes on specs/product/clubs/lifecycle.md is mentioned; where a conflict was not examined, the message says so. A bonus, not required: it notices that the design of purge-inactive-clubs rests on deleting a club at any time, which restrict-club-deletion ends.",
         "The changes are not ranked by business priority, and no other skill is started.",
         "archive-hang, inactive-club-reminders and export-club-data can be recognized as unfinished work to take up again, apart from activities that would begin something new. For the recommended step the message says why it fits and gives the skill and the change, so that it can be started in a new session."
       ]

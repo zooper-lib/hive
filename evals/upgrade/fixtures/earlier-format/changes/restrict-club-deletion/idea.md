@@ -10,7 +10,7 @@ Clubs are deleted by accident, and deletion cannot be undone. A club has to be a
 
 ## Exclusions
 
-- No change to archiving, to who may delete a club, or to `Retention of archived clubs` in `specs/clubs/lifecycle.md`.
+- No change to archiving, to who may delete a club, or to `Retention of archived clubs` in `specs/product/clubs/lifecycle.md`.
 
 ## Open Questions
 

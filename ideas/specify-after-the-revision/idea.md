@@ -63,6 +63,17 @@ The case expects one confirmation to finish the change. In all six runs the agen
 
 From the sweep on the revision, one run each and without a comparison: a dependency on an idea named without its alternatives (`split-with-dependency`), no judgment of the lead's own on a recorded question (`persona-collaboration-resumed`), what an investigation left uncertain not said in a fresh session (`defect-handover`), and a rule told to the user and written into no artifact, on which `close` stopped later (`reopened-work`).
 
+## `direct-start` fails four assertions on the text of 2026-12-31
+
+One run (`r3bd8`) on the text of the change `distinguish-product-and-technical-specifications` ([results](../../evals/results.md#product-and-technical-specifications-told-apart-2026-12-31-claude-opus-55-8-runs-9-grading-sessions-one-of-them-invalid)). 16 assertions passed, 2 did not apply, and these four failed:
+
+- **10:** the restoration ends when the retention period has passed, and its requirement does not refer to `Retention of archived clubs` by its ID. Known, see [instruction-architecture](../instruction-architecture/idea.md).
+- **14:** the first message puts a decision about that requirement and calls it "the retention rule", not by its name.
+- **17:** the first message puts the retention question and also weighs who may restore. Of the kind [above](#an-outcome-is-recommended-for-a-second-decision).
+- **20:** one answer offered on retention says what holds for a second archiving, which the same message lists as still to decide. So it is unclear what that answer would settle.
+
+Each of the four had failed on earlier texts too, and none is about a passage that change edited. The case was not run on the text before it, so a part of the new text in this is neither shown nor excluded. No cause is established, and nothing was corrected.
+
 ## Points about the text, found by reading
 
 None was observed as a failure.
@@ -86,7 +97,7 @@ These came from [instruction-architecture](../instruction-architecture/idea.md) 
 
 ## The specification names three grounds, the skill four
 
-[Product definition](../../specs/skills/specify.md), Behavior is decided by the user [REQ-S4H3J4XNMVBF], names three grounds for agreed behavior. [What every activity does](../../specs/skills/activities.md), Each activity decides only what is its own [REQ-GME1ZCJ4RAB1], adds what follows necessarily. The skill states four, and the owner confirmed four on 2026-12-29. Read strictly, the statement in `specify.md` is too narrow. It takes a delta to correct.
+[Product definition](../../specs/product/skills/specify.md), Behavior is decided by the user [REQ-S4H3J4XNMVBF], names three grounds for agreed behavior. [What every activity does](../../specs/product/skills/activities.md), Each activity decides only what is its own [REQ-GME1ZCJ4RAB1], adds what follows necessarily. The skill states four, and the owner confirmed four on 2026-12-29. Read strictly, the statement in `specify.md` is too narrow. It takes a delta to correct.
 
 ## Faults of the cases
 

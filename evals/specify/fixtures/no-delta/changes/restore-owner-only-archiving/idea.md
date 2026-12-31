@@ -2,7 +2,7 @@
 
 ## What and why
 
-A moderator can currently archive a club. `specs/clubs/lifecycle.md` allows this only to owners. Reported by an owner whose club was archived by a moderator during a dispute.
+A moderator can currently archive a club. `specs/product/clubs/lifecycle.md` allows this only to owners. Reported by an owner whose club was archived by a moderator during a dispute.
 
 Handed over from a defect investigation, because the correction needs a technical decision: the permission check for archiving exists in three places (web controller, public API, background import), and they disagree.
 

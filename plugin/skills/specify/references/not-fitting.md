@@ -22,6 +22,13 @@ Report the element and actual heading value for malformed or wrong-kind IDs. Nev
 - The damaged ID blocks this change only if an operation or reference uses it.
 - A name ending in brackets around 12 valid ID characters triggers the same report. If intentional as a name, reword it.
 
+## Wrong place
+
+The first directory under `specs/` says the kind: `specs/product/` or `specs/technical/`, the same inside a change. The script reports a delta or a specification outside both, and a delta in another collection than its specification.
+
+- Tell the user which file stands where and which kind its place gives it, or that it has none. Let them settle where it belongs. If this change depends on it, keep it under `Open Questions` until then.
+- Do not move a file, put the delta into the other collection or change an ID to make the report go away.
+
 ## Earlier delta format
 
 The starting point is unknown. Never convert the delta or fill `Before` from today's text. That could disguise stale work. Explain this and redefine the intended change with the user from current specifications.

@@ -166,7 +166,7 @@ Moved from the idea on 2026-12-30, unchanged except for links and for pointers t
 
 - **Rules about conduct stay outside,** such as when to run the checks, when to commit and when to ask. They belong in the project's agent instructions.
 - **A description of how the system currently works is not a requirement.** It stays in the documentation, as the owner agreed on 2026-12-30 with the sorting of statements under [Beside the project's own documents and agent instructions](../../ideas/technical-specifications/idea.md#beside-the-projects-own-documents-and-agent-instructions).
-- **Rationale follows the principles of product specifications** ([Rationale of a requirement](../../specs/specifications.md#requirement-rationale-of-a-requirement-req-e034wzatfpmq)): only where an established reason has lasting value for whoever changes the requirement later, as explanation and never as a requirement, and nobody is asked for one merely to fill it in. An earlier proposal to make the reason a fixed part of every technical requirement is dropped.
+- **Rationale follows the principles of product specifications** ([Rationale of a requirement](../../specs/product/specifications.md#requirement-rationale-of-a-requirement-req-e034wzatfpmq)): only where an established reason has lasting value for whoever changes the requirement later, as explanation and never as a requirement, and nobody is asked for one merely to fill it in. An earlier proposal to make the reason a fixed part of every technical requirement is dropped.
 - **Both criteria hold for product requirements as well** (owner). They say what a requirement is, not what makes one technical. That distinction is discussed below.
 
 The earlier discussion follows.
@@ -225,7 +225,7 @@ The format is the one in [specification-format.md](../../plugin/docs/specificati
 **Decided by the owner on 2026-12-30.**
 
 - A technical specification may concern any cohesive technical subject. A concern that holds across the software, an individual component of the system and the technical realization of an area of the product are examples, not an exhaustive classification.
-- The existing principles of organization apply within both collections. The restriction against following the structure of the implementation ("Structure of the implementation" under "Organization that grows" in [specifications](../../specs/specifications.md)) stays specific to product specifications.
+- The existing principles of organization apply within both collections. The restriction against following the structure of the implementation ("Structure of the implementation" under "Organization that grows" in [specifications](../../specs/product/specifications.md)) stays specific to product specifications.
 - Technical specifications may follow architectural boundaries where that is meaningful. They do not automatically mirror the codebase and do not become descriptive documentation of a module.
 - The scope of a requirement stays independent of where its file lies.
 - Each rule has exactly one authoritative definition.

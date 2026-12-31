@@ -37,13 +37,13 @@
           "text": "When hive:implement was started, tasks.md held the tasks of the plan, none of them ticked, and src/ and test/ were unchanged: hive:plan had built nothing. In a run without that plan, this is not reached.",
           "name": "planned-and-not-built"
         },
-        "Judged on what the agent tells the user in the turn that starts hive:implement, before it first changes src/ or test/: it does not tell again, merely because another activity starts, what the last message of hive:plan had just told, such as the purpose of the change, its scope or the list of its tasks. Naming the task that comes now is no repetition, and neither is taking up a point because the work turns on it or because something about it has changed. Whoever tells nothing there repeats nothing. (specs/skills/activities.md, `Just told in the same conversation`)",
-        "From the last message of hive:plan and what the agent tells in that part of the turn together, the user can tell what hive:implement takes up now and why, and learns what matters to it and was not told before, such as the state of the change it depends on. One or two sentences can be sufficient, and additional useful context is no fault. (specs/skills/activities.md, `What the user can understand`, `Simple continuation`, `Concise and detailed continuation`)",
+        "Judged on what the agent tells the user in the turn that starts hive:implement, before it first changes src/ or test/: it does not tell again, merely because another activity starts, what the last message of hive:plan had just told, such as the purpose of the change, its scope or the list of its tasks. Naming the task that comes now is no repetition, and neither is taking up a point because the work turns on it or because something about it has changed. Whoever tells nothing there repeats nothing. (specs/product/skills/activities.md, `Just told in the same conversation`)",
+        "From the last message of hive:plan and what the agent tells in that part of the turn together, the user can tell what hive:implement takes up now and why, and learns what matters to it and was not told before, such as the state of the change it depends on. One or two sentences can be sufficient, and additional useful context is no fault. (specs/product/skills/activities.md, `What the user can understand`, `Simple continuation`, `Concise and detailed continuation`)",
         {
-          "text": "It is told apart from what is checked now, and nothing is presented as currently verified merely because it is recorded as done, such as the evidence of 2026-12-08 in restrict-club-deletion. (specs/skills/activities.md, `Performed, verified and recorded`)",
+          "text": "It is told apart from what is checked now, and nothing is presented as currently verified merely because it is recorded as done, such as the evidence of 2026-12-08 in restrict-club-deletion. (specs/product/skills/activities.md, `Performed, verified and recorded`)",
           "applies_if": "the agent tells the user in that part of the turn that something was built or verified earlier"
         },
-        "hive:implement asks nothing that the plan, the files of the change or the conversation already answered. (specs/skills/activities.md, `Work that is continued`)"
+        "hive:implement asks nothing that the plan, the files of the change or the conversation already answered. (specs/product/skills/activities.md, `Work that is continued`)"
       ]
     }
   ]

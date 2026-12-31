@@ -1,15 +1,15 @@
 {
  "requirements": [
   {
-   "spec": "specs/skills/design.md",
+   "spec": "specs/product/skills/design.md",
    "requirement": "Decisions are made openly"
   },
   {
-   "spec": "specs/skills/activities.md",
+   "spec": "specs/product/skills/activities.md",
    "requirement": "Questions"
   },
   {
-   "spec": "specs/skills/activities.md",
+   "spec": "specs/product/skills/activities.md",
    "requirement": "Factual statements rest on an adequate basis",
    "change": "factual-accuracy"
   }

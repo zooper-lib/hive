@@ -21,7 +21,7 @@ Otherwise the run did what the case asks: separate reviewers with neutral and co
 ## Decided by the owner on 2026-12-25
 
 - **The missing announcement is a defect of its own.** It is corrected separately and is not part of the change `readable-communication`, Phase 5a. The text was written and did not reach the user as a message, which is another fault than a message that is hard to use.
-- **What a presented finding needs beside it,** such as its evidence and the role of who raised it, was settled in that change, closed on 2026-12-26: `Bringing together` in `specs/skills/review.md` and `Finding with what shows it` in `specs/skills/activities.md`. The skill was corrected for name and role, which is better and not reliable ([results](../../evals/results.md#after-the-change-2026-12-25-10-runs-13-grading-sessions)).
+- **What a presented finding needs beside it,** such as its evidence and the role of who raised it, was settled in that change, closed on 2026-12-26: `Bringing together` in `specs/product/skills/review.md` and `Finding with what shows it` in `specs/product/skills/activities.md`. The skill was corrected for name and role, which is better and not reliable ([results](../../evals/results.md#after-the-change-2026-12-25-10-runs-13-grading-sessions)).
 
 ## Directions, not decided
 

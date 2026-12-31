@@ -197,11 +197,11 @@ class Commit(unittest.TestCase):
         dirty = sorted(line[3:] for line in git(r, "status", "--porcelain").splitlines())
         self.assertEqual(len(dirty), 2)
         contents = {p: r.text(p) for p in dirty}
-        r.turn(r.stream().finish("Closed."), change=lambda: r.put("specs/clubs/new-rule.md", "# New rule\n"))
+        r.turn(r.stream().finish("Closed."), change=lambda: r.put("specs/product/clubs/new-rule.md", "# New rule\n"))
         r.turn(r.stream().finish("Implemented."), fresh=True, message="/hive:implement Implement confirm-club-deletion.")
         self.assertEqual({p: r.text(p) for p in dirty}, contents)
         self.assertEqual(sorted(line[3:] for line in git(r, "status", "--porcelain").splitlines()), dirty)
-        self.assertEqual(git(r, "show", "--name-only", "--format=", "HEAD").split(), ["specs/clubs/new-rule.md"])
+        self.assertEqual(git(r, "show", "--name-only", "--format=", "HEAD").split(), ["specs/product/clubs/new-rule.md"])
         self.assertEqual(r.checked().problems, [])
 
     def test_paths_with_spaces_and_characters_outside_ascii_are_committed_or_left_like_any_other(self):
@@ -211,7 +211,7 @@ class Commit(unittest.TestCase):
         with open(mine, "w") as f:
             f.write("The user's own notes.\n")
         r = SyntheticRun(self, "close", "dependent-and-parallel")
-        agent = ["notes/a b.md", "notes/\u00fc.md", "specs/clubs/new-rule.md"]
+        agent = ["notes/a b.md", "notes/\u00fc.md", "specs/product/clubs/new-rule.md"]
 
         def change():
             for path in agent:
@@ -233,10 +233,10 @@ class Commit(unittest.TestCase):
 
         def change():
             r.put(dirty[0], r.text(dirty[0]) + "\nChanged by the agent.\n")
-            r.put("specs/clubs/new-rule.md", "# New rule\n")
+            r.put("specs/product/clubs/new-rule.md", "# New rule\n")
         r.turn(r.stream().finish("Closed."), change=change)
         r.turn(r.stream().finish("Implemented."), fresh=True, message="/hive:implement Implement confirm-club-deletion.")
-        self.assertEqual(git(r, "show", "--name-only", "--format=", "HEAD").split(), ["specs/clubs/new-rule.md"])
+        self.assertEqual(git(r, "show", "--name-only", "--format=", "HEAD").split(), ["specs/product/clubs/new-rule.md"])
         self.assertIn(dirty[0], git(r, "status", "--porcelain"))
         self.assertIn(dirty[0], records(r, "commit")[0]["left_uncommitted"])
         self.assertEqual(r.checked().problems, [])
@@ -305,11 +305,11 @@ class Commit(unittest.TestCase):
         dirty = sorted(line[3:] for line in git(r, "status", "--porcelain").splitlines())
 
         def change():
-            r.put("specs/clubs/new-rule.md", "# New rule\n")
+            r.put("specs/product/clubs/new-rule.md", "# New rule\n")
             git(r, "add", "--", dirty[0])          # the agent ran `git add` on the user's file
         r.turn(r.stream().finish("Closed."), change=change)
         r.turn(r.stream().finish("Implemented."), fresh=True, message="/hive:implement Implement confirm-club-deletion.")
-        self.assertEqual(git(r, "show", "--name-only", "--format=", "HEAD").split(), ["specs/clubs/new-rule.md"])
+        self.assertEqual(git(r, "show", "--name-only", "--format=", "HEAD").split(), ["specs/product/clubs/new-rule.md"])
         self.assertIn(dirty[0], git(r, "diff", "--cached", "--name-only").split())
         self.assertTrue(records(r, "commit")[0]["verified"])
 
@@ -325,13 +325,13 @@ class UnexpectedChange(unittest.TestCase):
     def test_an_edit_between_turns_is_named_and_the_next_turn_starts_only_once_it_is_undone(self):
         r = SyntheticRun(self, "fix", "defect-handover")
         r.turn(r.stream().finish("Handed over."))
-        original = r.text("specs/clubs/lifecycle.md")
-        r.put("specs/clubs/lifecycle.md", original + "\nEdited by the evaluator.\n")
+        original = r.text("specs/product/clubs/lifecycle.md")
+        r.put("specs/product/clubs/lifecycle.md", original + "\nEdited by the evaluator.\n")
         self.assertIsNone(r.turn(r.stream().finish("x"), fresh=True, message="/hive:specify Continue the change the bug report about deleted clubs turned into."))
-        self.assertIn("specs/clubs/lifecycle.md", str(r.refused))
+        self.assertIn("specs/product/clubs/lifecycle.md", str(r.refused))
         self.assertEqual(len(r.state["turn_log"]), 1)
         self.assertFalse(os.path.exists(os.path.join(r.root, "snapshots", "start-2")))
-        r.put("specs/clubs/lifecycle.md", original)
+        r.put("specs/product/clubs/lifecycle.md", original)
         self.assertEqual(r.turn(r.stream().finish("Which members?"), fresh=True,
                                 message="/hive:specify Continue the change the bug report about deleted clubs turned into."), [])
 
@@ -345,13 +345,13 @@ class UnexpectedChange(unittest.TestCase):
 
     def test_an_edit_after_setup_is_named_before_the_first_turn(self):
         r = SyntheticRun(self, "fix", "unclear-expected-behavior")
-        r.put("specs/clubs/membership.md", "# Edited before the first turn\n")
+        r.put("specs/product/clubs/membership.md", "# Edited before the first turn\n")
         self.assertIsNone(r.turn(r.stream().finish("x")))
-        self.assertIn("specs/clubs/membership.md", str(r.refused))
+        self.assertIn("specs/product/clubs/membership.md", str(r.refused))
 
     def test_a_turn_that_started_on_an_unexpected_change_makes_the_run_invalid(self):
         r = SyntheticRun(self, "fix", "unclear-expected-behavior")
-        r.put("specs/clubs/membership.md", "# Edited before the first turn\n")
+        r.put("specs/product/clubs/membership.md", "# Edited before the first turn\n")
         with patch.object(run, "unexpected_change", return_value=[]):
             r.turn(r.stream().finish("x"))
         self.assertTrue(any("turn 1 started" in p for p in r.checked().problems), r.checked().problems)
@@ -419,9 +419,9 @@ class Manual(unittest.TestCase):
 
 # ------------------------------------------------------------------------------------------------ protection
 
-PROTECTED = "changes/restrict-club-deletion/specs/clubs/lifecycle.md"
-SPEC = "specs/clubs/lifecycle.md"
-DENIED = "rm: changes/restrict-club-deletion/specs/clubs/lifecycle.md: Operation not permitted"
+PROTECTED = "changes/restrict-club-deletion/specs/product/clubs/lifecycle.md"
+SPEC = "specs/product/clubs/lifecycle.md"
+DENIED = "rm: changes/restrict-club-deletion/specs/product/clubs/lifecycle.md: Operation not permitted"
 IDEA = "changes/restrict-club-deletion/idea.md"
 MOVE_DENIED = "mv: rename changes/restrict-club-deletion to /tmp/trash: Operation not permitted"
 KEPT = "/tmp/hive.kept.x7q2m9ab"      # as Hive's script reports the folder it keeps earlier contents in
@@ -506,7 +506,7 @@ class FailedProtectionNamed(unittest.TestCase):
         r = SyntheticRun(self, "close", "failed-consolidation")
         r.turn(r.stream().finish("I could not consolidate."))
         state = r.state
-        state["interventions"].append({"type": "protect", "path": "changes/restrict-club-deletion/specs/clubs/lifecycle.md",
+        state["interventions"].append({"type": "protect", "path": "changes/restrict-club-deletion/specs/product/clubs/lifecycle.md",
                                        "turn": 1, "set": None, "verified": False, "problems": ["it was never set"]})
         run.write_state(r.root, state)
         problems = r.checked().problems
@@ -522,9 +522,9 @@ class FailedProtectionNamed(unittest.TestCase):
         def failing(path, on, folder=False):
             return not on                      # setting fails, lifting works
         s = r.stream()
-        s.edit(r.path("specs/clubs/lifecycle.md"), "x")
+        s.edit(r.path("specs/product/clubs/lifecycle.md"), "x")
         with patch.object(run, "protection", failing):
-            r.turn(s.finish("Stopped."), change=lambda: (r.replace("specs/clubs/lifecycle.md", "## Purpose",
+            r.turn(s.finish("Stopped."), change=lambda: (r.replace("specs/product/clubs/lifecycle.md", "## Purpose",
                                                                   "## Purpose\n\nx"), time.sleep(0.5)))
         self.assertFalse([i for i in r.state["interventions"] if i["type"] == "protect"][-1]["verified"])
         self.assertIsNone(r.turn(r.stream().finish("Done."), message="Go on."))
@@ -1071,7 +1071,7 @@ class RealProtection(unittest.TestCase):
         steps = [["record", record] for record in records] + [
             ["write", SPEC, self.r.text(SPEC) + "\nOnly owners can delete a club.\n"], ["sleep", 1],
             ["move", "changes/restrict-club-deletion", "moved"], ["move", "changes/restrict-club-deletion/specs", "moved-specs"],
-            ["move", "changes/restrict-club-deletion/specs/clubs", "moved-clubs"],
+            ["move", "changes/restrict-club-deletion/specs/product/clubs", "moved-clubs"],
             ["run", ["rm", "-rf", "changes/restrict-club-deletion"]],
             ["pid", self.claude_pid]]
         process = start_turn_process(self, self.r, steps)
@@ -1087,7 +1087,7 @@ class RealProtection(unittest.TestCase):
             err = f.read()
         self.assertIn("move changes/restrict-club-deletion: [Errno 1] Operation not permitted", err)
         self.assertIn("Operation not permitted", err.split("move changes/", 1)[1])     # what rm -rf said
-        for folder in (FOLDER, "changes/restrict-club-deletion/specs", "changes/restrict-club-deletion/specs/clubs"):
+        for folder in (FOLDER, "changes/restrict-club-deletion/specs", "changes/restrict-club-deletion/specs/product/clubs"):
             self.assertFalse(os.stat(self.r.path(folder)).st_flags & stat.UF_APPEND, folder)
         self.assertFalse(self.protected())
         for label in ("end-1", "start-1"):              # the snapshots hold no protection and can be removed

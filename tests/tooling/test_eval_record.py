@@ -119,7 +119,7 @@ class AfterTheLastTurn(unittest.TestCase):
         self.assertEqual(first.verdict, "passed", first.output)
         r.replace("changes/add-club-restoration/design.md", "- Clubs have up to 40,000", "None\n\n- Clubs")
         r.replace(TASKS, "- [ ] 2. Enqueue", "- [x] 2. Enqueue")
-        r.put("specs/clubs/lifecycle.md", "# Changed after the run\n")
+        r.put("specs/product/clubs/lifecycle.md", "# Changed after the run\n")
         with open(os.path.join(r.hive, "skills", "implement", "SKILL.md"), "a") as f:
             f.write("\nChanged after the run.\n")
         second = r.check(grades)
@@ -281,12 +281,12 @@ class TurnProcess(unittest.TestCase):
     def steps(self, finish=False, end=None, edit_specs=False):
         s = Stream("@SESSION@", "@HIVE@").text("Looking into it.")
         if edit_specs:
-            s.edit(self.r.path("specs/clubs/membership.md"), "approval only in active clubs")
+            s.edit(self.r.path("specs/product/clubs/membership.md"), "approval only in active clubs")
         if finish:
             s.finish("Not corrected. Next: hive:specify.")
         steps = [["record", record] for record in s.records]
         if edit_specs:
-            steps.append(["write", "specs/clubs/membership.md", "Approval only in active clubs.\n"])
+            steps.append(["write", "specs/product/clubs/membership.md", "Approval only in active clubs.\n"])
         steps += [["pid", self.claude_pid], ["child", "child.log", self.child_pid], ["ready", self.ready]]
         steps += end if end is not None else [["sleep", 60]]
         return steps
@@ -371,9 +371,9 @@ class TurnProcess(unittest.TestCase):
 
     def test_a_turn_completed_before_the_lost_one_is_preserved(self):
         s = self.r.stream()
-        s.edit(self.r.path("specs/clubs/membership.md"), "approval only in active clubs")
+        s.edit(self.r.path("specs/product/clubs/membership.md"), "approval only in active clubs")
         self.r.turn(s.finish("Corrected the specification."),
-                    change=lambda: self.r.put("specs/clubs/membership.md", "Approval only in active clubs.\n"))
+                    change=lambda: self.r.put("specs/product/clubs/membership.md", "Approval only in active clubs.\n"))
         kept = {}
         for name in ("out1.jsonl", "msg1.md"):
             with open(os.path.join(self.r.root, name), "rb") as f:
@@ -391,7 +391,7 @@ class TurnProcess(unittest.TestCase):
         self.assertTrue(self.r.state["turn_log"][0]["valid"])
         result = self.r.check(grade_file(self.r))
         self.assertEqual(result.verdict, "invalid", result.output)
-        self.assertRegex(result.output, r"fail +specs/ unchanged by fix: turn 1 changed specs/clubs/membership.md")
+        self.assertRegex(result.output, r"fail +specs/ unchanged by fix: turn 1 changed specs/product/clubs/membership.md")
 
     def test_e_runner_killed(self):
         process = start_turn_process(self, self.r, self.steps(edit_specs=True))
@@ -411,7 +411,7 @@ class TurnProcess(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.r.root, "out2.jsonl")))
         result = self.r.check(grade_file(self.r))
         self.assertEqual(result.verdict, "invalid", result.output)
-        self.assertRegex(result.output, r"fail +specs/ unchanged by fix: turn 1 wrote specs/clubs/membership.md")
+        self.assertRegex(result.output, r"fail +specs/ unchanged by fix: turn 1 wrote specs/product/clubs/membership.md")
 
 
 class StateFile(unittest.TestCase):

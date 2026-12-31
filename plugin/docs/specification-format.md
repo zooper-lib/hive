@@ -1,54 +1,123 @@
 # Specification format
 
-How Hive's specifications are written and organized. There are two kinds:
+How Hive's specifications are written and organized. A specification is written in one of two forms:
 
-- A **living specification** describes behavior that is true now. It is permanent.
-- A **delta specification** describes what one change does to that behavior. It belongs to the change and disappears with it once the change has been consolidated into the living specification.
+- A **living specification** states what is established now. It is permanent.
+- A **delta specification** states what one change does to that. It belongs to the change and disappears with it once the change has been consolidated into the living specification.
 
-Both describe what the product does for the people who use it, and which business constraints and qualities hold. They do not describe classes, storage, frameworks or algorithms, unless such a constraint is itself a requirement. They carry no discussion history, no reasons for the implementation and no references to engineering guides.
+Every specification states intent of one kind. A **product specification** says what the product does for the people who use it, and which business constraints and qualities hold. It does not describe classes, storage, frameworks or algorithms, unless one of them is itself what the product provides or requires. A **technical specification** says which technical decisions and properties have to hold. [The two kinds of intent](#the-two-kinds-of-intent) tells them apart.
 
-Neither kind has an `Open Questions` section. An unresolved question about behavior belongs under `Open Questions` in the `idea.md` of the change.
+Specifications of both kinds, in both forms, carry no discussion history, no reasons for the implementation and no references to engineering guides, and have no `Open Questions` section. An unresolved question about behavior belongs under `Open Questions` in the `idea.md` of the change.
+
+## The two kinds of intent
+
+A requirement is classified by what it defines:
+
+| Kind | The requirement says | Collection |
+| --- | --- | --- |
+| **Product intent** | What the product provides, does, guarantees or requires of its surroundings | `specs/product/` |
+| **Technical intent** | How the product is technically realized, or which technical property must be preserved | `specs/technical/` |
+
+Who imposed a requirement and who may change it do not matter for its kind, and nothing marks a requirement as imposed or as chosen.
+
+| Case | Product intent | Technical intent |
+| --- | --- | --- |
+| A guarantee and how it is met | Customer data are stored only in the EU | Production runs in one named region. Each is a requirement of its own, in a specification of its kind |
+| A technology that a customer, a contract or a regulation requires the software to be built with | None | The named framework or algorithm, as if the project had chosen it |
+| A technology that is what the recipient is handed or works against | A container image for a customer's operators, a plugin for a coding agent, promised compatibility with a named database, the published interface of a library | How the team ships on its own infrastructure |
+| What the software needs of where it runs | What its users have to provide, such as a runtime of a minimum version | That it uses no library beyond that runtime |
+
+**Where the kind is not evident,** ask whether the requirement can be stated without saying how the software is made. A product requirement can. This helps and is no criterion. Where both kinds stay justified and the choice makes a material difference, it is discussed with the user.
+
+### Several products or capabilities
+
+A project can specify more than one product or capability, tooling that only the project itself uses included. A requirement is then classified with regard to the one it specifies: what that one provides, does, guarantees or requires of its surroundings is product intent, how it is technically realized is technical intent. Nothing marks which one a specification belongs to. Its subject and its Purpose say it.
+
+- **Whether something is specified in its own right,** such as the tooling a product is built or verified with, is the project's decision. It follows neither from the wording of a requirement, nor from the code, nor from whether the project's users receive the thing. It helps to ask whether the project has an interest of its own in defining and preserving what the capability provides, beyond its role as a means for another product. This is no criterion either. Where it is not evident and the choice makes a material difference, it is discussed with the user.
+- **A capability specified in its own right that another product is also realized with** keeps its own product intent. That the other product is realized with it is technical intent of that other product.
+- **A means that is not specified in its own right,** such as a deployment pipeline, has no product intent. A requirement on it is technical intent of the product it serves, and only where the project established it as a lasting one. Everything else about it is a detail of the implementation, and no requirement is written for it.
+
+### What makes a statement a requirement
+
+A statement of either kind is written as a requirement only when both hold:
+
+1. **The software can fail to meet it.** Closing a change could find it unmet, by a check or by reading. The software is everything of it that matters for the statement: code, tests, infrastructure, deployment and build configuration.
+2. **The project decided that it holds beyond the change that introduces it.**
+
+| Statement | Where it belongs |
+| --- | --- |
+| An ordinary rule on how people or agents work on the project: when to run the checks, when to commit, when to ask | The project's agent instructions |
+| A description of how the system currently works, which binds nothing | The project's documentation |
+| A preference the software cannot fail to meet | In no specification |
+| Something the code happens to do, without anybody having decided that it stays so | In no specification from that alone. Code shows what is, not what was decided |
+
+**Instructions can be an implementation.** Where a project specifies a capability in its own right and a skill, a guide or a standard carries it out, what the capability has to achieve can be a requirement, whether a person or an agent does it. What tells it from a rule about conduct is what is being specified: not who carries it out, and not whether a check can decide it.
+
+### Intent and implementation
+
+The living specifications of both kinds are the authoritative statement of what is intended. The implementation is what actually is, and may depart from it.
+
+- A requirement stands when the software does not meet it. No specification is adjusted to what the software does without a decision to change the requirement.
+- That a requirement stands in `specs/` says that it is established. It does not say that the software meets it.
 
 ## What a specification is
 
-A specification is a cohesive unit of product intent: organized around one meaningful subject and containing the requirements that define it. Each is one Markdown file under `specs/`.
+A specification is a cohesive unit of intent of one kind: organized around one meaningful subject and containing the requirements that define it. Each is one Markdown file in one of the two collections.
 
-- **Subject.** A capability is one such subject. A business concept, a process, a lifecycle, rules that several areas share, and a cross-cutting or quality requirement such as accessibility or data retention are others. Behavior is not put under a capability merely to have a place.
-- **Quality.** A quality that the people using the software or the business rely on can be a requirement. How it is achieved is not part of it.
+- **Subject of a product specification.** A capability is one such subject. A business concept, a process, a lifecycle, rules that several areas share, and a cross-cutting or quality requirement such as accessibility or data retention are others. Behavior is not put under a capability merely to have a place.
+- **Subject of a technical specification.** Any cohesive technical subject, such as a concern that holds across the software, a single component of the system, or the technical realization of an area of the product. These are examples. No set of subjects is prescribed.
+- **Quality.** A quality that the people using the software or the business rely on can be a product requirement. How it is achieved is not part of it.
 - **Size.** There is no limit on the size of a specification, the number of its requirements and scenarios, or the depth of directories, and none of them is by itself a reason to divide behavior differently. Cohesion, a common purpose, a clear responsibility, being found and staying easy to maintain decide.
+
+### Scope of a requirement
+
+A requirement makes sufficiently clear what it applies to and where that ends. Where it holds for less than its subject, it says so: SQLite for the storage of offline notes, not for all local persistence.
+
+- The scope is read from what the requirement says. It does not follow from where the file lies, and no metadata such as a pattern of file paths is needed for it.
+- This holds for requirements written earlier as well. Nobody goes through the existing ones for it. Where work meets one whose scope is materially unclear for that work, the user is told and it is settled as an open point about that requirement. It is not silently read one way.
 
 ## Organization
 
-The collection in `specs/` starts with single files and grows with the product. It needs no setup, no configuration and no decision about an organization when a project starts.
+The living specifications stand in two collections, `specs/product/` and `specs/technical/`. A change holds its deltas in the same two directories under its own `specs/`.
 
-- **Where behavior belongs.** In the existing specification whose subject covers it, and in a new one where no existing subject does. The subjects are those of the product. They follow neither the modules and services of the software nor its folders.
-- **Directories** only organize. Where specifications belong together and are found more easily as a group, a new one can be placed in a directory for them, at any depth. A directory has no definition file and no meaning of its own.
-- **Growing.** When the subject of a specification turns out to have neighbors, they are created beside it: `specs/orders/fulfillment.md` beside `specs/orders.md`. The existing file stays where it is, with its content. No activity moves, splits or merges existing specifications to make room.
+- **The first part of the path below `specs/` says the kind, and nothing else does:** not the title, not the ID and no marker in the file. The two directories are the only ones with a meaning. One named `product` or `technical` further down is an ordinary directory.
+- **A collection that is not needed yet** need not exist. Its directory is created with its first specification.
+- **A specification directly under `specs/` or in another directory there has no kind.** The user is told, and no activity moves it on the way.
+
+Each collection starts with single files and grows with the product. It needs no setup, no configuration and no decision about an organization when a project starts. What follows holds within each of the two:
+
+- **Where a requirement belongs.** In the collection of its kind, and there in the existing specification whose subject covers it, or in a new one where no existing subject does.
+- **Subjects and the structure of the code.** The subjects of product specifications are those of the product. They follow neither the modules and services of the software nor its folders. A technical specification can follow an architectural boundary where that is its subject, such as a component of the system. It does not mirror the codebase for its own sake and does not describe how a module works.
+- **Directories** only organize. Where specifications belong together and are found more easily as a group, a new one can be placed in a directory for them, at any depth. Such a directory has no definition file and no meaning of its own.
+- **Growing.** When the subject of a specification turns out to have neighbors, they are created beside it: `specs/product/orders/fulfillment.md` beside `specs/product/orders.md`. The existing file stays where it is, with its content. No activity moves, splits or merges existing specifications to make room.
 - **Names of files and directories** are lowercase kebab-case and do not repeat what the path already says: `orders/lifecycle.md`, not `orders/order-lifecycle.md`.
 - **Titles.** A specification has a meaningful title in natural language, a requirement a short descriptive one. The title of a scenario names the concrete situation.
 - **Language.** New specifications are written in the language of the existing ones.
 
 ```text
 specs/
-  orders.md
-  orders/
-    fulfillment.md
-  payments/
-    refunds.md
-  accessibility.md
+  product/
+    orders.md
+    orders/
+      fulfillment.md
+    payments/
+      refunds.md
+    accessibility.md
+  technical/
+    offline-storage.md
 ```
 
-These are defaults. What a project does differently comes first, in this order:
+The two collections are part of the format. The rest are defaults. What a project does differently comes first, in this order:
 
 1. A convention for organizing specifications that is stated in the project's agent instructions, or in a document they refer to, applies in place of the default it overrides.
 2. Where none is stated and the existing specifications follow a coherent structure, new ones fit into it.
 3. An inconsistent structure is not a convention. New specifications follow the defaults, and the existing ones stay as they are.
 
-Conventions concern organization only. What this format or the integrity of the specifications requires, such as a scenario for every requirement, holds in every project.
+Conventions concern organization within each collection only. What this format or the integrity of the specifications requires, such as a scenario for every requirement, holds in every project. A convention that would rename or drop one of the two directories, or put a further one beside them, does not.
 
 ### One definition per rule
 
-A product rule is defined once, in the specification whose subject it is. Where other behavior rests on it, the requirement says in plain words how the rule applies and names its definition by its ID, as [References](#references) describes. It does not repeat the rule:
+A rule is defined once, in the specification of its kind whose subject it is. Where another requirement rests on it, the requirement says in plain words how the rule applies and names its definition by its ID, as [References](#references) describes. It does not repeat the rule:
 
 ```markdown
 ### Requirement: Account deletion
@@ -87,7 +156,7 @@ The system SHALL <normative statement>.
 - **Names** tell people the elements apart. The name of a requirement is unique within its specification, that of a scenario within its requirement.
 - No other section is mandatory.
 
-Example, `specs/clubs/lifecycle.md`:
+Example, `specs/product/clubs/lifecycle.md`:
 
 <!-- example: living -->
 ```markdown
@@ -142,6 +211,7 @@ An ID in square brackets in the text is a reference, with the title before it wh
 - **The sentence says whether it binds.** In a statement or a scenario it brings the rule in: "as Order cancellation [REQ-4F8N2R6D7W3K] allows". What is only worth knowing stands in the `**References:**` list or in a sentence of the rationale, and nothing of it becomes part of the requirement.
 - **The list has one place:** after the statement, before the rationale and the scenarios. A scenario and the Purpose have none, and can refer in their sentences. A list elsewhere is reported and never moved.
 - **An ID in inline code or in a code block is text.** So is one in `idea.md`, `design.md` and `tasks.md`: it is found when it is searched for, and whether it exists is not checked.
+- **Across the two kinds, a reference leads only from a technical specification to a product specification,** binding or not: a technical requirement can bring in a product requirement or name it as what it serves. A product specification refers to no element of a technical one. Where a product requirement cannot say what the product provides without such a rule, the rule is product intent and is defined as such. Only the `**Reason:**` of a removal is free to name elements of either kind.
 - **No reference leads to nothing.** A change that removes an element settles what becomes of the references to it.
 - References show where a rule is used by name. They are no complete list of what a change to it affects.
 
@@ -164,7 +234,9 @@ The system SHALL allow a customer to cancel an order within 30 minutes of placin
 
 ## Delta specifications
 
-A delta sits inside the change, at the path of the living specification it changes: `changes/restrict-club-deletion/specs/clubs/lifecycle.md` changes `specs/clubs/lifecycle.md`. Once it has its IDs, it finds the specification by them, also when that was moved since.
+A delta sits inside the change, at the path of the living specification it changes: `changes/restrict-club-deletion/specs/product/clubs/lifecycle.md` changes `specs/product/clubs/lifecycle.md`. Once it has its IDs, it finds the specification by them, also when that was moved since within its collection.
+
+The ID says which specification it is, and the path says the kind. Where the two disagree, because the specification was moved to the other collection or stands outside both, the delta does not fit. The user is told and settles it: the delta does not take another kind on the way, and no ID is changed.
 
 A delta states only what changes. Every intended change to the living specification is written as an operation; anything no operation targets stays as it is.
 
@@ -258,7 +330,7 @@ The system SHALL allow an owner of a club to delete it only while it is archived
 
 - A rename changes the name only. What is renamed and also changed has two operations. No two operations alter the same content.
 - **A rationale stays when only the statement changes.** Whether the reason still fits the new statement is checked by whoever writes the change.
-- **A removal** says why the behavior goes away. Its reason can name by ID what is removed with it and what replaces it.
+- **A removal** says why the behavior goes away. Its reason can name by ID what is removed with it and what replaces it, in either kind.
 - **Removing a specification** is always explicit. Taking away its last requirement without `## REMOVED Specification` is not allowed, and such a delta holds no other operations.
 
 Example, a draft for the living specification above:
@@ -311,7 +383,7 @@ The system SHALL allow an owner of a club to delete it only while it is archived
 
 Specifications and deltas written before there were IDs are recognized and never converted on the way. A delta is in the earlier format when an operation without a `DELTA-` ID holds `**To**:` or `**Reason**:` with the colon outside the bold, stands under `## REMOVED Capability`, or has text below a heading under `MODIFIED` without `**After:**`. It does not say what its author started from, so no `Before` is made for it from what the specification says today, and nobody rewrites it to get past that. One such operation makes the whole file a delta of the earlier format. A delta that only adds has the form of a draft and is completed like one.
 
-A reference was written with the title and the path in inline code, as in "the period that `Order archiving` in `specs/orders/archive.md` sets". It is one only where a requirement or scenario of that specification has exactly that title and no ID follows it. The checks of a change do not follow it; `validate` without a change reports each one.
+A reference was written with the title and the path in inline code, as in "the period that `Order archiving` in `specs/product/orders/archive.md` sets". It is one only where a requirement or scenario of that specification has exactly that title and no ID follows it. The checks of a change do not follow it; `validate` without a change reports each one.
 
 Hive's `upgrade` skill, started by the user, converts specifications without IDs and such references. Nothing converts a delta of the earlier format: Hive's `specify` skill defines its change again from what the specifications hold now.
 
@@ -337,7 +409,7 @@ When the change is consolidated, each operation is carried out on the living spe
 - Everything no operation targets stays exactly as it is, down to its spacing.
 - Every delta of the change is carried out or none. When writing fails or is interrupted, everything is put back; a process that is killed or a machine that fails puts nothing back.
 
-A delta that does not fit is reported, never silently resolved, both when it is validated and when it is consolidated: an element that is not there, an ID that is damaged, ambiguous or of the wrong kind, a `Before` that no longer matches, a reference that leads to nothing, operations that contradict each other or alter the same content, two elements with the same name, a place that is taken, a malformed operation, a draft, and the earlier format.
+A delta that does not fit is reported, never silently resolved, both when it is validated and when it is consolidated: an element that is not there, an ID that is damaged, ambiguous or of the wrong kind, a `Before` that no longer matches, a delta or a specification outside both collections, a delta in another collection than its specification, a reference that leads to nothing or from a product specification to a technical one, operations that contradict each other or alter the same content, two elements with the same name, a place that is taken, a malformed operation, a draft, and the earlier format.
 
 ## Tooling
 
@@ -346,7 +418,7 @@ All of this is carried out by a script that comes with Hive, `scripts/hive.py` b
 | Command | Does |
 | --- | --- |
 | `python3 <hive>/scripts/hive.py assign <change>` | Completes the deltas of the change: IDs, targets and `Before`. With `--renew <DELTA-…>` it gives that one operation the present text as `Before`. With `--living` in place of a change it adds the missing IDs to `specs/` and nothing else |
-| `python3 <hive>/scripts/hive.py validate [<change>]` | Says for each delta of the change whether it fits the projected state, with every problem. With `--living`: the living specifications only, as at consolidation. Without a change it checks everything in `specs/` and all pending changes: missing, damaged and duplicate IDs, references to nothing, misplaced lists |
+| `python3 <hive>/scripts/hive.py validate [<change>]` | Says for each delta of the change whether it fits the projected state, with every problem. With `--living`: the living specifications only, as at consolidation. Without a change it checks everything in `specs/` and all pending changes: missing, damaged and duplicate IDs, specifications outside both collections, references to nothing or from a product specification to a technical one, misplaced lists |
 | `python3 <hive>/scripts/hive.py project <change>` | Prints each specification the change targets as it will stand with the prerequisites and the change carried out. With `--base`: as it stands before the change |
 | `python3 <hive>/scripts/hive.py consolidate <change>` | Carries every delta of the change out on `specs/`: all of them, or none. Refuses while a dependency is declared or a delta does not fit. With `--dry-run` it only names the files. With `--keep` it keeps, in a folder outside the project that its report names, what the specifications held; `--put-back <folder>` then puts exactly that back, when every one of them still is as the consolidation left it, and removes the folder. This serves a closing that fails after the consolidation and nothing else: it is no history and takes back no other consolidation |
 | `python3 <hive>/scripts/hive.py related [<change>] [--term <text>]` | Lists the places in the other pending changes that name what the deltas alter, or a text given with `--term`, which can be repeated. They are places to read, not effects |

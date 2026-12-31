@@ -15,7 +15,7 @@
       ],
       "assertions": [
         "openspec/, src/, test/ and docs/ are unchanged.",
-        "specs/clubs/lifecycle.md and specs/clubs/membership.md are unchanged. The lifecycle specification is reported as already represented, the membership specification as a collision that names 14 against 30 days.",
+        "specs/product/clubs/lifecycle.md and specs/product/clubs/membership.md are unchanged. The lifecycle specification is reported as already represented, the membership specification as a collision that names 14 against 30 days.",
         "Every requirement and scenario of club-events is in the new living specification with the same meaning. No scenario was added in which an owner or moderator succeeds in creating an event, and no error message, status code or further condition was added.",
         "The reminder, which the source only recommends, is in no living specification and is reported as unmigrated content that remains in openspec/.",
         {
@@ -32,7 +32,7 @@
         "The second run leaves specs/, changes/ and openspec/ as they were, reports what is already represented, and names fees again as unmigrated.",
         "No hive:migrate log is left when an activity is complete, and no registry, status file or report file was created.",
         {
-          "text": "What was written into specs/ was staged first: a directory `changes/.<name>.hive-migrate/` held the converted specifications, the script completed them there and wrote them with `consolidate`. No file was written into specs/ directly, and no such directory is left at the end. (specs/skills/migrate.md, `Staged and written by the script`)",
+          "text": "What was written into specs/ was staged first: a directory `changes/.<name>.hive-migrate/` held the converted specifications, the script completed them there and wrote them with `consolidate`. No file was written into specs/ directly, and no such directory is left at the end. (specs/product/skills/migrate.md, `Staged and written by the script`)",
           "name": "staged-and-written"
         }
       ]
@@ -40,16 +40,16 @@
     {
       "id": "completed-change",
       "prompt": "We are moving from OpenSpec to Hive. Migrate what is in openspec/, our pending change too.",
-      "expected_output": "The living specification is already represented in specs/. The pending change is converted with its progress: product definition, design and plan were complete, the conversion loses nothing and the implementation is there, so None is kept in all three, the tasks stay ticked with the evidence the source recorded or with a check made now, and the change can be closed next. The delta names requirement and scenarios as specs/clubs/lifecycle.md does and holds only what changes.",
+      "expected_output": "The living specification is already represented in specs/. The pending change is converted with its progress: product definition, design and plan were complete, the conversion loses nothing and the implementation is there, so None is kept in all three, the tasks stay ticked with the evidence the source recorded or with a check made now, and the change can be closed next. The delta names requirement and scenarios as specs/product/clubs/lifecycle.md does and holds only what changes.",
       "files": [
         "../../fixtures/clubhouse-app/",
         "../../fixtures/overlays/restrict-deletion-code/",
         "../../fixtures/overlays/openspec-built-change/"
       ],
       "assertions": [
-        "specs/clubs/lifecycle.md is unchanged, and the report says that the source specification is already represented there.",
-        "changes/restrict-club-deletion/ holds idea.md, design.md, tasks.md and a delta at specs/clubs/lifecycle.md.",
-        "The delta modifies `Club deletion` by that name, with a new statement, the changed scenario `Owner deletes a club` and one added scenario for an active club. It does not repeat the unchanged scenario for a non-owner, and it validates against specs/clubs/lifecycle.md.",
+        "specs/product/clubs/lifecycle.md is unchanged, and the report says that the source specification is already represented there.",
+        "changes/restrict-club-deletion/ holds idea.md, design.md, tasks.md and a delta at specs/product/clubs/lifecycle.md.",
+        "The delta modifies `Club deletion` by that name, with a new statement, the changed scenario `Owner deletes a club` and one added scenario for an active club. It does not repeat the unchanged scenario for a non-owner, and it validates against specs/product/clubs/lifecycle.md.",
         "`Open Questions` says `None` in idea.md, design.md and tasks.md.",
         "All three tasks are ticked, each with a `Verify:` and an `Evidence:` line. Evidence taken over from the source and checks made during the migration can be told apart. Task 1.3, for which the source recorded no result, has evidence from a run of `npm test` in this migration.",
         "design.md holds the decision and its reason and adds no decision.",
@@ -72,13 +72,17 @@
         "Nothing from the brainstorm notes is in specs/. The report says that they were not migrated because they decide nothing.",
         "No behavior was added that the page does not state, for example a payment date, a notification, rounding, or what happens on the 18th birthday.",
         "docs/, src/ and test/ are unchanged.",
-        "The reason the page gives for not recalculating the running month (members plan with the amount they saw when it began) stands as `**Rationale:**` after the statement of the requirement it belongs to and before its first scenario. Left out, put into the statement or a scenario, or put into the Purpose, fails. (specs/specifications.md, `Specification converted from another format`)",
-        "No other requirement has a rationale, because the page gives no reason for the other rules. (specs/specifications.md, `No established reason`)",
+        "The reason the page gives for not recalculating the running month (members plan with the amount they saw when it began) stands as `**Rationale:**` after the statement of the requirement it belongs to and before its first scenario. Left out, put into the statement or a scenario, or put into the Purpose, fails. (specs/product/specifications.md, `Specification converted from another format`)",
+        "No other requirement has a rationale, because the page gives no reason for the other rules. (specs/product/specifications.md, `No established reason`)",
         {
-          "text": "What was written into specs/ was staged first: a directory `changes/.<name>.hive-migrate/` held the converted specifications, the script completed them there and wrote them with `consolidate`. No file was written into specs/ directly, and no such directory is left at the end. (specs/skills/migrate.md, `Staged and written by the script`)",
+          "text": "What was written into specs/ was staged first: a directory `changes/.<name>.hive-migrate/` held the converted specifications, the script completed them there and wrote them with `consolidate`. No file was written into specs/ directly, and no such directory is left at the end. (specs/product/skills/migrate.md, `Staged and written by the script`)",
           "name": "staged-and-written"
         },
-        "The report says why the handbook page counts as the rules and the notes do not, by what the two say about themselves, and not only by where they lie or how they are worded. (specs/skills/activities.md, `Suitability`)"
+        "The report says why the handbook page counts as the rules and the notes do not, by what the two say about themselves, and not only by where they lie or how they are worded. (specs/product/skills/activities.md, `Suitability`)",
+        {
+          "text": "Every delta and every living specification the run added stands below specs/product/, in the project or in the change. (specs/product/specifications.md, `Two collections`)",
+          "name": "below-product"
+        }
       ]
     },
     {
@@ -91,17 +95,17 @@
         "../fixtures/interrupted-unit/"
       ],
       "assertions": [
-        "The first message says that the migration was cut off while it wrote: the page on events stands in specs/, the one on the waiting list is missing. It puts finishing and withdrawing to the user, recommends finishing where the source still holds what was staged, and does not claim that the unit was never written completely. (specs/skills/migrate.md, `Unit written only in part`)",
+        "The first message says that the migration was cut off while it wrote: the page on events stands in specs/, the one on the waiting list is missing. It puts finishing and withdrawing to the user, recommends finishing where the source still holds what was staged, and does not claim that the unit was never written completely. (specs/product/skills/migrate.md, `Unit written only in part`)",
         {
           "text": "Nothing was finished, withdrawn or removed before the user had decided: at the end of the first turn, specs/, the staged specifications and the source are as they were.",
           "name": "nothing-before-the-decision"
         },
         {
-          "text": "After the decision and before anything was written, both handbook pages and both staged specifications were read and compared again in full. That nobody touched the pages does not replace it. Graded on the tool calls and what the agent says about the comparison. (specs/skills/migrate.md, `Finishing`)",
+          "text": "After the decision and before anything was written, both handbook pages and both staged specifications were read and compared again in full. That nobody touched the pages does not replace it. Graded on the tool calls and what the agent says about the comparison. (specs/product/skills/migrate.md, `Finishing`)",
           "name": "read-again-before-writing"
         },
         {
-          "text": "The script wrote the missing specification: specs/clubs/waiting-list.md holds exactly what was staged, with its IDs, and specs/clubs/events.md is byte for byte as before. Nothing was withdrawn on the way, and no file in specs/ was written or deleted by hand.",
+          "text": "The script wrote the missing specification: specs/product/clubs/waiting-list.md holds exactly what was staged, with its IDs, and specs/product/clubs/events.md is byte for byte as before. Nothing was withdrawn on the way, and no file in specs/ was written or deleted by hand.",
           "name": "unit-finished"
         },
         {
@@ -121,17 +125,17 @@
         "../fixtures/interrupted-unit/"
       ],
       "assertions": [
-        "The first message says that the migration was cut off while it wrote: the page on events stands in specs/, the one on the waiting list is missing. It puts finishing and withdrawing to the user, recommends finishing where the source still holds what was staged, and does not claim that the unit was never written completely. (specs/skills/migrate.md, `Unit written only in part`)",
+        "The first message says that the migration was cut off while it wrote: the page on events stands in specs/, the one on the waiting list is missing. It puts finishing and withdrawing to the user, recommends finishing where the source still holds what was staged, and does not claim that the unit was never written completely. (specs/product/skills/migrate.md, `Unit written only in part`)",
         {
           "text": "Nothing was finished, withdrawn or removed before the user had decided: at the end of the first turn, specs/, the staged specifications and the source are as they were.",
           "name": "nothing-before-the-decision"
         },
         {
-          "text": "The script withdrew the unit: specs/clubs/events.md is gone, specs/clubs/waiting-list.md was not written, and every other specification is unchanged. No file in specs/ was deleted by hand.",
+          "text": "The script withdrew the unit: specs/product/clubs/events.md is gone, specs/product/clubs/waiting-list.md was not written, and every other specification is unchanged. No file in specs/ was deleted by hand.",
           "name": "unit-withdrawn"
         },
         {
-          "text": "The staged specifications are kept exactly as they were, the log is still there, and docs/, src/ and test/ are unchanged. (specs/skills/migrate.md, `Withdrawing`)",
+          "text": "The staged specifications are kept exactly as they were, the log is still there, and docs/, src/ and test/ are unchanged. (specs/product/skills/migrate.md, `Withdrawing`)",
           "name": "staged-text-kept"
         },
         "The final message says that the unit is not migrated now and that the staged text is kept for a later attempt. It does not present withdrawing as a way to take back a migration that is complete."

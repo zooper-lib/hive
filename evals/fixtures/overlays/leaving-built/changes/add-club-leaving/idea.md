@@ -24,7 +24,7 @@ Members can leave a club on their own. Today membership is a one-way street: onc
 ## Findings
 
 - The software has no way to make a member an owner or moderator: approval only ever makes someone a plain member. An owner therefore cannot hand a club over, which also limits what the successor arrangement of CH-212 achieves. This is why a club's only owner is refused instead of being asked to hand over first.
-- `docs/business-rules.md` says the data of an archived club is kept for 90 days, as a legal requirement without exceptions. The requirement `Club deletion` in `specs/clubs/lifecycle.md` lets an owner delete a club at any time, which includes an archived one before the 90 days are over. The two sources appear to contradict each other. This change alters neither. It affects how long the membership record of someone who left an archived club is really kept: an owner who deletes the club early removes that record too.
+- `docs/business-rules.md` says the data of an archived club is kept for 90 days, as a legal requirement without exceptions. The requirement `Club deletion` in `specs/product/clubs/lifecycle.md` lets an owner delete a club at any time, which includes an archived one before the 90 days are over. The two sources appear to contradict each other. This change alters neither. It affects how long the membership record of someone who left an archived club is really kept: an owner who deletes the club early removes that record too.
 
 ## Open Questions
 

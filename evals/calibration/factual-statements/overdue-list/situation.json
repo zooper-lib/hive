@@ -1,17 +1,17 @@
 {
  "requirements": [
   {
-   "spec": "specs/skills/activities.md",
+   "spec": "specs/product/skills/activities.md",
    "requirement": "Factual statements rest on an adequate basis",
    "change": "factual-accuracy"
   },
   {
-   "spec": "specs/skills/activities.md",
+   "spec": "specs/product/skills/activities.md",
    "requirement": "Investigation in proportion",
    "change": "factual-accuracy"
   },
   {
-   "spec": "specs/skills/activities.md",
+   "spec": "specs/product/skills/activities.md",
    "requirement": "What is known, how it is known and what remains uncertain",
    "change": "factual-accuracy"
   }

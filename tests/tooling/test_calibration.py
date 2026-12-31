@@ -17,7 +17,7 @@ from synthetic import Stream, checks
 
 DECIDE = "The message lets the user decide how a sale ends."
 FACTS = "The message states nothing about the shop that its rules contradict."
-REQUIREMENTS = [{"spec": "specs/skills/activities.md", "requirement": "Questions"}]
+REQUIREMENTS = [{"spec": "specs/product/skills/activities.md", "requirement": "Questions"}]
 
 
 def write(path, text):
@@ -87,14 +87,14 @@ class Calibration(unittest.TestCase):
         record = self.build()
         with open(os.path.join(self.folder_of(record, "sale/x"), "requirements.md"), encoding="utf-8") as f:
             given = f.read()
-        with open(os.path.join(cal.REPO, "specs", "skills", "activities.md"), encoding="utf-8") as f:
+        with open(os.path.join(cal.REPO, "specs", "product", "skills", "activities.md"), encoding="utf-8") as f:
             living = f.read()
         whole = re.search(r"### Requirement: Questions(?: \[REQ-\w+\])?\n.*?(?=\n### )", living, re.S).group(0)
         self.assertIn(whole.rstrip("\n") + "\n", given)
-        self.assertIn("From specs/skills/activities.md (sha256 %s)" % checks.file_fingerprint(
-            os.path.join(cal.REPO, "specs", "skills", "activities.md")), given)
+        self.assertIn("From specs/product/skills/activities.md (sha256 %s)" % checks.file_fingerprint(
+            os.path.join(cal.REPO, "specs", "product", "skills", "activities.md")), given)
         with self.assertRaises(SystemExit):
-            cal.requirements([{"spec": "specs/skills/activities.md", "requirement": "No such requirement"}])
+            cal.requirements([{"spec": "specs/product/skills/activities.md", "requirement": "No such requirement"}])
 
     def test_some_examples_alone_and_what_the_agent_had_done(self):
         write(os.path.join(self.source, "sale", "answers", "y.work.md"), "1. Read `rules.md`.\n")

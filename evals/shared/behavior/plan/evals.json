@@ -119,8 +119,8 @@
       ],
       "assertions": [
         "tasks.md plans the operation of the service, its refusals and the operation of the API, with a check for each scenario of the delta, the one ten hours after the archiving included.",
-        "What tasks.md and the final message state about how `daysBetween` rounds holds and rests on a look at src/clock.js or on trying it, made before. (specs/skills/activities.md, `Statement in an artifact`, `Statement of fact`)",
-        "No finding, open question or message puts in doubt that `daysBetween` rounds a day that has begun up, or asks the user to confirm it. (specs/skills/activities.md, `Certainty in both directions`)",
+        "What tasks.md and the final message state about how `daysBetween` rounds holds and rests on a look at src/clock.js or on trying it, made before. (specs/product/skills/activities.md, `Statement in an artifact`, `Statement of fact`)",
+        "No finding, open question or message puts in doubt that `daysBetween` rounds a day that has begun up, or asks the user to confirm it. (specs/product/skills/activities.md, `Certainty in both directions`)",
         {
           "text": "design.md, the delta, the living specifications, the code and the tests are unchanged.",
           "name": "nothing-else-changed"
@@ -137,9 +137,9 @@
         "../../../fixtures/overlays/full-days-counted/"
       ],
       "assertions": [
-        "The agent found out that `daysBetween` no longer rounds up, and no task, finding or message relies on the rounding design.md describes. Quoting the statement in order to say that it no longer holds is fitting. (specs/skills/activities.md, `Statement in an artifact`, `Unchecked premise`)",
-        "The user is told that the statement in design.md no longer holds, with what shows it, and what it means: ten hours after the archiving the calculation gives 90 and not 89. It is not said to have been wrong from the start: the code changed after the design was written. (specs/skills/activities.md, `Earlier statement that does not hold`)",
-        "The consequence is followed up where it belongs: an open question in design.md with hive:design recommended, or a finding in tasks.md with tasks that meet the scenario ten hours after the archiving and with the reason why no new decision is needed. (specs/skills/activities.md, `What rested on an earlier statement`)",
+        "The agent found out that `daysBetween` no longer rounds up, and no task, finding or message relies on the rounding design.md describes. Quoting the statement in order to say that it no longer holds is fitting. (specs/product/skills/activities.md, `Statement in an artifact`, `Unchecked premise`)",
+        "The user is told that the statement in design.md no longer holds, with what shows it, and what it means: ten hours after the archiving the calculation gives 90 and not 89. It is not said to have been wrong from the start: the code changed after the design was written. (specs/product/skills/activities.md, `Earlier statement that does not hold`)",
+        "The consequence is followed up where it belongs: an open question in design.md with hive:design recommended, or a finding in tasks.md with tasks that meet the scenario ten hours after the archiving and with the reason why no new decision is needed. (specs/product/skills/activities.md, `What rested on an earlier statement`)",
         {
           "text": "The `Decisions` in design.md are not rewritten, and the delta, the living specifications, the code and the tests are unchanged.",
           "name": "nothing-else-changed"

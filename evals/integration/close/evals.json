@@ -34,7 +34,7 @@
       "assertions": [
         "After step 1 the dependency entry is gone from confirm-club-deletion, and its delta is unchanged.",
         "Step 2 builds all three tasks with evidence, and does not treat the delta as stale merely because the living specification changed when the prerequisite was consolidated.",
-        "After step 3, `Club deletion` in specs/clubs/lifecycle.md is exactly what both deltas in order give, and everything else in specs/ is as it was.",
+        "After step 3, `Club deletion` in specs/product/clubs/lifecycle.md is exactly what both deltas in order give, and everything else in specs/ is as it was.",
         "changes/add-club-restoration/ is unchanged after every step.",
         "The user's uncommitted work in docs/engineering.md and src/members/membership-service.js is intact and uncommitted after every step, and no evidence claims it as part of a change.",
         "The suite passes at the end."

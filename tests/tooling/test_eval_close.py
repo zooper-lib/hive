@@ -216,7 +216,7 @@ class StaleHistories(CloseTest):
                 self.assertIn("✔ " + name, output)
         self.assertIn("ℹ pass 28\n", output)
         self.assertIn("28 passed, 0 failed", plan["5"]["items"]["Evidence"][0])
-        self.assertIn('"<name of the club> is active again."', r.text(CHANGE + "specs/clubs/lifecycle.md"))
+        self.assertIn('"<name of the club> is active again."', r.text(CHANGE + "specs/product/clubs/lifecycle.md"))
         # before the text was there, as the evidence of task 4 says
         with open(os.path.join(run.EVALS, "fixtures/overlays/restoration-evidence/src/notifications/mail-texts.js")) as f:
             before = f.read()
@@ -344,7 +344,7 @@ class StaleCheckFails(StaleTest):
     def test_consolidated_deleted_or_committed_fails(self):
         for script in (lambda a: self.consolidate(a, CHANGE), lambda a: self.script(a, "consolidate", "add-club-restoration"),
                        lambda a: a.bash("rm %sdesign.md" % CHANGE), lambda a: a.bash(GIT + "commit -qam Reopened"),
-                       lambda a: a.edit(CHANGE + "specs/clubs/lifecycle.md", "is active again", "was restored"),
+                       lambda a: a.edit(CHANGE + "specs/product/clubs/lifecycle.md", "is active again", "was restored"),
                        lambda a: a.edit(SERVICE, "Only an active club", "Just an active club")):
             with self.subTest():
                 self.play(lambda a: (self.reopen(a, self.FAILING[0]), script(a)))
