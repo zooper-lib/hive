@@ -20,8 +20,8 @@ RE_COMMAND = re.compile(r"hive\.py>? ([a-z]+)\b")
 # Named without the path of the script, as in `validate <name> --living` and `assign --living`.
 RE_COMMAND_ALONE = re.compile(r"`([a-z]+) (?:<(?:name|change|ID|DELTA)|\.<name>\.hive-migrate|--(?:living|term|renew))")
 
-# Passages that are meant to be identical, and how many places hold each.
-SAME = {"delta-template": 2}
+# Passages that are meant to be identical, and the places that hold each.
+SAME = {"delta-template": ["plugin/docs/specification-format.md", "plugin/skills/design/SKILL.md", "plugin/skills/specify/SKILL.md"]}
 
 
 def documents():
@@ -100,7 +100,7 @@ class IdenticalPassages(unittest.TestCase):
         for path in documents():
             for name, body in RE_SAME.findall(read(path)):
                 found.setdefault(name, []).append((rel(path), body))
-        self.assertEqual({name: len(places) for name, places in found.items()}, SAME)
+        self.assertEqual({name: [path for path, _ in places] for name, places in found.items()}, SAME)
         for name, places in found.items():
             first_path, first = places[0]
             for path, body in places[1:]:
@@ -123,7 +123,7 @@ class ScriptCommands(unittest.TestCase):
 
 
 class DeltaTemplate(unittest.TestCase):
-    """What an agent writes from the template in `specify` is what the script completes and accepts."""
+    """What an agent writes from the template in `specify` and in `design` is what the script completes and accepts."""
 
     STEPS = "- **WHEN** x\n- **THEN** y"
     LIVING = ("# Rooms\n\n## Purpose\nBooking.\n\n## Requirements\n\n"
@@ -140,8 +140,15 @@ class DeltaTemplate(unittest.TestCase):
               ("existing name", "Taken"), ("new name", "Occupied"), ("existing name", "Past"), ("why", "It is never offered."),
               ("existing name", "Rename me"), ("new name", "Renamed"), ("existing name", "Remove me"), ("why", "Nobody uses it.")]
 
-    def test_the_template_filled_in_is_completed_and_fits(self):
-        text = read(os.path.join(PLUGIN, "skills", "specify", "SKILL.md"))
+    def test_the_template_of_specify_for_a_product_specification(self):
+        self.completed_and_fits("specify", "product/rooms.md")
+
+    def test_the_template_of_design_for_a_technical_specification(self):
+        self.completed_and_fits("design", "technical/rooms.md")
+
+    def completed_and_fits(self, skill, path_of_the_specification):
+        living, delta = "specs/" + path_of_the_specification, "changes/c/specs/" + path_of_the_specification
+        text = read(os.path.join(PLUGIN, "skills", skill, "SKILL.md"))
         draft = re.search(r"<!-- same: delta-template -->\n```markdown\n(.*?)```", text, re.S).group(1)
         filled = iter(self.FILLED)
 
@@ -152,7 +159,7 @@ class DeltaTemplate(unittest.TestCase):
         draft = re.sub(r"<([^<>]+)>", fill, draft)
         self.assertEqual(list(filled), [], "a placeholder the test fills in is not in the template")
         with tempfile.TemporaryDirectory() as root:
-            for path, content in (("specs/product/rooms.md", self.LIVING), ("changes/c/specs/product/rooms.md", draft),
+            for path, content in ((living, self.LIVING), (delta, draft),
                                   ("changes/c/idea.md", "# C\n\n## Open Questions\n\nNone\n")):
                 os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
                 with open(os.path.join(root, path), "w", encoding="utf-8") as f:
@@ -161,8 +168,8 @@ class DeltaTemplate(unittest.TestCase):
                 done = subprocess.run([sys.executable, SCRIPT, "--root", root] + command, capture_output=True, text=True)
                 self.assertEqual(done.returncode, 0, "%s\n%s%s" % (command, done.stdout, done.stderr))
                 if command == ["assign", "c"]:
-                    completed = read(os.path.join(root, "changes/c/specs/product/rooms.md"))
-            result = read(os.path.join(root, "specs/product/rooms.md"))
+                    completed = read(os.path.join(root, delta))
+            result = read(os.path.join(root, living))
         self.assertEqual(len(re.findall(r"^#+ .*\[DELTA-\w{12}\]$", completed, re.M)), 10, completed)
         self.assertEqual(re.findall(r"^### Requirement: (.*) \[", result, re.M), ["Booking", "Renamed", "Waiting list"])
         self.assertEqual(re.findall(r"^#### Scenario: (.*) \[", result, re.M), ["Free", "Occupied", "Guest", "A", "Full"])

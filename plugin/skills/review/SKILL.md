@@ -19,7 +19,7 @@ Review a change, one work product or consistency across several. Settle every fi
 - Review is optional. Leave no review file or approval status. Reviewers never edit the work. Change nothing under review before presenting findings.
 - **The user decides what to do and when, finding by finding.** Grouping authorizes nothing. Silence or ambiguity settles nothing. Even on deferral, record confirmed findings. Never leave a confirmed failure marked passed.
 - **Record work without doing it.** No code changes, redesign, replanning or decisions on behavior, design or plan. Reopen required decisions under `Open Questions` in the responsible artifact, replacing `None`. Block dependent work until the responsible activity resolves them.
-- Specifications alone state behavior. A rule needs a user decision, established project knowledge or a necessary consequence of either. Accepting work based on a rule leaves the rule itself unsettled unless established separately.
+- Specifications alone state behavior and lasting technical requirements. A rule needs a user decision, established project knowledge or a necessary consequence of either. Accepting work based on a rule leaves the rule itself unsettled unless established separately.
 - **Use actual evidence.** Treat the producer's evidence as a claim. It holds only while nothing relevant has changed and no rerun contradicts it. Attribute reviewer reports. Limit your own claims to what you checked. State established facts plainly.
 
 ## Establish scope
@@ -30,8 +30,8 @@ Review a change, one work product or consistency across several. Settle every fi
 
 | Subject | Review | Compare with | Suggested reviewers |
 | --- | --- | --- | --- |
-| Product definition | `idea.md` and deltas | Living product requirements that apply, overlapping pending changes and prerequisites, project business knowledge | Tilda, Cora |
-| Technical design | `design.md` | `idea.md`, deltas, living technical requirements that apply, project guides, architecture, code and prerequisite designs | Diego, Tilda |
+| Product definition | `idea.md` and product deltas, also what is missing. Outstanding technical work alone is no gap in it | Living product requirements that apply, overlapping pending changes and prerequisites, project business knowledge | Tilda, Cora |
+| Technical design | `design.md`, technical deltas and the examination of existing software recorded for them, also what is missing | `idea.md`, product deltas, living technical requirements that apply, project guides, architecture, code and prerequisite designs | Diego, Tilda |
 | Implementation plan | `tasks.md` | Deltas, `design.md`, living requirements of both kinds that apply, project testing and verification conventions | Tilda, Anders |
 | Implementation | This change's code and tests | Deltas, living requirements of both kinds that apply, `design.md`, `tasks.md` including evidence, project guides and conventions | Tilda, Diego |
 | Whole change or consistency | Artifacts and code together | Each other, living requirements of both kinds that apply and applicable authoritative project knowledge | By scope |
@@ -94,8 +94,8 @@ Omit discussion summaries, reasons, rejected alternatives, opinions, expected re
 > **Understand the change in `changes/<name>/`.**
 >
 > - `idea.md` gives purpose, scope and exclusions.
-> - Read deltas under its `specs/` with the living specifications they target under the project's `specs/`. Only specifications state behavior. Behavior stated only elsewhere or built without a covering requirement is a gap.
-> - `design.md` holds technical decisions. `tasks.md` gives work with `Verify:` per task and `Evidence:` on completion. `None` under `Open Questions` merely claims nothing is open.
+> - Read deltas under its `specs/` with the living specifications they target under the project's `specs/`. Those under `product/` state behavior and belong to the product definition. Those under `technical/` state what later work has to keep technically and belong to the design. Only specifications state either. Behavior or a lasting technical obligation stated only elsewhere, or built without a covering requirement, is a gap. A technical choice confined to this change is none.
+> - `design.md` holds technical decisions. For each technical requirement the change adds or changes, more than in wording, it has to record what was examined in existing software and what that showed, or how it was established that nothing lies in scope. `None` doesn't replace that record. `tasks.md` gives work with `Verify:` per task and `Evidence:` on completion. `None` under `Open Questions` merely claims nothing is open.
 >
 > **Establish yourself which living requirements apply** before you judge anything they could govern. They bind the work also where the change didn't write them, doesn't name them or touches them only indirectly.
 >
@@ -106,7 +106,7 @@ Omit discussion summaries, reasons, rejected alternatives, opinions, expected re
 >    - Still materially unclear? Report it as an open question about that requirement.
 > 3. Read what applies with `project <change> <specification>`, including scenarios and rules it cites as binding.
 >
-> Hold the work and what it affects in components it doesn't change against these requirements. A departure is a defect, also one stated openly or found in the code the work was modeled on. For a plan or an implementation, its checks have to show conformance for everything the work adds: a check that would fail on a departure, or an inspection, named as one, where none can be run and no executable check is required. Don't go through the rest of the software. If you come across a departure there, list it apart from the findings. Make it a finding if the work rests on it or it affects the work's assumptions, evidence or correctness.
+> Hold the work and what it affects in components it doesn't change against these requirements. A departure is a defect, also one stated openly or found in the code the work was modeled on. For a plan or an implementation, its checks have to show conformance for everything the work adds, and for all software within the scope of a requirement the change adds or changes, untouched parts included: a check that would fail on a departure, or an inspection, named as one, where none can be run and no executable check is required. Don't go through the rest of the software. If you come across a departure there, list it apart from the findings. Make it a finding if the work rests on it or it affects the work's assumptions, evidence or correctness.
 >
 > **Read and verify.**
 >
@@ -168,8 +168,8 @@ Later work treats a rule in a task, `Verify:` or any entry as agreed. Give the a
 
 | Need | Where and how |
 | --- | --- |
-| Evident artifact correction | Correct that artifact directly |
-| Decision needed by the change | Reopen the activity with a question under `Open Questions` replacing `None`. Use `idea.md` for behavior, `design.md` for technical choices or `tasks.md` for planning |
+| Evident artifact correction | Correct that artifact directly. What a delta requires is no such correction |
+| Decision needed by the change | Reopen the activity with a question under `Open Questions` replacing `None`. Use `idea.md` for behavior and product deltas, `design.md` for technical choices and for technical deltas or a record of the examination that are missing or need revision, or `tasks.md` for planning. Create a missing `design.md`. No task replaces a technical delta |
 | Work that cannot keep to a living requirement that applies, with no alternative that needs no significant technical decision | Read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and record it as it says. If unavailable, report that and leave the finding unsettled |
 | Code work | In `tasks.md` write `- [ ] <n>. <what is done>` with an indented `- Verify: <how it is shown to be done>`. Reopen affected ticked tasks |
 | Better project knowledge | Entry under `Findings` in the relevant artifact for `improve` |

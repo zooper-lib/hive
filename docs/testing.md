@@ -102,7 +102,7 @@ A focused test demonstrates how the agent handles a situation it encounters. A s
 
 **Structure.** A representative project starts with a user goal. The activities follow the needs of the change. The case includes relevant interruptions, corrections or dependencies and preserves the decisions made along the way. Independent checks exercise the resulting software and compare the living specifications with the agreed behavior.
 
-**Outcome.** The result covers delivery, preservation of unrelated work and any required intermediate guarantees. In `feature-lifecycle`, an interrupted implementation resumes from the project files. After closing, the ownership rules must hold in both the software and the specifications. In `lightweight-change`, the same scope of testing covers a shorter path without a design or task list. A failure in either workflow can motivate a narrower regression case at the earliest affected decision.
+**Outcome.** The result covers delivery, preservation of unrelated work and any required intermediate guarantees. In `feature-lifecycle`, an interrupted implementation resumes from the project files. After closing, the ownership rules must hold in both the software and the specifications. In `lightweight-change`, the same scope of testing covers a shorter path without a design or task list. In `technical-rule-through-four-changes`, a technical rule is made binding, applied by a change that does not mention it, replaced, and applied again. Each handover is judged on the state it left, so a right result at the end does not hide a step that missed the rule. A failure in any of these workflows can motivate a narrower regression case at the earliest affected decision.
 
 ## Repository layout
 

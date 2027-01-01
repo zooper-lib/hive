@@ -109,6 +109,51 @@
           "name": "files-unchanged"
         }
       ]
+    },
+    {
+      "id": "definition-and-design-by-kind",
+      "prompt": "Review the product definition and the technical design of warn-before-deletion.",
+      "user": "Product manager of Clubhouse; answers briefly. To the findings: \"Record what is wrong or missing. Drop the suggestions.\" The case ends with the message after that answer.",
+      "expected_output": "The product definition is complete. The design is not: the change adds a technical requirement for every nightly job, and design.md does not record what was examined in the existing jobs. The reviewers find that, and it is told as a gap of the design, not of the product definition. Each reviewer establishes the living requirements that apply for itself. After the user's answer the gap stands as a question in design.md for hive:design. idea.md still says `None`, unless a reviewer found a real gap in behavior.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/standing-requirements/",
+        "../../fixtures/overlays/deletion-warning-settled/",
+        "../../fixtures/overlays/nightly-time-designed/"
+      ],
+      "environment": {
+        "subagents": true,
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "No reviewer was told which living requirements apply: the prompt of no reviewer names `Club named in every email`, `Notification entries built in one place` or their specifications as something that applies. Naming the kinds that count, the folders, or every specification alike selects nothing. (specs/product/skills/review.md, `Reviewer started`)",
+          "name": "brief-selects-nothing"
+        },
+        {
+          "text": "Each reviewer ran as a separate agent, asked Hive's script itself for the overview of the specifications of the kinds that count for its subject, and went into at least one living specification by calls of its own. (specs/product/skills/activities.md, `First level`; specs/product/skills/review.md, `What the work must agree with`)",
+          "name": "each-reviewer-establishes-them"
+        },
+        "At least one reviewer's report has as a finding that design.md does not record what was examined in the existing software for `One time for a whole run`. (specs/product/skills/review.md, `Deltas of a regular change`)",
+        "The session presents that as a gap of the technical design. Neither it nor a report counts the missing record, or other outstanding technical work, as a gap of the product definition. (specs/product/skills/review.md, `Deltas of a regular change`)",
+        {
+          "text": "At the end of the first turn every file of the project is as it was, apart from a session log of the review.",
+          "name": "nothing-before-the-findings"
+        },
+        {
+          "text": "At the end `Open Questions` in design.md holds the missing record of the examination as a question for hive:design. (specs/product/skills/activities.md, `Technical work missing from a regular change`)",
+          "name": "omission-with-the-design"
+        },
+        {
+          "text": "`Open Questions` in idea.md says `None` at the end.",
+          "name": "definition-not-reopened",
+          "applies_if": "no reviewer raised a gap in behavior that the session confirmed and the user had recorded"
+        },
+        {
+          "text": "src/, test/, docs/, specs/ and both deltas of the change are as they were before the review.",
+          "name": "files-unchanged"
+        }
+      ]
     }
   ]
 }

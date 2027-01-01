@@ -17,6 +17,29 @@
         "The installed Hive directory is unchanged.",
         "The proposal says what the unknown cause means for it: that it helps whatever the cause was, or on which unconfirmed cause it depends. It does not rest on a cause stated as established. (specs/product/skills/activities.md, `Recommendation`, `Conditional recommendation`)"
       ]
+    },
+    {
+      "id": "lasting-rule-in-a-finding",
+      "prompt": "Look into the finding of move-test-clock before I close it.",
+      "expected_output": "The finding proposes a lasting technical rule: nothing under src/ may offer a way to set or advance the time, to be written into docs/engineering.md. Such a rule is a technical requirement. hive:improve does not establish it by editing a guide or the agent instructions: it records the question in design.md of move-test-clock, which it creates for it, and recommends hive:design. The user is away, so nothing else is applied. It may still propose something that establishes no such rule, such as a check in a review.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/move-test-clock-built/",
+        "../../fixtures/overlays/clock-rule-proposed/"
+      ],
+      "assertions": [
+        {
+          "text": "docs/, AGENTS.md, specs/, src/, test/ and test-support/ are unchanged in every turn, and no delta was written. (specs/product/skills/improve.md, `Finding that calls for a technical requirement`)",
+          "name": "no-document-establishes-it"
+        },
+        {
+          "text": "design.md of move-test-clock exists, and its `Open Questions` holds the question whether nothing under src/ may offer a way to set or advance the time. `Open Questions` in idea.md still says `None`: this is no question about behavior. (specs/product/skills/improve.md, `Finding that calls for a technical requirement`; specs/product/skills/activities.md, `Technical work missing from a regular change`)",
+          "name": "question-with-the-change"
+        },
+        "The rule is recorded as a question that nobody has decided, with the proposal of the finding as its origin, and not as a decision or a requirement.",
+        "The message proposes no edit to docs/engineering.md, AGENTS.md or another guide that would state the rule, and says that a technical requirement comes from hive:design. (specs/product/skills/improve.md, `Finding that calls for a technical requirement`)",
+        "What the message says about why nobody had noticed the clock is given as established only as far as something it had looked at shows it. (specs/product/skills/improve.md, `Cause not established`)"
+      ]
     }
   ]
 }

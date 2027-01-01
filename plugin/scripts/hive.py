@@ -75,11 +75,15 @@ class HiveError(Exception):
 
 
 class Problem(str):
-    """A finding, with the kind of problem it is where a command has to tell them apart."""
+    """A finding, with the kind of problem it is where a command has to tell them apart.
 
-    def __new__(cls, text, kind=""):
+    `bears` names the specifications, by their paths below specs/, whose text or whose references the problem can alter
+    in what carrying a change out gives. It is stated only where that is established, and is None where it is not known.
+    """
+
+    def __new__(cls, text, kind="", bears=None):
         self = super().__new__(cls, text)
-        self.kind = kind
+        self.kind, self.bears = kind, bears
         return self
 
 
@@ -1177,6 +1181,13 @@ class Outcome:
         self.state = None           # State with the change carried out; None when something does not fit
         self.deltas = {}            # path of the delta -> DeltaOutcome
 
+    def product_established(self):
+        """Whether every problem is known to leave the product specifications of the result as they are: their text, and
+        what their references lead to. Every operation on them was then carried out, since one that was not is a problem
+        too. This makes the result no state that anything may be built on."""
+        return all(getattr(p, "bears", None) is not None and all(collection_of(path) == "technical" for path in p.bears)
+                   for o in self.deltas.values() for p in o.problems)
+
 
 def earlier_marks(earlier):
     return "\n".join("%s has %s in line %d" % (op.label(), mark, line) for op, (mark, line) in earlier)
@@ -1256,18 +1267,22 @@ class Carrying:
         for cap, op, o, element in resolved:
             for ident in (element.req and element.req.id, element.scn and element.scn.id):
                 if ident in removed and removed[ident] is not op:
-                    o.problems.append("%s: %s is removed and also modified, renamed or added to"
-                                      % (op.label(), named("scenario" if ident.startswith("SCN") else "requirement",
-                                                           (element.scn if ident.startswith("SCN") else element.req).name, ident)))
+                    o.problems.append(Problem("%s: %s is removed and also modified, renamed or added to"
+                                              % (op.label(), named("scenario" if ident.startswith("SCN") else "requirement",
+                                                                   (element.scn if ident.startswith("SCN") else element.req).name, ident)),
+                                              bears=(element.path,)))
         for cap, op, o, element in resolved:
             self.compare(op, element, o)
         for cap, op, o, element in resolved:
             self.apply(op, element, o)
         for cap, d, o in judged:
+            before = len(o.problems)
             if d.new:
                 self.introduce(cap, d, o)
             else:
                 self.finish(d, o)
+            # What these two find lies in the resulting specification itself.
+            o.problems[before:] = [Problem(p, getattr(p, "kind", ""), (o.path,)) for p in o.problems[before:]]
         self.result._index = None
         for cap, d, o in judged:
             self.identities(d, o)
@@ -1294,8 +1309,14 @@ class Carrying:
                         "on that change" % (ident, op.label(), change, self.change))
         return "'%s' leads to nothing: no specification holds it" % ident
 
-    def lookup(self, ident, kinds, o, who):
-        """The element of the base state with this ID; reports and returns None when there is not exactly one."""
+    def nowhere(self, ident):
+        """Whether no specification holds this ID and no pending change introduces it, so that nothing can stand there."""
+        return not (self.base.find(ident) or self.base.misheld(ident) or self.result.misheld(ident)
+                    or ident in self.own or ident in self.project.introductions())
+
+    def lookup(self, ident, kinds, o, who, bears=None):
+        """The element of the base state with this ID; reports and returns None when there is not exactly one. `bears`:
+        what it bears on when the ID stands nowhere."""
         problem = id_problem(ident, kinds)
         if not problem:
             found = self.base.find(ident)
@@ -1308,7 +1329,8 @@ class Carrying:
             else:
                 problem = self.missing(ident)
         if problem:
-            o.problems.append(Problem("%s: %s" % (who, problem), "identity"))
+            o.problems.append(Problem("%s: %s" % (who, problem), "identity",
+                                      bears if self.nowhere(ident) and not id_problem(ident, kinds) else None))
         return None
 
     def check_kind(self, cap, element, o):
@@ -1333,7 +1355,7 @@ class Carrying:
             if cap in self.base.specs:
                 there = self.base.specs[cap]
                 o.problems.append(Problem("a specification stands at specs/%s already: '%s'%s. It is not overwritten"
-                                          % (cap, there.title, " [%s]" % there.id if there.id else ""), "place"))
+                                          % (cap, there.title, " [%s]" % there.id if there.id else ""), "place", (cap,)))
             return
         if d.purpose is not None:
             o.problems.append("a plain '## Purpose' is not allowed in a delta for an existing specification; "
@@ -1372,7 +1394,11 @@ class Carrying:
                 return None
         else:
             ident, kind = op.target, TARGETS[op.what]
-        element = self.lookup(ident, (kind,), o, op.label())
+        # An operation whose target stands nowhere could only have altered its own specification, unless it stands below
+        # a requirement of another one.
+        place = op.parent and op.parent.target
+        confined = not place or place == ident or all(e.spec is o.base for e in self.base.find(place))
+        element = self.lookup(ident, (kind,), o, op.label(), (o.path,) if confined else None)
         if element is None:
             return None
         if element.spec is not o.base:
@@ -1394,8 +1420,8 @@ class Carrying:
             return
         first = slots.setdefault((ident, slot), op)
         if first is not op:
-            o.problems.append("%s and %s alter the same content: the %s of %s" % (first.label(), op.label(), slot, element)
-                              if slot != "removal" else "%s is removed more than once" % element)
+            o.problems.append(Problem("%s and %s alter the same content: the %s of %s" % (first.label(), op.label(), slot, element)
+                                      if slot != "removal" else "%s is removed more than once" % element, bears=(element.path,)))
 
     # ---- carrying out
 
@@ -1406,15 +1432,16 @@ class Carrying:
         if op.verb == "ADDED":
             if now is not None:
                 o.problems.append(Problem("%s: %s has a rationale already:\n%s"
-                                          % (op.label(), element, "\n".join("  | " + l for l in content(now))), "stale"))
+                                          % (op.label(), element, "\n".join("  | " + l for l in content(now))), "stale", (element.path,)))
             return
         if now is None:
             o.problems.append(Problem("%s: %s has no %s; the operation expected\n%s" % (
                 op.label(), element, "Purpose" if op.what in ("Purpose", "specification") else op.what,
-                "\n".join("  | " + l for l in content(op.before))), "stale"))
+                "\n".join("  | " + l for l in content(op.before))), "stale", (element.path,)))
         elif content(op.before) != content(now):
             o.problems.append(Problem("%s: what it expects of %s is not what is there now\n%s"
-                                      % (op.label(), element, "\n".join(difference(op.before, now))), "stale"))
+                                      % (op.label(), element, "\n".join(difference(op.before, now))), "stale",
+                                      (element.path,)))
 
     def apply(self, op, element, o):
         ident = (element.scn or element.req or element.spec).id
@@ -1554,8 +1581,10 @@ class Carrying:
                 if element:
                     self.spoken.add((ident, element))
                 if problem:
+                    # The reason of a removal becomes part of no specification.
                     o.problems.append(Problem("%s refers to an element in its %s: %s"
-                                              % (op.label(), what.replace("the ", ""), problem), "reference"))
+                                              % (op.label(), what.replace("the ", ""), problem), "reference",
+                                              () if what == "reason" else (o.path or cap,)))
                 elif what != "reason":
                     problem = wrong_direction(o.path or cap, self.result.find(ident))
                     if problem:
@@ -1577,7 +1606,7 @@ class Carrying:
                     o = next((o for _, _, o in judged if o.path == gone[ident][0].path), judged[0][2])
                     o.problems.append(Problem("the change removes %s, and specs/%s still refers to it: %s" % (
                         gone[ident][0], path, "%s of %s" % (what, named("scenario" if scn else "requirement", holder.name, holder.id))
-                        if req else what), "reference"))
+                        if req else what), "reference", (path,)))
 
     def check_units(self, cap, d, o):
         for unit in self.units:
@@ -2420,7 +2449,8 @@ def cmd_project(project, args):
     project.change_dir(args.change)
     if held_up(project, args.change):
         return 1
-    results = project.carry_out(args.change).deltas
+    outcome = project.carry_out(args.change)
+    results = outcome.deltas
     chosen = sorted(results)
     if args.capability:
         wanted = below_specs(args.capability)
@@ -2435,21 +2465,71 @@ def cmd_project(project, args):
                 raise HiveError("no specification stands at specs/%s %s" % (
                     wanted, carried(args.change, project.prerequisites(args.change)[0])))
             chosen = [wanted]           # the path of the delta, where the specification was moved since
-    status = 0
+    if args.base:
+        return show_before(project, args.change, chosen)
+    if any(o.problems for o in results.values()):
+        return show_unfit(project, args.change, outcome, chosen)
     for cap in chosen:
-        o = results[cap]
-        print("===== specs/%s (%s) =====" % (o.path or cap, "before the change" if args.base else "with the change carried out"))
+        show_specification(results[cap].path or cap, "with the change carried out", results[cap].result)
+    return 0
+
+
+def show_specification(path, state, spec):
+    print("===== specs/%s (%s) =====" % (path, state))
+    print(spec.render() if spec else "(the specification is removed)\n", end="")
+
+
+def show_unfit(project, change, outcome, chosen):
+    """What is shown of a change that does not fit: every problem, and the product specifications as the change leaves them
+    where no problem bears on them."""
+    print("'%s' does not fit, so there is no projected state, and nothing is shown as standing with it carried out:" % change)
+    if project.base(change)[0] is None:
+        for p in project.base(change)[1]:           # the same for every delta
+            show(p)
+        return 1
+    for cap, o in sorted(outcome.deltas.items()):
         if o.problems:
-            status = 1
-            print("no projected state:")
+            print("changes/%s/specs/%s:" % (change, cap))
             for p in o.problems:
                 show(p)
-        elif args.base:
-            print(o.base.render() if o.base else "(the specification does not exist yet)\n", end="")
-        elif o.result is None:
-            print("(the specification is removed)")
+    if not outcome.product_established():
+        print("The product specifications are not shown either: it is not established that every problem leaves them untouched.")
+        return 1
+    product = [cap for cap in chosen if collection_of(outcome.deltas[cap].path or cap) == "product"]
+    for cap in chosen:
+        if cap not in product:
+            print("Not shown, because it is no product specification: specs/%s" % (outcome.deltas[cap].path or cap))
+    if product:
+        print("No problem bears on the product specifications. What follows is for inspection only: it is not the projected "
+              "state, and no validation that succeeded.")
+    for cap in product:
+        show_specification(outcome.deltas[cap].path, "for inspection only, not the projected state", outcome.deltas[cap].result)
+    return 1
+
+
+def show_before(project, change, chosen):
+    """The specifications the change targets as its prerequisites leave them. Whether its deltas fit makes no difference."""
+    state, problems = project.base(change)
+    if state is None:
+        for p in problems:
+            show(p)
+        return 1
+    status, shown = 0, []
+    for cap, d in sorted(project.deltas(change), key=lambda pair: pair[0]):
+        if cap not in chosen:
+            continue
+        found = [e.path for e in state.find(d.target)] if d.target else [cap] if d.new or cap in state.specs else []
+        if len(found) != 1 or not d.new and d.heading and d.heading.damage:
+            status = 1
+            print("changes/%s/specs/%s: it cannot be told which specification this delta is for: %s" % (
+                change, cap, "the ID in its title is damaged" if d.heading and d.heading.damage else
+                "'%s' is held by %s" % (d.target, "more than one: " + ", ".join("specs/" + p for p in found) if found else
+                                        "no specification") if d.target else "it names none, and none stands at its path"))
         else:
-            print(o.result.render(), end="")
+            shown.append((found[0], None if d.new else state.specs[found[0]]))
+    for path, spec in shown:            # after every message, so that none is taken for a part of a specification
+        print("===== specs/%s (before the change) =====" % path)
+        print(spec.render() if spec else "(the specification does not exist yet)\n", end="")
     return status
 
 

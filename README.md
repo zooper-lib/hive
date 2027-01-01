@@ -114,7 +114,7 @@ specs/
   technical/
 ```
 
-- **There are two collections.** `specs/product/` holds what your software provides, does and guarantees. `specs/technical/` is the place for lasting technical requirements, such as that offline notes are stored in SQLite. The first folder below `specs/` is all that tells them apart. Hive works within both. Its skills write only product specifications so far, so you will have a `technical/` folder only if you add technical requirements yourself.
+- **There are two collections.** `specs/product/` holds what your software provides, does and guarantees. `specs/technical/` holds the lasting technical requirements, such as that offline notes are stored in SQLite. The first folder below `specs/` is all that tells them apart. Hive works within both. `specify` writes the product specifications, and `design` writes a technical requirement where you decide that a technical decision is to bind later work as well. Until then you have no `technical/` folder.
 - **Requirements apply beyond the change that wrote them.** A rule about all emails also applies to an email that is added a year later. Hive looks for the requirements that apply to a piece of work, also where the change does not name them, keeps to them, and shows that the result meets them. If the work cannot keep to one, you are asked. Software that does not meet a requirement, a technical one included, has a defect, and `fix` corrects it.
 - **The title and the purpose say what a specification covers.** Hive starts from them when it looks for what applies. If you write a specification by hand, name its subject there: "What every email has to say" helps more than "Good communication".
 - **A new rule goes where its subject is.** If a specification already covers the subject, the rule is added there. If none does, a new one is created. Hive mentions a new place when it means something to you, and asks only when several places make sense and the choice matters.
@@ -213,7 +213,7 @@ The order is typical, not required:
 - **Each activity stands on its own.** You pick the one that fits the situation. If you already know what you want, you begin with `specify`. A developer can begin with `design` on behavior someone else defined.
 - **Not every change needs every activity.** A change may need no technical design or no task list, and the skills say so.
 - **Closing has two outcomes.** A change that is built and verified is consolidated: its deltas, where it has any, become part of the living specifications. A change that will not be built is discarded, and nothing is merged.
-- **Lasting knowledge is carried over.** The artifacts of a change are temporary. A constraint that stays binding, or a technical decision that later work will need, such as a new convention or an architectural decision, is marked during the change and written into the project's own documentation, with your approval, before the change is closed.
+- **Lasting knowledge is carried over.** The artifacts of a change are temporary. A technical decision that later work has to keep becomes a technical requirement while the change is designed, and is merged into `specs/technical/` with it. If one is missing when the change is to be closed, the change goes back to `design`. Other knowledge that later work will need, such as why a significant decision was made or an assumption that is still in force, is written into the project's own documentation, with your approval, before the change is closed.
 
 Hive is used for new software, new features, defect correction, refactoring and other technical changes, and existing software:
 
@@ -357,7 +357,7 @@ Short names such as `/review` or `/plan` may belong to your coding agent or to a
 | `next` | Reports where the ideas and changes stand, what is blocked, and what can be done next. It changes nothing |
 | `explore` | Explores an idea until you can decide whether to pursue it |
 | `specify` | Defines what a change is for, what it covers, and how the software behaves |
-| `design` | Establishes the technical decisions for a change, with their reasons |
+| `design` | Establishes the technical decisions for a change, with their reasons, and writes down those that are to bind later work as technical requirements |
 | `plan` | Turns a change into ordered tasks, each with how it is verified |
 | `implement` | Builds a change and verifies the work with evidence |
 | `review` | Has independent reviewers assess a work product or a whole change |
@@ -377,7 +377,7 @@ Hive creates three directories at the root of the repository when they are first
 | `ideas/` | Ideas being explored |
 | `changes/` | Changes being specified, designed and built |
 | `specs/product/` | The living product specifications: the authoritative, agreed behavior of the software |
-| `specs/technical/` | The living technical specifications: lasting technical requirements that Hive works within. Its skills do not write any yet |
+| `specs/technical/` | The living technical specifications: lasting technical requirements, written with `design` |
 
 A change is a folder that holds, as far as the change needs them:
 

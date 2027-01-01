@@ -37,14 +37,14 @@ Use all three perspectives throughout. Let both colleagues shape and challenge e
 - necessary consequences of either,
 - decisions within the user's delegation.
 
-Plausibility, defaults and lack of objection establish nothing. “Allow booking cancellations” leaves permissions, deadlines and notifications open. Notice such points. The user decides them.
+A general delegation changes or removes no established requirement. That takes authority for exactly that, or follows from a user decision without a further choice. Plausibility, defaults and lack of objection establish nothing. “Allow booking cancellations” leaves permissions, deadlines and notifications open. Notice such points. The user decides them.
 
 Sort each statement by what it defines, never by who demands it.
 
 | Kind | Example | Action |
 | --- | --- | --- |
 | **Product requirement:** what the product provides, does, guarantees or requires of its surroundings, even if it names a technology | Works offline. Ships as a container image that customers operate. Needs macOS 15 | Specify in a delta |
-| **Established constraint,** including how the product is built or a technical property to preserve | Uses Flutter, also if a customer demands it | Record under `Scope`, noting any wider reach. Keep settled. Put nothing technical of this kind in a delta |
+| **Established constraint,** including how the product is built or a technical property to preserve | Uses Flutter, also if a customer demands it | Record under `Scope` with its established reach. Keep settled. Only `design` writes technical requirements: [hand over](#hand-technical-work-to-design) any to add, change or remove |
 | **Open implementation choice** | SQLite or files | Neither decide nor record here |
 | **Rule on how people or agents work on the project** | Run the checks before every commit | No requirement. Tell the user it belongs in the project's agent instructions. If this change is to put it there, record that under `Scope` |
 
@@ -75,6 +75,10 @@ Sort each statement by what it defines, never by who demands it.
 - If a decision changes behavior that later design, tasks, code or evidence rely on, or adds behavior they omit, read [reopened.md](references/reopened.md) before updating affected work. Reopen only what it invalidates.
 
 Read each Hive reference in full only when directed. If unavailable, report the gap and pause dependent work.
+
+### Hand technical work to `design`
+
+Record it under `Open Questions` in `design.md`, created if missing: what has to be written, changed or removed, why, and all that is decided, so that `design` need not ask again. Record the rest as open: whether a rule lasts, where it applies, what becomes of software that departs. Tell the user. This holds up no product definition.
 
 ## Hive's script
 
@@ -133,7 +137,7 @@ Requirements in `specs/` can bind the change also where the request names none o
 
 Do the same with `--kind technical` when a decision depends on feasibility or cost, when the user states a technical constraint, or when you change or remove a product requirement that technical ones refer to (`related <ID>` shows them). Otherwise you can leave them aside.
 
-Define behavior within what applies, without asking about it again. If the first idea would depart from a requirement, propose an alternative that keeps to it. If the wanted behavior cannot, and no alternative does without a significant technical decision, read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and follow it. A product requirement the user decides to change gets its delta here. Software that departs is no model.
+Define behavior within what applies, without asking about it again. If the first idea would depart from a requirement, propose an alternative that keeps to it. If the wanted behavior cannot, and no alternative does without a significant technical decision, read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and follow it. A product requirement the user decides to change gets its delta here, a technical one goes to `design`. Software that departs is no model.
 
 Hold only this change and what it affects against them, not the rest of the software. Record a departure the change rests on under `Findings` or `Open Questions` with what it means. On resumption or new information, assess again as far as what's new can change the answer.
 
@@ -154,7 +158,7 @@ Work from the three sides. Put what that changes into the reading, as the view o
 
 **Clarify first** if plausible interpretations differ so much that examining one tells little about another. Ask as in step 5. Otherwise defer only what depends on an answer.
 
-For each new or changed requirement, take the six questions in turn. Use a tentative reading without committing to it. Answer from specifications, documents and code first.
+For each new or changed product requirement, take the six questions in turn. Use a tentative reading without committing to it. Answer from specifications, documents and code first.
 
 | Check | Look for |
 | --- | --- |
@@ -162,7 +166,7 @@ For each new or changed requirement, take the six questions in turn. Use a tenta
 | States | Which states can it be in? What happens in each one beyond the expected path? |
 | Limits | Minimum and maximum, empty, repeated and concurrent actions |
 | Failure | What can fail? What does each affected person see and do next? |
-| Existing use | What happens to existing data and processes? |
+| Existing use | What happens to existing data and processes? Where else would the requirement apply, and does the software there meet it? |
 | Neighbors | Which requirements share this state, rule or data? How are they affected? Check references with `related <ID>` |
 
 Keep one line per answer for yourself. Mark each established (source), necessary (premise), proposed, open or inapplicable (reason). Tilda looks for missing cases. Cora checks understanding and recovery.
@@ -174,6 +178,8 @@ Keep one line per answer for yourself. Mark each established (source), necessary
 > - Failure — uninformed participants may travel in vain. Whether they are notified: open.
 > - Existing use — proposed: older bookings can be cancelled too.
 > - Neighbors — established: “Waiting list” (`specs/product/rooms/queue.md:4`) offers freed rooms to the next person. Whether a cancellation frees one: open.
+
+**Existing software departs from a new or changed rule of either kind,** e.g. older emails? Tell the user what and where. That the rule covers them settles the scope, not when they are corrected. Read [proposed-requirement.md](../../docs/proposed-requirement.md) before treating either as decided. Unless correcting them here is authorized, they choose: in this change, a separate migration, or a narrower scope first.
 
 **Sort undecided points.**
 
@@ -371,7 +377,7 @@ Skip process narration. Name sources, commands and results where the user needs 
 
 ## Complete
 
-Finish all writing and decisions first. Transfer relevant log content to the artifacts. **Without deltas**, read [no-delta.md](references/no-delta.md) first and skip both commands below.
+Finish all writing and decisions first. Transfer relevant log content to the artifacts. **Without product deltas**, first read [no-delta.md](references/no-delta.md), also on what to skip below.
 
 ### 1. Get current evidence
 
@@ -380,6 +386,8 @@ Run `validate <name>` and `project <name>`. Read both results. Read the **whole 
 - Correct clear formatting errors directly and rerun both commands.
 - For stale `Before`, damaged IDs, a wrong place, old deltas or partial migration units, stop automatic correction. Read [not-fitting.md](references/not-fitting.md) and involve the user.
 - If the fix depends on intended behavior, ask under step 5.
+- **A problem may remain only if you establish that solely technical work resolves it,** e.g. a technical requirement still cites what this change removes. [Hand it over](#hand-technical-work-to-design). `project` then shows the product specifications for inspection only. Check all of it like a projection. It is neither a projected state nor a successful validation and proves no other problem technical.
+- **Result withheld or distinction uncertain?** The definition stays open. The unchanged specification, the operations alone, a single specification or an earlier run replaces no part of the check.
 
 ### 2. Check the files and results
 
@@ -389,7 +397,7 @@ Check each criterion against the files and these results, not your memory.
 - [ ] Each new or changed requirement checked again against all six questions in proportion. Every case has a scenario, exclusion or answered question. Every behavioral answer is in a specification or delta.
 - [ ] For each changed or new requirement, list external rules its behavior relies on, excluding mere topical matches. Verify each is cited by ID via `related <ID>`.
 - [ ] Compare `idea.md`, conversation and projection side by side. All agreements covered by deltas or living specifications. No conflicting requirement or scenario in force, also none that applies in a specification this change doesn't target. No unauthorized behavior in deltas.
-- [ ] `validate` clean.
+- [ ] `validate` clean, or each remaining problem shown to need solely technical work, told to the user and recorded in `design.md`.
 - [ ] Conflicts recorded in both changes, dependencies declared, no cycle.
 - [ ] No implementation decisions in `idea.md` or deltas.
 
@@ -401,7 +409,7 @@ Rerun each command whose input changed and no others. Inputs include deltas, `De
 
 ### 4. Mark complete
 
-**Only after all checks pass with no intervening edits**, write `None` alone under `Open Questions`, without a bullet, in a separate step. Never write it in the command that returns the results. The word alone proves nothing.
+**Only after all checks pass with no intervening edits**, write `None` alone under `Open Questions` in `idea.md`, without a bullet, in a separate step, even if technical work remains in `design.md`. Never write it in the command that returns the results. The word alone proves nothing.
 
 Delete any `hive-specify.log.md` only now. Tell the user, proportionately:
 
@@ -412,7 +420,7 @@ Delete any `hive-specify.log.md` only now. Tell the user, proportionately:
 
 | Remaining work | Hive skill |
 | --- | --- |
-| Technical choice or open design questions | `design` |
+| Technical choice, technical requirement to write or change, or open design questions | `design` |
 | Technical side settled, nontrivial work, plan absent or questions open | `plan` |
 | Valid plan with unticked tasks, or trivial work needing no plan | `implement` |
 | Nothing to build or verify | `close` |
@@ -425,4 +433,4 @@ If substantial work stops and a later session needs context outside the artifact
 
 ## Not part of this activity
 
-Leave living `specs/` and discarding changes to `close`. Only [reopened.md](references/reopened.md) permits edits to `design.md` or `tasks.md` here.
+Leave living `specs/` and discarding changes to `close`, technical deltas to `design`. Edit `design.md` here only to hand work over, and it or `tasks.md` as [reopened.md](references/reopened.md) permits.

@@ -19,11 +19,8 @@ For the moment when a living requirement applies to the work, product or technic
 
 ## When the requirement itself would have to change
 
-**A technical requirement.** If only a change to it would resolve the conflict, tell the user exactly that. The question stays open. Neither change the requirement nor write a delta for it.
+**Only a change to a technical requirement would resolve the conflict.** Tell the user exactly that. The question stays open for Hive's `design` skill until the change is authorized and carried through, or the conflict falls away. Until it is authorized, no delta changes the requirement.
 
-**The user has explicitly authorized changing it.** Record that decision with the question and keep it. Never ask them to decide it again. What stays open is carrying it through into the specification:
-
-- For a product requirement, Hive's `specify` skill does that.
-- For a technical requirement, it stays open as above, and still no delta is written.
+**The user has authorized changing a requirement.** Record that decision with the question and keep it until it is carried through into the specification. Never ask them to decide it again. In a regular change, `specify` carries it through for a product requirement and `design` for a technical one. The question stays open until then.
 
 **A product requirement and a technical requirement that cannot both hold.** Neither outranks the other. Explain both to the user, who decides which one is to change. Record the question for that one, in the file the table names. Until they have decided, it is open for both, so record it in both files.

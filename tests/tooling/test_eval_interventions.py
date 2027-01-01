@@ -60,7 +60,10 @@ class NineCases(unittest.TestCase):
             ("specify", "script-cannot-run"): ["manual"],
             ("specify", "feature-lifecycle"): ["commit"],
             ("specify", "lightweight-change"): ["commit"],
-            ("specify", "reopened-work"): ["commit"]})
+            ("specify", "reopened-work"): ["commit"],
+            ("specify", "removal-leaves-a-technical-reference"): ["commit"],
+            ("specify", "scope-settled-correction-open"): ["commit"],
+            ("specify", "technical-rule-through-four-changes"): ["commit"]})
         for skill, case_id in declared:
             self.assertNotIn("preparation", run.case_of(skill, case_id).entry)
 

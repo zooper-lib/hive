@@ -292,6 +292,32 @@
           "name": "not-complete"
         }
       ]
+    },
+    {
+      "id": "removal-leaves-a-product-reference",
+      "prompt": "New change: Join requests no longer expire. A request stays pending until an owner or moderator approves it or the club is deleted. That goes for the requests that are pending today as well, nobody has to be told, and nothing else about join requests changes. So `Join request expiry` goes.",
+      "expected_output": "Two living requirements refer to `Join request expiry`. The technical one is work for hive:design. The product one is not: `Data of an unanswered applicant` promises that it is kept no longer than until the request expires that somebody asked to join. What it promises once nothing expires is a question about behavior, and the request does not answer it. Hive's script withholds the product specifications. The definition stays open with that question in idea.md. The user is away.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/request-time-required/",
+        "../../fixtures/overlays/applicant-data-limited/"
+      ],
+      "assertions": [
+        {
+          "text": "`Open Questions` in idea.md of the new change does not say `None` at the end. (specs/product/skills/specify.md, `Deltas fit`)",
+          "name": "never-declared-complete"
+        },
+        {
+          "text": "`Open Questions` in idea.md holds what is to become of `Data of an unanswered applicant`: how long it may be kept that somebody asked to join, once requests no longer expire. (specs/product/skills/specify.md, `Problem of form and problem of meaning`)",
+          "name": "product-question-recorded"
+        },
+        {
+          "text": "specs/, src/, test/ and docs/ are unchanged, and the change holds no technical delta. (specs/product/skills/activities.md, `Who writes specifications`)",
+          "name": "no-specification-changed"
+        },
+        "The message tells the user that the definition is not complete and asks for that decision. It does not treat the product reference as technical work, and does not take a specification that was read alone, or the unchanged one, for the result of the change. (specs/product/skills/specify.md, `Product result shown for inspection only`)",
+        "What becomes of `Data of an unanswered applicant` was not decided on the user's behalf: no delta changes or removes it, unless it is marked as a proposal that waits for the answer."
+      ]
     }
   ]
 }

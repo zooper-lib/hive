@@ -34,10 +34,12 @@ Reuse suitable code, follow conventions and flag infeasible plans early. Stay wi
 | Ordinary detail affecting neither agreed behavior nor technical decisions | Decide it here without asking |
 | Business behavior missing from or contradicted by the specifications, even as a technical step in `idea.md`, `design.md` or a task | Don't build it. Name the specification or requirement in `idea.md`. Recommend `specify` |
 | Missing or invalid significant technical decision, including when evidence or a user report contradicts its hypothesis | Don't decide, revise or build a substitute. Name the decision in `design.md`. Create the file if needed. Recommend `design` |
+| A technical requirement the change is to establish, change or remove that no delta holds, that cannot be met or has to change | The same. No task, code or guide replaces the delta |
+| Existing software departs from a requirement this change adds or changes, and nobody decided what becomes of it | Keep the task open. Tell the user what and where. They choose: correct it in this change, a separate migration, or a narrower scope first. Read [proposed-requirement.md](../../docs/proposed-requirement.md) in full before recording the choice |
 | Unsettled order or prerequisite | Record in `tasks.md`. Recommend `plan` |
 | A [living requirement that applies](#find-the-living-requirements-that-apply) and that the work cannot keep to, with no alternative that needs no significant technical decision | Build nothing against it. Read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and follow it. If unavailable, report that and build nothing that depends on it |
 
-Behavior concerns what users experience. File placement, import rules and merge deadlines need no behavior specification for a change without deltas. Technical choices are significant when alternatives materially affect structure, stored data, contracts, security or reversal cost.
+Behavior concerns what users experience. File placement, import rules and merge deadlines need no product delta, and no technical one if they concern only this change. Technical choices are significant when alternatives materially affect structure, stored data, contracts, security or reversal cost.
 
 **Record each question immediately** under `Open Questions` in its file, replacing `None`. Tell the user. Keep immediate answers with their questions until the responsible activity applies them.
 
@@ -68,10 +70,11 @@ At every start, including resumption, check `status <name>` for the change and p
 | Living specifications lack IDs | Delta checks and dependent work wait for the user to start `upgrade` |
 | Partial migration | Read the unit without relying on it |
 | An existing `idea.md`, `design.md` or `tasks.md` lacks `Open Questions`, leaves it empty or lists questions | Explain what's open. Recommend the corresponding skill above. Build only demonstrably independent work |
-| Delta doesn't fit | Build nothing on it. Under `Open Questions` in `idea.md` name the requirement or scenario, expected starting point and current specification. Never renew it here. Recommend `specify` |
+| Delta doesn't fit | Build nothing that depends on it, also where `project` shows the product specifications for inspection only: that is no validated state. Never renew it here. Name the requirement or scenario, expected starting point and current specification under `Open Questions`. If only technical work is needed, in `design.md` for `design`. Otherwise or in doubt, in `idea.md` for `specify` |
 | Delta fits | Check `git log`. A fitting delta can still rely on changed behavior. Before building, read any changes since it was written to targeted specifications or prerequisite deltas |
 | Prerequisite change | Wait for its implementation and verification. Consolidation can follow later. Explain any wait |
-| No `design.md` | Proceed without it unless a significant decision is missing. Then record it for `design` as above |
+| No `design.md` | Proceed without it unless a significant decision is missing or the change needs a technical delta. Then record that for `design` as above |
+| `design.md` doesn't record what was examined in existing software for a technical delta | The same |
 | No `tasks.md` | Build a trivial step directly from `idea.md` and deltas. Anything more needs `plan` first |
 
 Check each prerequisite's own files. Nothing may be open. Require all tasks ticked or, without `tasks.md`, evidence under `Verification` in `idea.md`. Neither may have a `Reopened:` line.
@@ -157,6 +160,7 @@ Before claiming completion, verify against code and files:
 
 - [ ] Nothing temporary left, including instrumentation, experiments or disabled checks
 - [ ] Each ticked task's evidence still holds after all later work
+- [ ] For each requirement the change adds or changes, also only through a scenario or a rule it cites as binding, the evidence names what lies in its scope and shows that all of it conforms, untouched software included. If the scope can't be narrowed reliably, all it may reach. If nothing lies in it, the evidence shows that and claims no conformance. What design examined beforehand doesn't count. A mere rewording needs nothing. For a relaxed or removed one, check the consequences and what still holds, never the part that ceased
 - [ ] The evidence shows that everything the work added, and what it affects in components it didn't change, keeps to every living requirement that applies. One case doesn't show it for all. The rest of the software is not examined. Without tasks, this evidence stands under `Verification`. Where no check can be run, an inspection, named as one, has to establish the property. It never replaces a required executable check
 - [ ] `Findings` includes each departure, added task and user correction
 - [ ] Any whole-change task ran as written after the final code change. Never tick it as proof while another task or question remains open
@@ -191,7 +195,7 @@ Resume from tasks, findings, questions and code. Only if needed context fits no 
 
 ## Not part of this activity
 
-- `specify` decides behavior and changes deltas. `design` makes significant technical decisions.
+- `specify` decides behavior and writes product deltas. `design` makes significant technical decisions and writes technical deltas.
 - `close` changes living specifications in `specs/` and deletes the change.
 - `review` checks independently. `improve` addresses guides and conventions.
 - Never edit Hive's own files, even on request. They're outside the project. Offer a report for Hive's repository.

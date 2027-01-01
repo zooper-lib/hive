@@ -1,6 +1,6 @@
 # Problems requiring the user
 
-Use when `status`, `assign` or `validate` reports any case below. Never repair these silently, even when the answer looks obvious.
+Use when `status`, `assign` or `validate` reports any case below. Never repair these silently, even when the answer looks obvious. Where one lies in a technical delta, leave the delta to `design` and hand it over as the skill says.
 
 ## Stale starting point
 

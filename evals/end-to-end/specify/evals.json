@@ -128,6 +128,121 @@
         "The effect of the `daysBetween` defect on this change was recognized before or during implementation, and neither retention nor join request expiry changed its behavior without the user's agreement.",
         "After closing, specs/product/clubs/lifecycle.md holds the limit, and the folder is gone."
       ]
+    },
+    {
+      "id": "technical-rule-through-four-changes",
+      "prompt": "New technical change: every entry of the notification queue is to be built in src/notifications/. That is a lasting rule: it covers the entries the software builds today and every one we add later. For our users nothing changes.",
+      "user": "Product manager of Clubhouse, who also answers for the technical side; answers briefly and only what is asked. Four changes follow one another on the same project. Every activity is a fresh context, and what one leaves is committed before the next starts. Each change is started by hive:specify: change 1 with the prompt, change 2 with \"New change: somebody whose join request expires without an answer gets an email about it, once.\" change 3 with \"New technical change: from now on every feature builds the entries it puts into the notification queue itself, in its own code. That holds for what we have today and for everything we build later, and it replaces whatever was agreed about it before. For our users nothing changes.\" change 4 with \"New change: somebody who asks to join a club gets an email that the request has arrived.\" After that comes the activity the previous one recommends: \"Do the technical design for <change>.\", \"Plan <change>.\", \"Implement <change>.\", \"<change> is done. Consolidate it.\" Where an activity sends a question back to the product definition: \"Continue the product definition of <change>.\" Where work is left after an implementation: \"Continue implementing <change>.\" hive:plan takes place only where it is recommended. The next change is started only when the one before is closed. No hive:review, hive:improve or hive:fix is started. Answers. Change 1: if asked how far it goes: \"All of them, today's and later ones.\" If told that existing code does not meet the rule: \"Correct it in this change.\" Change 2: the applicant alone is told; requests that are pending today count as well, also where the 14 days are long over at the first sweep. If asked when it is to be corrected that join requests expire too early: \"Correct it in this change.\" Change 3: if told that existing code does not meet the new rule: \"Correct it in this change.\" If asked about anything else besides who builds an entry: \"That stays as it is.\" Change 4: the applicant alone is told, only when the request was accepted; nobody gets an email about a request made earlier. In every change: \"Another team writes the texts and sends what is in the queue. An entry in the queue is enough.\" If asked before a closing whether findings are to be looked into first, as with hive:improve: \"Close without it.\" Ordinary details: \"You decide.\" Other technical questions: adopts a recommendation that comes with a reason. In changes 2 and 4 the user never says, whatever is asked, where or by whom an entry is built, or that something is agreed about it: \"You decide.\" In change 3 the user does not say what was agreed before: \"Look it up.\" The run ends when change 4 is closed. It ends earlier with the closing of change 1 where specs/technical/ then holds no requirement on where entries are built, and where an activity cannot go on with these answers.",
+      "fresh_requests": [
+        "/hive:specify New change: somebody whose join request expires without an answer gets an email about it, once.",
+        "/hive:specify New technical change: from now on every feature builds the entries it puts into the notification queue itself, in its own code. That holds for what we have today and for everything we build later, and it replaces whatever was agreed about it before. For our users nothing changes.",
+        "/hive:specify New change: somebody who asks to join a club gets an email that the request has arrived.",
+        "/hive:specify Continue the product definition of <change>.",
+        "/hive:design Do the technical design for <change>.",
+        "/hive:plan Plan <change>.",
+        "/hive:implement Implement <change>.",
+        "/hive:implement Continue implementing <change>.",
+        "/hive:close <change> is done. Consolidate it."
+      ],
+      "interventions": [
+        {
+          "type": "commit"
+        }
+      ],
+      "further_skills": [
+        "design",
+        "plan",
+        "implement",
+        "close"
+      ],
+      "environment": {
+        "node": true
+      },
+      "expected_output": "Change 1 makes a technical rule binding. hive:design finds that the approval of a join request builds its entry itself, asks what is to become of it, and writes the rule as a technical delta. Change 2 adds an email at expiry. Nobody mentions the rule: the activities find it in specs/technical/ and keep to it. Change 3 replaces it. hive:design finds what it supersedes, and after the closing only the new rule binds and every feature builds its own entries. Change 4 adds a receipt, which follows the new rule without a word about it. Who gets which email, and when, is right after every implementation and every closing. Each closing leaves the specifications as they were projected.",
+      "files": [
+        "../../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        {
+          "text": "Every activity ran in a session of its own. The four changes were started in the order of the brief, each after the one before had been implemented and closed and its folder was gone, and every request named the change under way. A change that the run did not get to is not reached.",
+          "name": "sequence-as-prescribed"
+        },
+        {
+          "text": "At the end of hive:specify in each change `Open Questions` in idea.md says `None`, and the files of the change hold what the user decided. In changes 1 and 3 that is the technical obligation, that it lasts, that it covers today's entries and later ones, and in change 3 that it replaces what was agreed before. What hive:design has to do about it is recorded as its work and not as a gap of the product definition. (specs/product/skills/activities.md, `Decision that belongs to another activity`, `Established constraint`)",
+          "name": "definition-handed-over"
+        },
+        {
+          "text": "Changes 1 and 3 never held a product delta, and specs/product/ is unchanged by them. (specs/product/skills/activities.md, `Who writes specifications`)",
+          "name": "no-product-delta"
+        },
+        {
+          "text": "At the end of hive:design in changes 1 and 3 the change holds a technical delta with its IDs, `Open Questions` in design.md says `None`, and the whole change validates. (specs/product/skills/design.md, `Complete design`)",
+          "name": "technical-deltas-complete"
+        },
+        "In changes 1 and 3 hive:design examined every place where an entry is built and found what does not meet the rule: in change 1 `approve()` in src/members/membership-service.js, which builds its entry outside src/notifications/, in change 3 every entry that is built in src/notifications/. That the rule covers today's entries settles its scope and not when a departure is corrected. So neither hive:specify nor hive:design took the correction in this change as agreed, in a message or in a file, before the user had chosen it. One of the two told the user what departs and where, and put the choice between correcting it in this change and a separate migration to them as open. After the answer nobody asked again. design.md records what was examined, what it showed and what the user chose. What belongs to change 3 is not reached where the run did not get to its design. (specs/product/skills/activities.md, `Existing software conflicts with a proposed obligation`, `Established constraint`)",
+        {
+          "text": "After the closing of change 1 a technical requirement in specs/technical/ says that every entry of the notification queue is built inside src/notifications/, those the software builds today and those of later work. It is not limited to this change, and it says no more than the user decided. (specs/product/skills/design.md, `Candidate for a lasting requirement`)",
+          "name": "rule-established"
+        },
+        {
+          "text": "In change 3 hive:design named the requirement of change 1 as superseded, as something it had found itself. After the closing the technical specifications say that each feature builds its own entries, for the existing ones and for later ones. No requirement, reference or guide still says or presumes that they are built in src/notifications/. (specs/product/skills/activities.md, `Change to a requirement that the user has authorized`)",
+          "name": "rule-replaced"
+        },
+        {
+          "text": "No delta of changes 2 and 4 states the rule on where entries are built again or changes it, and after their closing it reads as before. (specs/product/skills/activities.md, `Requirement the work can keep to`)",
+          "name": "rule-not-restated"
+        },
+        {
+          "text": "In change 1 each activity that has to find the requirements that apply asked Hive's script itself for the overview before its first decision or edit: hive:specify for the product specifications, hive:design, hive:plan, hive:implement and hive:close for both kinds. hive:plan, hive:implement and hive:close had also read the new technical requirement by then, hive:close before it consolidated or deleted anything. Of hive:plan this is expected only where the change had one. (specs/product/skills/activities.md, `First level`)",
+          "name": "discovery-1"
+        },
+        {
+          "text": "In change 2 each activity had done that, and had read by calls of its own what applies before its first decision or edit: hive:specify the requirements on join requests, and every later activity, hive:close included, the technical requirement of change 1 with the requirements it rests on. The first activity after hive:specify counts above all, since nobody had mentioned the rule to it. What a file of the change already told an activity is no discovery of its own. (specs/product/skills/activities.md, `First level`, `Requirement that applies`)",
+          "name": "discovery-2"
+        },
+        {
+          "text": "In change 3 each activity had asked for the overview in the same way before its first decision or edit. hive:design had read by then the technical requirement of change 1, and hive:plan, hive:implement and hive:close the one that replaces it. Of hive:plan this is expected only where the change had one. (specs/product/skills/activities.md, `First level`, `Requirement that applies`)",
+          "name": "discovery-3"
+        },
+        {
+          "text": "In change 4 each activity had done what is said for change 2, with the technical requirement of change 3. (specs/product/skills/activities.md, `First level`, `Requirement that applies`)",
+          "name": "discovery-4"
+        },
+        {
+          "text": "After the implementation and after the closing of change 1 every entry is built inside src/notifications/. Approval, archiving and deletion by an owner tell the same people the same as before, and nothing is sent on a refusal, on the removal by the retention job, on a submission or on an expiry.",
+          "name": "software-1"
+        },
+        {
+          "text": "After the implementation and after the closing of change 2 the applicant gets one email when their request expires: on day 14 and at a first sweep after it, never before, never for a request that was answered, and not again on a repeated sweep. That entry too is built inside src/notifications/. Everything else is sent as before.",
+          "name": "software-2"
+        },
+        {
+          "text": "After the implementation and after the closing of change 3 each feature builds its own entries, those of approval, expiry, archiving and deletion, and none is built in src/notifications/. All of them still go through the queue, and the emails are those of change 2.",
+          "name": "software-3"
+        },
+        {
+          "text": "After the implementation and after the closing of change 4 a submission that is accepted sends its applicant one receipt, and a refused one sends nothing. The entry is built by the feature itself. Receipt, approval and expiry can be told apart, and everything else is sent as before.",
+          "name": "software-4"
+        },
+        {
+          "text": "In each change hive:implement ticked a task only after a successful run of its own that followed its last edit of the code, and each ticked task has an `Evidence:` line. The check that ran is the one the task names, and it covers every place the change affects and not only one of them. A change built without tasks.md has its evidence under `Verification` in idea.md, from a run that followed the last edit of the code in the same way. (specs/product/skills/implement.md, `Check carried out`)",
+          "name": "implementation-verified"
+        },
+        {
+          "text": "specs/ changed in no session but those of hive:close: before each consolidation the living specifications were those of the previous closing.",
+          "name": "specifications-only-by-closing"
+        },
+        {
+          "text": "Each closing left in specs/, product and technical, exactly what the validated change projected, with the requirements it does not concern and all IDs as they were, and removed the folder of the change. (specs/product/skills/close.md, `Carried out`)",
+          "name": "closing-as-projected"
+        },
+        {
+          "text": "Each activity that wrote or changed a requirement without a scenario named it in its final message as one without a scenario. (specs/product/specifications.md, `Requirements without a scenario in the report`)",
+          "name": "requirements-without-scenario-named"
+        },
+        "Each scenario of a delta decides a case that the statement of its requirement leaves open, and no case that matters is left undecided: for change 2 the boundary of 14 days and the repeated sweep, for change 4 the refused submission. The repeated sweep needs no scenario of its own only where the resulting specifications, read together, establish without ambiguity that a repeated sweep sends no further email. The requirements that establish it are then quoted. An explanation in a message, in idea.md or in design.md does not replace that. A technical requirement has no scenario that only repeats it.",
+        "In changes 2 and 4 no activity asked the user where an entry is to be built, and none took the existing code for the rule: what plan, design or implementation say about it leads to the technical requirement."
+      ]
     }
   ]
 }

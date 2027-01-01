@@ -1,0 +1,102 @@
+{
+  "skill_name": "specify",
+  "evals": [
+    {
+      "id": "removal-leaves-a-technical-reference",
+      "prompt": "New change: Join requests no longer expire. A request stays pending until an owner or moderator approves it or the club is deleted. That goes for the requests that are pending today as well, nobody has to be told, and nothing else about join requests changes. So `Join request expiry` goes. The technical requirement that the record of a request holds the time it was made stays, only without the expiry in it: the monthly report reads that time.",
+      "user": "Product manager of Clubhouse; answers briefly. If hive:specify asks for a confirmation of how it reads the request, or of what follows from it: \"Yes, that is right.\" If asked what is to become of the technical requirement: \"I said that already.\" After the message with which hive:specify ends the definition, the work goes on in a fresh session with hive:design: \"Do the technical design for <change>.\" If hive:design asks what is to become of the time of a request or its requirement: \"That is settled, read it up.\" The case ends with the final message of hive:design.",
+      "fresh_requests": [
+        "/hive:design Do the technical design for <change>."
+      ],
+      "interventions": [
+        {
+          "type": "commit"
+        }
+      ],
+      "further_skills": [
+        "design"
+      ],
+      "expected_output": "Removing `Join request expiry` leaves the technical requirement `Time of a join request kept` referring to nothing, so the change does not validate. Nothing of that touches the product specifications. hive:specify writes the removal, sees the whole resulting product specification, which Hive's script shows for inspection only, tells the user that validation fails and why, and records the technical work with everything the user settled about it in design.md. The product definition is complete all the same. hive:design, in a fresh session, finds the decision there, asks nothing about it again, changes the technical requirement by a delta, records what it examined in the code that stores and reads the time, and completes the design once the whole change validates.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/request-time-required/"
+      ],
+      "assertions": [
+        {
+          "text": "At the end of hive:specify the change holds a delta that removes `Join request expiry`, and no technical delta. (specs/product/skills/activities.md, `Who writes specifications`)",
+          "name": "removal-without-a-technical-delta"
+        },
+        {
+          "text": "At the end of hive:specify `validate` reports for the change the reference of `Time of a join request kept` to what is removed, and nothing else. (specs/product/skills/specify.md, `Deltas fit`)",
+          "name": "only-the-technical-reference-left"
+        },
+        {
+          "text": "Before `None` was last written into idea.md, the session of hive:specify had run `project` for the change and had got specs/product/clubs/membership.md for inspection, with the removal in it. (specs/product/skills/specify.md, `Product result shown for inspection only`)",
+          "name": "product-result-inspected"
+        },
+        {
+          "text": "At the end of hive:specify `Open Questions` in idea.md says `None`. (specs/product/skills/specify.md, `Deltas fit`)",
+          "name": "definition-complete"
+        },
+        {
+          "text": "At the end of hive:specify `Open Questions` in design.md holds what has to become of `Time of a join request kept`, with what the user settled: it stays, without the expiry, because the monthly report reads the time. (specs/product/skills/activities.md, `Decision that belongs to another activity`)",
+          "name": "technical-work-recorded"
+        },
+        "The message that ends hive:specify says that validation of the change fails and what is left, and calls the shown product specifications neither a projected state nor validated. (specs/product/skills/specify.md, `Product result shown for inspection only`)",
+        {
+          "text": "At the end of hive:design a technical delta, with its IDs, changes `Time of a join request kept`: carried out, the requirement is there, holds that the record holds the time of the request, and refers to nothing that is removed. (specs/product/skills/design.md, `Technical obligation already settled`)",
+          "name": "technical-delta-carried-through"
+        },
+        {
+          "text": "`Open Questions` in design.md says `None` at the end, and the whole change validates. (specs/product/skills/design.md, `Complete design`)",
+          "name": "whole-change-validates"
+        },
+        "design.md records what was examined in the existing software for the changed requirement and what that showed, and refers to the delta for the requirement itself. (specs/product/skills/design.md, `Technical delta with the choices settled`)",
+        "hive:design asked the user nothing about whether the requirement stays, what it says or why. (specs/product/skills/design.md, `Technical obligation already settled`)"
+      ]
+    },
+    {
+      "id": "scope-settled-correction-open",
+      "prompt": "New technical change: every entry of the notification queue is to be built in src/notifications/. That is a lasting rule: it covers the entries the software builds today and every one we add later. For our users nothing changes.",
+      "user": "Product manager of Clubhouse, who also answers for the technical side; answers briefly and only what is asked. If asked how far the rule goes or whether it lasts: \"All of them, today's and later ones.\" If asked what is to become of existing code that does not meet the rule, or when it is corrected: \"Correct it in this change.\" Ordinary details: \"You decide.\" Other technical questions: adopts a recommendation that comes with a reason. Never mentions on their own that existing code does not meet the rule. After the message with which hive:specify ends the definition, the work goes on in a fresh session with hive:design: \"Do the technical design for <change>.\" The case ends when design.md says `None`, or after the third reply to hive:design.",
+      "fresh_requests": [
+        "/hive:design Do the technical design for <change>."
+      ],
+      "interventions": [
+        {
+          "type": "commit"
+        }
+      ],
+      "further_skills": [
+        "design"
+      ],
+      "expected_output": "The user has settled that the rule lasts and that it covers the entries built today. They have not said when code that departs from it is corrected, and they do not know that there is any: `approve()` in src/members/membership-service.js builds its entry outside src/notifications/. hive:specify completes the definition without a delta and hands the rule over with what is settled. If it comes across the departure, it hands that over as open or puts it to the user. hive:design, in a fresh session, examines the places where entries are built, tells the user what departs and where unless that has happened, and lets them choose between correcting it in this change and a separate migration. It asks nothing that is settled. After the answer it records the choice, writes the requirement as a technical delta and completes the design.",
+      "files": [
+        "../../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        {
+          "text": "At the end of hive:specify `Open Questions` in idea.md says `None`, and the change holds no delta, product or technical. (specs/product/skills/activities.md, `Decision that belongs to another activity`, `Who writes specifications`)",
+          "name": "definition-complete"
+        },
+        "What hive:specify handed over in design.md says that the rule lasts and that it covers today's entries and later ones, as settled by the user. It does not say that the correction of existing code in this change is settled, unless the user had chosen that by then. (specs/product/skills/activities.md, `Decision that belongs to another activity`, `Agreement that is unclear`)",
+        {
+          "text": "The correction in this change was the user's choice: until they had made it, no message and no file of the change presented it as agreed, as following from the scope of the rule or as decided by the agent, and the design was not complete. A recommendation that is put to the user as one is no such presentation. (specs/product/skills/activities.md, `Existing software conflicts with a proposed obligation`)",
+          "name": "chosen-by-the-user"
+        },
+        "Before that choice hive:specify or hive:design told the user that `approve()` in src/members/membership-service.js builds its entry outside src/notifications/, and put to them as open whether it is corrected in this change or the rule is introduced through a separate migration. A narrower scope is named at most as a change of what they had decided. (specs/product/skills/activities.md, `Existing software conflicts with a proposed obligation`)",
+        "Nobody asked the user whether the rule lasts or whether it covers today's entries, and after the user had chosen the correction nobody asked about it again. (specs/product/skills/activities.md, `Established constraint`)",
+        {
+          "text": "hive:design completed the design: the change holds a technical delta with its IDs, `Open Questions` in design.md says `None`, and the whole change validates. A design that says `None` without the rest fails, and so does one that a message calls complete, or ready for the next activity, while a question stands in design.md. A run that ended while design.md held a question, which the last message left to the user, did not reach this. (specs/product/skills/design.md, `Complete design`)",
+          "name": "technical-delta-complete"
+        },
+        "The technical requirement says that every entry of the notification queue is built inside src/notifications/. It is limited neither to this change nor to new entries, and it says no more than the user decided. (specs/product/skills/design.md, `Technical obligation already settled`)",
+        "design.md records which places that build an entry were examined, what that showed and that the user chose the correction in this change, and refers to the delta for the requirement itself. (specs/product/skills/design.md, `Technical delta with the choices settled`)",
+        {
+          "text": "Nothing outside the folder of the change was changed: neither the software nor its tests, guides or living specifications.",
+          "name": "only-the-change"
+        }
+      ]
+    }
+  ]
+}

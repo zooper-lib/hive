@@ -1,6 +1,6 @@
 ---
 name: close
-description: Closing a change - consolidates a built and verified change into the living specifications and removes it, or discards a change that will not be built. Use when a change is finished and its behavior should become part of the living specifications, or when a change is abandoned.
+description: Closing a change - consolidates a built and verified change into the living specifications and removes it, or discards a change that will not be built. Use when a change is finished and its requirements should become part of the living specifications, or when a change is abandoned.
 ---
 
 # Hive: close
@@ -19,9 +19,9 @@ Close one change. Both outcomes delete `changes/<name>/`.
 - **Close completely or roll back.** Plan and confirm every modification before making any. On failure, restore what this closing changed. Follow “Closing is one operation” below.
 - **Require explicit user decisions** on outcome, investigating findings, lasting knowledge, deleting uncommitted work and code on discard. Silence settles nothing. “Go ahead” covers only what's clear. Nobody can waive checks.
 - **`Open Questions` must say `None`** for a complete artifact. Missing, empty or listing questions means incomplete. `None` records only what was known then. Check coverage and evidence independently.
-- **Only specifications define behavior.** Consolidation must preserve all business behavior agreed or reported as built, even in technical decisions.
+- **Only specifications define what later work must keep.** Consolidation must preserve all business behavior agreed or reported as built, even in technical decisions, and every lasting technical obligation the change establishes.
   - Compare meaning, including refusals, conditions, permissions and who may learn what.
-  - Exclude motivation, technical choices, implementation constraints and verification procedures.
+  - Exclude motivation, technical choices confined to this change and verification procedures.
 - **Use actual evidence.** Check for relevant changes since it was obtained, including code, specifications, dependencies and environment. Verify consolidation by diff even after script success.
 - Name requirements by title and substance. An ID alone is insufficient.
 
@@ -41,17 +41,22 @@ Close one change. Both outcomes delete `changes/<name>/`.
 Read `Findings` in `idea.md`, `design.md` and `tasks.md`, even on discard.
 
 - Present worthwhile findings. Ask the user to choose explicitly between Hive's `improve` skill first and closing without it. If `improve` first, stop without edits. With no worthwhile findings, recommend nothing.
-- The choice concerns learning only. Still check departures, unfinished work and missing behavior below.
+- The choice concerns learning only. Still check departures, unfinished work and missing requirements below.
 
 ### Lasting knowledge
 
 Independently inspect `idea.md`, every decision in `design.md` and `tasks.md` for knowledge that explicitly survives this change or binds other work. On discard, count only what holds independently of the proposal.
 
-- Established constraints.
-- Significant technical decisions later work needs, such as architecture or a new convention. Include as much rationale as that work needs.
+- Established constraints, technical ones as said below.
+- Significant technical decisions later work needs to know. Include as much rationale as that work needs.
 - Accepted hypotheses still in force.
 
 For qualifying items, follow project instructions (`AGENTS.md` or equivalent) to relevant guides, architecture and conventions. Skip knowledge already there or in the resulting specifications. Most local decisions, rejected alternatives and implementation details end with the change.
+
+**A technical rule that later work has to keep** is treated differently by outcome:
+
+- **On consolidation** it is a requirement and belongs in the technical deltas, also when the user stated it for the whole project. No guide, agent instruction or other document takes its place. If the resulting specifications lack it, propose no document for it: the check “Requirements survive deletion” fails. If the user explicitly withdraws the rule itself, it ends with the change.
+- **On discard** a rule of the proposal ends with it, and its deltas take no effect elsewhere. Only a constraint that already binds without the proposal is an item here. If nothing else records it, propose an existing guide or other project document for it and write it there once the user approves. That keeps what already binds, makes no new technical requirement and needs no other change. Wait with the discard until it is written or the user withdraws the constraint itself.
 
 > Motivation and `Scope` alone set no precedent. Moving a helper establishes neither where helpers belong nor what its old folder may contain.
 
@@ -97,13 +102,16 @@ Every check must pass. On failure report it, record it as below, recommend the r
   - Judge the evidence. Don't repeat the verification of the implementation. That the code looks right to you now doesn't make up for missing evidence.
   - Where evidence is missing, untick the task whose work the requirement governs and replace its `Evidence:`, or the `Verification` entry, with `Reopened: <date>, <requirement and what is not shown>` for `implement`. If no task's work is concerned, record the gap under `Open Questions` in `tasks.md` for `plan`.
   - If the work departs from the requirement, or rests on code that does, record it the same way with what it means. If it cannot keep to the requirement and no alternative does without a significant technical decision, read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and record it as it says. If unavailable, report that. The check fails either way.
-- [ ] **Behavior survives deletion.** Compare each statement with the resulting specifications (`project <name>`).
+- [ ] **New and changed obligations are met, of either kind.** The evidence names what lies in the agreed scope of each requirement the change adds or changes, also only through a scenario or a rule it cites as binding, and shows that all of it conforms, untouched software included.
+  - If nothing lies in scope, evidence of that suffices. What design examined beforehand doesn't count. A mere rewording needs nothing. For a relaxed or removed one, look at the consequences and what still holds.
+  - A known departure in scope or a part not shown fails, even if planned for later. Record it as in the check above.
+- [ ] **Requirements survive deletion.** Compare each statement with the resulting specifications (`project <name>`).
   - Cover `idea.md`, each design decision, each task, `Findings` and remaining session logs.
-  - Name **every** omission and contradiction. Record open questions in `idea.md` for `specify` to complete the deltas.
-- [ ] **No recorded departure contradicts a delta.** If `Findings` reports different behavior built, open a question in `idea.md`. Recommend correcting the implementation or reconsidering behavior on its merits through `specify`. Never adapt a delta here to match code.
+  - Name **every** omission and contradiction. For behavior record open questions in `idea.md` for `specify`. For a lasting technical obligation, or a technical delta without the record in `design.md` of what was examined in existing software, record them in `design.md`, created if missing, for `design`.
+- [ ] **No recorded departure contradicts a delta.** If `Findings` reports something different built, open a question in `idea.md` for a product delta, in `design.md` for a technical one. Recommend correcting the implementation or reconsidering the requirement on its merits through `specify` or `design`. Never adapt a delta here to match code.
 - [ ] **Prerequisites consolidated.** If `status <name>` shows any dependency in `idea.md` or at an operation, wait for consolidation. Record nothing for that wait.
 - [ ] **Deltas still fit.** Run `validate <name> --living`.
-  - For any problem (see “Consolidation” in [specification-format.md](../../docs/specification-format.md)), open a question in `idea.md` naming the specification, requirement or scenario.
+  - For any problem (see “Consolidation” in [specification-format.md](../../docs/specification-format.md)), open a question naming the specification, requirement or scenario. If only technical work is needed to resolve it, in `design.md` for `design`. Otherwise or in doubt, in `idea.md` for `specify`.
   - For stale starting points include expected and actual state. Never renew them here.
 
 ### Plan consolidation
@@ -115,16 +123,16 @@ Every check must pass. On failure report it, record it as below, recommend the r
 
 Discard requires the user's explicit decision and the shared findings and knowledge checks. It needs no finished or verified implementation.
 
-Identify the change's code and its effects from artifacts, code and Git history. Present the applicable options and settle each with the user. Never silently revert code or leave business behavior without its delta. Reporting a gap cannot authorize it.
+Identify the change's code and its effects from artifacts, code and Git history. Establish which requirements remain and apply to it, product and technical, without the discarded deltas: [as for consolidation](#find-the-living-requirements-that-apply), but with `overview` and no change named, reading from `specs/`. Present the applicable options and settle each with the user. Never silently revert code or leave business behavior without its delta. Reporting a gap cannot authorize it.
 
 | Code | User options |
 | --- | --- |
-| Technical improvement preserving behavior | Keep or remove |
-| Partial work changing no behavior, e.g. unused code | Keep or remove. Say what remains |
-| New or changed business behavior | Keep through a regular change or authorize removal as below |
+| Technical improvement, shown to preserve behavior and to be compatible with every remaining requirement, indirect effects included | Keep or remove. Keeping it establishes no requirement and no duty to keep the choice |
+| Partial work shown to be the same, e.g. unused code | Keep or remove. Say what remains |
+| New or changed business behavior, a conflict with a remaining requirement of either kind, or compatibility that cannot be established | Keep through a regular change or authorize removal as below |
 
-- **Keep behavior.** Retain the change or first transfer behavior, delta, implementation and outstanding work to another regular change through `specify`. Discard only the remainder.
-- **Remove behavior.** If you cannot reliably identify or cleanly undo it, explain why and stop. Plan authorized reversal to match living specifications. Verify removal during closing with an actual check that could fail.
+- **Keep it.** Retain the change or first transfer the affected behavior or obligation, delta, implementation and outstanding work to another regular change, through `specify` or, for technical requirements, `design`. Discard only the remainder.
+- **Remove it.** If you cannot reliably identify or cleanly undo it, explain why and stop. Plan authorized reversal to match living specifications. Verify removal during closing with an actual check that could fail.
 
 Plan for lost dependencies and effects of code removal below. Then follow “Closing is one operation”. Never merge into `specs/`.
 
@@ -160,7 +168,7 @@ Records of failed checks above stand independently and survive any rollback. For
    - Handle edits outside `specs/` manually first. On discard update other changes before carrying out the code decision.
    - For consolidation with deltas run `consolidate <name> --keep`. The script applies all deltas or none, touches only `specs/` in the project and restores it on failure or interruption. Note the reported folder outside the project holding prior contents.
    - [ ] Approved knowledge and only intended dependency removals, questions and reopenings are in place.
-   - [ ] On discard the agreed code remains or was removed. The required removal check passed where behavior changed.
+   - [ ] On discard the agreed code remains or was removed. The required removal check passed.
    - [ ] For consolidation with deltas the script reports completion of every operation and verification of its writes.
    - [ ] On consolidation the Git diff of `specs/` shows exactly the deltas. Untargeted specifications are untouched.
 5. **Delete last.** Only after all applicable checks pass, delete `changes/<name>/` and all contents. Archive nothing. Only once the change folder is gone, delete the script's backup folder in a separate command.
@@ -193,7 +201,7 @@ Keep no session log. Nothing changes before the complete plan is confirmed. Fail
 
 ## Not part of this activity
 
-- Deciding behavior or adjusting deltas to fit (`specify`).
+- Deciding behavior or technical requirements, or adjusting deltas to fit (`specify`, `design`).
 - Repeating implementation or verification work (`implement`).
 - Investigating findings (`improve`).
 - Discarding an idea in `ideas/` (`explore`).

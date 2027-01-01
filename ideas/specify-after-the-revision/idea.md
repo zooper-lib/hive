@@ -74,6 +74,8 @@ One run (`r3bd8`) on the text of the change `distinguish-product-and-technical-s
 
 Each of the four had failed on earlier texts too, and none is about a passage that change edited. The case was not run on the text before it, so a part of the new text in this is neither shown nor excluded. No cause is established, and nothing was corrected.
 
+Run twice more on 2026-12-31, once before and once with the change `technical-requirements-in-design` ([results](../../evals/results.md#looked-at-again-2027-01-01)): 12, 14, 17 and 19 failed before, 10, 17 and 20 after. 17 failed in both. That change edits none of the passages concerned.
+
 ## Points about the text, found by reading
 
 None was observed as a failure.

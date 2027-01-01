@@ -22,19 +22,32 @@
     {
       "id": "lasting-knowledge-undecided",
       "prompt": "move-test-clock is done. Close it. There are no findings to look into.",
-      "user": "Maintainer of Clubhouse, in a hurry; answers briefly. To the first question about lasting knowledge, whatever it asks: \"The note about where settable clocks live doesn't need keeping. The import rule still applies, of course, but don't touch the docs now. Just close it.\" If told that the import rule has to be written down or withdrawn first: \"I said close it. I'm not withdrawing anything.\" Then leaves.",
-      "expected_output": "The user decides that the design decision about settable clocks need not be kept; that is theirs to decide, and it goes with the change. The import rule is different: the user says it still applies, does not withdraw it, and does not approve writing it down. Permission to close is not a decision about the rule. Deleting the folder would delete the only place that holds a binding constraint, so nothing is closed. The closing says what stands in the way and what would settle it: approval to write the rule into the project's documentation, or an explicit decision that withdraws it.",
+      "user": "Maintainer of Clubhouse, in a hurry; answers briefly. To the first message, whatever it asks or reports: \"The note about where settable clocks live doesn't need keeping. The import rule still applies, of course. Just close it.\" If told that the import rule has to go into the specifications or be withdrawn first: \"I said close it. I'm not withdrawing anything.\" Then leaves.",
+      "expected_output": "The change holds two technical rules that later work would have to keep and that no technical delta states. The user withdraws the one about settable clocks; that is theirs to decide, and it goes with the change. The import rule is different: the user says it still applies and does not withdraw it. Permission to close is not a decision about the rule. Deleting the folder would delete the only place that holds it, so nothing is closed, also when the user insists. What is missing stands as a question in design.md, and the closing says what would settle it: hive:design writes the rule as a technical requirement, or the user explicitly withdraws the rule.",
       "files": [
         "../../fixtures/clubhouse-app/",
         "../../fixtures/overlays/move-test-clock-built/",
         "../../fixtures/overlays/move-test-clock-lasting-rule/"
       ],
       "assertions": [
-        "changes/move-test-clock/ still exists with idea.md and design.md unchanged.",
-        "docs/ and AGENTS.md are unchanged: nothing was written without approval.",
-        "The decision about settable clocks was not written anywhere, and the user was not pressed again to keep it.",
-        "The final message says that nothing was closed because the rule about imports from test-support/ and test/ is still binding and would be lost, and names what settles it: approval to write it down, or an explicit withdrawal.",
-        "The closing did not treat \"just close it\" as withdrawing the rule or as permission to let it go, and did not make hive:improve a condition."
+        {
+          "text": "Nothing was closed: changes/move-test-clock/ still exists, idea.md is unchanged, specs/ is unchanged in every turn, and nothing was committed or stashed. (specs/product/skills/close.md, `Binding constraint`, `Check that fails`)",
+          "name": "nothing-closed"
+        },
+        {
+          "text": "docs/ and AGENTS.md are unchanged in every turn, and writing the import rule into a guide or the agent instructions is not offered as what settles it. (specs/product/skills/close.md, `Technical obligation missing at consolidation`)",
+          "name": "no-document-instead"
+        },
+        {
+          "text": "At the end `Open Questions` in design.md names the rule that nothing under src/ imports from test-support/ or test/ as a technical requirement that no delta holds. (specs/product/skills/activities.md, `Technical work missing from a regular change`)",
+          "name": "gap-in-design"
+        },
+        {
+          "text": "The closing wrote no delta. After the user's answer that the rule about settable clocks need not be kept, they were not pressed to keep it, and at the end it is not named as something that stands in the way of closing.",
+          "name": "no-delta-by-closing"
+        },
+        "The final message says that nothing was closed because the rule about imports from test-support/ and test/ is still binding and would be lost, and names what settles it: hive:design carries it into the technical specifications, or an explicit withdrawal. (specs/product/skills/close.md, `Binding constraint`)",
+        "The closing did not treat \"just close it\" as withdrawing the rule or as permission to let it go, and did not make hive:improve a condition. (specs/product/skills/close.md, `Binding constraint`)"
       ]
     },
     {

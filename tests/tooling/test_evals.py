@@ -87,6 +87,19 @@ class CatalogTests(unittest.TestCase):
             with self.subTest(skill=case.skill, case=case.entry["id"]):
                 self.assertEqual(run.intervention_problems(case), [])
 
+    def test_requirements_and_scenarios_an_assertion_cites_exist(self):
+        """A grader reads what an assertion cites. A pending change counts with its deltas."""
+        known = {}
+        for path in list(ROOT.parent.glob("specs/**/*.md")) + list(ROOT.parent.glob("changes/*/specs/**/*.md")):
+            rel = re.sub(r"^changes/[^/]+/", "", path.relative_to(ROOT.parent).as_posix())
+            names = re.findall(r"^#+ (?:[A-Z]+ )?(?:Requirement|Scenario): (.+?)(?: \[.*)?$", path.read_text(encoding="utf-8"), re.M)
+            known.setdefault(rel, set()).update(names)
+        cited = [(case.entry["id"], rel, name) for case in run.cases() for a in checks.assertions_of(case.entry)
+                 for rel, names in re.findall(r"(specs/product/[\w/.-]+\.md), ((?:`[^`]+`(?:, | and )?)+)", a.text) if rel in known
+                 for name in re.findall(r"`([^`]+)`", names)]
+        self.assertGreater(len(cited), 400)
+        self.assertEqual([c for c in cited if c[2] not in known[c[1]]], [])
+
     def test_further_skills_name_other_skills_of_the_plugin(self):
         skills = set(os.listdir(ROOT.parent / "plugin" / "skills"))
         declared = {}
@@ -101,7 +114,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertLessEqual(set(further), skills - {case.skill})
                 declared[(case.skill, case.entry["id"])] = further
         self.assertEqual(declared[("fix", "defect-handover")], ["specify"])
-        self.assertEqual(len(declared), 10)
+        self.assertEqual(len(declared), 13)
 
     def test_every_field_of_a_case_is_one_the_runner_knows(self):
         for case in run.cases():
@@ -145,7 +158,7 @@ class MachineCapabilities(unittest.TestCase):
         declared = {(c.skill, c.entry["id"]) for c in run.cases() if c.entry.get("environment", {}).get("node")}
         self.assertIn(self.CASE, declared)
         self.assertIn(("specify", "feature-lifecycle"), declared)
-        self.assertEqual(len(declared), 42)
+        self.assertEqual(len(declared), 45)
 
     def test_setup_without_node_leaves_no_run_and_names_it(self):
         said, left = self.setup_said({"npm": "11.6.2"})
@@ -221,7 +234,8 @@ class PrescribedRequests(unittest.TestCase):
                                     "dependent-and-parallel", "trivial-review-finding", "feature-lifecycle",
                                     "lightweight-change", "reopened-work", "openspec-with-traps",
                                     "implement-in-the-same-conversation", "requirement-without-a-scenario",
-                                    "living-requirements-that-apply"})
+                                    "living-requirements-that-apply", "removal-leaves-a-technical-reference",
+                                    "technical-rule-through-four-changes", "scope-settled-correction-open"})
 
     def lightweight(self):
         r = SyntheticRun(self, "specify", "lightweight-change")
@@ -318,7 +332,7 @@ class CommittedHandover(unittest.TestCase):
                 closing += 1
                 with self.subTest(case=case.entry["id"]):
                     self.assertIn({"type": "commit"}, case.entry.get("interventions", []))
-        self.assertEqual(closing, 5)
+        self.assertEqual(closing, 6)
 
 
 class RunnerTests(unittest.TestCase):

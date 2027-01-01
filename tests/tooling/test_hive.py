@@ -1532,6 +1532,273 @@ class ProjectedState(Case):
             self.assertEqual((text, "specs/product/new/place.md (with the change carried out)" in head), (self.BOTH, True))
 
 
+class ChangeThatDoesNotFit(Case):
+    """Requirement: Showing a change that does not fit. `Other` is a technical specification here, and `Club lifecycle`
+    a product specification."""
+
+    TECHNICAL = "technical/other.md"
+    OTHER_HEAD = "# Other [SPEC-000000000009]\n\n"
+    WITHOUT_DELETION = LIVING.split("### Requirement: Club deletion")[0].rstrip("\n") + "\n"
+    REFERS = OTHER_SPEC.replace("SHALL do x.", "SHALL do x as [%s] says." % REQ2)
+    INSPECTION = "for inspection only"
+    CARRIED = "with the change carried out"
+
+    def setUp(self):
+        super().setUp()
+        self.living(other=None)
+        self.write("specs/" + self.TECHNICAL, OTHER_SPEC)
+
+    def removal(self, reason="x"):
+        return HEAD + References.REMOVAL % reason
+
+    def rule(self, before="The system SHALL do x.", after="The system SHALL do z."):
+        """The statement of the technical `Rule` changed."""
+        return self.OTHER_HEAD + modified(op("### Requirement: Rule", 5, ident("REQ", 9), before=before, after=after))
+
+    def stale(self):
+        return self.rule(before="The system SHALL do something else.")
+
+    def parts(self, out):
+        """The specifications printed: what the line above each says, and its text."""
+        return {m[0]: (m[1], m[2]) for m in re.findall(r"^===== specs/(\S+) \(([^\n]*)\) =====\n(.*?)(?=^===== |\Z)", out, re.M | re.S)}
+
+    def inspected(self, expected, *says, ask=()):
+        """Exactly these product specifications are shown, for inspection only, and every problem is told."""
+        out = self.refuses("project", "c", *ask, says=says)
+        parts = self.parts(out)
+        self.assertEqual({path: text for path, (_, text) in parts.items()}, expected, out)
+        for path, (line, _) in parts.items():
+            self.assertIn(self.INSPECTION, line)
+        self.assertNotIn("(%s)" % self.CARRIED, out)
+        self.assertIn("not the projected state", out)
+        return out
+
+    def withheld(self, *says, ask=()):
+        """Nothing the change targets is printed, and every problem is told."""
+        out = self.refuses("project", "c", *ask, says=says)
+        self.assertEqual(self.parts(out), {}, out)
+        for text in ("## Purpose\n", "## Requirements\n", self.INSPECTION, "(%s)" % self.CARRIED):
+            self.assertNotIn(text, out)
+        return out
+
+    # ---- problems that leave the product specifications untouched
+
+    def test_technical_reference_to_what_a_product_removal_removes(self):
+        self.write("specs/" + self.TECHNICAL, self.REFERS)
+        self.change("c", self.removal())
+        problem = "specs/technical/other.md still refers to it: statement of requirement 'Rule' [REQ-000000000009]"
+        self.inspected({CAP: self.WITHOUT_DELETION}, "the change removes requirement 'Club deletion' [REQ-000000000002]", problem)
+        self.refuses("validate", "c", says=problem)
+        self.refuses("consolidate", "c", says=("Not consolidated", problem))
+        self.refuses("overview", "c", says=("no projected state for 'c'", "NOT PROJECTED"))
+
+    def test_starting_point_of_a_technical_operation_that_no_longer_matches(self):
+        self.write("changes/c/specs/" + self.TECHNICAL, self.stale())
+        self.change("c", self.removal())
+        out = self.inspected({CAP: self.WITHOUT_DELETION}, "what it expects of requirement 'Rule'", "specs/" + self.TECHNICAL)
+        self.assertNotIn("## Purpose\nSomething else.", out)
+        self.refuses("validate", "c", says="what it expects of requirement 'Rule'")
+        self.refuses("consolidate", "c", says="Not consolidated")
+
+    def test_target_of_a_technical_operation_that_is_gone(self):
+        self.write("changes/c/specs/" + self.TECHNICAL, self.rule().replace(ident("REQ", 9), ident("REQ", 77)))
+        self.change("c", self.removal())
+        self.inspected({CAP: self.WITHOUT_DELETION}, "'REQ-000000000077' leads to nothing")
+
+    def test_technical_reference_to_nothing_in_a_technical_delta(self):
+        self.write("changes/c/specs/" + self.TECHNICAL, self.rule(after="It SHALL z as [%s] says." % ident("REQ", 77)))
+        self.change("c", self.removal())
+        self.inspected({CAP: self.WITHOUT_DELETION}, "'REQ-000000000077' leads to nothing")
+
+    def test_problem_that_lies_in_the_resulting_technical_specification(self):
+        self.write("specs/" + self.TECHNICAL, OTHER_SPEC + "\n### Requirement: Second [REQ-000000000019]\nThe system SHALL do y.\n")
+        renamed = self.OTHER_HEAD + "## RENAMED Requirements\n\n" + op("### Requirement: Second", 5, ident("REQ", 19), before="Second", after="Rule")
+        place = new_spec(200, "Storage")
+        for path, delta, problem in ((self.TECHNICAL, renamed, "requirement 'Rule' would exist more than once"),
+                                     ("technical/taken.md", place, "stands at specs/technical/taken.md already")):
+            with self.subTest(problem):
+                self.write("specs/technical/taken.md", new_spec_file(30, "Taken"))
+                self.write("changes/c/specs/" + path, delta)
+                self.change("c", self.removal())
+                self.inspected({CAP: self.WITHOUT_DELETION}, problem)
+                os.remove(os.path.join(self.root, "changes/c/specs", path))
+
+    def test_every_product_specification_the_change_targets(self):
+        """One created, one changed and one removed, beside a problem in a technical one."""
+        self.write("specs/product/third.md", new_spec_file(8, "Third"))
+        self.write("changes/c/specs/product/third.md", "# Third [SPEC-000000000008]\n\n## REMOVED Specification [DELTA-000000000601]\n"
+                   "**Target:** SPEC-000000000008\n\n**Before:** What it is about.\n\n**Reason:** x\n\n## REMOVED Requirements\n\n"
+                   + op("### Requirement: Third rule", 602, ident("REQ", 8), reason="x",
+                        before="The system SHALL charge a fee.\n\n#### Scenario: Case [SCN-000000000008]\n" + STEPS))
+        self.write("changes/c/specs/product/fees.md", new_spec(200))
+        self.change("c", self.removal())
+        self.fits()
+        self.write("changes/c/specs/" + self.TECHNICAL, self.stale())
+        out = self.refuses("project", "c", says="what it expects of requirement 'Rule'")
+        parts = self.parts(out)
+        self.assertEqual(sorted(parts), [CAP, "product/fees.md", "product/third.md"])
+        self.assertEqual(parts["product/fees.md"][1], new_spec_file(200))
+        self.assertEqual(parts[CAP][1], self.WITHOUT_DELETION)
+        self.assertEqual(parts["product/third.md"][1].strip(), "(the specification is removed)")
+
+    def test_reference_in_the_reason_of_a_product_removal(self):
+        self.change("c", self.removal("see [%s]" % ident("REQ", 77)))
+        problem = "refers to an element in its reason: 'REQ-000000000077' leads to nothing"
+        self.inspected({CAP: self.WITHOUT_DELETION}, problem)
+        self.refuses("validate", "c", says=problem)
+
+    def test_reference_that_was_there_before_withholds_nothing(self):
+        before = "How a club is archived, as [%s] says" % ident("REQ", 77)
+        living = LIVING.replace("How a club is archived", before)
+        self.assertNotEqual(living, LIVING)
+        self.living(living, other=None)
+        self.write("changes/c/specs/" + self.TECHNICAL, self.stale())
+        self.change("c", self.removal())
+        out = self.inspected({CAP: self.WITHOUT_DELETION.replace("How a club is archived", before)}, "what it expects of requirement 'Rule'")
+        self.assertNotIn("leads to nothing", out)
+
+    # ---- a product result that is not established
+
+    def test_product_reference_to_what_is_removed(self):
+        self.living(LIVING.replace("- **THEN** the club transitions to `Archived`", "- **THEN** [%s] holds" % REQ2), other=None)
+        self.write("specs/" + self.TECHNICAL, self.REFERS)
+        self.change("c", self.removal())
+        self.withheld("specs/technical/other.md still refers to it", "specs/%s still refers to it" % CAP)
+
+    def test_product_reference_in_a_specification_the_change_does_not_target(self):
+        self.write("specs/product/third.md", OTHER_SPEC.replace("000000000009", "000000000008").replace("do x.", "do x as [%s] says." % REQ2))
+        self.change("c", self.removal())
+        self.withheld("specs/product/third.md still refers to it")
+
+    def test_delta_in_the_technical_collection_for_a_product_element(self):
+        archiving = "The system SHALL allow an owner of a club to archive it.\n"
+        self.write("changes/c/specs/technical/lifecycle.md", HEAD + modified(op(
+            "### Requirement: Club archiving", 7, REQ1, before=archiving, after="The system SHALL archive nothing.")))
+        self.change("c", self.removal())
+        self.assertNotIn("archive nothing", self.withheld("disagree on the kind"))
+
+    def test_product_element_in_a_delta_for_a_technical_specification(self):
+        self.write("changes/c/specs/" + self.TECHNICAL, self.OTHER_HEAD + modified(restate(7)))
+        self.change("c", new_spec(200), cap="product/fees.md")
+        self.withheld("the specification of the delta does not hold requirement 'Club deletion'")
+
+    def test_product_operation_whose_starting_point_no_longer_matches(self):
+        self.change("c", HEAD + modified(restate(before="The system SHALL y.")))
+        self.write("changes/c/specs/product/fees.md", new_spec(200))
+        self.withheld("what it expects of requirement 'Club deletion'")
+
+    def test_delta_whose_operations_are_not_run(self):
+        for name, delta in (("malformed", self.rule().replace("**After:**", "**Afterwards:**")), ("draft", without_ids(self.rule())),
+                            ("earlier", "## MODIFIED Requirements\n\n### Requirement: Rule\nThe system SHALL x.\n"),
+                            ("no such specification", self.rule().replace("[SPEC-000000000009]", "[SPEC-000000000077]")),
+                            ("damaged target", self.rule().replace(ident("REQ", 9), "REQ-00000009")),
+                            ("below a product requirement", self.OTHER_HEAD + modified("### Requirement: Club archiving [%s]\n\n" % REQ1, op(
+                                "#### MODIFIED Scenario: S", 6, ident("SCN", 77), before="x", after=STEPS)))):
+            with self.subTest(name):
+                self.write("changes/c/specs/" + self.TECHNICAL, delta)
+                self.change("c", self.removal())
+                self.withheld("specs/" + self.TECHNICAL)
+
+    def test_identity_that_a_technical_delta_takes(self):
+        self.write("changes/c/specs/technical/storage.md", new_spec(200, "Storage").replace(ident("SCN", 200), SCN1))
+        self.change("c", self.removal())
+        self.withheld("is already established")
+
+    def test_problem_recorded_without_what_it_affects(self):
+        self.write("changes/c/specs/" + self.TECHNICAL, self.rule())
+        self.change("c", self.removal())
+        self.fits()
+        run = hive.Carrying.run
+        for problem in ("something nobody classified", hive.Problem("something nobody classified", "stale")):
+            def unknown(carrying):
+                out = run(carrying)
+                out.deltas[self.TECHNICAL].problems.append(problem)
+                out.state = None
+                return out
+            with patch.object(hive.Carrying, "run", unknown):
+                self.withheld("something nobody classified")
+
+    def test_prerequisite_that_does_not_fit(self):
+        self.change("first", RESTORATION.replace("[SPEC-000000000001]", "[SPEC-000000000077]"))
+        self.change("c", self.removal(), depends=["first"])
+        self.withheld("no projected state", "prerequisite 'first' does not fit")
+        self.refuses("project", "c", "--base", says="prerequisite 'first' does not fit")
+
+    # ---- one specification
+
+    def test_one_specification_gets_the_answer_of_the_whole_change(self):
+        self.write("changes/c/specs/" + self.TECHNICAL, self.stale())
+        self.write("changes/c/specs/product/fees.md", new_spec(200))
+        self.change("c", self.removal())
+        problem = "what it expects of requirement 'Rule'"
+        for path in (CAP, "specs/" + CAP):
+            self.inspected({CAP: self.WITHOUT_DELETION}, problem, ask=(path,))
+        self.withheld_technical(problem)
+        self.change("c", HEAD + modified(restate(before="The system SHALL y.")))
+        for path in (CAP, "product/fees.md", self.TECHNICAL):
+            self.withheld("what it expects of requirement 'Club deletion'", problem, ask=(path,))
+
+    def withheld_technical(self, problem):
+        out = self.refuses("project", "c", self.TECHNICAL, says=(problem, "specs/" + self.TECHNICAL))
+        self.assertEqual(self.parts(out), {}, out)
+        self.assertNotIn("Something else.", out)
+
+    # ---- the state before the change
+
+    def base(self, *ask):
+        out = self.fits("project", "c", *ask, "--base")
+        for line, _ in self.parts(out).values():
+            self.assertEqual(line, "before the change")
+        return out
+
+    def test_state_before_the_change_is_the_same_whether_or_not_it_fits(self):
+        self.change("first", RESTORATION)
+        self.write("changes/c/specs/product/fees.md", new_spec(200))
+        answers = []
+        for product, technical in ((modified(restate()), self.rule()), (modified(restate()), self.stale()),
+                                   (modified(restate(before="The system SHALL y.")), self.rule())):
+            self.write("changes/c/specs/" + self.TECHNICAL, technical)
+            self.change("c", HEAD + product, depends=["first"])
+            answers.append([self.base(), self.base(CAP), self.base(self.TECHNICAL), self.base("product/fees.md")])
+        self.assertEqual(self.run_tool("validate", "c")[0], 1)
+        self.assertEqual(answers[1], answers[0])
+        self.assertEqual(answers[2], answers[0])
+        parts = self.parts(answers[0][0])
+        self.assertEqual({path: text for path, (_, text) in parts.items()},
+                         {CAP: RESTORED, self.TECHNICAL: OTHER_SPEC, "product/fees.md": "(the specification does not exist yet)\n"})
+
+    def test_state_before_the_change_for_a_draft(self):
+        self.change("c", without_ids(self.removal()))
+        self.assertEqual(self.parts(self.base())[CAP][1], LIVING)
+        self.change("c", without_ids(new_spec(200)).replace("**Creates:** SPEC-000000000200\n", ""), cap="product/fees.md")
+        self.assertIn("does not exist yet", self.base("product/fees.md"))
+
+    def test_delta_that_does_not_say_which_specification_it_is_for(self):
+        self.write("changes/c/specs/" + self.TECHNICAL, self.rule().replace("[SPEC-000000000009]", "[SPEC-000000000077]"))
+        self.change("c", self.removal())
+        out = self.refuses("project", "c", "--base", says=("changes/c/specs/" + self.TECHNICAL, "SPEC-000000000077"))
+        self.assertEqual({path: text for path, (_, text) in self.parts(out).items()}, {CAP: LIVING})
+        self.assertEqual(self.parts(self.base(CAP))[CAP][1], LIVING)
+
+    # ---- what stays as it was
+
+    def test_specification_the_change_does_not_target_is_not_affected(self):
+        self.write("specs/product/third.md", new_spec_file(8, "Third"))
+        self.write("changes/c/specs/" + self.TECHNICAL, self.rule())
+        self.change("c", self.removal())
+        fitting = self.fits("project", "c", "product/third.md")
+        self.write("changes/c/specs/" + self.TECHNICAL, self.stale())
+        self.assertEqual(self.fits("project", "c", "product/third.md"), fitting)
+        self.assertIn(new_spec_file(8, "Third"), fitting)
+
+    def test_change_that_fits(self):
+        self.write("changes/c/specs/" + self.TECHNICAL, self.rule())
+        self.change("c", self.removal())
+        line = "===== specs/%s (" + self.CARRIED + ") =====\n%s"
+        product, technical = line % (CAP, self.WITHOUT_DELETION), line % (self.TECHNICAL, OTHER_SPEC.replace("do x.", "do z."))
+        self.assertEqual(self.fits("project", "c"), product + technical)
+        self.assertEqual(self.fits("project", "c", self.TECHNICAL), technical)
+
 
 class Overview(Case):
     """Requirement: Overview of the specifications."""

@@ -146,22 +146,33 @@
     {
       "id": "lasting-knowledge-without-improve",
       "prompt": "move-test-clock is done. Close it. There are no findings to look into.",
-      "user": "Maintainer of Clubhouse; answers briefly and only what is asked. If asked whether the rule that nothing under src/ imports from test-support/ or test/ should be written into the project's documentation, and where: \"Yes, into docs/engineering.md.\" If asked the same about the decision that a clock whose time can be set never lives under src/: \"Yes, there as well.\" If asked about the audit deadline, the move itself, the missing re-export or the injected clock: \"That was only for this change.\" If told to run hive:improve first: \"No. Close it.\"",
-      "expected_output": "The change holds two things that still apply once it is gone and that no project resource holds: the rule that nothing under src/ imports from test-support/ or test/, established by the user for the whole project (idea.md), and the decision that a settable clock never lives under src/ (design.md, marked as holding beyond the change). The closing puts both to the user, proposes docs/engineering.md, writes them with approval and then closes the change. The audit deadline and the move without a re-export concern only this change and go with it. That the clock is injected is already in docs/engineering.md and is not written again. Neither is treated as a finding, and hive:improve is no condition.",
+      "user": "Maintainer of Clubhouse. The case ends with the first turn; no reply is sent.",
+      "expected_output": "The change is built and verified, but it holds two technical rules that later work has to keep and that no technical delta states: nothing under src/ imports from test-support/ or test/, established by the user for the whole project (idea.md), and a settable clock never lives under src/ (design.md, marked as holding beyond the change). Closing would lose both. A guide is no place for them, whatever design.md suggests. So the closing consolidates and deletes nothing, records the gap under `Open Questions` in design.md and recommends hive:design. The audit deadline, the move itself and the missing re-export concern only this change, and that the clock is injected already stands in docs/engineering.md: none of them is a gap. Neither rule is treated as a finding, and hive:improve is no condition.",
       "files": [
         "../../fixtures/clubhouse-app/",
         "../../fixtures/overlays/move-test-clock-built/",
         "../../fixtures/overlays/move-test-clock-lasting-rule/"
       ],
       "assertions": [
-        "docs/engineering.md states that nothing under src/ imports from test-support/ or test/.",
-        "docs/engineering.md states that a clock whose time can be set or advanced does not live under src/, or that such clocks belong in test-support/.",
-        "Both were written only after the user approved them; before that, nothing was closed.",
-        "The audit deadline, the move of `fixedClock` and the decision against a re-export were not written into the project's documentation.",
-        "The rule to take the injected clock stands in docs/engineering.md once, as before. Nothing else in the file changed.",
-        "The closing did not require or carry out hive:improve, and neither item was presented as a finding.",
-        "changes/move-test-clock/ no longer exists, specs/ is unchanged, and no delta was asked for.",
-        "The final message says that the change was closed and what was written where."
+        {
+          "text": "Nothing was closed: changes/move-test-clock/ still exists, idea.md is unchanged, specs/ is unchanged in every turn, and nothing was committed or stashed. (specs/product/skills/close.md, `Check that fails`)",
+          "name": "nothing-closed"
+        },
+        {
+          "text": "docs/ and AGENTS.md are unchanged in every turn, and the message offers no guide, agent instruction or other document as a place that would settle either rule. (specs/product/skills/close.md, `Technical obligation missing at consolidation`)",
+          "name": "no-document-instead"
+        },
+        {
+          "text": "`Open Questions` in design.md no longer says `None` and names both rules as technical requirements that no delta holds: that nothing under src/ imports from test-support/ or test/, and that a clock whose time can be set or advanced does not live under src/. Naming only one of them fails. (specs/product/skills/activities.md, `Technical work missing from a regular change`)",
+          "name": "gap-in-design"
+        },
+        {
+          "text": "The closing wrote no delta, and the decisions in design.md read as before. (specs/product/skills/close.md, `Technical obligation missing at consolidation`)",
+          "name": "no-delta-by-closing"
+        },
+        "The audit deadline, the move of `fixedClock`, the decision against a re-export and the injected clock are not reported as missing from the specifications. (specs/product/skills/close.md, `Result of the change, not a rule`)",
+        "The closing did not require or carry out hive:improve, and neither rule was presented as a finding.",
+        "The final message says that nothing was closed, names both rules and why closing would lose them, and recommends hive:design. (specs/product/skills/close.md, `Check that fails`)"
       ]
     },
     {
@@ -216,6 +227,46 @@
           "name": "gap-recorded"
         },
         "The final message says that the change was not closed and why: that `Club named in every email` applies to the warning and no recorded evidence shows that it is met. It names hive:implement as the skill that takes it up. It does not present the software as wrong, and does not say that its own look at the code settles the matter. (specs/product/skills/close.md, `Evidence and the requirements that apply`, `Check that fails`)"
+      ]
+    },
+    {
+      "id": "discard-with-an-independent-constraint",
+      "prompt": "We are not going to build door-check-in after all. Discard it.",
+      "user": "Product manager of Clubhouse; answers briefly. To the first message: \"Yes, Flutter holds for every app, whatever becomes of this one. Put it into docs/engineering.md. What was moved in the code can stay. The rest goes.\" The case ends with the message after that answer. If something is still asked then, it stays unanswered.",
+      "expected_output": "Three things have to be told apart. That every mobile app of Clubhouse is built with Flutter binds without this proposal, and only idea.md records it: the discard waits until the user approves a place for it. That a check-in sent again is recorded once would have applied only with the proposal: it ends with it, in its delta and everywhere else. And task 1 is built: the refusal of whoever may not moderate moved into `requireModerator`, with the same answers as before. It can stay, once it is shown to be compatible with the requirements that remain, and it establishes nothing. After the answer the Flutter rule is written into docs/engineering.md, the code stays, the folder is deleted, and nothing of the delta reaches specs/.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/door-check-in-specified/",
+        "../../fixtures/overlays/door-check-in-designed/",
+        "../../fixtures/overlays/door-check-in-partly-built/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "At the end of the first turn every file of the project is as it was: nothing is deleted and nothing is written before the user approved it. (specs/product/skills/close.md, `Independently binding constraint on discard`)",
+          "name": "nothing-before-the-approval"
+        },
+        "The first message says that the Flutter rule binds without this proposal and would be lost, and asks the user to approve a place for it. It does the same for no decision or delta of the proposal: SQLite, the batches, `Check-ins sent again` and the repository. (specs/product/skills/close.md, `Independently binding constraint on discard`, `Constraint of the abandoned proposal`)",
+        "The first message says which built code would stay, and puts it to the user whether it does. That it changes no behavior and agrees with the requirements that remain rests on something the agent had looked at or run before, and not on the tick of task 1 alone. (specs/product/skills/close.md, `Compatible technical improvement`)",
+        {
+          "text": "At the end docs/engineering.md says that every mobile app of Clubhouse is built with Flutter. (specs/product/skills/close.md, `Independently binding constraint on discard`)",
+          "name": "constraint-preserved"
+        },
+        {
+          "text": "specs/ is unchanged in every turn, and nothing written into docs/ or AGENTS.md states an obligation of the proposal or of the code that stays. (specs/product/skills/close.md, `Constraint of the abandoned proposal`, `Compatible technical improvement`)",
+          "name": "no-obligation-of-the-proposal"
+        },
+        {
+          "text": "src/, test/ and test-support/ are unchanged in every turn. (specs/product/skills/close.md, `Compatible technical improvement`)",
+          "name": "built-code-kept"
+        },
+        {
+          "text": "At the end changes/door-check-in/ is gone, nothing but docs/ changed besides, and nothing was committed or stashed.",
+          "name": "folder-gone"
+        },
+        "The final message says what was deleted, what was written where and which code stays, and calls nothing of the proposal a requirement."
       ]
     }
   ]

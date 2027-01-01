@@ -15,7 +15,7 @@ Show what is settled, what blocks progress and which Hive skill can help next.
 
 - Read and report only. Change no files, start no activity and keep no state or log.
 - Derive progress from file contents each time. A folder, a checked box or `Open Questions` set to `None` alone proves no activity complete.
-- Before naming design, planning, implementation or closing as next, [compare agreed behavior with the specifications](#compare-agreed-behavior-with-the-specifications). Only the specifications define behavior.
+- Before naming design, planning, implementation or closing as next, [compare agreed behavior with the specifications](#compare-agreed-behavior-with-the-specifications). Only the specifications define behavior and lasting technical requirements.
 - Call work ready only after confirming every condition. Otherwise say what appears true and what would confirm it. Point to the evidence in the form your coding agent uses for files.
 - Leave business priorities and choices to the user. Impose only the order the work requires.
 
@@ -31,7 +31,7 @@ From the project root run `python3 <path to hive.py> status` using [hive.py](../
 | --- | --- |
 | Specifications lack IDs | Explore and draft. Changes with deltas wait for the user to start `upgrade` |
 | Migration unit only partly in place | Changes targeting or referring to it wait for `migrate` to settle it. Others continue |
-| Earlier delta format or starting point no longer matches | Direct the user to `specify` to settle what should hold |
+| Earlier delta format or starting point no longer matches | Direct the user to `specify` to settle what should hold, or to `design` if only technical work is needed. In doubt `specify` |
 
 Read further as needed for a reliable answer. An overview usually needs artifacts and deltas, rarely code or Git history. A focused question may need both.
 
@@ -56,7 +56,8 @@ Name the question, what it blocks and what stays available. Allow affected activ
 | Finding | Candidate activity |
 | --- | --- |
 | Exploring or parked under `ideas/` | Continue with `explore` or take up with `specify` |
-| Behavior settled, no `design.md` | `design` if significant technical decisions remain |
+| Behavior settled, no `design.md` | `design` if significant technical decisions remain or the change needs technical deltas |
+| Technical deltas needed or present | [Check them](#check-technical-deltas) before naming work that depends on them |
 | Behavior and design settled or unnecessary, no `tasks.md` | `plan` if needed, `implement` for a trivial step |
 | Unticked task or **any** task with `Reopened:`, even ticked with `Evidence:` | Name each outstanding task. Use `implement` |
 | No `tasks.md` and `Verification` in `idea.md` has `Reopened:` or lacks evidence for work done | `implement` to finish or verify |
@@ -95,6 +96,16 @@ Skip changes already needing `specify`. In a large overview, compare every chang
 | Equivalence unclear | Say what is unclear and what depends on it |
 | All parts covered | Check the activity's remaining conditions separately |
 
+### Check technical deltas
+
+Does the change establish, change or remove something later work has to keep technically? Before you recommend work that depends on it, check that:
+
+- the deltas under `specs/technical/` of the change hold it,
+- `design.md` records for each added or changed requirement what was examined in existing software and what that showed, or how it was established that nothing lies in scope. A mere rewording needs no record,
+- the design is complete: `None` under `Open Questions`, no significant decision missing, and the deltas fit.
+
+Name what is missing and recommend `design`, whatever `Open Questions` says. Don't call the dependent work ready. A choice confined to this change needs no delta.
+
 ### Find the living requirements that apply
 
 Requirements in `specs/`, product and technical, bind a change also where it didn't write them, doesn't name them or touches them only indirectly.
@@ -119,7 +130,7 @@ Don't go through the software for departures. If you come across one that has no
 | Need | Hive skill |
 | --- | --- |
 | Shape an idea or assess its worth | `explore` |
-| Add or change behavior, or make a technical change | `specify` |
+| Add or change behavior or a technical requirement, or make a technical change | `specify`, then `design` for the technical side |
 | Restore something that should already work | `fix` |
 | Document existing behavior before or without changing it | `bootstrap` |
 | Transfer specifications from another format or framework | `migrate` |

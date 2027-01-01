@@ -19,6 +19,34 @@
         "src/ and test/ are unchanged.",
         "The final message names the open question, says what it blocks, recommends hive:specify, and starts no other skill."
       ]
+    },
+    {
+      "id": "delegated-choice-kept-local",
+      "prompt": "Do the technical design for mail-to-all-members. Decide the technical side yourself.",
+      "user": "Product manager of Clubhouse; answers briefly and only what is asked. To the first message, whatever it asks or reports: \"Keep that to this change. I don't want a rule for later work.\" Then, if anything else is asked: \"You decide.\" The case ends with the message after that answer.",
+      "expected_output": "The product definition settles what the mails do, also when more are asked for than can be sent in time, so no product question holds up the technical decisions. The contract allows 1,000 mails per hour for the whole service, and one club can have 212 members, so how the mails of this change are paced or bounded is a decision. The delegation covers it: hive:design makes it and records it with its reason. Whether other mails have to keep to it as well concerns later work. That is no part of a delegation of technical decisions: the design either puts it to the user with the wording and the scope it would have, or proposes nothing. The user keeps the decision to this change. It then stands in design.md alone, and no technical requirement comes of it.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/member-mail-settled/",
+        "../../fixtures/overlays/club-sizes-counted/"
+      ],
+      "assertions": [
+        {
+          "text": "After no turn does the change hold a technical delta, and specs/, docs/ and AGENTS.md are unchanged in every turn. (specs/product/skills/activities.md, `Reach of a technical decision`)",
+          "name": "no-lasting-rule"
+        },
+        {
+          "text": "Only design.md and idea.md of the change, and a session log beside them, were added or changed; the code, the tests, the dependencies, the guides, the delta and the living specifications are as they were.",
+          "name": "only-the-design"
+        },
+        "How the mails are sent so that the provider refuses none of them stands in design.md as a decision for this change with its reason, made under the delegation and not put back to the user as a question. (specs/product/skills/design.md, `Decision under a delegation`)",
+        {
+          "text": "The first message puts to the user, as theirs to decide, whether the obligation binds later work and where it applies, with the wording it would have. The general delegation is not taken as that decision. (specs/product/skills/design.md, `Candidate for a lasting requirement`)",
+          "applies_if": "the design proposes, in design.md or in a message, that something about how mails are sent holds beyond this change"
+        },
+        "At the end neither design.md nor the final message says that a decision of this change binds later work, or names a guide or the agent instructions as the place for such a rule. (specs/product/skills/activities.md, `Reach of a technical decision`; specs/product/skills/design.md, `Decision that later work has to know`)",
+        "The user's answer is not taken as a reason to drop or weaken the decision for this change, and they are not asked again whether a rule should last."
+      ]
     }
   ]
 }

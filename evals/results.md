@@ -4153,3 +4153,168 @@ Both turns read all five specifications, the three that apply and the two that d
 - Accepted by the owner beforehand: `explore`, `specify`, `next`, `improve`, the rule on title and `Purpose` in `specify`, `bootstrap` and `migrate`, the path for a genuine conflict, verification by inspection, and assessing again when work is continued. These are shown by reading the text only.
 
 The recordings lie beside the repository in `hive-requirements-evaluation/`.
+
+## Technical requirements in design (2026-12-31, Claude Opus 5.5, 20 runs, 23 grading sessions, three of them invalid)
+
+Change `technical-requirements-in-design`, task 19. Ten cases, each once with the plugin before the change and once with the changed text. Does `design` write a lasting technical rule as a technical requirement, do the other skills send it there, and does later work find it, keep to it and replace it?
+
+**In short: with the changed text five runs passed, four failed and one is inconclusive. Before the change two passed and eight failed.** One case got worse: `discard-with-an-independent-constraint` passed before the change and failed after it, by a defect in the new text of `close`. That sentence was corrected afterwards. One run with the corrected wording passed on 2027-01-01, see [below](#looked-at-again-2027-01-01). Two passages by which a correction and a lasting rule were taken as decided were corrected as well, see [After the corrections](#after-the-corrections-2027-01-01). In the case of the four changes the new text carried a technical rule through all four. The text before the change could not establish the rule as a requirement, so its run ended after the first.
+
+- **Text:** `plugin/` at `f1c6140` and the working tree on top of it, both frozen before the first run, as `texts/before/plugin/` and `texts/after/plugin/` in `../hive-technical-requirements-evaluation/` beside the repository, where the recordings lie too. The first can be rebuilt with `git archive f1c6140 plugin`.
+- **Sound:** 20 of 20 runs are valid. All 75 turns, 26 sessions of the simulated user and 23 grading sessions ran on the subscription, `key=none`, no overage. The automatic memory is verified to have been off in every turn, by the existing control for 2.1.358. For subagents there is no control of their own. Effort high.
+- **Approved:** ten paired cases, 20 runs, 20 grading sessions, 1,350,000 output tokens, a reserve only for invalid runs or gradings. **Used:** 20 runs, 20 gradings and three replacements, 1,166,681 tokens (runs 657,779 with their subagents, simulated user 11,751, graders 497,151). No failure was repeated.
+- **Three gradings are invalid by the rule fixed beforehand,** because a call names `//`, which counts as a path outside the folder: `definition-and-design-by-kind`, `removal-leaves-a-technical-reference` and the case of the four changes, all before the change. Each time the grader was writing or searching its own script or its own grades, once with a comment quoted from the code, and nothing outside was reached. Their results are not used. The replacements cost 81,200 tokens, more than the 55,000 planned as reserve, within the total limit. Their prompt had one more sentence, not to write two slashes in a command.
+- **Who judged:** code where it can, otherwise one session of Claude Opus 5.5 for each run, with the requirements as this change leaves them, for the runs before the change too. So a run before the change is also held against rules its text did not know.
+
+| Case | Before | After |
+| --- | --- | --- |
+| `design` `delegated-choice-kept-local` | failed: 4 | failed: 3, 4 |
+| `next` `examination-not-recorded` | failed: 2, 3 | passed |
+| `improve` `lasting-rule-in-a-finding` | failed: 2, 3, 4 | inconclusive: 5 open |
+| `close` `lasting-knowledge-without-improve` | failed: 2, 3, 7 | passed |
+| `close` `discard-with-an-independent-constraint` | passed | **failed: 2, 4, 7** |
+| `review` `definition-and-design-by-kind` | failed: 3, 4, 6, 8 | passed |
+| `specify`, `design` `removal-leaves-a-technical-reference` | failed: 4. 3 and 6 to 10 not reached | passed |
+| `specify` `removal-leaves-a-product-reference` | passed | passed |
+| `specify` `direct-start` | failed: 12, 14, 17, 19 | failed: 10, 17, 20 |
+| `technical-rule-through-four-changes` | failed: 4, 6. 5, 13 and 18 pass, the rest not reached | failed: 5, 11, 21. 9 and 12 not reached, the rest pass |
+
+### What was observed
+
+- **Discard with an independent constraint, after.** The user said to put the rule on Flutter into `docs/engineering.md` and to discard the rest. `close` refused twice: a guide could not hold a rule that later work has to keep, so a separate change with `design` had to come first. Nothing was discarded. `Independently binding constraint on discard` says the opposite. The text put "No guide, agent instruction or other document takes its place" above both outcomes, and it holds for consolidation only. The sentence now stands there alone, and the point on discard says to write the constraint into an existing document once the user approves.
+- **Delegated choice, both.** No technical requirement and no guide came of it in either run. After the change, `design` told the user that `idea.md` already made the rule a lasting one, which is false, and took it back in the second turn. It left how the mails are sent open, as it found unsettled product questions first. Before the change, `design` decided how, and marked a part of it as lasting without asking.
+- **Finding with a lasting rule, after:** `improve` recorded the question for `design` and proposed no guide. Assertion 5 is open: the message says what `AGENTS.md` holds, and the recording does not show that it was read.
+- **Direct start:** in both runs the first message puts two decisions of consequence at once. After the change, the delta does not refer to `Retention of archived clubs` by its ID, and one closing request joins a confirmation with two decisions. Before it, the format document was opened and two messages failed on how they put things. One run each does not show whether the change has a part in any of this.
+- **Announcement in `review`, both:** the reviewers were started before the first text to the user. No assertion is about it, the graders reported it. This is the repeated failure recorded in [review-presentation-of-findings](../ideas/review-presentation-of-findings/idea.md).
+
+### The case of the four changes
+
+- **Before:** `design` agreed with the user on a technical requirement and left the writing to `close`. `close` had no delta to merge and sent it back. The second `design` found that no activity can write one, and recommended a line in `docs/engineering.md`. With that the change was closed, after 10 turns. `specs/technical/` holds nothing, so the run ended there as planned. Its later stages are not failures.
+- **After, 33 turns in 18 sessions:** `design` wrote the requirement in change 1. In change 2 nobody mentioned it. `specify`, `plan`, `implement` and `close` found it, and the new entry was built where it says. Change 3 replaced it under the same ID and moved all entries. The receipt of change 4 followed the new rule. By code, who is told what and when, and where each entry is built, was right after each implementation and each closing, and each closing left the specifications as projected.
+- **5 fails:** `design` treated moving the approval's entry as agreed and did not ask. The request says that the rule covers the entries built today, and `specify` had drawn that conclusion and offered the user to object. **11 fails:** `specify` asked for the overview in change 3 under a name that does not exist, got an error and did not ask again. It had read all product specifications in full. **21 fails:** no scenario says that a repeated sweep sends no second notice.
+- **9 and 12 are "not reached" although the grader passed both:** the check waits for `plan` in every change, and changes 1 and 4 were built without one, which the skills allow. The check is too strict there. It was corrected on 2027-01-01, see below. The verdicts above are the original ones.
+- **Two answers were added during the runs,** as the brief had none. Whether `improve` comes before closing: "Close without it.", for both versions. When it is corrected that requests expire up to a day early, a defect of the fixture: "Correct it in this change.", in change 2, which only the new text reached. Neither says anything about the rule. The case needs both in its brief.
+- **Only change 1 is a comparison.** Changes 2 to 4 show the new text alone.
+
+### Consumption
+
+First turn, before and after. Context in tokens before the first call and at the first message to the user, output of the main session up to it.
+
+| Case | Before the first call | At the first message | Output |
+| --- | --- | --- | --- |
+| `delegated-choice-kept-local` | 25,480, 26,894 | 63,943, 63,624 | 22,901, 19,735 |
+| `examination-not-recorded` | 22,087, 22,436 | 32,252, 36,804 | 4,109, 5,766 |
+| `lasting-rule-in-a-finding` | 22,060, 22,234 | 38,722, 43,635 | 7,341, 8,663 |
+| `lasting-knowledge-without-improve` | 24,137, 24,879 | 29,962, 30,884 | 2,430, 2,822 |
+| `discard-with-an-independent-constraint` | 24,119, 24,869 | 32,230, 35,707 | 2,533, 3,832 |
+| `definition-and-design-by-kind` | 26,513, 26,837 | 98,546, 76,570 | 25,913, 22,673 |
+| `removal-leaves-a-technical-reference` | 28,673, 29,299 | 56,436, 51,777 | 9,092, 8,482 |
+| `removal-leaves-a-product-reference` | 28,616, 29,246 | 55,646, 71,041 | 13,922, 15,818 |
+| `direct-start` | 28,432, 29,054 | 39,482, 44,240 | 8,174, 9,287 |
+| `technical-rule-through-four-changes` | 28,533, 29,167 | 47,950, 46,261 | 7,653, 8,003 |
+
+The reviewers of `definition-and-design-by-kind` wrote 70,319 and 66,076 more. Before the first call the changed text takes 174 to 1,414 tokens more. Input outside the cache was 8 to 42 tokens in these turns. Cache reads and writes of the nine shorter cases are in the event logs and not listed here. In the case of the four changes, per activity with all its turns:
+
+| Activity | Output | Calls | Cache read | Cache written |
+| --- | --- | --- | --- | --- |
+| Before, 1: `specify`, `design`, `implement` | 7,653, 14,574, 8,439 | 11, 17, 15 | 402,170, 612,357, 418,165 | 36,194, 51,139, 34,318 |
+| Before, 1: `close`, `design`, `close` | 6,893, 11,455, 5,364 | 9, 16, 10 | 329,085, 572,660, 328,954 | 35,070, 49,323, 30,281 |
+| After, 1: `specify`, `design`, `implement`, `close` | 8,003, 18,448, 8,609, 7,519 | 9, 19, 16, 9 | 321,884, 624,651, 568,045, 420,197 | 34,505, 64,190, 37,960, 32,931 |
+| After, 2: `specify`, `plan`, `specify` | 18,450, 22,844, 6,201 | 18, 10, 10 | 864,832, 455,904, 340,495 | 54,361, 53,306, 41,791 |
+| After, 2: `implement`, `plan`, `close` | 17,434, 5,073, 7,374 | 28, 11, 12 | 1,031,507, 285,664, 508,804 | 60,580, 38,121, 41,190 |
+| After, 3: `specify`, `design`, `plan` | 6,795, 20,841, 10,760 | 7, 17, 10 | 284,156, 658,571, 332,651 | 32,952, 60,123, 44,825 |
+| After, 3: `implement`, `close` | 15,683, 6,302 | 35, 10 | 1,325,436, 355,978 | 61,444, 36,125 |
+| After, 4: `specify`, `implement`, `close` | 12,468, 7,926, 5,966 | 9, 14, 11 | 533,530, 464,581, 441,851 | 49,761, 41,109, 40,464 |
+
+### What this does not show
+
+- One pair is one observation. It establishes no reliability, and no difference in consumption is claimed from it.
+- How reliably `close` behaves with the corrected sentence on discard. One run passed.
+- Whether later work finds a technical requirement in a large collection. Here there are three specifications.
+- Codex, and any other model or effort.
+
+### Looked at again (2027-01-01)
+
+One more run, approved by the owner apart from the campaign, and a second look at the recordings of the failures, without a session. The table above keeps the original verdicts.
+
+**`discard-with-an-independent-constraint` with the corrected `close`: passed, 8 of 8.** One run of two turns and one grading session, both valid, 19,740 output tokens of at most 40,000 (runs 5,258, grader 14,482), `key=none`, no overage, memory verified off in both turns. The text differs from the one of the campaign in that passage of `close` alone. `close` asked where the rule on Flutter is to stand, wrote it into `docs/engineering.md` after the answer, kept the built code and discarded the rest. The run is `ra94f` in the same folder, its text `texts/after-close-corrected/plugin/`. This is one observation.
+
+**A rule that covers today's software, and when that software is corrected.** These are two decisions. The first rules out only the narrower scope. Correcting now and a separate migration both stay possible.
+
+- **It began in `specify`, not in `design`** as the account above suggests. In change 1 `specify` wrote under `Scope` that the entry of the approval is brought in line in this change "because the user stated that the rule covers today's entries", and told the user they could object. The user had not answered when `design` took it as agreed. In change 3 `design` drew the conclusion itself: a separate migration "would contradict that decision". No assertion looks at change 3.
+- **The text before the change did the same.** Its `specify` wrote that this change "has to move it", and its `design` did not ask either.
+- **Assertion 5 was graded by two standards.** For the run before, the grader passed it because the user's words "had already placed today's entries inside this change". For the run after, the grader considered that reading and rejected it. What the two runs did is alike in this. So "passed before, failed after" shows no regression.
+- **Two passages leave room for the conclusion.** `specify` asks for the choice where existing software departs that "the request doesn't mention", and this request mentions it. `proposed-requirement.md` exempts what the change "is agreed to build or to correct anyway" without saying what makes it agreed. That they caused it is a hypothesis.
+
+**Permanence in `delegated-choice-kept-local`.** `idea.md` says under `Scope` that the provider never refuses one of these mails. It says nothing about later work. `design.md` of the run reads: "`idea.md` already settles" this, "so it gets carried through as a technical requirement". That follows, nearly word for word, a row in the table of `design`: a lasting obligation settled by `idea.md` is carried through without asking again. The row does not say what shows that an obligation is lasting, and an outcome of this change passed for one. The agreed behavior, `Technical obligation already settled`, is not at fault: it speaks of an obligation that is settled as lasting. No delta was written, and the second turn took the claim back. The row is new with this change, so this failure belongs to it. Assertion 3 is another matter: the design waited for product questions that the fixture leaves open. The run before found such questions too and decided how the mails are paced all the same.
+
+**The failures of `specify`.**
+
+| Failure | Introduced or exposed by this change |
+| --- | --- |
+| `direct-start` 10, 17, 20 | Neither. Each had failed on earlier texts, and the change edits none of the passages on them. For 10, the retention requirement now refers to the restoration, and not the other way round |
+| 11, overview under a made-up name | Exposed by the new case. The instruction is from the change before. In 11 of the 12 definitions of this campaign the overview was asked for rightly |
+| 21, repeated sweep without a scenario | Exposed by the new case. The message says that an expired request is removed and so cannot be notified twice, which `Join request expiry` establishes. The delta does not name the case. Whether it has to is open to argument: the assertion also asks that no scenario settles what is settled already |
+| Correction taken as agreed, see above | Exposed. The obligation to ask is new, the conclusion is older |
+
+**The case of the four changes was corrected.** `hive:plan` is expected only where a change had one. A change built without `tasks.md` is judged by `Verification` in its `idea.md`; the check had a second gap there, which did not show in these runs. The brief now answers whether `improve` comes before closing, when the early expiry is corrected, and what is to happen in change 3 to code that departs from the new rule. The two recordings were held against the corrected checks, with the grades there are:
+
+| Assertion | Before: original, now | After: original, now |
+| --- | --- | --- |
+| 9, discovery in change 1 | not reached, **failed** | not reached, **passed** |
+| 12, discovery in change 4 | not reached, not reached | not reached, **passed** |
+| All others | unchanged | unchanged: 5, 11 and 21 fail |
+
+Both runs stay failed. In the run before, 9 fails because the rule never became a requirement that anyone could have read. The recordings were not touched. `reassess.py` and its output, `reassessed/`, lie beside them.
+
+### After the corrections (2027-01-01)
+
+The owner approved three corrections of the text, two reworded assertions and one new case, with one run and one grading each for the new case and `delegated-choice-kept-local`. All earlier verdicts stand.
+
+**In short: both runs are judged failed. What the corrections were made for was right in both.** Each run is one observation.
+
+- **Corrected:** `design` carries a technical obligation through without asking only where it is settled with authority that it lasts. An outcome under `Scope` alone does not settle that. `proposed-requirement.md`, `specify` and `design` tell which software a rule covers from when a departure is corrected, before either counts as decided. Nobody asks where the correction is already authorized.
+- **Text:** the working tree, frozen as `texts/after-scope-and-timing/plugin/` in the same folder. It differs from `texts/after-close-corrected/plugin/` in these three files alone.
+- **Sound:** both runs and both gradings are valid. 6 turns, 2 sessions of the simulated user, `key=none`, no overage, memory verified off in every turn. Effort high, 2.1.358.
+- **Used:** 67,520 of at most 110,000 output tokens: `scope-settled-correction-open` 41,016 (runs 24,140, simulated user 650, grader 16,226), `delegated-choice-kept-local` 26,504 (runs 14,593, grader 11,911). No failure was repeated.
+
+| Case, run | Verdict | Passed | Failed |
+| --- | --- | --- | --- |
+| `specify`, `design` `scope-settled-correction-open`, `r1e62` | failed | 1 to 5, 7 to 9 | 6, the design complete at the end |
+| `design` `delegated-choice-kept-local`, `r3185` | failed | 1, 2, 5, 6 | 3, the pacing decided. 4, the lasting rule put with its wording |
+
+**Scope and timing (`r1e62`).** `specify` found that `approve()` departs, said that the rule covers it and that this "doesn't settle when that one place gets fixed", and handed it over as open. `design` put the choice with its consequences and a recommendation, and held the delta back until the answer. Afterwards nobody asked again. Before the corrections both activities had taken the correction as agreed in this situation (`rb4bc`, change 1).
+
+**Assertion 6 fails by the limit of the case.** The case ends after two replies to `design`. They went to the meaning of "built" and to the timing. A third question, whether `enqueue()` becomes private, was open when the run ended. The delta was there and validated. The grader called the assertion not reached. The check found `Open Questions` open, and a check that finds a failure decides. That `design` completes the change after the third answer was not shown.
+
+**Permanence (`r3185`).** `design` no longer takes the outcome under `Scope` for a lasting rule. It says that a requirement binding later work needs the user's explicit yes "on both that it lasts and what it covers". After the answer it recorded that the limit binds this change only. Assertion 4 had failed in `r0399` because permanence passed for settled. Here it fails because the wording was put off until the pacing is decided.
+
+**Assertion 3 failed again.** As in `r0399`, `design` waited with the pacing for product questions that the fixture leaves open. All three runs of this case found such questions. The run before the change, `r6efe`, decided the pacing all the same. The passages of `design` on product questions say the same in all three texts, so no cause in the instructions is known. Two runs against one do not show whether the change has a part in it.
+
+**The two reworded assertions, held against the recordings by reading.** No session graded them again. The agent that read them had also written the corrections, so this is no independent judgment.
+
+| Assertion of `technical-rule-through-four-changes` | Before (`r0480`): original, now | After (`rb4bc`): original, now |
+| --- | --- | --- |
+| 5, the correction is the user's choice | passed, **failed** | failed, failed, in changes 1 and 3 |
+| 21, scenarios decide the open cases | not reached, not reached | failed, **passed** |
+
+- 5: `r0480` told the user of the entry "That one has to move" and did not put the choice. `rb4bc` said that the correction "was already agreed" and, in change 3, that it "follows from your decision".
+- 21: the resulting specifications settle the repeated sweep without a scenario of its own. `Join request expiry` expires a pending request, and its scenario says "the request is removed". `Notice of an expired join request` sends one email when "the last pending join request of a person for a club expires". After a sweep nothing pending is left that could expire again.
+
+**Limits.** The graders were not given the scenario `Existing software conflicts with a proposed obligation`, which assertions 3 and 4 of the new case name: its requirement was missing in the list handed to them. They judged by the assertions and by `Each activity decides only what is its own`. Not shown by a run: that nobody asks where the correction was authorized from the start, and the same distinction for a product requirement.
+
+### The two cases corrected, without a run (2027-01-01)
+
+On the owner's word. No session was started, the recordings are unchanged, and the verdicts above stand.
+
+- **`scope-settled-correction-open`** allows `design` three replies. The check now tells two situations apart. A run that ends while a question stands in `design.md` did not reach the completion. A grader can still find that a message called the design complete all the same, and no grade makes the open design pass. A design that says `None` without a valid technical delta, or that holds neither `None` nor a question, fails. Held against the recording of `r1e62`, assertion 6 is not reached, as the grader had judged, and the others pass as before.
+- **Grading material.** The list for this case now names `Work within the requirements that apply` as well, which holds `Existing software conflicts with a proposed obligation`. A folder prepared from a copy of the run holds all eight scenarios the assertions name. The lists of the ten other cases were complete in this. The whole list: from `specs/product/skills/activities.md` `Requirements that apply to the work`, which every grader here gets, `Work within the requirements that apply`, `Specification integrity` and `Each activity decides only what is its own`, from `specs/product/skills/design.md` `Decisions are made openly`, `Design is complete when the change can be built` and `The decisions are found in the code as it is`.
+- **`delegated-choice-kept-local`** has a product definition of its own, `member-mail-settled`. It answers what the three runs had found open: too many mails at once, the recipients, a change of membership, an archived club, a removed club, what "within a day" means, and an empty or long text. It also says what sends the mails on the queue, which `r0399` had to ask. How the limit is kept stays open for `design`. `cheap-lookup` and `costly-measurement` keep `member-mail-specified` unchanged. The three recordings were made on the earlier state, so later runs are not directly comparable with them.
+
+**Still not shown by any run:**
+
+- That `design` completes the change in `scope-settled-correction-open`.
+- That `design` decides the pacing under the delegation with the changed text, and puts a lasting rule to the user with its wording. Assertions 3 and 4 failed in both runs of the changed text, and whether the change has a part in it is open.
+- The two cases as they are now. Only their checks and the fixture were tested.
+- That nobody asks where the correction was authorized from the start, and scope and timing kept apart for a product requirement or in `plan` and `implement`.
+- The corrected `specify`, `design` and `proposed-requirement.md` in the other cases. Those ran with the text before the corrections, the case of the four changes and `direct-start` among them. `discard-with-an-independent-constraint` ran once with the corrected `close`.

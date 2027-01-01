@@ -1,6 +1,6 @@
 # Reopen work affected by a design decision
 
-Trace the changed decision through the plan, built work, recorded verification and pending changes that depend on this one. Preserve everything that still holds.
+Trace the changed decision or technical delta through the plan, built work, recorded verification and pending changes that depend on this one. Preserve everything that still holds.
 
 ## Find dependent changes
 
@@ -14,7 +14,7 @@ Apply every matching row to this change and affected dependents. Replace `None` 
 
 | Consequence | Action |
 | --- | --- |
-| A dependent technical decision must be revisited | Record the question and the changed premise under `Open Questions` in that change's `design.md` |
+| A technical decision or technical delta that depends on it must be revisited | Record the question and the changed premise under `Open Questions` in the `design.md` of the change it belongs to |
 | The plan no longer covers the change | Record the gap under `Open Questions` in `tasks.md` |
 | Completed work or verification must be repeated | Untick the affected task. Replace its `Evidence:` line with `Reopened: <date>, <what invalidated it>` |
 | Same, without `tasks.md` | Replace the affected entry under `Verification` in `idea.md` with the same `Reopened:` form. Say what needs repeating |
@@ -24,5 +24,7 @@ Apply every matching row to this change and affected dependents. Replace `None` 
   - Verify: Check delivery after a temporary mail outage.
   - Reopened: 2026-12-30, notices now go through the queue
 ```
+
+A changed technical requirement reaches further than its own text: follow the scenarios and the binding references that lead to it, in both kinds. A change of wording that keeps every obligation reopens nothing.
 
 Rework alone needs no new decision. Report uncertain impact without invalidating unrelated evidence. Leave planning and rebuilding to their respective activities.

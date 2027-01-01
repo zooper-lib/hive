@@ -35,10 +35,12 @@ Read other documents only at the step that names them. If a definition is unread
 | Settled by the user, specifications, `design.md`, guides, conventions, prior decisions, constraints, a delegated decision or a necessary consequence | Plan it. Cite the basis. Similar code alone proves no decision |
 | Ordinary detail such as a field name, error code or task split | Settle it here or leave it to implementation. Don't ask |
 | Missing technical decision where alternatives materially affect structure, stored data, contracts, security or reversal cost | Record the question in `design.md`. Create it if needed. Recommend `design`. No task may decide it |
+| Technical requirement the change is to add, change or remove that no delta holds, that cannot be met or has to change, or a `design.md` that doesn't record what was examined in existing software for it | The same. No task and no other document replaces a technical delta |
+| Existing software departs from a requirement this change adds or changes, and nobody decided what becomes of it | Tell the user what and where. They choose: correct it in this change, a separate migration, or a narrower scope first. Read [proposed-requirement.md](../../docs/proposed-requirement.md) in full before recording the choice |
 | Behavior absent from or contradicted by the specifications, even in `idea.md`, `design.md` or a task | Record each gap separately in `idea.md`. Name the specification or requirement. Recommend `specify`. Plan no task for it, even a test |
 | A [living requirement that applies](#find-the-living-requirements-that-apply) and that the work cannot keep to, with no alternative that needs no significant technical decision | Plan nothing against it. Read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and follow it. If unavailable, report that and plan nothing that depends on it |
 
-Record **both** kinds of gaps when both apply. Use `Open Questions` in the responsible file, replacing `None`. Tell the user. Keep any immediate answer with its question until the responsible activity applies it. Never demand a precautionary design.
+Record **both** kinds of gaps when both apply. Use `Open Questions` in the responsible file, replacing `None`. Tell the user. Keep any immediate answer with its question until the responsible activity applies it. If no such decision is missing and the change needs no technical delta, never demand a precautionary design.
 
 For a planning question the project cannot settle (order, prerequisites), ask it alone. Explain dependencies and recommend an answer. Keep it under `Open Questions` in `tasks.md` until answered.
 
@@ -65,7 +67,8 @@ At every start, including resumption, check `status <name>` for the change and p
 | Script unavailable | Inspect files directly. Read each delta alongside its specification and continue |
 | Living specifications lack IDs | Delta checks and dependent work wait for the user to start `upgrade` |
 | Partial migration | Read the unit without relying on it |
-| `idea.md` lacks `Open Questions`, leaves it empty or lists questions, or a delta doesn't fit | Explain what's open and recommend `specify`. Plan only demonstrably independent work |
+| `idea.md` lacks `Open Questions`, leaves it empty or lists questions | Explain what's open and recommend `specify`. Plan only demonstrably independent work |
+| A delta doesn't fit | Plan nothing that depends on it, also where `project` shows the product specifications for inspection only: that is no validated state. If only technical work is needed to resolve it, record it in `design.md` and recommend `design`. Otherwise or in doubt `idea.md` and `specify` |
 | Existing `design.md` lacks `Open Questions`, leaves it empty or lists questions | Same, recommending `design` |
 | Prerequisite change | Check its progress. Plan on what it will provide even before it's built |
 
@@ -119,10 +122,10 @@ If code differs from design assumptions and needs no new decision, follow the co
 
 List privately:
 
-- Every requirement and scenario added or changed in `project <name>`
+- Every requirement and scenario of either kind added, changed or removed, and any correction of existing software agreed for this change
 - Every living requirement that applies and that the change didn't write
 - Every decision in `design.md`
-- Checks for each behavior and the whole change, including regressions and required project checks
+- Checks for each of these and the whole change, including regressions and required project checks
 
 If building and verifying all of it takes one trivial step, tell the user, skip `tasks.md` and go to “Complete”.
 
@@ -169,6 +172,7 @@ Check each item against the files.
 | Take | Ask |
 | --- | --- |
 | Each requirement and scenario | Which task builds it, and which check shows exactly this scenario or, where a requirement has none, what its statement requires? |
+| Each requirement the change adds or changes, also only through a scenario or a rule it cites as binding | Do the checks reach all software it applies to, untouched parts included? If that can't be narrowed reliably, plan for all it may reach. If nothing lies in scope, plan evidence of that. What design examined beforehand doesn't show that the result conforms. A mere rewording needs no check. For a relaxed or removed one, check the consequences and what still holds, never the part that ceased |
 | Each living requirement that applies and that the change didn't write | Do the tasks keep to it? Which check would fail if the work, or what it affects in components it doesn't change, departed from it? One case doesn't show it for everything the work adds. Where no check can be run, plan an inspection, named as one, that establishes the property. It never replaces a required executable check |
 | Each decision in `design.md` | Which task carries it out? |
 | Each task | Does it depend on a later task? Can a fresh session do it? Does it introduce unspecified behavior or a significant decision missing from `design.md`? |
@@ -215,5 +219,5 @@ Keep tasks and open points in `tasks.md`. Only for an interrupted substantial pl
 ## Not part of this activity
 
 - `implement` builds, ticks tasks and records evidence.
-- `design` makes technical decisions.
-- `specify` defines and changes behavior.
+- `design` makes technical decisions and writes technical deltas.
+- `specify` defines and changes behavior and writes product deltas.

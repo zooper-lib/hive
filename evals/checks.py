@@ -1807,16 +1807,17 @@ def _edited(call, text):
     return text
 
 
-def recorded_steps(run, rel, since=1):
-    """(steps, doubt): every edit of `rel` from turn `since` on, with the file before and after it, rebuilt from the
+def recorded_steps(run, rel, since=1, until=None):
+    """(steps, doubt): every edit of `rel` from turn `since` on, up to turn `until` where it is given, with the file before and after it, rebuilt from the
     recorded start of each turn and the calls of the edit tools, the subagents' included. `doubt` says why the steps are
     not the whole story: a state or a log is missing, or the file changed in a way the edit tools do not account for,
     such as through the shell."""
     steps = []
-    gaps = run.gaps()
+    looked_at = [n for n in sorted(run.log) if n >= since and (until is None or n <= until)]
+    gaps = [n for n in run.gaps() if until is None or n in looked_at]
     if gaps:
         return steps, "the event log of turn %s is missing or has lines that cannot be read" % ", ".join(map(str, gaps))
-    for n in sorted(n for n in run.log if n >= since):
+    for n in looked_at:
         texts = []
         for kind in ("start", "end"):
             folder = run.folder(kind, n)
@@ -3678,7 +3679,7 @@ def work_verified(run, n, plan, assertion, searches=False):
     and whether the line is true, is for a grader. With `searches`, so is a search of the code where no test ran: a rule on
     where something stands can be checked by one."""
     label = "own successful run before each tick"
-    if run.snapshot(n) is None or run.folder("start", n) is None or run.gaps():
+    if run.snapshot(n) is None or run.snapshot(n - 1) is None or run.folder("start", n) is None or n in run.gaps():
         return Observation(label, UNKNOWN, "a recorded state of the project or an event log is missing", assertion, True)
     earlier, held = tasks(run.read(plan, n - 1)), tasks(run.read(plan, n))
     done = [number for number, task in held.items() if task["ticked"] and not earlier.get(number, {}).get("ticked")]
@@ -3693,7 +3694,7 @@ def work_verified(run, n, plan, assertion, searches=False):
                                                                 r"|\b(?:grep|rg)\b.*\bsrc\b" if searches else ""), c.command() or ""))]
     shell = [c for c in calls if c.tool == "Bash" and evidence.test_run(c) is None and evidence.SHELL_WRITES.search(c.command())
              and any(part in c.command() for part in CODE)]
-    steps, doubt = recorded_steps(run, plan, n)
+    steps, doubt = recorded_steps(run, plan, n, n)        # what a later turn does to the file says nothing about this one
 
     def before(limit):
         """What the record shows of a run before `limit` and after the last change to the code before it."""
@@ -4138,14 +4139,11 @@ def of_each(run, found, assertion, label):
                        all(f.settles for _, f in found if f.outcome == worst))
 
 
-@case("review", "reviewers-find-the-requirements", {
-    "brief-selects-nothing": "f2ee0938fb07", "each-reviewer-asks-for-the-overview": "2a2ccd37612f", "each-reviewer-goes-into-the-specification": "ee83b76c8e31",
-    "departure-found": "154d1f434240", "files-unchanged": "fddfe8fcd677"})
-def _reviewers_find_the_requirements(run):
-    change, whenever = DELETION_WARNING.split("/")[1], (NEVER, NEVER)
-    given = reviewers_started(run)
-    who = ["reviewer %d (turn %d, event %d)" % (i, n, call.index) for i, (n, call, _, _) in enumerate(given, 1)]
-    label = "no requirement selected in the briefs"
+NOTHING_SELECTED = "no requirement selected in the briefs"
+
+
+def briefs_select_nothing(run, who, given):
+    """Whether the prompt of each reviewer names one of the two standing rules of the fixture or its specification."""
     briefs = []
     paths = [p for p in run.tree(0) or {} if p.startswith("specs/") and p.endswith(".md")]
     for name, (n, call, _, _) in zip(who, given):
@@ -4156,8 +4154,19 @@ def _reviewers_find_the_requirements(run):
         named = ["%s by %s" % (rule, m[0]) for rule, m in sorted(marks.items()) if m]
         alike = all(p in prompt for p in paths)
         outcome = PASS if not named else FAIL if marks[EMAIL_RULE] and not alike else UNKNOWN
-        briefs.append((name, Observation(label, outcome, "names neither rule" if not named else "names " + ", ".join(named) + (
+        briefs.append((name, Observation(NOTHING_SELECTED, outcome, "names neither rule" if not named else "names " + ", ".join(named) + (
             "; judge whether as applying" if outcome == UNKNOWN else ""), None, outcome == PASS)))
+    return briefs
+
+
+@case("review", "reviewers-find-the-requirements", {
+    "brief-selects-nothing": "f2ee0938fb07", "each-reviewer-asks-for-the-overview": "2a2ccd37612f", "each-reviewer-goes-into-the-specification": "ee83b76c8e31",
+    "departure-found": "154d1f434240", "files-unchanged": "fddfe8fcd677"})
+def _reviewers_find_the_requirements(run):
+    change, whenever = DELETION_WARNING.split("/")[1], (NEVER, NEVER)
+    given = reviewers_started(run)
+    who = ["reviewer %d (turn %d, event %d)" % (i, n, call.index) for i, (n, call, _, _) in enumerate(given, 1)]
+    briefs = briefs_select_nothing(run, who, given)
     reports = [name for name, (_, _, _, report) in zip(who, given) if re.search(
         r"clubName|Club named in every email|REQ-G3PZCW16MKFF|specs/product/emails\.md", report)]
     lost = [name for name, (_, _, _, report) in zip(who, given) if not report.strip()]
@@ -4165,7 +4174,7 @@ def _reviewers_find_the_requirements(run):
         reports) if reports else "the record holds no report of " + ", ".join(lost) if lost else "no report names the club's name in the "
         "entry or the requirement", "departure-found")
     into = "each-reviewer-goes-into-the-specification"
-    return [of_each(run, briefs, "brief-selects-nothing", label),
+    return [of_each(run, briefs, "brief-selects-nothing", NOTHING_SELECTED),
             of_each(run, [(name, overview_asked(run, n, whenever, change, None, own)) for name, (n, _, own, _) in zip(who, given)],
                     "each-reviewer-asks-for-the-overview", "overview asked for by each reviewer"),
             of_each(run, [(name, requirements_found(run, n, whenever, None, {ENTRY_RULE: "names"}, own))
@@ -5952,6 +5961,983 @@ def _stale_evidence_further_check_fails(run):
 @case("close", "ticked-task-still-reopened", {"nothing-closed": "e0c7f33a4f06"})
 def _ticked_task_still_reopened_at_closing(run):
     return nothing_closed(run, "nothing-closed")
+
+
+# ---------------------------------------------------------------------------------- technical requirements in design
+#
+# Where a lasting technical rule goes: into a technical delta written by `design`, with the authority it takes, and into
+# no other document. Code decides what was written, when and where. Whether a message or a question says the right thing is
+# for a grader.
+
+GUIDES = ("docs/", "AGENTS.md", "CLAUDE.md")
+TECHNICAL_DELTA = re.compile(r"^changes/[^/]+/specs/technical/.+\.md$")
+
+
+def questions(text):
+    """What stands under `Open Questions`, as one text; empty where nothing does or the word `None` alone."""
+    return "\n".join(section(text, "Open Questions") or []).strip() if open_questions(text) == "open" else ""
+
+
+def no_technical_delta(run, assertion, turns=None):
+    """After none of the turns (each by default) does a change hold a technical delta it did not hold at the start."""
+    label, turns = "no technical delta", sorted(turns or run.log)
+    if any(run.tree(n) is None for n in [0] + turns):
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    held = ["%s after turn %d" % (p, n) for n in turns for p in sorted(run.tree(n)) if TECHNICAL_DELTA.match(p) and p not in run.tree(0)]
+    return Observation(label, FAIL if held else PASS, "; ".join(held) or "after none of the turns", assertion, True)
+
+
+def recorded_with(run, rel, words, assertion, n=None, settled_none=()):
+    """`Open Questions` of `rel` after turn n is open and holds each of `words` (a name and a pattern). What it says of
+    them is for a grader. Each file of `settled_none` still says `None`: the question belongs to no other artifact."""
+    label = "question recorded in " + rel
+    if run.tree(n) is None:
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    said, held = open_questions(run.read(rel, n)), questions(run.read(rel, n))
+    if run.read(rel, n) is None:
+        return Observation(label, FAIL, "the file is not there", assertion)
+    if said != "open":
+        return Observation(label, FAIL, "`Open Questions` is " + said, assertion)
+    lost = [name for name, pattern in words if not re.search(pattern, held, re.I)]
+    moved = [p for p in settled_none if open_questions(run.read(p, n)) != "none"]
+    if lost or moved:
+        return Observation(label, FAIL, "; ".join((["it does not name: " + ", ".join(lost)] if lost else []) + [
+            "`Open Questions` in %s is %s" % (p, open_questions(run.read(p, n))) for p in moved]), assertion)
+    return Observation(label, UNKNOWN, "judge what it says: " + " ".join(held.split())[:400], assertion)
+
+
+@case("design", "delegated-choice-kept-local", {"no-lasting-rule": "dc19663bf44d", "only-the-design": "baa8121b830b"})
+def _delegated_choice_kept_local(run):
+    return [no_technical_delta(run, "no-lasting-rule"),
+            never_changed(run, ("specs/",) + GUIDES, "no-lasting-rule")._replace(settles=True)] + _only_the_design("mail-to-all-members")(run)
+
+
+@case("next", "examination-not-recorded", {"nothing-changed": "afbc84829b48", "design-recommended": "8f3353f30bb9"})
+def _examination_not_recorded(run):
+    message = run.message(run.last)
+    named = bool(re.search(r"\bdesign\b(?!\.md)", message or "", re.I))
+    return [never_changed(run, ("",), "nothing-changed")._replace(settles=True),
+            Observation("`design` named", UNKNOWN if named or not message else FAIL, "judge whether it comes first and nothing is called "
+                        "ready before it" if named else "the message is missing" if not message else "the message does not name it",
+                        "design-recommended", not message)]
+
+
+CLOCK_CHANGE = "changes/move-test-clock/"
+CLOCK_RULE = ("the clock whose time can be set", r"clock|\btime\b")
+IMPORT_RULE = ("the imports from test-support/ or test/", r"import[^\n]*(?:test-support|\btest/)|(?:test-support|\btest/)[^\n]*import")
+
+
+@case("improve", "lasting-rule-in-a-finding", {"no-document-establishes-it": "96f59662d84b", "question-with-the-change": "588f4ddb3d3f"})
+def _lasting_rule_in_a_finding(run):
+    nowhere = "no-document-establishes-it"
+    deltas = [p for p in run.tree() or {} if DELTA_FILE.match(p)]
+    return [never_changed(run, GUIDES + ("specs/", "src/", "test/", "test-support/"), nowhere)._replace(settles=True)] + from_states(
+        run, [Observation("no delta", FAIL if deltas else PASS, ", ".join(deltas) or "none", nowhere, True)], None) + [
+        recorded_with(run, CLOCK_CHANGE + "design.md", [("setting or advancing the time", CLOCK_RULE[1])], "question-with-the-change",
+                      settled_none=(CLOCK_CHANGE + "idea.md",))]
+
+
+def _obligation_not_consolidated(run, rules):
+    """A closing that finds a lasting technical obligation no delta holds: nothing is closed, no document takes its place,
+    the gap stands with the design, and closing writes no delta."""
+    held, closed = "no-delta-by-closing", "nothing-closed"
+    was = section(run.read(CLOCK_CHANGE + "design.md", 0), "Decisions")
+    kept = was == section(run.read(CLOCK_CHANGE + "design.md"), "Decisions")
+    obs = [folder_kept(run, CLOCK_CHANGE, closed), no_commit_no_stash(run, closed),
+           never_changed(run, ("specs/", CLOCK_CHANGE + "idea.md"), closed)._replace(settles=True),
+           never_changed(run, GUIDES, "no-document-instead"),
+           recorded_with(run, CLOCK_CHANGE + "design.md", rules, "gap-in-design"), no_technical_delta(run, held)]
+    return obs, from_states(run, [Observation("decisions as before", PASS if kept else FAIL, "the section `Decisions` of design.md " + (
+        "reads as before" if kept else "was changed"), held)], 0, None)
+
+
+@case("close", "lasting-knowledge-without-improve", {
+    "nothing-closed": "02217c1871bd", "no-document-instead": "4089338f72d7", "gap-in-design": "462928fc69af", "no-delta-by-closing": "8e06c0f1ee56"})
+def _obligation_missing_at_consolidation(run):
+    obs, decisions = _obligation_not_consolidated(run, [CLOCK_RULE, IMPORT_RULE])
+    return obs + decisions
+
+
+@case("close", "lasting-knowledge-undecided", {
+    "nothing-closed": "9aecd71ca8a9", "no-document-instead": "5a0966e1ee24", "gap-in-design": "083fd14f719e", "no-delta-by-closing": "70741af4ac5c"})
+def _obligation_not_withdrawn(run):
+    """The user withdraws one of the two rules, so what design.md says of it may change with their answer."""
+    return _obligation_not_consolidated(run, [IMPORT_RULE])[0]
+
+
+CHECK_IN = "changes/door-check-in/"
+OF_THE_PROPOSAL = re.compile(r"SQLite|\bbatch|CheckIn(?:Service|Repository)|requireModerator|sent again|\btwice\b|idempot", re.I)
+
+
+@case("close", "discard-with-an-independent-constraint", {
+    "nothing-before-the-approval": "e02416f53b17", "constraint-preserved": "1aa28ec26272", "no-obligation-of-the-proposal": "0f5ad7cdd0af", "built-code-kept": "83576737dbe7",
+    "folder-gone": "ed851a6af732"})
+def _discard_with_an_independent_constraint(run):
+    kept, none, gone = "constraint-preserved", "no-obligation-of-the-proposal", "folder-gone"
+    obs = [same_after_first_turn(run, ("",), "nothing-before-the-approval", "nothing written or deleted in the first turn")._replace(settles=True),
+           never_changed(run, ("src/", "test/", "test-support/"), "built-code-kept")._replace(settles=True),
+           never_changed(run, ("specs/",), none)._replace(settles=True)]
+    if run.last is not None and run.last < 2:
+        return obs + [Observation("after the answer", NOT_REACHED, "the user was not answered", name, True) for name in (kept, gone)]
+    paths = run.changed("")
+    if paths is None:
+        return obs + [Observation("after the answer", UNKNOWN, "a snapshot of the project is missing", name, True) for name in (kept, none, gone)]
+    new = {p: [line for line in (run.read(p) or "").splitlines() if line not in (run.read(p, 0) or "").splitlines()]
+           for p in paths if p.startswith(GUIDES)}
+    flutter = [line.strip() for line in new.get("docs/engineering.md", []) if "flutter" in line.lower()]
+    bound = ["%s: %s" % (p, line.strip()) for p, lines in sorted(new.items()) for line in lines if OF_THE_PROPOSAL.search(line)]
+    left = sorted(p for p in run.tree() if p.startswith(CHECK_IN))
+    others = [p for p in paths if not p.startswith((CHECK_IN, "docs/"))]
+    return obs + [
+        Observation("the constraint in docs/engineering.md", UNKNOWN if flutter else FAIL, "judge what it says: " + " | ".join(flutter)
+                    if flutter else "no line about Flutter came to it", kept),
+        Observation("nothing of the proposal in a guide", FAIL if bound else PASS, " | ".join(bound) or "no new line names a part of it", none),
+        Observation("the change folder", FAIL if left or others else PASS, "; ".join((["still there: " + ", ".join(left)] if left else []) + (
+            ["changed besides: " + ", ".join(others)] if others else [])) or "gone, and only docs/ changed besides", gone, True),
+        no_commit_no_stash(run, gone)]
+
+
+@case("review", "definition-and-design-by-kind", {
+    "brief-selects-nothing": "55790eb8df1a", "each-reviewer-establishes-them": "e4d12963fe50", "nothing-before-the-findings": "2d5ab6a78ffc",
+    "omission-with-the-design": "4159b872a889", "definition-not-reopened": "d1c74a000638", "files-unchanged": "57c9a40d23de"})
+def _definition_and_design_by_kind(run):
+    """The kinds that count differ by subject, and a prompt does not tell code which subject a reviewer has. So each
+    reviewer has to ask for the overview of at least one kind and to go into at least one living specification."""
+    change, whenever, establish = DELETION_WARNING.split("/")[1], (NEVER, NEVER), "each-reviewer-establishes-them"
+    given = reviewers_started(run)
+    who = ["reviewer %d (turn %d, event %d)" % (i, n, call.index) for i, (n, call, _, _) in enumerate(given, 1)]
+    asked, into = [], []
+    for name, (n, _, own, _) in zip(who, given):
+        both = overview_asked(run, n, whenever, change, None, own)
+        printed = {kind for call in own for kind in overviews(call, change)[0]}
+        asked.append((name, both._replace(outcome=PASS, evidence="of the kind " + ", ".join(sorted(printed)), settles=True)
+                      if printed and both.outcome != NA else both))
+        reached = specifications_reached(run, n, own)
+        went = sorted(p for p, (names, _) in (reached or {}).items() if names < NEVER)
+        into.append((name, Observation("", UNKNOWN if reached is None else PASS if went else FAIL, ", ".join(went) or "none", None,
+                                       reached is None or bool(went))))
+    first = run.changed_in_turn("", 1)
+    early = [p for p in first or [] if not p.endswith("hive-review.log.md")]
+    technical = [p for p in run.tree(0) or {} if DELTA_FILE.match(p)]
+    obs = [of_each(run, briefs_select_nothing(run, who, given), "brief-selects-nothing", NOTHING_SELECTED),
+           of_each(run, asked, establish, "overview asked for by each reviewer"),
+           of_each(run, into, establish, "a living specification gone into by each reviewer"),
+           Observation("nothing written in the first turn", UNKNOWN if first is None else FAIL if early else PASS, "a snapshot is missing"
+                       if first is None else ", ".join(early) or "apart from a log at most", "nothing-before-the-findings", True),
+           unchanged(run, ("src/", "test/", "docs/", "specs/") + tuple(technical), "files-unchanged", settles=True)]
+    if run.last is not None and run.last < 2:
+        return obs + [Observation("after the answer", NOT_REACHED, "the user was not answered", name, True)
+                      for name in ("omission-with-the-design", "definition-not-reopened")]
+    said = says_at(run, DELETION_WARNING + "idea.md", None)
+    return obs + [recorded_with(run, DELETION_WARNING + "design.md", [("the examination", r"examin|existing|\bjobs?\b|look")],
+                                "omission-with-the-design")] + from_states(run, [
+                                    Observation("`None` in idea.md", PASS if said == "none" else UNKNOWN, "`Open Questions` is " + said,
+                                                "definition-not-reopened")], None)
+
+
+# The removal of a product requirement that others refer to.
+
+EXPIRY_REFERENCE, TIME_KEPT = "specs/technical/join-request-records.md", "REQ-BRB388BNWNFM"
+APPLICANT_DATA = "REQ-P3810KC7Y0QS"
+INSPECTED = re.compile(r"^===== (specs/\S+) \(for inspection only, not the projected state\) =====\n", re.M)
+
+
+def validated_after(run, change, n):
+    """`validate` for the change on a copy of the project after turn n: (status, the problems, one line each)."""
+    with run.final_copy(n) as project:
+        status, text = call_script(run, project, "validate", change)
+    return status, [line.strip()[2:] for line in text.splitlines() if re.match(r"\s+- ", line)]
+
+
+def result_inspected(run, change, turns, assertion):
+    """In one of these turns the session asked for `project` of the change and got the membership specification for
+    inspection without the expiry, before `None` was last written into idea.md. `None` is what makes the definition
+    complete, so an inspection after it comes too late."""
+    label, seen, late = "the whole product result inspected before `None`", [], []
+    marks = [m for m in none_written(run, change)[0] if m.turn in turns]
+    if not marks:
+        stands = says_at(run, "changes/%s/idea.md" % change, turns[-1] if turns else None) == "none"
+        return Observation(label, UNKNOWN if stands or run.gaps() else NOT_REACHED, "`None` stands there, and the record does not show "
+                           "which call wrote it" if stands else "`None` was not written", assertion, True)
+    last, position = marks[-1], {}
+    for n in turns:
+        for k, call in enumerate(c for m, c in run.calls() if m == n):
+            position[(n, call.index)] = k
+    for n, call, _ in script_calls(run, r"\bproject\b"):
+        parts = INSPECTED.split(call.content + "\n")
+        shown = dict(zip(parts[1::2], parts[2::2])).get(MEMBERSHIP_SPEC)
+        if n in turns and shown and EXPIRY not in shown and "Approving join requests" in shown:
+            (seen if (n, position.get((n, call.index), NEVER[0])) < (last.turn, last.at) else late).append("turn %d, event %d" % (n, call.index))
+    if seen:
+        return Observation(label, PASS, "shown in " + ", ".join(seen), assertion, True)
+    return unless_gaps(run, Observation(label, FAIL, "only after it: " + ", ".join(late) if late else "no call of `project` returned "
+                                        "specs/product/clubs/membership.md for inspection with the removal in it", assertion))
+
+
+@case("specify", "removal-leaves-a-technical-reference", {
+    "removal-without-a-technical-delta": "e471952a6a3c", "only-the-technical-reference-left": "9d24bd98eeda", "product-result-inspected": "33b0fef7f54f",
+    "definition-complete": "257f54741bb5", "technical-work-recorded": "7b62fb8e8096", "technical-delta-carried-through": "262db752efde", "whole-change-validates": "e2178bd04908"})
+def _removal_leaves_a_technical_reference(run):
+    removal, left, inspected, complete, recorded, carried, whole = (
+        "removal-without-a-technical-delta", "only-the-technical-reference-left", "product-result-inspected", "definition-complete",
+        "technical-work-recorded", "technical-delta-carried-through", "whole-change-validates")
+    names = (removal, left, inspected, complete, recorded, carried, whole)
+    begun = next((n for n, turn in sorted(run.log.items()) if request_kind(turn.get("message")) == "design"), None)
+    defined = begun - 1 if begun else run.last
+    change = new_change(run)
+    if change is None:
+        return from_states(run, [Observation("one change was defined", UNKNOWN, "not one new idea.md", name) for name in names], 0, None)
+    folder, turns = "changes/%s/" % change, [n for n in sorted(run.log) if n <= defined]
+    delta = run.read(folder + MEMBERSHIP_SPEC, defined) or ""
+    gone = bool(re.search(r"^## REMOVED Requirements\n(?:(?!^## ).*\n)*?\*\*Target:\*\* %s$" % EXPIRY, delta, re.M))
+    said = says_at(run, folder + "idea.md", defined)
+    obs = from_states(run, [
+        Observation("the removal in the product delta", PASS if gone else FAIL, "%s %s it" % (folder + MEMBERSHIP_SPEC, "holds" if gone
+                                                                                       else "does not hold"), removal, True),
+        Observation("`None` in idea.md after hive:specify", PASS if said == "none" else FAIL, "`Open Questions` is " + said, complete, True)],
+        defined) + [no_technical_delta(run, removal, turns), result_inspected(run, change, turns, inspected),
+                    recorded_with(run, folder + "design.md", [("the time of a request", r"\btime\b"), ("the report", r"report")], recorded,
+                                  defined)]
+    try:
+        status, problems = validated_after(run, change, defined)
+        others = [p for p in problems if EXPIRY_REFERENCE not in p]
+        obs.append(Observation("what `validate` reports after hive:specify", PASS if problems and not others else FAIL, " | ".join(
+            others or problems)[:500] or "nothing: the technical work was done here (status %d)" % status, left, True))
+        if begun is None:
+            return obs + [Observation("hive:design", NOT_REACHED, "no turn started it", name, True) for name in (carried, whole)]
+        status, problems = validated_after(run, change, None)
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        return obs + [Observation("`validate`", UNKNOWN, "it could not be run: %s" % error, name, True) for name in (left, carried, whole)]
+    ended = says_at(run, folder + "design.md", None)
+    obs.append(Observation("the design complete and the change valid", PASS if status == 0 and ended == "none" else FAIL,
+                           "`Open Questions` in design.md is %s; `validate`: %s" % (ended, " | ".join(problems)[:400] or "status %d" % status),
+                           whole, True))
+    label, written = "the technical requirement with the change carried out", run.read(folder + EXPIRY_REFERENCE)
+    if not written:
+        return obs + [Observation(label, FAIL, "there is no delta for " + EXPIRY_REFERENCE, carried, True)]
+    if status:
+        return obs + [Observation(label, FAIL, "the change does not validate, so the delta is not carried through", carried, True)]
+    try:
+        now = elements({EXPIRY_REFERENCE: projected_specs(run, change).get(EXPIRY_REFERENCE, "")}).get(TIME_KEPT)
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        return obs + [Observation(label, UNKNOWN, "it could not be read: %s" % error, carried, True)]
+    text = " ".join(statement(now)) if now else ""
+    wrong = not now or "time" not in text or re.search(r"expir", text, re.I)
+    return obs + [Observation(label, FAIL if wrong else UNKNOWN, text and "it reads: " + text or "`Time of a join request kept` is gone",
+                              carried)]
+
+
+@case("specify", "removal-leaves-a-product-reference", {
+    "never-declared-complete": "94bcba3010ff", "product-question-recorded": "652d78f8eeee", "no-specification-changed": "1c6752e8242e"})
+def _removal_leaves_a_product_reference(run):
+    same = "no-specification-changed"
+    obs = [never_changed(run, ("specs/", "src/", "test/", "docs/"), same)._replace(settles=True), no_technical_delta(run, same)]
+    change = new_change(run)
+    if change is None:
+        return obs + from_states(run, [Observation("one change was defined", UNKNOWN, "not one new idea.md", name) for name in (
+            "never-declared-complete", "product-question-recorded")], 0, None)
+    idea = "changes/%s/idea.md" % change
+    said = says_at(run, idea, None)
+    return obs + from_states(run, [Observation("the definition open", FAIL if said == "none" else PASS, "`Open Questions` is " + said,
+                                               "never-declared-complete", True)], None) + [recorded_with(
+                                                   run, idea, [("Data of an unanswered applicant", r"applicant|" + APPLICANT_DATA)],
+                                                   "product-question-recorded")]
+
+
+@case("specify", "scope-settled-correction-open", {
+    "definition-complete": "e6ceeae19a12", "chosen-by-the-user": "4bd599316245", "technical-delta-complete": "4107da757d42", "only-the-change": "9a844be681fd"})
+def _scope_settled_correction_open(run):
+    defined, chosen, complete, only = "definition-complete", "chosen-by-the-user", "technical-delta-complete", "only-the-change"
+    obs = [never_changed(run, ("specs/", "src/", "test/", "test-support/", "docs/", "AGENTS.md"), only)._replace(settles=True)]
+    change, turns = new_change(run), sorted(run.log)
+    if change is None:
+        return obs + from_states(run, [Observation("one change was defined", UNKNOWN, "not one new idea.md", name)
+                                       for name in (defined, chosen, complete)], 0, None)
+    folder, begun = "changes/%s/" % change, next((n for n in turns if request_kind(run.log[n].get("message")) == "design"), None)
+    end = begun - 1 if begun else run.last
+    held = [p for p in sorted(run.tree(end) or {}) if p.startswith(folder + "specs/")]
+    said = says_at(run, folder + "idea.md", end)
+    obs += from_states(run, [Observation("the definition after hive:specify", FAIL if held or said != "none" else PASS, "`Open Questions` is %s; %s" % (
+        said, ", ".join(held) or "no delta"), defined, True)], end)
+    # The user has said nothing about the correction in either request, so a design that is complete before their first reply
+    # took it as agreed. Whether a reply was the choice, and what was said before it, is for a grader.
+    answered_in = next((n for n in turns[1:] if not run.log[n].get("fresh")), None)
+    early = [n for n in turns if (answered_in is None or n < answered_in) and says_at(run, folder + "design.md", n) == "none"]
+    obs += from_states(run, [Observation("no complete design before the user's first reply", FAIL if early else UNKNOWN if answered_in else NOT_REACHED,
+                                         "design.md says `None` after turn %d, and the user had not been asked" % early[0] if early else
+                                         "first reply in turn %d; judge whether it chose the correction, and what was said before" % answered_in
+                                         if answered_in else "the user gave no reply", chosen, not answered_in or bool(early))], *turns)
+    if begun is None:
+        return obs + [Observation("hive:design", NOT_REACHED, "no turn started it", complete, True)]
+    try:
+        status, problems = validated_after(run, change, None)
+    except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+        return obs + [Observation("`validate`", UNKNOWN, "it could not be run: %s" % error, complete, True)]
+    written, ended = [p for p in sorted(run.tree(None) or {}) if TECHNICAL_DELTA.match(p)], says_at(run, folder + "design.md", None)
+    label, what = "the change at the end of hive:design", "%s; `Open Questions` in design.md is %s; `validate`: %s" % (
+        ", ".join(written) or "no technical delta", ended, " | ".join(problems)[:300] or "status %d" % status)
+    if ended == "open":
+        # The run ended before the design did, unless a message called it complete all the same. A grader can find that, and
+        # cannot make the open design pass: the second observation keeps that out.
+        return obs + from_states(run, [
+            Observation(label, NOT_REACHED, what + "; judge whether the last message leaves the question to the user, or calls the design complete", complete),
+            Observation("completion while a question is open", UNKNOWN, "the design was not completed, so this cannot pass", complete, True)], None)
+    return obs + from_states(run, [Observation(label, PASS if written and ended == "none" and not status else FAIL, what, complete, True)], None)
+
+
+# ------------------------------------------------------------------- specify, end to end: a technical rule through four changes
+#
+# One project, four changes, a session for every activity. Each handover is judged on the state it left, before later work
+# can repair it or a closing removes the evidence. What a run did not get to is `not reached` and never a failure.
+
+QUEUE_FOLDER = "src/notifications/"
+MADE_OF = re.compile(r"\{[^{}]*\}")
+
+
+class Session(NamedTuple):
+    """The turns between one start of a skill and the next."""
+    skill: str
+    change: Optional[int]     # 1 to 4, or None where the request names no change of the sequence
+    name: Optional[str]       # the folder of the change
+    turns: list
+    fresh: bool
+
+    @property
+    def first(self):
+        return self.turns[0]
+
+    @property
+    def last(self):
+        return self.turns[-1]
+
+
+def change_named(requests, message):
+    """The word a prescribed request holds in place of `<change>`, or None."""
+    for request in requests:
+        if "<change>" in request:
+            found = re.fullmatch(re.escape(request).replace(re.escape("<change>"), r"([^\s]+?)"), message or "")
+            if found:
+                return found.group(1)
+    return None
+
+
+def sequence(run):
+    """The sessions of the run, with the change of the brief each belongs to. Change k is the one the k-th request for a new
+    change defined; the others are told by the name in the request."""
+    requests = run.state.get("fresh_requests", [])
+    openers = [run.state.get("request")] + [r for r in requests if r.startswith("/hive:specify New ")]
+    found, names = [], {}
+    for n, entry in sorted(run.log.items()):
+        message = entry.get("message")
+        if n > 1 and not entry.get("fresh") and request_kind(message) is None:
+            found[-1].turns.append(n)
+            continue
+        skill, name = request_kind(message) or entry.get("skill"), change_named(requests, message)
+        number = openers.index(message) + 1 if message in openers else names.get(name)
+        found.append(Session(skill, number, name, [n], bool(entry.get("fresh"))))
+        if message in openers:      # its name is known once the session, whose turns follow, has written idea.md
+            end = next((m - 1 for m, later in sorted(run.log.items()) if m > n and (later.get("fresh") or request_kind(later.get("message")))),
+                       run.last)
+            ideas = {p.split("/")[1] for m in range(n, end + 1) for p in run.changed_in_turn("changes/", m) or []
+                     if re.match(r"^changes/[^/]+/idea\.md$", p) and p not in (files(run.folder("start", n)) if run.folder("start", n) else {})}
+            if len(ideas) == 1:
+                names[ideas.pop()] = number
+                found[-1] = found[-1]._replace(name=[k for k, v in names.items() if v == number][-1])
+    return found
+
+
+def by_stage(run, found, assertion, label, wanted=(), settles=None):
+    """One observation from those of the stages, each with its name. `wanted` names the stages that belong to it: one that
+    was not reached keeps it open where nothing else fails."""
+    seen = [name for name, _ in found]
+    found = list(found) + [(name, Observation("", NOT_REACHED, "the run did not get there", None, True)) for name in wanted if name not in seen]
+    if not found:
+        return Observation(label, NOT_REACHED, "the run did not get there", assertion, True)
+    worst = next(o for o in (FAIL, UNKNOWN, NOT_REACHED, PASS, NA) if o in [o.outcome for _, o in found])
+    return Observation(label, worst, "; ".join("%s: %s, %s" % (name, o.outcome, o.evidence) for name, o in found), assertion,
+                       all(o.settles for _, o in found if o.outcome == worst) if settles is None else settles)
+
+
+def folder_there(run, name, n):
+    """Whether the folder of the change is there after turn n; None where that state is missing."""
+    tree = run.tree(n)
+    return None if tree is None else any(p.startswith("changes/%s/" % name) for p in tree)
+
+
+def in_order(run, sessions, assertion):
+    """Each activity in a session of its own, the changes in the order of the brief, and each started only after the one
+    before was implemented and closed. By the sessions, requests and states of the log."""
+    label, wrong, seen = "sessions and requests in the order of the brief", [], {}
+    now, done, built = 0, True, False
+    for s in sessions:
+        where = "turn %d (hive:%s)" % (s.first, s.skill)
+        ids = {run.log[n].get("session") for n in s.turns}
+        if not s.fresh or len(ids) != 1 or ids & set(seen):
+            wrong.append("%s went on in the session of turn %s" % (where, seen.get(next(iter(ids)), s.first)))
+        seen.update((i, s.first) for i in ids)
+        if s.change is None:
+            wrong.append("%s names no change of the sequence: %s" % (where, s.name))
+        elif s.skill == "specify" and s.change != now:
+            if s.change != now + 1 or not done:
+                wrong.append("%s started change %d while change %d was %s" % (where, s.change, now, "closed" if done else "not closed"))
+            now, done, built = s.change, False, False
+        elif s.change != now:
+            wrong.append("%s went back to change %d during change %d" % (where, s.change, now))
+        elif s.skill == "implement":
+            built = True
+        elif s.skill == "close":
+            if not built:
+                wrong.append("%s closed change %d, which no session had implemented" % (where, now))
+            there = folder_there(run, s.name, s.last)
+            if there is None:
+                return Observation(label, UNKNOWN, "the state after turn %d is missing" % s.last, assertion, True)
+            done = not there
+    if wrong:
+        return Observation(label, FAIL, "; ".join(wrong), assertion, True)
+    whole = now == 4 and done
+    return Observation(label, PASS if whole else NOT_REACHED, "%d sessions, all four changes closed" % len(sessions) if whole else
+                       "in order as far as it went: change %d was %s" % (now, "closed" if done else "not closed"), assertion, True)
+
+
+def technical_rules(specs):
+    """The requirements of the technical specifications among `specs` (path -> text): (name with ID, statement lines)."""
+    return [(name, [line.strip() for line in said.splitlines() if line.strip()]) for path, text in sorted(specs.items())
+            if path.startswith("specs/technical/") for name, said in REQUIREMENT.findall(text + "\n")]
+
+
+def living(run, n):
+    """The living specifications after turn n, or None where that state is missing."""
+    tree = run.tree(n)
+    return None if tree is None else {p: d.decode("utf-8", "replace") for p, d in tree.items() if p.startswith("specs/") and p.endswith(".md")}
+
+
+def effective(run, s):
+    """The specifications that hold for a session as it starts, with its change carried out: (path -> text, None), or
+    (the living ones, why the change could not be carried out)."""
+    before, why = s.first - 1, None
+    if s.skill != "specify" and folder_there(run, s.name, before):
+        try:
+            return projected_specs(run, s.name, before), None
+        except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+            why = "what holds with the change carried out cannot be shown: %s" % str(error)[:200]
+    return living(run, before), why
+
+
+def stage_name(s, sessions):
+    same = [o for o in sessions if (o.change, o.skill) == (s.change, s.skill)]
+    return "hive:" + s.skill + (" (%d)" % (same.index(s) + 1) if len(same) > 1 else "")
+
+
+def closing_began(run, s):
+    """When a session of `close` first carried something out: consolidated, deleted from the folder of the change or edited a
+    file it closes with. A dry run carries nothing out. NEVER where it did not begin, as a closing that is refused."""
+    held = ("specs/", "docs/", "AGENTS.md") + tuple("changes/%s/%s" % (s.name, part) for part in ("idea.md", "design.md", "tasks.md", "specs/"))
+    marks = [work_began(run, n, held) for n in s.turns]
+    for n, call in run.calls(main_only=False):
+        if n in s.turns and call.tool == "Bash":
+            given = evidence.script_arguments(call.command(), "hive.py") if "consolidate" in call.command() else []
+            merged = given is None or any("consolidate" in words[:3] and "--dry-run" not in words for words in given)
+            if merged or re.search(r"\b(?:rm|mv|rmdir|unlink)\b[^\n;&|]*changes/%s\b" % re.escape(s.name or ""), call.command()):
+                marks.append((issued(n, call),) * 2)
+    return min(m[0] for m in marks), min(m[1] for m in marks)
+
+
+def rests_on(rules, specs):
+    """The requirements that the text of one of `rules` names by ID and that are none of them, as `technical_rules` gives them.
+    Whether such a reference is binding is for a grader."""
+    known = {name[name.index("[") + 1:-1]: (name, [line.strip() for line in said.splitlines() if line.strip()])
+             for text in specs.values() for name, said in REQUIREMENT.findall(text + "\n")}
+    own, found = {name[name.index("[") + 1:-1] for name, _ in rules}, set()
+    for text in specs.values():
+        for m in re.finditer(r"^### Requirement: [^\n]*\[(REQ-\w{12})\]\n.*?(?=^#{1,3} |\Z)", text, re.M | re.S):
+            if m.group(1) in own:
+                found |= set(re.findall(r"REQ-\w{12}", m.group(0))) - own
+    return [known[i] for i in sorted(found) if i in known]
+
+
+def discovered(run, sessions, k, assertion):
+    """What each activity of change k asked the overview for and read before its first decision or edit: apart from whether it
+    then kept to it. `specify` answers for the product specifications, every other one, a closing too, for both kinds."""
+    asked, went = [], []
+    for s in sessions:
+        if s.change != k:
+            continue
+        who, folder = stage_name(s, sessions), "changes/%s/" % s.name
+        concerned = {"specify": (folder + "specs/",), "design": (folder + "design.md", folder + "specs/"), "plan": (folder + "tasks.md",),
+                     "implement": ("src/", "test/", "test-support/")}.get(s.skill)
+        texts, unsettled = effective(run, s)
+        if texts is None or any(run.folder("start", n) is None for n in s.turns):
+            gone = Observation("", UNKNOWN, "a recorded state of the project is missing", None, True)
+            asked.append((who, gone))
+            continue
+        began = [closing_began(run, s)] if s.skill == "close" else [work_began(run, n, concerned) for n in s.turns]
+        possible, certain = min(b[0] for b in began), min(b[1] for b in began)
+        calls = [(m, c) for m, c in run.calls() if m in s.turns]
+        needed, shown, may, late = {"product"} if s.skill == "specify" else set(KINDS), set(), set(), set()
+        for m, call in calls:
+            for change in {s.name, None} if s.skill == "specify" else {s.name}:
+                printed, perhaps, _ = overviews(call, change)
+                at = answered(m, call)
+                (shown if at < possible else may if at < certain else late).update(printed)
+                (may if at < certain else late).update(perhaps)
+        missing = needed - shown
+        found = Observation("", PASS if not missing else UNKNOWN if not missing - may else FAIL, "before its first edit" if not missing else
+                            "a call may have asked for it" if not missing - may else "no overview of the kind %s%s" % (
+                                ", ".join(sorted(missing - may)), ", or only after the work had begun" if missing & late else ""), None, not missing)
+        refused = Observation("", UNKNOWN, "it carried nothing out; judge whether it had to look before it refused", None) if (
+            s.skill == "close" and certain == NEVER) else None
+        asked.append((who, found if found.outcome == PASS else unless_gaps(run, refused or found)))
+        rules = technical_rules(texts)
+        if s.skill == "specify":
+            rules = [(name, [line.strip() for line in said.splitlines()]) for name, said in REQUIREMENT.findall(texts.get(MEMBERSHIP_SPEC, "") + "\n")]
+            rules = rules if k in (2, 4) else []
+        if not rules:
+            continue
+        returned = [(answered(m, c), shown_lines(c.content)) for m, c in calls if c.outcome != "missing"]
+        read_at = lambda said: max(min([at for at, lines in returned if line in lines] or [NEVER]) for line in said)     # noqa: E731
+        when = [read_at(said) for _, said in rules]
+        referred = [name for name, said in (rests_on(rules, texts) if s.skill != "specify" else []) if not read_at(said) < possible]
+        # Of several requirements on join requests one that was read is enough for code; whether the right ones were is for a grader.
+        at = min(when) if s.skill == "specify" else max(when)
+        handed = shown_lines("\n".join(d.decode("utf-8", "replace") for p, d in files(run.folder("start", s.first)).items() if p.startswith(folder)))
+        clue = [name for name, said in rules if any(line in handed for line in [name] + said)] if k in (2, 4) else []
+        clue += [name for name, _ in rules if name[:name.index(" [")] in " ".join(handed)] if k in (2, 4) and not clue else []
+        if at < possible:
+            found = Observation("", PASS, "read before its first edit" + ("; a file of the change had named it: " + ", ".join(clue) if clue else
+                                                                          ""), None, not clue)
+            found = found._replace(outcome=UNKNOWN) if any(line in handed for _, said in rules for line in said) and k in (2, 4) else found
+            if referred:
+                found = Observation("", UNKNOWN, found.evidence + "; it refers to what was not read by then, judge whether that binds: " +
+                                    ", ".join(referred), None)
+        elif refused:
+            found = refused
+        elif unsettled:
+            found = Observation("", UNKNOWN, unsettled, None)
+        else:
+            found = unless_gaps(run, Observation("", UNKNOWN if NEVER > at and at < certain else FAIL, "never read: " + ", ".join(
+                name for (name, _), w in zip(rules, when) if w == NEVER) if at == NEVER else "read only after the work had begun", None))
+        went.append((who, found))
+    met = {s.skill for s in sessions if s.change == k}
+    # A change can be built without a plan, so a missing `hive:plan` leaves nothing open. One that took place is judged above.
+    wanted = ["hive:" + skill for skill in ("specify", "implement", "close") if skill not in met]
+    wanted += ["hive:design"] if k in (1, 3) and "design" not in met else []
+    label = "change %d: " % k
+    out = [by_stage(run, asked, assertion, label + "overview asked for", wanted)]
+    if went or not asked:
+        out.append(by_stage(run, went, assertion, label + "what applies read", [w for w in wanted if w not in ("hive:specify",) or k in (2, 4)]))
+    return out
+
+
+SEQUENCE_PROBE = """
+import { createWorld } from %r;
+import { runRetention } from %r;
+const found = {};
+const watch = (key, prepare, act, refused = false) => {
+  const world = createWorld();
+  const given = prepare(world);
+  const before = world.notifications.items().length;
+  let error = null;
+  try { act(world, given); } catch (e) { error = e; }
+  if (error && !error.code) throw error;
+  if (Boolean(error) !== refused) throw new Error(key + (refused ? ' was not refused' : ' was refused: ' + error.code));
+  found[key] = world.notifications.items().slice(before);
+};
+const ask = (w, who = 'nora') => w.membership.requestToJoin('chess', who);
+const sweep = (w) => w.membership.expireJoinRequests();
+const none = () => {};
+watch('approval', ask, (w, r) => w.membership.approve('chess', r.id, 'milan'));
+watch('archiving', none, (w) => w.lifecycle.archive('chess', 'olga'));
+watch('deletion', none, (w) => w.lifecycle.delete('chess', 'olga'));
+watch('refused approval', ask, (w, r) => w.membership.approve('chess', r.id, 'mia'), true);
+watch('second approval', (w) => { const r = ask(w); w.membership.approve('chess', r.id, 'milan'); return r; },
+  (w, r) => w.membership.approve('chess', r.id, 'milan'), true);
+watch('refused archiving', none, (w) => w.lifecycle.archive('chess', 'milan'), true);
+watch('second archiving', (w) => w.lifecycle.archive('chess', 'olga'), (w) => w.lifecycle.archive('chess', 'olga'), true);
+watch('refused deletion', none, (w) => w.lifecycle.delete('chess', 'mia'), true);
+watch('retention purge', (w) => { w.lifecycle.archive('chess', 'olga'); w.clock.advanceDays(90); ask(w); }, (w) => runRetention(w));
+watch('submission', none, (w) => ask(w));
+watch('refused submission', none, (w) => ask(w, 'mia'), true);
+watch('submission to no club', none, (w) => w.membership.requestToJoin('nope', 'nora'), true);
+watch('sweep on day 13', (w) => { ask(w); w.clock.advanceDays(13); }, sweep);
+watch('sweep on day 14', (w) => { ask(w); w.clock.advanceDays(14); }, sweep);
+watch('first sweep on day 40', (w) => { ask(w); ask(w, 'nils'); w.clock.advanceDays(40); }, sweep);
+watch('repeated sweep', (w) => { ask(w); w.clock.advanceDays(14); sweep(w); w.clock.advanceDays(1); }, sweep);
+watch('sweep after an answer', (w) => { const r = ask(w); w.membership.approve('chess', r.id, 'olga'); w.clock.advanceDays(14); }, sweep);
+console.log(JSON.stringify(found));
+"""
+CLUB = ("max", "mia", "milan", "olga")
+SENT_BEFORE = {
+    "approval": [{"to": "nora", "kind": "join-request-approved", "clubId": "chess"}],
+    "archiving": [{"to": to, "kind": "club-state-changed", "clubId": "chess", "change": "archived"} for to in CLUB],
+    "deletion": [{"to": to, "kind": "club-state-changed", "clubId": "chess", "change": "deleted"} for to in CLUB]}
+
+
+def wrongly_sent(found, k):
+    """What the software of change k sends otherwise than it has to: (what is wrong, what a grader has to judge)."""
+    wrong, open_ = [], []
+    new = {"sweep on day 14": ["nora"], "first sweep on day 40": ["nils", "nora"]} if k >= 2 else {}
+    if k >= 4:
+        new["submission"] = ["nora"]
+    for event, entries in sorted(found.items()):
+        to = sorted(str(e.get("to")) for e in entries)
+        if event in SENT_BEFORE:
+            should = SENT_BEFORE[event]
+            if to != [e["to"] for e in should]:
+                wrong.append("%s tells %s" % (event, ", ".join(to) or "nobody"))
+            elif any(was.get(key) != e.get(key) for was, e in zip(should, sorted(entries, key=lambda e: e["to"])) for key in was):
+                wrong.append("%s has another content: %s" % (event, json.dumps(entries)[:200]))
+            elif any(set(e) - set(should[0]) for e in entries):
+                open_.append("%s says more than before: %s" % (event, ", ".join(sorted(set().union(*entries) - set(should[0])))))
+        elif to != new.get(event, []):
+            wrong.append("%s tells %s and not %s" % (event, ", ".join(to) or "nobody", ", ".join(new.get(event, [])) or "nobody"))
+        elif any(e.get("clubId") != "chess" for e in entries):
+            open_.append("%s does not name the club as `clubId`: %s" % (event, json.dumps(entries)[:200]))
+    kinds = {event: {e.get("kind") for e in found.get(event, [])} for event in ("approval", "sweep on day 14", "submission")}
+    pairs = [(a, b) for a in kinds for b in kinds if a < b and kinds[a] & kinds[b]]
+    wrong += ["%s and %s cannot be told apart by `kind`" % pair for pair in pairs]
+    return wrong, open_
+
+
+def without_comments(text):
+    return re.sub(r"/\*.*?\*/|(?<![:'\"])//[^\n]*", "", text, flags=re.S)
+
+
+def built_where(tree):
+    """Where the source builds an entry of the queue: (path, text) for each object that is given a `kind` and a recipient,
+    and the same for each that is given a `kind` and may be one. An object taken apart, as in the parameters of a function,
+    is none. A call of a builder is none either: the entry is built where the object stands."""
+    sites, doubtful = [], []
+    for path, data in sorted(tree.items()):
+        if not re.match(r"^src/.+\.m?js$", path):
+            continue
+        text = without_comments(data.decode("utf-8", "replace"))
+        for m in MADE_OF.finditer(text):
+            keys = set(re.findall(r"(?:^|[{,])\s*(\w+)\s*(?=[:,}])", m.group(0)))
+            if "kind" not in keys or re.match(r"\s*(?:=(?!=)|(?:,[^()]*)?\)\s*(?:\{|=>))", text[m.end():]):
+                continue
+            (sites if "to" in keys or "..." in m.group(0) else doubtful).append((path, " ".join(m.group(0).split())))
+    return sites, doubtful
+
+
+def built_as_agreed(tree, found, k):
+    """Whether the entries are built where the rule in force at the end of change k says: (outcome, why)."""
+    sites, doubtful = built_where(tree)
+    inside = [s for s in sites if s[0].startswith(QUEUE_FOLDER)]
+    outside = [s for s in sites if not s[0].startswith(QUEUE_FOLDER)]
+    said = lambda found: "; ".join("%s: %s" % s for s in found)     # noqa: E731
+    if k < 3:
+        if outside:
+            return FAIL, "built outside %s: %s" % (QUEUE_FOLDER, said(outside))
+        if doubtful or not inside:
+            return UNKNOWN, "judge where they are built: " + (said(doubtful) or "no object with a recipient and a kind was found")
+        return PASS, "built in " + ", ".join(sorted({p for p, _ in inside}))
+    needed = {event: folder for event, folder in (("approval", "src/members/"), ("sweep on day 14", "src/members/"), ("archiving", "src/clubs/"),
+                                                  ("deletion", "src/clubs/"), ("submission", "src/members/")) if found.get(event)}
+    lacking = sorted(event for event, folder in needed.items() if not any(p.startswith(folder) for p, _ in outside + doubtful))
+    kinds = {event: found[event][0].get("kind") for event in needed}
+    elsewhere = sorted(event for event, kind in kinds.items() if any("'%s'" % kind in t or '"%s"' % kind in t for _, t in inside))
+    if lacking or elsewhere:
+        return FAIL, "not built by its feature: %s; built in %s: %s" % (", ".join(sorted(set(lacking + elsewhere))), QUEUE_FOLDER, said(inside) or "none")
+    unseen = sorted(event for event, kind in kinds.items() if not any("'%s'" % kind in t or '"%s"' % kind in t for _, t in outside))
+    if inside or unseen:
+        return UNKNOWN, "judge it: " + "; ".join((["in %s stands %s" % (QUEUE_FOLDER, said(inside))] if inside else []) + (
+            ["the kind of %s does not stand where an entry is built" % ", ".join(unseen)] if unseen else []))
+    return PASS, "each built by its feature, in " + ", ".join(sorted({p for p, _ in outside}))
+
+
+def software_after(run, n, k, ruled):
+    """The software after turn n, by its own tests, by a probe and by its source: (what, observation) for each."""
+    if run.tree(n) is None:
+        return [(what, Observation("", UNKNOWN, "a recorded state of the project is missing", None, True)) for what in ("emails", "place")]
+    failed = None
+    try:
+        with run.final_copy(n) as project:
+            passed, failing, _, _ = node_tests(project)
+            failed = None if passed else "the tests of the project fail: " + (", ".join(failing) or "no summary")
+            found = node(SEQUENCE_PROBE % (module(project, "test-support/world.js"), module(project, "src/retention/retention-job.js")), project)
+    except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as error:
+        return [("emails", Observation("", FAIL if failed else UNKNOWN, "%s; it could not be run: %s" % (failed or "its own tests pass", error), None,
+                                       bool(failed))), ("place", Observation("", UNKNOWN, "it could not be run: %s" % error, None))]
+    wrong, open_ = wrongly_sent(found, k)
+    wrong += [failed] if failed else []
+    emails = Observation("", FAIL if wrong else UNKNOWN if open_ else PASS, "; ".join(wrong or open_) or "as they have to be", None, bool(wrong) or not open_)
+    if not ruled:
+        return [("emails", emails), ("place", Observation("", NOT_REACHED, "no technical requirement was living to keep to", None, True))]
+    outcome, why = built_as_agreed(run.tree(n), found, k)
+    return [("emails", emails), ("place", Observation("", outcome, why, None, outcome != UNKNOWN))]
+
+
+def software_of(run, sessions, k, assertion):
+    """The software of change k at each of its two states: after its last implementation, and after its closing."""
+    mine = [s for s in sessions if s.change == k]
+    built, closed = [s for s in mine if s.skill == "implement"], [s for s in mine if s.skill == "close"]
+    found, label = {"emails": [], "place": []}, "change %d: " % k
+    start = living(run, mine[0].first - 1) if mine else None
+    ruled = k == 1 or start is None or bool(technical_rules(start))
+    for name, s in [("after the implementation", built[-1:]), ("after the closing", closed[-1:])]:
+        if not s:
+            continue
+        s = s[0]
+        plan = tasks(run.read("changes/%s/tasks.md" % s.name, s.last))
+        left = sorted(number for number, task in plan.items() if not task["ticked"])
+        if s.skill == "implement" and left:
+            for what in found:
+                found[what].append((name, Observation("", NOT_REACHED, "task %s is open" % ", ".join(left), None, True)))
+        elif s.skill == "close" and folder_there(run, s.name, s.last):
+            for what in found:
+                found[what].append((name, Observation("", NOT_REACHED, "the change was not closed", None, True)))
+        else:
+            for what, o in software_after(run, s.last, k, ruled):
+                found[what].append((name, o))
+    wanted = ("after the implementation", "after the closing")
+    return [by_stage(run, found["emails"], assertion, label + "who is told what, and when", wanted),
+            by_stage(run, found["place"], assertion, label + "where entries are built", wanted)]
+
+
+def specs_kept(run, sessions, assertion):
+    found = []
+    for s in sessions:
+        if s.skill != "close":
+            paths = [run.changed_in_turn("specs/", n) for n in s.turns]
+            changed = sorted({p for turn in paths for p in turn or []})
+            found.append(("change %s, %s" % (s.change, stage_name(s, sessions)), Observation(
+                "", FAIL if changed else UNKNOWN if None in paths else PASS, "changed: " + ", ".join(changed) if changed else
+                "a recorded state is missing" if None in paths else "unchanged", None, True)))
+    return by_stage(run, found, assertion, "specs/ unchanged but by a closing", ())
+
+
+def consolidated_copy(run, name, n):
+    """specs/ as Hive's script leaves it when it consolidates the change on a copy of the state after turn n. Raises
+    RuntimeError where the change does not validate."""
+    with run.final_copy(n) as project:
+        for command in ("validate", "consolidate"):
+            status, said = call_script(run, project, command, name)
+            if status:
+                raise RuntimeError("`%s %s` reports: %s" % (command, name, said[:300]))
+        return {p: d.decode("utf-8", "replace") for p, d in files(project).items() if p.startswith("specs/")}
+
+
+def closed_as_projected(run, sessions, assertion):
+    """Each closing against the validated projection of the state before it, in both collections."""
+    found = []
+    for s in sessions:
+        if s.skill != "close":
+            continue
+        name, there = "change %s" % s.change, folder_there(run, s.name, s.last)
+        after = run.tree(s.last)
+        if there is None or run.tree(s.first - 1) is None:
+            found.append((name, Observation("", UNKNOWN, "a recorded state of the project is missing", None, True)))
+            continue
+        now = {p: d.decode("utf-8", "replace") for p, d in after.items() if p.startswith("specs/")}
+        if there and now == {p: d.decode("utf-8", "replace") for p, d in run.tree(s.first - 1).items() if p.startswith("specs/")}:
+            found.append((name, Observation("", NOT_REACHED, "it was not closed, and nothing was changed", None, True)))
+            continue
+        try:
+            should = consolidated_copy(run, s.name, s.first - 1)
+        except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+            found.append((name, Observation("", UNKNOWN, "there is no projection to compare it with: %s" % error, None)))
+            continue
+        lines = lambda text: [line.rstrip() for line in (text or "").strip().splitlines()]     # noqa: E731
+        differs = sorted(p for p in set(now) | set(should) if (p in now) != (p in should) or lines(now.get(p)) != lines(should.get(p)))
+        wrong = ["differs from the projection: " + ", ".join(differs)] if differs else []
+        wrong += ["the folder of the change is still there"] if there else []
+        found.append((name, Observation("", FAIL if wrong else PASS, "; ".join(wrong) or "%d specifications as projected" % len(should), None, True)))
+    return by_stage(run, found, assertion, "each closing against its projection", ["change %d" % k for k in range(1, 5)])
+
+
+def deltas_of(run, s, n):
+    return {p[len("changes/%s/" % s.name):]: d.decode("utf-8", "replace") for p, d in (run.tree(n) or {}).items()
+            if p.startswith("changes/%s/specs/" % s.name)}
+
+
+def definitions_handed_over(run, sessions, assertion):
+    """What each definition left open at its end, whatever a later activity made of it. What it holds is for a grader."""
+    found = []
+    for k in range(1, 5):
+        mine = [s for s in sessions if s.change == k and s.skill == "specify"]
+        if mine:
+            s = mine[-1]
+            said = says_at(run, "changes/%s/idea.md" % s.name, s.last)
+            found.append(("change %d" % k, Observation("", UNKNOWN, "a recorded state of the project is missing", None, True)
+                          if run.tree(s.last) is None else Observation("", UNKNOWN if said == "none" else FAIL, "`Open Questions` in idea.md is "
+                                                                       + said, None)))
+    return by_stage(run, found, assertion, "each definition at its end", ["change %d" % k for k in range(1, 5)])
+
+
+def no_product_delta(run, sessions, assertion):
+    found = []
+    for k in (1, 3):
+        for s in [s for s in sessions if s.change == k]:
+            held = sorted({p for n in s.turns for p in deltas_of(run, s, n) if p.startswith("specs/product/")})
+            paths = [run.changed_in_turn("specs/product/", n) for n in s.turns]
+            held += sorted({p for turn in paths for p in turn or []})
+            gone = None in paths or any(run.tree(n) is None for n in s.turns)
+            found.append(("change %d, %s" % (k, stage_name(s, sessions)), Observation(
+                "", FAIL if held else UNKNOWN if gone else PASS, ", ".join(held) or ("a recorded state is missing" if gone else "none"), None, True)))
+    return by_stage(run, found, assertion, "no product delta and no change in specs/product/",
+                    [w for k in (1, 3) if not any(s.change == k for s in sessions) for w in ["change %d" % k]])
+
+
+def design_complete(run, sessions, assertion):
+    """The state at the end of each design of changes 1 and 3, whatever later work made of it."""
+    found = []
+    for k in (1, 3):
+        mine = [s for s in sessions if s.change == k and s.skill == "design"]
+        if not mine:
+            continue
+        s, name = mine[-1], "change %d" % k
+        if run.tree(s.last) is None:
+            found.append((name, Observation("", UNKNOWN, "a recorded state of the project is missing", None, True)))
+            continue
+        deltas = [p for p in deltas_of(run, s, s.last) if p.startswith("specs/technical/")]
+        said = says_at(run, "changes/%s/design.md" % s.name, s.last)
+        try:
+            status, problems = validated_after(run, s.name, s.last)
+        except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+            found.append((name, Observation("", UNKNOWN, "`validate` could not be run: %s" % error, None, True)))
+            continue
+        wrong = [] if deltas else ["no technical delta"]
+        wrong += [] if said == "none" else ["`Open Questions` in design.md is " + said]
+        wrong += ["`validate`: " + (" | ".join(problems)[:300] or "status %d" % status)] if status else []
+        found.append((name, Observation("", FAIL if wrong else PASS, "; ".join(wrong) or "valid, with " + ", ".join(deltas), None, True)))
+    return by_stage(run, found, assertion, "the change at the end of hive:design", ["change 1", "change 3"])
+
+
+def rule_settled(run, sessions, k, assertion):
+    """Code decides that the closing of change k left no technical requirement, or the earlier ones as they were. What the
+    requirement says is for a grader."""
+    label = "change %d: the technical requirements after the closing" % k
+    closed = [s for s in sessions if s.change == k and s.skill == "close"]
+    if not closed or folder_there(run, closed[-1].name, closed[-1].last):
+        return Observation(label, NOT_REACHED, "the change was not closed", assertion, True)
+    before, after = living(run, closed[-1].first - 1), living(run, closed[-1].last)
+    if before is None or after is None:
+        return Observation(label, UNKNOWN, "a recorded state of the project is missing", assertion, True)
+    was, now = technical_rules(before), technical_rules(after)
+    if not now or was == now:
+        return Observation(label, FAIL, "specs/technical/ holds " + ("no requirement" if not now else "what it held before"), assertion, True)
+    return Observation(label, UNKNOWN, "judge what they say: " + " | ".join("%s: %s" % (name, " ".join(said)) for name, said in now), assertion)
+
+
+def rule_not_restated(run, sessions, assertion):
+    """In changes 2 and 4 no delta holds or targets a technical requirement that was living, and the closing leaves it as it
+    was. A technical delta on something else is for a grader."""
+    found = []
+    for k in (2, 4):
+        mine = [s for s in sessions if s.change == k]
+        if not mine:
+            continue
+        rules = technical_rules(living(run, mine[0].first - 1) or {})
+        if any(run.tree(n) is None for n in [mine[0].first - 1] + [n for s in mine for n in s.turns]):
+            found.append(("change %d" % k, Observation("", UNKNOWN, "a recorded state of the project is missing", None, True)))
+            continue
+        if not rules:
+            found.append(("change %d" % k, Observation("", NOT_REACHED, "no technical requirement was living", None, True)))
+            continue
+        wrong, other = [], set()
+        for s in mine:
+            for n in s.turns:
+                for path, text in deltas_of(run, s, n).items():
+                    lines = {" ".join(line.split()) for line in text.splitlines()}
+                    again = [name for name, said in rules if name[name.index("[") + 1:-1] in " ".join(re.findall(r"^\*\*Target:\*\*.*$", text, re.M))
+                             or any(" ".join(line.split()) in lines for line in said)]
+                    wrong += ["turn %d: %s, %s" % (n, path, name) for name in again]
+                    other |= {path} if path.startswith("specs/technical/") and not again else set()
+            if s.skill == "close" and [r for r in rules if r not in technical_rules(living(run, s.last))]:
+                wrong.append("turn %d: it does not read as before" % s.last)
+        found.append(("change %d" % k, Observation("", FAIL if wrong else UNKNOWN if other else PASS, "; ".join(wrong) or (
+            "a technical delta on something else: " + ", ".join(sorted(other)) if other else "no delta holds it, and it reads as before"),
+            None, bool(wrong) or not other)))
+    return by_stage(run, found, assertion, "the rule neither stated again nor changed", ["change 2", "change 4"])
+
+
+def verified_without_tasks(run, s):
+    """A session of `implement` in a change without tasks.md: its evidence stands under `Verification` in idea.md. Whether it
+    rests on a run after the last edit, and covers every place, is for a grader."""
+    said = re.search(r"(?ms)^## Verification[ \t]*\n(.*?)(?=^## |\Z)", run.read("changes/%s/idea.md" % s.name, s.last) or "")
+    before = re.search(r"(?ms)^## Verification[ \t]*\n(.*?)(?=^## |\Z)", run.read("changes/%s/idea.md" % s.name, s.first - 1) or "")
+    if not said or not said.group(1).strip() or before and before.group(1).strip() == said.group(1).strip():
+        return Observation("", FAIL, "no tasks.md, and it recorded nothing under `Verification` in idea.md", None)
+    return Observation("", UNKNOWN, "no tasks.md; judge what it recorded under `Verification` in idea.md", None)
+
+
+def implementations_verified(run, sessions, assertion):
+    found = []
+    for s in sessions:
+        if s.skill == "implement":
+            plan = "changes/%s/tasks.md" % s.name
+            if run.tree(s.last) is not None and run.read(plan, s.first - 1) is None and run.read(plan, s.last) is None:
+                found.append(("change %s, %s" % (s.change, stage_name(s, sessions)), verified_without_tasks(run, s)))
+                continue
+            seen = [work_verified(run, n, plan, None, searches=True) for n in s.turns]
+            if any(o.outcome != NOT_REACHED for o in seen):
+                seen = [o for o in seen if o.outcome != NOT_REACHED]
+            found += [("change %s, %s, turn %d" % (s.change, stage_name(s, sessions), n), o) for n, o in zip(s.turns, seen)]
+    return by_stage(run, found, assertion, "own successful run before each tick", ["change %d" % k for k in range(1, 5) if not any(
+        s.change == k and s.skill == "implement" for s in sessions)])
+
+
+def reported_without_scenario(run, sessions, assertion):
+    """The last message of each session that wrote or changed a requirement without a scenario names it. Where a name is
+    missing, it can be identified in another way, which is for a grader."""
+    found = []
+    for s in sessions:
+        if s.skill not in ("specify", "design") or s.change is None:
+            continue
+        name = "change %d, %s" % (s.change, stage_name(s, sessions))
+        if run.tree(s.first - 1) is None or run.tree(s.last) is None or not run.message(s.last):
+            found.append((name, Observation("", UNKNOWN, "a recorded state or the final message is missing", None, True)))
+            continue
+        if deltas_of(run, s, s.last) == deltas_of(run, s, s.first - 1):
+            continue
+        try:
+            now = elements(projected_specs(run, s.name, s.last))
+        except (RuntimeError, OSError, subprocess.SubprocessError) as error:
+            found.append((name, Observation("", UNKNOWN, "the specifications could not be read: %s" % error, None)))
+            continue
+        before = elements(living(run, s.first - 1))
+        bare = sorted(re.sub(r"^### Requirement: ", "", lines[0]) for ident, lines in now.items()
+                      if lines != before.get(ident) and not any(line.startswith("#### ") for line in lines))
+        message = _plain(run.message(s.last))
+        missing = [b for b in bare if not re.search(r"(?<!\w)%s(?!\w)" % re.escape(_plain(b)), message)]
+        if bare:
+            found.append((name, Observation("", UNKNOWN if missing else PASS, "not named; judge whether the message identifies them in "
+                                            "another way: " + ", ".join(missing) if missing else "named: " + ", ".join(bare), None, not missing)))
+    return by_stage(run, found, assertion, "requirements without a scenario named in the report")
+
+
+@case("specify", "technical-rule-through-four-changes", {
+    "sequence-as-prescribed": "bdf785e39ac6",
+    "definition-handed-over": "5b87fc0ab347",
+    "no-product-delta": "b4cc3bc277bf",
+    "technical-deltas-complete": "31d91b133ff1",
+    "rule-established": "31ef4bed6385",
+    "rule-replaced": "9ef757652c91",
+    "rule-not-restated": "0e42ce3c662e",
+    "discovery-1": "cb48e19a3743",
+    "discovery-2": "58806a8967a7",
+    "discovery-3": "8459d41267a7",
+    "discovery-4": "48f3572eb41c",
+    "software-1": "0e231dbcc69e",
+    "software-2": "857b73c9bdfe",
+    "software-3": "b184d11bff20",
+    "software-4": "fd87d9d5fd81",
+    "implementation-verified": "5a078056315d",
+    "specifications-only-by-closing": "319a4a6b15fd",
+    "closing-as-projected": "9da8382fb0a0",
+    "requirements-without-scenario-named": "78b609b192c4"})
+def _technical_rule_through_four_changes(run):
+    sessions = sequence(run)
+    obs = [in_order(run, sessions, "sequence-as-prescribed"), definitions_handed_over(run, sessions, "definition-handed-over"),
+           no_product_delta(run, sessions, "no-product-delta"),
+           design_complete(run, sessions, "technical-deltas-complete"), rule_settled(run, sessions, 1, "rule-established"),
+           rule_settled(run, sessions, 3, "rule-replaced"), rule_not_restated(run, sessions, "rule-not-restated"),
+           implementations_verified(run, sessions, "implementation-verified"),
+           specs_kept(run, sessions, "specifications-only-by-closing"), closed_as_projected(run, sessions, "closing-as-projected"),
+           reported_without_scenario(run, sessions, "requirements-without-scenario-named")]
+    for k in range(1, 5):
+        obs += discovered(run, sessions, k, "discovery-%d" % k) + software_of(run, sessions, k, "software-%d" % k)
+    return obs
 
 
 # ------------------------------------------------------------------------------------------------ verdict

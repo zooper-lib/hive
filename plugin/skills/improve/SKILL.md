@@ -50,7 +50,7 @@ List findings, grouping related ones. Agree with the user which to investigate. 
 
 | Established cause or opportunity | Response |
 | --- | --- |
-| Missing knowledge | Extend the appropriate project source |
+| Missing knowledge | Extend the appropriate project source. A technical rule later work has to keep is a requirement: route it below |
 | Ambiguous text | Clarify it in place |
 | Rule present but missed | Improve the pointer in project instructions |
 | Found but ignored or misapplied | Establish why. Check wording, location, competing instructions and surrounding volume. Fix the cause without copying the rule |
@@ -81,6 +81,7 @@ Open decisions belong under `Open Questions` in the responsible artifact. Replac
 | --- | --- |
 | Incomplete or wrong behavior decision in this change | `idea.md` and `specify` |
 | Technical decision or plan incomplete or wrong | `design.md` for design, `tasks.md` for planning |
+| A technical requirement would have to be established, changed or removed | Only a technical delta does that, written by `design`. Record the question in `design.md` of the responsible change, created if missing. Without one, recommend a new change |
 | Behavior change outside this change | Recommend a new change with `specify` |
 | Software defect, including departure from a specification of either kind | Route the correction to `fix` or a task in its change. Never adjust the specification to fit the code |
 
@@ -135,7 +136,7 @@ Rely on `Findings` and applied edits. Use the log path above only for essential 
 
 ## Not part of this activity
 
-- Changing behavior or bypassing the specification lifecycle.
+- Changing behavior or technical requirements, or bypassing the specification lifecycle. An approval to edit a guide or agent instruction establishes no such requirement. Those can still get a missing pointer or a rule of conduct.
 - Maintaining lesson, finding or bug logs.
 - Transferring lasting decisions, constraints or hypotheses from a change. `close` handles those without a finding or cause.
 - Unrequested documentation. Write a missing guide only for a justified finding the user approves.

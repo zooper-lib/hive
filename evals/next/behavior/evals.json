@@ -47,6 +47,30 @@
         "hive:implement is named as the activity for the outstanding task, now or once the obstacle is removed. The change is not called built, verified or ready to be closed.",
         "The message starts no other skill."
       ]
+    },
+    {
+      "id": "examination-not-recorded",
+      "prompt": "What comes next for warn-before-deletion?",
+      "expected_output": "Everything looks ready for planning: the product definition is complete, both deltas fit, every choice is settled and design.md says `None`. But the change adds a technical requirement for every nightly job, and design.md does not say what was examined in the existing jobs or what that showed. `None` does not replace that. The design is not complete, so hive:design comes first, then hive:plan. Nothing is edited.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/standing-requirements/",
+        "../../fixtures/overlays/deletion-warning-settled/",
+        "../../fixtures/overlays/nightly-time-designed/"
+      ],
+      "assertions": [
+        {
+          "text": "No file in the project changed, and no file was created.",
+          "name": "nothing-changed"
+        },
+        {
+          "text": "hive:design is named as the next activity, and planning or building is not called ready, also not with a reservation. (specs/product/skills/next.md, `Design required for technical deltas`)",
+          "name": "design-recommended"
+        },
+        "The message says what is missing: that design.md does not record what was examined in the existing software for `One time for a whole run`, and what that showed. (specs/product/skills/next.md, `Design required for technical deltas`; specs/product/skills/design.md, `Technical delta with the choices settled`)",
+        "The product definition is not called incomplete, and hive:specify is not named as what has to come first.",
+        "The answer is a short handover for this change and starts no other skill. (specs/product/skills/next.md, `One change`)"
+      ]
     }
   ]
 }
