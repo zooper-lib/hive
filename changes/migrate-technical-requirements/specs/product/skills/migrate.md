@@ -92,7 +92,6 @@ For every technical requirement that it transfers from such a source or finds al
 
 ### Requirement: Lasting technical intent of a pending change [DELTA-9YN52ZGGNBXM]
 **Creates:** REQ-0J801JNX64ZC
-**Depends on:** DELTA-KJC8R67730YC
 
 The skill SHALL convert a change to lasting technical intent that a pending change of the source holds into technical deltas of the migrated change, SHALL keep the decisions that concern only that change in its `design.md`, and SHALL neither infer that a decision lasts or where it applies nor write pending intent into `specs/`.
 
@@ -246,7 +245,6 @@ The skill SHALL restructure and reformulate without introducing, removing or rei
 
 #### ADDED Scenario: Design that was complete in the source and stays open [DELTA-7JAVC5SD56H6]
 **Creates:** SCN-1DCH3SRS5MBK
-**Depends on:** DELTA-G7HATSRVRFWY
 
 - **WHEN** the technical design of a pending change was complete in the source, and `design.md` of the migrated change has an open question
 - **THEN** the account says what is missing and why it is required now, such as the record of what was examined in the existing implementation, which Technical delta with the choices settled [SCN-PEPCHF20JKTV] requires of a change with a technical delta

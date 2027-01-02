@@ -13,8 +13,8 @@ The skill SHALL plan only on behavior and technical decisions that are settled, 
 - **THEN** no task that depends on it is planned, the user is told which question is open, and the skill that resolves it is recommended
 
 #### Scenario: No design and none needed [SCN-2SX8A8P1JMVP]
-- **WHEN** the change has no `design.md`, and the project's guides, its conventions and the code as it is settle how it is built
-- **THEN** it is planned without a design, and no design is asked for as a precaution
+- **WHEN** the change has no `design.md`, the project's guides, conventions and existing code settle how it is built and it needs no technical delta
+- **THEN** it is planned without a design and no design is asked for as a precaution, as Change that needs no design [SCN-30PXWRD1BWYZ] says
 
 #### Scenario: Technical decision nobody made [SCN-QH1Q6XS00YPZ]
 - **WHEN** building the change needs a significant technical decision that nothing records
@@ -35,7 +35,7 @@ The skill SHALL plan only on behavior and technical decisions that are settled, 
 - **THEN** it can be planned on what the prerequisite will provide, and the user is told what has to be built or closed first
 
 ### Requirement: The plan covers the change [REQ-AKT6D9HQQ0YC]
-The skill SHALL plan all of the work the change needs: every requirement and scenario, every decision in `design.md`, and the verification of each behavior, of the living requirements that apply to the work, and of the whole.
+The skill SHALL plan all of the work the change needs, covering every requirement and scenario of either kind, every decision in `design.md`, verification of the obligations and effects that Conformance is shown [REQ-CD8DH6NNXTER] covers, and verification of the whole change.
 
 #### Scenario: Coverage [SCN-60RM2SPFWHWS]
 - **WHEN** the plan is complete

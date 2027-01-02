@@ -60,6 +60,16 @@ An activity SHALL treat something as decided only when the user decided it, the 
 - **WHEN** the user asks an activity to change a file of Hive itself
 - **THEN** it is not changed, and a report for Hive's repository is offered instead
 
+#### Scenario: Changing an established requirement [SCN-SN6FAX3M7VT5]
+- **WHEN** a product or technical requirement would be changed or removed
+- **THEN** a general delegation leaves it in force, and the change needs authority covering that modification or removal
+- **AND** where it follows necessarily from a decision the user made and needs no further choice, that decision is enough
+
+#### Scenario: Reach of a technical decision [SCN-S7F1YJ13Q0AJ]
+- **WHEN** an activity determines what authority a technical decision needs
+- **THEN** a general delegation of technical choices for a change covers how this change is built
+- **AND** establishing a technical requirement needs authority covering both that it binds later changes and where it applies, which the user can also delegate
+
 ### Requirement: Professional lead and collaboration [REQ-PTGR38RG7M5V]
 An activity that has a lead SHALL be conducted by that persona from its full definition, and what the lead tells the user SHALL carry the lead's own professional judgment. The lead's usual colleagues SHALL work on what is put to the user before it is put. Any persona SHALL contribute on its own initiative where its perspective adds something of value, and no persona SHALL take part for its own sake.
 
@@ -264,6 +274,11 @@ An activity SHALL check for itself what it builds on, SHALL not do work that dep
 - **WHEN** `Open Questions` of an artifact the activity builds on is absent, or present with nothing under it
 - **THEN** the artifact is treated as incomplete, as if it listed a question
 
+#### Scenario: Technical work missing from a regular change [SCN-9RE325SN5SRN]
+- **WHEN** an activity needs to establish that a regular change has the design it needs and a required technical delta is missing, cannot be met, no longer fits or needs revision, or the design record required by Technical delta with the choices settled [SCN-PEPCHF20JKTV] is missing or incomplete
+- **THEN** the user is told what is missing and that Hive's `design` skill resolves it, and work that depends on it waits as Open question in an earlier artifact [SCN-5G2JQW7KH1V3] says
+- **AND** an activity that records questions puts this one in `design.md`, creating it if necessary, and neither a task nor another artifact takes the place of a technical delta
+
 ### Requirement: Completion is established from the work [REQ-2KSGVSPXQ5SK]
 An activity SHALL call its result complete only when its completion criteria hold in the files, and SHALL tell the user what the result is, what it rests on and what remains uncertain.
 
@@ -287,17 +302,20 @@ An activity SHALL call its result complete only when its completion criteria hol
 An activity SHALL treat the specifications as the only statement of behavior: it builds on the specifications as they stand with the change carried out, and behavior that only another artifact states is a gap in the product definition.
 
 #### Scenario: What an activity builds on [SCN-5DBM9HG2P6MG]
-- **WHEN** an activity needs to know how the software is to behave
-- **THEN** it reads the living specifications with the deltas of the change and of its declared prerequisites carried out, and validates the deltas before it builds on them
+- **WHEN** an activity needs to know the intended result
+- **THEN** it reads the living specifications with the deltas of the change and its declared prerequisites carried out and validates the deltas before building on them
+- **AND** where only technical work prevents validation, product definition can finish under Deltas fit [SCN-H2YJM03N4BSK] and design can work from that fully checked product result to resolve the technical work as Delta that no longer fits [SCN-98Q1YN719Y3J] allows
+- **AND** this does not establish that the whole change validates or that work depending on an unresolved issue can proceed
 
 #### Scenario: Behavior outside the specifications [SCN-DCG08P6RR1PC]
 - **WHEN** `idea.md`, `design.md` or `tasks.md` states behavior that the specifications do not hold or contradict
 - **THEN** that is recorded as an open question in `idea.md`, and no later artifact makes up for it
 
 #### Scenario: Who writes specifications [SCN-A5SHAW35PERS]
-- **WHEN** an activity other than product definition finds that a delta has to change
-- **THEN** it does not change what the delta says about behavior, and the living specifications in `specs/` are changed only when a change is closed
-- **AND** the one exception is the format: Hive's `upgrade` skill, started explicitly by the user, has the script convert existing living specifications and deltas into the present format, and changes nothing they say about behavior
+- **WHEN** a regular change needs a delta written or revised
+- **THEN** only Hive's `specify` skill writes or changes product intent and only Hive's `design` skill writes or changes technical intent in its deltas
+- **AND** the living specifications in `specs/` change only at closing, when the deltas of both kinds are consolidated together
+- **AND** the exception for format remains: Hive's `upgrade` skill, started explicitly by the user, has the script convert existing living specifications and deltas into the present format without changing either kind of intent
 
 #### Scenario: Migration unit that stands only in part [SCN-T04S79M4VEFX]
 - **WHEN** the script reports a migration unit of which only a part stands in `specs/`
@@ -736,6 +754,7 @@ An activity SHALL establish for itself which living requirements, of either kind
 #### Scenario: State that is read [SCN-T3GTSDSNFG2X]
 - **WHEN** a specification is read for a change after it was found
 - **THEN** it is read in the state in which it was found: with the deltas of the change and of its declared prerequisites carried out, as What an activity builds on [SCN-5DBM9HG2P6MG] says, also where only a prerequisite alters it, which Specification that the change does not target [SCN-Z2XFFVJK5ZSY] makes available
+- **AND** to assess what may remain after discard as Discarding leaves no unspecified behavior behind [REQ-AZESC14PB1FR] requires, the activity uses the requirements that will remain in force, without counting the discarded deltas or treating pending work as established
 
 #### Scenario: Continuation and new information [SCN-0SN8WBVX4NQH]
 - **WHEN** an activity is continued, or new information emerges during the work, such as an implementation that reaches into payments
@@ -767,13 +786,12 @@ An activity SHALL keep its work within every living requirement that applies to 
 
 #### Scenario: Conflict that only a changed requirement resolves [SCN-Y175WSAGAR18]
 - **WHEN** only a change to a living technical requirement would resolve the conflict
-- **THEN** the user is told exactly that, and the question stays open
-- **AND** the activity neither changes the requirement nor writes a delta for it
+- **THEN** the user is told exactly that, and the question stays open for Hive's `design` skill until the change is authorized and carried through or the conflict falls away
 
 #### Scenario: Change to a requirement that the user has authorized [SCN-CNZ5469PWRD1]
-- **WHEN** the user has explicitly authorized changing the requirement
-- **THEN** that decision is recorded with the question and kept: what remains open is carrying it through into the specification, and the user is not asked to decide it again
-- **AND** for a product requirement, Hive's `specify` skill carries it through, and for a technical one that stays open as Conflict that only a changed requirement resolves [SCN-Y175WSAGAR18] says
+- **WHEN** the user has authorized changing a requirement
+- **THEN** that decision is recorded with the question and kept until it is carried through into the specification, without asking the user to decide it again
+- **AND** in a regular change Hive's `specify` skill carries it through for a product requirement and Hive's `design` skill for a technical one
 
 #### Scenario: Product requirement and technical requirement that cannot both hold [SCN-XV04PB71CRJP]
 - **WHEN** a product requirement and a technical requirement cannot both hold
@@ -785,7 +803,7 @@ An activity SHALL keep its work within every living requirement that applies to 
 
 #### Scenario: The rest of the software [SCN-3Y4FWDC08WET]
 - **WHEN** an activity holds work against the requirements that apply
-- **THEN** it holds its own work and what that work affects against them, and does not go through the rest of the software for departures
+- **THEN** it examines its work and what that work affects, including existing software wherever the change imposes a new or changed obligation, and does not search the rest of the software for departures
 
 #### Scenario: Departure that has nothing to do with the work [SCN-J758XYD1TDW4]
 - **WHEN** an activity comes across software that departs from a living requirement, of either kind, and the departure has nothing to do with the work at hand
@@ -796,8 +814,32 @@ An activity SHALL keep its work within every living requirement that applies to 
 - **WHEN** the work at hand rests on such a departure, or the departure affects its assumptions, its evidence or its correctness
 - **THEN** it is not incidental: it is recorded where it belongs, as a finding or an open question in the responsible artifact, with what it means for the work
 
+#### Scenario: Existing software conflicts with a proposed obligation [SCN-K1HC6B8AGJ9V]
+- **WHEN** an activity proposes a new or changed obligation of either kind
+- **THEN** it examines the existing implementation for discrepancies wherever that new or changed obligation would apply
+- **AND** if a discrepancy is found then or later, the user is told what departs and where, and decides whether to address it in this change, introduce the obligation through a separate migration or agree on an explicitly narrower scope first
+- **AND** leaving a known discrepancy within the agreed scope for later blocks consolidation as New or changed obligation [SCN-5NZMRNZ5DE02] says
+- **AND** intent that existed before and that Hive's `bootstrap` skill establishes is no such proposal: where the software does not satisfy it, Intended behavior established, software differs [SCN-5KVN7REGXM1D] holds
+- **AND** that exception sets aside only the choice among the three ways: conformance to such intent is shown as far as for any new obligation, as Conformance wherever a requirement applies [SCN-2Z5VWATDT2WH] says
+
+#### Scenario: Separate migration [SCN-DCA1R2AA4ARP]
+- **WHEN** the user chooses a separate migration to introduce the obligation
+- **THEN** the current change leaves that obligation out of its deltas and the separate artifact preserves decisions already made, their intended scope, established rationale and known discrepancies
+- **AND** where the migration is independent, the user chooses whether to defer it as an idea or start a separate change
+- **AND** the current change may follow the intended architecture wherever existing requirements permit it, without making the proposed obligation binding before consolidation as [SCN-3EPK3CH96TH8] says
+- **AND** where the current change relies on the migration, it needs a declared dependency on a change as Dependency of a single operation [REQ-GD5GNPNT9S36] requires, and an idea cannot provide it
+
+#### Scenario: Discrepancy kept in the current change [SCN-ZQ40FP2NCSZ4]
+- **WHEN** the user chooses to resolve a discrepancy in the current change
+- **THEN** the work and its verification are accounted for in the change, including when the discrepancy comes to light during implementation
+- **AND** affected work stays outstanding until the discrepancy is resolved and conformance shown as [REQ-CD8DH6NNXTER] requires
+
+#### Scenario: Narrower obligation first [SCN-5KHS6WEY9JK8]
+- **WHEN** the user chooses to establish a narrower obligation first
+- **THEN** the requirement itself states the agreed boundary as Scope of a requirement [REQ-VSVHH38HVH9C] requires, and the narrower scope must still be verified in full for the obligation being introduced
+
 ### Requirement: Conformance is shown [REQ-CD8DH6NNXTER]
-The verification of work SHALL show that the work conforms to every living requirement that applies to it, also one the change did not write, and SHALL cover all effects of the work, including its indirect effects on components it does not change.
+Verification SHALL show conformance to every living requirement that applies to the work, including those the change did not write, and to every new or changed product or technical obligation wherever it applies. It SHALL cover all direct and indirect effects of the work, including effects on components the implementation leaves untouched.
 
 #### Scenario: Requirement the change did not write [SCN-9YGNFQWV3DPS]
 - **WHEN** a living requirement applies to the work of a change that did not write it
@@ -805,8 +847,9 @@ The verification of work SHALL show that the work conforms to every living requi
 - **AND** for a change that is built without tasks, the evidence under `Verification` covers it, as Change without tasks [SCN-2ZJ76P69YE97] says
 
 #### Scenario: How far the verification reaches [SCN-M1AMC19DJ3A7]
-- **WHEN** the scope of a requirement reaches beyond the work
-- **THEN** the verification covers everything of the work that lies within the scope, and the effects of the work on components it does not change, and not the rest of the software
+- **WHEN** a requirement reaches beyond the implementation work
+- **THEN** verification covers every part of the software subject to a new or changed obligation, together with all effects of the implementation under the requirements that apply
+- **AND** unaffected software under unchanged obligations needs no further verification
 - **AND** one case does not show a requirement that holds for everything the work adds: two new screens are both shown to be accessible
 - **AND** this holds as well where the work is the first to put something into the scope of the requirement
 
@@ -815,3 +858,21 @@ The verification of work SHALL show that the work conforms to every living requi
 - **THEN** an inspection can show it: it is named as one, and it actually establishes the property
 - **AND** it does not take the place of an executable check that is required, as Required verification [SCN-BNSJKV82TGBF] says
 - **AND** no automated check of the architecture is required for its own sake
+
+#### Scenario: Meaning changes through a scenario or a reference [SCN-JZA3ABGNEPCW]
+- **WHEN** an activity assesses the effects of a change to a requirement, including through a scenario or a rule incorporated by a binding reference
+- **THEN** verification follows the change in meaning even where the requirement's own statement is untouched, across both kinds of intent
+- **AND** where the affected scope cannot reliably be narrowed, verification covers the entire potentially affected scope
+
+#### Scenario: Editorial change [SCN-G4QXC0H0C97T]
+- **WHEN** only the wording changes and every obligation keeps its meaning
+- **THEN** the edit alone calls for no additional verification of the implementation
+
+#### Scenario: Relaxation or removal [SCN-YQP8XHMT1P55]
+- **WHEN** a change relaxes or removes an obligation
+- **THEN** its actual consequences and the obligations that remain determine what needs verification, and no check demands conformance to the part that ceased to apply
+
+#### Scenario: Nothing yet in scope [SCN-Y5C7BS31J2BK]
+- **WHEN** a change introduces or changes an obligation
+- **THEN** its evidence says what fell within scope and what was examined
+- **AND** where nothing fell within scope, the evidence establishes that absence and claims no demonstrated conformance of the implementation

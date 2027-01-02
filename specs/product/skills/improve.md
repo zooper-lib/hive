@@ -46,6 +46,11 @@ The skill SHALL change neither Hive, nor the living specifications, nor the soft
 - **WHEN** a finding shows that behavior, a technical decision or the plan of the change is incomplete or wrong
 - **THEN** it becomes an open question in the responsible artifact, and a defect in the software goes to Hive's `fix` skill or to a task of the change
 
+#### Scenario: Finding that calls for a technical requirement [SCN-FQ56J9HJREJE]
+- **WHEN** resolving a finding would establish, change or remove a technical requirement
+- **THEN** the skill directs it to a regular change for Hive's `design` skill as Who writes specifications [SCN-A5SHAW35PERS] requires, with an open question in the responsible change where one exists
+- **AND** it does not establish the rule by editing a guide or the agent instructions, which can still be improved for matters such as conduct or a missing pointer
+
 ### Requirement: A finding ends where it belongs [REQ-0479KEABBVVN]
 The skill SHALL remove a finding only when nothing still needs it.
 

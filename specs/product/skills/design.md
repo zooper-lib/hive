@@ -1,7 +1,7 @@
 # Technical design (design) [SPEC-1RF7XKGEG36R]
 
 ## Purpose
-What Hive's `design` skill reliably achieves for one change beyond what `specs/product/skills/activities.md` [SPEC-BW6MW5CPB96C] requires of every activity: the significant technical decisions that have to be made before the change can be built, made openly with their reasons and grounded in the code as it is, as `design.md`, with the behavior left untouched.
+What Hive's `design` skill reliably achieves for one change beyond what Activities [SPEC-BW6MW5CPB96C] requires of every activity. It covers significant technical decisions grounded in the existing software, their reasons in `design.md` and the technical deltas of the change, with product intent left to product definition.
 
 ## Requirements
 
@@ -13,8 +13,9 @@ The skill SHALL design only on behavior that is settled, and SHALL establish tha
 - **THEN** no decision that depends on it is designed, the user is told which question is open and what it holds up, and Hive's `specify` skill is recommended
 
 #### Scenario: Delta that no longer fits [SCN-98Q1YN719Y3J]
-- **WHEN** a delta of the change does not validate
-- **THEN** that is a question about behavior, recorded in `idea.md`, and the design does not build on the delta
+- **WHEN** validation reports a problem
+- **THEN** the design builds on no invalid result and sends any unresolved product issue or uncertainty about product completeness back to `idea.md` for Hive's `specify` skill
+- **AND** where only technical work remains as Deltas fit [SCN-H2YJM03N4BSK] allows, design uses the fully checked product intent and resolves the technical work without reopening product definition for that reason
 
 #### Scenario: Prerequisite that is not built [SCN-S4CRW4S7WGAY]
 - **WHEN** the change depends on another pending change
@@ -41,8 +42,15 @@ The skill SHALL find the technical decisions by taking the behavior of the chang
 - **AND** `design.md` names each of these decisions as an open question from that moment, and holds no decision the user has not seen
 
 #### Scenario: Change that needs no design [SCN-30PXWRD1BWYZ]
-- **WHEN** no significant decision is left to make
-- **THEN** the user is told so, and no `design.md` is written
+- **WHEN** no significant technical decision remains and the change needs no technical delta
+- **THEN** the user is told that no design is needed and no `design.md` is created
+- **AND** applying an existing technical requirement does not by itself require design
+
+#### Scenario: Technical delta with the choices settled [SCN-PEPCHF20JKTV]
+- **WHEN** a regular change requires a technical delta, even if no significant decision remains
+- **THEN** it requires design and a `design.md` proportional to the work, from which later work can recover what was examined in the existing implementation and the relevant results
+- **AND** the record refers to the technical deltas, which alone define the technical requirements of the change
+- **AND** `None` under `Open Questions` alone cannot establish completion
 
 ### Requirement: Decisions are made openly [REQ-EZDWT0WQP7GM]
 The skill SHALL make each significant decision with the user or within a delegation, and SHALL record what is decided and why.
@@ -65,8 +73,26 @@ The skill SHALL make each significant decision with the user or within a delegat
 - **THEN** it stands under a heading of its own in `design.md` when it is made, saying what is decided and why, and referring to the guide it follows instead of repeating it
 
 #### Scenario: Decision that later work has to know [SCN-TBQ34BKD6W9A]
-- **WHEN** a decision holds beyond the change, such as a new convention or an architectural decision
-- **THEN** the decision says so and where in the project's knowledge it would belong, and it is written there only with the user's approval
+- **WHEN** a decision establishes one or more technical obligations for later work
+- **THEN** each is stated as a technical requirement in the change's deltas, including any consequence that binds in its own right, as What makes a statement a requirement [REQ-SWSTTPT2FRJC] requires
+- **AND** an established reason of lasting value is kept as Rationale of a requirement [REQ-E034WZATFPMQ] allows, including why a likely alternative was rejected
+- **AND** the context, alternatives and choices for this change stay in `design.md` without binding later work
+
+#### Scenario: Candidate for a lasting requirement [SCN-3NT3WBE3YWJJ]
+- **WHEN** a technical decision is considered
+- **THEN** the architect assesses what later work should preserve and why, and proposes no lasting requirement where no meaningful interest extends beyond this change
+- **AND** for each meaningful candidate still to be decided, the user gets the proposed wording, scope and any established rationale of lasting value
+- **AND** whether it binds later work and where it applies are decided separately within the authority that Reach of a technical decision [SCN-S7F1YJ13Q0AJ] requires
+
+#### Scenario: Only part of a choice must last [SCN-6FC2XNA1P1P7]
+- **WHEN** a decision combines a property to preserve with choices that later work may vary
+- **THEN** the architect proposes the narrowest obligation that fully preserves that property and leaves unrelated choices free
+- **AND** where the intent is architectural consistency or standardization on a particular technology or library, the requirement preserves that precise commitment, even when a different choice would deliver the same product behavior
+
+#### Scenario: Technical obligation already settled [SCN-RT4BK1GAP2B3]
+- **WHEN** a lasting technical obligation for the change is already settled, including one passed on by product definition
+- **THEN** the skill carries it through without asking again, referring to what is already specified and writing the needed technical deltas for what changes as Who writes specifications [SCN-A5SHAW35PERS] requires
+- **AND** a change or removal of an established requirement needs the authority in Changing an established requirement [SCN-SN6FAX3M7VT5]
 
 ### Requirement: Behavior stays with product definition [REQ-T22X173VMR6C]
 The skill SHALL decide no behavior, and SHALL return every question about what the software does to the product definition.
@@ -88,15 +114,15 @@ The skill SHALL decide no behavior, and SHALL return every question about what t
 - **THEN** every statement in `design.md` about a refusal, a condition, a permission, an outcome or the meaning of a term of the specifications is held by the specifications
 
 ### Requirement: Design is complete when the change can be built [REQ-XQG8S5Y402RD]
-The skill SHALL call a design complete only when every requirement of the change can be built with the decisions made and the project's conventions, without a further significant decision.
+The skill SHALL call a design complete only when the entire change validates successfully with its declared prerequisites carried out and every requirement of the change can be built with the decisions made and the project's conventions, without a further significant decision.
 
 #### Scenario: Complete design [SCN-E20JTY8M9A1W]
-- **WHEN** every requirement and scenario was taken through the decisions, each decision agrees with the project's guides and earlier decisions or departs from them openly, no decision departs from a living requirement that applies, as Work within the requirements that apply [REQ-2P20VMBN8240] says, it is clear how the behavior will be verified, and no question is open in `idea.md` or `design.md`
+- **WHEN** every requirement and scenario was taken through the decisions, each decision agrees with the project's guides and earlier decisions or departs from them openly, no decision departs from a living requirement that applies, as Work within the requirements that apply [REQ-2P20VMBN8240] says, it is clear how both kinds of intent will be verified, the technical deltas capture all and only the authorized changes to technical intent, the entire change validates and no question is open in `idea.md` or `design.md`
 - **THEN** `None` is written under `Open Questions` in `design.md`
 
 #### Scenario: Design changed after work was built on it [SCN-MFWTY9Z64MWK]
-- **WHEN** a decision changes what `tasks.md`, built work or recorded evidence rests on
-- **THEN** only the tasks and evidence that no longer hold are reopened, a question is recorded in `tasks.md` where the plan no longer covers the change, and nothing is replanned here
+- **WHEN** a decision or a technical delta changes what `tasks.md`, built work or recorded evidence rests on
+- **THEN** only the tasks and evidence that no longer hold are reopened, a question is recorded in `tasks.md` where the plan no longer covers the change and nothing is replanned here
 
 #### Scenario: Experiment [SCN-1NKS5DCZK2DS]
 - **WHEN** a design question is answered by trying something out

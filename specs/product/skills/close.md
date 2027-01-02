@@ -35,15 +35,25 @@ The skill SHALL put the findings of the change to the user, and SHALL make sure 
 - **WHEN** a change only describes what it did and why, and neither says that something holds beyond it nor records a decision other work is bound by
 - **THEN** nothing is put to the user as lasting knowledge, and closing goes on
 
+#### Scenario: Independently binding constraint on discard [SCN-AZM6PEMD6SXC]
+- **WHEN** discarding a change would lose the only record of a technical constraint already established independently of the proposal and still binding without it
+- **THEN** the skill seeks the user's approval to preserve it as established project knowledge in a suitable project resource and asks the user where to retain it if none fits
+- **AND** discard waits until preservation is secured or the user explicitly withdraws the constraint itself, as Binding constraint [SCN-V595471JGH5N] requires
+- **AND** this preserves only what already binds and cannot establish a new technical requirement or give effect to a discarded delta
+
+#### Scenario: Constraint of the abandoned proposal [SCN-J3AD7YQXCCCB]
+- **WHEN** a technical obligation would have applied only if the abandoned proposal took effect
+- **THEN** discard leaves it out of the living specifications and does not preserve it as binding project knowledge
+
 ### Requirement: A change is consolidated only when every check holds [REQ-MSVCTB3SX66Z]
-The skill SHALL consolidate only a change that is built and verified, whose evidence still holds and adequately covers the living requirements that apply to its work, whose specifications hold the behavior it agrees on, whose prerequisites are consolidated and whose deltas fit the living specifications.
+The skill SHALL consolidate only a change that is built and verified, whose evidence still holds and covers the work as Conformance is shown [REQ-CD8DH6NNXTER] requires, whose specifications hold all agreed product and technical requirements, whose prerequisites are consolidated and whose deltas fit the living specifications.
 
 #### Scenario: Check that fails [SCN-5V9S377QFWGW]
 - **WHEN** one of these checks fails
 - **THEN** nothing is consolidated or deleted, the problem is recorded in the artifact responsible for it, and the skill that takes it up is recommended
 
 #### Scenario: Behavior outside the specifications [SCN-X2XMWWA39DJH]
-- **WHEN** an artifact that will be deleted agrees on business behavior, or reports it as built, and no living specification would hold it afterwards, or a recorded departure contradicts a delta
+- **WHEN** an artifact that will be deleted agrees on product behavior or reports it as built and no living specification would hold it afterwards, or a recorded departure contradicts a product delta
 - **THEN** that is an open question in `idea.md`, whatever the user decided about the findings, and the delta is not adjusted here
 
 #### Scenario: Evidence older than later work [SCN-ZC9SJMMBMN2V]
@@ -60,6 +70,16 @@ The skill SHALL consolidate only a change that is built and verified, whose evid
 - **THEN** the skill establishes which living requirements apply to the work of the change, also those the change did not write, as Requirements that apply to the work [REQ-2ASGVPZZM1TV] says, and that the evidence of the change adequately covers them, as Conformance is shown [REQ-CD8DH6NNXTER] requires, and still holds
 - **AND** it does not repeat the entire verification of the implementation for that
 - **AND** where the evidence does not cover a requirement that applies, the check fails, as Check that fails [SCN-5V9S377QFWGW] says
+
+#### Scenario: New or changed obligation [SCN-5NZMRNZ5DE02]
+- **WHEN** a change introduces or changes an obligation of either kind
+- **THEN** a known discrepancy within that obligation's agreed scope or missing evidence for any part that How far the verification reaches [SCN-M1AMC19DJ3A7] covers blocks consolidation as Check that fails [SCN-5V9S377QFWGW] says
+- **AND** where nothing falls within scope, evidence as Nothing yet in scope [SCN-Y5C7BS31J2BK] requires suffices for that obligation
+
+#### Scenario: Technical obligation missing at consolidation [SCN-YNMFAMJZNW10]
+- **WHEN** the change establishes a lasting technical obligation that the resulting technical specifications would omit, or a recorded departure contradicts a technical delta
+- **THEN** the gap goes back to `design.md` for Hive's `design` skill as Technical work missing from a regular change [SCN-9RE325SN5SRN] requires, whatever the user decided about the findings
+- **AND** closing neither adjusts the deltas nor substitutes project documentation for a missing requirement
 
 ### Requirement: Closing is one operation [REQ-BAMDVD6JZH4K]
 The skill SHALL work out and confirm every modification before making any, SHALL put the repository back as it was when one fails, and SHALL tell the user exactly what is not as it was where that cannot be done.
@@ -87,15 +107,21 @@ The skill SHALL work out and confirm every modification before making any, SHALL
 - **AND** in every other case it stays, and the user is told where it lies
 
 ### Requirement: Discarding leaves no unspecified behavior behind [REQ-AZESC14PB1FR]
-The skill SHALL not let code that introduces or changes business behavior stay in the software once its delta is gone.
+Discard SHALL leave no new or changed product behavior without its specification. The skill SHALL allow implementation to remain outside a regular change only with the user's agreement and only when its direct and indirect effects are shown to be compatible with the remaining product and technical requirements.
 
 #### Scenario: Code that changes behavior [SCN-D3N8GMP90S5A]
-- **WHEN** a discarded change has code that introduces or changes business behavior
-- **THEN** the user either keeps the behavior through a regular change or authorizes its removal, the removal is verified, and the change is not discarded where the code cannot be identified or taken back cleanly
+- **WHEN** implementation would leave new or changed product behavior behind, conflict with a remaining requirement of either kind or have effects whose compatibility cannot be established
+- **THEN** the user either keeps the affected work through a regular change or authorizes removal, and removal is verified
+- **AND** the change is not discarded where the affected work cannot be identified or the agreed removal cannot be carried out cleanly and verified
 
 #### Scenario: Dependent changes [SCN-EQ17KVJ91EQN]
 - **WHEN** another change depends on a discarded one
 - **THEN** what it loses is recorded in its artifacts before the dependency is removed, in `idea.md` and at its operations
+
+#### Scenario: Compatible technical improvement [SCN-2RGXX5ZBSXTZ]
+- **WHEN** retaining a technical improvement preserves product behavior and compatibility with all remaining requirements is established, including indirect effects
+- **THEN** the user can agree to keep it without a separate change
+- **AND** retaining it establishes neither a discarded requirement nor an obligation to keep the implementation choice, as Evidence is not authority [SCN-6X1VT8Z9ED8N] says
 
 ### Requirement: The report says no more than the files show [REQ-F9FG6TCDXDQB]
 The skill SHALL tell the user what changed, what was looked at and what follows, and SHALL not call a dependent change ready on the strength of a resolved dependency.

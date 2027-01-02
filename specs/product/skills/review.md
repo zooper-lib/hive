@@ -39,6 +39,11 @@ The skill SHALL establish which work is under review and SHALL say what could no
 - **WHEN** the working tree holds modifications that cannot be attributed to the change
 - **THEN** they are not reviewed as part of it, and the review is not presented as covering the whole implementation
 
+#### Scenario: Deltas of a regular change [SCN-Y0NGTM7R68KC]
+- **WHEN** the product definition or design of a regular change is reviewed
+- **THEN** the product definition includes the product deltas and the design includes the technical deltas and the examination recorded in `design.md` as Technical delta with the choices settled [SCN-PEPCHF20JKTV] requires
+- **AND** a review of either work product covers what belongs to it, including what is missing, without treating outstanding technical work alone as a gap in a product definition that meets Deltas fit [SCN-H2YJM03N4BSK]
+
 ### Requirement: Findings are presented as the reviewers made them [REQ-F4P85TJ6YFR1]
 The skill SHALL confirm, merge and order the findings without adding or dropping any.
 

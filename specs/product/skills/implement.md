@@ -13,8 +13,9 @@ The skill SHALL establish at every start, also when implementation is continued,
 - **THEN** work that depends on it is not done, the user is told which question is open and which skill resolves it, and work that demonstrably does not depend on it may be done
 
 #### Scenario: Delta that no longer fits [SCN-PKMQ8NBKNABC]
-- **WHEN** a delta of the change no longer fits the specifications it targets
-- **THEN** nothing is built on it, the question goes under `Open Questions` in `idea.md`, and Hive's `specify` skill is recommended
+- **WHEN** a delta no longer fits the specifications it targets
+- **THEN** nothing is built on it, and the problem goes back by what needs resolving as Delta that no longer fits in technical design [SCN-98Q1YN719Y3J] says
+- **AND** the question goes under `Open Questions` in `idea.md` for product intent or `design.md` for technical intent, and Hive's `specify` or `design` skill respectively is recommended
 
 #### Scenario: Specification that moved around the delta [SCN-PFAXKK1ZMCTQ]
 - **WHEN** the delta still fits, and the Git history shows that a living specification it targets or the delta of a prerequisite changed since it was written
@@ -26,8 +27,8 @@ The skill SHALL establish at every start, also when implementation is continued,
 
 #### Scenario: No design or no plan [SCN-DYXJHSJMKV5Z]
 - **WHEN** the change has no `design.md` or no `tasks.md`
-- **THEN** it is built without it where none is needed: no significant technical decision is left unmade, or the work is a trivial step
-- **AND** a missing decision goes to `design.md`, and work that is more than a trivial step gets a plan first
+- **THEN** design can be skipped only as Change that needs no design [SCN-30PXWRD1BWYZ] allows, and a missing technical decision goes to `design.md`
+- **AND** a trivial step can be built without a plan, and work that is more than a trivial step gets a plan first
 
 #### Scenario: Work that is continued [SCN-3KRV7WXDHHM6]
 - **WHEN** implementation was begun earlier
@@ -46,7 +47,8 @@ The skill SHALL build what the specifications state with the change carried out,
 
 #### Scenario: Technical statement that is not behavior [SCN-7EQHSWBY6JCF]
 - **WHEN** a change without a delta states where code lives, what a module may do, or a date
-- **THEN** that is not treated as behavior that needs a specification
+- **THEN** that alone requires no product delta, and a technical choice confined to this change needs no technical delta
+- **AND** a missing technical requirement goes back to design as Technical work missing from a regular change [SCN-9RE325SN5SRN] says
 
 #### Scenario: Technical decision that is missing or does not hold [SCN-2J3H9HN3E3V0]
 - **WHEN** building needs a significant technical decision nothing records, or evidence contradicts a hypothesis a decision rests on

@@ -6,7 +6,6 @@
 
 #### MODIFIED Scenario: Who writes specifications [DELTA-EAV8BBMRDF2Z]
 **Target:** SCN-A5SHAW35PERS
-**Depends on:** DELTA-KJC8R67730YC
 
 **Before:**
 > - **WHEN** a regular change needs a delta written or revised

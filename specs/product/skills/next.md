@@ -47,6 +47,11 @@ The skill SHALL compare the behavior a change agrees on with its specifications 
 - **WHEN** an overview covers more changes than can be compared with care
 - **THEN** the ones recommended are compared, and the others are said not to have been examined
 
+#### Scenario: Design required for technical deltas [SCN-DHWP1DWAFA0M]
+- **WHEN** the product definition of a regular change is complete and the change requires technical deltas
+- **THEN** before recommending work that depends on them, the skill checks for the required deltas and the record of the examination as Technical delta with the choices settled [SCN-PEPCHF20JKTV] requires, and checks that the design is complete as Design is complete when the change can be built [REQ-XQG8S5Y402RD] requires
+- **AND** where design work remains, it names what is missing and recommends Hive's `design` skill without editing the change
+
 ### Requirement: The answer fits the question [REQ-9TT8YBKYPPED]
 The skill SHALL answer for the scope that was asked, and SHALL recommend a next step only where the files justify one.
 
