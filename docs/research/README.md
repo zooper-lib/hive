@@ -20,6 +20,7 @@ Research records what was found **at the time**. It does not say how Hive should
 | [15-skill-evaluation](15-skill-evaluation/README.md) | Where do evaluation tokens go, and why can a run pass with a known defect? | 2026-12-17 | Analysis of five batches, offline checks and a proposed pilot |
 | [16-skill-compression](16-skill-compression/README.md) | What helps agents choose a skill, apply its rules and produce a usable result? What can be shortened or loaded later? | 2026-12-24 | Evidence on wording, examples, checklists and evaluation, a worked example and a comparison of BMAD Method, OpenSpec and Superpowers |
 | [17-skill-authoring-trials](17-skill-authoring-trials/README.md) | Does `skill-authoring` start on ordinary requests, find and develop meaningful improvements and stay within its limits? | 2026-12-29 | Its README, with the planted weaknesses and the setup to repeat it |
+| [18-work-across-skills](18-work-across-skills/README.md) | What can scripts do across Hive's thirteen skills, how can the code be divided, and when does a separate agent help? | 2027-01-02 | [Work across skills](findings/work-across-skills.md), [skill audit](18-work-across-skills/skills.md), [framework comparison](18-work-across-skills/comparison.md) and [idea](../../ideas/artifact-operations/idea.md) |
 
 The comparison with other frameworks that shaped Hive's design is in [research-findings.md](../design/research-findings.md).
 
