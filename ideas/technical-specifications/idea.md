@@ -154,7 +154,7 @@ The decisions on writing technical deltas and authorizing lasting requirements m
 What else would follow for the activities:
 
 - `fix` covers a departure from an established technical requirement. The owner stated on 2026-12-30 that a violated living requirement is a defect, see [Intent and implementation](#intent-and-implementation).
-- `bootstrap` needs the user's confirmation for technical intent more often than for behavior, see what establishes technical intent for `bootstrap` under [Beside the project's own documents and agent instructions](#beside-the-projects-own-documents-and-agent-instructions).
+- What would follow for `bootstrap` moved to the change `bootstrap-technical-intent` on 2027-01-02.
 
 ## Intent and implementation
 
@@ -208,9 +208,9 @@ What Hive does today, read that day:
 - **No such offer is built for the introduction of technical specifications (owner, 2026-12-31),** in the change `migrate-technical-requirements`. `upgrade` stays unchanged. No conversion of `upgrade` introduces them, every future adopter starts with both collections, and step 7 covers Hive's own repository. Nothing is deferred for this transition.
 - **Until a rule is transferred it binds as project knowledge,** as today. An activity that works by such a rule says that it belongs in `specs/technical/`. The second sentence, the reminder, is not built for now (owner, 2027-01-01): the change `migrate-technical-requirements` leaves proactive reminders to migrate out. It is reconsidered after practical experience in a real project, to assess its usefulness against the risk of repetitive guidance, particularly during an intentional incremental migration. The first sentence holds, and the intended authoritative home remains `specs/technical/`.
 
-What the owner agreed to on 2026-12-30 on keeping the meaning in a transfer, on ambiguity, on the passages of the source and on software that does not meet a transferred rule moved to the change `migrate-technical-requirements` on 2026-12-31. For `bootstrap` the existing rule holds where the software does not meet what is established: the user excludes it, or the discrepancy blocks closing.
+What the owner agreed to on 2026-12-30 on keeping the meaning in a transfer, on ambiguity, on the passages of the source and on software that does not meet a transferred rule moved to the change `migrate-technical-requirements` on 2026-12-31.
 
-**What establishes technical intent for `bootstrap`,** proposed and not objected to. That the code is so establishes no rule. A check that enforces the property, such as an architecture test, a lint rule or a build setting, is evidence that somebody decided it, as far as the check reaches. A consistent pattern in the code alone is at most a candidate that Anders assesses and puts to the user where it is meaningful. What the user wants from now on and was not intended before is a new decision for a regular change, not something `bootstrap` establishes.
+What establishes technical intent for `bootstrap`, proposed on 2026-12-30 and not objected to, and what holds where the software does not meet what `bootstrap` establishes, moved to the change `bootstrap-technical-intent` on 2027-01-02.
 
 ## Formats and examples discussed
 
@@ -350,7 +350,7 @@ What was said for the first outcome: a rule transferred from the agent instructi
 | 3 | `apply-requirements-throughout-the-work` | Taken up and closed on 2026-12-31. Every activity finds the living requirements of both kinds that apply to its work, by title and `Purpose`, and applies and verifies them, also those the change did not write. A violated technical requirement is a defect for `fix`. Takes the decided part of [Keeping specifications in view throughout the work](../specifications-throughout-the-work/idea.md), and leaves large collections and what passes from one activity to the next there. Shows the first and second intended outcome | 1 |
 | 4 | `technical-requirements-in-design` | Taken up on 2026-12-31 and closed on 2027-01-02. `design` writes technical deltas, and what makes a decision a lasting requirement. What `specify` passes on, and how product and technical deltas of one change depend on each other. The principle on delegation and established requirements, and the three ways for a new requirement the code departs from. The fourth intended outcome, shown end to end once this change and the one before it are built. What changes for `plan`, `implement`, `review`, `improve`, `next` and for lasting knowledge at closing | 1, 2, and 3 of this table for the general rule on finding |
 | 5 | `migrate-technical-requirements` | Taken up on 2026-12-31 and closed on 2027-01-02. `migrate` transfers technical requirements that are written down and in force, sorts the statements of a mixed source, and settles what becomes of each passage. Without the offer of `upgrade`, which the owner found no longer needed for this transition on 2026-12-31 | 1, 2, and 3 of this table: a rule that leaves the agent instructions has to be found afterwards |
-| 6 | `bootstrap-technical-intent` | `bootstrap` establishes technical intent from evidence, with the user's confirmation | 1, 2 and 4 of this table |
+| 6 | `bootstrap-technical-intent` | Taken up on 2027-01-02. `bootstrap` establishes technical intent from evidence, with the user's confirmation | 1, 2 and 4 of this table |
 | 7 | Hive's own technical requirements | The rest of the one-time conversion of Hive's repository: the technical rules of `AGENTS.md` and other resources go to `specs/technical/` with a pointer left behind, and the mixed requirements in Hive's product specifications are resolved, see [below](#what-step-7-has-to-resolve-in-hives-own-specifications). How it is carried out is settled when the step is reached | 3 and 5 of this table |
 
 - **Two parts of converting Hive's repository.** The move of the existing specifications belongs to change 1, because the format reserves the two directories from the moment it is built. The transfer of the technical rules, and the resolution of the mixed requirements, is the last step, because a rule that leaves `AGENTS.md` is no longer in every session and has to be found.
@@ -369,8 +369,9 @@ What was said for the first outcome: a rule transferred from the agent instructi
 
 Found while it was built, on 2026-12-31. Line numbers are those of that day.
 
-- **Sentences in the skills that speak of specifications as behavior only,** for steps 3 and 4. They were read in context and stay for now, because none of them makes an agent adjust a specification to the software, pass over an unclear scope or move a file. Once activities apply technical requirements, they say too little: `plugin/skills/implement/SKILL.md:37` ("What is in a specification is behavior … Where code lives, what a module may import … are not"), `plan/SKILL.md:102`, `bootstrap/SKILL.md:149`, `:180` and `:212`, `close/SKILL.md:25` and `:58` to `:72` on lasting knowledge, `next/SKILL.md:30` and `:92`, `review/SKILL.md:24` and `:97`, `improve/SKILL.md:22`, and in `README.md` "The understanding of the software outlasts its implementation". `specify/SKILL.md` keeps technical constraints out of its deltas and records them under `Scope`, which step 4 replaces.
+- **Sentences in the skills that speak of specifications as behavior only,** for steps 3 and 4. They were read in context and stay for now, because none of them makes an agent adjust a specification to the software, pass over an unclear scope or move a file. Once activities apply technical requirements, they say too little: `plugin/skills/implement/SKILL.md:37` ("What is in a specification is behavior … Where code lives, what a module may import … are not"), `plan/SKILL.md:102`, `close/SKILL.md:25` and `:58` to `:72` on lasting knowledge, `next/SKILL.md:30` and `:92`, `review/SKILL.md:24` and `:97`, `improve/SKILL.md:22`, and in `README.md` "The understanding of the software outlasts its implementation". `specify/SKILL.md` keeps technical constraints out of its deltas and records them under `Scope`, which step 4 replaces.
 - What it left for step 5, on `migrate` and a source that also states technical intent, moved to the change `migrate-technical-requirements` on 2026-12-31.
+- The sentences of `bootstrap` among them moved to the change `bootstrap-technical-intent` on 2027-01-02.
 
 ### What change 2 leaves for the later steps
 
@@ -388,7 +389,7 @@ Change 3’s handoff to step 4 moved to `technical-requirements-in-design` on 20
 
 - **That the new wording is needed is not shown.** The text before it made the same judgments on place, conduct, capability and scope in the cases that were compared, one run each. No harm was seen in them either.
 - **Not tried with an agent:** a project that has no specification yet, where nothing in `specs/` shows the place; what an agent does when the script reports a wrong place; and the rules that stand only in the format document, such as the cases at the edge of the two kinds and the direction of references.
-- **A fault of the case `bootstrap` `events-with-defects`:** its assertions 5 and 6 hold only where the simulated user keeps the rule on members in. The brief also has the user say "Leave it out", and an agent that follows that fails both. It happened in the run on the earlier text (`r967b`). Either the brief or the two assertions have to be corrected before the case compares texts again.
+- A fault of the case `bootstrap` `events-with-defects` moved to the change `bootstrap-technical-intent` on 2027-01-02.
 - **Four failures of `specify` `direct-start`** are with [what the revision of `specify` left unresolved](../specify-after-the-revision/idea.md), and two statements without a basis with [statements that depart from their source](../statements-against-their-source/idea.md).
 
 ### What change 4 leaves for the later steps
