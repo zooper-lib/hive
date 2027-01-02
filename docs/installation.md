@@ -148,13 +148,13 @@ shows `installed, enabled` and the version. In a session, type `$hive:` to see t
 | --- | --- |
 | New, or a new thought | `explore`, or `specify` if you already know what you want |
 | Existing software without specifications | Work as usual with `specify` and `fix`. Use `bootstrap` for the behavior you are about to change, or for a whole area if you want it written down |
-| Specifications in another format, for example OpenSpec | `migrate` |
+| Specifications in another format, for example OpenSpec, or binding technical rules in documents such as your agent instructions | `migrate` |
 | Hive files written with an earlier version of Hive | `upgrade` |
 | Anything in progress | `next` |
 
 Invoke a skill as `/hive:specify` in Claude Code and `$hive:specify` in Codex, followed by what you want. Use the full name with `hive:`. Short names such as `/review` and `/plan` may belong to your coding agent or to another plugin.
 
-Hive creates `ideas/`, `changes/` and `specs/` in the root of your repository when it first needs them. Your specifications go into `specs/product/`. If your project already uses one of these names for something else, consider that before you adopt Hive.
+Hive creates `ideas/`, `changes/` and `specs/` in the root of your repository when it first needs them. Your specifications go into `specs/product/`, and lasting technical requirements into `specs/technical/`. If your project already uses one of these names for something else, consider that before you adopt Hive.
 
 Hive follows your project's own instructions (`AGENTS.md` or `CLAUDE.md`) and adds nothing to them.
 

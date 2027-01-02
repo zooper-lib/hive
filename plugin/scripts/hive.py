@@ -547,6 +547,7 @@ class Requirement:
     def __init__(self, heading, head, body, scenarios, at):
         self.heading, self.head, self.scenarios, self.at = heading, head, scenarios, at
         self.lead, self.rationale = split_rationale(body)     # statement with its References list; rationale
+        self.found = None                                     # every line of it in the file it was read from
 
     @property
     def name(self):
@@ -712,6 +713,7 @@ def parse_living(text):
                     continue
                 scenarios.append(Scenario(Heading(sm.group(2), ("SCN",)), shead, sbody, rat + 1 + j))
             reqs.append(Requirement(Heading(m.group(1), ("REQ",)), rhead, rtext, scenarios, rat))
+            reqs[-1].found = [rhead] + rbody
         spec.sections.append({"head": head, "name": name, "at": at + 1, "intro": intro, "reqs": reqs})
     spec.problems += name_problems(spec, "exists more than once")
     return spec
@@ -1616,6 +1618,10 @@ class Carrying:
                                           "delta %s. It waits until the unit is settled" % (
                                               unit.name, "uses " + ", ".join(used) if used else
                                               "takes the place of its specification specs/" + cap), "unit"))
+            elif d.target in unit.purposes and any(op.what == "Purpose" for op in d.ops):
+                o.problems.append(Problem("the migration unit staged in changes/%s/ stands in specs/ only in part, and the "
+                                          "delta changes the Purpose of its specification specs/%s, which the unit changes too. "
+                                          "It waits until the unit is settled" % (unit.name, o.path or cap), "unit"))
 
 
 def _places(places):
@@ -1652,13 +1658,21 @@ class Unit:
         self.name = name
         self.rows = []              # (path, "stands" | "differs" | "missing" | "unclear", why or the difference)
         self.ids = set()
+        self.purposes = set()       # IDs of the existing specifications whose Purpose it changes
+        self.additions = {}         # path of a delta that adds to an existing specification -> (path of that one, delta)
         for cap, d in project.deltas(name):
             self.ids |= {op.id for op in d.ops if op.id} | {i for i, _, _, _ in d.introductions()}
+            self.purposes |= {d.target for op in d.ops if op.what == "Purpose" and d.target}
             path = os.path.join(project.specs, *cap.split("/"))
             exists = os.path.isfile(path)
-            why = self.judge(cap, d)
+            to = project.living().find(d.target) if self.adds(d) else None
+            why = self.judge(cap, d, to)
             if why:
                 self.rows.append((cap, "unclear", why, exists))
+                continue
+            if to:
+                self.additions[cap] = (to[0].path, d)
+                self.rows.append((cap,) + self.compare(d, to[0].spec) + (True,))
                 continue
             if not exists:
                 self.rows.append((cap, "missing", None, False))
@@ -1670,22 +1684,84 @@ class Unit:
                              (cap, "differs", file_difference(wanted, held), True))
 
     @staticmethod
-    def judge(cap, d):
-        """Why it cannot be said what the delta gives, or None."""
-        if d.earlier() or not d.new:
-            return "the delta does not introduce a specification" if d.target or d.earlier() else "the delta is not completed"
+    def adds(d):
+        """Whether the delta adds requirements to an existing specification and at most changes its Purpose."""
+        what = [(op.verb, op.what) for op in d.ops]
+        return bool(d.target) and ("ADDED", "requirement") in what and \
+            set(what) <= {("ADDED", "requirement"), ("MODIFIED", "Purpose")}
+
+    @staticmethod
+    def judge(cap, d, to):
+        """Why it cannot be said what the delta gives, or None. `to`: what holds the ID of the specification it adds to."""
+        if d.earlier() or not d.new and to is None:
+            return "the delta does not introduce a specification, nor does it only add requirements to an existing one" \
+                if d.target or d.earlier() else "the delta is not completed"
         if d.lacking():
             return "the delta is not completed"
         if d.malformed():
             return "the delta is malformed: " + d.malformed()[0]
+        if to is not None:
+            return None if len(to) == 1 else "the delta does not fit: %s holds '%s', the one it adds to" % (
+                "more than one element" if to else "no specification", d.target)
         requirements = [op for op in d.ops if op is not d.new]
         if any((op.verb, op.what) != ("ADDED", "requirement") for op in requirements) or not requirements:
             return "the delta does not fit as a new specification"
         problems = parse_living(new_specification(d, requirements)).problems
         return "the delta does not fit as a new specification: " + problems[0] if problems else None
 
+    @staticmethod
+    def compare(d, spec):
+        """How much of what the delta adds the specification holds as consolidating writes it, and what is said of each
+        part. Nothing else of the specification counts, nor do the blank lines around a part."""
+        exact, held_at_all, said = [], False, []
+        for op in d.ops:
+            if op.what == "Purpose":
+                who, wanted, held = "the Purpose", block(op.text, spec.eol), spec.purpose() or []
+            else:
+                who, wanted = named("requirement", op.name, op.creates), new_requirement(op, spec.eol).lines()
+                held = [line for r in spec.reqs if r.id == op.creates for line in r.found]
+                held_at_all = held_at_all or bool(held)
+            wanted, held = "".join(trimmed(wanted)), "".join(trimmed(held))
+            exact.append(wanted == held)
+            if exact[-1]:
+                said.append(who + " stands exactly")
+            elif not held:
+                said.append(who + " is not there")
+            else:
+                said.append(who + (" is not the one the delta gives" if op.what == "Purpose" else " differs")
+                            + ", counting from its first line:")
+                said += ["  " + line for line in file_difference(encode(wanted), encode(held))]
+        return ("stands", None) if all(exact) else ("differs", said) if held_at_all or any(exact) else ("missing", None)
+
+    def without(self, project, cap):
+        """The specification without what a delta of the unit added to it, taken out with the operations every change uses,
+        and the text of that file. Everything else stays as it is, the blank lines around a part and at the end included."""
+        path, d = self.additions[cap]
+        carrying, back, o = Carrying(project, self.name, [], project.living()), Delta(), DeltaOutcome()
+        back.heading = d.heading
+        carrying.locate(cap, back, o)
+        here = {h.id: Element(path, o.base, req, scn, h) for req, scn, h in o.base.elements()}
+        for op in d.ops:
+            purpose = op.what == "Purpose"
+            undo = Operation("MODIFIED" if purpose else "REMOVED", op.what, op.heading, op.at)
+            undo.text = to_lines(op.before) if purpose else None
+            carrying.apply(undo, here[d.target if purpose else op.creates], o)
+            if purpose:
+                held, section = o.base.purpose(), o.result.section("Purpose")
+                first = next(i for i, line in enumerate(held) if not blank(line))
+                section["body"] = held[:first] + trimmed(section["body"]) + held[first + len(trimmed(held)):]
+        text, held = o.result.render(), project.read_exact(os.path.join(project.specs, *path.split("/")))
+        last = o.base.sections[-1].get("reqs")
+        if not last or last[-1].id not in {op.creates for op in d.ops}:
+            text = text.rstrip("\r\n") + held[len(held.rstrip("\r\n")):]
+        return o.result, text
+
     def paths(self):
         return [r[0] for r in self.rows]
+
+    def where(self, path):
+        """Where the specification of a staged delta stands or will stand."""
+        return self.additions[path][0] if path in self.additions else path
 
     def having(self, what):
         return [r[0] for r in self.rows if r[1] == what]
@@ -1698,21 +1774,27 @@ class Unit:
         return bool(self.having("stands") or self.having("differs")) and not self.complete()
 
     def statement(self):
+        def places(what):
+            return ", ".join("specs/" + self.where(p) for p in self.having(what))
+        unclear = "; it cannot be said of " + places("unclear") if self.having("unclear") else ""
+        missing = "; missing: " + places("missing") if self.having("missing") else ""
         if self.complete():
             return "all of it stands in specs/ exactly as staged: it is established, and only the cleanup is outstanding"
         if self.having("differs"):
-            text = "a specification stands in specs/ and differs from what is staged: " + ", ".join(
-                "specs/" + p for p in self.having("differs"))
-            return text + ("; missing: " + ", ".join("specs/" + p for p in self.having("missing")) if self.having("missing") else "")
+            return "a specification stands in specs/ and differs from what is staged: " + places("differs") + missing + unclear
         if self.having("stands"):
-            return "it is written in part: a part of it stands in specs/ exactly as staged, and the rest is missing"
-        return "nothing of it stands in specs/; it can be consolidated where its deltas fit"
+            return "it is written in part: a part of it stands in specs/ exactly as staged" + (
+                missing + unclear if unclear else ", and the rest is missing")
+        return "nothing of it %sstands in specs/; it can be consolidated where its deltas fit%s" % (
+            "that can be judged " if unclear else "", unclear)
 
     def report(self, details=False):
         out = []
         for path, what, why, _ in self.rows:
-            out.append("specs/%s: %s" % (path, {"stands": "stands exactly as staged", "differs": "stands there and differs",
-                                                "missing": "is missing"}.get(what, "cannot be said (%s)" % why)))
+            adds = "what the unit adds to it " if path in self.additions else ""
+            out.append("specs/%s: %s%s" % (self.where(path), adds, {
+                "stands": "stands exactly as staged", "differs": "stands there and differs",
+                "missing": "is missing"}.get(what, "cannot be said (%s)" % why)))
             if what == "differs" and details:
                 out += ["  " + l for l in why]
         return out
@@ -2589,6 +2671,7 @@ def cmd_consolidate(project, args):
     standing = unit.having("stands") if unit else []
     if standing:        # the unit is judged as a whole, on the specifications without the part of it that stands
         rest = State({p: s for p, s in project.living().specs.items() if p not in standing})
+        rest.specs.update({unit.where(cap): unit.without(project, cap)[0] for cap in standing if cap in unit.additions})
         results = Carrying(project, args.change, project.deltas(args.change), rest).run().deltas
     else:
         results = project.carry_out(args.change, living_only=True).deltas
@@ -2628,7 +2711,7 @@ def cmd_consolidate(project, args):
         print("`consolidate %s --put-back <that folder>` puts specs/ back while it is as this consolidation left it, and "
               "removes the folder." % args.change)
     if standing:
-        print("Untouched, because they stood there exactly as staged: " + ", ".join("specs/" + p for p in standing))
+        print("Untouched, because they stood there exactly as staged: " + ", ".join("specs/" + unit.where(p) for p in standing))
     if unit:
         print("The migration unit is written completely.")
     print("The change folder and the other changes were not touched.")
@@ -2769,11 +2852,27 @@ def cmd_withdraw(project, args):
         for line in unit.report(details=True) if unit.having("differs") else ():
             print("  " + line)
     else:
-        plan = {path: (None, "removed") for path in unit.having("stands")}
+        plan, said = {}, []
+        for cap in unit.having("stands"):
+            path = unit.where(cap)
+            if cap not in unit.additions:
+                plan[path] = (None, "removed")
+                said.append("removed: specs/%s" % path)
+                continue
+            held = project.living().specs[path]
+            if held.render().rstrip("\r\n") != project.read_exact(os.path.join(project.specs, *path.split("/"))).rstrip("\r\n"):
+                print(refused % ("specs/%s holds text that would be lost: %s" % (path, "; ".join(held.problems))))
+                return 1
+            ops = unit.additions[cap][1].ops
+            plan[path] = (unit.without(project, cap)[1], "changed")
+            said.append("removed from specs/%s: %s" % (path, ", ".join(
+                named("requirement", op.name, op.creates) for op in ops if op.what == "requirement")))
+            if any(op.what == "Purpose" for op in ops):
+                said.append("the Purpose of specs/%s is what it was before the unit" % path)
         if not write(project.specs, plan, "Not withdrawn", prune=project.specs):
             return 1
-        for path in sorted(plan):
-            print("removed: specs/%s" % path)
+        for line in said:
+            print(line)
         print("What is staged in changes/%s/, the log of the migration and every other file were not touched." % unit.name)
         return 0
     return 1

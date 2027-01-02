@@ -4061,6 +4061,387 @@ class FinishingAndWithdrawing(Staged):
         self.assertEqual(self.tree(), before)
 
 
+STORAGE, NEW, UNIT_SPEC = "technical/storage.md", PARTS[0], ident("SPEC", 20)
+KEEPS = """# Storage [SPEC-000000000020]
+
+## Purpose
+Where data is kept.
+
+## Requirements
+
+### Requirement: Database [REQ-000000000020]
+The system SHALL keep its data in one database.
+
+#### Scenario: Case [SCN-000000000020]
+- **WHEN** x
+- **THEN** y
+
+## Notes
+Kept by hand.
+"""
+WIDER = "Where data is kept and how it is backed up."
+BACKUPS = """### Requirement: Backups [REQ-000000000301]
+The system SHALL back up its data daily.
+
+"""
+SECRECY = """### Requirement: Secrecy [REQ-000000000302]
+The system SHALL encrypt what `Backups` [REQ-000000000301] writes.
+
+**Rationale:** A backup leaves the building.
+
+#### Scenario: Backup is written [SCN-000000000302]
+- **WHEN** x
+- **THEN** y
+
+"""
+LIMIT = """
+### Requirement: Limit [REQ-000000000310]
+The system SHALL do x once.
+"""
+
+
+def added_requirement(number, text):
+    """The operation that adds a requirement, from the text it has in the specification afterwards."""
+    head, body = text.split("\n", 1)
+    return "%s [%s]\n**Creates:** %s\n\n%s" % (head.split(" [")[0], ident("DELTA", number), ident("REQ", number), body)
+
+
+ADDS = "## ADDED Requirements\n\n" + added_requirement(301, BACKUPS) + added_requirement(302, SECRECY)
+WIDENS = op("## MODIFIED Purpose", 300, UNIT_SPEC, before="Where data is kept.", after=WIDER)
+ADDS_TO_OTHER = "# Other [SPEC-000000000009]\n\n## ADDED Requirements\n\n" + added_requirement(310, LIMIT.lstrip("\n"))
+
+
+def with_additions(text=KEEPS, purpose=True, requirements=BACKUPS + SECRECY):
+    """The specification with what the unit adds, written out by hand."""
+    if purpose:
+        text = text.replace("Where data is kept.\n", WIDER + "\n")
+    return text.replace("## Notes", requirements + "## Notes")
+
+
+class StagedAdditions(Staged):
+    """A staged unit with a new specification and two deltas that add to existing ones, one of each kind."""
+
+    def unit(self, *standing, purpose=True, new=True, living=KEEPS):
+        for folder in ("specs", "changes"):
+            shutil.rmtree(os.path.join(self.root, folder), ignore_errors=True)
+        self.living(other=OTHER_SPEC + (LIMIT if OTHER in standing else ""))
+        self.write("specs/" + STORAGE, with_additions(living, purpose) if STORAGE in standing else living)
+        if new:
+            self.write("changes/%s/specs/%s" % (UNIT, NEW), new_spec(600, "Part 0", "The system SHALL do 0."))
+        if NEW in standing:
+            self.write("specs/" + NEW, self.part(0))
+        self.write("changes/%s/specs/%s" % (UNIT, STORAGE), "# Storage [%s]\n\n" % UNIT_SPEC + (WIDENS if purpose else "") + ADDS)
+        self.write("changes/%s/specs/%s" % (UNIT, OTHER), ADDS_TO_OTHER)
+        self.write("changes/old.hive-migrate.log.md", "# log\n")
+
+    def alter(self, old, new, path=STORAGE):
+        text = self.read("specs/" + path)
+        self.assertEqual(text.count(old), 1, old)
+        self.write("specs/" + path, text.replace(old, new))
+
+
+def adds(path, state):
+    """The line of the report on what a unit adds to a specification."""
+    return "specs/%s: what the unit adds to it %s" % (path, {"stands": "stands exactly as staged", "missing": "is missing",
+                                                            "differs": "stands there and differs"}[state])
+
+
+class StagedUnitThatAdds(StagedAdditions):
+    """Scenario: Delta that adds to an existing specification, in Staged migration unit."""
+
+    def test_nothing_of_it_stands(self):
+        for purpose in (True, False):
+            self.unit(purpose=purpose)
+            out = self.fits("validate", UNIT)
+            for text in (adds(STORAGE, "missing"), adds(OTHER, "missing"), "specs/%s: is missing" % NEW,
+                         "nothing of it stands in specs/; it can be consolidated where its deltas fit"):
+                self.assertIn(text, out)
+            self.assertEqual(out.count(": fits the projected state"), 3)
+            self.assertNotIn(UNIT, self.fits("status") + self.fits("validate"))
+
+    def test_all_of_it_stands(self):
+        for purpose in (True, False):
+            self.unit(STORAGE, OTHER, NEW, purpose=purpose)
+            out = self.fits("validate", UNIT)
+            for text in (adds(STORAGE, "stands"), adds(OTHER, "stands"), "specs/%s: stands exactly as staged" % NEW,
+                         "only the cleanup is outstanding"):
+                self.assertIn(text, out)
+            self.assertNotIn(UNIT, self.fits("status") + self.fits("validate"))
+
+    def test_what_consolidating_writes_stands(self):
+        for living in (KEEPS, KEEPS.replace("\n", "\r\n"), KEEPS.split("\n## Notes")[0], KEEPS.replace("kept.\n", "kept.\n\n")):
+            for purpose in (True, False):
+                self.unit(purpose=purpose, living=living)
+                self.assertEqual(self.run_tool("consolidate", UNIT)[0], 0)
+                self.assertIn(adds(STORAGE, "stands"), self.fits("validate", UNIT))
+
+    def test_what_else_the_specification_holds_is_not_compared(self):
+        later = "### Requirement: Later [REQ-000000000399]\nThe system SHALL y.\n\n"
+        for old, new in (("## Notes", later + "## Notes"), ("in one database", "in two databases"), ("Kept by hand.\n", "Kept.\n\n\n"),
+                         ("### Requirement: Backups", later + "### Requirement: Backups"), ("## Notes", "\n\n## Notes"),
+                         ("# Storage [", "# Store [")):
+            self.unit(STORAGE, OTHER, NEW)
+            self.alter(old, new)
+            self.assertIn(adds(STORAGE, "stands"), self.fits("validate", UNIT))
+
+    def test_what_differs(self):
+        backups = "requirement 'Backups' [REQ-000000000301]"
+        for old, new, said in (
+                (BACKUPS, "", (backups + " is not there", "requirement 'Secrecy' [REQ-000000000302] stands exactly", "the Purpose stands exactly")),
+                (WIDER, "Where data is kept.", ("the Purpose is not the one the delta gives", backups + " stands exactly")),
+                ("data daily.\n", "data daily. \n", (backups + " differs", "line 2, column 41: what is staged has the end of the line, specs/ has a space")),
+                ("data daily.\n", "data daily.\r\n", (backups + " differs", "line endings: specs/ has CRLF where the other has LF, first in line 2 (1 line(s))")),
+                ("leaves the building", "is heavy", ("requirement 'Secrecy' [REQ-000000000302] differs", "  | **Rationale:** A backup is heavy.")),
+                ("#### Scenario: Backup is written", "#### Note\nx\n\n#### Scenario: Backup is written", ("requirement 'Secrecy' [REQ-000000000302] differs", "#### Note"))):
+            with self.subTest(said[0]):
+                self.unit(STORAGE)
+                self.alter(old, new)
+                self.refuses("validate", UNIT, says=(adds(STORAGE, "differs"), adds(OTHER, "missing"),
+                                                     "differs from what is staged: specs/%s; missing: " % STORAGE) + said)
+                self.assertIn(adds(STORAGE, "differs"), self.fits("status"))
+
+    def test_only_the_purpose_stands(self):
+        self.unit()
+        self.alter("Where data is kept.", WIDER)
+        self.refuses("validate", UNIT, says=(adds(STORAGE, "differs"), "the Purpose stands exactly", "requirement 'Backups' [REQ-000000000301] is not there"))
+
+    def test_what_is_said_of_a_unit_with_both_shapes(self):
+        states = {True: "stands", False: "missing"}
+        for standing in ((NEW,), (STORAGE,), (STORAGE, NEW), (OTHER,)):
+            self.unit(*standing)
+            rows = (adds(STORAGE, states[STORAGE in standing]), adds(OTHER, states[OTHER in standing]), "changes/%s/" % UNIT,
+                    "it is written in part: a part of it stands in specs/ exactly as staged, and the rest is missing")
+            self.refuses("validate", UNIT, says=rows[:2] + rows[3:])
+            self.refuses("validate", says=rows)
+            out = self.fits("status")
+            for text in rows:
+                self.assertIn(text, out)
+            data = json.loads(self.run_tool("status", "--json")[1])["migration_units_in_part"]
+            self.assertEqual(data[0]["specifications"], {cap: states[cap in standing] for cap in (NEW, OTHER, STORAGE)})
+
+    def test_changes_that_touch_it_wait(self):
+        keeps, storage = "### Requirement: Database", "# Storage [%s]\n\n" % UNIT_SPEC
+        statement = "The system SHALL keep its data in one database.\n"
+        for name, standing, delta, cap, says in (
+                ("targets", (STORAGE,), storage + modified(op("### Requirement: Backups", 1, ident("REQ", 301), before="The system SHALL back up its data daily.", after="It SHALL x.")), STORAGE, "uses REQ-000000000301"),
+                ("refers", (OTHER,), HEAD + modified(restate(2, after="It SHALL x as [REQ-000000000310] says.")), CAP, "uses REQ-000000000310"),
+                ("refers to what is missing", (NEW,), HEAD + modified(restate(3, after="It SHALL x as [REQ-000000000301] says.")), CAP, "uses REQ-000000000301"),
+                ("changes the Purpose", (STORAGE,), storage + op("## MODIFIED Purpose", 4, UNIT_SPEC, before=WIDER, after="X."), STORAGE, "changes the Purpose of its specification specs/" + STORAGE),
+                ("changes the Purpose that is not changed yet", (NEW,), storage + op("## MODIFIED Purpose", 5, UNIT_SPEC, before="Where data is kept.", after="X."), STORAGE, "changes the Purpose of its specification specs/" + STORAGE)):
+            with self.subTest(name):
+                self.unit(*standing)
+                self.change("c", delta, cap=cap)
+                out = self.refuses("validate", "c", says=("the migration unit staged in changes/%s/ stands in specs/ only in part" % UNIT, says))
+                self.assertEqual(len(re.findall(r"^  - ", out, re.M)), 1, out)
+        for standing in ((STORAGE,), (NEW,)):
+            self.unit(*standing)
+            self.change("free", storage + modified(op(keeps, 6, ident("REQ", 20), before=statement, after="The system SHALL keep its data.")), cap=STORAGE)
+            self.fits("validate", "free")
+            shutil.rmtree(os.path.join(self.root, "changes", "free"))
+            self.change("free", "# Other [SPEC-000000000009]\n\n" + op("## MODIFIED Purpose", 7, ident("SPEC", 9), before="Something else.", after="X."), cap=OTHER)
+            self.fits("validate", "free")
+
+    def test_specification_that_is_gone(self):
+        gone = "specs/%s: cannot be said (the delta does not fit: no specification holds '%s', the one it adds to)" % (STORAGE, UNIT_SPEC)
+        for standing in ((), (NEW,)):
+            self.unit(*standing)
+            os.remove(os.path.join(self.root, "specs", STORAGE))
+            out = self.refuses("validate", UNIT, says=gone)
+            self.assertNotIn(STORAGE + ": what the unit adds", out)
+            self.assertNotIn("the rest is missing", out)
+            self.assertIn("it cannot be said of specs/" + STORAGE, out)
+            if not standing:
+                self.assertIn("specs/%s: does not fit the projected state" % STORAGE, out)
+                self.assertNotIn(UNIT, self.fits("status"))
+                continue
+            self.refuses("validate", says=(gone, "changes/%s/" % UNIT, "it is written in part"))
+            self.assertIn(gone, self.fits("status"))
+            self.change("c", HEAD + modified(restate(3, after="It SHALL x as [REQ-000000000301] says.")))
+            self.refuses("validate", "c", says="stands in specs/ only in part")
+
+    def test_compared_while_a_specification_lacks_ids(self):
+        self.unit(STORAGE, OTHER, NEW)
+        self.write("specs/" + CAP, LIVING.replace(" [REQ-000000000001]", ""))
+        said = ("Whether its deltas fit was not judged", "specs/%s: 1 without an ID" % CAP)
+        self.refuses("validate", UNIT, says=(adds(STORAGE, "stands"), "only the cleanup is outstanding") + said)
+        self.alter("data daily.", "data daily. ")
+        self.refuses("validate", UNIT, says=(adds(STORAGE, "differs"), "has a space") + said)
+
+    def test_upgrade_leaves_the_specification_alone_from_the_moment_it_is_staged(self):
+        """Stays as it was: Specification of a staged migration unit, for a delta that adds and before anything is written."""
+        self.unit(living=KEEPS.replace(" [SCN-000000000020]", ""))
+        out = self.fits("upgrade")
+        self.assertIn("Nothing can be converted now, and the project is not up to date", out)
+        self.assertIn("specs/%s: 1 without an ID. It belongs to the migration unit staged in changes/%s/" % (STORAGE, UNIT), out)
+        shutil.rmtree(os.path.join(self.root, "changes", UNIT))
+        self.assertIn("CAN BE CONVERTED\n  specs/%s: 1 without an ID" % STORAGE, self.fits("upgrade"))
+
+
+class FinishingAndWithdrawingAdditions(StagedAdditions):
+    """Consolidation and Withdrawing a migration unit, as Delta that adds to an existing specification extends them."""
+
+    failing = FinishingAndWithdrawing.failing
+    WRITTEN = {NEW: new_spec_file(600, "Part 0", "The system SHALL do 0."), STORAGE: with_additions(), OTHER: OTHER_SPEC + LIMIT}
+
+    def held(self):
+        return {cap: self.read("specs/" + cap) if self.exists("specs/" + cap) else None for cap in self.WRITTEN}
+
+    def test_only_what_is_missing_is_written(self):
+        for standing in ((NEW,), (STORAGE,), (STORAGE, OTHER), (NEW, OTHER)):
+            with self.subTest(standing):
+                self.unit(*standing)
+                stats = {}
+                for cap in standing:
+                    path = os.path.join(self.root, "specs", *cap.split("/"))
+                    os.utime(path, (1000000000, 1000000000))
+                    stats[path] = os.stat(path)
+                rest = {p: h for p, h in self.tree().items() if p[len("specs/"):] not in self.WRITTEN}
+                code, out = self.run_tool("consolidate", UNIT)
+                self.assertEqual(code, 0, out)
+                self.assertEqual(self.held(), self.WRITTEN)
+                for path, before in stats.items():
+                    after = os.stat(path)
+                    self.assertEqual((after.st_mtime_ns, after.st_ino), (before.st_mtime_ns, before.st_ino))
+                self.assertIn("Untouched, because they stood there exactly as staged: " + ", ".join("specs/" + c for c in sorted(standing)), out)
+                for cap in self.WRITTEN:
+                    self.assertEqual("%s: specs/%s" % ("created" if cap == NEW else "changed", cap) in out, cap not in standing)
+                self.assertEqual({p: h for p, h in self.tree().items() if p[len("specs/"):] not in self.WRITTEN}, rest)
+                self.assertIn("Nothing remains to be consolidated", self.fits("consolidate", UNIT))
+
+    def test_judged_as_a_whole_before_anything_is_written(self):
+        """A reference of what stands that leads to nothing keeps the rest from being written."""
+        self.unit(STORAGE)
+        bad = ("writes.", "writes, as [REQ-000000000077] says.")
+        self.alter(*bad)
+        self.write("changes/%s/specs/%s" % (UNIT, STORAGE), self.read("changes/%s/specs/%s" % (UNIT, STORAGE)).replace(*bad))
+        self.assertIn(adds(STORAGE, "stands"), self.run_tool("validate", UNIT)[1])
+        self.refuses("consolidate", UNIT, says=("Nothing was changed", "'REQ-000000000077' leads to nothing"))
+
+    def test_write_that_fails_midway(self):
+        for standing in ((NEW,), (STORAGE,)):
+            self.unit(*standing)
+            before = self.tree()
+            with patch.object(hive.os, "replace", side_effect=[None, OSError("not permitted")]):
+                code, out = self.run_tool("consolidate", UNIT)
+            self.assertEqual(code, 1)
+            self.assertIn("Every file was put back as it was", out)
+            self.assertEqual(self.tree(), before)
+
+    def test_what_differs_or_is_gone_is_refused(self):
+        for standing in ((STORAGE,), (STORAGE, NEW)):
+            self.unit(*standing)
+            self.alter("data daily.", "data daily. ")
+            for command in ("consolidate", "withdraw"):
+                self.refuses(command, UNIT, says=("differs from what is staged: specs/" + STORAGE, "Nothing was changed", "has a space"))
+        for standing in ((), (NEW,), (OTHER,)):
+            self.unit(*standing)
+            os.remove(os.path.join(self.root, "specs", STORAGE))
+            self.refuses("consolidate", UNIT, says=("Nothing was changed", "'%s' leads to nothing: no specification holds it" % UNIT_SPEC))
+            self.refuses("withdraw", UNIT, says=("Nothing was changed", "specs/%s: the delta does not fit: no specification holds '%s'" % (STORAGE, UNIT_SPEC)))
+
+    def test_withdrawing_gives_back_the_file(self):
+        shapes = {"a further section": KEEPS, "no scenario": KEEPS.split("\n#### Scenario")[0] + "\n## Notes\nx\n",
+                  "CRLF": KEEPS.replace("\n", "\r\n"), "nothing after the requirements": KEEPS.split("\n## Notes")[0]}
+        for name, living in shapes.items():
+            for purpose in (True, False):
+                with self.subTest(name, purpose=purpose):
+                    self.unit(purpose=purpose, living=living)
+                    self.write("specs/" + NEW, self.part(0))
+                    before = self.tree()
+                    os.remove(os.path.join(self.root, "specs", *NEW.split("/")))
+                    self.assertEqual(self.run_tool("consolidate", UNIT)[0], 0)
+                    self.assertNotEqual(self.read("specs/" + STORAGE), living)
+                    os.remove(os.path.join(self.root, "specs", *NEW.split("/")))       # a part is missing again
+                    code, out = self.run_tool("withdraw", UNIT)
+                    self.assertEqual(code, 0, out)
+                    before.pop("specs/" + NEW)
+                    self.assertEqual(self.tree(), before)
+                    self.assertIn("removed from specs/%s: requirement 'Backups' [REQ-000000000301], requirement 'Secrecy' [REQ-000000000302]" % STORAGE, out)
+                    self.assertEqual("the Purpose of specs/%s is what it was before the unit" % STORAGE in out, purpose)
+                    self.assertIn("removed from specs/%s: requirement 'Limit' [REQ-000000000310]" % OTHER, out)
+                    self.refuses("withdraw", UNIT, says="nothing of it stands")
+
+    def test_withdrawing_what_was_created_with_or_without_an_addition(self):
+        for standing in ((NEW,), (NEW, STORAGE)):
+            self.unit(*standing)
+            code, out = self.run_tool("withdraw", UNIT)
+            self.assertEqual(code, 0, out)
+            self.assertIn("removed: specs/" + NEW, out)
+            self.assertEqual("removed from specs/" + STORAGE in out, STORAGE in standing)
+            self.assertEqual(self.held(), {NEW: None, STORAGE: KEEPS, OTHER: OTHER_SPEC})
+
+    def test_everything_else_stays_byte_for_byte(self):
+        """Also text that somebody changed since, and the shape of the file."""
+        later = "### Requirement: Later [REQ-000000000399]\nThe system SHALL y.\n"
+        for name, old, new in (("another requirement after it", "## Notes", later + "\n\n\n## Notes"), ("blank lines at the end", "Kept by hand.\n", "Kept.  \n\n\n"),
+                               ("no line break at the end", "Kept by hand.\n", "Kept."), ("another text", "in one database", "in two databases \t"),
+                               ("blank lines around the Purpose", "## Requirements", "\n\n## Requirements"), ("a byte order mark", "# Storage [", "\ufeff# Storage [")):
+            with self.subTest(name):
+                self.unit(STORAGE)
+                self.alter(old, new)
+                self.assertEqual(self.run_tool("withdraw", UNIT)[0], 0)
+                self.assertEqual(self.read("specs/" + STORAGE), KEEPS.replace(old, new))
+
+    def test_requirement_that_is_read_only_in_part_is_not_lost(self):
+        """A heading the script does not read would be lost in what it writes, so nothing is written."""
+        self.unit(STORAGE)
+        self.alter("## Notes", "### Note\nBy hand.\n\n## Notes")
+        self.assertIn(adds(STORAGE, "stands"), self.run_tool("validate", UNIT)[1])
+        for command in ("withdraw", "consolidate"):
+            self.refuses(command, UNIT, says=("Nothing was changed", "unexpected heading '### Note'"))
+
+    def test_withdrawing_is_refused(self):
+        self.unit()
+        self.refuses("withdraw", UNIT, says="nothing of it stands")
+        self.unit(STORAGE, OTHER, NEW)
+        self.refuses("withdraw", UNIT, says="is not taken back")
+        database, statement = ident("REQ", 20), "The system SHALL keep its data in one database.\n"
+        for name, more in (("modifies", modified(op("### Requirement: Database", 400, database, before=statement, after="It SHALL x."))),
+                           ("renames", "## RENAMED Requirements\n\n" + op("### Requirement: Database", 400, database, before="Database", after="Store")),
+                           ("removes", "## REMOVED Requirements\n\n" + op("### Requirement: Database", 400, database, before=statement, reason="x")),
+                           ("adds a scenario", modified("### Requirement: Database [%s]\n\n" % database, op("#### ADDED Scenario: More", 400, creates=ident("SCN", 400), body=STEPS)))):
+            with self.subTest(name):
+                self.unit(NEW)
+                path = "changes/%s/specs/%s" % (UNIT, STORAGE)
+                self.write(path, self.read(path) + "\n" + more)
+                self.refuses("withdraw", UNIT, says="specs/%s: the delta does not introduce a specification" % STORAGE)
+                self.assertIn("it cannot be said of specs/" + STORAGE, self.run_tool("validate", UNIT)[1])
+
+    def test_removing_that_fails_midway(self):
+        self.unit(NEW, STORAGE)
+        before = self.tree()
+        self.failing("remove", 1)
+        code, out = self.run_tool("withdraw", UNIT)
+        self.assertEqual(code, 1)
+        self.assertIn("put back", out)
+        self.assertEqual(self.tree(), before)
+
+    def test_specification_that_was_moved(self):
+        self.unit(STORAGE)
+        moved = "technical/data/storage.md"
+        self.write("specs/" + moved, self.read("specs/" + STORAGE))
+        os.remove(os.path.join(self.root, "specs", *STORAGE.split("/")))
+        self.refuses("validate", UNIT, says=adds(moved, "stands"))
+        self.assertEqual(self.run_tool("withdraw", UNIT)[0], 0)
+        self.assertEqual(self.read("specs/" + moved), KEEPS)
+        self.assertFalse(self.exists("specs/" + STORAGE))
+
+    def test_delta_that_changes_standing_text_is_still_carried_out(self):
+        """Stays as it was: the deltas of a unit are consolidated whatever they do, and the skill stages no such delta."""
+        self.unit()
+        path = "changes/%s/specs/%s" % (UNIT, STORAGE)
+        self.write(path, self.read(path) + "\n" + modified(op("### Requirement: Database", 400, ident("REQ", 20),
+                                                             before="The system SHALL keep its data in one database.\n", after="It SHALL x.")))
+        self.assertEqual(self.run_tool("consolidate", UNIT)[0], 0)
+        self.assertIn("\nIt SHALL x.\n", self.read("specs/" + STORAGE))
+
+    def test_nothing_is_kept_for_it(self):
+        """Stays as it was: Nothing to put back."""
+        self.unit()
+        self.refuses("consolidate", UNIT, "--keep", says="nothing is kept for a migration unit")
+        self.refuses("consolidate", UNIT, "--put-back", self.root, says="is the staging directory of a migration unit")
+
+
 @unittest.skipUnless(hasattr(signal, "SIGKILL"), "no SIGKILL on this platform: a killed process is NOT checked")
 class KilledProcess(Staged):
     """Writing that cannot be put back: a process that is killed while it consolidates a staged unit (D146)."""
@@ -4143,6 +4524,37 @@ hive.main(["--root", root, "consolidate", unit])
         self.assertEqual(status, 0, out)
         self.assertEqual([self.read("specs/" + cap) for cap in PARTS], [self.part(n) for n in range(3)])
         unchanged(self.root)
+
+    def test_unit_that_adds_to_an_existing_specification(self):
+        """The same for a unit with both shapes of delta: the process dies after the first file, one it adds to."""
+        both = StagedAdditions.unit
+        both(self)
+        self.change("touches", HEAD + modified(restate(2, after="It SHALL x as [REQ-000000000310] says.")))
+        self.change("free", HEAD + modified(restate(3)))
+        staged = {p: h for p, h in self.tree().items() if UNIT in p}
+        self.assertTrue(self.killed(self.CHILD), "the marker never came: the process was not killed where the test says")
+        self.assertEqual((self.read("specs/" + OTHER), self.read("specs/" + STORAGE), self.exists("specs/" + NEW)),
+                         (OTHER_SPEC + LIMIT, KEEPS, False))
+        for code, command in ((1, ("validate", UNIT)), (0, ("status",)), (1, ("validate",))):
+            status, out = self.run_fresh(self.root, *command)
+            self.assertEqual(status, code, out)
+            for text in (adds(OTHER, "stands"), adds(STORAGE, "missing"), "specs/%s: is missing" % NEW, "written in part"):
+                self.assertIn(text, out)
+        status, out = self.run_fresh(self.root, "validate", "touches")
+        self.assertEqual(status, 1)
+        self.assertIn("uses REQ-000000000310", out)
+        self.assertEqual(self.run_fresh(self.root, "validate", "free")[0], 0)
+        with tempfile.TemporaryDirectory() as second:
+            copy_ = os.path.join(second, "project")
+            shutil.copytree(self.root, copy_)
+            status, out = self.run_fresh(copy_, "withdraw", UNIT)
+            self.assertEqual(status, 0, out)
+            with open(os.path.join(copy_, "specs", OTHER), encoding="utf-8") as f:
+                self.assertEqual(f.read(), OTHER_SPEC)
+        status, out = self.run_fresh(self.root, "consolidate", UNIT)
+        self.assertEqual(status, 0, out)
+        self.assertEqual({cap: self.read("specs/" + cap) for cap in (NEW, STORAGE, OTHER)}, FinishingAndWithdrawingAdditions.WRITTEN)
+        self.assertEqual({p: h for p, h in self.tree().items() if UNIT in p}, staged)
 
     def test_conversion_that_is_killed_after_its_first_file(self):
         self.living(Converting.LACKING, Converting.REFERS)

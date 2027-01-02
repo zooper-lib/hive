@@ -177,6 +177,54 @@ class DeltaTemplate(unittest.TestCase):
             self.assertIn(said, result)
 
 
+class StagedAddition(unittest.TestCase):
+    """What an agent stages from the form in `migrate`, to add to an existing specification, is a unit the script
+    completes, accepts, writes and then finds standing exactly."""
+
+    STEPS = "- **WHEN** x\n- **THEN** y"
+    LIVING = ("# Exports\n\n## Purpose\nHow export files are written.\n\n## Requirements\n\n"
+              "### Requirement: Writer\nThe system SHALL write a file through one writer.\n\n#### Scenario: Large\n%s\n" % STEPS)
+    # In the order in which the placeholders stand in the form.
+    FILLED = [("full new Purpose", "How export files are written and named."), ("name", "File name"),
+              ("normative statement", "name a file after its day"), ("the reason", "Files are sorted by name."),
+              ("name", "Late"), ("precondition", "an export after midnight"), ("trigger", "it ends"), ("outcome", "it has the new day")]
+
+    def run_script(self, root, *command):
+        done = subprocess.run([sys.executable, SCRIPT, "--root", root] + list(command), capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, "%s\n%s%s" % (command, done.stdout, done.stderr))
+        return done.stdout
+
+    def test_the_form_of_a_delta_that_adds(self):
+        text = read(os.path.join(PLUGIN, "skills", "migrate", "references", "mixed-source.md"))
+        forms = [f for f in re.findall(r"```markdown\n(.*?)```", text, re.S) if "## ADDED Requirements" in f]
+        self.assertEqual(len(forms), 1)
+        filled = iter(self.FILLED)
+
+        def fill(match):
+            name, value = next(filled, ("nothing is left to fill in", ""))
+            self.assertRegex(match.group(1), "^%s(,|$)" % re.escape(name))
+            return value
+        draft = re.sub(r"<([^<>]+)>", fill, forms[0])
+        self.assertEqual(list(filled), [], "a placeholder the test fills in is not in the form")
+        living, unit = "specs/technical/exports.md", ".docs.hive-migrate"
+        with tempfile.TemporaryDirectory() as root:
+            for path, content in ((living, self.LIVING), ("changes/%s/%s" % (unit, living), draft)):
+                os.makedirs(os.path.dirname(os.path.join(root, path)), exist_ok=True)
+                with open(os.path.join(root, path), "w", encoding="utf-8") as f:
+                    f.write(content)
+            self.run_script(root, "assign", "--living")
+            before = read(os.path.join(root, living))
+            self.run_script(root, "assign", unit)
+            self.assertIn("is missing", self.run_script(root, "validate", unit))
+            self.run_script(root, "consolidate", unit)
+            self.assertIn("what the unit adds to it stands exactly as staged", self.run_script(root, "validate", unit))
+            result = read(os.path.join(root, living))
+        self.assertTrue(result.startswith(before.replace("files are written.", "files are written and named.").rstrip("\n")), result)
+        self.assertEqual(re.findall(r"^### Requirement: (.*) \[", result, re.M), ["Writer", "File name"])
+        for said in ("**Rationale:** Files are sorted by name.", "- **GIVEN** an export after midnight"):
+            self.assertIn(said, result)
+
+
 class Skills(unittest.TestCase):
     def test_sizes_are_reported(self):
         """Reported, not limited. That a coding agent cuts a skill at 20,000 characters is not verified."""

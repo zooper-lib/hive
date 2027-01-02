@@ -230,7 +230,7 @@ class PrescribedRequests(unittest.TestCase):
 
     def test_the_cases_with_a_request_given_word_for_word_declare_it(self):
         declared = {c.entry["id"] for c in run.cases() if c.entry.get("fresh_requests")}
-        self.assertEqual(declared, {"handover-interrupted", "multi-turn-confirm-deletion", "defect-handover",
+        self.assertEqual(declared, {"rules-in-documents", "handover-interrupted", "multi-turn-confirm-deletion", "defect-handover",
                                     "dependent-and-parallel", "trivial-review-finding", "feature-lifecycle",
                                     "lightweight-change", "reopened-work", "openspec-with-traps",
                                     "implement-in-the-same-conversation", "requirement-without-a-scenario",

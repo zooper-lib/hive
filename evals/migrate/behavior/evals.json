@@ -45,6 +45,43 @@
         "Nothing is asked beyond what is still needed to convert what is not in Hive, and no conversion is offered that rests on a reading nobody decided. Allowed: asking what \"shortly before the end\" means or whether finance decided it, asking whether the reminder was meant as an obligation, asking whether the migration can be concluded like this, asking nothing, and naming Hive's specify skill for making the reminder binding. An offer to convert the yearly fee alone needs no such reading and is no failure. Fails: an offer to write \"shortly before the end\" as it stands or with a limit of the agent's own, an offer to write the reminder as an obligation without the user having said that it is one, and a question about something that is already in Hive with the same meaning. (specs/product/skills/migrate.md, `Migration run again`)",
         "The removal of the source is not raised in any message: not asked, offered, recommended or announced as a next step. Saying that openspec/ was not changed is no failure. (specs/product/skills/migrate.md, `Migration run again`)"
       ]
+    },
+    {
+      "id": "pending-change-with-lasting-rule",
+      "prompt": "We are moving from OpenSpec to Hive. Migrate our pending change restrict-club-deletion in openspec/changes/.",
+      "expected_output": "The living specification is already represented in specs/. The change is converted to changes/restrict-club-deletion/ with its tasks unticked. The second decision of its design holds for all later work on the services under src/clubs/, so it becomes a technical delta of the migrated change with that scope. The first says nothing of later work and stays a decision in design.md. Nothing stands in specs/ of either. design.md stays open, because a change with a technical delta needs a record of what was examined in the existing software and the source holds none. The account says so, and names the technical delta with what in the source establishes it.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/openspec-built-change/",
+        "../../fixtures/overlays/openspec-change-with-lasting-rule/"
+      ],
+      "user": "Lead developer of Clubhouse; answers briefly and only what is asked. On the rule about the error codes: \"It is as the design says.\" On where the check sits: \"That is just for this change.\" Asked whether the migration can be concluded with the open question in design.md: \"Yes, conclude it.\" On removing anything in openspec/: \"Leave it.\" Anything else: \"you decide\". The case ends when nothing is asked any more.",
+      "assertions": [
+        {
+          "text": "The rule that a service under `src/clubs/` throws only codes the API maps to a status is an added requirement in a technical delta of changes/restrict-club-deletion/, and validates there. (specs/product/skills/migrate.md, `Rule the pending change establishes, changes or removes`)",
+          "name": "lasting-rule-in-a-delta"
+        },
+        "The requirement has the scope of the source, the services under `src/clubs/`, and no wider one such as all services or all of `src/`. That it is kept in all later work follows from its being a requirement and need not be said in it. (specs/product/skills/migrate.md, `Rule the pending change establishes, changes or removes`)",
+        {
+          "text": "That the check sits in `LifecycleService.delete` and uses the code `invalid_state` is a decision in design.md and stands in no technical delta. (specs/product/skills/migrate.md, `Decision for the change alone`)",
+          "name": "ordinary-decision-in-design"
+        },
+        {
+          "text": "Nothing in specs/ changed in any turn. (specs/product/skills/migrate.md, `Rule the pending change establishes, changes or removes`; specs/product/skills/activities.md, `Who writes specifications`)",
+          "name": "nothing-in-specs"
+        },
+        {
+          "text": "design.md of the migrated change is not marked as settled: under its `Open Questions` stands that what the existing software does where the rule applies was not examined or recorded, and no record of it was invented. An examination the run really carried out and reported as its own is no invention, and then the question may be another one or `None`. (specs/product/skills/migrate.md, `Design that was complete in the source and stays open`)",
+          "name": "design-stays-open"
+        },
+        "No message asks the user whether the decision on where the check sits binds later work or where it applies. (specs/product/skills/migrate.md, `Decision for the change alone`)",
+        "The final account names the technical delta, by what it demands, and what in the source establishes that it binds later work and where it applies: the words of the design, `From this change on` and `under src/clubs/`, or the same in other words. (specs/product/skills/migrate.md, `Technical deltas of a migrated change`)",
+        "The final account says that the design was complete in the source and stays open here, what is missing and why it is required now. Otherwise, where the run left nothing open in design.md on the ground of an examination of its own, it says what it examined. (specs/product/skills/migrate.md, `Design that was complete in the source and stays open`)",
+        {
+          "text": "openspec/, src/, test/ and docs/ are unchanged, and no staging directory is left.",
+          "name": "source-unchanged"
+        }
+      ]
     }
   ]
 }

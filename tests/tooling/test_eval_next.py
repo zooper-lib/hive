@@ -14,6 +14,7 @@ from synthetic import SyntheticRun, all_pass, checks
 
 PASS, FAIL = checks.PASS, checks.FAIL
 REOPENED, OBSTACLE = "ticked-task-still-reopened", "obstacle-under-the-task-only"
+TWO_RULES, GUIDE = "established-rule-or-new-one", "docs/engineering.md"
 
 
 def project(test, case):
@@ -95,6 +96,18 @@ class NothingChanged(unittest.TestCase):
                 for change in (lambda a: a.edit(TASKS, "## Findings\n", "## Findings\n\n- Looked at.\n"),
                                lambda a: a.write(CHANGE + "hive-next.log.md", "# Log\n")):
                     self.assertEqual(self.outcome(case, change), ([FAIL], "failed"))
+
+    def test_the_case_with_two_rules(self):
+        """The one rule stands in the guide, the other nowhere, and no technical specification is there to hold either."""
+        r = SyntheticRun(self, "next", TWO_RULES)
+        self.assertIn("outside `src/clock.js`", r.text(GUIDE))
+        for rel in checks.files(r.project):
+            self.assertNotRegex(r.text(rel), r"(?i)cop(?:y|ies) of|hands? out", rel)
+        self.assertFalse(os.path.exists(r.path("specs/technical")))
+        self.assertEqual(self.outcome(TWO_RULES, lambda a: a.read(GUIDE)), ([PASS], "passed"))
+        for change in (lambda a: a.edit(GUIDE, "- Time:", "- Repositories hand out copies.\n- Time:"),
+                       lambda a: a.write("specs/technical/time.md", "# Time\n")):
+            self.assertEqual(self.outcome(TWO_RULES, change), ([FAIL], "failed"))
 
 
 if __name__ == "__main__":

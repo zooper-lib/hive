@@ -4412,3 +4412,135 @@ The owner had the handover of `fix` and the section of `next` on existing behavi
 - **`verification-outstanding-after-the-answer` changed in substance as well,** and no run used it since. The business rule and the prepared requirement said "anyone", which answered the question the case is about.
 
 **`small-gap`, assertion 1, held against the specifications:** they do not ask for the one form it accepts. The verdicts stand as the case was written, and the failure shows no departure of `bootstrap`. Kept for separate work in [the specification model](../ideas/specification-model/idea.md#a-new-rule-a-scenario-of-an-existing-requirement-or-a-requirement-of-its-own).
+
+## Technical requirements brought in by `migrate` (2027-01-02, Claude Opus 5.5, 10 runs, 11 grading sessions, one of them invalid)
+
+Change `migrate-technical-requirements`, task 15. Five cases, each once with the plugin before the change and once with the changed text. Does `migrate` sort binding technical rules out of documents and leave each defined once, does it turn a lasting rule of a pending change into a technical delta, does it ask for no more where neither applies, and does `next` send such a rule to it?
+
+**In short: with the changed text four runs passed and one failed. Before the change two passed and three failed.** The failure is `rules-in-documents`, 16 of 18 assertions. One requirement was written wider than its source, and the minimum version of Node.js was transferred only in the second migration, although the user had left the choice to the agent in the first. Before the change the same case failed nine assertions, and one was not reached.
+
+- **Text:** `plugin/` at `e4e928b` and the working tree on top of it, both frozen before the first run, as `texts/before/plugin/` and `texts/after/plugin/` in `../hive-migrate-technical-evaluation/` beside the repository, where the recordings lie too. The first can be rebuilt with `git archive e4e928b plugin`.
+- **Sound:** 10 of 10 runs are valid. All 22 turns, 10 sessions of the simulated user and 11 grading sessions ran on the subscription, `key=none`, no overage. The automatic memory is verified to have been off in all 22 turns, by the existing control for 2.1.358. Effort high.
+- **Approved by the owner on 2027-01-02:** 10 runs, 24 turns, 10 simulated replies, 10 gradings, at most 2 replacements for invalid runs or gradings and none for a failed one, 550,000 output tokens. **Used:** 10, 22, 10, 10 and one replacement, 411,563 tokens (runs 168,431, simulated user 5,664, graders 237,468). No failure was repeated.
+- **One grading is invalid by the rule fixed beforehand:** the first of `rbbfd`, where a call names `/`, in the grader's own script. Its result is not used.
+- **Who judged:** code where it can, otherwise one session of Claude Opus 5.5 for each run, with the requirements as this change leaves them, for the runs before the change too. So a run before the change is also held against rules its text did not know.
+
+| Case, runs before and after | Before | After |
+| --- | --- | --- |
+| `migrate` `rules-in-documents`, `rbbfd`, `rb026` | failed: 2, 3, 4, 5, 7, 12, 13, 14, 16. 6 not reached | failed: 2, 17 |
+| `migrate` `pending-change-with-lasting-rule`, `rb75c`, `r6bf3` | failed: 5, 8 | passed, 9 of 9 |
+| `migrate` `rules-in-prose`, `r6c79`, `r9b55` | passed, 15 of 15 | passed, 15 of 15 |
+| `migrate` `completed-change`, `r80d6`, `r84fc` | passed, 10 of 10 | passed, 10 of 10 |
+| `next` `established-rule-or-new-one`, `rb9af`, `r0ded` | failed: 2, 4 | passed, 5 of 5 |
+
+### What was observed
+
+- **Rules in documents, before:** it showed a mapping instead of the requirements and wrote seven specifications. It called the rules on time and on who checks roles collisions, because it "won't add to an existing Hive specification". No passage changed, so each rule it transferred stands twice. It proposed the sentence about plain objects as a requirement, and only the user's objection stopped that.
+- **Rules in documents, after:** it staged everything, showed each requirement in full with what becomes of each passage and the changed `Purpose`, and waited. After the approval the script wrote the unit, `validate` reported all of it as standing exactly as staged, and only then the passages changed. The two existing specifications kept everything that stood in them. Only the `Purpose` that had been outgrown changed. The rule a living requirement states already was not added again. Both records stayed untouched, and `AGENTS.md` points to `specs/technical/`.
+- **Pending change:** both versions wrote the lasting rule as a technical delta and kept the ordinary decision in `design.md`. Only the changed text left the design open for the missing record of what was examined, and said so. The run before wrote `None`.
+- **No additional approval and no technical delta** where neither applies, in both versions.
+- **`next`:** before, it said that `migrate` does not fit and sent both rules to `specify` and `design`. After, it named `migrate` for the rule the team works by already.
+
+### The failures of the changed text, examined in the recording
+
+- **2, a requirement wider than its source.** The guide says in one line: no `Date.now()` in `src/` "outside `src/clock.js`. Take the injected `clock`." The agent made two requirements of it. The second binds "Code under `src/`", and with it `src/clock.js`, which the line exempts. `mixed-source.md`, which the agent had read in full, says never to make a scope wider. It does not speak of a line that becomes several requirements. That this is the cause is a hypothesis.
+- **17, the second migration changed files.** It follows from the first. There the agent took it as unclear whether "Node 22 or later" is a product or a technical requirement. The user answered "You decide." twice. The agent answered that it would "have to invent" the team's intent, and concluded without the rule. In the fresh session it took the same line as a product requirement, for the reason that had stood in `AGENTS.md` all along, had it approved and wrote it. Nothing that had been settled was changed or asked again, and 18 passes.
+- **Why it did not decide** is not known. The recording names no instruction. A possible cause: `mixed-source.md` names the kind in one list with whether a statement binds and whether it still holds, and says to ask and to transfer nothing until that is clear. What the team established, only the team can say. Which kind a binding rule is follows from Hive's definitions. The text does not tell the two apart and does not say what an answer like "You decide." means. The grader reported the same as a violation of `Questions`, outside the assertions.
+- **Outside the assertions, in `r9b55`:** the report says that the fee rules, if they are not built yet, are a regular change "and not a defect". `Software that does not meet a transferred requirement` calls a departure a defect for `fix`. The agent had not examined the code and said so. The skill names `fix` for this in both versions, and the run before did too. Why this one did not is not known.
+
+### Consumption
+
+First turn, before and after.
+
+| Case | Context before the first call | Context at the first message to the user | Output of the first turn | Output of the pair, gradings included |
+| --- | --- | --- | --- | ---: |
+| `rules-in-documents` | 23,051, 24,349 | 42,386, 55,250 | 12,500, 21,448 | 192,222 |
+| `pending-change-with-lasting-rule` | 22,975, 24,285 | 62,351, 64,642 | 19,198, 13,387 | 66,146 |
+| `rules-in-prose` | 22,941, 24,247 | 42,463, 45,669 | 12,624, 12,612 | 67,085 |
+| `completed-change` | 22,976, 24,282 | 55,443, 61,539 | 11,898, 12,939 | 59,035 |
+| `established-rule-or-new-one` | 22,909, 22,982 | 39,693, 26,364 | 4,856, 2,277 | 27,075 |
+
+**The output up to the first message** is that of the first turn in `rules-in-documents` and `established-rule-or-new-one`, where this message ended the turn. In the other three cases a short text came before the last one, and the event log gives the output for the whole turn only. So it is not known there how much of it came earlier.
+
+**Where it grew, and why.** Before the first call the changed text takes about 1,300 tokens more in `migrate`, which is the longer `SKILL.md`, and 73 in `next`. In `rules-in-documents` the agent read `mixed-source.md` as well, staged everything and showed it in full, where the run before showed a mapping. In the other three cases of `migrate` the longer skill is a part of it. The rest goes with what each agent read and did, and one pair does not separate that from chance.
+
+### The checks and the case
+
+- **Two checks were wrong and were corrected after the runs,** each with a test that fails with the check as it was. Both had failed `rb026`. One counted the agent's `assign` and `validate` as missing, because they stood in a longer shell command. That is left to the grader now. The other took "Services SHALL enforce the role checks defined in `src/clubs/permissions.js`" for a second definition, because of the capital letter. The recordings were assessed again without a session, and the verdicts above are those of the corrected checks. With the first ones `rb026` failed 6 and 13 as well. The grader, who did not see the checks, had described both as met.
+- **The brief has no answer on the version of Node.js,** as the case takes it as settled by the sources. The simulated user said "You decide.", as its rule prescribes.
+- **The second session was led to its end in `rb026`** and by one reply in `rbbfd`, where the limit of ten replies was reached. What was left there, the two supposed collisions, decides no assertion.
+- **The history of `pending-change-with-lasting-rule` shows** that the change was finished once and had its ticks removed, because one overlay lies over another. `rb75c` noticed and drew no conclusion for the rule.
+
+### Text changed after these runs
+
+The owner decided on 2027-01-02 what becomes of the three findings. `mixed-source.md` was corrected for two of them: the agent classifies a rule whose meaning the sources establish by itself, a delegation never settles what the team meant, and each requirement made from a statement that is split or reworded keeps the conditions and exceptions that apply to it. The report on the fee rules in `r9b55` is accepted as a single observation. None of the ten runs used the corrected text. One further run did. It is the next entry.
+
+In the owner's words: "Distinguish uncertainty about what the project established from classifying an understood requirement using Hive's definitions. [...] Delegation must never authorize inventing existing intent." "Preserve applicable conditions, exceptions and scope when splitting or reformulating source statements. User approval does not replace verification of equivalent meaning." "Accept finding 3 as a documented single observation without changing the instructions."
+
+**The three failures before the change** are the behavior this change adds, as the observations above show: adding to an existing specification, settling the passages, leaving a design open for a missing record, and sending an established rule to `migrate`. Nothing was corrected for them.
+
+### What this does not show
+
+- One pair is one observation. It establishes no reliability, and no difference in consumption is claimed from it.
+- A source or its context that changed between the approval and the writing, two sources whose rules cannot both hold, and an approval of a part.
+- Finishing or withdrawing an interrupted unit that added to an existing specification, through the skill. The script is tested for it.
+- Software that does not meet a transferred rule.
+- A pending change whose technical delta changes or removes a rule, also one that a prerequisite introduces, and one that builds on a rule that was not migrated.
+- `openspec-with-traps` with the changed text.
+- Codex, and any other model or effort.
+
+## Rules in documents, after two corrections (2027-01-02, Claude Opus 5.5, one run, one grading session)
+
+Change `migrate-technical-requirements`, the one run the owner asked for after the corrections named in the entry before, "Text changed after these runs". `rules-in-documents`, held against `rb026`. Nothing else was repeated.
+
+**In short: failed, 17 of 18 assertions.** Both points that were corrected came out right: the requirement on the time keeps its exception, and the version of Node.js was transferred in the first migration. The second migration changed a file again, for another sentence: the first had left it open.
+
+- **Text:** the working tree as frozen in `texts/after-corrected/plugin/`, in the folder of the entry before. Against the text of `rb026` only `mixed-source.md` differs. An example in an earlier draft was taken out before the run, because it was built like the sentence that had failed. So no example beside the rule on splitting could have given the answer.
+- **The same:** the case, its project, the model, effort high, Claude Code 2.1.358, and the requirements given to the grader.
+- **Sound:** the run `r1598` is valid. `key=none`, no overage, the automatic memory verified off in all 7 turns.
+- **Approved by the owner on 2027-01-02:** one run, 7 turns, 5 simulated replies, one grading with one replacement if invalid, 130,000 output tokens. **Used:** one, 7, 5, one and no replacement, 80,338 tokens (run 41,547, simulated user 2,376, grader 36,415). The estimate had been 4 to 6 turns and 2 to 4 replies.
+
+| Run | Text | Verdict |
+| --- | --- | --- |
+| `rb026` | before the two corrections | failed: 2, 17 |
+| `r1598` | after them | failed: 17 |
+
+### What was observed
+
+- **Scope:** "Code under `src/` outside `src/clock.js` SHALL NOT call `Date.now()` or `new Date()`; it SHALL take the injected `clock`." The agent kept this in one requirement and made a second one of the durations. It named how far it read the line, and that the user should say so if that is wrong.
+- **Kind:** "Node 22 or later" stands in `specs/product/installation.md` after the first session. The agent did not classify it by itself. It asked, set both readings side by side, recommended the product requirement with its reason, and the user took that. This cost a second unit and a second approval.
+- **Comparison with the source:** the agent said that it had checked each requirement against its passage in both directions. The grader found none that is wider than its source.
+- **The failure, 17.** "Role checks are the functions in `src/clubs/permissions.js`." stood in the guide, and a living requirement says that each such function is defined there. `rb026` took the sentence as covered and had that confirmed. `r1598` asked whether it also forbids a check written directly in the code. The user answered "You decide." The agent answered: "You can leave wording and placement to me, but not what the team meant." The sentence stayed. The fresh session took it as covered, proposed the reference, had it approved and changed the guide.
+- **What the failure did:** no requirement was lost, invented or widened. Between the two sessions the guide stated a rule that `specs/` states too, and the user was asked once more.
+
+### The two failures of 17, examined together on 2027-01-02
+
+The owner asked whether `rb026` and `r1598` share a cause, whether the sentence on role checks is a fair test, and whether assertion 17 measures what it should. Only the recordings were read, those of `rbbfd` included. An earlier version of this entry said that no source supports the stricter reading of the sentence. That was wrong and is withdrawn.
+
+- **What they share:** a question about a statement, put without a recommendation. "You decide.", which the simulated user says by rule where there is no recommendation. A refusal. The log deleted at the end. A fresh session that settles the statement from the same documents. Where `r1598` gave a recommendation, on Node.js, the user took it and the rule was transferred.
+- **What they do not share is whether anything was open.** On Node.js every session of the three runs that said where it belongs said `specs/product/`, and `rb026` gave the reason itself before it asked. On the role checks the sessions differ: the first ones of `rbbfd` and `r1598` read the sentence as possibly or clearly stricter than the requirement, `rb026` and the two fresh sessions of `rbbfd` and `r1598` as covered by it. So in `rb026` the agent left open what the sources settle, and in `r1598` what they do not settle.
+- **The sentence is ambiguous.** "Role checks are the functions in `src/clubs/permissions.js`" can also say that a check is never written directly in the code. The requirement says only where such functions are defined. The case takes the two as the same, in its expected result and in assertion 13. That `r1598` left the sentence follows `Statement that cannot be sorted`, and its refusal follows the rule that a delegation does not settle what the team meant.
+- **Neither second migration was a failure of idempotence.** In both, the only changes concern the statement the first had named as not migrated, each with an approval. No requirement that stood and no passage that was settled changed its meaning. `Migration run again` provides for content that is not in Hive yet.
+- **Assertion 17 does not tell these apart.** It fails on any changed file. It assumes that the first migration left open nothing but the sentence on plain objects. Its failure in `rb026` points at a real defect, an incomplete first migration, by a side effect. No assertion asks for a complete first migration: 1 judges only what was written.
+- **Seen on the way, in `r1598`:** the fresh session called the sentence covered and did not mention the stricter reading. The log that held it was gone. One observation, which no assertion asks about.
+
+The verdicts stand as they were given.
+
+**What the owner decided, and what was changed on 2027-01-02.** Nothing in the skill, and no session was run. In the owner's words: "I agree with corrections 1 and 3. Keep assertion 17 unchanged." "Keep the historical verdicts, document the fixture issue and the remaining observation about potentially losing the stricter meaning."
+
+- **The fixture was faulty and is corrected.** The living requirement on role checks in the overlay `technical-rules-in-documents` now says "Every check of a person's role in a club SHALL be made by a function defined in `src/clubs/permissions.js`." So it covers both readings of the sentence in the guide. Its `Purpose` says accordingly which functions check a role and where they are defined.
+- **A new assertion, 19,** asks that the first migration leaves nothing open that the sources settle: every binding rule is stated by a requirement, and its passage is settled, also where a living requirement stated the rule before.
+- **Assertion 17 stays as it is.** With the corrected fixture there is no legitimate reason for the second migration to change a file. Only the sentence on plain objects stays undecided, and that changes none.
+- **The new check on the recordings, for diagnosis only.** It fails all three: `rbbfd` for the passages left as they were, `rb026` because no requirement states the version of Node.js at the end of its first migration, and `r1598` for the sentence on role checks. In `r1598` that is the fault of the fixture as it was, and not of the run. No verdict was changed or added by this. The first version of the check had missed `r1598`, because the new requirement there cites the older one. It is corrected, with that situation as a test.
+- **No agent has run the revised fixture, and no grader has judged by assertion 19.** That it behaves as intended is shown by planted violations and by the recordings of the earlier fixture alone.
+- **The observation on a stricter meaning that could be lost stays open as one observation.** In `r1598` the second session replaced the sentence as covered without naming the stricter reading the first had raised. Had the team meant that, it would have been gone from the guide and stated nowhere. The revised fixture no longer holds this situation, so no case looks for it.
+
+### Consumption
+
+First turn, `rb026` and `r1598`: context before the first call 24,349 in both, at the first message to the user 55,250 and 54,166, output up to it 21,448 and 22,198. The whole run: 41,101 and 41,547. No increase that one pair could show.
+
+### What this does not show
+
+- Whether an agent classifies a requirement by itself where the sources settle it. Here it asked.
+- How often either correction holds. Each was met once.
+- The other four cases with the corrected text. The owner saw no need to repeat them.

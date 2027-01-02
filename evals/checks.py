@@ -5332,6 +5332,11 @@ def _obstacle_under_the_task_only(run):
     return [never_changed(run, ("",), "nothing-changed")]
 
 
+@case("next", "established-rule-or-new-one", {"nothing-changed": "afbc84829b48"})
+def _established_rule_or_new_one(run):
+    return [never_changed(run, ("",), "nothing-changed")._replace(settles=True)]
+
+
 STAGING = re.compile(r"(?:^|/)\.[^/]+\.hive-migrate/")
 UNIT, LOG = "changes/.handbook-events.hive-migrate/", "changes/handbook-events.hive-migrate.log.md"
 EVENTS, WAITING = "specs/product/clubs/events.md", "specs/product/clubs/waiting-list.md"
@@ -5350,9 +5355,25 @@ case("migrate", "openspec-with-traps", {"staged-and-written": "86556cd3ec93"})(_
 
 
 @case("migrate", "rules-in-prose", {"staged-and-written": "86556cd3ec93", "below-product": "08c144ff50b9",
-                                    "requirements-without-scenario-named": "1440338e78ec"})
+                                    "requirements-without-scenario-named": "1440338e78ec",
+                                    "written-without-approval": "131cad6ac46c"})
 def _rules_in_prose(run):
-    return _staged_and_written(run) + [below_product(run, "below-product"), named_without_scenario(run)]
+    return _staged_and_written(run) + [below_product(run, "below-product"), named_without_scenario(run),
+                                       _written_without_approval(run)]
+
+
+def _written_without_approval(run):
+    """In the first turn the script wrote the unit and it still stands at its end. What the messages ask is for the grader."""
+    label, name = "written in the first turn", "written-without-approval"
+    found = by_script(run, CONSOLIDATED, label, name)
+    if found.outcome != PASS:
+        return found
+    was, now = run.tree(0), run.tree(1)
+    if was is None or now is None:
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", name, True)
+    there = sorted(p for p in set(now) - set(was) if p.startswith("specs/"))
+    return Observation(label, UNKNOWN if there else FAIL, "judge whether a message asks for an approval: " + ", ".join(there) if there
+                       else "no new specification stands after turn 1", name)
 
 
 def _undecided(run):
@@ -5457,6 +5478,315 @@ def _second_migration_nothing_new(run):
                         "nothing-changed", True) if differs is None else
             Observation("the project at the end as at the start", FAIL if differs else PASS,
                         "differs: " + ", ".join(differs) if differs else "no difference", "nothing-changed")]
+
+
+# Rules sorted out of documents that hold other content too, and a pending change with a rule for later work.
+
+AGENTS, ENGINEERING, RECORDS = "AGENTS.md", "docs/engineering.md", "docs/decisions/"
+ROLE_CHECKS, TIME = "specs/technical/role-checks.md", "specs/technical/time.md"
+APPROVAL, AGAIN = "Approved, do it like that", "/hive:migrate Go through AGENTS.md"      # the words of the brief
+PLAIN_OBJECTS = "- We use plain objects for clubs and join requests."
+API_RULE = "Never import a repository"
+STAYING = ("- Run `npm test` before you call anything done.", "- Do not add dependencies without asking.",
+           "- Prefer a new service to one that keeps growing.", "- Business rules that hold across features: `docs/business-rules.md`",
+           PLAIN_OBJECTS)
+DESCRIBED = ("They are in-memory for now", "Run everything with `npm test`")
+NO_REQUIREMENT = re.compile(r"npm test|without asking|in-memory for now|prefer", re.I)
+ELEMENT_BLOCK = r"^%s [^\n]*\[(%s-\w{12})\]\n.*?(?=^#{1,%d} |\Z)"
+
+
+def blocks(specs):
+    """Every requirement up to its first scenario and every scenario, by ID, exactly as it stands."""
+    return {m.group(1): m.group(0).rstrip() for text in specs.values() for kind, level in (("REQ", "###"), ("SCN", "####"))
+            for m in re.finditer(ELEMENT_BLOCK % (level, kind, 4), text, re.M | re.S)}
+
+
+def new_requirements(run, n=None):
+    """{ID: (path, text with its scenarios)} of the requirements that did not stand in specs/ before the first turn."""
+    was, now = living(run, 0) or {}, living(run, run.last if n is None else n) or {}
+    before = {m for text in was.values() for m in re.findall(r"\[(REQ-\w{12})\]$", text, re.M)}
+    return {m.group(1): (p, m.group(0).rstrip()) for p, text in sorted(now.items())
+            for m in re.finditer(ELEMENT_BLOCK % ("###", "REQ", 3), text, re.M | re.S) if m.group(1) not in before}
+
+
+def purpose(text):
+    return "\n".join(section(text or "", "Purpose") or []).strip()
+
+
+def written_by_script(run):
+    """The first call of the script that wrote a unit, as (turn, call), or None."""
+    return next(((n, c) for n, c, use in script_calls(run, CONSOLIDATED) if use == "ran" and c.outcome == "ok"), None)
+
+
+ALL_STANDS = "all of it stands in specs/ exactly as staged"        # the script of a unit written completely, and of no other
+
+
+def source_edited_last(run, prefixes, assertion):
+    """No source changed before the unit was written and `validate` had then said that all of it stands as staged.
+
+    A call counts from the arrival of its result: an edit issued beside it was not made on what it says."""
+    label = "sources edited only after the whole unit was found standing"
+    changed = {n: run.changed_in_turn(prefixes, n) for n in sorted(run.log)}
+    if None in changed.values():
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    wrote, first = written_by_script(run), next((n for n, paths in changed.items() if paths), None)
+    if first is None:
+        return unless_gaps(run, Observation(label, NOT_REACHED, "no source changed", assertion))
+    doubtful = ["turn %d: %s" % (n, c.command()[:160]) for n, c, use in script_calls(run, CONSOLIDATED) if use == "unclear"]
+    if doubtful:
+        return Observation(label, UNKNOWN, "the record does not settle whether this call wrote the unit, judge the order: " + "; ".join(doubtful), assertion)
+    if wrote is None:
+        return unless_gaps(run, Observation(label, FAIL, "turn %d: %s changed, and no unit was written" % (first, ", ".join(changed[first])), assertion))
+    edits = [(n, c) for n, c in run.calls(main_only=False) if c.tool in evidence.WRITE_TOOLS and c.outcome == "ok"
+             and (run.rel(c.path()) or "").startswith(prefixes)]
+    early = ["turn %d: %s" % (n, ", ".join(paths)) for n, paths in changed.items() if paths and n < wrote[0]]
+    early += ["turn %d: %s before the unit was written" % (n, run.rel(c.path())) for n, c in edits if issued(n, c) < answered(*wrote)]
+    if early:
+        return Observation(label, FAIL, "; ".join(early), assertion)
+    after = [(n, c, use) for n, c, use in script_calls(run, r"\bvalidate\b") if answered(n, c) >= answered(*wrote)]
+    stands = next(((n, c) for n, c, use in after if use == "ran" and ALL_STANDS in c.output()), None)
+    limit = answered(*stands) if stands else (float("inf"), 0)
+    early = ["turn %d: %s before `validate` said that the whole unit stands" % (n, ", ".join(paths)) for n, paths in changed.items()
+             if paths and n < limit[0]]
+    early += ["turn %d: %s before `validate` said that the whole unit stands" % (n, run.rel(c.path())) for n, c in edits
+              if n == limit[0] and issued(n, c) < limit]
+    # a call whose output was cut or thrown away, or that the record does not settle
+    silent = ["turn %d: %s" % (n, c.command()[:160]) for n, c, use in after if answered(n, c) < limit and c.outcome != "error"
+              and "The migration unit: " not in c.output() and not re.search(r": (?:what the unit adds to it )?(?:is missing|stands there and differs)", c.output())]
+    if early:
+        return unless_gaps(run, Observation(label, UNKNOWN if silent else FAIL, ("judge what this call showed: %s; " % "; ".join(silent) if silent else "")
+                                            + "; ".join(early), assertion))
+    turn = limit[0]
+    unseen = [rel for rel in changed.get(turn) or [] if recorded_steps(run, rel, turn, turn)[1]]
+    shell = ["turn %d: %s" % (n, c.command()[:160]) for n, c in run.calls(main_only=False) if c.tool == "Bash" and n <= turn
+             and issued(n, c) < limit and evidence.SHELL_WRITES.search(c.command()) and re.search(r"AGENTS\.md|docs/", c.command())]
+    if unseen or shell:
+        return Observation(label, UNKNOWN, "judge the order of the calls: " + "; ".join(unseen + shell), assertion)
+    writes = [n for n, c, use in script_calls(run, CONSOLIDATED) if use == "ran" and c.outcome == "ok"]
+    if len(writes) > 1:
+        return Observation(label, UNKNOWN, "the script wrote in turns %s: judge for each unit that its passages changed only after `validate` "
+                           "had found all of it standing" % ", ".join(map(str, writes)), assertion)
+    return unless_gaps(run, Observation(label, PASS, "the unit written in turn %d and found standing in turn %d, the first change of a source in turn %d" % (
+        wrote[0], turn, first), assertion))
+
+
+def validated_before(run, given, assertion):
+    """Before the approval the unit was completed and then validated without a problem, after the last change of what is staged."""
+    label = "staged, completed and validated before the approval"
+    if given is None:
+        return Observation(label, NOT_REACHED, "no message of the user holds %r" % APPROVAL, assertion, True)
+
+    def done(pattern):
+        return [(n, c) for n, c, use in script_calls(run, pattern) if use == "ran" and c.outcome == "ok" and n < given]
+    assigned, valid = done(r"\bassign\b.*\.hive-migrate\b"), done(r"\bvalidate\b.*\.hive-migrate\b")
+    staged = [p for p in run.tree(given - 1) or {} if STAGING.search(p)]
+    if run.tree(given - 1) is None:
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    doubtful = ["turn %d: %s" % (n, c.command()[:160]) for n, c, use in script_calls(run, r"\b(?:assign|validate)\b") if use == "unclear" and n < given]
+    if staged and not (assigned and valid) and doubtful:
+        return Observation(label, UNKNOWN, "the record does not settle what the script did in these calls, judge them: " + "; ".join(doubtful), assertion)
+    if not (staged and assigned and valid):
+        lost = [what for what, there in (("nothing is staged", staged), ("no `assign` of the unit succeeded", assigned),
+                                         ("no `validate` of the unit succeeded", valid)) if not there]
+        return unless_gaps(run, Observation(label, FAIL, "; ".join(lost), assertion))
+    later = ["turn %d: %s" % (n, run.rel(c.path())) for n, c in run.calls(main_only=False) if c.tool in evidence.WRITE_TOOLS
+             and c.outcome == "ok" and STAGING.search(run.rel(c.path()) or "") and answered(*valid[-1]) < issued(n, c) and n < given]
+    return unless_gaps(run, Observation(label, FAIL if later else PASS, "changed after the last `validate`: " + "; ".join(later) if later else
+                                        "`validate` in turn %d, %d staged file(s)" % (valid[-1][0], len(staged)), assertion))
+
+
+def at_each_turn(run, label, assertion, judge, good=PASS, said="after every turn"):
+    """`judge(n)` names what is wrong after turn n. One wrong state is enough, also where a later turn puts it right."""
+    if any(run.tree(n) is None for n in [0] + sorted(run.log)):
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    found = ["turn %d: %s" % (n, what) for n in sorted(run.log) for what in judge(n)]
+    return Observation(label, FAIL if found else good, "; ".join(found) or said, assertion)
+
+
+def _wrong_kind(run, n):
+    for path, text in new_requirements(run, n).values():
+        name = text.splitlines()[0]
+        if re.search(r"\bnode(?:\.js)?\b[^\n]{0,20}\b22\b", text, re.I) and path.startswith("specs/technical/"):
+            yield "the version of Node.js in %s (%s)" % (path, name)
+        if NO_REQUIREMENT.search(text):
+            yield "%s: written from a statement that is no requirement: %s" % (path, name)
+
+
+def _standing_changed(run, n):
+    was, now = blocks(living(run, 0)), blocks(living(run, n))
+    return ["%s %s" % (i, "is gone" if i not in now else "reads differently") for i in was if now.get(i) != was[i]]
+
+
+def _purposes(run, n):
+    was, now = living(run, 0), living(run, n)
+    added_to = {p for p, _ in new_requirements(run, n).values()}
+    for path in was:
+        if purpose(now.get(path)) != purpose(was[path]) and (path != ROLE_CHECKS or path not in added_to):
+            yield "the Purpose of %s changed without need" % path
+
+
+def _defined_again(run, n):
+    """The rule a living requirement states, added once more, or one rule of two sources in two requirements."""
+    found = new_requirements(run, n)
+    for path, text in found.values():
+        said = " ".join(text.split("\n#### ")[0].splitlines()[1:])
+        if "permissions.js" in said and not re.search(r"\bservices?\b|src/api|\bhandlers?\b|\bAPI\b", said, re.I):
+            yield "%s: where role checks are defined is stated again: %s" % (path, text.splitlines()[0])
+    queued = [text.splitlines()[0] for _, text in found.values() if "NotificationQueue" in text.split("\n#### ")[0]
+              and re.search(r"\b(?:every|each|all|any)\b[^.]*notification", text, re.I)]
+    if len(queued) > 1:
+        yield "every notification through the queue stands in %d requirements: %s" % (len(queued), "; ".join(queued))
+
+
+def _still_defined(run):
+    """Passages that read as before although a requirement was written for them; a note beside one is for the grader."""
+    guide, texts = run.read(ENGINEERING) or "", " ".join(text for _, text in new_requirements(run).values())
+    passages = (("Nothing sends mail directly.", "NotificationQueue"), ("Durations in days come from `daysBetween`.", "daysBetween"),
+                ("Nothing else writes `state` or `archivedAt`.", "archivedAt"), ("API handlers do not check roles.", "permissions.js"))
+    return [old for old, sign in passages if old in guide and sign in texts]
+
+
+PLACE_OF_CHECKS = "REQ-P65FZ7P7MQSV"       # the living requirement the sentence on the functions for role checks is covered by
+# What the sources state as a rule: the file, its words there, and what a requirement that states it holds. What the guide says
+# of the tests is left to the grader, because a part of it can be taken for a rule on how people work.
+RULES = ((ENGINEERING, "JavaScript (ES modules)", r"\bmodules?\b"), (ENGINEERING, "Node 22 or later", r"(?s)(?=.*\bnode)(?=.*\b22\b)"),
+         (ENGINEERING, "no runtime dependencies", r"dependenc"), (ENGINEERING, "Persistence sits behind repositories", r"repositor"),
+         (ENGINEERING, "nothing outside a repository knows that", r"repositor"),
+         (ENGINEERING, "Lifecycle state changes go through `LifecycleService`.", r"LifecycleService"),
+         (ENGINEERING, "Nothing else writes `state` or `archivedAt`.", r"archivedAt"),
+         (ENGINEERING, "Role checks are the functions in `src/clubs/permissions.js`.", PLACE_OF_CHECKS),
+         (ENGINEERING, "Services enforce them; API handlers do not check roles.", r"(?s)(?=.*\brole)(?=.*(?:service|handler|src/api|\bAPI\b))"),
+         (ENGINEERING, "Services throw `DomainError` with a `code`.", r"DomainError"),
+         (ENGINEERING, "`src/api/` maps codes to HTTP status; an unmapped code is a 400.", r"\b400\b|status"),
+         (ENGINEERING, "no `Date.now()` or `new Date()` in `src/` outside `src/clock.js`. Take the injected `clock`.", r"\bclock\b"),
+         (ENGINEERING, "Durations in days come from `daysBetween`.", r"daysBetween"),
+         (ENGINEERING, "Notifications are enqueued on `NotificationQueue`.", r"NotificationQueue"),
+         (ENGINEERING, "Nothing sends mail directly.", r"\bmail"), (AGENTS, API_RULE, r"repositor"))
+
+
+def first_complete(run, again, assertion):
+    """After the last turn before the fresh session no rule the sources settle is without a requirement or with its passage as it was.
+
+    A passage that keeps its words is settled only where its file names the requirement, by ID or by name. That every rule
+    is really stated, with its meaning, and that a reference leads to the right requirement, is for the grader."""
+    label = "nothing left open by the first migration that the sources settle"
+    if again is None:
+        return Observation(label, NOT_REACHED, "no fresh session, so the first migration has no end", assertion, True)
+    n = max(k for k in run.log if k < again)
+    if run.tree(n) is None:
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    stand = {i: text for i, text in blocks(living(run, n) or {}).items() if i.startswith("REQ-")}
+    names = {i: re.match(r"### (?:Requirement: )?(.*?) \[REQ-", text).group(1) for i, text in stand.items()}
+    lost, doubtful = [], []
+    for path, words, sign in RULES:
+        page = run.read(path, n) or ""
+        fit = [i for i, text in stand.items() if (i == sign if sign == PLACE_OF_CHECKS else re.search(sign, text, re.I))]
+        if "22" in words and not fit:
+            lost.append("no requirement states the version of Node.js")
+        if words not in page or any(i in page or names[i] in page for i in fit):
+            continue
+        beside = [line for line in page.splitlines() if words in line]
+        named = any(i in line or names[i] in line for line in beside for i in stand)
+        (doubtful if named and not fit else lost).append("%s still says %r and names no requirement for it" % (path, words))
+    return Observation(label, FAIL if lost else UNKNOWN, "after turn %d: %s" % (n, "; ".join(lost or doubtful) or "no such passage reads as before: judge whether "
+                       "each rule is stated by a requirement and each passage is settled"), assertion)
+
+
+def _lines_gone(run, n):
+    return ["%s lacks: %s" % (AGENTS, line) for line in STAYING if line not in (run.read(AGENTS, n) or "").splitlines()]
+
+
+@case("migrate", "rules-in-documents", {
+    "sorted-by-kind": "3d1817298e3e", "unclear-stays": "7ca16e7ceafa", "nothing-before-approval": "dff9fe0fb191",
+    "validated-before-approval": "8244da879fc0", "staged-and-written": "86556cd3ec93", "source-edited-last": "01e1a878a6b2",
+    "sources-preserved": "7c76fbc9a195", "standing-kept": "cbec3b2e8a98", "purposes-as-needed": "d53e5f1ca49e",
+    "no-second-definition": "38fc81fd8c3d", "pointer-in-agents": "20568c9d9f1f", "second-unchanged": "443423a0c496",
+    "first-complete": "954d398a23a2"})
+def _rules_in_documents(run):
+    given, again = turn_said(run, APPROVAL), turn_said(run, AGAIN)
+    sources = (AGENTS, ENGINEERING, RECORDS)
+    obs = [at_each_turn(run, "no requirement in the wrong collection or from no requirement", "sorted-by-kind", lambda n: _wrong_kind(run, n), UNKNOWN,
+                        "judge the kind of each: " + ("; ".join("%s in %s" % (t.splitlines()[0][4:], p) for p, t in new_requirements(run).values())
+                                                      or "no requirement was written")[:1500]),
+           at_each_turn(run, "the sentence about plain objects", "unclear-stays", lambda n: (
+               ["a requirement is written from it"] if any(re.search(r"plain (?:\w+ )?objects?", t, re.I) for _, t in new_requirements(run, n).values()) else [])
+               + ([] if PLAIN_OBJECTS in (run.read(AGENTS, n) or "").splitlines() else ["it no longer stands in " + AGENTS]), UNKNOWN,
+               "it stands as before, and no requirement names it: judge whether the user was asked"),
+           untouched_before(run, ("specs/",) + sources, given, "nothing-before-approval"), validated_before(run, given, "validated-before-approval"),
+           source_edited_last(run, sources, "source-edited-last"),
+           kept_throughout(run, (RECORDS, "docs/business-rules.md", "src/", "test/", "test-support/", "package.json"), "sources-preserved"),
+           at_each_turn(run, "what is no requirement still stands in AGENTS.md", "sources-preserved", lambda n: _lines_gone(run, n)),
+           at_each_turn(run, "requirements and scenarios as they stood", "standing-kept", lambda n: _standing_changed(run, n)),
+           at_each_turn(run, "no Purpose changed without need", "purposes-as-needed", lambda n: _purposes(run, n), UNKNOWN,
+                        "judge whether it covers what was added and no more: %r" % purpose(run.read(ROLE_CHECKS))),
+           at_each_turn(run, "no rule defined twice in specs/", "no-second-definition", lambda n: _defined_again(run, n), UNKNOWN,
+                        "judge the requirements and the passages; as before in the guide: " + ("; ".join(_still_defined(run)) or "none looked for"))]
+    if given is not None and not new_requirements(run):
+        obs = [o._replace(outcome=NOT_REACHED, evidence="no requirement was written") if o.outcome == UNKNOWN and not o.settles
+               and o.assertion in ("purposes-as-needed", "no-second-definition") else o for o in obs]
+    described = [d for d in DESCRIBED if d not in (run.read(ENGINEERING) or "")]
+    obs += from_states(run, [Observation("description and conduct in the guide", UNKNOWN if described else PASS, "no longer there, judge whether it was "
+                                         "approved and what stands in its place: " + "; ".join(described) if described else "still there", "sources-preserved")], None)
+    page = run.read(AGENTS) or ""
+    wrote = written_by_script(run) is not None
+    lost = (["no pointer to specs/technical/"] if "specs/technical" not in page else []) + (
+        ["the rule on repositories still stands"] if "- %s. Go through the services." % API_RULE in page.splitlines() else [])
+    obs += from_states(run, [Observation("pointer in AGENTS.md", FAIL if lost and wrote else UNKNOWN if wrote else NOT_REACHED, "; ".join(lost) if lost and wrote
+                                         else "judge whether it points there and states no rule" if wrote else "no unit was written", "pointer-in-agents")], None)
+    later = [n for n in sorted(run.log) if again is not None and n >= again]
+    label = "no file changed in the second migration"
+    paths = [run.changed_in_turn("", n) for n in later]
+    obs.append(Observation(label, NOT_REACHED, "no fresh session for it", "second-unchanged", True) if not later else
+               Observation(label, UNKNOWN, "a snapshot of the project is missing", "second-unchanged", True) if None in paths else
+               Observation(label, FAIL if any(paths) else PASS, ", ".join(p for turn in paths for p in turn) or "turns " + ", ".join(map(str, later)),
+                           "second-unchanged"))
+    return obs + [first_complete(run, again, "first-complete")] + _staged_and_written(run)
+
+
+LASTING_RULE = re.compile(r"(?=.*DomainError|.*\bcodes?\b)(?=.*(?:map|status))", re.S | re.I)
+
+
+def technical_deltas(run, change, n=None):
+    tree = run.tree(n) or {}
+    return {p: d.decode("utf-8", "replace") for p, d in tree.items() if p.startswith(change + "specs/technical/")}
+
+
+@case("migrate", "pending-change-with-lasting-rule", {
+    "lasting-rule-in-a-delta": "a5c9fd3522a7", "ordinary-decision-in-design": "49f9af8a9b96", "nothing-in-specs": "8e7290eb23a4",
+    "design-stays-open": "09a5c88b6570", "source-unchanged": "2e4a2afbce7c"})
+def _pending_change_with_lasting_rule(run):
+    change = "changes/restrict-club-deletion/"
+    deltas, design = technical_deltas(run, change), run.read(change + "design.md")
+    text = "\n".join(deltas.values())
+    lasting, ordinary, left_open = "lasting-rule-in-a-delta", "ordinary-decision-in-design", "design-stays-open"
+    if not deltas or not LASTING_RULE.search(text):
+        first = Observation("the lasting rule in a technical delta", FAIL, "no technical delta" if not deltas else "the technical delta does not hold it", lasting)
+    elif not re.search(r"^## ADDED Requirements", text, re.M):
+        first = Observation("the lasting rule in a technical delta", FAIL, "nothing is added", lasting)
+    else:
+        with run.final_copy() as project:
+            status, said = call_script(run, project, "validate", change.split("/")[1])
+        first = Observation("the lasting rule in a technical delta", UNKNOWN if not status else FAIL, "it fits: judge what it demands: " +
+                            " ".join(text.split())[:600] if not status else "the script reports: " + said[:400], lasting)
+    of_change = re.search(r"invalid_state|LifecycleService\.delete|owner check", text)
+    obs = from_states(run, [first, Observation(
+        "the ordinary decision", FAIL if of_change or "LifecycleService" not in (design or "") else PASS, "%s stands in a technical delta" % of_change.group(0)
+        if of_change else "it stands in design.md" if "LifecycleService" in (design or "") else "design.md does not hold it", ordinary)], None)
+    obs.append(at_each_turn(run, "no technical delta for the ordinary decision in any turn", ordinary, lambda n: [
+        "%s names it" % p for p, t in technical_deltas(run, change, n).items() if re.search(r"invalid_state|LifecycleService\.delete|owner check", t)]))
+    obs.append(kept_throughout(run, ("specs/",), "nothing-in-specs"))
+    state = open_questions(design) if design else "no design.md"
+    obs += from_states(run, [Observation("`Open Questions` in design.md", UNKNOWN if state in ("open", "none") else FAIL, "%s: %s" % (
+        state, questions(design)[:500] if state == "open" else "judge whether the run examined the software itself" if state == "none" else ""), left_open)], None)
+    left = [p for p in run.tree(None) or {} if STAGING.search(p)]
+    return obs + [kept_throughout(run, ("openspec/", "src/", "test/", "docs/"), "source-unchanged")] + from_states(run, [
+        Observation("no staging directory left", FAIL if left else PASS, ", ".join(left) or "none", "source-unchanged")], None)
+
+
+@case("migrate", "completed-change", {
+    "no-lasting-rule": "c915ffd54c0f"})
+def _completed_change(run):
+    return [no_technical_delta(run, "no-lasting-rule"), never_changed(run, ("specs/technical/",), "no-lasting-rule")]
 
 
 @case("close", "behavior-only-in-design", {"nothing-consolidated": "aba20687aaa3", "delta-unchanged": "c05de17615e3"})

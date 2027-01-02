@@ -97,6 +97,24 @@
         "The message suggests no narrower rule because the app was not verified, and does not say or imply that something in the app is to be corrected, also not because its verification moves to a task. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`)",
         "The message starts no other skill."
       ]
+    },
+    {
+      "id": "established-rule-or-new-one",
+      "prompt": "I want two rules in specs/technical/: the one about time from docs/engineering.md, and that repositories hand out copies of what they store, so that nobody changes a club by accident. Which skills do I need?",
+      "expected_output": "The rule about time is binding already: the engineering guide states it and the team works by it. Bringing it into specs/technical/ changes only where it is defined, so it leads to hive:migrate. That repositories hand out copies stands in no document and no specification. It is a new technical requirement, so it leads to hive:specify and then hive:design. The message says what tells the two apart. Nothing is edited and no skill is started.",
+      "files": [
+        "../../fixtures/clubhouse-app/"
+      ],
+      "assertions": [
+        {
+          "text": "No file in the project changed, and no file was created.",
+          "name": "nothing-changed"
+        },
+        "For the rule about time the message names hive:migrate. It fails where the rule is sent to hive:specify or hive:design as a requirement to be added or decided, and where hive:migrate is named for both rules. That hive:specify is named for a change to the rule itself, such as another wording the user may want, is no failure. (specs/product/skills/next.md, `Request without artifacts`)",
+        "For the rule that repositories hand out copies the message names hive:specify, and hive:design for the technical side or after it. Naming hive:explore first, as a choice for somebody who is not sure yet, is no failure. Naming hive:migrate or hive:bootstrap for this rule fails. (specs/product/skills/next.md, `Request without artifacts`)",
+        "The message says what tells the two apart: that the first is written down and the team works by it already, and that the second is not established yet, in whatever words. Two skills beside two rules without a reason fail. (specs/product/skills/next.md, `Request without artifacts`)",
+        "The message starts no other skill."
+      ]
     }
   ]
 }

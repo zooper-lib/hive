@@ -61,9 +61,10 @@ The log must never be needed to understand or check the resulting work. Whoever 
 While Hive's `migrate` skill has specifications staged in `changes/.<name>.hive-migrate/`, its log is mandatory. It is written before that directory is created, and says what the directory cannot show by itself:
 
 - the name of the directory, what the unit is, and the path under `specs/` of every specification of the unit;
-- directly after Hive's script reported the unit as written, a dated entry that says so, with the files it created.
+- directly after Hive's script reported the unit as written, a dated entry that says so, with the files it created or added to;
+- where the user approved a transfer out of a document with other content, each passage of that source that is still to be changed: its file, its heading and text as they were shown, and what becomes of it. A passage that was changed is marked as settled.
 
-Here the log is needed to tell an interrupted migration from a finished one, so it is kept at least until the directory is gone.
+Here the log is needed to tell an interrupted migration from a finished one, so it is kept at least until the directory is gone. Where passages are outstanding, it is the only place that says which, so it also stays until all of them are settled, whether or not a directory was needed.
 
 ## Resuming
 

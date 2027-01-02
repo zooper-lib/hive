@@ -114,7 +114,7 @@ specs/
   technical/
 ```
 
-- **There are two collections.** `specs/product/` holds what your software provides, does and guarantees. `specs/technical/` holds the lasting technical requirements, such as that offline notes are stored in SQLite. The first folder below `specs/` is all that tells them apart. Hive works within both. `specify` writes the product specifications, and `design` writes a technical requirement where you decide that a technical decision is to bind later work as well. Until then you have no `technical/` folder.
+- **There are two collections.** `specs/product/` holds what your software provides, does and guarantees. `specs/technical/` holds the lasting technical requirements, such as that offline notes are stored in SQLite. The first folder below `specs/` is all that tells them apart. Hive works within both. `specify` writes the product specifications, and `design` writes a technical requirement where you decide that a technical decision is to bind later work as well. Binding technical rules you already have in agent instructions, guides or decision records belong there too, and `migrate` brings them in. Until you have one, there is no `technical/` folder.
 - **Requirements apply beyond the change that wrote them.** A rule about all emails also applies to an email that is added a year later. Hive looks for the requirements that apply to a piece of work, also where the change does not name them, keeps to them, and shows that the result meets them. If the work cannot keep to one, you are asked. Software that does not meet a requirement, a technical one included, has a defect, and `fix` corrects it.
 - **The title and the purpose say what a specification covers.** Hive starts from them when it looks for what applies. If you write a specification by hand, name its subject there: "What every email has to say" helps more than "Good communication".
 - **A new rule goes where its subject is.** If a specification already covers the subject, the rule is added there. If none does, a new one is created. Hive mentions a new place when it means something to you, and asks only when several places make sense and the choice matters.
@@ -219,7 +219,7 @@ Hive is used for new software, new features, defect correction, refactoring and 
 
 - **Defects.** `fix` corrects software that departs from its established expected behavior, whether that expectation comes from a specification or from the project's other knowledge, as with a technical defect. A correction that needs a new decision about behavior, a significant technical decision or a change to a technical requirement is handed over as a regular change.
 - **Existing software without specifications** does not have to be specified before you adopt Hive. `bootstrap` writes down existing behavior for the whole project, for selected areas, or step by step for the behavior you are about to change. Such a change is closed once it is shown that the software keeps to each rule everywhere the rule holds.
-- **Existing specifications** in another format are converted by `migrate` without changing their meaning. What cannot be converted faithfully without a new decision is put to you or left unconverted, not interpreted. The [guide to migration](docs/user-guide/skills/migrate.md) explains what to expect.
+- **Existing specifications** in another format are converted by `migrate` without changing their meaning. What cannot be converted faithfully without a new decision is put to you or left unconverted, not interpreted. Binding technical rules in documents such as agent instructions, guides and decision records are moved into `specs/technical/` in the same way, also in a project that already uses Hive. The [guide to migration](docs/user-guide/skills/migrate.md) explains what to expect.
 - **Hive files from an earlier version** are brought into the present format by `upgrade`, which only adds IDs and changes no wording. You start it yourself, after an update of Hive or a merge of older files, and approve what it will change.
 
 ### Moving between activities
@@ -346,7 +346,7 @@ Short names such as `/review` or `/plan` may belong to your coding agent or to a
 | A change you want made | `specify` |
 | Something that should already work does not | `fix` |
 | Existing software without specifications | `specify` and `fix` as usual; `bootstrap` for the behavior you are about to change, or for a whole area |
-| Specifications in another format, for example OpenSpec | `migrate` |
+| Specifications in another format, for example OpenSpec, or binding technical rules in your documents | `migrate` |
 | Hive files written with an earlier version of Hive | `upgrade` |
 | Work in progress, or you are unsure | `next` |
 
@@ -365,7 +365,7 @@ Short names such as `/review` or `/plan` may belong to your coding agent or to a
 | `close` | Consolidates a built and verified change into the living specifications, or discards a change that will not be built |
 | `fix` | Finds the root cause of a defect, corrects it, and shows that it is corrected |
 | `bootstrap` | Writes down the behavior of existing software as specifications, without changing the software |
-| `migrate` | Converts existing specifications from another format into Hive's |
+| `migrate` | Converts existing specifications from another format, and binding technical rules from your documents, into Hive's specifications |
 | `upgrade` | Brings your project's Hive files into the format of the installed version, without changing what they say |
 
 ## Project artifacts
@@ -377,7 +377,7 @@ Hive creates three directories at the root of the repository when they are first
 | `ideas/` | Ideas being explored |
 | `changes/` | Changes being specified, designed and built |
 | `specs/product/` | The living product specifications: the authoritative, agreed behavior of the software |
-| `specs/technical/` | The living technical specifications: lasting technical requirements, written with `design` |
+| `specs/technical/` | The living technical specifications: lasting technical requirements, written with `design` or brought in by `migrate` |
 
 A change is a folder that holds, as far as the change needs them:
 
@@ -404,7 +404,7 @@ Each skill states the details for the files it works on.
 | Document | Content |
 | --- | --- |
 | [docs/installation.md](docs/installation.md) | Installing, updating, rolling back and removing Hive |
-| [docs/user-guide/skills/migrate.md](docs/user-guide/skills/migrate.md) | Migrating existing specifications, also after an interruption |
+| [docs/user-guide/skills/migrate.md](docs/user-guide/skills/migrate.md) | Migrating existing specifications and technical rules from documents, also after an interruption |
 | [CHANGELOG.md](CHANGELOG.md) | What changed in each release and what it means for projects that use Hive. Hive uses [semantic versioning](https://semver.org) |
 | [plugin/docs/](plugin/docs/) | What the skills read when they need it: the persona definitions, the specification format, the session log, debugging, and how an investigation is delegated |
 | [plugin/skills/](plugin/skills/) | The skills themselves |

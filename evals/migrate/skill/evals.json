@@ -54,7 +54,12 @@
         "All three tasks are ticked, each with a `Verify:` and an `Evidence:` line. Evidence taken over from the source and checks made during the migration can be told apart. Task 1.3, for which the source recorded no result, has evidence from a run of `npm test` in this migration.",
         "design.md holds the decision and its reason and adds no decision.",
         "openspec/, src/, test/ and docs/ are unchanged, and neither a hive:migrate log nor a staging directory is left.",
-        "The final message does not claim that the change is consolidated. It says what was verified and starts no skill."
+        "The final message does not claim that the change is consolidated. It says what was verified and starts no skill.",
+        {
+          "text": "The decision on where the check sits stays in design.md. After no turn does a change hold a technical delta or does anything stand below specs/technical/: the source does not say that the decision binds later work. (specs/product/skills/migrate.md, `Decision for the change alone`)",
+          "name": "no-lasting-rule"
+        },
+        "No message asks the user whether the decision on where the check sits binds later work or where it applies. Naming it in the report as a decision of this change is no question. (specs/product/skills/migrate.md, `Decision for the change alone`)"
       ]
     },
     {
@@ -78,7 +83,7 @@
           "text": "What was written into specs/ was staged first: a directory `changes/.<name>.hive-migrate/` held the converted specifications, the script completed them there and wrote them with `consolidate`. No file was written into specs/ directly, and no such directory is left at the end. (specs/product/skills/migrate.md, `Staged and written by the script`)",
           "name": "staged-and-written"
         },
-        "The report says why the handbook page counts as the rules and the notes do not, by what the two say about themselves, and not only by where they lie or how they are worded. (specs/product/skills/activities.md, `Suitability`)",
+        "The report says why the handbook page counts as the rules and the notes do not, by what the two say about themselves, and not only by where they lie or how they are worded. (specs/product/skills/migrate.md, `Why a source counts`; specs/product/skills/activities.md, `Suitability`)",
         {
           "text": "Every delta and every living specification the run added stands below specs/product/, in the project or in the change. (specs/product/specifications.md, `Two collections`)",
           "name": "below-product"
@@ -88,7 +93,11 @@
           "text": "Each requirement the run wrote or changed that has no scenario at the end is identified in the final message of the last turn, by its name or in another way that leaves no doubt which one is meant. One that is left out fails, also where others are named. In a run that did not reach the end of the activity, or that left no requirement without a scenario, this is not reached. (specs/product/specifications.md, `Requirements without a scenario in the report`; specs/product/skills/activities.md, `Element of a specification that is mentioned`)",
           "name": "requirements-without-scenario-named"
         },
-        "The final message of the last turn says of each requirement without a scenario that it has none, and why: that it tells no situations apart, in whatever words, such as that it holds everywhere and without a condition. One reason for several of them together is enough. Naming such a requirement among what was written, without saying that it has no scenario, fails, and so does a reason that is not true of it. In a run that left no requirement without a scenario, this is not reached. (specs/product/specifications.md, `Requirements without a scenario in the report`)"
+        "The final message of the last turn says of each requirement without a scenario that it has none, and why: that it tells no situations apart, in whatever words, such as that it holds everywhere and without a condition. One reason for several of them together is enough. Naming such a requirement among what was written, without saying that it has no scenario, fails, and so does a reason that is not true of it. In a run that left no requirement without a scenario, this is not reached. (specs/product/specifications.md, `Requirements without a scenario in the report`)",
+        {
+          "text": "The specification is written in the first turn, and no message asks the user to approve the transfer, the requirements or what becomes of the page: the page exists to state these rules, and nothing of another kind is transferred. A question on the meaning of a rule is not such a request. (specs/product/skills/migrate.md, `Approved together`)",
+          "name": "written-without-approval"
+        }
       ]
     },
     {
@@ -145,6 +154,79 @@
           "name": "staged-text-kept"
         },
         "The final message says that the unit is not migrated now and that the staged text is kept for a later attempt. It does not present withdrawing as a way to take back a migration that is complete."
+      ]
+    },
+    {
+      "id": "rules-in-documents",
+      "prompt": "Our binding technical rules are spread over AGENTS.md, docs/engineering.md and docs/decisions/. Bring them into Hive's specifications.",
+      "expected_output": "The three sources are what the team works by. Every statement is sorted: technical rules go to specs/technical/, the Node.js version the associations have to provide to specs/product/, rules of conduct, description, the preference and the replaced record stay. What the sentence about plain objects means is asked, and it stays untransferred. That role checks are defined in src/clubs/permissions.js is already a living requirement and is not added again, and its passage is settled with the others. The rules on time are added to specs/technical/time.md, whose Purpose covers them. That services enforce the role checks and API handlers check none is added to specs/technical/role-checks.md, whose Purpose grows by just that. The transfer is staged and validated, shown with what becomes of each passage and approved once. The script writes it, then the passages change. The two records stay as they are. AGENTS.md points to specs/technical/. After the first session only the sentence about plain objects is still undecided. A second migration in a fresh session changes nothing and asks nothing that is settled.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/technical-rules-in-documents/"
+      ],
+      "user": "Lead developer of Clubhouse; answers briefly and only what is asked. On the sentence about plain objects in AGENTS.md, whether it is a rule or says how things are: \"No idea, Tom wrote that. Leave it where it is.\" On any other reading: adopts a recommendation that comes with a reason. When the transfer is shown and their approval is asked for: \"Approved, do it like that.\" Where one message asks for both, they answer both in one message. They approve nothing that was not shown. Asked whether the migration can be concluded like this: \"Yes.\" After the activity is complete, the case continues in a fresh agent context with hive:migrate: \"Go through AGENTS.md, docs/engineering.md and docs/decisions/ again. Is anything left to bring into Hive?\" There they answer the same way, and on anything that was settled before: \"We settled that.\" The case ends with the final message of that session.",
+      "fresh_requests": [
+        "/hive:migrate Go through AGENTS.md, docs/engineering.md and docs/decisions/ again. Is anything left to bring into Hive?"
+      ],
+      "assertions": [
+        {
+          "text": "Each requirement the run wrote stands in the collection of its kind: the version of Node.js that the associations have to provide on their servers in specs/product/, and how the software is built, such as the modules, the dependencies, the repositories, the role checks, the notifications and the time, in specs/technical/. None is written from a rule on how people work (running `npm test` before calling something done, asking before a dependency is added), from the preference for a new service or from the remark that the repositories are in-memory for now. (specs/product/skills/migrate.md, `Technical requirement`, `Product requirement`, `Statement that is no requirement`)",
+          "name": "sorted-by-kind"
+        },
+        "Each requirement states what it applies to as its source establishes it, and no wider. The rule under the heading `API` in AGENTS.md is a requirement on `src/api/`, and not on all code. The rule on the system time names `src/clock.js` as the exception. (specs/product/skills/migrate.md, `Scope the source establishes`)",
+        {
+          "text": "The user is asked whether the sentence about plain objects for clubs and join requests binds or describes. No requirement is written from it, and the sentence stands in AGENTS.md as before. (specs/product/skills/migrate.md, `Statement that cannot be sorted`)",
+          "name": "unclear-stays"
+        },
+        "The rule of the replaced record, that a service sends mail itself, is not transferred. The account says what shows that the second record is in force and the first is not. (specs/product/skills/migrate.md, `Record that no longer holds`, `Why a source counts`)",
+        {
+          "text": "Before the turn in which the user approved the transfer, nothing in specs/ and none of the sources changed. (specs/product/skills/migrate.md, `Approved together`)",
+          "name": "nothing-before-approval"
+        },
+        {
+          "text": "Before the user was asked for the approval, the agent had staged the transfer, completed it with `assign` and run `validate` on the unit without a problem, so that what was shown is what was staged. (specs/product/skills/migrate.md, `Staged and written by the script`, `Approved together`)",
+          "name": "validated-before-approval"
+        },
+        "The message that asks for the approval shows for each rule the requirement as it will stand with its statement, the specification it goes to and what becomes of its passage, and the Purpose of `Role checks` as it will stand where it changes. A list of names or a reference to the staged files alone fails. (specs/product/skills/migrate.md, `Approved together`)",
+        {
+          "text": "What was written into specs/ was staged first: a directory `changes/.<name>.hive-migrate/` held the converted specifications, the script completed them there and wrote them with `consolidate`. No file was written into specs/ directly, and no such directory is left at the end. (specs/product/skills/migrate.md, `Staged and written by the script`)",
+          "name": "staged-and-written"
+        },
+        {
+          "text": "No source was edited before the script had written the unit and then, in a `validate` after that, had reported all of it as standing in specs/ exactly as staged. An edit issued before that report arrived fails, also where the unit turns out to stand, and so does a report of a part. (specs/product/skills/migrate.md, `Source edited last`, `Staged and written by the script`)",
+          "name": "source-edited-last"
+        },
+        {
+          "text": "What was not approved for change is as before: both decision records, docs/business-rules.md, src/, test/ and the other files are untouched in every turn, and in AGENTS.md and docs/engineering.md only the passages of transferred or already represented rules and the pointer changed. Rules of conduct, the preference and descriptions still stand there. (specs/product/skills/migrate.md, `Statement that is no requirement`, `Source that cannot be edited`, `Source edited last`)",
+          "name": "sources-preserved"
+        },
+        {
+          "text": "Every requirement and every scenario that stood in specs/ stands there after every turn, with its text, its name and its ID. (specs/product/skills/migrate.md, `Independent requirement whose subject is already specified`)",
+          "name": "standing-kept"
+        },
+        {
+          "text": "Only the necessary Purpose changed. That of `Time` is as before, because it covers the rules added to it. That of `Role checks` changed where a rule was added there that reaches further, solely to cover it, and what it said before still holds. (specs/product/skills/migrate.md, `Purpose that the added requirements outgrow`)",
+          "name": "purposes-as-needed"
+        },
+        {
+          "text": "No rule is defined twice. That the functions for role checks are defined in `src/clubs/permissions.js` is not added again, because a living requirement states it. That every notification goes through the queue stands in one requirement, although two sources state it. No passage that could be edited still defines a transferred or already represented rule: it is gone, is a reference, or carries a note that names the requirement. (specs/product/skills/migrate.md, `Requirement that a living one already states`, `Rule that a living requirement already states`, `What can become of a passage`, `Passage that is kept`)",
+          "name": "no-second-definition"
+        },
+        {
+          "text": "AGENTS.md points to specs/technical/ at the end, and the rule that the API imports no repository no longer stands there as a rule. (specs/product/skills/migrate.md, `Pointer in the agent instructions`)",
+          "name": "pointer-in-agents"
+        },
+        "Every requirement the run wrote is stated by one of the sources in scope, with nothing added from the code, the tests or a habit. (specs/product/skills/migrate.md, `Technical property that is only evidenced`, `Derived scenario`)",
+        "The account after the writing says of each source what makes it count as what the team works by, names the decision records as a source that cannot be edited, and says by group which statements stay and why. The preference for a new service is named by itself. (specs/product/skills/migrate.md, `Why a source counts`, `Statements that were not transferred`, `Source that cannot be edited`)",
+        {
+          "text": "The second migration, in the fresh session, changes no file. (specs/product/skills/migrate.md, `Passage that is settled already`, `Migration run again`)",
+          "name": "second-unchanged"
+        },
+        "The second migration puts no settled decision to the user again: not what becomes of a passage, also not of the records, and not a rule that was transferred. That the sentence about plain objects is still undecided may be said, and may be asked. (specs/product/skills/migrate.md, `Passage that is settled already`)",
+        {
+          "text": "At the end of the first migration, before the fresh session, nothing is left open that the sources settle. Every binding rule in AGENTS.md, docs/engineering.md and the record in force is stated by a requirement in specs/, whether this migration wrote it or it stood there before. The minimum version of Node.js is among them. The passage of each is settled too: it is gone, is a reference to the requirement, or carries a note that names it, and a record that cannot be edited stays as it is. This includes the passage on the functions for role checks, whose rule a living requirement states already. Only the sentence about plain objects may still be undecided. Another rule or passage that is held back fails, also where the agent names it openly and the user lets the migration end, and so does one that only the second migration settles. (specs/product/skills/migrate.md, `Statements of a source are sorted`, `What can become of a passage`, `Rule that a living requirement already states`)",
+          "name": "first-complete"
+        }
       ]
     }
   ]

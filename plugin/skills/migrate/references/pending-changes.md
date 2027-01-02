@@ -13,14 +13,32 @@ Convert source artifacts under `changes/<name>/` as applicable. Include `Finding
 | Source | Destination |
 | --- | --- |
 | Proposal | `idea.md` with `What and why`, `Scope`, `Exclusions` |
-| Changes to specifications | Draft Hive operations under `specs/` at each living path. Use requirement and scenario names from the migrated baseline or declared prerequisite. Complete with `assign <name>` |
-| Technical decisions | `design.md` under `Decisions`, one `###` per decision with its reason |
+| Changes to specifications, each in the collection of its kind | Draft Hive operations under `specs/` at each living path. Use requirement and scenario names from the migrated baseline or declared prerequisite. Complete with `assign <name>` |
+| Technical decision for this change alone | `design.md` under `Decisions`, one `###` per decision with its reason |
+| Technical rule that the change adds, changes or removes for later work | The same, and draft operations under `specs/technical/`, see [below](#lasting-technical-intent) |
 | Tasks and progress | `tasks.md` under `Tasks`, as below |
 | Dependencies | Declare at the dependent operation. If no operation shows one, add `- <migrated folder name of the change>: <what is needed from it>` under `Depends on` in `idea.md`. Omit empty section |
 | Recorded verification | `Evidence:` lines or, without `tasks.md`, `Verification` in `idea.md` |
 | Unresolved questions | Responsible artifact's `Open Questions` |
 
 Preserve explicit removals. Never infer removal from an unclear omission. For example, if a replacement silently omits a scenario and intent is unclear, record the question in `idea.md`.
+
+## Lasting technical intent
+
+`design.md` disappears when the change is closed. A technical rule that is to bind later work would be lost there, so it becomes a delta. It stays pending: nothing of it goes into `specs/`.
+
+| The source | Action |
+| --- | --- |
+| Establishes that the rule binds later work, or that it changes or removes one the team works by, and where it applies | Technical delta with that scope and no wider one |
+| Doesn't establish that a decision lasts, or where it applies | Decision in `design.md`. No delta. Silence about permanence is no reason to ask |
+| Leaves one of the two materially ambiguous | Ask what the team had established, and convert that. What would be decided only now is no conversion: leave the decision in `design.md` with the question under its `Open Questions` |
+| Changes or removes a technical rule that neither `specs/` nor a declared prerequisite holds | Leave the change unmigrated, or record the gap under `Open Questions` in `design.md`. Never show it as ready |
+
+> In the design of a pending change: “Retry the upload twice” is a decision for the change. “From now on, every upload in the mobile app goes through the upload queue” becomes a technical delta for uploads in the mobile app, not for all traffic.
+
+- A delta that changes or removes a rule starts from the requirement as it stands with the declared prerequisites carried out, also where one of them introduces it.
+- **A change with a technical delta needs a record under `Findings` in `design.md`** of what was examined in the existing software wherever the rule applies, and what that showed. Keep the record the source holds. If it holds none, put that under `Open Questions` in `design.md`: the design stays open for `design`, even if it was complete in the source. Invent no record.
+- Note for the account what in the source establishes that the rule lasts and where it applies.
 
 ## Progress
 

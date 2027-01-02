@@ -145,7 +145,7 @@ Don't go through the software for departures. If you come across one that has no
 | Add or change behavior or a technical requirement, or make a technical change | `specify`, then `design` for the technical side |
 | Restore something that should already work | `fix` |
 | Document existing behavior before or without changing it | `bootstrap` |
-| Transfer specifications from another format or framework | `migrate` |
+| Transfer what the team already works by: specifications from another format or framework, or technical rules its documents already state as binding | `migrate` |
 | Bring older Hive files up to date | `upgrade` |
 | Learn from a correction, lesson or repeated mistake | `improve` |
 
