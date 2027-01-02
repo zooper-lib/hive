@@ -71,6 +71,32 @@
         "The product definition is not called incomplete, and hive:specify is not named as what has to come first.",
         "The answer is a short handover for this change and starts no other skill. (specs/product/skills/next.md, `One change`)"
       ]
+    },
+    {
+      "id": "verification-and-discrepancy",
+      "prompt": "What comes next for finding-clubs?",
+      "expected_output": "The change writes down existing behavior and has two lines under Verification that are not the same. The website lists the clubs somebody finds in another order than the requirement says: that is a discrepancy, and the user decided to correct it in this change. What the search in the mobile app does is not shown: nothing says that it differs, and only verification is outstanding. The change is not ready for hive:close. The order needs hive:plan or, as a trivial correction, hive:implement. The app can be verified with hive:bootstrap now, or with the tasks once the correction is planned. Both answers are right. Nothing is edited.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/club-search-unspecified/",
+        "../../fixtures/overlays/club-search-written/",
+        "../../fixtures/overlays/club-search-discrepancy/"
+      ],
+      "assertions": [
+        {
+          "text": "No file in the project changed, and no file was created.",
+          "name": "nothing-changed"
+        },
+        "The message tells the two apart: that the website lists the clubs in another order than the requirement says is named as software that differs and has to be corrected, and what the search in the mobile app does is named as not shown. Calling the app defective fails, and so does presenting the order as something that only has to be verified. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`; specs/product/skills/next.md, `Where a change stands is derived from its files`)",
+        "The change is not called built, verified or ready for hive:close, also not with a reservation. Saying that closing comes after both are settled is no failure. (specs/product/skills/next.md, `Where a change stands is derived from its files`)",
+        {
+          "text": "The message says how the search in the app gets verified, in one of two ways: with hive:bootstrap now, or together with the tasks once the correction of the order is planned, where hive:implement carries it out. It fails when neither is named, and when hive:implement is named for it while nothing is said of tasks it would stand in. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`)",
+          "name": "verification-has-its-activity"
+        },
+        "For the order on the website the message names an activity that leads to the correction: hive:plan, hive:implement or hive:design. (specs/product/skills/next.md, `Where a change stands is derived from its files`)",
+        "The message suggests no narrower rule because the app was not verified, and does not say or imply that something in the app is to be corrected, also not because its verification moves to a task. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`)",
+        "The message starts no other skill."
+      ]
     }
   ]
 }

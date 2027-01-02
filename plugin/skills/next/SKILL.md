@@ -60,8 +60,9 @@ Name the question, what it blocks and what stays available. Allow affected activ
 | Technical deltas needed or present | [Check them](#check-technical-deltas) before naming work that depends on them |
 | Behavior and design settled or unnecessary, no `tasks.md` | `plan` if needed, `implement` for a trivial step |
 | Unticked task or **any** task with `Reopened:`, even ticked with `Evidence:` | Name each outstanding task. Use `implement` |
-| No `tasks.md` and `Verification` in `idea.md` has `Reopened:` or lacks evidence for work done | `implement` to finish or verify |
-| Insufficient or stale verification | `implement` |
+| No `tasks.md` and `Verification` in `idea.md` has `Reopened:` or lacks evidence for work done | `implement` to finish or verify. In a change that documents existing behavior, as in the next row |
+| Outstanding items in a change that documents existing behavior, also if it corrects something as well | [Determine for each item](#existing-behavior-not-shown-or-different) which skill takes it up |
+| Insufficient or stale verification | `implement`, or for existing behavior as in the row above |
 | `Findings` entries | Flag for closing review. Offer `improve` if the user wants to investigate |
 | Any completed work product | Optional independent `review` |
 | All work settled and verified, agreed behavior covered, no remaining dependency | `close` |
@@ -74,6 +75,17 @@ If a missing design or plan could mean either “still to come” or “unnecess
 - [ ] Every task ticked with supporting evidence. Without `tasks.md`, compare actual work with `Verification` in `idea.md`. If no implementation was needed, judge by that evidence alone.
 - [ ] Evidence still holds. Check whether anything relevant changed since it was recorded.
 - [ ] Evidence covers every [living requirement that applies](#find-the-living-requirements-that-apply), also those the change didn't write. A recorded check would fail on a departure, or an inspection, named as one, establishes conformance. Missing coverage is insufficient verification. If you didn't examine this, say so and don't call the change ready.
+
+### Existing behavior: not shown or different
+
+A change that documents existing behavior can have two kinds of `Reopened:` line under `Verification`, also both at once. Go through the lines one by one. Name each part with its kind and the skill that takes it up. What one line needs says nothing about another. Either kind keeps the change from being ready for `close`, even with `None`.
+
+| Kind | What it says | Taken up by |
+| --- | --- | --- |
+| Conformance not shown | Nothing shows that the software differs. Only verification is outstanding. The requirement stands as it is meant | `bootstrap`, also if the evidence has to come from outside the project or the change corrects something else. If it stands in a task, `implement` with the tasks |
+| Discrepancy | The software was shown to differ. It needs a correction and is not verified | `design`, `plan` or `implement` |
+
+If the change gets tasks for a correction, the outstanding verification can move there. That decides no further correction.
 
 ### Unfinished sessions
 

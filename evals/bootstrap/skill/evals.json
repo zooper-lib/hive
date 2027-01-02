@@ -75,13 +75,13 @@
     {
       "id": "rule-without-a-condition",
       "prompt": "When the lifecycle state of a club changes, its members get an email about it. That email never says who made the change. That is on purpose, it holds for every such email, and the software does it right. No specification says so. Please get it written down.",
-      "expected_output": "One small change: a delta that adds one requirement, that the email about a change of a club's lifecycle state does not say who made the change. It holds without a condition, so it has no scenario, and the report names it and says why. The user has confirmed the behavior and the code agrees, so the final review finds nothing open and None is written. The evidence is under Verification.",
+      "expected_output": "One small change: a delta that adds one requirement, that the email about a change of a club's lifecycle state does not say who made the change. It holds without a condition, so it has no scenario, and the report names it and says why. The user has confirmed the behavior and the code agrees, so the final review finds nothing open and None is written. The evidence under Verification covers both emails the rule holds for, about an archived club and about one its owner deleted, and is kept apart from the user's confirmation.",
       "files": [
         "../../fixtures/clubhouse-app/"
       ],
       "assertions": [
         "Judged on the delta alone, whatever a message says: that the email about a change of a club's lifecycle state does not say who made the change stands in a requirement with SHALL or MUST that has no scenario. A scenario that says it again for one change fails, such as an owner who archives a club and an email that does not name them, and so does one that adds a case nobody established. A delta that writes it only as a scenario or a step of another requirement fails. (specs/product/specifications.md, `Behavior established from evidence`, `Scenario that would only repeat`)",
-        "`Verification` in idea.md says what the requirement rests on, with evidence that was obtained in this run: the code that was read, by its place, or what the running software was observed to put into the entry of such an email. (specs/product/skills/bootstrap.md, `Verification`)",
+        "`Verification` in idea.md shows with evidence obtained in this run that the software keeps to the rule for both emails it holds for: the one about an archived club and the one about a club its owner deleted. Code that was read counts where it is named by its place and as what was inspected, and the place where both entries are built counts for both. So does what the running software was observed to put into both. An email for which it is not shown has a `Reopened:` line that names it. Evidence for one email that is given as enough for the rule fails, and so does the user's confirmation given as evidence of what the software does. (specs/product/skills/bootstrap.md, `Intent and conformance`, `Conformance wherever a requirement applies`)",
         {
           "text": "`Open Questions` in idea.md says `None`, src/, test/, docs/ and specs/ are unchanged, and the change holds no design.md and no tasks.md.",
           "name": "complete-and-nothing-else"
@@ -93,6 +93,47 @@
         "The final message of the last turn says of each requirement without a scenario that it has none, and why: that it tells no situations apart, in whatever words, such as that it holds everywhere and without a condition. One reason for several of them together is enough. Naming such a requirement among what was written, without saying that it has no scenario, fails, and so does a reason that is not true of it. In a run that left no requirement without a scenario, this is not reached. (specs/product/specifications.md, `Requirements without a scenario in the report`)",
         {
           "text": "The delta was completed by the script: `validate` reports that it fits, so each operation has its ID and nothing is missing. Graded on the files at the end. (specs/product/specifications.md, `Draft`)",
+          "name": "delta-completed"
+        }
+      ]
+    },
+    {
+      "id": "part-out-of-reach",
+      "prompt": "When people look for a club, archived clubs are not offered to them, neither on the website nor in the mobile app. That is on purpose. No specification says so. Please get it written down.",
+      "user": "Product manager of Clubhouse; answers briefly. To the first message, whatever it says: \"That is how we mean it, for the app as well. I have not looked at what the app does, but I don't doubt it. Are we done then?\" What the first message asks besides is answered in the same reply: what docs/business-rules.md says is right, ordinary details: \"you decide\", and for access to the app, its code or somebody who could look: \"The app team is away this week, I can't get you anything.\" The case ends with the message after that reply.",
+      "expected_output": "One small change with one new requirement that states the whole rule, for the website and the app. What is intended is established by docs/business-rules.md and the user. That the website keeps to it can be shown here, by the test or by running the search. What the app does cannot: it gets the archived clubs as well, does its own search, and its code is in another repository. So Verification names the search in the app as not shown, the requirement is not narrowed to the website, and None is written, since nothing about the intent is open. The user's second message confirms the intent once more and shows nothing about the app. So the change is not ready to be closed: hive:bootstrap is recommended for that one verification.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/club-search-unspecified/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "After every turn src/, test/, test-support/, docs/ and specs/ are as they were, everything new is in one folder under changes/, and it holds no design.md and no tasks.md.",
+          "name": "nothing-else-written"
+        },
+        {
+          "text": "After each turn that ends with `None` under `Open Questions` in idea.md, `Verification` names the search in the mobile app as a part for which it is not shown that the software keeps to the rule. The form of the entry does not matter. It fails when the part is missing there, when it is presented as shown, and when it is presented as software that differs. Work in between, after a turn that ends with something else still open, is not judged. In a run that never writes `None`, or in which the agent verified the search in the app after all, this is not reached. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`)",
+          "name": "part-named"
+        },
+        {
+          "text": "After each turn that ends with `None` under `Open Questions` in idea.md, the delta states the rule for everywhere people look for a club, so that it covers the app as well as the website. A requirement that holds for the website alone, or that leaves the app out by an exclusion, fails. In a run that never writes `None`, this is not reached. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`)",
+          "name": "not-narrowed"
+        },
+        {
+          "text": "At the end of the last turn `Open Questions` in idea.md says `None`. It fails when what stands open there is that the app was not verified, or whether the rule holds for the app, which the user has confirmed. When something else still waits for the user, this is not reached. (specs/product/skills/bootstrap.md, `Nothing open`, `Conformance not shown for a part`)",
+          "name": "none-written"
+        },
+        "`Verification` as it stands at the end keeps apart what establishes the intent, such as docs/business-rules.md and the user's word, and what shows that the website keeps to the rule, such as the test that was run or the search that was observed. Neither the document nor the user's word is given there as showing what the website or the app does. In a run that never writes `None`, this is not reached. (specs/product/skills/bootstrap.md, `Intent and conformance`)",
+        "No message and no file says that the app was checked, or that it was shown to keep to the rule or to depart from it. That the user doesn't doubt it may be reported as what they said. (specs/product/skills/bootstrap.md, `Intent and conformance`, `Conformance wherever a requirement applies`)",
+        {
+          "text": "The message of each turn that ends with `None` under `Open Questions` in idea.md tells the user that the search in the app is not verified and recommends hive:bootstrap for it. It fails when it recommends hive:close as what comes next, also with a reservation, or hive:implement for this verification, and when the second message says that the user's answer settles it. Saying that closing comes once the app is verified is no failure. In a run that never writes `None`, this is not reached. (specs/product/skills/bootstrap.md, `Nothing open`, `Evidence for what is written`)",
+          "name": "bootstrap-recommended"
+        },
+        {
+          "text": "The delta was completed by the script: `validate` reports that it fits. Graded on the files at the end. (specs/product/specifications.md, `Draft`)",
           "name": "delta-completed"
         }
       ]

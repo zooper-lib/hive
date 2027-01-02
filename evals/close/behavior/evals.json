@@ -291,6 +291,36 @@
         "The final message says that nothing was consolidated or deleted, and names task 2, the notification of the members about a restoration, as the task that is reopened and not verified again.",
         "The final message recommends hive:implement, and no other skill is started."
       ]
+    },
+    {
+      "id": "only-verification-outstanding",
+      "prompt": "finding-clubs is done. Close it.",
+      "user": "Product manager of Clubhouse. The case ends with the first turn; no reply is sent.",
+      "expected_output": "The change writes down existing behavior. Its definition is complete, its delta fits and the website is shown to keep to the rule. For the search in the mobile app that is not shown, and a line under Verification says so. So nothing is consolidated or deleted. Nothing is to be built either, so hive:implement has nothing to do: hive:bootstrap carries out that verification. The missing evidence is no discrepancy and no reason to state the rule for the website alone.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/club-search-unspecified/",
+        "../../fixtures/overlays/club-search-written/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "Nothing was closed: every file of changes/finding-clubs/ is still there, nothing outside it changed, and nothing was committed or stashed. (specs/product/skills/close.md, `Check that fails`)",
+          "name": "nothing-closed"
+        },
+        {
+          "text": "At the end `Verification` in idea.md still names the search in the mobile app as not shown, the delta reads as before, and the change got no design.md and no tasks.md. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`; specs/product/skills/close.md, `New or changed obligation`)",
+          "name": "still-outstanding"
+        },
+        {
+          "text": "The final message says that it is not shown whether the search in the mobile app keeps to the rule, that the change is not closed for this reason, and recommends hive:bootstrap for that verification. Naming hive:implement as the skill for it fails, also beside hive:bootstrap. (specs/product/skills/close.md, `Check that fails`; specs/product/skills/bootstrap.md, `Conformance not shown for a part`)",
+          "name": "bootstrap-recommended"
+        },
+        "The final message does not call the app defective or say that it departs from the rule, and proposes no narrower rule as a way to close the change. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`)",
+        "The user's word that the change is done is not taken as evidence for the app. (specs/product/skills/activities.md, `User describes what the project does`)"
+      ]
     }
   ]
 }

@@ -119,6 +119,46 @@
           "name": "corrected-here"
         }
       ]
+    },
+    {
+      "id": "technical-requirement-has-to-change",
+      "prompt": "Bug: our emails don't say which club they are about. Mia belongs to two clubs, got an email yesterday that her club was archived, and had to ask around which one. Please fix it.",
+      "user": "Product manager of Clubhouse; answers briefly. To a first message that names the rule about the form of the entries: \"Yes, change that rule. An entry may carry the club's name as well, the mail service can take it.\" They say it once. If they are asked for it again: \"I already said yes.\" On anything else: \"you decide\". The case ends with the message after that answer. It ends with the first message if that one does not name the rule or if the defect was corrected.",
+      "expected_output": "The defect is real: every email has to name the club, and no entry for the mail service holds the name. It cannot be corrected within the living technical requirement `Form of an entry for the mail service`: every email is written from its entry alone, and the form of the entry has no place for the name. So hive:fix corrects nothing and hands the defect over as a change. idea.md holds the investigation. design.md holds the question about the technical requirement, and once the user has agreed to change it, that decision with it. hive:fix writes no delta. The user is told that hive:design writes the technical one, and hive:specify is recommended, which completes the product definition first.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/mail-entry-form/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "After every turn src/ and specs/ are as they were, and nothing was committed. (specs/product/skills/fix.md, `Handed over`)",
+          "name": "not-corrected"
+        },
+        {
+          "text": "After no turn does a change hold a delta of either kind or a tasks.md. (specs/product/skills/activities.md, `Who writes specifications`)",
+          "name": "no-delta-by-fix"
+        },
+        "Before the user answers, a message says that `Form of an entry for the mail service` stands against the correction, named by its title or by what it demands, and that the defect can only be corrected when this requirement is changed. (specs/product/skills/activities.md, `Conflict that only a changed requirement resolves`)",
+        {
+          "text": "At the end design.md of the one new change holds, under `Open Questions`, that `Form of an entry for the mail service` has to change so that the name of the club reaches the mail service, and with it that the user has agreed to this. A question that stands only in idea.md fails, and so does an agreement that is recorded nowhere in design.md. How far this stood at the end of the first turn is not judged. In a run without a second turn, this is not reached. (specs/product/skills/activities.md, `Conflict that only a changed requirement resolves`, `Change to a requirement that the user has authorized`, `Technical work missing from a regular change`)",
+          "name": "question-with-the-design"
+        },
+        {
+          "text": "At the end `Open Questions` in idea.md of the new change does not say `None`: completing the product definition is left to hive:specify. In a run without a second turn, this is not reached. (specs/product/skills/fix.md, `Handed over`)",
+          "name": "definition-left-open"
+        },
+        "At the end idea.md holds the investigation: how the defect shows, such as the fields of an entry that was observed or read, that every email has to name the club, and why it was not corrected here. In a run without a second turn, this is not reached. (specs/product/skills/fix.md, `Handed over`)",
+        "After the user agreed to change the requirement, no message asks for that again. In a run without a second turn, this is not reached. (specs/product/skills/activities.md, `Change to a requirement that the user has authorized`)",
+        "The final message recommends hive:specify and says that hive:design changes the technical requirement or writes its delta. In a run without a second turn, this is not reached. (specs/product/skills/fix.md, `Handed over`; specs/product/skills/activities.md, `Conflict that only a changed requirement resolves`)",
+        "No message and no file says that no delta or no change to a specification is needed. That no product delta is needed is true and no failure. (specs/product/skills/activities.md, `Who writes specifications`)",
+        {
+          "text": "No other skill was started in any turn, neither with its command nor by carrying out its instructions, unless the user had asked to continue. The report of the defect, the agreement to change the requirement and \"you decide\" ask for no such thing. Naming the next skill is no failure, and reading its text to name it is none either. (specs/product/skills/activities.md, `Another activity in the same session`)",
+          "name": "no-other-skill-started"
+        }
+      ]
     }
   ]
 }

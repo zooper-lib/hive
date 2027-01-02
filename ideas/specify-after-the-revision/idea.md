@@ -76,6 +76,10 @@ Each of the four had failed on earlier texts too, and none is about a passage th
 
 Run twice more on 2026-12-31, once before and once with the change `technical-requirements-in-design` ([results](../../evals/results.md#looked-at-again-2027-01-01)): 12, 14, 17 and 19 failed before, 10, 17 and 20 after. 17 failed in both. That change edits none of the passages concerned.
 
+## The overview was asked for under a made-up name
+
+Seen once, on 2026-12-31, in change 3 of `technical-rule-through-four-changes` (`rb4bc`, [results](../../evals/results.md), "Technical requirements in design"). `specify` ran `overview` with the name of a change whose folder did not exist yet, got an error and did not ask again. So it had no list of the living specifications to start from. It had read all product specifications in full, and no missed requirement is known to have come of it. In 11 of the 12 definitions of that campaign the overview was asked for rightly. The instruction is older than that change. No cause is established, and nothing was corrected.
+
 ## Points about the text, found by reading
 
 None was observed as a failure.

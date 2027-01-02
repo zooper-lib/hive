@@ -90,17 +90,19 @@ Hold only the work of this change and what it affects against them, not the rest
 
 Every check must pass. On failure report it, record it as below, recommend the responsible skill and stop. Consolidate and delete nothing. Never fix silently. You may correct an unambiguous delta formatting mistake directly.
 
+**Does `What and why` say that the change documents existing behavior without changing it, and is there no `tasks.md`?** Then `bootstrap`, not `implement`, takes up each part whose conformance is not shown. Name the part. It is no discrepancy: nothing shows that the software differs there. If you find such a part without a line, add one under `Verification`: `- Reopened: <date>, conformance not shown: <requirement and part>. Only verification is outstanding`.
+
 - [ ] **Built and verified.** Return gaps to the activity owning the incomplete artifact.
   - Require `None` under `Open Questions` in `idea.md` and, where present, `design.md` and `tasks.md`. A change may need neither optional file.
   - Require every task ticked with `Evidence:`. Any `Reopened:` fails even alongside a tick and evidence. Identify reopened tasks and recommend `implement`.
-  - Without `tasks.md`, require `Verification` evidence in `idea.md`, including when documenting existing behavior without implementation.
+  - Without `tasks.md`, require `Verification` evidence in `idea.md`, including when documenting existing behavior without implementation. Any `Reopened:` there fails.
 - [ ] **Evidence still holds.** Compare with current code and specifications, e.g. via `git log` since verification.
   - After code changes require a later run covering every check, including `Verify:` and any further check. Without a recorded run, run them all now.
-  - If any fails or remains unverified, reopen the task or `Verification` entry for `implement`.
+  - If any fails or remains unverified, reopen the task or `Verification` entry for `implement`, or for `bootstrap` as said above.
 - [ ] **Evidence covers the living requirements that apply,** also those the change didn't write.
   - For each, find the recorded check that would fail if the work, or what it affects in components it didn't change, departed from it. One case doesn't cover everything the work adds. An inspection counts where it is named as one, establishes the property and no executable check was possible or required.
   - Judge the evidence. Don't repeat the verification of the implementation. That the code looks right to you now doesn't make up for missing evidence.
-  - Where evidence is missing, untick the task whose work the requirement governs and replace its `Evidence:`, or the `Verification` entry, with `Reopened: <date>, <requirement and what is not shown>` for `implement`. If no task's work is concerned, record the gap under `Open Questions` in `tasks.md` for `plan`.
+  - Where evidence is missing, untick the task whose work the requirement governs and replace its `Evidence:`, or the `Verification` entry, with `Reopened: <date>, <requirement and what is not shown>` for `implement`, or for `bootstrap` as said above. If no task's work is concerned, record the gap under `Open Questions` in `tasks.md` for `plan`.
   - If the work departs from the requirement, or rests on code that does, record it the same way with what it means. If it cannot keep to the requirement and no alternative does without a significant technical decision, read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and record it as it says. If unavailable, report that. The check fails either way.
 - [ ] **New and changed obligations are met, of either kind.** The evidence names what lies in the agreed scope of each requirement the change adds or changes, also only through a scenario or a rule it cites as binding, and shows that all of it conforms, untouched software included.
   - If nothing lies in scope, evidence of that suffices. What design examined beforehand doesn't count. A mere rewording needs nothing. For a relaxed or removed one, look at the consequences and what still holds.
@@ -202,7 +204,7 @@ Keep no session log. Nothing changes before the complete plan is confirmed. Fail
 ## Not part of this activity
 
 - Deciding behavior or technical requirements, or adjusting deltas to fit (`specify`, `design`).
-- Repeating implementation or verification work (`implement`).
+- Repeating implementation or verification work (`implement`, or `bootstrap` for existing behavior as said above).
 - Investigating findings (`improve`).
 - Discarding an idea in `ideas/` (`explore`).
 - Editing Hive's own files, even on request. Offer a report for Hive's repository instead.

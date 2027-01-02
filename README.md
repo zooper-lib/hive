@@ -217,8 +217,8 @@ The order is typical, not required:
 
 Hive is used for new software, new features, defect correction, refactoring and other technical changes, and existing software:
 
-- **Defects.** `fix` corrects software that departs from its established expected behavior, whether that expectation comes from a specification or from the project's other knowledge, as with a technical defect. A correction that needs a new decision about behavior, or a significant technical decision, is handed over as a regular change.
-- **Existing software without specifications** does not have to be specified before you adopt Hive. `bootstrap` writes down existing behavior for the whole project, for selected areas, or step by step for the behavior you are about to change.
+- **Defects.** `fix` corrects software that departs from its established expected behavior, whether that expectation comes from a specification or from the project's other knowledge, as with a technical defect. A correction that needs a new decision about behavior, a significant technical decision or a change to a technical requirement is handed over as a regular change.
+- **Existing software without specifications** does not have to be specified before you adopt Hive. `bootstrap` writes down existing behavior for the whole project, for selected areas, or step by step for the behavior you are about to change. Such a change is closed once it is shown that the software keeps to each rule everywhere the rule holds.
 - **Existing specifications** in another format are converted by `migrate` without changing their meaning. What cannot be converted faithfully without a new decision is put to you or left unconverted, not interpreted. The [guide to migration](docs/user-guide/skills/migrate.md) explains what to expect.
 - **Hive files from an earlier version** are brought into the present format by `upgrade`, which only adds IDs and changes no wording. You start it yourself, after an update of Hive or a merge of older files, and approve what it will change.
 

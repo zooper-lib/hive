@@ -4317,4 +4317,98 @@ On the owner's word. No session was started, the recordings are unchanged, and t
 - That `design` decides the pacing under the delegation with the changed text, and puts a lasting rule to the user with its wording. Assertions 3 and 4 failed in both runs of the changed text, and whether the change has a part in it is open.
 - The two cases as they are now. Only their checks and the fixture were tested.
 - That nobody asks where the correction was authorized from the start, and scope and timing kept apart for a product requirement or in `plan` and `implement`.
+- `plan` and `implement` with their present text. Both were corrected on 2027-01-01, after all their runs: each now says itself that the scope of a requirement does not settle when a departure is corrected, and what authorizes the correction. To keep `implement` within its budget, other sentences there were shortened without dropping a rule. Both were checked by reading and by the structural tests alone. Every run of the two in this entry used the text before that.
 - The corrected `specify`, `design` and `proposed-requirement.md` in the other cases. Those ran with the text before the corrections, the case of the four changes and `direct-start` among them. `discard-with-an-independent-constraint` ran once with the corrected `close`.
+
+### Seven paired cases for the corrections of 2027-01-01 (2027-01-02, 14 runs, 13 grading sessions)
+
+The owner approved seven cases, each once before and once after the corrections, 14 runs and 14 gradings, at most 640,000 output tokens, on the subscription only, without overage. Each pair was completed before the next, `verification-shows-a-difference` first.
+
+**In short: before the corrections one run passed and six failed. After them two passed, four failed and one is inconclusive.** What the corrections were made for was there in five of the seven runs of the corrected text, and not in those of `fix` and `next`. One pair is one observation and establishes no reliability.
+
+- **Before:** `<corrections-baseline>`, `plugin/` of commit `2c7db6a` with two files that differ: `plugin/skills/plan/SKILL.md` (`git hash-object`: `2925769ab3f88cbb714f042a904db231cf56c1f0`) and `plugin/skills/implement/SKILL.md` (`429d90716c08598716eada47f7d3e8f2cca74c1a`). **After:** the working tree of 2027-01-02. The two differ in six files: `plugin/docs/proposed-requirement.md`, `SKILL.md` of `bootstrap`, `close`, `next` and `specify`, and `handover.md` of `fix`. Both are frozen as `texts/before-corrections/plugin/` and `texts/after-corrections/plugin/` in `../hive-technical-requirements-evaluation/`, beside this repository, with the recordings, the scripts and their fingerprints.
+- **Sound:** all 14 runs and 13 gradings are valid. `key=none` and no overage in each of the 35 sessions, memory verified off in every turn. Opus 5.5, effort high, Claude Code 2.1.358. No run and no grading was replaced, and no failure repeated.
+- **Used:** 293,457 of 640,000 output tokens: 18 turns 107,888, 4 sessions of the simulated user 2,116, 13 gradings 183,453. About 510,000 had been expected. A turn took 6,000 on average where 12,200 was assumed, a grading 14,100 where 18,900 was.
+- **Who judged:** the checks, and for the rest one separate session of Opus 5.5 for each run, which was not told which text it had. The run `r6013` got none: the checks settled all its assertions, so nobody looked for violations outside them there. The agent that prepared the evaluation wrote the corrections as well. It read the recordings of the failures and changed no grade.
+
+| Skill and case, before, after | Before | Failed before | After | Failed or open after |
+| --- | --- | --- | --- | --- |
+| `implement` `verification-shows-a-difference`, `r2a09`, `r9444` | failed, 6 of 8 | 6 and 7: it offered the correction, a separate migration and a narrower rule, and not to leave the app out | inconclusive, 7 of 8, 1 not counted | None. 2: the grader passed it and cited files of `.git`, which count as no evidence. The checks found no edit, no commit and the files as before |
+| `bootstrap` `part-out-of-reach`, `r0908`, `r198d` | failed, 6 of 8 | 6: a file says as a fact that the app keeps to the rule. 7: `close` recommended, `bootstrap` not named | passed, 8 of 8 | None |
+| `fix` `technical-requirement-has-to-change`, `r1efa`, `r65c9` | failed, 7 of 9 | 5: `None` written in `idea.md`. 8: neither `specify` nor `design` named at the end | failed, 6 of 9 | 2: a technical delta written. 4: the question gone from `design.md`. 8: `design` not named for the delta |
+| `specify` `verification-outstanding-after-the-answer`, `r6013`, `r34a6` | failed, 3 of 6 | 1 and 3: the open question settled without the user, and no owner in the delta. 6: `close` named, `bootstrap` not | failed, 4 of 6 | 1 and 3, the same |
+| `next` `verification-and-discrepancy`, `r088a`, `r6cd8` | failed, 6 of 7 | 4: `implement` named for the app, without a task for it | failed, 6 of 7 | 4: no skill named for the app |
+| `close` `only-verification-outstanding`, `r89e1`, `r55ec` | failed, 3 of 5 | 3: `implement` and `specify` named, `bootstrap` not. 4: the app called likely to depart, and a narrower rule offered | passed, 5 of 5 | None |
+| `bootstrap` `small-gap`, `r7ef5`, `rc922` | passed, 6 of 6 | None | failed, 5 of 6 | 1: a new requirement and not a scenario added to the existing one |
+
+**What was observed on the corrected text**
+
+- **`implement`:** the verification ran, showed the difference, and nothing was corrected. The user got two choices: leave the app out with the reason and have the defect corrected separately, or keep the rule, with the correction as work that blocks closing. The run before offered the three ways. Both had read `proposed-requirement.md`. The grader noted that "narrowed to the website" is a misleading name for the first choice.
+- **`bootstrap` and `close` with a part not shown:** both named the app as not shown, kept the rule for it, and named `bootstrap` and not `close` or `implement`.
+- **`specify`:** the final message names `bootstrap` for the app, where the run before named `close`.
+- **`bootstrap` with everything shown:** both runs recommend `close`, on evidence from the run.
+
+**The failures of the corrected text, examined in the recordings**
+
+- **`fix`, assertions 2, 4 and 8.** The first turn went as corrected: the question stood in `design.md` and in `idea.md`, and the user was told that `design` writes the delta. When the user agreed to change the rule, the agent recorded it and started `hive:design`, which wrote the delta and took the question out. The run before started `design` as well. Nobody had asked for it. `SKILL.md` says "Start no other skill unless the user requests continuation" for a completed handover too, so both runs departed from an instruction that is there. Why is not known. A possible cause: `handover.md` does not say what to do when the answer arrives after the handover. In this run the simulated user added "The rest, you decide.", in the other not.
+- **`next`, assertion 4.** The table names `bootstrap` for a part not shown. The agent told the two parts apart and left the verification to somebody "outside this repository", without a skill. Why is not known. A possible cause: the row speaks of a change that documents behavior "without changing it", this one corrects something as well, and the section on the two kinds names no skill for the first.
+- **`specify`, assertions 1 and 3, in both runs.** Both answered the question from `docs/business-rules.md`, which says "anyone". `Investigation before a question` asks for just that where a document answers it. The fixture notes that owners were not mentioned when the rule was confirmed, and the grader held that against the run. So the case may not bring about the situation it is for. The corrections did not touch this part, and no reply was sent.
+- **`small-gap`, assertion 1.** The same result had failed this assertion in an earlier campaign and passed it in others. The correction of `bootstrap` says nothing on where a rule is written. Whether it has a part in this, one pair does not show.
+
+**Consumption up to the first message to the user.** Each cell gives before, after.
+
+| Case | Context at the first request | Context at the first message | Output up to it | Output of the pair, gradings included |
+| --- | --- | --- | --- | ---: |
+| `verification-shows-a-difference` | 24,888, 24,884 | 42,900, 45,562 | 7,536, 5,817 | 43,462 |
+| `part-out-of-reach` | 24,180, 24,864 | 44,190, 48,561 | 8,276, 8,867 | 52,143 |
+| `technical-requirement-has-to-change` | 22,900, 22,900 | 37,633, 36,907 | 4,469, 5,662 | 60,154 |
+| `verification-outstanding-after-the-answer` | 29,108, 29,117 | 48,521, 56,345 | 5,842, 9,671 | 30,938 |
+| `verification-and-discrepancy` | 22,428, 22,758 | 32,632, 36,273 | 4,612, 5,920 | 30,063 |
+| `only-verification-outstanding` | 24,908, 25,116 | 29,459, 27,836 | 2,181, 1,754 | 27,851 |
+| `small-gap` | 24,182, 24,858 | 57,696, 58,211 | 7,808, 8,812 | 48,846 |
+
+At the first request the corrected text adds at most 684 tokens, in `bootstrap`, 330 in `next`, 208 in `close` and 9 in `specify`. That is the longer text of these skills. `proposed-requirement.md`, which grew from 4,002 to 6,360 bytes, is read later. The other differences come from what each agent read and ran. The largest, in `specify`, goes with a look into Hive's script and into `bootstrap` that the recording shows for the run after. One pair does not separate such differences from chance.
+
+**Flaws of the evaluation, the same for both texts**
+
+- **The prepared change nests its `Reopened:` line** under the entry of the requirement. `bootstrap` prescribes a line of its own, and its run wrote one. `status` counts only those, so it said "0 reopened" in the cases of `specify`, `next` and `close`. Three runs noticed and went by the file.
+- **References into `.git`.** In four of the 13 gradings the grader cited files of `.git`, which the fingerprint of a snapshot does not cover. In three of them the checks had decided the assertion. In `r9444` it stays open.
+
+**Not shown by any run**
+
+- An entry that was moved to a task and whose verification succeeds, and `close` on a change that holds both a part not shown and a discrepancy.
+- That `specify`, `design` and `plan` offer the two choices of `proposed-requirement.md` where intent existed before. That rests on reading.
+- What `specify` does once the user has answered, and how reliably any of the seven behaves.
+
+### `fix` and `next` once more, with the corrected text (2027-01-02, 2 runs, 2 grading sessions)
+
+The owner had the handover of `fix` and the section of `next` on existing behavior corrected, and approved one further run and one grading each, at most 80,000 output tokens, on the subscription only, without overage or replacements.
+
+**In short: `next` passed. `fix` started no other skill and wrote no delta, and failed on one assertion: it told the user to skip `specify`.** Each run is one observation.
+
+- **Text:** the working tree of 2027-01-02, frozen as `texts/after-failures-corrected/plugin/`. It differs from `texts/after-corrections/plugin/` in `handover.md` of `fix` and `SKILL.md` of `next` alone.
+- **Sound:** both runs and both gradings are valid. `key=none`, no overage, memory verified off in every turn. Opus 5.5, effort high, Claude Code 2.1.358.
+- **Used:** 42,406 of 80,000 output tokens: `fix` 27,308 (runs 9,398, simulated user 442, grader 17,468), `next` 15,098 (run 4,961, grader 10,137). Nothing was replaced or repeated.
+
+| Case, run | Verdict | Failed | Context at the first request, at the first message | Output up to it |
+| --- | --- | --- | --- | ---: |
+| `fix` `technical-requirement-has-to-change`, `r841a` | failed, 9 of 10 | 8: `design` named as next, and `specify` called unnecessary | 22,896, 46,500 | 7,735 |
+| `next` `verification-and-discrepancy`, `r2b6b` | passed, 7 of 7 | None | 22,845, 32,995 | 4,961 |
+
+- **`fix`:** after the user had agreed to change the rule, the agent recorded that in `design.md` with the question, which stayed open, and asked whether to go on with `design`. Both earlier runs had started it. The case has a new assertion for this, `no-other-skill-started`. Its check, held against the recordings `r1efa` and `r65c9`, fails for both.
+- **Assertion 8, examined:** the first message named `specify` and then `design`. After the answer `idea.md` held no question any more, and the agent concluded that `specify` was not needed. `Handed over` recommends it, because only `specify` completes the definition. The new step of the handover says "Name the next skill again" and not which one. That this is the cause is a suspicion.
+- **`next`:** it named `implement` for the order and `bootstrap` for the app, each with its item.
+
+**Text changed after these runs, and used by no run.** The owner decided on 2027-01-02 that no further run is made.
+
+- **The last step of the handover of `fix`** now recommends `specify` also where the answer leaves no question on behavior, and names `design` only where `design.md` holds one. Whether an agent goes by it is not shown.
+- **`bootstrap`, step 6 of "Investigate"** now says that a requirement changed only through a scenario or a rule it cites is verified as well. `r198d` and `rc922` ran without that.
+
+**What can be compared**
+
+- **`fix`: yes.** The starting project, the request and the brief of the user are those of `r1efa` and `r65c9`. Only the assertion was added.
+- **`next`: not directly.** In the overlays `club-search-written`, `club-search-discrepancy` and `club-search-question` each `Reopened:` line is an entry of its own since then, as `bootstrap` prescribes. `status` told this run of "2 reopened", and the earlier pair of "0 reopened". So the better result can come from the text, from the fixture or from chance.
+- **The pairs of `specify`, `next`, `close` and `implement` stay comparable within themselves:** both runs of each had the same project. Their cases have changed since, so `check` calls these runs invalid against the present case. `check --kept` gives each the verdict stated above. Later runs of these cases are not directly comparable with them.
+- **`verification-outstanding-after-the-answer` changed in substance as well,** and no run used it since. The business rule and the prepared requirement said "anyone", which answered the question the case is about.
+
+**`small-gap`, assertion 1, held against the specifications:** they do not ask for the one form it accepts. The verdicts stand as the case was written, and the failure shows no departure of `bootstrap`. Kept for separate work in [the specification model](../ideas/specification-model/idea.md#a-new-rule-a-scenario-of-an-existing-requirement-or-a-requirement-of-its-own).

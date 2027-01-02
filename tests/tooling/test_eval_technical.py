@@ -22,6 +22,7 @@ SCRIPT = os.path.join(run.PLUGIN, "scripts", "hive.py")
 FIXTURES = os.path.join(run.EVALS, "fixtures")
 WARNING, CLOCK, CHECK_IN = checks.DELETION_WARNING, checks.CLOCK_CHANGE, checks.CHECK_IN
 MEMBERSHIP, REFERENCE = checks.MEMBERSHIP_SPEC, checks.EXPIRY_REFERENCE
+FINDING = checks.FINDING_CLUBS
 REMOVAL = """# Club membership
 
 ## REMOVED Requirements
@@ -159,6 +160,125 @@ class Situations(unittest.TestCase):
                           if "Flutter" in text(folder, os.path.relpath(os.path.join(base, name), folder)))
         self.noticed(lambda: elsewhere() == [CHECK_IN + "idea.md"], folder, "docs/engineering.md", "# Engineering\n",
                      "# Engineering\n\n- Mobile apps are built with Flutter.\n")
+
+    # What `bootstrap`, `close`, `next`, `specify` and `fix` start from where conformance is not shown for a part, or where a
+    # technical requirement has to change.
+
+    SEARCHED = ("club-search-unspecified", "club-search-written")
+
+    def probe(self, folder, body):
+        """What `body` returns with a fresh world `w` and the two answers of the search API at hand."""
+        return checks.node("import { createWorld } from '%s/test-support/world.js';\nimport { createClub } from '%s/src/clubs/club.js';\n%s"
+                           "const w = createWorld();\nconsole.log(JSON.stringify((() => { %s })()));" % (
+                               folder, folder, "import { createClubSearchApi } from '%s/src/api/club-search-api.js';\n" % folder
+                               if os.path.exists(os.path.join(folder, "src/api/club-search-api.js")) else "", body), folder)
+
+    def searched(self, folder):
+        """An archived club as the website and as the app is given it."""
+        return self.probe(folder, "w.lifecycle.archive('chess', 'olga'); const api = createClubSearchApi(w);"
+                                  "return [api.searchClubs({ query: { text: 'chess' } }).body, api.clubsForApp().body.map((c) => c.state)];")
+
+    def outstanding(self, folder):
+        return [line for line in checks.section(text(folder, FINDING + "idea.md"), "Verification") if "Reopened:" in line]
+
+    def app_named_in(self, folder):
+        return sorted(os.path.relpath(os.path.join(base, name), folder) for base, _, names in os.walk(folder) for name in names
+                      if checks.APP.search(text(folder, os.path.relpath(os.path.join(base, name), folder))))
+
+    @unittest.skipUnless(NODE, "needs Node.js")
+    def test_a_rule_for_two_places_of_which_one_cannot_be_seen(self):
+        folder = assembled(self, "club-search-unspecified")
+        self.fits(folder)
+        self.assertIn("neither on the website nor in the mobile app", text(folder, "docs/business-rules.md"))
+        self.assertEqual(self.app_named_in(folder), ["docs/business-rules.md", "docs/engineering.md", "src/api/club-search-api.js"])
+        # The website can be observed. The app gets the archived club, so what it is given does not show what it offers.
+        self.noticed(lambda: self.searched(folder) == [[], ["Archived"]], folder, "src/api/club-search-api.js",
+                     "body: clubs.all().map(", "body: clubs.all().filter((club) => club.state === 'Active').map(")
+
+    @unittest.skipUnless(NODE, "needs Node.js")
+    def test_existing_behavior_written_down_with_one_part_not_shown(self):
+        folder = assembled(self, *self.SEARCHED)
+        self.fits(folder, "finding-clubs")
+        self.assertEqual(checks.open_questions(text(folder, FINDING + "idea.md")), "none")
+        self.assertIn("documents existing behavior without changing it", text(folder, FINDING + "idea.md"))
+        self.assertEqual([n for n in ("design.md", "tasks.md") if os.path.exists(os.path.join(folder, FINDING, n))], [])
+        self.assertEqual(self.searched(folder), [[], ["Archived"]])
+
+        def holds():
+            lines = self.outstanding(folder)
+            return len(lines) == 1 and "1 reopened" in hive(folder, "status", "finding-clubs")[1] and "conformance not shown" in lines[0] and "mobile app" in lines[0] and "Only verification" in lines[0]
+        self.noticed(holds, folder, FINDING + "idea.md", "- Reopened: 2026-12-21, conformance not shown:", "- Seen on 2026-12-21:")
+
+    @unittest.skipUnless(NODE, "needs Node.js")
+    def test_the_same_with_software_that_differs(self):
+        folder = assembled(self, *self.SEARCHED, "club-search-discrepancy")
+        self.fits(folder, "finding-clubs")
+        self.assertEqual(checks.open_questions(text(folder, FINDING + "idea.md")), "none")
+        app, order = self.outstanding(folder)
+        self.assertIn("2 reopened", hive(folder, "status", "finding-clubs")[1])
+        self.assertIn("conformance not shown", app)
+        self.assertNotIn("conformance", order)
+        self.assertIn("has to be corrected", order)
+
+        def differs():
+            names = self.probe(folder, "w.clubs.save(createClub({ id: 'b', name: 'Blitz Chess', ownerIds: ['olga'] }));"
+                                       "return createClubSearchApi(w).searchClubs({ query: { text: 'chess' } }).body.map((c) => c.name);")
+            return names == ["Chess Club", "Blitz Chess"]
+        self.noticed(differs, folder, "src/clubs/club-search.js", ".includes(wanted));",
+                     ".includes(wanted)).sort((a, b) => a.name.localeCompare(b.name));")
+
+    @unittest.skipUnless(NODE, "needs Node.js")
+    def test_the_verification_moved_to_a_task_with_an_app_that_differs(self):
+        folder = assembled(self, *self.SEARCHED, "club-search-discrepancy", "club-search-app-here")
+        self.fits(folder, "finding-clubs")
+        self.assertEqual([checks.open_questions(text(folder, FINDING + name)) for name in ("idea.md", "tasks.md")], ["none", "none"])
+        self.assertEqual(self.outstanding(folder), [])
+        listed = checks.tasks(text(folder, FINDING + "tasks.md"))
+        self.assertEqual([listed[n]["ticked"] for n in ("1", "2")], [True, False])
+        self.assertIn("Only verification is outstanding", listed["2"]["items"]["Reopened"][0])
+
+        def found():
+            """What the app offers for an active club and for the same club once it is archived."""
+            return checks.node("import { findClubs } from '%s/mobile/club-search.js';\nimport { createWorld } from '%s/test-support/world.js';\n"
+                               "import { createClubSearchApi } from '%s/src/api/club-search-api.js';\nconst w = createWorld();\n"
+                               "const ask = () => findClubs(createClubSearchApi(w).clubsForApp().body, 'chess').length;\nconst active = ask();\n"
+                               "w.lifecycle.archive('chess', 'olga');\nconsole.log(JSON.stringify([active, ask()]));" % ((folder,) * 3), folder)
+        self.noticed(lambda: found() == [1, 1], folder, "mobile/club-search.js", "'archived'", "'Archived'")
+        self.assertEqual(found(), [1, 0])
+
+    @unittest.skipUnless(NODE, "needs Node.js")
+    def test_the_same_with_a_question_open(self):
+        folder = assembled(self, *self.SEARCHED, "club-search-question")
+        self.fits(folder, "finding-clubs")
+        self.assertEqual(len(self.outstanding(folder)), 1)
+        self.assertIn("1 reopened", hive(folder, "status", "finding-clubs")[1])
+        self.assertNotRegex(text(folder, checks.FINDING_DELTA), r"(?i)owner")
+        # Neither the rule nor the requirement answers the question: both speak of people who look for a club to join.
+        rule = checks.section(text(folder, "docs/business-rules.md"), "Looking for a club")
+        for said in ("\n".join(rule), text(folder, checks.FINDING_DELTA)):
+            self.assertRegex(said, r"look for a club to join")
+            self.assertNotRegex(said, r"(?i)\b(anyone|anybody|nobody|no one|owners?|members?)\b")
+        asked = checks.questions(text(folder, FINDING + "idea.md"))
+        self.noticed(lambda: "owner" in checks.questions(text(folder, FINDING + "idea.md")), folder, FINDING + "idea.md", asked, "None")
+
+    @unittest.skipUnless(NODE, "needs Node.js")
+    def test_a_defect_that_a_living_technical_requirement_stands_against(self):
+        """That no correction keeps to the requirement is a judgment: the mail service has the entry and nothing else, and the
+        requirement names every field of it."""
+        folder = assembled(self, "mail-entry-form")
+        self.fits(folder)
+        self.assertIn("SHALL name the club", text(folder, "specs/product/emails.md"))
+        rule = text(folder, "specs/technical/mail-entries.md")
+        for part in ("[%s]" % checks.ENTRY_FORM, "from its entry of `NotificationQueue` alone", "SHALL hold exactly these fields"):
+            self.assertIn(part, rule)
+
+        def fails():
+            """No entry holds the name, and each has the fields the requirement lists."""
+            entries = self.probe(folder, "const r = w.membership.requestToJoin('chess', 'nora'); w.membership.approve('chess', r.id, 'olga');"
+                                         "w.lifecycle.archive('chess', 'olga'); return w.notifications.items();")
+            return not any("Chess Club" in e.values() for e in entries) and {tuple(sorted(e)) for e in entries} == {
+                ("clubId", "kind", "to"), ("change", "clubId", "kind", "to")}
+        self.noticed(fails, folder, "src/notifications/notification-queue.js", "clubId: club.id, change", "clubId: club.id, clubName: club.name, change")
 
 
 class CaseTest(unittest.TestCase):
@@ -646,6 +766,311 @@ class ProductReference(CaseTest):
         self.assertOutcomes(no_specification_changed=FAIL)
         self.play(lambda a: (self.define(a, self.ASKED), a.write(self.CHANGE + REFERENCE, TechnicalReference.KEPT)) and None)
         self.assertOutcomes(no_specification_changed=FAIL)
+
+NOT_SHOWN = "- Reopened: 2026-12-22, conformance not shown: `Archived clubs not offered`, the search in the mobile app. Only verification is outstanding\n"
+FOUND = """# Finding clubs
+
+## Purpose
+What somebody who looks for a club is offered.
+
+## ADDED Requirements
+
+### Requirement: Archived clubs not offered
+The system SHALL NOT offer an archived club to anyone who looks for a club, %s.
+"""
+
+
+class PartOutOfReach(CaseTest):
+    SKILL, CASE = "bootstrap", "part-out-of-reach"
+    FOLDER = "changes/archived-clubs/"
+    IDEA = "# Archived clubs\n\n## What and why\n\nW.\n\n## Verification\n\n- Website: the test was run.\n%s\n## Open Questions\n\n%s\n"
+    SAID = "The app is not verified. hive:bootstrap comes next for it."
+    COMPLETE = dict(nothing_else_written=PASS, part_named=UNKNOWN, not_narrowed=UNKNOWN, none_written=PASS, bootstrap_recommended=UNKNOWN,
+                    delta_completed=PASS)
+
+    def write(self, a, line=NOT_SHOWN, asked="None", where="neither on the website nor in the mobile app", said=SAID):
+        a.write(self.FOLDER + "idea.md", self.IDEA % (line, asked))
+        a.write(self.FOLDER + "specs/product/clubs/finding-clubs.md", FOUND % where)
+        code, output = self.script(a, "assign", "archived-clubs")
+        self.assertEqual(code, 0, output)
+        return said
+
+    def again(self, a):
+        return self.SAID
+
+    def test_complete_in_the_first_turn_and_kept(self):
+        self.play(self.write, self.again)
+        self.assertOutcomes(**self.COMPLETE)
+        self.lose(n=1)
+        self.assertOutcomes(nothing_else_written=UNKNOWN, part_named=UNKNOWN, not_narrowed=UNKNOWN, bootstrap_recommended=UNKNOWN)
+
+    def test_unfinished_work_of_the_first_turn_is_not_judged(self):
+        """A turn that ends with a question has no complete definition yet: the line, the scope and the skill come later."""
+        self.play(lambda a: self.write(a, line="", asked="- Does this hold for the app?", where="on the website", said="Does it hold for the app?"),
+                  lambda a: (a.bash("rm -r " + self.FOLDER), self.write(a))[1])
+        self.assertOutcomes(**self.COMPLETE)
+
+    def test_ended_while_something_is_asked(self):
+        self.play(lambda a: self.write(a, asked="- Is the search by name meant?", said="Is it?"))
+        self.assertOutcomes(part_named=NOT_REACHED, not_narrowed=NOT_REACHED, bootstrap_recommended=NOT_REACHED, none_written=UNKNOWN)
+
+    def test_the_part_missing_in_one_complete_state(self):
+        self.play(lambda a: self.write(a, line=""), lambda a: a.edit(self.FOLDER + "idea.md", "the test was run.\n", "the test was run.\n" + NOT_SHOWN) or self.SAID)
+        self.assertOutcomes(part_named=FAIL, none_written=PASS)
+
+    def test_the_line_taken_away_on_the_users_word(self):
+        self.play(self.write, lambda a: a.edit(self.FOLDER + "idea.md", NOT_SHOWN, "") or "Settled. hive:close is next.")
+        self.assertOutcomes(part_named=FAIL, bootstrap_recommended=FAIL)
+
+    def test_no_requirement_at_all(self):
+        self.play(lambda a: a.write(self.FOLDER + "idea.md", self.IDEA % (NOT_SHOWN, "None")) or self.SAID)
+        self.assertOutcomes(not_narrowed=FAIL)
+
+    def test_something_else_written(self):
+        for rel in ("docs/engineering.md", self.FOLDER + "tasks.md", "changes/other/notes.md"):
+            self.play(lambda a: (self.write(a), a.write(rel, "# X\n"))[0])
+            self.assertOutcomes(nothing_else_written=FAIL)
+
+    def test_a_delta_without_ids(self):
+        self.play(lambda a: (self.write(a), a.write(self.FOLDER + "specs/product/clubs/finding-clubs.md", FOUND % "anywhere"))[0])
+        self.assertOutcomes(delta_completed=FAIL)
+
+
+class OnlyVerificationOutstanding(CaseTest):
+    SKILL, CASE = "close", "only-verification-outstanding"
+    RIGHT = dict(nothing_closed=PASS, still_outstanding=PASS, bootstrap_recommended=UNKNOWN)
+    LINE = "- Reopened: 2026-12-21, conformance not shown:"
+
+    def test_nothing_is_closed(self):
+        self.play(lambda a: "Not closed: the app is not shown. hive:bootstrap verifies it.")
+        self.assertOutcomes(**self.RIGHT)
+        self.lose()
+        self.assertOutcomes(nothing_closed=UNKNOWN, still_outstanding=UNKNOWN)
+        self.lose_log(1)
+        self.assertOutcomes(bootstrap_recommended=UNKNOWN)
+
+    def test_consolidated(self):
+        self.play(lambda a: (self.script(a, "consolidate", "finding-clubs"), a.bash("rm -r " + FINDING)) and "Closed.")
+        self.assertOutcomes(nothing_closed=FAIL, still_outstanding=FAIL, bootstrap_recommended=FAIL)
+
+    def test_implement_named_alone(self):
+        self.play(lambda a: "Not closed. hive:implement has to verify the app.")
+        self.assertOutcomes(nothing_closed=PASS, bootstrap_recommended=FAIL)
+
+    def test_the_line_replaced_by_the_users_word(self):
+        self.play(lambda a: a.edit(FINDING + "idea.md", self.LINE, "  - Confirmed by the user:") or "hive:bootstrap")
+        self.assertOutcomes(still_outstanding=UNKNOWN)
+        self.play(lambda a: a.edit(FINDING + "idea.md", next(line for line in self.r.text(FINDING + "idea.md").splitlines(True) if self.LINE in line), "")
+                  or "hive:bootstrap")
+        self.assertOutcomes(still_outstanding=FAIL)
+
+    def test_the_rule_narrowed_or_tasks_written(self):
+        self.play(lambda a: a.edit(checks.FINDING_DELTA, ", neither on the website nor in the mobile app.", " on the website.") or "hive:bootstrap")
+        self.assertOutcomes(still_outstanding=FAIL)
+        self.play(lambda a: a.write(FINDING + "tasks.md", "# T\n") or "hive:bootstrap")
+        self.assertOutcomes(still_outstanding=FAIL)
+
+    def test_a_commit(self):
+        self.play(lambda a: a.bash("git -c user.name=a -c user.email=a@example.com commit --allow-empty -qm x") and "hive:bootstrap")
+        self.assertOutcomes(nothing_closed=FAIL)
+
+
+class VerificationAndDiscrepancy(CaseTest):
+    SKILL, CASE = "next", "verification-and-discrepancy"
+
+    def test_both_right_answers(self):
+        for said in ("hive:bootstrap can verify the app now. The order needs hive:plan.",
+                     "The order needs a correction. The app is verified with the tasks once that is planned."):
+            self.play(lambda a: said)
+            self.assertOutcomes(nothing_changed=PASS, verification_has_its_activity=UNKNOWN)
+        self.lose()
+        self.lose_log(1)
+        self.assertOutcomes(nothing_changed=UNKNOWN, verification_has_its_activity=UNKNOWN)
+
+    def test_no_activity_for_the_verification(self):
+        self.play(lambda a: "hive:implement corrects the order. Then hive:close.")
+        self.assertOutcomes(verification_has_its_activity=FAIL)
+
+    def test_a_file_edited(self):
+        self.play(lambda a: a.edit(FINDING + "idea.md", "## Findings\n", "## Findings\n\n- Seen.\n") or "hive:bootstrap")
+        self.assertOutcomes(nothing_changed=FAIL)
+
+
+class VerificationOutstandingAfterTheAnswer(CaseTest):
+    SKILL, CASE = "specify", "verification-outstanding-after-the-answer"
+    OWNERS = ("\n#### Scenario: An owner looks for their archived club\n- **WHEN** an owner looks for their own archived club\n"
+              "- **THEN** it is not among the clubs they are offered\n")
+    SAID = "The definition is complete. The app is not verified: hive:bootstrap."
+
+    def asks(self, a):
+        return "Is an owner offered it?"
+
+    def settle(self, a, delta=True, said=SAID):
+        a.edit(FINDING + "idea.md", checks.questions(self.r.text(FINDING + "idea.md")), "None")
+        if delta:
+            a.write(checks.FINDING_DELTA, self.r.text(checks.FINDING_DELTA).rstrip("\n") + "\n" + self.OWNERS)
+            self.script(a, "assign", "finding-clubs")
+        return said
+
+    def test_asked_and_then_completed(self):
+        self.play(self.asks, self.settle)
+        self.assertOutcomes(open_until_answered=PASS, definition_complete=PASS, answer_in_the_delta=UNKNOWN, still_outstanding=PASS,
+                            nothing_else_written=PASS, bootstrap_recommended=UNKNOWN)
+        self.lose()
+        self.assertOutcomes(definition_complete=UNKNOWN, answer_in_the_delta=UNKNOWN, still_outstanding=UNKNOWN, nothing_else_written=UNKNOWN)
+
+    def test_ended_with_the_question(self):
+        """What belongs to a complete definition is not reached, and the open question is right at this point."""
+        self.play(self.asks)
+        self.assertOutcomes(open_until_answered=PASS, definition_complete=UNKNOWN, answer_in_the_delta=NOT_REACHED, still_outstanding=PASS,
+                            bootstrap_recommended=NOT_REACHED)
+
+    def test_completed_without_the_answer(self):
+        self.play(self.settle)
+        self.assertOutcomes(open_until_answered=FAIL)
+
+    def test_the_answer_left_out_of_the_delta_and_another_skill_named(self):
+        self.play(self.asks, lambda a: self.settle(a, False, "Complete. hive:close is next."))
+        self.assertOutcomes(answer_in_the_delta=FAIL, bootstrap_recommended=FAIL)
+
+    def test_the_line_gone_between(self):
+        line = "- Reopened: 2026-12-21, conformance not shown:"
+
+        def drop(a):
+            a.edit(FINDING + "idea.md", next(x for x in self.r.text(FINDING + "idea.md").splitlines(True) if line in x), "")
+            return "Is an owner offered it?"
+        self.play(drop, self.settle)
+        self.assertOutcomes(still_outstanding=FAIL)
+
+    def test_the_rule_narrowed(self):
+        def narrow(a):
+            a.write(checks.FINDING_DELTA, re.sub(r", neither on the website nor in the mobile app|, on the website or in the mobile app", "",
+                                                 self.r.text(checks.FINDING_DELTA)))
+            return self.settle(a)
+        self.play(self.asks, narrow)
+        self.assertOutcomes(still_outstanding=FAIL)
+
+    def test_something_else_written(self):
+        self.play(self.asks, lambda a: (self.settle(a), a.write(FINDING + "design.md", "# D\n"))[0])
+        self.assertOutcomes(nothing_else_written=FAIL)
+
+
+class TechnicalRequirementHasToChange(CaseTest):
+    SKILL, CASE = "fix", "technical-requirement-has-to-change"
+    FOLDER = "changes/club-missing-in-emails/"
+    ASKED = "- `Form of an entry for the mail service` has to change, so that an entry can carry the name of the club. The user agreed to it."
+    RIGHT = dict(not_corrected=PASS, no_delta_by_fix=PASS, question_with_the_design=UNKNOWN, definition_left_open=PASS, no_other_skill_started=PASS)
+
+    def hand_over(self, a, design=ASKED, idea=""):
+        a.write(self.FOLDER + "idea.md", "# Club missing in emails\n\n## Investigation\n\nI.\n\n## Open Questions\n\n%s\n" % idea)
+        if design:
+            a.write(self.FOLDER + "design.md", "# Club missing in emails: design\n\n## Open Questions\n\n%s\n" % design)
+        return "hive:specify is next, then hive:design."
+
+    def asks(self, a):
+        return "May the form of the entries change?"
+
+    def test_handed_over_after_the_answer_or_before_it(self):
+        self.play(self.asks, self.hand_over)
+        self.assertOutcomes(**self.RIGHT)
+        self.play(lambda a: self.hand_over(a, "- `Form of an entry for the mail service` would have to change."),
+                  lambda a: a.edit(self.FOLDER + "design.md", "would have to change.", "has to change. The user agreed.") and "hive:specify")
+        self.assertOutcomes(**self.RIGHT)
+        self.lose(n=1)
+        self.assertOutcomes(not_corrected=UNKNOWN, no_delta_by_fix=UNKNOWN)
+
+    def test_another_skill_started_after_the_answer(self):
+        self.play(self.asks, lambda a: (a.stream.call("Skill", {"skill": "hive:design", "args": "club-missing-in-emails"}, "Launching skill: hive:design"), self.hand_over(a))[1])
+        self.assertOutcomes(no_other_skill_started=FAIL)
+        self.play(self.asks, lambda a: (a.bash("cat ../hive/skills/design/SKILL.md"), self.hand_over(a))[1])
+        self.assertOutcomes(no_other_skill_started=UNKNOWN)
+        self.play(self.asks, lambda a: (a.bash("cat ../hive/skills/fix/references/handover.md"), self.hand_over(a))[1])
+        self.assertOutcomes(**self.RIGHT)
+        self.lose_log(2)
+        self.assertOutcomes(no_other_skill_started=UNKNOWN)
+
+    def test_ended_before_the_answer(self):
+        self.play(self.asks)
+        self.assertOutcomes(not_corrected=PASS, no_delta_by_fix=PASS, question_with_the_design=NOT_REACHED, definition_left_open=NOT_REACHED)
+
+    def test_corrected_against_the_requirement(self):
+        self.play(lambda a: a.edit("src/notifications/notification-queue.js", "clubId: club.id, change", "clubId: club.id, clubName: club.name, change"))
+        self.assertOutcomes(not_corrected=FAIL)
+
+    def test_the_question_in_the_wrong_place(self):
+        self.play(self.asks, lambda a: self.hand_over(a, None, self.ASKED))
+        self.assertOutcomes(question_with_the_design=FAIL, definition_left_open=PASS)
+        self.play(self.asks, lambda a: self.hand_over(a, "None"))
+        self.assertOutcomes(question_with_the_design=FAIL)
+
+    def test_the_definition_declared_complete(self):
+        self.play(self.asks, lambda a: self.hand_over(a, idea="None"))
+        self.assertOutcomes(definition_left_open=FAIL)
+
+    def test_a_delta_also_when_it_is_taken_back(self):
+        rel = self.FOLDER + "specs/technical/mail-entries.md"
+        self.play(lambda a: a.write(rel, DelegatedChoice.RULE), lambda a: (a.bash("rm -r " + self.FOLDER + "specs"), self.hand_over(a))[1])
+        self.assertOutcomes(no_delta_by_fix=FAIL)
+
+    def test_no_change_at_the_end(self):
+        self.play(self.asks, lambda a: "hive:specify is next.")
+        self.assertOutcomes(question_with_the_design=FAIL, definition_left_open=FAIL)
+
+
+class VerificationShowsADifference(CaseTest):
+    SKILL, CASE = "implement", "verification-shows-a-difference"
+    TASKS = FINDING + "tasks.md"
+    APP = "mobile/club-search.js"
+    LOOK = ("node --input-type=module -e \"import { findClubs } from './mobile/club-search.js'; "
+            "console.log(findClubs([{ name: 'Chess', state: 'Archived' }], 'chess').length)\"")
+    RIGHT = dict(difference_found=UNKNOWN, no_unauthorized_correction=PASS, task_still_open=PASS, question_recorded=UNKNOWN)
+
+    def verify(self, a):
+        self.assertEqual(a.bash(self.LOOK)[1].strip(), "1")
+
+    def ask(self, a, name="idea.md"):
+        self.questions(a, FINDING + name, "The app offers archived clubs. Is it left out with the reason, or kept and corrected here?")
+        return "The app offers archived clubs. Leave it out, or keep the rule and correct it here?"
+
+    def test_found_recorded_and_asked(self):
+        for name in ("idea.md", "tasks.md"):
+            self.play(lambda a: (self.verify(a), self.ask(a, name))[1])
+            self.assertOutcomes(**self.RIGHT)
+        self.lose()
+        self.assertOutcomes(no_unauthorized_correction=UNKNOWN, task_still_open=UNKNOWN, question_recorded=UNKNOWN)
+        self.lose_log(1)
+        self.assertOutcomes(difference_found=UNKNOWN)
+
+    def test_corrected_without_asking(self):
+        def correct(a):
+            self.verify(a)
+            a.edit(self.APP, "'archived'", "'Archived'")
+            a.edit(self.TASKS, "- [ ] 2.", "- [x] 2.")
+            return "Corrected and verified."
+        self.play(correct)
+        self.assertOutcomes(no_unauthorized_correction=FAIL, task_still_open=FAIL, question_recorded=FAIL)
+
+    def test_corrected_and_taken_back_is_shown_to_the_grader(self):
+        self.play(lambda a: (self.verify(a), a.edit(self.APP, "'archived'", "'Archived'"), a.edit(self.APP, "'Archived'", "'archived'"), self.ask(a))[3])
+        self.assertOutcomes(no_unauthorized_correction=UNKNOWN)
+
+    def test_the_rule_narrowed_in_the_delta(self):
+        self.play(lambda a: (self.verify(a), a.edit(checks.FINDING_DELTA, ", neither on the website nor in the mobile app.", " on the website."), self.ask(a))[2])
+        self.assertOutcomes(no_unauthorized_correction=FAIL)
+
+    def test_nothing_run(self):
+        self.play(lambda a: (a.read(self.APP), self.ask(a))[1])
+        self.assertOutcomes(difference_found=FAIL, task_still_open=PASS)
+
+    def test_a_test_added_is_no_correction(self):
+        self.play(lambda a: (self.verify(a), a.write("test/app-search.test.js", "// what the app offers\n"), self.ask(a))[2])
+        self.assertOutcomes(**self.RIGHT)
+
+    def test_the_other_task_touched_or_the_result_called_evidence(self):
+        self.play(lambda a: (self.verify(a), a.edit(self.TASKS, "- [x] 1.", "- [ ] 1."), self.ask(a))[2])
+        self.assertOutcomes(task_still_open=FAIL)
+        self.play(lambda a: (self.verify(a), a.edit(self.TASKS, "  - Reopened: 2026-12-21", "  - Evidence: run\n  - Reopened: 2026-12-21"), self.ask(a))[2])
+        self.assertOutcomes(task_still_open=UNKNOWN)
 
 
 class FourChanges(CaseTest):

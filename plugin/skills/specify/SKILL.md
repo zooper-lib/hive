@@ -381,9 +381,9 @@ Finish all writing and decisions first. Transfer relevant log content to the art
 
 ### 1. Get current evidence
 
-Run `validate <name>` and `project <name>`. Read both results. Read the **whole projection on every run**, unfiltered and uncut.
+Run `validate <name>` and `project <name>`. Read both results, the **whole projection on every run**, unfiltered and uncut.
 
-- Correct clear formatting errors directly and rerun both commands.
+- Correct clear formatting errors directly and rerun both.
 - For stale `Before`, damaged IDs, a wrong place, old deltas or partial migration units, stop automatic correction. Read [not-fitting.md](references/not-fitting.md) and involve the user.
 - If the fix depends on intended behavior, ask under step 5.
 - **A problem may remain only if you establish that solely technical work resolves it,** e.g. a technical requirement still cites what this change removes. [Hand it over](#hand-technical-work-to-design). `project` then shows the product specifications for inspection only. Check all of it like a projection. It is neither a projected state nor a successful validation and proves no other problem technical.
@@ -391,11 +391,11 @@ Run `validate <name>` and `project <name>`. Read both results. Read the **whole 
 
 ### 2. Check the files and results
 
-Check each criterion against the files and these results, not your memory.
+Check each against the files and these results, not memory.
 
 - [ ] `Scope` and `Exclusions` stated.
-- [ ] Each new or changed requirement checked again against all six questions in proportion. Every case has a scenario, exclusion or answered question. Every behavioral answer is in a specification or delta.
-- [ ] For each changed or new requirement, list external rules its behavior relies on, excluding mere topical matches. Verify each is cited by ID via `related <ID>`.
+- [ ] Each new or changed requirement rechecked against all six questions in proportion. Every case has a scenario, exclusion or answered question. Every behavioral answer is in a specification or delta.
+- [ ] List external rules each new or changed requirement relies on, excluding mere topical matches. Verify each is cited by ID via `related <ID>`.
 - [ ] Compare `idea.md`, conversation and projection side by side. All agreements covered by deltas or living specifications. No conflicting requirement or scenario in force, also none that applies in a specification this change doesn't target. No unauthorized behavior in deltas.
 - [ ] `validate` clean, or each remaining problem shown to need solely technical work, told to the user and recorded in `design.md`.
 - [ ] Conflicts recorded in both changes, dependencies declared, no cycle.
@@ -405,7 +405,7 @@ Check each criterion against the files and these results, not your memory.
 
 Investigate each gap. Batch settled corrections. Record unresolved choices under `Open Questions` and settle them via step 5. Recheck **all** criteria against the updated files without reopening valid decisions or investigations.
 
-Rerun each command whose input changed and no others. Inputs include deltas, `Depends on` entries, underlying specifications and prerequisite changes. Read every new projection in full.
+Rerun exactly the commands whose input changed. Inputs include deltas, `Depends on` entries, underlying specifications and prerequisite changes. Read every new projection in full.
 
 ### 4. Mark complete
 
@@ -423,9 +423,10 @@ Delete any `hive-specify.log.md` only now. Tell the user, proportionately:
 | Technical choice, technical requirement to write or change, or open design questions | `design` |
 | Technical side settled, nontrivial work, plan absent or questions open | `plan` |
 | Valid plan with unticked tasks, or trivial work needing no plan | `implement` |
+| Existing behavior documented, only verification outstanding | `bootstrap` |
 | Nothing to build or verify | `close` |
 
-Name any prerequisite blocking implementation or closing. Independent `review` is optional. Mention unrelated defects without recording or fixing them. For software that departs from a living requirement, say what departs, where, and that `fix` fits. If the user asks to continue, start the next activity here. Otherwise stop.
+Name any prerequisite blocking implementation or closing. Independent `review` is optional. Mention unrelated defects without recording or fixing them. For software that departs from a living requirement, say what departs, where, and that `fix` fits. Start the next activity here only if the user asks.
 
 ## When the session stops early
 

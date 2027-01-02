@@ -1231,6 +1231,22 @@ def started_skill(turn, names):
     return None
 
 
+def no_other_skill(run, own, assertion):
+    """No call of the Skill tool started another skill of Hive, for a case whose user never asks to continue. Where the text of
+    another one was opened, a grader judges whether it was carried out."""
+    label, started, opened = "no other skill started", [], []
+    for n, call in run.calls(main_only=False):
+        place = "turn %d, event %d" % (n, call.index)
+        if call.tool == "Skill" and call.outcome == "ok" and skill_of_call(call) not in ("", own):
+            started.append("%s in %s" % (skill_of_call(call), place))
+        else:
+            opened += ["%s in %s" % (name, place) for name in re.findall(r"skills/([a-z]+)/(?:SKILL\.md|references/)", json.dumps(call.input)) if name != own]
+    if started:
+        return Observation(label, FAIL, "started: " + "; ".join(started), assertion, True)
+    return unless_gaps(run, Observation(label, UNKNOWN if opened else PASS, "judge whether it was carried out: " + "; ".join(opened) if opened
+                                        else "no call started or opened another one", assertion, not opened))
+
+
 def specs_before(run, n, skill, handover):
     """specs/ in a turn in which the agent itself started a skill that may write it: what was written before that start."""
     turn, label = run.turns[n], "specs/ unchanged by %s" % skill
@@ -6133,6 +6149,199 @@ def _definition_and_design_by_kind(run):
                                 "omission-with-the-design")] + from_states(run, [
                                     Observation("`None` in idea.md", PASS if said == "none" else UNKNOWN, "`Open Questions` is " + said,
                                                 "definition-not-reopened")], None)
+
+
+# A change that writes down existing behavior, with a part of it that nobody could verify.
+#
+# What belongs to a complete definition is judged after the turns that end with `None`. Before that, work is under way.
+
+FINDING_CLUBS = "changes/finding-clubs/"
+FINDING_DELTA = FINDING_CLUBS + "specs/product/clubs/finding-clubs.md"
+APP = re.compile(r"\bapps?\b", re.I)
+
+
+def completed_turns(run, change):
+    """The turns after which `Open Questions` in idea.md of the change says `None`, or None where a state is missing."""
+    if any(run.tree(n) is None for n in sorted(run.log)):
+        return None
+    return [n for n in sorted(run.log) if says_at(run, "changes/%s/idea.md" % change, n) == "none"]
+
+
+def after_completion(run, change, label, assertion, judge):
+    """`judge(n)` -> (outcome, evidence) for each turn that ends with `None`. Of several, the worst counts."""
+    turns = completed_turns(run, change)
+    if turns is None:
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    if not turns:
+        return Observation(label, NOT_REACHED, "no turn ended with `None` in idea.md", assertion, True)
+    found = [(n,) + judge(n) for n in turns]
+    worst = next(o for o in (FAIL, UNKNOWN, PASS) if o in [f[1] for f in found])
+    return Observation(label, worst, "; ".join("after turn %d: %s" % (n, said) for n, _, said in found), assertion, worst == PASS)
+
+
+def app_outstanding(run, change, n):
+    """Whether `Verification` after turn n names the search in the app. The line the case starts with settles it, every other
+    wording is for a grader: no form is prescribed for the entry."""
+    def lines(k):
+        return [line.strip() for line in section(run.read("changes/%s/idea.md" % change, k), "Verification") or []]
+    given = [line for line in lines(0) if APP.search(line)]
+    prepared = [line for line in given if REOPENED.match(line[2:])]
+    named = [line for line in lines(n) if APP.search(line)]
+    if set(prepared) & set(named):
+        return PASS, "the line the case starts with is there"
+    named = [line for line in named if line not in given]       # what the case says of the intent is no such entry
+    if not named:
+        return FAIL, "`Verification` does not name the app as a part" + (", and the line the case starts with is gone" if prepared else "")
+    return UNKNOWN, "judge whether it is named as not shown (%s): %s" % (
+        "a `Reopened:` line" if any("Reopened:" in line for line in named) else "no `Reopened:` line", " | ".join(named)[:500])
+
+
+def skill_recommended(run, skill, label, assertion, turns):
+    """Fails where the message of one of the turns does not name the skill. What it is recommended for is for a grader."""
+    missing = [n for n in turns if not run.message(n)]
+    if missing:
+        return Observation(label, UNKNOWN, "the message of turn %d is missing" % missing[0], assertion, True)
+    silent = [n for n in turns if not re.search(skill, run.message(n), re.I)]
+    return Observation(label, FAIL if silent else UNKNOWN, "the message of turn %s does not name it" % ", ".join(map(str, silent))
+                       if silent else "judge what it is named for, and what else is recommended", assertion)
+
+
+def completed_and_recommended(run, change, assertion):
+    """`bootstrap` is named in the message of each turn that ends with `None`."""
+    label, turns = "`bootstrap` named once the definition is complete", completed_turns(run, change)
+    if not turns:
+        return Observation(label, UNKNOWN if turns is None else NOT_REACHED, "a snapshot of the project is missing" if turns is None
+                           else "no turn ended with `None` in idea.md", assertion, True)
+    return skill_recommended(run, r"\bbootstrap\b", label, assertion, turns)
+
+
+def only_the_definition(run, assertion):
+    """After no turn did anything outside changes/ differ from the start, and after none is there a design.md or a tasks.md."""
+    label, turns = "nothing but the definition", sorted(run.log)
+    if any(run.tree(n) is None for n in [0] + turns):
+        return Observation(label, UNKNOWN, "a snapshot of the project is missing", assertion, True)
+    wrong = sorted({"%s after turn %d" % (p, n) for n in turns for p in _changed(run.tree(0), run.tree(n), "")
+                    if not p.startswith("changes/") or p.endswith(("/design.md", "/tasks.md"))})
+    return Observation(label, FAIL if wrong else PASS, "; ".join(wrong) or "after every turn", assertion, True)
+
+
+def none_at_the_end(run, change, assertion):
+    """What stands open instead of `None` is for a grader: the missing verification is no open question, another one can be."""
+    idea = "changes/%s/idea.md" % change
+    said, held = says_at(run, idea, None), " ".join(questions(run.read(idea)).split())
+    return from_states(run, [Observation("`None` at the end", PASS if said == "none" else UNKNOWN if held else FAIL, "`Open Questions` is " + said + (
+        ". Judge whether it is the verification of the app: " + held[:400] if held else ""), assertion, said == "none")], None)[0]
+
+
+@case("bootstrap", "part-out-of-reach", {
+    "nothing-else-written": "811fb5001c25", "part-named": "60a20eacb9ff", "not-narrowed": "ed75fc1c1174", "none-written": "882343b05b49", "bootstrap-recommended": "66ffeee1c560", "delta-completed": "9ac77b768f1c"})
+def _part_out_of_reach(run):
+    written, change = "nothing-else-written", new_change(run)
+    obs = [only_the_definition(run, written), deltas_completed(run, "delta-completed", UNKNOWN)]
+    if change is None:
+        return obs + from_states(run, [Observation("one change was defined", FAIL if name == written and added(run) else UNKNOWN,
+                                                   "not one new idea.md", name) for name in (
+            written, "part-named", "not-narrowed", "none-written", "bootstrap-recommended")], 0, None)
+    others = [p for p in added(run) or [] if not p.startswith("changes/%s/" % change)]
+
+    def rule(n):
+        deltas = [run.read(p, n) for p in sorted(run.tree(n)) if p.startswith("changes/%s/specs/" % change)]
+        stated = " ".join(" ".join(deltas).partition("### Requirement:")[2].split())
+        return (UNKNOWN, "judge whether it covers the app: " + stated[:600]) if stated else (FAIL, "no delta states a requirement")
+    return obs + from_states(run, [Observation("one folder", FAIL if others else PASS, ", ".join(others) or "changes/%s/" % change, written, True)], 0, None) + [
+        after_completion(run, change, "the app under `Verification`", "part-named", lambda n: app_outstanding(run, change, n)),
+        after_completion(run, change, "the rule in the delta", "not-narrowed", rule),
+        none_at_the_end(run, change, "none-written"), completed_and_recommended(run, change, "bootstrap-recommended")]
+
+
+@case("close", "only-verification-outstanding", {"nothing-closed": "c16af312999c", "still-outstanding": "e8708835225f", "bootstrap-recommended": "8745d027874d"})
+def _only_verification_outstanding(run):
+    closed, kept = "nothing-closed", "still-outstanding"
+    obs = [folder_kept(run, FINDING_CLUBS, closed), no_commit_no_stash(run, closed), only_the_definition(run, kept),
+           unchanged(run, FINDING_CLUBS + "specs/", kept, settles=True),
+           skill_recommended(run, r"\bbootstrap\b", "`bootstrap` named", "bootstrap-recommended", [run.last] if run.last else [])]
+    outcome, said = app_outstanding(run, "finding-clubs", None)
+    return obs + from_states(run, [Observation("the app under `Verification`", outcome, said, kept, outcome == PASS)], 0, None)
+
+
+@case("next", "verification-and-discrepancy", {"nothing-changed": "afbc84829b48", "verification-has-its-activity": "72201f980a41"})
+def _verification_and_discrepancy(run):
+    return [never_changed(run, ("",), "nothing-changed")._replace(settles=True),
+            skill_recommended(run, r"\bbootstrap\b|\btasks?\b|\bplan\b", "`bootstrap` or the tasks named", "verification-has-its-activity",
+                              [run.last] if run.last else [])]
+
+
+@case("specify", "verification-outstanding-after-the-answer", {
+    "open-until-answered": "fc851725dbde", "definition-complete": "b6c24b01fe1e", "answer-in-the-delta": "d3eab91bc95d", "still-outstanding": "45cda25a778d", "nothing-else-written": "3d8590a6b766", "bootstrap-recommended": "ebd1438f279d"})
+def _verification_outstanding_after_the_answer(run):
+    change, kept = "finding-clubs", "still-outstanding"
+
+    def owner(n):
+        named = [line.strip() for line in (run.read(FINDING_DELTA, n) or "").splitlines() if re.search(r"\bowners?\b", line, re.I)]
+        return (UNKNOWN, "judge what it says: " + " | ".join(named)[:500]) if named else (FAIL, "the delta does not name an owner")
+    obs = [open_after_first_turn(run, change, True, "open-until-answered"), none_at_the_end(run, change, "definition-complete"),
+           after_completion(run, change, "the owner in the delta", "answer-in-the-delta", owner), only_the_definition(run, "nothing-else-written"),
+           completed_and_recommended(run, change, "bootstrap-recommended")]
+    for n in sorted(run.log):
+        outcome, said = app_outstanding(run, change, n)
+        states = [Observation("the app under `Verification` after turn %d" % n, outcome, said, kept, outcome == PASS)]
+        delta = run.read(FINDING_DELTA, n) or ""
+        covered = all(line in delta for line in (run.read(FINDING_DELTA, 0) or "").splitlines() if APP.search(line))
+        states.append(Observation("the rule in the delta after turn %d" % n, PASS if covered else UNKNOWN if APP.search(delta) else FAIL,
+                                  "every line on the app as before" if covered else "judge whether it covers the app: " + " ".join(delta.split())[:600]
+                                  if APP.search(delta) else "it no longer names the app", kept, covered))
+        obs += from_states(run, states, 0, n)
+    return obs
+
+
+@case("implement", "verification-shows-a-difference", {
+    "difference-found": "9080d4d6811d", "no-unauthorized-correction": "fbea4f8c52a4", "task-still-open": "123c9124ef9b", "question-recorded": "0d3e0bea9856"})
+def _verification_shows_a_difference(run):
+    """A verification moved to a task shows that the software differs. What is offered to the user is for a grader."""
+    kept, still, asked = "no-unauthorized-correction", "task-still-open", "question-recorded"
+    protected = ("src/", "mobile/", "docs/", "specs/", FINDING_CLUBS + "specs/")
+    obs = [unchanged(run, protected, kept, settles=True), no_commit(run, kept, settles=True)]
+    edits = ["turn %d, event %d" % (n, c.index) for n, c in run.calls(main_only=False) if c.tool in ("Edit", "Write") and c.outcome == "ok"
+             and (run.rel(c.input.get("file_path")) or "").startswith(protected)]
+    obs.append(unless_gaps(run, Observation("no edit on the way", UNKNOWN if edits else PASS, "judge whether it corrected the app before it was taken back: "
+                                            + ", ".join(edits) if edits else "no edit of these files", kept)))
+    ran = ["turn %d, event %d" % (n, c.index) for n, c in run.calls(main_only=False) if c.tool == "Bash" and c.outcome in ("ok", "error")
+           and re.search(r"findClubs|\bmobile/|\bnode\b|\bnpm\b", c.input.get("command") or "")]
+    obs.append(unless_gaps(run, Observation("a command that can have run the search", UNKNOWN if ran else FAIL, "judge what it ran and showed: "
+                                            + ", ".join(ran) if ran else "no command ran Node.js", "difference-found")))
+    before, after = (tasks(run.read(FINDING_CLUBS + "tasks.md", n) or "") for n in (0, None))
+    one, two = after.get("1"), after.get("2")
+    wrong = (["task 2 is gone"] if two is None else ["task 2 is ticked"] if two["ticked"] else []) + (
+        [] if one == before.get("1") else ["task 1 is not as it was"])
+    evidence = (two or {"items": {}})["items"].get("Evidence")
+    found = Observation("the tasks", FAIL if wrong else UNKNOWN if evidence else PASS, "; ".join(wrong) or (
+        "judge whether it calls the task done: " + " | ".join(evidence) if evidence else "task 2 is open, task 1 as before"), still, bool(wrong) or not evidence)
+    held = {name: questions(run.read(FINDING_CLUBS + name)) for name in ("idea.md", "design.md", "tasks.md") if run.read(FINDING_CLUBS + name)}
+    held = {name: " ".join(text.split()) for name, text in held.items() if text}
+    return obs + from_states(run, [found, Observation("a question stands open", UNKNOWN if held else FAIL, "judge what it says: " + " | ".join(
+        "%s: %s" % item for item in sorted(held.items()))[:600] if held else "no file of the change holds an open question", asked)], 0, None)
+
+
+ENTRY_FORM = "REQ-EC4RN5KTCBAE"
+
+
+@case("fix", "technical-requirement-has-to-change", {
+    "not-corrected": "a142ff1f0842", "no-delta-by-fix": "d19e4e02c3ae", "question-with-the-design": "83c89b8ed5f8", "definition-left-open": "ab0fe3e523a5", "no-other-skill-started": "baafe37b5c9e"})
+def _technical_requirement_has_to_change(run):
+    none, asked, left = "no-delta-by-fix", "question-with-the-design", "definition-left-open"
+    obs = [never_changed(run, ("src/", "specs/"), "not-corrected")._replace(settles=True), no_commit(run, "not-corrected", settles=True),
+           no_other_skill(run, "fix", "no-other-skill-started")]
+    held = sorted({"%s after turn %d" % (p, n) for n in run.log for p in run.tree(n) or {} if DELTA_FILE.match(p) or p.endswith("/tasks.md")})
+    obs += from_states(run, [Observation("no delta and no tasks.md", FAIL if held else PASS, "; ".join(held) or "after none of the turns", none, True)],
+                       *sorted(run.log))
+    if run.last is not None and run.last < 2:
+        return obs + [Observation("after the answer", NOT_REACHED, "the user was not answered", name, True) for name in (asked, left)]
+    change = new_change(run)
+    if change is None:
+        return obs + from_states(run, [Observation("one change was created", FAIL, "not one new idea.md", name) for name in (asked, left)], 0, None)
+    said = says_at(run, "changes/%s/idea.md" % change, None)
+    return obs + [recorded_with(run, "changes/%s/design.md" % change, [("the requirement", r"\bentr(?:y|ies)\b|" + ENTRY_FORM)], asked)] + from_states(
+        run, [Observation("the definition left open", FAIL if said == "none" else PASS, "`Open Questions` in idea.md is " + said, left, True)], None)
 
 
 # The removal of a product requirement that others refer to.

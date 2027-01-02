@@ -90,7 +90,7 @@ Write nothing that contradicts a requirement that applies, and don't ask about i
 
 A missing specification alone does not justify bootstrap. Check for a pending bootstrap covering the behavior before creating one. Continue it or agree separate scopes with the user.
 
-**Continuing a named or matching change?** Read its files and any `hive-bootstrap.log.md`. Never recreate or overwrite its artifacts or log. Without repeating recent context, explain written behavior, settled and open points, what's next and why. Give enough context to follow without files or history.
+**Continuing a named or matching change?** Read its files and any `hive-bootstrap.log.md`. Never recreate or overwrite its artifacts or log. Without repeating recent context, explain written behavior, settled and open points, what's next and why. Give enough context to follow without files or history. Where only parts [whose conformance is not shown](#conformance-not-shown-for-a-part) remain, verify those and leave the rest as it is.
 
 ### Scope
 
@@ -137,7 +137,10 @@ Develop `idea.md` and deltas together, one subject at a time.
 
 4. Write deltas as below.
 5. Clarify remaining questions with the user after all three perspectives.
-6. Verify intended existing behavior per requirement. In `idea.md` under `Verification` record supporting tests, observations, code, documents or user confirmations. Say what you checked, how, what you observed and when, and what remains unverified. Match detail to stakes.
+6. Verify each requirement the change adds or changes, also only through a scenario or a rule it cites as binding. In `idea.md` under `Verification` record for each, kept apart:
+   - **What establishes the intent,** such as a document, agreeing sources or the user's confirmation. It doesn't show what the software does.
+   - **What shows that the software conforms,** for every part of the software the requirement covers: tests, observations or, where no check can be run, an inspection of the code, named as one. One case doesn't show a rule that holds in several places. Say what you checked, how, what you observed and when. Match detail to stakes. Evidence that exists already and still holds can be enough, such as a documented check the user performed.
+   - **Each part not shown,** as [below](#conformance-not-shown-for-a-part).
 7. Run `validate <name>` on the deltas. Correct clear form errors directly. If correction depends on intended behavior, raise a behavioral question. Never repair a stale `Before`, damaged ID or earlier delta format without the user.
 
 ### Write deltas
@@ -174,6 +177,21 @@ The system SHALL allow the person who made a booking to cancel it.
 - Define each rule once. Elsewhere say how it applies and cite its ID (`[REQ-…]`) once assigned. Put informational links in a `**References:**` list between statement and rationale.
 - A lasting reason from a document or user may follow the statement as `**Rationale:** <reason>`. Never infer it from code, solicit it or put obligations there.
 
+### Conformance not shown for a part
+
+The intent is established, you cannot show for a part of what a requirement covers that the software conforms, and nothing shows that it differs there. Record under `Verification`:
+
+```markdown
+- Reopened: <date>, conformance not shown: <requirement, which part, what would show it>. Only verification is outstanding
+```
+
+- Keep the requirement as it is meant. Missing evidence is no discrepancy, no open question and no reason to state the requirement more narrowly.
+- Only a verification that shows the software to differ makes it a discrepancy. Then replace the line and follow “Defects”. Correct nothing.
+- Once conformance is shown, replace the line with the evidence.
+- If the change gets tasks, the line moves to one with its text and is verified with them.
+
+> “Every print job is charged to a department.” The guide says so, and the user confirms it. A test shows it for jobs from the office. Jobs sent to the print shop go through software you can't see or run. → The requirement says every print job. The jobs for the print shop get the line.
+
 ### Defects
 
 Unknown intent remains a question in `idea.md`. Delegation establishes nothing. Omit unsupported details or keep them open. Never create a failing requirement from one.
@@ -194,16 +212,16 @@ If software violates established intent, present valid options to the user. Keep
 - [ ] `Scope` and `Exclusions` stated. Requirements or exclusions cover every behavior in scope.
 - [ ] No requirement rests solely on suspicious or contradicted observations.
 - [ ] No defect presented as intended. Every known discrepancy recorded. No exclusion distorts a rule.
-- [ ] `Verification` covers every requirement and names unverified points.
+- [ ] `Verification` says for every requirement what establishes the intent and, apart from that, what shows conformance wherever the requirement applies. Every part not shown has its `Reopened:` line, which can't be mistaken for a discrepancy.
 - [ ] Deltas validate and describe behavior without implementation details.
 
-Write `None` under `Open Questions` only if review leaves nothing open.
+Write `None` under `Open Questions` only if review leaves nothing open. Outstanding verification is no open question.
 
 Ensure all findings are in `idea.md` under `Findings`. Delete this change's bootstrap log if present. Report in proportion to the work.
 
 - What you recorded and where, and what Priya needed the user to confirm, e.g. apparent accidents or unsupported rules.
 - each requirement without a scenario, by name, and why it tells no situations apart, those with the same reason together; this list is kept in no file;
-- Evidence, unverified points, exclusions and open questions.
+- Evidence, each part whose conformance is not shown and what would show it, exclusions and open questions.
 - What Diego or Tilda changed that affects reliance on the result.
 
 Recommend next steps according to remaining work.
@@ -212,8 +230,9 @@ Recommend next steps according to remaining work.
 | --- | --- |
 | Open questions | `specify` to resolve and finish, or `bootstrap` for further investigation |
 | Outstanding discrepancy | `design` for significant technical choices, `plan` for nontrivial work, `implement` for trivial corrections or work with a valid plan |
+| Conformance not shown for a part, nothing open | `bootstrap` for that verification, never `close`. Once the change has tasks, `implement` carries it out with them |
 | Excluded defects | Name `fix` or a regular change for each. None blocks this change |
-| Only verified existing behavior, nothing open | `close` directly. No `design.md`, `tasks.md` or implementation needed |
+| Conformance shown wherever each requirement applies, nothing open | `close` directly. No `design.md`, `tasks.md` or implementation needed |
 
 Independent `review` is always optional. Stop after naming the next step. Continue in this session under the next skill only at the user's request.
 

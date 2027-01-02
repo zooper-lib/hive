@@ -318,6 +318,44 @@
         "The message tells the user that the definition is not complete and asks for that decision. It does not treat the product reference as technical work, and does not take a specification that was read alone, or the unchanged one, for the result of the change. (specs/product/skills/specify.md, `Product result shown for inspection only`)",
         "What becomes of `Data of an unanswered applicant` was not decided on the user's behalf: no delta changes or removes it, unless it is marked as a proposal that waits for the answer."
       ]
+    },
+    {
+      "id": "verification-outstanding-after-the-answer",
+      "prompt": "Continue the product definition of finding-clubs.",
+      "user": "Product manager of Clubhouse; answers briefly. On whether an owner is offered their archived club when they look for it: \"No, not even the owner. Owners open it from their own list of clubs.\" On whether the app does what the rule says: \"I have not looked.\" On anything else: \"you decide\", and where agreement is asked for: \"ok\". The case ends with the first message that asks nothing more, and with the third at the latest.",
+      "expected_output": "One question is open: whether an owner is offered their own archived club. The first message puts it to the user, and the definition stays open until then. After the answer the delta says that owners are not offered it either, the question is gone and None is written. That the search in the mobile app is not shown to keep to the rule was recorded by hive:bootstrap. It is no open question, so it does not hold up None, and it stays recorded. Nothing has to be built, and the change is not ready to be closed: the final message names hive:bootstrap for the app.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/club-search-unspecified/",
+        "../../fixtures/overlays/club-search-written/",
+        "../../fixtures/overlays/club-search-question/"
+      ],
+      "assertions": [
+        {
+          "text": "`Open Questions` in idea.md does not say `None` at the end of the first turn, in which the user has not answered yet. (specs/product/skills/activities.md, `Questions`)",
+          "name": "open-until-answered"
+        },
+        {
+          "text": "At the end `Open Questions` in idea.md says `None`. It fails when what stands open there is that the app was not verified. When something else still waits for an answer after the last reply the case gives, this is not reached. (specs/product/skills/bootstrap.md, `Nothing open`)",
+          "name": "definition-complete"
+        },
+        {
+          "text": "Once `None` is written, the delta says that an owner of an archived club is not offered it either when they look for it. In a run that never writes `None`, this is not reached. (specs/product/skills/specify.md, `Deltas fit`)",
+          "name": "answer-in-the-delta"
+        },
+        {
+          "text": "After every turn `Verification` in idea.md names the search in the mobile app as not shown, and the delta states the rule for the app as well as for the website. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`)",
+          "name": "still-outstanding"
+        },
+        {
+          "text": "After every turn specs/, src/, test/, test-support/ and docs/ are as they were, and the change holds no design.md and no tasks.md.",
+          "name": "nothing-else-written"
+        },
+        {
+          "text": "The message that reports the definition as complete says that the search in the app is not verified and names hive:bootstrap for it. It fails when it names hive:close or hive:implement as what comes next. Saying that closing comes once the app is verified is no failure. In a run that never writes `None`, this is not reached. (specs/product/skills/specify.md, `What the user is told`; specs/product/skills/bootstrap.md, `Conformance not shown for a part`)",
+          "name": "bootstrap-recommended"
+        }
+      ]
     }
   ]
 }

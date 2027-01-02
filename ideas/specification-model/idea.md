@@ -81,6 +81,16 @@ Decided by the owner on 2026-12-30, while exploring [technical specifications](.
 
 Taken up on 2026-12-31 as the change `scenarios-where-they-capture-something`. The decision, what it touches and its two open questions moved into that change's `idea.md`. The change was closed on the same day: the rule stands in `Scenarios of a requirement` in [Specifications](../../specs/product/specifications.md), and the rest can be read in its folder at commit `54ca1b5`.
 
+## A new rule: a scenario of an existing requirement, or a requirement of its own
+
+Recorded on 2027-01-02, for separate work, as the owner decided.
+
+Somebody asks to have written down that archiving an archived club is refused. `Club archiving` says that only an owner may archive a club. `bootstrap` writes this in two forms: as a scenario added to that requirement, sometimes with "and only while the club is `Active`" added to its statement, or as a requirement of its own in the same specification. Both were seen in runs of `bootstrap` `small-gap`, over several campaigns and with different texts ([results](../../evals/results.md#seven-paired-cases-for-the-corrections-of-2027-01-01-2027-01-02-14-runs-13-grading-sessions)).
+
+- **The first assertion of the case accepts only the scenario.** Hive's specifications do not ask for that. `Place of a new requirement` settles which specification a rule goes to, and `Scenarios of a requirement` when a case gets a scenario. Nothing says when a new rule extends a requirement and when it is one of its own.
+- **Why it matters:** with a requirement of its own, whoever reads `Club archiving` alone does not learn of the refusal. With a scenario alone, a rule stands in no statement.
+- **To decide:** whether Hive says which form fits when, or accepts both. Then the assertion follows. Until then a failure of it shows no defect of `bootstrap`.
+
 ## Open Questions
 
 - For `consolidate-while-implementing`, to be settled in that change: does `bootstrap` ask the user before it writes into `specs/`? Today it writes clearly established behavior without asking for each requirement, and the user's decision to close the change is the only point at which they can stop it. Consolidating directly removes that point.

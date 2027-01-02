@@ -36,7 +36,7 @@ Read other documents only at the step that names them. If a definition is unread
 | Ordinary detail such as a field name, error code or task split | Settle it here or leave it to implementation. Don't ask |
 | Missing technical decision where alternatives materially affect structure, stored data, contracts, security or reversal cost | Record the question in `design.md`. Create it if needed. Recommend `design`. No task may decide it |
 | Technical requirement the change is to add, change or remove that no delta holds, that cannot be met or has to change, or a `design.md` that doesn't record what was examined in existing software for it | The same. No task and no other document replaces a technical delta |
-| Existing software departs from a requirement this change adds or changes, and nobody decided what becomes of it | Tell the user what and where. They choose: correct it in this change, a separate migration, or a narrower scope first. Read [proposed-requirement.md](../../docs/proposed-requirement.md) in full before recording the choice |
+| Existing software departs from a requirement this change adds or changes | That the requirement covers it settles the scope, not when it is corrected. A correction concluded from the scope alone is not decided, even if `idea.md` or `design.md` records it as agreed. Read [proposed-requirement.md](../../docs/proposed-requirement.md) in full before treating either as decided. Plan the correction without asking only if it is authorized: by the user, project knowledge, a necessary consequence or a delegation that covers it. Otherwise tell the user what and where. They choose: correct it in this change, a separate migration, or a narrower scope first |
 | Behavior absent from or contradicted by the specifications, even in `idea.md`, `design.md` or a task | Record each gap separately in `idea.md`. Name the specification or requirement. Recommend `specify`. Plan no task for it, even a test |
 | A [living requirement that applies](#find-the-living-requirements-that-apply) and that the work cannot keep to, with no alternative that needs no significant technical decision | Plan nothing against it. Read [requirement-conflict.md](../../docs/requirement-conflict.md) in full and follow it. If unavailable, report that and plan nothing that depends on it |
 
@@ -122,7 +122,7 @@ If code differs from design assumptions and needs no new decision, follow the co
 
 List privately:
 
-- Every requirement and scenario of either kind added, changed or removed, and any correction of existing software agreed for this change
+- Every requirement and scenario of either kind added, changed or removed, and any correction of existing software authorized for this change (being in scope alone doesn't authorize it)
 - Every living requirement that applies and that the change didn't write
 - Every decision in `design.md`
 - Checks for each of these and the whole change, including regressions and required project checks

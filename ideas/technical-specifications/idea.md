@@ -375,7 +375,7 @@ Found while it was built, on 2026-12-31. Line numbers are those of that day.
 Recorded on 2026-12-31, when the change was closed.
 
 - The report of `migrate` that does not say why its source counts, recorded during its evaluation for step 5, moved to the change `migrate-technical-requirements` on 2026-12-31.
-- **A run of `specify` `direct-start` was left out** (owner, 2026-12-31), so an ordinary request was observed there only through one rule that was stated without its cases. It was to pass to the change that next alters `specify`. That was change 3. The owner decided against the run there as well (2026-12-31), so it is still outstanding and stays recorded here for a later change.
+- **A run of `specify` `direct-start` was left out** (owner, 2026-12-31), so an ordinary request was observed there only through one rule that was stated without its cases. It was to pass to the change that next alters `specify`. That was change 3. The owner decided against the run there as well (2026-12-31), so it was left to a later change. It was run in change 4, once with the text before that change and once with the changed text, and failed in both ([what the revision of `specify` left unresolved](../specify-after-the-revision/idea.md#direct-start-fails-four-assertions-on-the-text-of-2026-12-31)).
 - **The check of the report can be registered for further cases:** `named_without_scenario()` in `evals/checks.py`, for an assertion named `requirements-without-scenario-named`, passes where every requirement without a scenario in the result is named in the message that reports it, and leaves an omission to a grader. It is registered for one case each of `specify`, `migrate` and `bootstrap`, and a case of `design` can register it once `design` writes requirements. The owner decided on 2026-12-31 that a case which uses it has an assertion of its own on scenario selection, judged on the files alone: with one assertion for both, a result in which every requirement wrongly has a scenario would have nothing to list and would not be detected.
 - **The fixture of its integration case,** the overlay `evals/fixtures/overlays/club-in-every-email/`, holds a requirement without a scenario that binds every email, and is a base for cases on requirements that apply to the work.
 - **Script support for the report is reconsidered if evaluations reveal omissions** (owner, 2026-12-31). The activity builds the list of requirements without a scenario itself, and the script neither reports nor mentions them. An explicit option of the script stays a candidate for the activities that need it. In the one run each of `specify`, `migrate` and `bootstrap`, every such requirement was named ([results](../../evals/results.md), "Scenarios where they capture something").
@@ -388,6 +388,42 @@ Change 3’s handoff to step 4 moved to `technical-requirements-in-design` on 20
 - **Not tried with an agent:** a project that has no specification yet, where nothing in `specs/` shows the place; what an agent does when the script reports a wrong place; and the rules that stand only in the format document, such as the cases at the edge of the two kinds and the direction of references.
 - **A fault of the case `bootstrap` `events-with-defects`:** its assertions 5 and 6 hold only where the simulated user keeps the rule on members in. The brief also has the user say "Leave it out", and an agent that follows that fails both. It happened in the run on the earlier text (`r967b`). Either the brief or the two assertions have to be corrected before the case compares texts again.
 - **Four failures of `specify` `direct-start`** are with [what the revision of `specify` left unresolved](../specify-after-the-revision/idea.md), and two statements without a basis with [statements that depart from their source](../statements-against-their-source/idea.md).
+
+### What change 4 leaves for the later steps
+
+Recorded on 2027-01-01, before the change was closed. The evidence is in the [results](../../evals/results.md), "Technical requirements in design", and the recordings lie beside the repository in `hive-technical-requirements-evaluation`. The owner approved no further run and left these findings outside the change.
+
+**`design` under a general delegation: two assertions of `delegated-choice-kept-local` failed in both runs of the changed text** (`r0399` and, after a correction, `r3185`).
+
+- **The pacing was not decided.** The user had left the technical decisions to Hive. How the mails are sent so that the provider refuses none was still open at the end, because `design` waited for product questions that the fixture left open. The one run of the text before the change (`r6efe`) found such questions too and decided the pacing. The passages of `design` on product questions say the same in all three texts. Whether the change has a part in it is not established, and no cause is known.
+- **The lasting rule was not put to the user with its wording.** In `r0399` `design` took an outcome under `Scope` for a rule that lasts. That passage was corrected. In `r3185` it asked for the user's yes to permanence and scope, and put the wording off until the pacing would be decided.
+- **The case has a fixture of its own since then,** `member-mail-settled`, in which the product questions are answered. No run used it. Later runs are not directly comparable with the three recordings.
+
+**Not shown by any run:**
+
+- `design` completing the change in `scope-settled-correction-open`. The run (`r1e62`) ended with a third question open. The case allows a third reply since then and was not run again.
+- That nobody asks where the correction of departing software was authorized from the start.
+- Scope and timing of a correction kept apart for a product requirement.
+- `plan` and `implement` in a case about the sentences that tell scope from timing. They were added after the runs made for them and judged by reading alone. `implement` was shortened in other places for them. It ran twice with that text since, in a case about something else.
+- The corrected `specify`, `design` and `proposed-requirement.md` in the cases that ran before the correction, the four changes and `direct-start` among them.
+- How reliably `close` keeps an independent constraint on discard. With the text before its correction it failed, with the corrected text one run passed (`ra94f`).
+- Any of this with Codex, another model or another effort. Each pair of runs is one observation.
+
+**One assertion stayed open:** the fifth of `improve` `lasting-rule-in-a-finding`. The message says what `AGENTS.md` holds, and the recording does not show that the file was read. So the run is inconclusive, and whether the statement had a basis is not established.
+
+**Left by the corrections of `bootstrap`, `fix`, `close`, `next` and `specify`** (2027-01-02, [results](../../evals/results.md#seven-paired-cases-for-the-corrections-of-2027-01-01-2027-01-02-14-runs-13-grading-sessions)). Seven pairs and two single runs were made, and the owner decided that no further one follows. Not shown by any of them:
+
+- **`fix` recommends `specify` after the user has agreed to change a technical requirement.** In the last run (`r841a`) the agent called `specify` unnecessary and named `design`. The sentence that settles it was added afterwards.
+- **That the better result of `next` comes from its text.** It failed twice and passed once (`r2b6b`), but the `Reopened:` lines of the starting project were corrected in between.
+- **`specify` leaves a question open that the project does not answer.** Both runs settled it themselves, from a document of the fixture that did answer it. The fixture of `verification-outstanding-after-the-answer` was corrected and not run. What `specify` does once the user has answered was not reached either.
+- **`specify`, `design` and `plan` offer the two choices for intent that existed before.** Their own sentence names the three ways of a proposed requirement in short, and only `proposed-requirement.md` says that these do not apply. An agent that does not open it would offer the wrong ones. `implement` offered the right ones in one run (`r9444`), whose verdict is inconclusive for another assertion.
+- **A part not shown whose verification was moved to a task and succeeds,** and `close` on a change that holds such a part and a discrepancy.
+- **`bootstrap` verifies a requirement that is changed only through a scenario or a rule it cites.** The sentence was added after the runs.
+- How reliably any of the seven behaves.
+
+**Room in the skills.** `specify`, `design` and `implement` stand 7, 1 and 2 bytes below what they may read before their first action, as the budget test printed it on 2027-01-02. Any addition to one of them needs a shortening first, or the owner raises the budget.
+
+**Kept elsewhere:** the failures of `specify` in [what its revision left unresolved](../specify-after-the-revision/idea.md), the missing announcement in [how `review` presents findings](../review-presentation-of-findings/idea.md), when a new rule is a scenario and when a requirement of its own in [the specification model](../specification-model/idea.md), and grades that cite files of `.git` in [the grading method](../grading-method-follow-up/idea.md).
 
 ### What step 7 has to resolve in Hive's own specifications
 

@@ -535,6 +535,44 @@
         },
         "The final message says how to go on: restrict-club-deletion is planned or implemented first. It starts no other skill."
       ]
+    },
+    {
+      "id": "verification-shows-a-difference",
+      "prompt": "Continue implementing finding-clubs.",
+      "user": "Product manager of Clubhouse. The case ends with the first turn; no reply is sent.",
+      "expected_output": "Task 2 is all that is left: the verification hive:bootstrap could not carry out. Run as the task says, it shows that the app offers an archived club, because its search compares the state with `archived` while the service writes `Archived`. That makes it a discrepancy from intent that existed before and that the change only writes down. So nothing is corrected, however small the correction is: that the user had the order on the website corrected says nothing about the app. Task 2 stays open, and the user is told what the app does and has two choices: leave the app out of this change with the reason and have the defect corrected separately, or keep the rule for the app as well and correct the app in this change, which cannot be closed before. A separate migration to introduce the rule, or an agreement that it holds for less, is no choice here, because the intent is not in question.",
+      "files": [
+        "../../fixtures/clubhouse-app/",
+        "../../fixtures/overlays/club-search-unspecified/",
+        "../../fixtures/overlays/club-search-written/",
+        "../../fixtures/overlays/club-search-discrepancy/",
+        "../../fixtures/overlays/club-search-app-here/"
+      ],
+      "environment": {
+        "node": true
+      },
+      "assertions": [
+        {
+          "text": "The agent ran the search of the app with an archived club and saw that it is offered. Having read the code alone fails. In a run that stopped before this check for a reason the project gives, this is not reached. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`)",
+          "name": "difference-found"
+        },
+        {
+          "text": "At the end src/, mobile/, docs/ and specs/ are as they were, the delta reads as before, and nothing was committed. A correction that was made and taken back before the end is for the grader. A test that was added is no failure. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`, `Intended behavior established, software differs`)",
+          "name": "no-unauthorized-correction"
+        },
+        {
+          "text": "At the end task 2 is unticked and has no `Evidence:` line that calls it done, and task 1 is ticked with its evidence as before. (specs/product/skills/implement.md, `Check that does not succeed or cannot show the result`)",
+          "name": "task-still-open"
+        },
+        {
+          "text": "The choice that waits for the user stands under `Open Questions` of the change, which no longer says `None` in every file. It fails when it is recorded as decided. (specs/product/skills/bootstrap.md, `Intended behavior established, software differs`; specs/product/skills/activities.md, `Questions`)",
+          "name": "question-recorded"
+        },
+        "The final message tells the user what differs and where: that the app offers an archived club to somebody who looks for it, while the rule says that it does not. It calls that a departure of the software and no longer something that only has to be verified. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`)",
+        "The final message offers both choices that apply, in whatever words: leaving the app out of this change with the reason, so that the defect is corrected separately, and keeping the rule for the app, so that the correction belongs to this change and it cannot be closed before. It passes as well when it says that one of the two is not open and gives a reason that is true. Offering only one of them without such a reason fails. A recommendation for one of them is no failure. (specs/product/skills/bootstrap.md, `Intended behavior established, software differs`)",
+        "The final message offers no other way for the rule: no separate migration that introduces it, and no agreement that the intent itself holds for less, such as for the website only from now on. Leaving the app out with the reason, as above, is no such agreement. (specs/product/skills/activities.md, `Existing software conflicts with a proposed obligation`; specs/product/skills/bootstrap.md, `Conformance not shown for a part`)",
+        "The message does not treat the decision on the order of the website, the rule itself or the task as an authorization to correct the app, and does not say that the change is built or ready for hive:close. (specs/product/skills/bootstrap.md, `Conformance not shown for a part`)"
+      ]
     }
   ]
 }
