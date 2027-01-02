@@ -591,8 +591,14 @@ The tooling SHALL say for a migration unit staged in `changes/.<name>.hive-migra
 - **THEN** the tooling reports it as a unit of which a part stands, like any other: it reads what is staged and `specs/`, and not the log of the migration
 - **AND** a change that touches the unit waits and every other change goes on, as for any unit that stands only in part
 
+#### Scenario: Delta that adds to an existing specification [SCN-FX54HHB0WWEP]
+- **WHEN** a delta of a staged unit adds requirements to a living specification, with or without changing its Purpose
+- **THEN** what is said of a specification that a unit introduces, here and where a staged unit is consolidated, as Staged unit of which a part stands [SCN-S9HQHTDC7V6Z], Staged unit with a specification that differs [SCN-VZMCDZDC6R73] and Staged unit that stands completely [SCN-D639P2TMEWBZ] say, holds for what this delta adds: it stands exactly where the specification holds every requirement the delta adds, and the Purpose the delta gives where it changes it, byte for byte as consolidating the delta writes them, it is missing where the specification holds none of that, and it differs otherwise
+- **AND** what else the specification holds is not compared
+- **AND** a change touches the unit where it targets or refers to an ID the delta adds, or changes the Purpose the delta changes
+
 ### Requirement: Withdrawing a migration unit [REQ-P7F8HGFKF1PX]
-The tooling SHALL remove from `specs/`, when that is asked for explicitly by naming a staged migration unit, the part of the unit that stands there, SHALL remove only specifications it found in the same run to be exactly what was staged, and SHALL change nothing unless a part of the unit stands exactly as staged and the rest is missing.
+The tooling SHALL remove from `specs/`, when that is asked for explicitly by naming a staged migration unit, the part of the unit that stands there, SHALL remove only what it found in the same run to be exactly what was staged, and SHALL change nothing unless a part of the unit stands exactly as staged and the rest is missing.
 
 #### Scenario: Unit written in part [SCN-AD292PGFEQ9J]
 - **WHEN** withdrawing is asked for a staged unit of which a part stands in `specs/` exactly as its deltas give it and the rest is missing
@@ -613,7 +619,7 @@ The tooling SHALL remove from `specs/`, when that is asked for explicitly by nam
 - **THEN** it is refused and nothing is changed: there is nothing to withdraw, and a unit that was written is not taken back
 
 #### Scenario: Staged delta that cannot be judged [SCN-W3F5X6FJ6QB5]
-- **WHEN** a staged delta of the unit is not completed, or does not introduce a specification
+- **WHEN** a staged delta of the unit is not completed, or does anything other than introduce a specification, add requirements to an existing one or change the Purpose of one it adds to
 - **THEN** the withdrawal is refused and nothing is changed
 
 #### Scenario: Not a staged unit [SCN-S3CWYFVJRTGG]
@@ -633,6 +639,11 @@ The tooling SHALL remove from `specs/`, when that is asked for explicitly by nam
 - **WHEN** the process is killed, or the machine or the power fails, while a unit is withdrawn
 - **THEN** nothing is put back, and nothing else is claimed: a part of the specifications that stood can be removed
 - **AND** withdrawing again removes what still stands, or is refused because nothing stands any more
+
+#### Scenario: Unit that added to an existing specification [SCN-1BS6W0PWH5NV]
+- **WHEN** a unit is withdrawn, and a delta of it that stands added requirements to an existing specification
+- **THEN** the requirements it added are removed from that specification, its Purpose is put back to what it was before the unit changed it, and everything else in the specification stays byte for byte as it is
+- **AND** the report names the specification and what was removed from it
 
 ### Requirement: Reference by title and path [REQ-52Q9A80KH6VB]
 The tooling SHALL recognize a reference that names a requirement or scenario by its title together with the path of its specification, as specifications wrote a reference before elements had IDs, and SHALL resolve it only to exactly one element.

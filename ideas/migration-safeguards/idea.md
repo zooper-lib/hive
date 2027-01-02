@@ -53,3 +53,4 @@ The runs showed nothing about the other three points.
 
 - What becomes of the four points above once the coverage exists: whether any needs a rule, and so a change of its own with Hive's `specify` skill. The owner left them outside `cover-migration-cleanup` on 2026-12-25, unless one prevents a meaningful verification there.
 - Whether a statement that a migration leaves open because its meaning is unclear needs a trace that outlasts the session log, or whether it is enough that a later session compares the sentence with the requirement more closely. Nothing is proposed yet.
+- Does `migrate` tell the user when it changes the `Purpose` of a specification that a pending change of the project starts from? That change no longer fits afterwards. The script reports it when the change is next validated, as for any starting point that has changed. Whether `migrate` says so itself was not examined (found on 2026-12-31 in the change `migrate-technical-requirements`).
